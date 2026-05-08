@@ -107,22 +107,29 @@ public class ProceduralDungeonGenerator extends FabricDynamicRegistryProvider {
         for (DungeonTheme theme : DungeonTheme.values()) {
             for (DungeonTier tier : DungeonTier.values()) {
                 String key = RegistryKeyUtils.getKeyString(theme, tier);
-                generateProcessorList(entries, key, tier, theme);
+                generateProcessorList(entries, key, tier, theme, true);
+                generateProcessorList(entries, "%s/baked".formatted(key), tier, theme, false);
             }
         }
     }
 
-    private static void generateProcessorList(Entries entries, String key, DungeonTier tier, DungeonTheme theme) {
+    private static void generateProcessorList(Entries entries, String key, DungeonTier tier, DungeonTheme theme, boolean includeThemeShapes) {
+        Stream<StructureProcessorList> processors = Stream.of(
+                createBasic(DungeonTheme.bookshelfRules()),
+                createBasic(DungeonTheme.mineralRules()),
+                createBasic(DungeonTheme.airRules()),
+                createDecay()
+        );
+        if (includeThemeShapes) {
+            processors = Stream.concat(processors, Stream.of(createThemeShapes(theme)));
+        }
+        processors = Stream.concat(processors, Stream.of(
+                createBasic(theme.processorRules),
+                createLootTable(tier)
+        ));
+
         StructureProcessorList structureProcessorList = new StructureProcessorList(
-                Stream.of(
-                        createBasic(DungeonTheme.bookshelfRules()),
-                        createBasic(DungeonTheme.mineralRules()),
-                        createBasic(DungeonTheme.airRules()),
-                        createDecay(),
-                        createThemeShapes(theme),
-                        createBasic(theme.processorRules),
-                        createLootTable(tier)
-                ).flatMap(structureProcessorList1 -> structureProcessorList1.list().stream()).toList()
+                processors.flatMap(structureProcessorList1 -> structureProcessorList1.list().stream()).toList()
         );
 
         var processorListKey = RegistryKeyUtils.create(Registries.PROCESSOR_LIST, key);

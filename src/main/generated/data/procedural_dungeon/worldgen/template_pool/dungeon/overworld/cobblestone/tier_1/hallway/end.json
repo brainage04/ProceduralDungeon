@@ -4,9 +4,9 @@
       "element": {
         "branch_limit": 1,
         "element_type": "procedural_dungeon:variant_single_pool_element",
-        "location": "procedural_dungeon:dungeon/hallway/end/small",
+        "location": "procedural_dungeon:dungeon/baked/cobblestone/hallway/end/small",
         "override_liquid_settings": "ignore_waterlogging",
-        "processors": "procedural_dungeon:dungeon/overworld/cobblestone/tier_1",
+        "processors": "procedural_dungeon:dungeon/overworld/cobblestone/tier_1/baked",
         "projection": "rigid",
         "spawner_tier": 1,
         "variant": "procedural_dungeon:dungeon/overworld/cobblestone/tier_1"
@@ -17,9 +17,9 @@
       "element": {
         "branch_limit": 1,
         "element_type": "procedural_dungeon:variant_single_pool_element",
-        "location": "procedural_dungeon:dungeon/hallway/end/medium",
+        "location": "procedural_dungeon:dungeon/baked/cobblestone/hallway/end/medium",
         "override_liquid_settings": "ignore_waterlogging",
-        "processors": "procedural_dungeon:dungeon/overworld/cobblestone/tier_1",
+        "processors": "procedural_dungeon:dungeon/overworld/cobblestone/tier_1/baked",
         "projection": "rigid",
         "spawner_tier": 1,
         "variant": "procedural_dungeon:dungeon/overworld/cobblestone/tier_1"
@@ -30,9 +30,9 @@
       "element": {
         "branch_limit": 1,
         "element_type": "procedural_dungeon:variant_single_pool_element",
-        "location": "procedural_dungeon:dungeon/hallway/end/large",
+        "location": "procedural_dungeon:dungeon/baked/cobblestone/hallway/end/large",
         "override_liquid_settings": "ignore_waterlogging",
-        "processors": "procedural_dungeon:dungeon/overworld/cobblestone/tier_1",
+        "processors": "procedural_dungeon:dungeon/overworld/cobblestone/tier_1/baked",
         "projection": "rigid",
         "spawner_tier": 1,
         "variant": "procedural_dungeon:dungeon/overworld/cobblestone/tier_1"

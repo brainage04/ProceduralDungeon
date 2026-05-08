@@ -4,9 +4,9 @@
       "element": {
         "branch_limit": 3,
         "element_type": "procedural_dungeon:variant_single_pool_element",
-        "location": "procedural_dungeon:dungeon/hallway/end/small",
+        "location": "procedural_dungeon:dungeon/baked/end_city/hallway/end/small",
         "override_liquid_settings": "ignore_waterlogging",
-        "processors": "procedural_dungeon:dungeon/the_end/end_city/tier_5",
+        "processors": "procedural_dungeon:dungeon/the_end/end_city/tier_5/baked",
         "projection": "rigid",
         "spawner_tier": 5,
         "variant": "procedural_dungeon:dungeon/the_end/end_city/tier_5"
@@ -17,9 +17,9 @@
       "element": {
         "branch_limit": 3,
         "element_type": "procedural_dungeon:variant_single_pool_element",
-        "location": "procedural_dungeon:dungeon/hallway/end/medium",
+        "location": "procedural_dungeon:dungeon/baked/end_city/hallway/end/medium",
         "override_liquid_settings": "ignore_waterlogging",
-        "processors": "procedural_dungeon:dungeon/the_end/end_city/tier_5",
+        "processors": "procedural_dungeon:dungeon/the_end/end_city/tier_5/baked",
         "projection": "rigid",
         "spawner_tier": 5,
         "variant": "procedural_dungeon:dungeon/the_end/end_city/tier_5"
@@ -30,9 +30,9 @@
       "element": {
         "branch_limit": 3,
         "element_type": "procedural_dungeon:variant_single_pool_element",
-        "location": "procedural_dungeon:dungeon/hallway/end/large",
+        "location": "procedural_dungeon:dungeon/baked/end_city/hallway/end/large",
         "override_liquid_settings": "ignore_waterlogging",
-        "processors": "procedural_dungeon:dungeon/the_end/end_city/tier_5",
+        "processors": "procedural_dungeon:dungeon/the_end/end_city/tier_5/baked",
         "projection": "rigid",
         "spawner_tier": 5,
         "variant": "procedural_dungeon:dungeon/the_end/end_city/tier_5"

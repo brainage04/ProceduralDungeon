@@ -4,9 +4,9 @@
       "element": {
         "branch_limit": 2,
         "element_type": "procedural_dungeon:variant_single_pool_element",
-        "location": "procedural_dungeon:dungeon/hallway/small",
+        "location": "procedural_dungeon:dungeon/baked/sculk/hallway/small",
         "override_liquid_settings": "ignore_waterlogging",
-        "processors": "procedural_dungeon:dungeon/overworld/sculk/tier_3",
+        "processors": "procedural_dungeon:dungeon/overworld/sculk/tier_3/baked",
         "projection": "rigid",
         "spawner_tier": 3,
         "variant": "procedural_dungeon:dungeon/overworld/sculk/tier_3"
@@ -17,9 +17,9 @@
       "element": {
         "branch_limit": 2,
         "element_type": "procedural_dungeon:variant_single_pool_element",
-        "location": "procedural_dungeon:dungeon/hallway/medium",
+        "location": "procedural_dungeon:dungeon/baked/sculk/hallway/medium",
         "override_liquid_settings": "ignore_waterlogging",
-        "processors": "procedural_dungeon:dungeon/overworld/sculk/tier_3",
+        "processors": "procedural_dungeon:dungeon/overworld/sculk/tier_3/baked",
         "projection": "rigid",
         "spawner_tier": 3,
         "variant": "procedural_dungeon:dungeon/overworld/sculk/tier_3"
@@ -30,9 +30,9 @@
       "element": {
         "branch_limit": 2,
         "element_type": "procedural_dungeon:variant_single_pool_element",
-        "location": "procedural_dungeon:dungeon/hallway/large",
+        "location": "procedural_dungeon:dungeon/baked/sculk/hallway/large",
         "override_liquid_settings": "ignore_waterlogging",
-        "processors": "procedural_dungeon:dungeon/overworld/sculk/tier_3",
+        "processors": "procedural_dungeon:dungeon/overworld/sculk/tier_3/baked",
         "projection": "rigid",
         "spawner_tier": 3,
         "variant": "procedural_dungeon:dungeon/overworld/sculk/tier_3"

@@ -4,9 +4,9 @@
       "element": {
         "branch_limit": 1,
         "element_type": "procedural_dungeon:variant_single_pool_element",
-        "location": "procedural_dungeon:dungeon/hallway/room/armorsmith",
+        "location": "procedural_dungeon:dungeon/baked/nether_wastes/hallway/room/armorsmith",
         "override_liquid_settings": "ignore_waterlogging",
-        "processors": "procedural_dungeon:dungeon/the_nether/nether_wastes/tier_1",
+        "processors": "procedural_dungeon:dungeon/the_nether/nether_wastes/tier_1/baked",
         "projection": "rigid",
         "spawner_tier": 1,
         "variant": "procedural_dungeon:dungeon/the_nether/nether_wastes/tier_1"
@@ -17,9 +17,9 @@
       "element": {
         "branch_limit": 1,
         "element_type": "procedural_dungeon:variant_single_pool_element",
-        "location": "procedural_dungeon:dungeon/hallway/room/enchanter",
+        "location": "procedural_dungeon:dungeon/baked/nether_wastes/hallway/room/enchanter",
         "override_liquid_settings": "ignore_waterlogging",
-        "processors": "procedural_dungeon:dungeon/the_nether/nether_wastes/tier_1",
+        "processors": "procedural_dungeon:dungeon/the_nether/nether_wastes/tier_1/baked",
         "projection": "rigid",
         "spawner_tier": 1,
         "variant": "procedural_dungeon:dungeon/the_nether/nether_wastes/tier_1"
@@ -30,9 +30,9 @@
       "element": {
         "branch_limit": 1,
         "element_type": "procedural_dungeon:variant_single_pool_element",
-        "location": "procedural_dungeon:dungeon/hallway/room/spawner_corridor",
+        "location": "procedural_dungeon:dungeon/baked/nether_wastes/hallway/room/spawner_corridor",
         "override_liquid_settings": "ignore_waterlogging",
-        "processors": "procedural_dungeon:dungeon/the_nether/nether_wastes/tier_1",
+        "processors": "procedural_dungeon:dungeon/the_nether/nether_wastes/tier_1/baked",
         "projection": "rigid",
         "spawner_tier": 1,
         "variant": "procedural_dungeon:dungeon/the_nether/nether_wastes/tier_1"
@@ -43,9 +43,9 @@
       "element": {
         "branch_limit": 1,
         "element_type": "procedural_dungeon:variant_single_pool_element",
-        "location": "procedural_dungeon:dungeon/hallway/room/staircase_diagonal_down",
+        "location": "procedural_dungeon:dungeon/baked/nether_wastes/hallway/room/staircase_diagonal_down",
         "override_liquid_settings": "ignore_waterlogging",
-        "processors": "procedural_dungeon:dungeon/the_nether/nether_wastes/tier_1",
+        "processors": "procedural_dungeon:dungeon/the_nether/nether_wastes/tier_1/baked",
         "projection": "rigid",
         "spawner_tier": 1,
         "variant": "procedural_dungeon:dungeon/the_nether/nether_wastes/tier_1"
@@ -56,9 +56,9 @@
       "element": {
         "branch_limit": 1,
         "element_type": "procedural_dungeon:variant_single_pool_element",
-        "location": "procedural_dungeon:dungeon/hallway/room/staircase_diagonal_up",
+        "location": "procedural_dungeon:dungeon/baked/nether_wastes/hallway/room/staircase_diagonal_up",
         "override_liquid_settings": "ignore_waterlogging",
-        "processors": "procedural_dungeon:dungeon/the_nether/nether_wastes/tier_1",
+        "processors": "procedural_dungeon:dungeon/the_nether/nether_wastes/tier_1/baked",
         "projection": "rigid",
         "spawner_tier": 1,
         "variant": "procedural_dungeon:dungeon/the_nether/nether_wastes/tier_1"
@@ -69,9 +69,9 @@
       "element": {
         "branch_limit": 1,
         "element_type": "procedural_dungeon:variant_single_pool_element",
-        "location": "procedural_dungeon:dungeon/hallway/room/staircase_spiral_down",
+        "location": "procedural_dungeon:dungeon/baked/nether_wastes/hallway/room/staircase_spiral_down",
         "override_liquid_settings": "ignore_waterlogging",
-        "processors": "procedural_dungeon:dungeon/the_nether/nether_wastes/tier_1",
+        "processors": "procedural_dungeon:dungeon/the_nether/nether_wastes/tier_1/baked",
         "projection": "rigid",
         "spawner_tier": 1,
         "variant": "procedural_dungeon:dungeon/the_nether/nether_wastes/tier_1"
@@ -82,9 +82,9 @@
       "element": {
         "branch_limit": 1,
         "element_type": "procedural_dungeon:variant_single_pool_element",
-        "location": "procedural_dungeon:dungeon/hallway/room/staircase_spiral_up",
+        "location": "procedural_dungeon:dungeon/baked/nether_wastes/hallway/room/staircase_spiral_up",
         "override_liquid_settings": "ignore_waterlogging",
-        "processors": "procedural_dungeon:dungeon/the_nether/nether_wastes/tier_1",
+        "processors": "procedural_dungeon:dungeon/the_nether/nether_wastes/tier_1/baked",
         "projection": "rigid",
         "spawner_tier": 1,
         "variant": "procedural_dungeon:dungeon/the_nether/nether_wastes/tier_1"
@@ -95,9 +95,9 @@
       "element": {
         "branch_limit": 1,
         "element_type": "procedural_dungeon:variant_single_pool_element",
-        "location": "procedural_dungeon:dungeon/hallway/room/toolsmith",
+        "location": "procedural_dungeon:dungeon/baked/nether_wastes/hallway/room/toolsmith",
         "override_liquid_settings": "ignore_waterlogging",
-        "processors": "procedural_dungeon:dungeon/the_nether/nether_wastes/tier_1",
+        "processors": "procedural_dungeon:dungeon/the_nether/nether_wastes/tier_1/baked",
         "projection": "rigid",
         "spawner_tier": 1,
         "variant": "procedural_dungeon:dungeon/the_nether/nether_wastes/tier_1"
@@ -108,9 +108,9 @@
       "element": {
         "branch_limit": 1,
         "element_type": "procedural_dungeon:variant_single_pool_element",
-        "location": "procedural_dungeon:dungeon/hallway/room/weaponsmith",
+        "location": "procedural_dungeon:dungeon/baked/nether_wastes/hallway/room/weaponsmith",
         "override_liquid_settings": "ignore_waterlogging",
-        "processors": "procedural_dungeon:dungeon/the_nether/nether_wastes/tier_1",
+        "processors": "procedural_dungeon:dungeon/the_nether/nether_wastes/tier_1/baked",
         "projection": "rigid",
         "spawner_tier": 1,
         "variant": "procedural_dungeon:dungeon/the_nether/nether_wastes/tier_1"
