@@ -4,6 +4,7 @@ import com.github.brainage04.procedural_dungeon.ProceduralDungeon;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonTier;
 import com.github.brainage04.procedural_dungeon.util.RegistryKeyUtils;
+import com.github.brainage04.procedural_dungeon.worldgen.structure.BakedThemeStructures;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
@@ -64,6 +65,7 @@ public class DungeonWorldgenProvider implements DataProvider {
 
     private void addTemplatePools(CachedOutput writer, List<CompletableFuture<?>> futures, String key, Identifier variantId, DungeonTheme theme) {
         int tier = getTier(variantId);
+        Identifier bakedProcessorId = ProceduralDungeon.of("%s/baked".formatted(key));
         if (!theme.dimension.equals(Level.NETHER)) {
             addTemplatePool(writer, futures, "%s/entrance".formatted(key), List.of(
                     poolElement("dungeon/entrance/tier_%d/ruined_archway".formatted(tier), variantId, 3, Integer.MAX_VALUE),
@@ -73,44 +75,44 @@ public class DungeonWorldgenProvider implements DataProvider {
         }
 
         addTemplatePool(writer, futures, "%s/start".formatted(key), List.of(
-                poolElement("dungeon/start", variantId, 1, startBranchLimit(variantId))
+                bakedPoolElement("dungeon/start", theme, variantId, bakedProcessorId, 1, startBranchLimit(variantId))
         ));
 
         addTemplatePool(writer, futures, "%s/hallway".formatted(key), List.of(
-                poolElement("dungeon/hallway/small", variantId, 6, primaryBranchLimit(variantId)),
-                poolElement("dungeon/hallway/medium", variantId, 3, primaryBranchLimit(variantId)),
-                poolElement("dungeon/hallway/large", variantId, 1, primaryBranchLimit(variantId))
+                bakedPoolElement("dungeon/hallway/small", theme, variantId, bakedProcessorId, 6, primaryBranchLimit(variantId)),
+                bakedPoolElement("dungeon/hallway/medium", theme, variantId, bakedProcessorId, 3, primaryBranchLimit(variantId)),
+                bakedPoolElement("dungeon/hallway/large", theme, variantId, bakedProcessorId, 1, primaryBranchLimit(variantId))
         ));
 
         addTemplatePool(writer, futures, "%s/hallway/end".formatted(key), List.of(
-                poolElement("dungeon/hallway/end/small", variantId, 3, secondaryBranchLimit(variantId)),
-                poolElement("dungeon/hallway/end/medium", variantId, 2, secondaryBranchLimit(variantId)),
-                poolElement("dungeon/hallway/end/large", variantId, 1, secondaryBranchLimit(variantId))
+                bakedPoolElement("dungeon/hallway/end/small", theme, variantId, bakedProcessorId, 3, secondaryBranchLimit(variantId)),
+                bakedPoolElement("dungeon/hallway/end/medium", theme, variantId, bakedProcessorId, 2, secondaryBranchLimit(variantId)),
+                bakedPoolElement("dungeon/hallway/end/large", theme, variantId, bakedProcessorId, 1, secondaryBranchLimit(variantId))
         ));
 
         addTemplatePool(writer, futures, "%s/hallway/loot".formatted(key), List.of(
-                poolElement("dungeon/hallway/loot/small", variantId, 3, secondaryBranchLimit(variantId)),
-                poolElement("dungeon/hallway/loot/medium", variantId, 2, secondaryBranchLimit(variantId)),
-                poolElement("dungeon/hallway/loot/large", variantId, 1, secondaryBranchLimit(variantId))
+                bakedPoolElement("dungeon/hallway/loot/small", theme, variantId, bakedProcessorId, 3, secondaryBranchLimit(variantId)),
+                bakedPoolElement("dungeon/hallway/loot/medium", theme, variantId, bakedProcessorId, 2, secondaryBranchLimit(variantId)),
+                bakedPoolElement("dungeon/hallway/loot/large", theme, variantId, bakedProcessorId, 1, secondaryBranchLimit(variantId))
         ));
 
         addTemplatePool(writer, futures, "%s/hallway/room".formatted(key), List.of(
-                poolElement("dungeon/hallway/room/armorsmith", variantId, 2, secondaryBranchLimit(variantId)),
-                poolElement("dungeon/hallway/room/enchanter", variantId, 2, secondaryBranchLimit(variantId)),
-                poolElement("dungeon/hallway/room/spawner_corridor", variantId, 2, secondaryBranchLimit(variantId)),
-                poolElement("dungeon/hallway/room/staircase_diagonal_down", variantId, 16, secondaryBranchLimit(variantId)),
-                poolElement("dungeon/hallway/room/staircase_diagonal_up", variantId, 1, secondaryBranchLimit(variantId)),
-                poolElement("dungeon/hallway/room/staircase_spiral_down", variantId, 16, secondaryBranchLimit(variantId)),
-                poolElement("dungeon/hallway/room/staircase_spiral_up", variantId, 1, secondaryBranchLimit(variantId)),
-                poolElement("dungeon/hallway/room/toolsmith", variantId, 2, secondaryBranchLimit(variantId)),
-                poolElement("dungeon/hallway/room/weaponsmith", variantId, 2, secondaryBranchLimit(variantId))
+                bakedPoolElement("dungeon/hallway/room/armorsmith", theme, variantId, bakedProcessorId, 2, secondaryBranchLimit(variantId)),
+                bakedPoolElement("dungeon/hallway/room/enchanter", theme, variantId, bakedProcessorId, 2, secondaryBranchLimit(variantId)),
+                bakedPoolElement("dungeon/hallway/room/spawner_corridor", theme, variantId, bakedProcessorId, 2, secondaryBranchLimit(variantId)),
+                bakedPoolElement("dungeon/hallway/room/staircase_diagonal_down", theme, variantId, bakedProcessorId, 16, secondaryBranchLimit(variantId)),
+                bakedPoolElement("dungeon/hallway/room/staircase_diagonal_up", theme, variantId, bakedProcessorId, 1, secondaryBranchLimit(variantId)),
+                bakedPoolElement("dungeon/hallway/room/staircase_spiral_down", theme, variantId, bakedProcessorId, 16, secondaryBranchLimit(variantId)),
+                bakedPoolElement("dungeon/hallway/room/staircase_spiral_up", theme, variantId, bakedProcessorId, 1, secondaryBranchLimit(variantId)),
+                bakedPoolElement("dungeon/hallway/room/toolsmith", theme, variantId, bakedProcessorId, 2, secondaryBranchLimit(variantId)),
+                bakedPoolElement("dungeon/hallway/room/weaponsmith", theme, variantId, bakedProcessorId, 2, secondaryBranchLimit(variantId))
         ));
 
         addTemplatePool(writer, futures, "%s/hallway/trap".formatted(key), List.of(
-                poolElement("dungeon/hallway/trap/dripstone", variantId, 1, secondaryBranchLimit(variantId)),
-                poolElement("dungeon/hallway/trap/lava", variantId, 1, secondaryBranchLimit(variantId)),
-                poolElement("dungeon/hallway/trap/negative_potions", variantId, 1, secondaryBranchLimit(variantId)),
-                poolElement("dungeon/hallway/trap/spawners", variantId, 1, secondaryBranchLimit(variantId))
+                bakedPoolElement("dungeon/hallway/trap/dripstone", theme, variantId, bakedProcessorId, 1, secondaryBranchLimit(variantId)),
+                bakedPoolElement("dungeon/hallway/trap/lava", theme, variantId, bakedProcessorId, 1, secondaryBranchLimit(variantId)),
+                bakedPoolElement("dungeon/hallway/trap/negative_potions", theme, variantId, bakedProcessorId, 1, secondaryBranchLimit(variantId)),
+                bakedPoolElement("dungeon/hallway/trap/spawners", theme, variantId, bakedProcessorId, 1, secondaryBranchLimit(variantId))
         ));
     }
 
@@ -128,10 +130,33 @@ public class DungeonWorldgenProvider implements DataProvider {
     }
 
     private static JsonObject poolElement(String structure, Identifier variantId, int weight, int branchLimit) {
+        return poolElement(structure, variantId, variantId, weight, branchLimit);
+    }
+
+    private static JsonObject bakedPoolElement(
+            String structure,
+            DungeonTheme theme,
+            Identifier variantId,
+            Identifier processorId,
+            int weight,
+            int branchLimit
+    ) {
+        if (!BakedThemeStructures.BASE_STRUCTURES.contains(structure)) {
+            return poolElement(structure, variantId, weight, branchLimit);
+        }
+
+        return poolElement(bakedStructure(structure, theme), processorId, variantId, weight, branchLimit);
+    }
+
+    private static String bakedStructure(String structure, DungeonTheme theme) {
+        return "dungeon/baked/%s/%s".formatted(theme.getSerializedName(), structure.substring("dungeon/".length()));
+    }
+
+    private static JsonObject poolElement(String structure, Identifier processorId, Identifier variantId, int weight, int branchLimit) {
         JsonObject element = new JsonObject();
         element.addProperty("element_type", ProceduralDungeon.of("variant_single_pool_element").toString());
         element.addProperty("location", ProceduralDungeon.of(structure).toString());
-        element.addProperty("processors", variantId.toString());
+        element.addProperty("processors", processorId.toString());
         element.addProperty("projection", "rigid");
         element.addProperty("override_liquid_settings", "ignore_waterlogging");
         element.addProperty("variant", variantId.toString());

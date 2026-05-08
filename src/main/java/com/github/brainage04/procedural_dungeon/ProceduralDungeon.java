@@ -3,6 +3,7 @@ package com.github.brainage04.procedural_dungeon;
 import com.github.brainage04.procedural_dungeon.command.core.ModCommands;
 import com.github.brainage04.procedural_dungeon.command.StructureGalleryCommand;
 import com.github.brainage04.procedural_dungeon.worldgen.processor.ModStructureProcessorTypes;
+import com.github.brainage04.procedural_dungeon.worldgen.structure.BakedThemeStructurePreloader;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.ModStructureTypes;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonGenerationManager;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.ModStructurePoolElementTypes;
@@ -28,6 +29,7 @@ public class ProceduralDungeon implements ModInitializer {
         ModStructureProcessorTypes.initialize();
         ModStructurePoolElementTypes.initialize();
         ModStructureTypes.initialize();
+        BakedThemeStructurePreloader.initialize();
         StagedDungeonGenerationManager.initialize();
         StructureGalleryCommand.initializeAutobuild();
 

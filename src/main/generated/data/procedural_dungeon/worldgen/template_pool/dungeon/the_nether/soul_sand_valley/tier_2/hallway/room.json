@@ -43,9 +43,9 @@
       "element": {
         "branch_limit": 1,
         "element_type": "procedural_dungeon:variant_single_pool_element",
-        "location": "procedural_dungeon:dungeon/hallway/room/staircase_diagonal_down",
+        "location": "procedural_dungeon:dungeon/baked/soul_sand_valley/hallway/room/staircase_diagonal_down",
         "override_liquid_settings": "ignore_waterlogging",
-        "processors": "procedural_dungeon:dungeon/the_nether/soul_sand_valley/tier_2",
+        "processors": "procedural_dungeon:dungeon/the_nether/soul_sand_valley/tier_2/baked",
         "projection": "rigid",
         "spawner_tier": 2,
         "variant": "procedural_dungeon:dungeon/the_nether/soul_sand_valley/tier_2"
@@ -56,9 +56,9 @@
       "element": {
         "branch_limit": 1,
         "element_type": "procedural_dungeon:variant_single_pool_element",
-        "location": "procedural_dungeon:dungeon/hallway/room/staircase_diagonal_up",
+        "location": "procedural_dungeon:dungeon/baked/soul_sand_valley/hallway/room/staircase_diagonal_up",
         "override_liquid_settings": "ignore_waterlogging",
-        "processors": "procedural_dungeon:dungeon/the_nether/soul_sand_valley/tier_2",
+        "processors": "procedural_dungeon:dungeon/the_nether/soul_sand_valley/tier_2/baked",
         "projection": "rigid",
         "spawner_tier": 2,
         "variant": "procedural_dungeon:dungeon/the_nether/soul_sand_valley/tier_2"
@@ -69,9 +69,9 @@
       "element": {
         "branch_limit": 1,
         "element_type": "procedural_dungeon:variant_single_pool_element",
-        "location": "procedural_dungeon:dungeon/hallway/room/staircase_spiral_down",
+        "location": "procedural_dungeon:dungeon/baked/soul_sand_valley/hallway/room/staircase_spiral_down",
         "override_liquid_settings": "ignore_waterlogging",
-        "processors": "procedural_dungeon:dungeon/the_nether/soul_sand_valley/tier_2",
+        "processors": "procedural_dungeon:dungeon/the_nether/soul_sand_valley/tier_2/baked",
         "projection": "rigid",
         "spawner_tier": 2,
         "variant": "procedural_dungeon:dungeon/the_nether/soul_sand_valley/tier_2"
@@ -82,9 +82,9 @@
       "element": {
         "branch_limit": 1,
         "element_type": "procedural_dungeon:variant_single_pool_element",
-        "location": "procedural_dungeon:dungeon/hallway/room/staircase_spiral_up",
+        "location": "procedural_dungeon:dungeon/baked/soul_sand_valley/hallway/room/staircase_spiral_up",
         "override_liquid_settings": "ignore_waterlogging",
-        "processors": "procedural_dungeon:dungeon/the_nether/soul_sand_valley/tier_2",
+        "processors": "procedural_dungeon:dungeon/the_nether/soul_sand_valley/tier_2/baked",
         "projection": "rigid",
         "spawner_tier": 2,
         "variant": "procedural_dungeon:dungeon/the_nether/soul_sand_valley/tier_2"
