@@ -2,6 +2,8 @@ package com.github.brainage04.procedural_dungeon.worldgen.structure;
 
 import com.github.brainage04.procedural_dungeon.ProceduralDungeon;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -217,7 +219,7 @@ public final class StagedDungeonGenerationManager {
                 boolean tracked
         ) {
             this.startChunk = startChunk;
-            this.pending = new ArrayDeque<>(pieces);
+            this.pending = new ArrayDeque<>(chunkOrderedPieces(pieces));
             this.liquidSettings = liquidSettings;
             this.tracked = tracked;
         }
@@ -286,12 +288,24 @@ public final class StagedDungeonGenerationManager {
     public static int placeSynchronously(ServerLevel level, List<StagedDungeonPieceSpec> pieces, LiquidSettings liquidSettings) {
         int placed = 0;
         RandomSource random = RandomSource.create(0L);
-        for (StagedDungeonPieceSpec piece : pieces) {
+        for (StagedDungeonPieceSpec piece : chunkOrderedPieces(pieces)) {
             placePiece(level, level.structureManager(), level.getChunkSource().getGenerator(), piece, liquidSettings, random);
             placed++;
         }
 
         return placed;
+    }
+
+    private static List<StagedDungeonPieceSpec> chunkOrderedPieces(List<StagedDungeonPieceSpec> pieces) {
+        ArrayList<StagedDungeonPieceSpec> ordered = new ArrayList<>(pieces);
+        ordered.sort(Comparator
+                .comparingInt((StagedDungeonPieceSpec piece) -> SectionPos.blockToSectionCoord(piece.boundingBox().minX()))
+                .thenComparingInt(piece -> SectionPos.blockToSectionCoord(piece.boundingBox().minZ()))
+                .thenComparingInt(piece -> piece.boundingBox().minY())
+                .thenComparingInt(piece -> piece.position().getX())
+                .thenComparingInt(piece -> piece.position().getZ())
+                .thenComparingInt(piece -> piece.position().getY()));
+        return ordered;
     }
 
     private static void placePiece(
