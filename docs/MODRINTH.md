@@ -1,6 +1,6 @@
 # Modrinth publishing
 
-This repository includes optional Modrinth publishing as part of `.github/workflows/release.yml`, which calls MinecraftModConventions' shared `reusable-multiloader-release.yml` (v3.0.1); the publishing steps described here live in that shared workflow, not in this repository.
+This repository includes optional Modrinth publishing as part of `.github/workflows/release.yml`, which calls MinecraftModConventions' shared `reusable-multiloader-release.yml` (v3.1.0); the publishing steps described here live in that shared workflow, not in this repository.
 
 After the GitHub release is created, the shared workflow does two things:
 

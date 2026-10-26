@@ -1,6 +1,6 @@
 # ProceduralDungeon
 
-ProceduralDungeon is a server-side only Fabric and NeoForge mod for Minecraft 26.2 that adds procedurally generated dungeons.
+ProceduralDungeon is a server-side only Fabric and NeoForge mod for Minecraft 26.3 that adds procedurally generated dungeons.
 
 Every dungeon is built from jigsaw pieces in one of 20 themes and 5 difficulty tiers, with themed loot, traps, spawners, locked chests, optional miniboss rooms, and a boss room at the end of a guaranteed route. Higher tiers are rarer, larger, and more dangerous.
 
@@ -56,8 +56,8 @@ The boss and miniboss are placeholders for now: a wither skeleton and a vindicat
 
 ## Getting started
 
-- Minecraft 26.2 and Java 25 or newer.
-- Fabric Loader 0.19.3 or newer with Fabric API, or NeoForge 26.2.0.88 or newer.
+- Minecraft 26.3 and Java 25 or newer.
+- Fabric Loader 0.19.5 or newer with Fabric API, or NeoForge 26.3.0.99 or newer.
 - Install exactly one ProceduralDungeon JAR matching your loader on the server, or in singleplayer. Players can join with an unmodded vanilla client.
 
 ## Commands
