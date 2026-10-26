@@ -93,6 +93,7 @@ import net.minecraft.world.level.block.entity.JukeboxBlockEntity;
 import net.minecraft.world.level.block.entity.TrialSpawnerBlockEntity;
 import net.minecraft.world.level.block.state.properties.ChestType;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.pools.StructurePoolElement;
@@ -557,7 +558,9 @@ public final class DungeonGameTestSuite {
                 for (int attempt = 0; attempt < 8 && compiled.isEmpty(); attempt++) {
                     BlockPos origin = new BlockPos(tier.tier * 512 + attempt * 1024, 150, -tier.tier * 512 - attempt * 2048);
                     Structure.GenerationContext context = new Structure.GenerationContext(level.registryAccess(), generator,
-                            generator.getBiomeSource(), level.getChunkSource().randomState(), level.getStructureManager(),
+                            generator.getBiomeSource(),
+                            level.getChunkSource().randomState().createClimateSampler(SamplerContext.EMPTY_UNCACHED),
+                            level.getChunkSource().randomState(), level.getStructureTemplateManager(),
                             level.getSeed(), ChunkPos.containing(origin), level, ignored -> true);
                     compiled = StagedDungeonLayoutCompiler.compile(
                             context,

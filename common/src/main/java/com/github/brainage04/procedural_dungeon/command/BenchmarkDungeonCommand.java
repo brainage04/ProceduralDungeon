@@ -26,6 +26,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 import net.minecraft.world.level.levelgen.structure.structures.JigsawStructure;
@@ -335,6 +336,7 @@ public class BenchmarkDungeonCommand {
                 source.registryAccess(),
                 chunkGenerator,
                 chunkGenerator.getBiomeSource(),
+                level.getChunkSource().randomState().createClimateSampler(SamplerContext.EMPTY_UNCACHED),
                 level.getChunkSource().randomState(),
                 level.getStructureTemplateManager(),
                 level.getSeed(),

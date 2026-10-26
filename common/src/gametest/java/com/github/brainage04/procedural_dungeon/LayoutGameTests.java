@@ -47,6 +47,7 @@ import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 import net.minecraft.world.level.levelgen.RandomState;
+import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
@@ -664,6 +665,7 @@ public final class LayoutGameTests {
                                     registries,
                                     generator,
                                     biomeSource,
+                                    randomState.createClimateSampler(SamplerContext.EMPTY_UNCACHED),
                                     randomState,
                                     level.getStructureTemplateManager(),
                                     seed,
@@ -784,6 +786,7 @@ public final class LayoutGameTests {
                         level.registryAccess(),
                         generator,
                         generator.getBiomeSource(),
+                        level.getChunkSource().randomState().createClimateSampler(SamplerContext.EMPTY_UNCACHED),
                         level.getChunkSource().randomState(),
                         level.getStructureTemplateManager(),
                         level.getSeed(),

@@ -19,6 +19,7 @@ import net.minecraft.util.Util;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 import net.minecraft.world.level.levelgen.structure.structures.JigsawStructure;
@@ -109,6 +110,7 @@ public final class DungeonPlanner {
                         server.registryAccess(),
                         generator,
                         generator.getBiomeSource(),
+                        overworld.getChunkSource().randomState().createClimateSampler(SamplerContext.EMPTY_UNCACHED),
                         overworld.getChunkSource().randomState(),
                         server.getStructureTemplateManager(),
                         request.seed(),
