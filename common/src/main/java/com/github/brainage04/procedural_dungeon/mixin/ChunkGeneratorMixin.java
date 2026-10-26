@@ -4,11 +4,11 @@ import com.github.brainage04.procedural_dungeon.rule.DungeonSwitches;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonStructure;
 
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.core.SectionPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.StructureManager;
+import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.RandomState;
@@ -33,8 +33,8 @@ public class ChunkGeneratorMixin {
             long seed,
             ChunkAccess chunk,
             ChunkPos chunkPos,
-            SectionPos sectionPos,
             ResourceKey<Level> dimension,
+            Climate.Sampler climateSampler,
             CallbackInfoReturnable<Boolean> cir) {
         if (entry.structure().value() instanceof StagedDungeonStructure
                 && !DungeonSwitches.naturalGeneration(dimension)) {
