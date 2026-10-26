@@ -27,12 +27,13 @@ public class BossKeyInventoryMixin {
     @Inject(method = "clearOrCountMatchingItems", at = @At("HEAD"))
     private void proceduralDungeon$noteKeys(
             Predicate<ItemStack> predicate,
+            boolean countingOnly,
             int maxCount,
             Container craftSlots,
             CallbackInfoReturnable<Integer> cir) {
-        // A max count of 0 only counts.
+        // /clear without a count only counts.
         this.proceduralDungeon$keysBeforeClear =
-                maxCount != 0 && this.player.level() instanceof ServerLevel
+                !countingOnly && this.player.level() instanceof ServerLevel
                         ? DungeonBossKeys.boundIds((Inventory) (Object) this)
                         : Set.of();
     }
@@ -40,6 +41,7 @@ public class BossKeyInventoryMixin {
     @Inject(method = "clearOrCountMatchingItems", at = @At("RETURN"))
     private void proceduralDungeon$reissueClearedKeys(
             Predicate<ItemStack> predicate,
+            boolean countingOnly,
             int maxCount,
             Container craftSlots,
             CallbackInfoReturnable<Integer> cir) {
