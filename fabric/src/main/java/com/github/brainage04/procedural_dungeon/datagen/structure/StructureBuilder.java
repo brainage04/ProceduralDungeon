@@ -165,13 +165,18 @@ final class StructureBuilder {
     }
 
     private record PaletteState(String name, Map<String, String> properties) {
+        /**
+         * A block state as 26.3 writes it: {@code id} and {@code properties} (the block state codec's own names). A
+         * template that carries the current data version is not run through the field-name datafixer, so the older
+         * {@code Name}/{@code Properties} spelling would load as air.
+         */
         private CompoundTag toTag() {
             CompoundTag tag = new CompoundTag();
-            tag.putString("Name", name);
+            tag.putString("id", name);
             if (!properties.isEmpty()) {
                 CompoundTag propertiesTag = new CompoundTag();
                 properties.forEach(propertiesTag::putString);
-                tag.put("Properties", propertiesTag);
+                tag.put("properties", propertiesTag);
             }
             return tag;
         }
