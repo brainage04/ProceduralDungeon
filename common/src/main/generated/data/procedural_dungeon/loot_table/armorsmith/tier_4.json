@@ -5,67 +5,59 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "count": {
-                "type": "minecraft:uniform",
-                "max": 2.0,
-                "min": 1.0
-              },
-              "function": "minecraft:set_count"
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "max": 2,
+              "min": 1
             }
-          ],
+          },
           "name": "minecraft:stick",
           "weight": 2
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "count": {
-                "type": "minecraft:uniform",
-                "max": 2.0,
-                "min": 1.0
-              },
-              "function": "minecraft:set_count"
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "max": 2,
+              "min": 1
             }
-          ],
+          },
           "name": "minecraft:leather",
           "weight": 2
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "count": {
-                "type": "minecraft:uniform",
-                "max": 2.0,
-                "min": 1.0
-              },
-              "function": "minecraft:set_count"
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "max": 2,
+              "min": 1
             }
-          ],
+          },
           "name": "minecraft:bone"
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "count": {
-                "type": "minecraft:uniform",
-                "max": 2.0,
-                "min": 1.0
-              },
-              "function": "minecraft:set_count"
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "max": 2,
+              "min": 1
             }
-          ],
+          },
           "name": "minecraft:string"
         }
       ],
       "rolls": {
         "type": "minecraft:uniform",
-        "max": 2.0,
-        "min": 0.0
+        "max": 2,
+        "min": 0
       }
     },
     {
@@ -78,17 +70,15 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:copper_helmet"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -102,17 +92,15 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:iron_helmet"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -126,17 +114,15 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:diamond_helmet"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -150,17 +136,15 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:netherite_helmet"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -174,17 +158,15 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:copper_chestplate"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -198,17 +180,15 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:iron_chestplate"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -222,17 +202,15 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:diamond_chestplate"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -246,17 +224,15 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:netherite_chestplate"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -270,17 +246,15 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:copper_leggings"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -294,17 +268,15 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:iron_leggings"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -318,17 +290,15 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:diamond_leggings"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -342,17 +312,15 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:netherite_leggings"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -366,17 +334,15 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:copper_boots"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -390,17 +356,15 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:iron_boots"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -414,17 +378,15 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:diamond_boots"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -438,17 +400,15 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:netherite_boots"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -462,33 +422,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:copper_helmet"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:copper_chestplate"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           }
@@ -501,33 +457,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:copper_helmet"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:iron_chestplate"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           }
@@ -540,33 +492,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:copper_helmet"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:diamond_chestplate"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -580,33 +528,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:copper_helmet"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:netherite_chestplate"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           }
@@ -619,33 +563,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:iron_helmet"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:copper_chestplate"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           }
@@ -658,33 +598,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:iron_helmet"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:iron_chestplate"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -698,33 +634,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:iron_helmet"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:diamond_chestplate"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -738,33 +670,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:iron_helmet"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:netherite_chestplate"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -778,33 +706,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:diamond_helmet"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:copper_chestplate"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -818,33 +742,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:diamond_helmet"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:iron_chestplate"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -858,33 +778,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:diamond_helmet"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:diamond_chestplate"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -898,33 +814,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:diamond_helmet"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:netherite_chestplate"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -938,33 +850,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:netherite_helmet"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:copper_chestplate"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           }
@@ -977,33 +885,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:netherite_helmet"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:iron_chestplate"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -1017,33 +921,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:netherite_helmet"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:diamond_chestplate"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -1057,33 +957,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:netherite_helmet"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:netherite_chestplate"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -1097,33 +993,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:copper_helmet"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:copper_leggings"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           }
@@ -1136,33 +1028,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:copper_helmet"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:iron_leggings"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           }
@@ -1175,33 +1063,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:copper_helmet"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:diamond_leggings"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -1215,33 +1099,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:copper_helmet"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:netherite_leggings"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           }
@@ -1254,33 +1134,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:iron_helmet"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:copper_leggings"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           }
@@ -1293,33 +1169,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:iron_helmet"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:iron_leggings"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -1333,33 +1205,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:iron_helmet"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:diamond_leggings"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -1373,33 +1241,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:iron_helmet"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:netherite_leggings"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -1413,33 +1277,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:diamond_helmet"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:copper_leggings"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -1453,33 +1313,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:diamond_helmet"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:iron_leggings"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -1493,33 +1349,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:diamond_helmet"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:diamond_leggings"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -1533,33 +1385,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:diamond_helmet"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:netherite_leggings"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -1573,33 +1421,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:netherite_helmet"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:copper_leggings"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           }
@@ -1612,33 +1456,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:netherite_helmet"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:iron_leggings"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -1652,33 +1492,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:netherite_helmet"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:diamond_leggings"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -1692,33 +1528,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:netherite_helmet"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:netherite_leggings"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -1732,33 +1564,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:copper_helmet"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:copper_boots"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           }
@@ -1771,33 +1599,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:copper_helmet"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:iron_boots"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           }
@@ -1810,33 +1634,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:copper_helmet"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:diamond_boots"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -1850,33 +1670,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:copper_helmet"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:netherite_boots"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           }
@@ -1889,33 +1705,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:iron_helmet"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:copper_boots"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           }
@@ -1928,33 +1740,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:iron_helmet"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:iron_boots"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -1968,33 +1776,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:iron_helmet"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:diamond_boots"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -2008,33 +1812,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:iron_helmet"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:netherite_boots"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -2048,33 +1848,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:diamond_helmet"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:copper_boots"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -2088,33 +1884,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:diamond_helmet"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:iron_boots"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -2128,33 +1920,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:diamond_helmet"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:diamond_boots"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -2168,33 +1956,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:diamond_helmet"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:netherite_boots"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -2208,33 +1992,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:netherite_helmet"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:copper_boots"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           }
@@ -2247,33 +2027,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:netherite_helmet"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:iron_boots"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -2287,33 +2063,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:netherite_helmet"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:diamond_boots"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -2327,33 +2099,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:netherite_helmet"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:netherite_boots"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -2367,33 +2135,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:copper_chestplate"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:copper_leggings"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           }
@@ -2406,33 +2170,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:copper_chestplate"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:iron_leggings"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           }
@@ -2445,33 +2205,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:copper_chestplate"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:diamond_leggings"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -2485,33 +2241,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:copper_chestplate"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:netherite_leggings"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           }
@@ -2524,33 +2276,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:iron_chestplate"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:copper_leggings"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           }
@@ -2563,33 +2311,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:iron_chestplate"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:iron_leggings"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -2603,33 +2347,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:iron_chestplate"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:diamond_leggings"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -2643,33 +2383,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:iron_chestplate"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:netherite_leggings"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -2683,33 +2419,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:diamond_chestplate"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:copper_leggings"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -2723,33 +2455,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:diamond_chestplate"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:iron_leggings"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -2763,33 +2491,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:diamond_chestplate"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:diamond_leggings"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -2803,33 +2527,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:diamond_chestplate"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:netherite_leggings"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -2843,33 +2563,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:netherite_chestplate"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:copper_leggings"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           }
@@ -2882,33 +2598,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:netherite_chestplate"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:iron_leggings"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -2922,33 +2634,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:netherite_chestplate"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:diamond_leggings"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -2962,33 +2670,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:netherite_chestplate"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:netherite_leggings"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -3002,33 +2706,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:copper_chestplate"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:copper_boots"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           }
@@ -3041,33 +2741,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:copper_chestplate"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:iron_boots"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           }
@@ -3080,33 +2776,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:copper_chestplate"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:diamond_boots"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -3120,33 +2812,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:copper_chestplate"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:netherite_boots"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           }
@@ -3159,33 +2847,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:iron_chestplate"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:copper_boots"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           }
@@ -3198,33 +2882,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:iron_chestplate"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:iron_boots"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -3238,33 +2918,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:iron_chestplate"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:diamond_boots"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -3278,33 +2954,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:iron_chestplate"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:netherite_boots"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -3318,33 +2990,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:diamond_chestplate"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:copper_boots"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -3358,33 +3026,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:diamond_chestplate"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:iron_boots"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -3398,33 +3062,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:diamond_chestplate"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:diamond_boots"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -3438,33 +3098,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:diamond_chestplate"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:netherite_boots"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -3478,33 +3134,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:netherite_chestplate"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:copper_boots"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           }
@@ -3517,33 +3169,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:netherite_chestplate"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:iron_boots"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -3557,33 +3205,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:netherite_chestplate"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:diamond_boots"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -3597,33 +3241,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:netherite_chestplate"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:netherite_boots"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -3637,33 +3277,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:copper_leggings"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:copper_boots"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           }
@@ -3676,33 +3312,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:copper_leggings"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:iron_boots"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           }
@@ -3715,33 +3347,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:copper_leggings"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:diamond_boots"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -3755,33 +3383,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:copper_leggings"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:netherite_boots"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           }
@@ -3794,33 +3418,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:iron_leggings"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:copper_boots"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           }
@@ -3833,33 +3453,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:iron_leggings"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:iron_boots"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -3873,33 +3489,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:iron_leggings"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:diamond_boots"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -3913,33 +3525,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:iron_leggings"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:netherite_boots"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -3953,33 +3561,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:diamond_leggings"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:copper_boots"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -3993,33 +3597,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:diamond_leggings"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:iron_boots"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -4033,33 +3633,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:diamond_leggings"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:diamond_boots"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -4073,33 +3669,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:diamond_leggings"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:netherite_boots"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -4113,33 +3705,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:netherite_leggings"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:copper_boots"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           }
@@ -4152,33 +3740,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:netherite_leggings"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:iron_boots"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -4192,33 +3776,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:netherite_leggings"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:diamond_boots"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -4232,40 +3812,36 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:netherite_leggings"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 25.0,
-                        "options": "#minecraft:exclusive_set/armor"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 25,
+                      "options": "#minecraft:exclusive_set/armor"
+                    },
                     "name": "minecraft:netherite_boots"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
           "weight": 4
         }
       ],
-      "rolls": 1.0
+      "rolls": 1
     }
   ]
 }

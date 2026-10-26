@@ -5,522 +5,445 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:enchant_with_levels",
-              "levels": 40.0,
-              "options": "#procedural_dungeon:loot_options/damage"
-            }
-          ],
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 40,
+            "options": "#procedural_dungeon:loot_options/damage"
+          },
           "name": "minecraft:wooden_sword",
           "weight": 3
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:enchant_with_levels",
-              "levels": 40.0,
-              "options": "#procedural_dungeon:loot_options/damage"
-            }
-          ],
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 40,
+            "options": "#procedural_dungeon:loot_options/damage"
+          },
           "name": "minecraft:copper_sword",
           "weight": 12
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:enchant_with_levels",
-              "levels": 40.0,
-              "options": "#procedural_dungeon:loot_options/damage"
-            }
-          ],
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 40,
+            "options": "#procedural_dungeon:loot_options/damage"
+          },
           "name": "minecraft:iron_sword",
           "weight": 70
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:enchant_with_levels",
-              "levels": 40.0,
-              "options": "#procedural_dungeon:loot_options/damage"
-            }
-          ],
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 40,
+            "options": "#procedural_dungeon:loot_options/damage"
+          },
           "name": "minecraft:diamond_sword",
           "weight": 12
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:enchant_with_levels",
-              "levels": 40.0,
-              "options": "#procedural_dungeon:loot_options/damage"
-            }
-          ],
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 40,
+            "options": "#procedural_dungeon:loot_options/damage"
+          },
           "name": "minecraft:netherite_sword",
           "weight": 3
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:enchant_with_levels",
-              "levels": 40.0,
-              "options": "#procedural_dungeon:loot_options/damage"
-            }
-          ],
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 40,
+            "options": "#procedural_dungeon:loot_options/damage"
+          },
           "name": "minecraft:wooden_axe",
           "weight": 3
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:enchant_with_levels",
-              "levels": 40.0,
-              "options": "#procedural_dungeon:loot_options/damage"
-            }
-          ],
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 40,
+            "options": "#procedural_dungeon:loot_options/damage"
+          },
           "name": "minecraft:copper_axe",
           "weight": 12
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:enchant_with_levels",
-              "levels": 40.0,
-              "options": "#procedural_dungeon:loot_options/damage"
-            }
-          ],
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 40,
+            "options": "#procedural_dungeon:loot_options/damage"
+          },
           "name": "minecraft:iron_axe",
           "weight": 70
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:enchant_with_levels",
-              "levels": 40.0,
-              "options": "#procedural_dungeon:loot_options/damage"
-            }
-          ],
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 40,
+            "options": "#procedural_dungeon:loot_options/damage"
+          },
           "name": "minecraft:diamond_axe",
           "weight": 12
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:enchant_with_levels",
-              "levels": 40.0,
-              "options": "#procedural_dungeon:loot_options/damage"
-            }
-          ],
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 40,
+            "options": "#procedural_dungeon:loot_options/damage"
+          },
           "name": "minecraft:netherite_axe",
           "weight": 3
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:enchant_with_levels",
-              "levels": 40.0,
-              "options": "#minecraft:exclusive_set/bow"
-            }
-          ],
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 40,
+            "options": "#minecraft:exclusive_set/bow"
+          },
           "name": "minecraft:bow",
           "weight": 100
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:enchant_with_levels",
-              "levels": 40.0,
-              "options": "#minecraft:exclusive_set/crossbow"
-            }
-          ],
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 40,
+            "options": "#minecraft:exclusive_set/crossbow"
+          },
           "name": "minecraft:crossbow",
           "weight": 100
         }
       ],
-      "rolls": 1.0
+      "rolls": 1
     },
     {
       "entries": [
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:enchant_with_levels",
-              "levels": 40.0,
-              "options": "#minecraft:exclusive_set/armor"
-            }
-          ],
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 40,
+            "options": "#minecraft:exclusive_set/armor"
+          },
           "name": "minecraft:leather_helmet",
           "weight": 3
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:enchant_with_levels",
-              "levels": 40.0,
-              "options": "#minecraft:exclusive_set/armor"
-            }
-          ],
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 40,
+            "options": "#minecraft:exclusive_set/armor"
+          },
           "name": "minecraft:copper_helmet",
           "weight": 12
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:enchant_with_levels",
-              "levels": 40.0,
-              "options": "#minecraft:exclusive_set/armor"
-            }
-          ],
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 40,
+            "options": "#minecraft:exclusive_set/armor"
+          },
           "name": "minecraft:iron_helmet",
           "weight": 70
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:enchant_with_levels",
-              "levels": 40.0,
-              "options": "#minecraft:exclusive_set/armor"
-            }
-          ],
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 40,
+            "options": "#minecraft:exclusive_set/armor"
+          },
           "name": "minecraft:diamond_helmet",
           "weight": 12
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:enchant_with_levels",
-              "levels": 40.0,
-              "options": "#minecraft:exclusive_set/armor"
-            }
-          ],
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 40,
+            "options": "#minecraft:exclusive_set/armor"
+          },
           "name": "minecraft:netherite_helmet",
           "weight": 3
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:enchant_with_levels",
-              "levels": 40.0,
-              "options": "#minecraft:exclusive_set/armor"
-            }
-          ],
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 40,
+            "options": "#minecraft:exclusive_set/armor"
+          },
           "name": "minecraft:leather_chestplate",
           "weight": 3
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:enchant_with_levels",
-              "levels": 40.0,
-              "options": "#minecraft:exclusive_set/armor"
-            }
-          ],
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 40,
+            "options": "#minecraft:exclusive_set/armor"
+          },
           "name": "minecraft:copper_chestplate",
           "weight": 12
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:enchant_with_levels",
-              "levels": 40.0,
-              "options": "#minecraft:exclusive_set/armor"
-            }
-          ],
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 40,
+            "options": "#minecraft:exclusive_set/armor"
+          },
           "name": "minecraft:iron_chestplate",
           "weight": 70
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:enchant_with_levels",
-              "levels": 40.0,
-              "options": "#minecraft:exclusive_set/armor"
-            }
-          ],
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 40,
+            "options": "#minecraft:exclusive_set/armor"
+          },
           "name": "minecraft:diamond_chestplate",
           "weight": 12
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:enchant_with_levels",
-              "levels": 40.0,
-              "options": "#minecraft:exclusive_set/armor"
-            }
-          ],
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 40,
+            "options": "#minecraft:exclusive_set/armor"
+          },
           "name": "minecraft:netherite_chestplate",
           "weight": 3
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:enchant_with_levels",
-              "levels": 40.0,
-              "options": "#minecraft:exclusive_set/armor"
-            }
-          ],
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 40,
+            "options": "#minecraft:exclusive_set/armor"
+          },
           "name": "minecraft:leather_leggings",
           "weight": 3
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:enchant_with_levels",
-              "levels": 40.0,
-              "options": "#minecraft:exclusive_set/armor"
-            }
-          ],
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 40,
+            "options": "#minecraft:exclusive_set/armor"
+          },
           "name": "minecraft:copper_leggings",
           "weight": 12
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:enchant_with_levels",
-              "levels": 40.0,
-              "options": "#minecraft:exclusive_set/armor"
-            }
-          ],
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 40,
+            "options": "#minecraft:exclusive_set/armor"
+          },
           "name": "minecraft:iron_leggings",
           "weight": 70
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:enchant_with_levels",
-              "levels": 40.0,
-              "options": "#minecraft:exclusive_set/armor"
-            }
-          ],
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 40,
+            "options": "#minecraft:exclusive_set/armor"
+          },
           "name": "minecraft:diamond_leggings",
           "weight": 12
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:enchant_with_levels",
-              "levels": 40.0,
-              "options": "#minecraft:exclusive_set/armor"
-            }
-          ],
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 40,
+            "options": "#minecraft:exclusive_set/armor"
+          },
           "name": "minecraft:netherite_leggings",
           "weight": 3
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:enchant_with_levels",
-              "levels": 40.0,
-              "options": "#minecraft:exclusive_set/armor"
-            }
-          ],
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 40,
+            "options": "#minecraft:exclusive_set/armor"
+          },
           "name": "minecraft:leather_boots",
           "weight": 3
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:enchant_with_levels",
-              "levels": 40.0,
-              "options": "#minecraft:exclusive_set/armor"
-            }
-          ],
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 40,
+            "options": "#minecraft:exclusive_set/armor"
+          },
           "name": "minecraft:copper_boots",
           "weight": 12
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:enchant_with_levels",
-              "levels": 40.0,
-              "options": "#minecraft:exclusive_set/armor"
-            }
-          ],
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 40,
+            "options": "#minecraft:exclusive_set/armor"
+          },
           "name": "minecraft:iron_boots",
           "weight": 70
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:enchant_with_levels",
-              "levels": 40.0,
-              "options": "#minecraft:exclusive_set/armor"
-            }
-          ],
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 40,
+            "options": "#minecraft:exclusive_set/armor"
+          },
           "name": "minecraft:diamond_boots",
           "weight": 12
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:enchant_with_levels",
-              "levels": 40.0,
-              "options": "#minecraft:exclusive_set/armor"
-            }
-          ],
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 40,
+            "options": "#minecraft:exclusive_set/armor"
+          },
           "name": "minecraft:netherite_boots",
           "weight": 3
         }
       ],
-      "rolls": 1.0
+      "rolls": 1
     },
     {
       "entries": [
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "count": {
-                "type": "minecraft:uniform",
-                "max": 4.0,
-                "min": 2.0
-              },
-              "function": "minecraft:set_count"
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "max": 4,
+              "min": 2
             }
-          ],
+          },
           "name": "minecraft:leather",
           "weight": 2
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "count": {
-                "type": "minecraft:uniform",
-                "max": 4.0,
-                "min": 2.0
-              },
-              "function": "minecraft:set_count"
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "max": 4,
+              "min": 2
             }
-          ],
+          },
           "name": "minecraft:oak_planks"
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "count": {
-                "type": "minecraft:uniform",
-                "max": 4.0,
-                "min": 2.0
-              },
-              "function": "minecraft:set_count"
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "max": 4,
+              "min": 2
             }
-          ],
+          },
           "name": "minecraft:copper_ingot",
           "weight": 12
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "count": {
-                "type": "minecraft:uniform",
-                "max": 4.0,
-                "min": 2.0
-              },
-              "function": "minecraft:set_count"
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "max": 4,
+              "min": 2
             }
-          ],
+          },
           "name": "minecraft:iron_ingot",
           "weight": 70
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "count": {
-                "type": "minecraft:uniform",
-                "max": 4.0,
-                "min": 2.0
-              },
-              "function": "minecraft:set_count"
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "max": 4,
+              "min": 2
             }
-          ],
+          },
           "name": "minecraft:diamond",
           "weight": 12
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "count": {
-                "type": "minecraft:uniform",
-                "max": 4.0,
-                "min": 2.0
-              },
-              "function": "minecraft:set_count"
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "max": 4,
+              "min": 2
             }
-          ],
+          },
           "name": "minecraft:netherite_scrap",
           "weight": 2
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "count": {
-                "type": "minecraft:uniform",
-                "max": 4.0,
-                "min": 2.0
-              },
-              "function": "minecraft:set_count"
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "max": 4,
+              "min": 2
             }
-          ],
+          },
           "name": "minecraft:gold_ingot"
         }
       ],
-      "rolls": 3.0
+      "rolls": 3
     },
     {
       "entries": [
         {
           "type": "minecraft:item",
-          "functions": [
+          "modifier": [
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:item_name": "Warden's Cleaver"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:rarity": "epic"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:lore": [
                   {
@@ -534,25 +457,24 @@
                     "text": "Relic of a tier 3 dungeon"
                   }
                 ]
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:enchantments": {
                   "minecraft:sharpness": 6
                 }
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:unbreakable": {}
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
-              "function": "minecraft:set_attributes",
+              "type": "minecraft:set_attributes",
               "modifiers": [
                 {
                   "amount": 3.0,
@@ -577,20 +499,21 @@
         },
         {
           "type": "minecraft:item",
-          "functions": [
+          "modifier": [
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:item_name": "Warden's Cleaver"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:rarity": "epic"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:lore": [
                   {
@@ -604,25 +527,24 @@
                     "text": "Relic of a tier 3 dungeon"
                   }
                 ]
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:enchantments": {
                   "minecraft:sharpness": 6
                 }
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:unbreakable": {}
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
-              "function": "minecraft:set_attributes",
+              "type": "minecraft:set_attributes",
               "modifiers": [
                 {
                   "amount": 3.0,
@@ -647,20 +569,21 @@
         },
         {
           "type": "minecraft:item",
-          "functions": [
+          "modifier": [
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:item_name": "Warden's Cleaver"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:rarity": "epic"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:lore": [
                   {
@@ -674,25 +597,24 @@
                     "text": "Relic of a tier 3 dungeon"
                   }
                 ]
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:enchantments": {
                   "minecraft:sharpness": 6
                 }
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:unbreakable": {}
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
-              "function": "minecraft:set_attributes",
+              "type": "minecraft:set_attributes",
               "modifiers": [
                 {
                   "amount": 3.0,
@@ -717,20 +639,21 @@
         },
         {
           "type": "minecraft:item",
-          "functions": [
+          "modifier": [
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:item_name": "Warden's Cleaver"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:rarity": "epic"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:lore": [
                   {
@@ -744,25 +667,24 @@
                     "text": "Relic of a tier 3 dungeon"
                   }
                 ]
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:enchantments": {
                   "minecraft:sharpness": 6
                 }
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:unbreakable": {}
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
-              "function": "minecraft:set_attributes",
+              "type": "minecraft:set_attributes",
               "modifiers": [
                 {
                   "amount": 3.0,
@@ -787,20 +709,21 @@
         },
         {
           "type": "minecraft:item",
-          "functions": [
+          "modifier": [
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:item_name": "Aegis of the Depths"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:rarity": "epic"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:lore": [
                   {
@@ -814,25 +737,24 @@
                     "text": "Relic of a tier 3 dungeon"
                   }
                 ]
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:enchantments": {
                   "minecraft:protection": 5
                 }
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:unbreakable": {}
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
-              "function": "minecraft:set_attributes",
+              "type": "minecraft:set_attributes",
               "modifiers": [
                 {
                   "amount": 6.0,
@@ -864,20 +786,21 @@
         },
         {
           "type": "minecraft:item",
-          "functions": [
+          "modifier": [
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:item_name": "Aegis of the Depths"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:rarity": "epic"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:lore": [
                   {
@@ -891,25 +814,24 @@
                     "text": "Relic of a tier 3 dungeon"
                   }
                 ]
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:enchantments": {
                   "minecraft:protection": 5
                 }
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:unbreakable": {}
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
-              "function": "minecraft:set_attributes",
+              "type": "minecraft:set_attributes",
               "modifiers": [
                 {
                   "amount": 6.0,
@@ -941,20 +863,21 @@
         },
         {
           "type": "minecraft:item",
-          "functions": [
+          "modifier": [
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:item_name": "Aegis of the Depths"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:rarity": "epic"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:lore": [
                   {
@@ -968,25 +891,24 @@
                     "text": "Relic of a tier 3 dungeon"
                   }
                 ]
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:enchantments": {
                   "minecraft:protection": 5
                 }
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:unbreakable": {}
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
-              "function": "minecraft:set_attributes",
+              "type": "minecraft:set_attributes",
               "modifiers": [
                 {
                   "amount": 6.0,
@@ -1018,20 +940,21 @@
         },
         {
           "type": "minecraft:item",
-          "functions": [
+          "modifier": [
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:item_name": "Aegis of the Depths"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:rarity": "epic"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:lore": [
                   {
@@ -1045,25 +968,24 @@
                     "text": "Relic of a tier 3 dungeon"
                   }
                 ]
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:enchantments": {
                   "minecraft:protection": 5
                 }
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:unbreakable": {}
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
-              "function": "minecraft:set_attributes",
+              "type": "minecraft:set_attributes",
               "modifiers": [
                 {
                   "amount": 6.0,
@@ -1095,20 +1017,21 @@
         },
         {
           "type": "minecraft:item",
-          "functions": [
+          "modifier": [
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:item_name": "Aegis of the Depths"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:rarity": "epic"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:lore": [
                   {
@@ -1122,25 +1045,24 @@
                     "text": "Relic of a tier 3 dungeon"
                   }
                 ]
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:enchantments": {
                   "minecraft:protection": 5
                 }
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:unbreakable": {}
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
-              "function": "minecraft:set_attributes",
+              "type": "minecraft:set_attributes",
               "modifiers": [
                 {
                   "amount": 6.0,
@@ -1172,20 +1094,21 @@
         },
         {
           "type": "minecraft:item",
-          "functions": [
+          "modifier": [
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:item_name": "Aegis of the Depths"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:rarity": "epic"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:lore": [
                   {
@@ -1199,25 +1122,24 @@
                     "text": "Relic of a tier 3 dungeon"
                   }
                 ]
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:enchantments": {
                   "minecraft:protection": 5
                 }
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:unbreakable": {}
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
-              "function": "minecraft:set_attributes",
+              "type": "minecraft:set_attributes",
               "modifiers": [
                 {
                   "amount": 6.0,
@@ -1249,20 +1171,21 @@
         },
         {
           "type": "minecraft:item",
-          "functions": [
+          "modifier": [
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:item_name": "Aegis of the Depths"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:rarity": "epic"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:lore": [
                   {
@@ -1276,25 +1199,24 @@
                     "text": "Relic of a tier 3 dungeon"
                   }
                 ]
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:enchantments": {
                   "minecraft:protection": 5
                 }
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:unbreakable": {}
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
-              "function": "minecraft:set_attributes",
+              "type": "minecraft:set_attributes",
               "modifiers": [
                 {
                   "amount": 6.0,
@@ -1326,20 +1248,21 @@
         },
         {
           "type": "minecraft:item",
-          "functions": [
+          "modifier": [
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:item_name": "Aegis of the Depths"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:rarity": "epic"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:lore": [
                   {
@@ -1353,25 +1276,24 @@
                     "text": "Relic of a tier 3 dungeon"
                   }
                 ]
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:enchantments": {
                   "minecraft:protection": 5
                 }
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:unbreakable": {}
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
-              "function": "minecraft:set_attributes",
+              "type": "minecraft:set_attributes",
               "modifiers": [
                 {
                   "amount": 6.0,
@@ -1403,20 +1325,21 @@
         },
         {
           "type": "minecraft:item",
-          "functions": [
+          "modifier": [
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:item_name": "Aegis of the Depths"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:rarity": "epic"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:lore": [
                   {
@@ -1430,25 +1353,24 @@
                     "text": "Relic of a tier 3 dungeon"
                   }
                 ]
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:enchantments": {
                   "minecraft:protection": 5
                 }
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:unbreakable": {}
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
-              "function": "minecraft:set_attributes",
+              "type": "minecraft:set_attributes",
               "modifiers": [
                 {
                   "amount": 6.0,
@@ -1480,20 +1402,21 @@
         },
         {
           "type": "minecraft:item",
-          "functions": [
+          "modifier": [
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:item_name": "Aegis of the Depths"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:rarity": "epic"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:lore": [
                   {
@@ -1507,25 +1430,24 @@
                     "text": "Relic of a tier 3 dungeon"
                   }
                 ]
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:enchantments": {
                   "minecraft:protection": 5
                 }
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:unbreakable": {}
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
-              "function": "minecraft:set_attributes",
+              "type": "minecraft:set_attributes",
               "modifiers": [
                 {
                   "amount": 6.0,
@@ -1557,20 +1479,21 @@
         },
         {
           "type": "minecraft:item",
-          "functions": [
+          "modifier": [
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:item_name": "Aegis of the Depths"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:rarity": "epic"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:lore": [
                   {
@@ -1584,25 +1507,24 @@
                     "text": "Relic of a tier 3 dungeon"
                   }
                 ]
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:enchantments": {
                   "minecraft:protection": 5
                 }
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:unbreakable": {}
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
-              "function": "minecraft:set_attributes",
+              "type": "minecraft:set_attributes",
               "modifiers": [
                 {
                   "amount": 6.0,
@@ -1634,20 +1556,21 @@
         },
         {
           "type": "minecraft:item",
-          "functions": [
+          "modifier": [
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:item_name": "Aegis of the Depths"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:rarity": "epic"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:lore": [
                   {
@@ -1661,25 +1584,24 @@
                     "text": "Relic of a tier 3 dungeon"
                   }
                 ]
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:enchantments": {
                   "minecraft:protection": 5
                 }
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:unbreakable": {}
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
-              "function": "minecraft:set_attributes",
+              "type": "minecraft:set_attributes",
               "modifiers": [
                 {
                   "amount": 6.0,
@@ -1711,20 +1633,21 @@
         },
         {
           "type": "minecraft:item",
-          "functions": [
+          "modifier": [
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:item_name": "Aegis of the Depths"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:rarity": "epic"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:lore": [
                   {
@@ -1738,25 +1661,24 @@
                     "text": "Relic of a tier 3 dungeon"
                   }
                 ]
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:enchantments": {
                   "minecraft:protection": 5
                 }
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:unbreakable": {}
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
-              "function": "minecraft:set_attributes",
+              "type": "minecraft:set_attributes",
               "modifiers": [
                 {
                   "amount": 6.0,
@@ -1788,20 +1710,21 @@
         },
         {
           "type": "minecraft:item",
-          "functions": [
+          "modifier": [
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:item_name": "Aegis of the Depths"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:rarity": "epic"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:lore": [
                   {
@@ -1815,25 +1738,24 @@
                     "text": "Relic of a tier 3 dungeon"
                   }
                 ]
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:enchantments": {
                   "minecraft:protection": 5
                 }
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:unbreakable": {}
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
-              "function": "minecraft:set_attributes",
+              "type": "minecraft:set_attributes",
               "modifiers": [
                 {
                   "amount": 6.0,
@@ -1865,20 +1787,21 @@
         },
         {
           "type": "minecraft:item",
-          "functions": [
+          "modifier": [
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:item_name": "Stridewalkers"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:rarity": "epic"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:lore": [
                   {
@@ -1892,25 +1815,24 @@
                     "text": "Relic of a tier 3 dungeon"
                   }
                 ]
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:enchantments": {
                   "minecraft:feather_falling": 6
                 }
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:unbreakable": {}
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
-              "function": "minecraft:set_attributes",
+              "type": "minecraft:set_attributes",
               "modifiers": [
                 {
                   "amount": 0.12,
@@ -1942,20 +1864,21 @@
         },
         {
           "type": "minecraft:item",
-          "functions": [
+          "modifier": [
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:item_name": "Stridewalkers"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:rarity": "epic"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:lore": [
                   {
@@ -1969,25 +1892,24 @@
                     "text": "Relic of a tier 3 dungeon"
                   }
                 ]
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:enchantments": {
                   "minecraft:feather_falling": 6
                 }
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:unbreakable": {}
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
-              "function": "minecraft:set_attributes",
+              "type": "minecraft:set_attributes",
               "modifiers": [
                 {
                   "amount": 0.12,
@@ -2019,20 +1941,21 @@
         },
         {
           "type": "minecraft:item",
-          "functions": [
+          "modifier": [
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:item_name": "Stridewalkers"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:rarity": "epic"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:lore": [
                   {
@@ -2046,25 +1969,24 @@
                     "text": "Relic of a tier 3 dungeon"
                   }
                 ]
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:enchantments": {
                   "minecraft:feather_falling": 6
                 }
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:unbreakable": {}
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
-              "function": "minecraft:set_attributes",
+              "type": "minecraft:set_attributes",
               "modifiers": [
                 {
                   "amount": 0.12,
@@ -2096,20 +2018,21 @@
         },
         {
           "type": "minecraft:item",
-          "functions": [
+          "modifier": [
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:item_name": "Stridewalkers"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:rarity": "epic"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:lore": [
                   {
@@ -2123,25 +2046,24 @@
                     "text": "Relic of a tier 3 dungeon"
                   }
                 ]
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:enchantments": {
                   "minecraft:feather_falling": 6
                 }
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:unbreakable": {}
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
-              "function": "minecraft:set_attributes",
+              "type": "minecraft:set_attributes",
               "modifiers": [
                 {
                   "amount": 0.12,
@@ -2173,20 +2095,21 @@
         },
         {
           "type": "minecraft:item",
-          "functions": [
+          "modifier": [
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:item_name": "Stridewalkers"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:rarity": "epic"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:lore": [
                   {
@@ -2200,25 +2123,24 @@
                     "text": "Relic of a tier 3 dungeon"
                   }
                 ]
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:enchantments": {
                   "minecraft:feather_falling": 6
                 }
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:unbreakable": {}
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
-              "function": "minecraft:set_attributes",
+              "type": "minecraft:set_attributes",
               "modifiers": [
                 {
                   "amount": 0.12,
@@ -2250,20 +2172,21 @@
         },
         {
           "type": "minecraft:item",
-          "functions": [
+          "modifier": [
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:item_name": "Stridewalkers"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:rarity": "epic"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:lore": [
                   {
@@ -2277,25 +2200,24 @@
                     "text": "Relic of a tier 3 dungeon"
                   }
                 ]
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:enchantments": {
                   "minecraft:feather_falling": 6
                 }
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:unbreakable": {}
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
-              "function": "minecraft:set_attributes",
+              "type": "minecraft:set_attributes",
               "modifiers": [
                 {
                   "amount": 0.12,
@@ -2327,20 +2249,21 @@
         },
         {
           "type": "minecraft:item",
-          "functions": [
+          "modifier": [
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:item_name": "Stridewalkers"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:rarity": "epic"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:lore": [
                   {
@@ -2354,25 +2277,24 @@
                     "text": "Relic of a tier 3 dungeon"
                   }
                 ]
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:enchantments": {
                   "minecraft:feather_falling": 6
                 }
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:unbreakable": {}
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
-              "function": "minecraft:set_attributes",
+              "type": "minecraft:set_attributes",
               "modifiers": [
                 {
                   "amount": 0.12,
@@ -2404,20 +2326,21 @@
         },
         {
           "type": "minecraft:item",
-          "functions": [
+          "modifier": [
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:item_name": "Stridewalkers"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:rarity": "epic"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:lore": [
                   {
@@ -2431,25 +2354,24 @@
                     "text": "Relic of a tier 3 dungeon"
                   }
                 ]
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:enchantments": {
                   "minecraft:feather_falling": 6
                 }
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:unbreakable": {}
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
-              "function": "minecraft:set_attributes",
+              "type": "minecraft:set_attributes",
               "modifiers": [
                 {
                   "amount": 0.12,
@@ -2481,20 +2403,21 @@
         },
         {
           "type": "minecraft:item",
-          "functions": [
+          "modifier": [
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:item_name": "Stridewalkers"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:rarity": "epic"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:lore": [
                   {
@@ -2508,25 +2431,24 @@
                     "text": "Relic of a tier 3 dungeon"
                   }
                 ]
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:enchantments": {
                   "minecraft:feather_falling": 6
                 }
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:unbreakable": {}
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
-              "function": "minecraft:set_attributes",
+              "type": "minecraft:set_attributes",
               "modifiers": [
                 {
                   "amount": 0.12,
@@ -2558,20 +2480,21 @@
         },
         {
           "type": "minecraft:item",
-          "functions": [
+          "modifier": [
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:item_name": "Stridewalkers"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:rarity": "epic"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:lore": [
                   {
@@ -2585,25 +2508,24 @@
                     "text": "Relic of a tier 3 dungeon"
                   }
                 ]
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:enchantments": {
                   "minecraft:feather_falling": 6
                 }
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:unbreakable": {}
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
-              "function": "minecraft:set_attributes",
+              "type": "minecraft:set_attributes",
               "modifiers": [
                 {
                   "amount": 0.12,
@@ -2635,20 +2557,21 @@
         },
         {
           "type": "minecraft:item",
-          "functions": [
+          "modifier": [
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:item_name": "Stridewalkers"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:rarity": "epic"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:lore": [
                   {
@@ -2662,25 +2585,24 @@
                     "text": "Relic of a tier 3 dungeon"
                   }
                 ]
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:enchantments": {
                   "minecraft:feather_falling": 6
                 }
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:unbreakable": {}
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
-              "function": "minecraft:set_attributes",
+              "type": "minecraft:set_attributes",
               "modifiers": [
                 {
                   "amount": 0.12,
@@ -2712,20 +2634,21 @@
         },
         {
           "type": "minecraft:item",
-          "functions": [
+          "modifier": [
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:item_name": "Stridewalkers"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:rarity": "epic"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:lore": [
                   {
@@ -2739,25 +2662,24 @@
                     "text": "Relic of a tier 3 dungeon"
                   }
                 ]
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:enchantments": {
                   "minecraft:feather_falling": 6
                 }
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:unbreakable": {}
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
-              "function": "minecraft:set_attributes",
+              "type": "minecraft:set_attributes",
               "modifiers": [
                 {
                   "amount": 0.12,
@@ -2789,20 +2711,21 @@
         },
         {
           "type": "minecraft:item",
-          "functions": [
+          "modifier": [
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:item_name": "Stridewalkers"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:rarity": "epic"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:lore": [
                   {
@@ -2816,25 +2739,24 @@
                     "text": "Relic of a tier 3 dungeon"
                   }
                 ]
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:enchantments": {
                   "minecraft:feather_falling": 6
                 }
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:unbreakable": {}
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
-              "function": "minecraft:set_attributes",
+              "type": "minecraft:set_attributes",
               "modifiers": [
                 {
                   "amount": 0.12,
@@ -2866,20 +2788,21 @@
         },
         {
           "type": "minecraft:item",
-          "functions": [
+          "modifier": [
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:item_name": "Stridewalkers"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:rarity": "epic"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:lore": [
                   {
@@ -2893,25 +2816,24 @@
                     "text": "Relic of a tier 3 dungeon"
                   }
                 ]
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:enchantments": {
                   "minecraft:feather_falling": 6
                 }
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:unbreakable": {}
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
-              "function": "minecraft:set_attributes",
+              "type": "minecraft:set_attributes",
               "modifiers": [
                 {
                   "amount": 0.12,
@@ -2943,20 +2865,21 @@
         },
         {
           "type": "minecraft:item",
-          "functions": [
+          "modifier": [
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:item_name": "Crown of the Fallen"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:rarity": "epic"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:lore": [
                   {
@@ -2970,26 +2893,25 @@
                     "text": "Relic of a tier 3 dungeon"
                   }
                 ]
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:enchantments": {
                   "minecraft:protection": 4,
                   "minecraft:respiration": 3
                 }
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:unbreakable": {}
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
-              "function": "minecraft:set_attributes",
+              "type": "minecraft:set_attributes",
               "modifiers": [
                 {
                   "amount": 3.0,
@@ -3021,20 +2943,21 @@
         },
         {
           "type": "minecraft:item",
-          "functions": [
+          "modifier": [
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:item_name": "Crown of the Fallen"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:rarity": "epic"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:lore": [
                   {
@@ -3048,26 +2971,25 @@
                     "text": "Relic of a tier 3 dungeon"
                   }
                 ]
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:enchantments": {
                   "minecraft:protection": 4,
                   "minecraft:respiration": 3
                 }
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:unbreakable": {}
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
-              "function": "minecraft:set_attributes",
+              "type": "minecraft:set_attributes",
               "modifiers": [
                 {
                   "amount": 3.0,
@@ -3099,20 +3021,21 @@
         },
         {
           "type": "minecraft:item",
-          "functions": [
+          "modifier": [
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:item_name": "Crown of the Fallen"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:rarity": "epic"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:lore": [
                   {
@@ -3126,26 +3049,25 @@
                     "text": "Relic of a tier 3 dungeon"
                   }
                 ]
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:enchantments": {
                   "minecraft:protection": 4,
                   "minecraft:respiration": 3
                 }
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:unbreakable": {}
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
-              "function": "minecraft:set_attributes",
+              "type": "minecraft:set_attributes",
               "modifiers": [
                 {
                   "amount": 3.0,
@@ -3177,20 +3099,21 @@
         },
         {
           "type": "minecraft:item",
-          "functions": [
+          "modifier": [
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:item_name": "Crown of the Fallen"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:rarity": "epic"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:lore": [
                   {
@@ -3204,26 +3127,25 @@
                     "text": "Relic of a tier 3 dungeon"
                   }
                 ]
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:enchantments": {
                   "minecraft:protection": 4,
                   "minecraft:respiration": 3
                 }
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:unbreakable": {}
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
-              "function": "minecraft:set_attributes",
+              "type": "minecraft:set_attributes",
               "modifiers": [
                 {
                   "amount": 3.0,
@@ -3255,20 +3177,21 @@
         },
         {
           "type": "minecraft:item",
-          "functions": [
+          "modifier": [
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:item_name": "Crown of the Fallen"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:rarity": "epic"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:lore": [
                   {
@@ -3282,26 +3205,25 @@
                     "text": "Relic of a tier 3 dungeon"
                   }
                 ]
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:enchantments": {
                   "minecraft:protection": 4,
                   "minecraft:respiration": 3
                 }
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:unbreakable": {}
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
-              "function": "minecraft:set_attributes",
+              "type": "minecraft:set_attributes",
               "modifiers": [
                 {
                   "amount": 3.0,
@@ -3333,20 +3255,21 @@
         },
         {
           "type": "minecraft:item",
-          "functions": [
+          "modifier": [
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:item_name": "Crown of the Fallen"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:rarity": "epic"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:lore": [
                   {
@@ -3360,26 +3283,25 @@
                     "text": "Relic of a tier 3 dungeon"
                   }
                 ]
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:enchantments": {
                   "minecraft:protection": 4,
                   "minecraft:respiration": 3
                 }
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:unbreakable": {}
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
-              "function": "minecraft:set_attributes",
+              "type": "minecraft:set_attributes",
               "modifiers": [
                 {
                   "amount": 3.0,
@@ -3411,20 +3333,21 @@
         },
         {
           "type": "minecraft:item",
-          "functions": [
+          "modifier": [
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:item_name": "Crown of the Fallen"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:rarity": "epic"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:lore": [
                   {
@@ -3438,26 +3361,25 @@
                     "text": "Relic of a tier 3 dungeon"
                   }
                 ]
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:enchantments": {
                   "minecraft:protection": 4,
                   "minecraft:respiration": 3
                 }
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:unbreakable": {}
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
-              "function": "minecraft:set_attributes",
+              "type": "minecraft:set_attributes",
               "modifiers": [
                 {
                   "amount": 3.0,
@@ -3489,20 +3411,21 @@
         },
         {
           "type": "minecraft:item",
-          "functions": [
+          "modifier": [
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:item_name": "Crown of the Fallen"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:rarity": "epic"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:lore": [
                   {
@@ -3516,26 +3439,25 @@
                     "text": "Relic of a tier 3 dungeon"
                   }
                 ]
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:enchantments": {
                   "minecraft:protection": 4,
                   "minecraft:respiration": 3
                 }
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:unbreakable": {}
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
-              "function": "minecraft:set_attributes",
+              "type": "minecraft:set_attributes",
               "modifiers": [
                 {
                   "amount": 3.0,
@@ -3567,20 +3489,21 @@
         },
         {
           "type": "minecraft:item",
-          "functions": [
+          "modifier": [
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:item_name": "Crown of the Fallen"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:rarity": "epic"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:lore": [
                   {
@@ -3594,26 +3517,25 @@
                     "text": "Relic of a tier 3 dungeon"
                   }
                 ]
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:enchantments": {
                   "minecraft:protection": 4,
                   "minecraft:respiration": 3
                 }
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:unbreakable": {}
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
-              "function": "minecraft:set_attributes",
+              "type": "minecraft:set_attributes",
               "modifiers": [
                 {
                   "amount": 3.0,
@@ -3645,20 +3567,21 @@
         },
         {
           "type": "minecraft:item",
-          "functions": [
+          "modifier": [
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:item_name": "Crown of the Fallen"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:rarity": "epic"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:lore": [
                   {
@@ -3672,26 +3595,25 @@
                     "text": "Relic of a tier 3 dungeon"
                   }
                 ]
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:enchantments": {
                   "minecraft:protection": 4,
                   "minecraft:respiration": 3
                 }
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:unbreakable": {}
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
-              "function": "minecraft:set_attributes",
+              "type": "minecraft:set_attributes",
               "modifiers": [
                 {
                   "amount": 3.0,
@@ -3723,20 +3645,21 @@
         },
         {
           "type": "minecraft:item",
-          "functions": [
+          "modifier": [
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:item_name": "Crown of the Fallen"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:rarity": "epic"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:lore": [
                   {
@@ -3750,26 +3673,25 @@
                     "text": "Relic of a tier 3 dungeon"
                   }
                 ]
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:enchantments": {
                   "minecraft:protection": 4,
                   "minecraft:respiration": 3
                 }
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:unbreakable": {}
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
-              "function": "minecraft:set_attributes",
+              "type": "minecraft:set_attributes",
               "modifiers": [
                 {
                   "amount": 3.0,
@@ -3801,20 +3723,21 @@
         },
         {
           "type": "minecraft:item",
-          "functions": [
+          "modifier": [
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:item_name": "Crown of the Fallen"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:rarity": "epic"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:lore": [
                   {
@@ -3828,26 +3751,25 @@
                     "text": "Relic of a tier 3 dungeon"
                   }
                 ]
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:enchantments": {
                   "minecraft:protection": 4,
                   "minecraft:respiration": 3
                 }
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:unbreakable": {}
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
-              "function": "minecraft:set_attributes",
+              "type": "minecraft:set_attributes",
               "modifiers": [
                 {
                   "amount": 3.0,
@@ -3879,20 +3801,21 @@
         },
         {
           "type": "minecraft:item",
-          "functions": [
+          "modifier": [
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:item_name": "Crown of the Fallen"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:rarity": "epic"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:lore": [
                   {
@@ -3906,26 +3829,25 @@
                     "text": "Relic of a tier 3 dungeon"
                   }
                 ]
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:enchantments": {
                   "minecraft:protection": 4,
                   "minecraft:respiration": 3
                 }
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:unbreakable": {}
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
-              "function": "minecraft:set_attributes",
+              "type": "minecraft:set_attributes",
               "modifiers": [
                 {
                   "amount": 3.0,
@@ -3957,20 +3879,21 @@
         },
         {
           "type": "minecraft:item",
-          "functions": [
+          "modifier": [
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:item_name": "Crown of the Fallen"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:rarity": "epic"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:lore": [
                   {
@@ -3984,26 +3907,25 @@
                     "text": "Relic of a tier 3 dungeon"
                   }
                 ]
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:enchantments": {
                   "minecraft:protection": 4,
                   "minecraft:respiration": 3
                 }
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:unbreakable": {}
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
-              "function": "minecraft:set_attributes",
+              "type": "minecraft:set_attributes",
               "modifiers": [
                 {
                   "amount": 3.0,
@@ -4035,20 +3957,21 @@
         },
         {
           "type": "minecraft:item",
-          "functions": [
+          "modifier": [
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:item_name": "Delver's Pick"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:rarity": "epic"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:lore": [
                   {
@@ -4062,26 +3985,25 @@
                     "text": "Relic of a tier 3 dungeon"
                   }
                 ]
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:enchantments": {
                   "minecraft:efficiency": 7,
                   "minecraft:fortune": 3
                 }
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:unbreakable": {}
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
-              "function": "minecraft:set_attributes",
+              "type": "minecraft:set_attributes",
               "modifiers": [
                 {
                   "amount": 0.3,
@@ -4106,20 +4028,21 @@
         },
         {
           "type": "minecraft:item",
-          "functions": [
+          "modifier": [
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:item_name": "Delver's Pick"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:rarity": "epic"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:lore": [
                   {
@@ -4133,26 +4056,25 @@
                     "text": "Relic of a tier 3 dungeon"
                   }
                 ]
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:enchantments": {
                   "minecraft:efficiency": 7,
                   "minecraft:fortune": 3
                 }
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:unbreakable": {}
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
-              "function": "minecraft:set_attributes",
+              "type": "minecraft:set_attributes",
               "modifiers": [
                 {
                   "amount": 0.3,
@@ -4177,20 +4099,21 @@
         },
         {
           "type": "minecraft:item",
-          "functions": [
+          "modifier": [
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:item_name": "Delver's Pick"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:rarity": "epic"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:lore": [
                   {
@@ -4204,26 +4127,25 @@
                     "text": "Relic of a tier 3 dungeon"
                   }
                 ]
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:enchantments": {
                   "minecraft:efficiency": 7,
                   "minecraft:fortune": 3
                 }
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:unbreakable": {}
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
-              "function": "minecraft:set_attributes",
+              "type": "minecraft:set_attributes",
               "modifiers": [
                 {
                   "amount": 0.3,
@@ -4248,20 +4170,21 @@
         },
         {
           "type": "minecraft:item",
-          "functions": [
+          "modifier": [
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:item_name": "Stormstring"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:rarity": "epic"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:lore": [
                   {
@@ -4275,26 +4198,25 @@
                     "text": "Relic of a tier 3 dungeon"
                   }
                 ]
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:enchantments": {
                   "minecraft:power": 6,
                   "procedural_dungeon:stormcaller": 2
                 }
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:unbreakable": {}
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
-              "function": "minecraft:set_attributes",
+              "type": "minecraft:set_attributes",
               "modifiers": [
                 {
                   "amount": 0.06,
@@ -4312,20 +4234,21 @@
         },
         {
           "type": "minecraft:item",
-          "functions": [
+          "modifier": [
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:item_name": "Stormstring"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:rarity": "epic"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:lore": [
                   {
@@ -4339,26 +4262,25 @@
                     "text": "Relic of a tier 3 dungeon"
                   }
                 ]
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:enchantments": {
                   "minecraft:power": 6,
                   "procedural_dungeon:stormcaller": 2
                 }
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:unbreakable": {}
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
-              "function": "minecraft:set_attributes",
+              "type": "minecraft:set_attributes",
               "modifiers": [
                 {
                   "amount": 0.3,
@@ -4376,20 +4298,21 @@
         },
         {
           "type": "minecraft:item",
-          "functions": [
+          "modifier": [
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:item_name": "Stormstring"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:rarity": "epic"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:lore": [
                   {
@@ -4403,26 +4326,25 @@
                     "text": "Relic of a tier 3 dungeon"
                   }
                 ]
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:enchantments": {
                   "minecraft:power": 6,
                   "procedural_dungeon:stormcaller": 2
                 }
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:unbreakable": {}
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
-              "function": "minecraft:set_attributes",
+              "type": "minecraft:set_attributes",
               "modifiers": [
                 {
                   "amount": 0.09,
@@ -4440,20 +4362,21 @@
         },
         {
           "type": "minecraft:item",
-          "functions": [
+          "modifier": [
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:item_name": "Stormstring"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:rarity": "epic"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:lore": [
                   {
@@ -4467,26 +4390,25 @@
                     "text": "Relic of a tier 3 dungeon"
                   }
                 ]
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:enchantments": {
                   "minecraft:power": 6,
                   "procedural_dungeon:stormcaller": 2
                 }
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:unbreakable": {}
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
-              "function": "minecraft:set_attributes",
+              "type": "minecraft:set_attributes",
               "modifiers": [
                 {
                   "amount": 3.0,
@@ -4504,20 +4426,21 @@
         },
         {
           "type": "minecraft:item",
-          "functions": [
+          "modifier": [
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:item_name": "Phylactery"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:rarity": "epic"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:lore": [
                   {
@@ -4526,10 +4449,10 @@
                     "text": "Hold it, and death lets go of you once."
                   }
                 ]
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:death_protection": {
                   "death_effects": [
@@ -4560,40 +4483,40 @@
                     }
                   ]
                 }
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:max_stack_size": 1
-              },
-              "function": "minecraft:set_components"
+              }
             }
           ],
           "name": "minecraft:heart_of_the_sea",
           "weight": 84
         }
       ],
-      "rolls": 1.0
+      "rolls": 1
     },
     {
       "entries": [
         {
           "type": "minecraft:item",
-          "functions": [
+          "modifier": [
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:item_name": "Victor's Feast"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:rarity": "epic"
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:lore": [
                   {
@@ -4602,20 +4525,20 @@
                     "text": "Eaten only by those who beat the dungeon."
                   }
                 ]
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:food": {
                   "can_always_eat": true,
                   "nutrition": 10,
                   "saturation": 20.0
                 }
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_components",
               "components": {
                 "minecraft:consumable": {
                   "on_consume_effects": [
@@ -4647,60 +4570,55 @@
                     }
                   ]
                 }
-              },
-              "function": "minecraft:set_components"
+              }
             },
             {
+              "type": "minecraft:set_count",
               "count": {
                 "type": "minecraft:uniform",
-                "max": 2.0,
-                "min": 1.0
-              },
-              "function": "minecraft:set_count"
+                "max": 2,
+                "min": 1
+              }
             }
           ],
           "name": "minecraft:golden_carrot"
         }
       ],
-      "rolls": 1.0
+      "rolls": 1
     },
     {
       "entries": [
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "count": {
-                "type": "minecraft:uniform",
-                "max": 1.0,
-                "min": 1.0
-              },
-              "function": "minecraft:set_count"
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "max": 1,
+              "min": 1
             }
-          ],
+          },
           "name": "minecraft:enchanted_golden_apple"
         }
       ],
-      "rolls": 1.0
+      "rolls": 1
     },
     {
       "entries": [
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "count": {
-                "type": "minecraft:uniform",
-                "max": 3.0,
-                "min": 1.0
-              },
-              "function": "minecraft:set_count"
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "max": 3,
+              "min": 1
             }
-          ],
+          },
           "name": "minecraft:golden_apple"
         }
       ],
-      "rolls": 1.0
+      "rolls": 1
     },
     {
       "entries": [
@@ -4714,260 +4632,224 @@
           "weight": 6500
         }
       ],
-      "rolls": 1.0
+      "rolls": 1
     },
     {
       "entries": [
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "count": {
-                "type": "minecraft:uniform",
-                "max": 10.0,
-                "min": 4.0
-              },
-              "function": "minecraft:set_count"
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "max": 10,
+              "min": 4
             }
-          ],
+          },
           "name": "minecraft:experience_bottle"
         }
       ],
-      "rolls": 1.0
+      "rolls": 1
     },
     {
       "entries": [
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "enchantments": {
-                "minecraft:protection": 3.0
-              },
-              "function": "minecraft:set_enchantments"
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "minecraft:protection": 3
             }
-          ],
+          },
           "name": "minecraft:book",
           "weight": 4
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "enchantments": {
-                "minecraft:sharpness": 3.0
-              },
-              "function": "minecraft:set_enchantments"
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "minecraft:sharpness": 3
             }
-          ],
+          },
           "name": "minecraft:book",
           "weight": 4
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "enchantments": {
-                "minecraft:unbreaking": 2.0
-              },
-              "function": "minecraft:set_enchantments"
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "minecraft:unbreaking": 2
             }
-          ],
+          },
           "name": "minecraft:book",
           "weight": 4
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "enchantments": {
-                "minecraft:efficiency": 3.0
-              },
-              "function": "minecraft:set_enchantments"
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "minecraft:efficiency": 3
             }
-          ],
+          },
           "name": "minecraft:book",
           "weight": 3
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "enchantments": {
-                "minecraft:power": 3.0
-              },
-              "function": "minecraft:set_enchantments"
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "minecraft:power": 3
             }
-          ],
+          },
           "name": "minecraft:book",
           "weight": 3
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "enchantments": {
-                "minecraft:fortune": 2.0
-              },
-              "function": "minecraft:set_enchantments"
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "minecraft:fortune": 2
             }
-          ],
+          },
           "name": "minecraft:book",
           "weight": 2
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "enchantments": {
-                "minecraft:looting": 2.0
-              },
-              "function": "minecraft:set_enchantments"
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "minecraft:looting": 2
             }
-          ],
+          },
           "name": "minecraft:book",
           "weight": 2
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "enchantments": {
-                "minecraft:feather_falling": 3.0
-              },
-              "function": "minecraft:set_enchantments"
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "minecraft:feather_falling": 3
             }
-          ],
+          },
           "name": "minecraft:book",
           "weight": 2
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "enchantments": {
-                "minecraft:silk_touch": 1.0
-              },
-              "function": "minecraft:set_enchantments"
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "minecraft:silk_touch": 1
             }
-          ],
+          },
           "name": "minecraft:book"
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "enchantments": {
-                "minecraft:mending": 1.0
-              },
-              "function": "minecraft:set_enchantments"
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "minecraft:mending": 1
             }
-          ],
+          },
           "name": "minecraft:book"
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:enchant_with_levels",
-              "levels": 30.0,
-              "options": "#minecraft:on_random_loot"
-            }
-          ],
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 30,
+            "options": "#minecraft:on_random_loot"
+          },
           "name": "minecraft:book",
           "weight": 26
         }
       ],
       "rolls": {
         "type": "minecraft:uniform",
-        "max": 2.0,
-        "min": 1.0
+        "max": 2,
+        "min": 1
       }
     },
     {
       "entries": [
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "enchantments": {
-                "procedural_dungeon:annihilation": 3.0
-              },
-              "function": "minecraft:set_enchantments"
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "procedural_dungeon:annihilation": 3
             }
-          ],
+          },
           "name": "minecraft:book"
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "enchantments": {
-                "procedural_dungeon:stormcaller": 2.0
-              },
-              "function": "minecraft:set_enchantments"
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "procedural_dungeon:stormcaller": 2
             }
-          ],
+          },
           "name": "minecraft:book",
           "weight": 2
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "enchantments": {
-                "procedural_dungeon:volatile": 2.0
-              },
-              "function": "minecraft:set_enchantments"
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "procedural_dungeon:volatile": 2
             }
-          ],
+          },
           "name": "minecraft:book",
           "weight": 2
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "enchantments": {
-                "procedural_dungeon:cataclysm": 2.0
-              },
-              "function": "minecraft:set_enchantments"
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "procedural_dungeon:cataclysm": 2
             }
-          ],
+          },
           "name": "minecraft:book",
           "weight": 2
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "enchantments": {
-                "procedural_dungeon:wardens_wrath": 2.0
-              },
-              "function": "minecraft:set_enchantments"
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "procedural_dungeon:wardens_wrath": 2
             }
-          ],
+          },
           "name": "minecraft:book",
           "weight": 2
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "enchantments": {
-                "procedural_dungeon:soulbound": 1.0
-              },
-              "function": "minecraft:set_enchantments"
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "procedural_dungeon:soulbound": 1
             }
-          ],
+          },
           "name": "minecraft:book",
           "weight": 2
         }
       ],
       "rolls": {
         "type": "minecraft:uniform",
-        "max": 1.0,
-        "min": 0.0
+        "max": 1,
+        "min": 0
       }
     },
     {
@@ -4982,74 +4864,66 @@
           "weight": 9955
         }
       ],
-      "rolls": 1.0
+      "rolls": 1
     },
     {
       "entries": [
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "count": {
-                "type": "minecraft:uniform",
-                "max": 2.0,
-                "min": 1.0
-              },
-              "function": "minecraft:set_count"
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "max": 2,
+              "min": 1
             }
-          ],
+          },
           "name": "minecraft:soul_sand",
           "weight": 4
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "count": {
-                "type": "minecraft:uniform",
-                "max": 2.0,
-                "min": 1.0
-              },
-              "function": "minecraft:set_count"
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "max": 2,
+              "min": 1
             }
-          ],
+          },
           "name": "minecraft:soul_soil",
           "weight": 4
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "count": {
-                "type": "minecraft:uniform",
-                "max": 2.0,
-                "min": 1.0
-              },
-              "function": "minecraft:set_count"
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "max": 2,
+              "min": 1
             }
-          ],
+          },
           "name": "minecraft:bone",
           "weight": 3
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "count": {
-                "type": "minecraft:uniform",
-                "max": 2.0,
-                "min": 1.0
-              },
-              "function": "minecraft:set_count"
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "max": 2,
+              "min": 1
             }
-          ],
+          },
           "name": "minecraft:coal"
         }
       ],
       "rolls": {
         "type": "minecraft:uniform",
-        "max": 1.0,
-        "min": 0.0
+        "max": 1,
+        "min": 0
       }
     }
   ]

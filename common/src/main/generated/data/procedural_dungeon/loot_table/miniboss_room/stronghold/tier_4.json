@@ -5,937 +5,797 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:enchant_with_levels",
-              "levels": 38.0,
-              "options": "#procedural_dungeon:loot_options/damage"
-            }
-          ],
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 38,
+            "options": "#procedural_dungeon:loot_options/damage"
+          },
           "name": "minecraft:copper_sword",
           "weight": 3
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:enchant_with_levels",
-              "levels": 38.0,
-              "options": "#procedural_dungeon:loot_options/damage"
-            }
-          ],
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 38,
+            "options": "#procedural_dungeon:loot_options/damage"
+          },
           "name": "minecraft:iron_sword",
           "weight": 12
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:enchant_with_levels",
-              "levels": 38.0,
-              "options": "#procedural_dungeon:loot_options/damage"
-            }
-          ],
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 38,
+            "options": "#procedural_dungeon:loot_options/damage"
+          },
           "name": "minecraft:diamond_sword",
           "weight": 70
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:enchant_with_levels",
-              "levels": 38.0,
-              "options": "#procedural_dungeon:loot_options/damage"
-            }
-          ],
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 38,
+            "options": "#procedural_dungeon:loot_options/damage"
+          },
           "name": "minecraft:netherite_sword",
           "weight": 15
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:enchant_with_levels",
-              "levels": 38.0,
-              "options": "#procedural_dungeon:loot_options/damage"
-            }
-          ],
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 38,
+            "options": "#procedural_dungeon:loot_options/damage"
+          },
           "name": "minecraft:copper_axe",
           "weight": 3
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:enchant_with_levels",
-              "levels": 38.0,
-              "options": "#procedural_dungeon:loot_options/damage"
-            }
-          ],
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 38,
+            "options": "#procedural_dungeon:loot_options/damage"
+          },
           "name": "minecraft:iron_axe",
           "weight": 12
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:enchant_with_levels",
-              "levels": 38.0,
-              "options": "#procedural_dungeon:loot_options/damage"
-            }
-          ],
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 38,
+            "options": "#procedural_dungeon:loot_options/damage"
+          },
           "name": "minecraft:diamond_axe",
           "weight": 70
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:enchant_with_levels",
-              "levels": 38.0,
-              "options": "#procedural_dungeon:loot_options/damage"
-            }
-          ],
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 38,
+            "options": "#procedural_dungeon:loot_options/damage"
+          },
           "name": "minecraft:netherite_axe",
           "weight": 15
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:enchant_with_levels",
-              "levels": 38.0,
-              "options": "#minecraft:exclusive_set/armor"
-            }
-          ],
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 38,
+            "options": "#minecraft:exclusive_set/armor"
+          },
           "name": "minecraft:copper_helmet",
           "weight": 3
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:enchant_with_levels",
-              "levels": 38.0,
-              "options": "#minecraft:exclusive_set/armor"
-            }
-          ],
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 38,
+            "options": "#minecraft:exclusive_set/armor"
+          },
           "name": "minecraft:iron_helmet",
           "weight": 12
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:enchant_with_levels",
-              "levels": 38.0,
-              "options": "#minecraft:exclusive_set/armor"
-            }
-          ],
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 38,
+            "options": "#minecraft:exclusive_set/armor"
+          },
           "name": "minecraft:diamond_helmet",
           "weight": 70
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:enchant_with_levels",
-              "levels": 38.0,
-              "options": "#minecraft:exclusive_set/armor"
-            }
-          ],
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 38,
+            "options": "#minecraft:exclusive_set/armor"
+          },
           "name": "minecraft:netherite_helmet",
           "weight": 15
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:enchant_with_levels",
-              "levels": 38.0,
-              "options": "#minecraft:exclusive_set/armor"
-            }
-          ],
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 38,
+            "options": "#minecraft:exclusive_set/armor"
+          },
           "name": "minecraft:copper_chestplate",
           "weight": 3
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:enchant_with_levels",
-              "levels": 38.0,
-              "options": "#minecraft:exclusive_set/armor"
-            }
-          ],
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 38,
+            "options": "#minecraft:exclusive_set/armor"
+          },
           "name": "minecraft:iron_chestplate",
           "weight": 12
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:enchant_with_levels",
-              "levels": 38.0,
-              "options": "#minecraft:exclusive_set/armor"
-            }
-          ],
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 38,
+            "options": "#minecraft:exclusive_set/armor"
+          },
           "name": "minecraft:diamond_chestplate",
           "weight": 70
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:enchant_with_levels",
-              "levels": 38.0,
-              "options": "#minecraft:exclusive_set/armor"
-            }
-          ],
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 38,
+            "options": "#minecraft:exclusive_set/armor"
+          },
           "name": "minecraft:netherite_chestplate",
           "weight": 15
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:enchant_with_levels",
-              "levels": 38.0,
-              "options": "#minecraft:exclusive_set/armor"
-            }
-          ],
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 38,
+            "options": "#minecraft:exclusive_set/armor"
+          },
           "name": "minecraft:copper_leggings",
           "weight": 3
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:enchant_with_levels",
-              "levels": 38.0,
-              "options": "#minecraft:exclusive_set/armor"
-            }
-          ],
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 38,
+            "options": "#minecraft:exclusive_set/armor"
+          },
           "name": "minecraft:iron_leggings",
           "weight": 12
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:enchant_with_levels",
-              "levels": 38.0,
-              "options": "#minecraft:exclusive_set/armor"
-            }
-          ],
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 38,
+            "options": "#minecraft:exclusive_set/armor"
+          },
           "name": "minecraft:diamond_leggings",
           "weight": 70
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:enchant_with_levels",
-              "levels": 38.0,
-              "options": "#minecraft:exclusive_set/armor"
-            }
-          ],
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 38,
+            "options": "#minecraft:exclusive_set/armor"
+          },
           "name": "minecraft:netherite_leggings",
           "weight": 15
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:enchant_with_levels",
-              "levels": 38.0,
-              "options": "#minecraft:exclusive_set/armor"
-            }
-          ],
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 38,
+            "options": "#minecraft:exclusive_set/armor"
+          },
           "name": "minecraft:copper_boots",
           "weight": 3
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:enchant_with_levels",
-              "levels": 38.0,
-              "options": "#minecraft:exclusive_set/armor"
-            }
-          ],
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 38,
+            "options": "#minecraft:exclusive_set/armor"
+          },
           "name": "minecraft:iron_boots",
           "weight": 12
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:enchant_with_levels",
-              "levels": 38.0,
-              "options": "#minecraft:exclusive_set/armor"
-            }
-          ],
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 38,
+            "options": "#minecraft:exclusive_set/armor"
+          },
           "name": "minecraft:diamond_boots",
           "weight": 70
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:enchant_with_levels",
-              "levels": 38.0,
-              "options": "#minecraft:exclusive_set/armor"
-            }
-          ],
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 38,
+            "options": "#minecraft:exclusive_set/armor"
+          },
           "name": "minecraft:netherite_boots",
           "weight": 15
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:enchant_with_levels",
-              "levels": 38.0,
-              "options": "#minecraft:exclusive_set/bow"
-            }
-          ],
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 38,
+            "options": "#minecraft:exclusive_set/bow"
+          },
           "name": "minecraft:bow",
           "weight": 100
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "function": "minecraft:enchant_with_levels",
-              "levels": 38.0,
-              "options": "#minecraft:exclusive_set/crossbow"
-            }
-          ],
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 38,
+            "options": "#minecraft:exclusive_set/crossbow"
+          },
           "name": "minecraft:crossbow",
           "weight": 100
         }
       ],
-      "rolls": 1.0
+      "rolls": 1
     },
     {
       "entries": [
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "count": {
-                "type": "minecraft:uniform",
-                "max": 3.0,
-                "min": 1.0
-              },
-              "function": "minecraft:set_count"
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "max": 3,
+              "min": 1
             }
-          ],
+          },
           "name": "minecraft:copper_ingot",
           "weight": 3
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "count": {
-                "type": "minecraft:uniform",
-                "max": 3.0,
-                "min": 1.0
-              },
-              "function": "minecraft:set_count"
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "max": 3,
+              "min": 1
             }
-          ],
+          },
           "name": "minecraft:iron_ingot",
           "weight": 12
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "count": {
-                "type": "minecraft:uniform",
-                "max": 3.0,
-                "min": 1.0
-              },
-              "function": "minecraft:set_count"
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "max": 3,
+              "min": 1
             }
-          ],
+          },
           "name": "minecraft:diamond",
           "weight": 70
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "count": {
-                "type": "minecraft:uniform",
-                "max": 3.0,
-                "min": 1.0
-              },
-              "function": "minecraft:set_count"
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "max": 3,
+              "min": 1
             }
-          ],
+          },
           "name": "minecraft:netherite_scrap",
           "weight": 8
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "count": {
-                "type": "minecraft:uniform",
-                "max": 3.0,
-                "min": 1.0
-              },
-              "function": "minecraft:set_count"
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "max": 3,
+              "min": 1
             }
-          ],
+          },
           "name": "minecraft:gold_ingot",
           "weight": 7
         }
       ],
-      "rolls": 4.0
+      "rolls": 4
     },
     {
       "entries": [
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "count": {
-                "type": "minecraft:uniform",
-                "max": 2.0,
-                "min": 1.0
-              },
-              "function": "minecraft:set_count"
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "max": 2,
+              "min": 1
             }
-          ],
+          },
           "name": "minecraft:golden_apple"
         }
       ],
-      "rolls": 1.0
+      "rolls": 1
     },
     {
       "entries": [
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "count": {
-                "type": "minecraft:uniform",
-                "max": 5.0,
-                "min": 2.0
-              },
-              "function": "minecraft:set_count"
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "max": 5,
+              "min": 2
             }
-          ],
+          },
           "name": "minecraft:experience_bottle"
         }
       ],
-      "rolls": 1.0
+      "rolls": 1
     },
     {
       "entries": [
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "enchantments": {
-                "procedural_dungeon:venom": 3.0
-              },
-              "function": "minecraft:set_enchantments"
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "procedural_dungeon:venom": 3
             }
-          ],
+          },
           "name": "minecraft:book",
           "weight": 3
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "enchantments": {
-                "procedural_dungeon:withering": 3.0
-              },
-              "function": "minecraft:set_enchantments"
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "procedural_dungeon:withering": 3
             }
-          ],
+          },
           "name": "minecraft:book",
           "weight": 3
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "enchantments": {
-                "procedural_dungeon:crippling": 3.0
-              },
-              "function": "minecraft:set_enchantments"
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "procedural_dungeon:crippling": 3
             }
-          ],
+          },
           "name": "minecraft:book",
           "weight": 3
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "enchantments": {
-                "procedural_dungeon:blinding": 3.0
-              },
-              "function": "minecraft:set_enchantments"
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "procedural_dungeon:blinding": 3
             }
-          ],
+          },
           "name": "minecraft:book",
           "weight": 3
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "enchantments": {
-                "procedural_dungeon:eclipse": 3.0
-              },
-              "function": "minecraft:set_enchantments"
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "procedural_dungeon:eclipse": 3
             }
-          ],
+          },
           "name": "minecraft:book",
           "weight": 3
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "enchantments": {
-                "procedural_dungeon:famine": 3.0
-              },
-              "function": "minecraft:set_enchantments"
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "procedural_dungeon:famine": 3
             }
-          ],
+          },
           "name": "minecraft:book",
           "weight": 3
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "enchantments": {
-                "procedural_dungeon:infestation": 3.0
-              },
-              "function": "minecraft:set_enchantments"
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "procedural_dungeon:infestation": 3
             }
-          ],
+          },
           "name": "minecraft:book",
           "weight": 3
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "enchantments": {
-                "procedural_dungeon:updraft": 3.0
-              },
-              "function": "minecraft:set_enchantments"
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "procedural_dungeon:updraft": 3
             }
-          ],
+          },
           "name": "minecraft:book",
           "weight": 3
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "enchantments": {
-                "procedural_dungeon:drifting": 3.0
-              },
-              "function": "minecraft:set_enchantments"
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "procedural_dungeon:drifting": 3
             }
-          ],
+          },
           "name": "minecraft:book",
           "weight": 3
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "enchantments": {
-                "procedural_dungeon:sapping": 3.0
-              },
-              "function": "minecraft:set_enchantments"
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "procedural_dungeon:sapping": 3
             }
-          ],
+          },
           "name": "minecraft:book",
           "weight": 3
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "enchantments": {
-                "procedural_dungeon:vertigo": 3.0
-              },
-              "function": "minecraft:set_enchantments"
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "procedural_dungeon:vertigo": 3
             }
-          ],
+          },
           "name": "minecraft:book",
           "weight": 3
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "enchantments": {
-                "procedural_dungeon:oozing": 3.0
-              },
-              "function": "minecraft:set_enchantments"
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "procedural_dungeon:oozing": 3
             }
-          ],
+          },
           "name": "minecraft:book",
           "weight": 3
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "enchantments": {
-                "procedural_dungeon:enfeebling": 3.0
-              },
-              "function": "minecraft:set_enchantments"
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "procedural_dungeon:enfeebling": 3
             }
-          ],
+          },
           "name": "minecraft:book",
           "weight": 3
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "enchantments": {
-                "procedural_dungeon:siphon": 2.0
-              },
-              "function": "minecraft:set_enchantments"
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "procedural_dungeon:siphon": 2
             }
-          ],
+          },
           "name": "minecraft:book",
           "weight": 2
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "enchantments": {
-                "procedural_dungeon:warding": 3.0
-              },
-              "function": "minecraft:set_enchantments"
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "procedural_dungeon:warding": 3
             }
-          ],
+          },
           "name": "minecraft:book",
           "weight": 2
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "enchantments": {
-                "procedural_dungeon:bloodlust": 2.0
-              },
-              "function": "minecraft:set_enchantments"
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "procedural_dungeon:bloodlust": 2
             }
-          ],
+          },
           "name": "minecraft:book",
           "weight": 2
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "enchantments": {
-                "procedural_dungeon:insight": 3.0
-              },
-              "function": "minecraft:set_enchantments"
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "procedural_dungeon:insight": 3
             }
-          ],
+          },
           "name": "minecraft:book",
           "weight": 2
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "enchantments": {
-                "procedural_dungeon:pyre": 3.0
-              },
-              "function": "minecraft:set_enchantments"
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "procedural_dungeon:pyre": 3
             }
-          ],
+          },
           "name": "minecraft:book",
           "weight": 2
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "enchantments": {
-                "procedural_dungeon:plague": 3.0
-              },
-              "function": "minecraft:set_enchantments"
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "procedural_dungeon:plague": 3
             }
-          ],
+          },
           "name": "minecraft:book",
           "weight": 2
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "enchantments": {
-                "procedural_dungeon:dread": 3.0
-              },
-              "function": "minecraft:set_enchantments"
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "procedural_dungeon:dread": 3
             }
-          ],
+          },
           "name": "minecraft:book",
           "weight": 2
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "enchantments": {
-                "procedural_dungeon:bane_of_the_deep": 4.0
-              },
-              "function": "minecraft:set_enchantments"
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "procedural_dungeon:bane_of_the_deep": 4
             }
-          ],
+          },
           "name": "minecraft:book",
           "weight": 2
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "enchantments": {
-                "procedural_dungeon:bane_of_the_nether": 4.0
-              },
-              "function": "minecraft:set_enchantments"
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "procedural_dungeon:bane_of_the_nether": 4
             }
-          ],
+          },
           "name": "minecraft:book",
           "weight": 2
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "enchantments": {
-                "procedural_dungeon:bane_of_the_end": 4.0
-              },
-              "function": "minecraft:set_enchantments"
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "procedural_dungeon:bane_of_the_end": 4
             }
-          ],
+          },
           "name": "minecraft:book",
           "weight": 2
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "enchantments": {
-                "procedural_dungeon:bane_of_illagers": 4.0
-              },
-              "function": "minecraft:set_enchantments"
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "procedural_dungeon:bane_of_illagers": 4
             }
-          ],
+          },
           "name": "minecraft:book",
           "weight": 2
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "enchantments": {
-                "procedural_dungeon:duelist": 4.0
-              },
-              "function": "minecraft:set_enchantments"
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "procedural_dungeon:duelist": 4
             }
-          ],
+          },
           "name": "minecraft:book",
           "weight": 2
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "enchantments": {
-                "minecraft:sharpness": 6.0
-              },
-              "function": "minecraft:set_enchantments"
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "minecraft:sharpness": 6
             }
-          ],
+          },
           "name": "minecraft:book",
           "weight": 2
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "enchantments": {
-                "minecraft:protection": 5.0
-              },
-              "function": "minecraft:set_enchantments"
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "minecraft:protection": 5
             }
-          ],
+          },
           "name": "minecraft:book",
           "weight": 2
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "enchantments": {
-                "minecraft:power": 6.0
-              },
-              "function": "minecraft:set_enchantments"
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "minecraft:power": 6
             }
-          ],
+          },
           "name": "minecraft:book",
           "weight": 2
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "enchantments": {
-                "minecraft:efficiency": 6.0
-              },
-              "function": "minecraft:set_enchantments"
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "minecraft:efficiency": 6
             }
-          ],
+          },
           "name": "minecraft:book",
           "weight": 2
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "enchantments": {
-                "minecraft:unbreaking": 4.0
-              },
-              "function": "minecraft:set_enchantments"
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "minecraft:unbreaking": 4
             }
-          ],
+          },
           "name": "minecraft:book",
           "weight": 2
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "enchantments": {
-                "minecraft:feather_falling": 5.0
-              },
-              "function": "minecraft:set_enchantments"
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "minecraft:feather_falling": 5
             }
-          ],
+          },
           "name": "minecraft:book",
           "weight": 2
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "enchantments": {
-                "minecraft:looting": 4.0
-              },
-              "function": "minecraft:set_enchantments"
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "minecraft:looting": 4
             }
-          ],
+          },
           "name": "minecraft:book",
           "weight": 2
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "enchantments": {
-                "minecraft:fortune": 4.0
-              },
-              "function": "minecraft:set_enchantments"
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "minecraft:fortune": 4
             }
-          ],
+          },
           "name": "minecraft:book",
           "weight": 2
         }
       ],
-      "rolls": 1.0
+      "rolls": 1
     },
     {
       "entries": [
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "count": {
-                "type": "minecraft:uniform",
-                "max": 2.0,
-                "min": 1.0
-              },
-              "function": "minecraft:set_count"
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "max": 2,
+              "min": 1
             }
-          ],
+          },
           "name": "minecraft:stone_bricks",
           "weight": 5
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "count": {
-                "type": "minecraft:uniform",
-                "max": 2.0,
-                "min": 1.0
-              },
-              "function": "minecraft:set_count"
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "max": 2,
+              "min": 1
             }
-          ],
+          },
           "name": "minecraft:cracked_stone_bricks",
           "weight": 3
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "count": {
-                "type": "minecraft:uniform",
-                "max": 2.0,
-                "min": 1.0
-              },
-              "function": "minecraft:set_count"
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "max": 2,
+              "min": 1
             }
-          ],
+          },
           "name": "minecraft:paper",
           "weight": 2
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "count": {
-                "type": "minecraft:uniform",
-                "max": 2.0,
-                "min": 1.0
-              },
-              "function": "minecraft:set_count"
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "max": 2,
+              "min": 1
             }
-          ],
+          },
           "name": "minecraft:ender_pearl"
         }
       ],
       "rolls": {
         "type": "minecraft:uniform",
-        "max": 1.0,
-        "min": 0.0
+        "max": 1,
+        "min": 0
       }
     }
   ]

@@ -5,67 +5,59 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "count": {
-                "type": "minecraft:uniform",
-                "max": 2.0,
-                "min": 1.0
-              },
-              "function": "minecraft:set_count"
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "max": 2,
+              "min": 1
             }
-          ],
+          },
           "name": "minecraft:stick",
           "weight": 3
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "count": {
-                "type": "minecraft:uniform",
-                "max": 2.0,
-                "min": 1.0
-              },
-              "function": "minecraft:set_count"
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "max": 2,
+              "min": 1
             }
-          ],
+          },
           "name": "minecraft:flint",
           "weight": 2
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "count": {
-                "type": "minecraft:uniform",
-                "max": 2.0,
-                "min": 1.0
-              },
-              "function": "minecraft:set_count"
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "max": 2,
+              "min": 1
             }
-          ],
+          },
           "name": "minecraft:bone"
         },
         {
           "type": "minecraft:item",
-          "functions": [
-            {
-              "count": {
-                "type": "minecraft:uniform",
-                "max": 2.0,
-                "min": 1.0
-              },
-              "function": "minecraft:set_count"
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "max": 2,
+              "min": 1
             }
-          ],
+          },
           "name": "minecraft:string"
         }
       ],
       "rolls": {
         "type": "minecraft:uniform",
-        "max": 3.0,
-        "min": 0.0
+        "max": 3,
+        "min": 0
       }
     },
     {
@@ -78,17 +70,15 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#procedural_dungeon:loot_options/damage"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#procedural_dungeon:loot_options/damage"
+                    },
                     "name": "minecraft:wooden_sword"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -102,17 +92,15 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#procedural_dungeon:loot_options/damage"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#procedural_dungeon:loot_options/damage"
+                    },
                     "name": "minecraft:copper_sword"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -126,17 +114,15 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#procedural_dungeon:loot_options/damage"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#procedural_dungeon:loot_options/damage"
+                    },
                     "name": "minecraft:iron_sword"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -150,17 +136,15 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#procedural_dungeon:loot_options/damage"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#procedural_dungeon:loot_options/damage"
+                    },
                     "name": "minecraft:diamond_sword"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -174,17 +158,15 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#procedural_dungeon:loot_options/damage"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#procedural_dungeon:loot_options/damage"
+                    },
                     "name": "minecraft:netherite_sword"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -198,17 +180,15 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#procedural_dungeon:loot_options/damage"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#procedural_dungeon:loot_options/damage"
+                    },
                     "name": "minecraft:wooden_axe"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -222,17 +202,15 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#procedural_dungeon:loot_options/damage"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#procedural_dungeon:loot_options/damage"
+                    },
                     "name": "minecraft:copper_axe"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -246,17 +224,15 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#procedural_dungeon:loot_options/damage"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#procedural_dungeon:loot_options/damage"
+                    },
                     "name": "minecraft:iron_axe"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -270,17 +246,15 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#procedural_dungeon:loot_options/damage"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#procedural_dungeon:loot_options/damage"
+                    },
                     "name": "minecraft:diamond_axe"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -294,17 +268,15 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#procedural_dungeon:loot_options/damage"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#procedural_dungeon:loot_options/damage"
+                    },
                     "name": "minecraft:netherite_axe"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -318,17 +290,15 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#minecraft:exclusive_set/bow"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#minecraft:exclusive_set/bow"
+                    },
                     "name": "minecraft:bow"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -342,17 +312,15 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#minecraft:exclusive_set/crossbow"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#minecraft:exclusive_set/crossbow"
+                    },
                     "name": "minecraft:crossbow"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -366,33 +334,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#procedural_dungeon:loot_options/damage"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#procedural_dungeon:loot_options/damage"
+                    },
                     "name": "minecraft:wooden_sword"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#procedural_dungeon:loot_options/damage"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#procedural_dungeon:loot_options/damage"
+                    },
                     "name": "minecraft:wooden_axe"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           }
@@ -405,33 +369,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#procedural_dungeon:loot_options/damage"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#procedural_dungeon:loot_options/damage"
+                    },
                     "name": "minecraft:wooden_sword"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#procedural_dungeon:loot_options/damage"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#procedural_dungeon:loot_options/damage"
+                    },
                     "name": "minecraft:copper_axe"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           }
@@ -444,33 +404,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#procedural_dungeon:loot_options/damage"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#procedural_dungeon:loot_options/damage"
+                    },
                     "name": "minecraft:wooden_sword"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#procedural_dungeon:loot_options/damage"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#procedural_dungeon:loot_options/damage"
+                    },
                     "name": "minecraft:iron_axe"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -484,33 +440,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#procedural_dungeon:loot_options/damage"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#procedural_dungeon:loot_options/damage"
+                    },
                     "name": "minecraft:wooden_sword"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#procedural_dungeon:loot_options/damage"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#procedural_dungeon:loot_options/damage"
+                    },
                     "name": "minecraft:diamond_axe"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           }
@@ -523,33 +475,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#procedural_dungeon:loot_options/damage"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#procedural_dungeon:loot_options/damage"
+                    },
                     "name": "minecraft:wooden_sword"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#procedural_dungeon:loot_options/damage"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#procedural_dungeon:loot_options/damage"
+                    },
                     "name": "minecraft:netherite_axe"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           }
@@ -562,33 +510,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#procedural_dungeon:loot_options/damage"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#procedural_dungeon:loot_options/damage"
+                    },
                     "name": "minecraft:copper_sword"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#procedural_dungeon:loot_options/damage"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#procedural_dungeon:loot_options/damage"
+                    },
                     "name": "minecraft:wooden_axe"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           }
@@ -601,33 +545,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#procedural_dungeon:loot_options/damage"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#procedural_dungeon:loot_options/damage"
+                    },
                     "name": "minecraft:copper_sword"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#procedural_dungeon:loot_options/damage"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#procedural_dungeon:loot_options/damage"
+                    },
                     "name": "minecraft:copper_axe"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -641,33 +581,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#procedural_dungeon:loot_options/damage"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#procedural_dungeon:loot_options/damage"
+                    },
                     "name": "minecraft:copper_sword"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#procedural_dungeon:loot_options/damage"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#procedural_dungeon:loot_options/damage"
+                    },
                     "name": "minecraft:iron_axe"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -681,33 +617,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#procedural_dungeon:loot_options/damage"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#procedural_dungeon:loot_options/damage"
+                    },
                     "name": "minecraft:copper_sword"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#procedural_dungeon:loot_options/damage"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#procedural_dungeon:loot_options/damage"
+                    },
                     "name": "minecraft:diamond_axe"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -721,33 +653,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#procedural_dungeon:loot_options/damage"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#procedural_dungeon:loot_options/damage"
+                    },
                     "name": "minecraft:copper_sword"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#procedural_dungeon:loot_options/damage"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#procedural_dungeon:loot_options/damage"
+                    },
                     "name": "minecraft:netherite_axe"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           }
@@ -760,33 +688,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#procedural_dungeon:loot_options/damage"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#procedural_dungeon:loot_options/damage"
+                    },
                     "name": "minecraft:iron_sword"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#procedural_dungeon:loot_options/damage"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#procedural_dungeon:loot_options/damage"
+                    },
                     "name": "minecraft:wooden_axe"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -800,33 +724,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#procedural_dungeon:loot_options/damage"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#procedural_dungeon:loot_options/damage"
+                    },
                     "name": "minecraft:iron_sword"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#procedural_dungeon:loot_options/damage"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#procedural_dungeon:loot_options/damage"
+                    },
                     "name": "minecraft:copper_axe"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -840,33 +760,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#procedural_dungeon:loot_options/damage"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#procedural_dungeon:loot_options/damage"
+                    },
                     "name": "minecraft:iron_sword"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#procedural_dungeon:loot_options/damage"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#procedural_dungeon:loot_options/damage"
+                    },
                     "name": "minecraft:iron_axe"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -880,33 +796,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#procedural_dungeon:loot_options/damage"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#procedural_dungeon:loot_options/damage"
+                    },
                     "name": "minecraft:iron_sword"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#procedural_dungeon:loot_options/damage"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#procedural_dungeon:loot_options/damage"
+                    },
                     "name": "minecraft:diamond_axe"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -920,33 +832,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#procedural_dungeon:loot_options/damage"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#procedural_dungeon:loot_options/damage"
+                    },
                     "name": "minecraft:iron_sword"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#procedural_dungeon:loot_options/damage"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#procedural_dungeon:loot_options/damage"
+                    },
                     "name": "minecraft:netherite_axe"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -960,33 +868,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#procedural_dungeon:loot_options/damage"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#procedural_dungeon:loot_options/damage"
+                    },
                     "name": "minecraft:diamond_sword"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#procedural_dungeon:loot_options/damage"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#procedural_dungeon:loot_options/damage"
+                    },
                     "name": "minecraft:wooden_axe"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           }
@@ -999,33 +903,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#procedural_dungeon:loot_options/damage"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#procedural_dungeon:loot_options/damage"
+                    },
                     "name": "minecraft:diamond_sword"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#procedural_dungeon:loot_options/damage"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#procedural_dungeon:loot_options/damage"
+                    },
                     "name": "minecraft:copper_axe"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -1039,33 +939,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#procedural_dungeon:loot_options/damage"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#procedural_dungeon:loot_options/damage"
+                    },
                     "name": "minecraft:diamond_sword"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#procedural_dungeon:loot_options/damage"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#procedural_dungeon:loot_options/damage"
+                    },
                     "name": "minecraft:iron_axe"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -1079,33 +975,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#procedural_dungeon:loot_options/damage"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#procedural_dungeon:loot_options/damage"
+                    },
                     "name": "minecraft:diamond_sword"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#procedural_dungeon:loot_options/damage"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#procedural_dungeon:loot_options/damage"
+                    },
                     "name": "minecraft:diamond_axe"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -1119,33 +1011,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#procedural_dungeon:loot_options/damage"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#procedural_dungeon:loot_options/damage"
+                    },
                     "name": "minecraft:diamond_sword"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#procedural_dungeon:loot_options/damage"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#procedural_dungeon:loot_options/damage"
+                    },
                     "name": "minecraft:netherite_axe"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           }
@@ -1158,33 +1046,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#procedural_dungeon:loot_options/damage"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#procedural_dungeon:loot_options/damage"
+                    },
                     "name": "minecraft:netherite_sword"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#procedural_dungeon:loot_options/damage"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#procedural_dungeon:loot_options/damage"
+                    },
                     "name": "minecraft:wooden_axe"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           }
@@ -1197,33 +1081,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#procedural_dungeon:loot_options/damage"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#procedural_dungeon:loot_options/damage"
+                    },
                     "name": "minecraft:netherite_sword"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#procedural_dungeon:loot_options/damage"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#procedural_dungeon:loot_options/damage"
+                    },
                     "name": "minecraft:copper_axe"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           }
@@ -1236,33 +1116,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#procedural_dungeon:loot_options/damage"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#procedural_dungeon:loot_options/damage"
+                    },
                     "name": "minecraft:netherite_sword"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#procedural_dungeon:loot_options/damage"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#procedural_dungeon:loot_options/damage"
+                    },
                     "name": "minecraft:iron_axe"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -1276,33 +1152,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#procedural_dungeon:loot_options/damage"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#procedural_dungeon:loot_options/damage"
+                    },
                     "name": "minecraft:netherite_sword"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#procedural_dungeon:loot_options/damage"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#procedural_dungeon:loot_options/damage"
+                    },
                     "name": "minecraft:diamond_axe"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           }
@@ -1315,33 +1187,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#procedural_dungeon:loot_options/damage"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#procedural_dungeon:loot_options/damage"
+                    },
                     "name": "minecraft:netherite_sword"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#procedural_dungeon:loot_options/damage"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#procedural_dungeon:loot_options/damage"
+                    },
                     "name": "minecraft:netherite_axe"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           }
@@ -1354,33 +1222,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#procedural_dungeon:loot_options/damage"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#procedural_dungeon:loot_options/damage"
+                    },
                     "name": "minecraft:wooden_sword"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#minecraft:exclusive_set/bow"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#minecraft:exclusive_set/bow"
+                    },
                     "name": "minecraft:bow"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -1394,33 +1258,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#procedural_dungeon:loot_options/damage"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#procedural_dungeon:loot_options/damage"
+                    },
                     "name": "minecraft:copper_sword"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#minecraft:exclusive_set/bow"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#minecraft:exclusive_set/bow"
+                    },
                     "name": "minecraft:bow"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -1434,33 +1294,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#procedural_dungeon:loot_options/damage"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#procedural_dungeon:loot_options/damage"
+                    },
                     "name": "minecraft:iron_sword"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#minecraft:exclusive_set/bow"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#minecraft:exclusive_set/bow"
+                    },
                     "name": "minecraft:bow"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -1474,33 +1330,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#procedural_dungeon:loot_options/damage"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#procedural_dungeon:loot_options/damage"
+                    },
                     "name": "minecraft:diamond_sword"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#minecraft:exclusive_set/bow"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#minecraft:exclusive_set/bow"
+                    },
                     "name": "minecraft:bow"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -1514,33 +1366,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#procedural_dungeon:loot_options/damage"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#procedural_dungeon:loot_options/damage"
+                    },
                     "name": "minecraft:netherite_sword"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#minecraft:exclusive_set/bow"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#minecraft:exclusive_set/bow"
+                    },
                     "name": "minecraft:bow"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -1554,33 +1402,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#procedural_dungeon:loot_options/damage"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#procedural_dungeon:loot_options/damage"
+                    },
                     "name": "minecraft:wooden_sword"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#minecraft:exclusive_set/crossbow"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#minecraft:exclusive_set/crossbow"
+                    },
                     "name": "minecraft:crossbow"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -1594,33 +1438,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#procedural_dungeon:loot_options/damage"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#procedural_dungeon:loot_options/damage"
+                    },
                     "name": "minecraft:copper_sword"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#minecraft:exclusive_set/crossbow"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#minecraft:exclusive_set/crossbow"
+                    },
                     "name": "minecraft:crossbow"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -1634,33 +1474,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#procedural_dungeon:loot_options/damage"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#procedural_dungeon:loot_options/damage"
+                    },
                     "name": "minecraft:iron_sword"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#minecraft:exclusive_set/crossbow"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#minecraft:exclusive_set/crossbow"
+                    },
                     "name": "minecraft:crossbow"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -1674,33 +1510,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#procedural_dungeon:loot_options/damage"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#procedural_dungeon:loot_options/damage"
+                    },
                     "name": "minecraft:diamond_sword"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#minecraft:exclusive_set/crossbow"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#minecraft:exclusive_set/crossbow"
+                    },
                     "name": "minecraft:crossbow"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -1714,33 +1546,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#procedural_dungeon:loot_options/damage"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#procedural_dungeon:loot_options/damage"
+                    },
                     "name": "minecraft:netherite_sword"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#minecraft:exclusive_set/crossbow"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#minecraft:exclusive_set/crossbow"
+                    },
                     "name": "minecraft:crossbow"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -1754,33 +1582,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#procedural_dungeon:loot_options/damage"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#procedural_dungeon:loot_options/damage"
+                    },
                     "name": "minecraft:wooden_axe"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#minecraft:exclusive_set/bow"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#minecraft:exclusive_set/bow"
+                    },
                     "name": "minecraft:bow"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -1794,33 +1618,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#procedural_dungeon:loot_options/damage"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#procedural_dungeon:loot_options/damage"
+                    },
                     "name": "minecraft:copper_axe"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#minecraft:exclusive_set/bow"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#minecraft:exclusive_set/bow"
+                    },
                     "name": "minecraft:bow"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -1834,33 +1654,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#procedural_dungeon:loot_options/damage"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#procedural_dungeon:loot_options/damage"
+                    },
                     "name": "minecraft:iron_axe"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#minecraft:exclusive_set/bow"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#minecraft:exclusive_set/bow"
+                    },
                     "name": "minecraft:bow"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -1874,33 +1690,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#procedural_dungeon:loot_options/damage"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#procedural_dungeon:loot_options/damage"
+                    },
                     "name": "minecraft:diamond_axe"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#minecraft:exclusive_set/bow"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#minecraft:exclusive_set/bow"
+                    },
                     "name": "minecraft:bow"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -1914,33 +1726,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#procedural_dungeon:loot_options/damage"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#procedural_dungeon:loot_options/damage"
+                    },
                     "name": "minecraft:netherite_axe"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#minecraft:exclusive_set/bow"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#minecraft:exclusive_set/bow"
+                    },
                     "name": "minecraft:bow"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -1954,33 +1762,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#procedural_dungeon:loot_options/damage"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#procedural_dungeon:loot_options/damage"
+                    },
                     "name": "minecraft:wooden_axe"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#minecraft:exclusive_set/crossbow"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#minecraft:exclusive_set/crossbow"
+                    },
                     "name": "minecraft:crossbow"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -1994,33 +1798,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#procedural_dungeon:loot_options/damage"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#procedural_dungeon:loot_options/damage"
+                    },
                     "name": "minecraft:copper_axe"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#minecraft:exclusive_set/crossbow"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#minecraft:exclusive_set/crossbow"
+                    },
                     "name": "minecraft:crossbow"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -2034,33 +1834,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#procedural_dungeon:loot_options/damage"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#procedural_dungeon:loot_options/damage"
+                    },
                     "name": "minecraft:iron_axe"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#minecraft:exclusive_set/crossbow"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#minecraft:exclusive_set/crossbow"
+                    },
                     "name": "minecraft:crossbow"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -2074,33 +1870,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#procedural_dungeon:loot_options/damage"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#procedural_dungeon:loot_options/damage"
+                    },
                     "name": "minecraft:diamond_axe"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#minecraft:exclusive_set/crossbow"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#minecraft:exclusive_set/crossbow"
+                    },
                     "name": "minecraft:crossbow"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -2114,33 +1906,29 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#procedural_dungeon:loot_options/damage"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#procedural_dungeon:loot_options/damage"
+                    },
                     "name": "minecraft:netherite_axe"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#minecraft:exclusive_set/crossbow"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#minecraft:exclusive_set/crossbow"
+                    },
                     "name": "minecraft:crossbow"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
@@ -2154,40 +1942,36 @@
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#minecraft:exclusive_set/bow"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#minecraft:exclusive_set/bow"
+                    },
                     "name": "minecraft:bow"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               },
               {
                 "entries": [
                   {
                     "type": "minecraft:item",
-                    "functions": [
-                      {
-                        "function": "minecraft:enchant_with_levels",
-                        "levels": 20.0,
-                        "options": "#minecraft:exclusive_set/crossbow"
-                      }
-                    ],
+                    "modifier": {
+                      "type": "minecraft:enchant_with_levels",
+                      "levels": 20,
+                      "options": "#minecraft:exclusive_set/crossbow"
+                    },
                     "name": "minecraft:crossbow"
                   }
                 ],
-                "rolls": 1.0
+                "rolls": 1
               }
             ]
           },
           "weight": 167
         }
       ],
-      "rolls": 1.0
+      "rolls": 1
     }
   ]
 }

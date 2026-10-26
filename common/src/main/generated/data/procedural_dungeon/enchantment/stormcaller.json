@@ -22,9 +22,10 @@
         },
         "enchanted": "attacker",
         "requirements": {
-          "condition": "minecraft:all_of",
+          "type": "minecraft:all_of",
           "terms": [
             {
+              "type": "minecraft:random_chance",
               "chance": {
                 "type": "minecraft:enchantment_level",
                 "amount": {
@@ -32,11 +33,10 @@
                   "base": 0.15,
                   "per_level_above_first": 0.15
                 }
-              },
-              "condition": "minecraft:random_chance"
+              }
             },
             {
-              "condition": "minecraft:entity_properties",
+              "type": "minecraft:entity_properties",
               "entity": "attacker",
               "predicate": {
                 "minecraft:distance": {
@@ -97,9 +97,10 @@
         },
         "enchanted": "attacker",
         "requirements": {
-          "condition": "minecraft:all_of",
+          "type": "minecraft:all_of",
           "terms": [
             {
+              "type": "minecraft:random_chance",
               "chance": {
                 "type": "minecraft:enchantment_level",
                 "amount": {
@@ -107,13 +108,12 @@
                   "base": 0.15,
                   "per_level_above_first": 0.15
                 }
-              },
-              "condition": "minecraft:random_chance"
+              }
             },
             {
-              "condition": "minecraft:inverted",
+              "type": "minecraft:inverted",
               "term": {
-                "condition": "minecraft:entity_properties",
+                "type": "minecraft:entity_properties",
                 "entity": "attacker",
                 "predicate": {
                   "minecraft:distance": {
