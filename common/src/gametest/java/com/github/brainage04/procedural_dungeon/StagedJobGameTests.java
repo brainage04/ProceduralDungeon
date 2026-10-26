@@ -56,6 +56,7 @@ import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -949,7 +950,8 @@ public final class StagedJobGameTests {
                 "The first piece must still wait for its chunk");
         // A player builds in the next piece's chunk while the job waits.
         level.setBlock(build, Blocks.GOLD_BLOCK.defaultBlockState(), UPDATE_SILENTLY);
-        level.getChunkAt(build).incrementInhabitedTime(20L * 60L * 5L);
+        ChunkAccess buildChunk = level.getChunkAt(build);
+        buildChunk.setInhabitedTime(buildChunk.getInhabitedTime() + 20L * 60L * 5L);
         // Then the waited-for chunk arrives (loaded here: GameTest servers sprint, so asynchronous
         // worldgen would race the tick deadline).
         holdChunks(level, first.boundingBox());
