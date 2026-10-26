@@ -314,7 +314,7 @@ public final class MechanicsGameTests {
                 state,
                 level.structureManager(),
                 chunk,
-                level.getStructureManager(),
+                level.getStructureTemplateManager(),
                 dimension);
         return chunk.getAllStarts().entrySet().stream()
                 .anyMatch(

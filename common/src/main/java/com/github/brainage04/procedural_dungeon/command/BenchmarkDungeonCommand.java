@@ -336,7 +336,7 @@ public class BenchmarkDungeonCommand {
                 chunkGenerator,
                 chunkGenerator.getBiomeSource(),
                 level.getChunkSource().randomState(),
-                level.getStructureManager(),
+                level.getStructureTemplateManager(),
                 level.getSeed(),
                 chunkPos,
                 level,

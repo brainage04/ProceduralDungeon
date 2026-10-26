@@ -227,7 +227,7 @@ public final class DungeonLocksCommand {
         marker.setWidth(1.0F);
         marker.setHeight(1.0F);
         marker.noPhysics = true;
-        marker.setInvulnerable(true);
+        marker.setPermanentlyInvulnerable(true);
         marker.setSilent(true);
         marker.setGlowingTag(true);
         marker.addTag(REVEAL_MARKER_TAG);

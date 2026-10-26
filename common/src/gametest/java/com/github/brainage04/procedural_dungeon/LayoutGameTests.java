@@ -380,10 +380,10 @@ public final class LayoutGameTests {
                         minibossPos,
                         Rotation.CLOCKWISE_90,
                         miniboss.getBoundingBox(
-                                level.getStructureManager(), minibossPos, Rotation.CLOCKWISE_90),
+                                level.getStructureTemplateManager(), minibossPos, Rotation.CLOCKWISE_90),
                         0));
 
-        StructureTemplateManager templates = level.getStructureManager();
+        StructureTemplateManager templates = level.getStructureTemplateManager();
         for (StagedDungeonPieceSpec room : rooms) {
             BoundingBox box = room.boundingBox();
             BoundingBox solid = box.inflatedBy(1);
@@ -665,7 +665,7 @@ public final class LayoutGameTests {
                                     generator,
                                     biomeSource,
                                     randomState,
-                                    level.getStructureManager(),
+                                    level.getStructureTemplateManager(),
                                     seed,
                                     chunk,
                                     0,
@@ -713,7 +713,7 @@ public final class LayoutGameTests {
      */
     public static void geometryCachesFollowReloadedTemplates(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        StructureTemplateManager templates = level.getStructureManager();
+        StructureTemplateManager templates = level.getStructureTemplateManager();
         Identifier probe = ProceduralDungeon.of("gametest/geometry_cache_probe");
         var blocks = level.holderLookup(Registries.BLOCK);
         StructureTemplate vault = templates.getOrCreate(DungeonProgressionRooms.BOSS_KEY_VAULT);
@@ -785,7 +785,7 @@ public final class LayoutGameTests {
                         generator,
                         generator.getBiomeSource(),
                         level.getChunkSource().randomState(),
-                        level.getStructureManager(),
+                        level.getStructureTemplateManager(),
                         level.getSeed(),
                         ChunkPos.containing(origin),
                         level,

@@ -516,7 +516,7 @@ public final class DungeonGameTestSuite {
                 .orElseThrow(() -> new AssertionError("The room pool must contain the spawner corridor"));
 
         BlockPos origin = helper.absolutePos(BlockPos.ZERO).offset(-2048, 0, 2048);
-        BoundingBox box = corridor.getBoundingBox(level.getStructureManager(), origin, Rotation.NONE);
+        BoundingBox box = corridor.getBoundingBox(level.getStructureTemplateManager(), origin, Rotation.NONE);
         StagedDungeonGenerationManager.placeSynchronously(
                 level,
                 List.of(new StagedDungeonPieceSpec(corridor, origin, Rotation.NONE, box, 0)),
@@ -1102,7 +1102,7 @@ public final class DungeonGameTestSuite {
         // The test world is kept between runs, so every run builds in fresh chunks, away from the last run's frames.
         int slot = PUZZLE_SLOTS.getAndIncrement();
         BlockPos origin = new BlockPos(PUZZLE_RUN_X + 64 * (slot % 16), 100, 12288 + 64 * (slot / 16));
-        BoundingBox box = element.getBoundingBox(level.getStructureManager(), origin, rotation);
+        BoundingBox box = element.getBoundingBox(level.getStructureTemplateManager(), origin, rotation);
         forceChunks(level, box, true);
         // A chunk only ticks blocks and entities once its eight neighbours are loaded too. Load them now rather than
         // leave them to asynchronous worldgen, which a sprinting GameTest server can outrun by the whole test.
@@ -1111,7 +1111,7 @@ public final class DungeonGameTestSuite {
                 level.getChunk(x, z);
             }
         }
-        element.place(level.getStructureManager(), level, level.structureManager(), level.getChunkSource().getGenerator(),
+        element.place(level.getStructureTemplateManager(), level, level.structureManager(), level.getChunkSource().getGenerator(),
                 origin, origin, rotation, box, RandomSource.create(0), LiquidSettings.IGNORE_WATERLOGGING, false);
         return new PlacedPuzzle(level, puzzle, origin, rotation, box);
     }

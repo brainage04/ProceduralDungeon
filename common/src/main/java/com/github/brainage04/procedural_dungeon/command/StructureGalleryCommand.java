@@ -124,7 +124,7 @@ public class StructureGalleryCommand {
     }
 
     private static BuildResult build(ServerLevel world, int spacing) {
-        StructureTemplateManager templateManager = world.getStructureManager();
+        StructureTemplateManager templateManager = world.getStructureTemplateManager();
         List<TemplateEntry> templates = baseTemplates(templateManager);
         if (templates.isEmpty()) {
             throw new IllegalStateException("No base procedural dungeon templates found.");

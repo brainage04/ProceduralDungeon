@@ -133,7 +133,7 @@ public class GenerateDungeonCommand {
                 chunkGenerator,
                 chunkGenerator.getBiomeSource(),
                 level.getChunkSource().randomState(),
-                level.getStructureManager(),
+                level.getStructureTemplateManager(),
                 level.getSeed(),
                 ChunkPos.containing(pos),
                 level,

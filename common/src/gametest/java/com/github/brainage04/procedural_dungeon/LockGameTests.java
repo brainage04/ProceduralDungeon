@@ -314,12 +314,12 @@ public final class LockGameTests {
                                                         "The sculk room pool must offer the targets puzzle")));
         BlockPos origin = nextOrigin(100);
         BoundingBox box =
-                element.getBoundingBox(level.getStructureManager(), origin, Rotation.NONE);
+                element.getBoundingBox(level.getStructureTemplateManager(), origin, Rotation.NONE);
         forceChunks(level, box, true);
         ServerPlayer player = survivalPlayer(helper);
         try {
             element.place(
-                    level.getStructureManager(),
+                    level.getStructureTemplateManager(),
                     level,
                     level.structureManager(),
                     level.getChunkSource().getGenerator(),
@@ -1070,7 +1070,7 @@ public final class LockGameTests {
                 }
                 BlockState state = level.getBlockState(pos);
                 if (state.isSolidRender()
-                        && state.getPistonPushReaction() == PushReaction.NORMAL
+                        && state.getPistonPushReaction() == PushReaction.PUSH_PULL
                         && !state.hasBlockEntity()
                         && level.getBlockState(pos.relative(inward(pos))).isAir()) {
                     walls.add(pos.immutable());

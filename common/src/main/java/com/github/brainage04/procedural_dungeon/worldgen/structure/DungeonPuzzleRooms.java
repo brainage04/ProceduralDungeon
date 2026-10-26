@@ -24,7 +24,7 @@ import net.minecraft.world.level.block.CrafterBlock;
 import net.minecraft.world.level.block.DiodeBlock;
 import net.minecraft.world.level.block.LeverBlock;
 import net.minecraft.world.level.block.NoteBlock;
-import net.minecraft.world.level.block.RedStoneWireBlock;
+import net.minecraft.world.level.block.RedstoneWireBlock;
 import net.minecraft.world.level.block.RedstoneTorchBlock;
 import net.minecraft.world.level.block.RepeaterBlock;
 import net.minecraft.world.level.block.Rotation;
@@ -183,7 +183,7 @@ public final class DungeonPuzzleRooms {
 
     private static boolean isRedstone(BlockState state) {
         Block block = state.getBlock();
-        return block instanceof RedStoneWireBlock
+        return block instanceof RedstoneWireBlock
                 || block instanceof DiodeBlock
                 || block instanceof RedstoneTorchBlock
                 || block instanceof LeverBlock

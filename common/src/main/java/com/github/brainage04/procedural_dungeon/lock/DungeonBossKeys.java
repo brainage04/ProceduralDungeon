@@ -286,7 +286,7 @@ public final class DungeonBossKeys {
         }
         BundleContents bundle = stack.get(DataComponents.BUNDLE_CONTENTS);
         if (bundle != null) {
-            bundle.itemCopyStream().forEach(inner -> forEachBoundKey(inner, action));
+            bundle.itemCopies().forEach(inner -> forEachBoundKey(inner, action));
         }
     }
 

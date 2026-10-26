@@ -417,7 +417,7 @@ final class StagedDungeonJob {
         // Elements other than PD's own may place template entities PD cannot recognise: wait.
         return !(piece.element() instanceof VariantSinglePoolElement variant)
                 || variant.spawnsEntitiesIn(
-                        level.getServer().getStructureManager(),
+                        level.getServer().getStructureTemplateManager(),
                         piece.position(),
                         piece.rotation(),
                         part);

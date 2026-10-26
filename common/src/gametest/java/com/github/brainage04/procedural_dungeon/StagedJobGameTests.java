@@ -180,7 +180,7 @@ public final class StagedJobGameTests {
         ServerLevel level = helper.getLevel();
         StagedDungeonPieceSpec piece = smallPiece(level, region(level, 64));
         Identifier id = ((VariantSinglePoolElement) piece.element()).templateLocation();
-        CompoundTag saved = level.getStructureManager().getOrCreate(id).save(new CompoundTag());
+        CompoundTag saved = level.getStructureTemplateManager().getOrCreate(id).save(new CompoundTag());
         List<Block> types = BuiltInRegistries.BLOCK.stream().limit(128).toList();
         StructurePlaceSettings settings = new StructurePlaceSettings();
         int threads = 8;
@@ -1364,7 +1364,7 @@ public final class StagedJobGameTests {
                                         new AssertionError(
                                                 "The sculk room pool must offer the frame puzzle"));
         BoundingBox box =
-                element.getBoundingBox(level.getStructureManager(), origin, Rotation.NONE);
+                element.getBoundingBox(level.getStructureTemplateManager(), origin, Rotation.NONE);
         return new StagedDungeonPieceSpec(element, origin, Rotation.NONE, box, 0);
     }
 

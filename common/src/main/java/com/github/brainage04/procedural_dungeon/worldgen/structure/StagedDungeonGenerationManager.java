@@ -633,7 +633,7 @@ public final class StagedDungeonGenerationManager {
         boolean placed;
         try {
             placed = piece.element().place(
-                    level.getStructureManager(),
+                    level.getStructureTemplateManager(),
                     level,
                     level.structureManager(),
                     level.getChunkSource().getGenerator(),

@@ -110,7 +110,7 @@ public final class DungeonPlanner {
                         generator,
                         generator.getBiomeSource(),
                         overworld.getChunkSource().randomState(),
-                        server.getStructureManager(),
+                        server.getStructureTemplateManager(),
                         request.seed(),
                         ChunkPos.containing(CANONICAL_ORIGIN),
                         CANONICAL_HEIGHT,
