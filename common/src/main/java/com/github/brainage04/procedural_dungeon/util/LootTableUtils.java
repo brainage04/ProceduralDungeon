@@ -24,8 +24,8 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.EmptyLootItem;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.entries.LootPoolEntryContainer;
-import net.minecraft.world.level.storage.loot.entries.LootPoolSingletonContainer;
 import net.minecraft.world.level.storage.loot.entries.NestedLootTable;
+import net.minecraft.world.level.storage.loot.entries.UniformContainerBase;
 import net.minecraft.world.level.storage.loot.functions.EnchantWithLevelsFunction;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
 import net.minecraft.world.level.storage.loot.functions.SetAttributesFunction;
@@ -33,8 +33,9 @@ import net.minecraft.world.level.storage.loot.functions.SetComponentsFunction;
 import net.minecraft.world.level.storage.loot.functions.SetEnchantmentsFunction;
 import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
 import net.minecraft.world.level.storage.loot.functions.SetPotionFunction;
-import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
-import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
+import net.minecraft.world.level.storage.loot.providers.number.floats.ContextFloatProviders;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProvider;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProviders;
 
 public class LootTableUtils {
     public static LootTable.Builder addEnchantedItemPool(LootTable.Builder input, Item item, TagKey<Enchantment> options, int levels, CompletableFuture<HolderLookup.Provider> registryLookup) {
@@ -69,7 +70,7 @@ public class LootTableUtils {
 
         Map<TagKey<Enchantment>, HolderSet<Enchantment>> enchantmentOptions = new HashMap<>();
         LootPool.Builder builder = LootPool.lootPool()
-                .setRolls(minRolls == maxRolls ? ConstantValue.exactly(minRolls) : UniformGenerator.between(minRolls, maxRolls));
+                .setRolls(minRolls == maxRolls ? ContextIntProviders.exactly(minRolls) : ContextIntProviders.between(minRolls, maxRolls));
         for (WeightedEnchantedItem item : items) {
             HolderSet<Enchantment> options;
             try {
@@ -83,7 +84,8 @@ public class LootTableUtils {
                             .setWeight(item.weight)
                             .apply(
                                     EnchantWithLevelsFunction.enchantWithLevels(
-                                            registries, ConstantValue.exactly(levels)
+                                            registries.lookupOrThrow(Registries.ENCHANTMENT),
+                                            ContextIntProviders.exactly(levels)
                                     ).withOptions(options)
                             )
             );
@@ -143,7 +145,7 @@ public class LootTableUtils {
             }
         }
 
-        LootPool.Builder builder = LootPool.lootPool().setRolls(ConstantValue.exactly(1));
+        LootPool.Builder builder = LootPool.lootPool().setRolls(ContextIntProviders.exactly(1));
         for (WeightedEnchantedItem[] group : itemGroups) {
             for (WeightedEnchantedItem item : group) {
                 LootTable table = inlineTable(enchantmentOptions, registries, levels, item);
@@ -193,7 +195,7 @@ public class LootTableUtils {
             if (entry == null) {
                 return null;
             }
-            table = table.withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1)).add(entry));
+            table = table.withPool(LootPool.lootPool().setRolls(ContextIntProviders.exactly(1)).add(entry));
         }
         return table.build();
     }
@@ -212,7 +214,9 @@ public class LootTableUtils {
             return null;
         }
         return LootItem.lootTableItem(item.item)
-                .apply(EnchantWithLevelsFunction.enchantWithLevels(registries, ConstantValue.exactly(levels)).withOptions(options));
+                .apply(EnchantWithLevelsFunction.enchantWithLevels(
+                                registries.lookupOrThrow(Registries.ENCHANTMENT), ContextIntProviders.exactly(levels))
+                        .withOptions(options));
     }
 
     public static LootTable.Builder addEnchantedBookPool(
@@ -246,13 +250,13 @@ public class LootTableUtils {
                     LootItem.lootTableItem(Items.BOOK)
                             .setWeight(enchantment.weight)
                             .apply(new SetEnchantmentsFunction.Builder()
-                                    .withEnchantment(holder, ConstantValue.exactly(bookLevel(holder.value(), tier, tierCount))))
+                                    .withEnchantment(holder, ContextIntProviders.exactly(bookLevel(holder.value(), tier, tierCount))))
             );
         }
         builder = builder.add(
                 LootItem.lootTableItem(Items.BOOK)
                         .setWeight(curatedWeight)
-                        .apply(EnchantWithLevelsFunction.enchantWithLevels(registries, ConstantValue.exactly(tier * 10)))
+                        .apply(EnchantWithLevelsFunction.enchantWithLevels(registry, ContextIntProviders.exactly(tier * 10)))
         );
 
         return input.withPool(builder);
@@ -308,7 +312,7 @@ public class LootTableUtils {
             builder = builder.add(
                     LootItem.lootTableItem(Items.BOOK)
                             .setWeight(book.weight())
-                            .apply(new SetEnchantmentsFunction.Builder().withEnchantment(holder, ConstantValue.exactly(level)))
+                            .apply(new SetEnchantmentsFunction.Builder().withEnchantment(holder, ContextIntProviders.exactly(level)))
             );
         }
         return input.withPool(builder);
@@ -328,7 +332,7 @@ public class LootTableUtils {
     ) {
         LootPool.Builder builder = LootPool.lootPool().setRolls(rolls(minRolls, maxRolls));
         for (Reward reward : rewards) {
-            LootPoolSingletonContainer.Builder<?> entry = LootItem.lootTableItem(reward.item()).setWeight(reward.weight());
+            UniformContainerBase.Builder<?> entry = LootItem.lootTableItem(reward.item()).setWeight(reward.weight());
             for (TypedDataComponent<?> component : reward.components()) {
                 entry.apply(setComponent(component));
             }
@@ -337,13 +341,13 @@ public class LootTableUtils {
                 SetAttributesFunction.Builder attributes = new SetAttributesFunction.Builder(false);
                 for (Reward.AttributeBonus bonus : reward.bonuses()) {
                     attributes.withModifier(new SetAttributesFunction.ModifierBuilder(
-                            bonus.id(), bonus.attribute(), bonus.operation(), ConstantValue.exactly((float) bonus.amount())
+                            bonus.id(), bonus.attribute(), bonus.operation(), ContextFloatProviders.exactly((float) bonus.amount())
                     ).forSlot(bonus.slot()));
                 }
                 entry.apply(attributes);
             }
             if (minCount != 1 || maxCount != 1) {
-                entry.apply(SetItemCountFunction.setCount(UniformGenerator.between(minCount, maxCount)));
+                entry.apply(SetItemCountFunction.setCount(ContextIntProviders.between(minCount, maxCount)));
             }
             builder = builder.add(entry);
         }
@@ -364,7 +368,7 @@ public class LootTableUtils {
                             .setWeight(item.weight)
                             .apply(
                                     SetItemCountFunction.setCount(
-                                            UniformGenerator.between(min, max)
+                                            ContextIntProviders.between(min, max)
                                     )
                             )
             );
@@ -390,7 +394,7 @@ public class LootTableUtils {
                     LootItem.lootTableItem(item)
                             .apply(
                                     SetItemCountFunction.setCount(
-                                            UniformGenerator.between(min, max)
+                                            ContextIntProviders.between(min, max)
                                     )
                             )
             );
@@ -411,7 +415,7 @@ public class LootTableUtils {
                                 LootItem.lootTableItem(item)
                                         .apply(
                                                 SetItemCountFunction.setCount(
-                                                        UniformGenerator.between(min, max)
+                                                        ContextIntProviders.between(min, max)
                                                 )
                                         )
                         )
@@ -430,14 +434,14 @@ public class LootTableUtils {
 
         return input.withPool(
                 LootPool.lootPool()
-                        .setRolls(ConstantValue.exactly(1))
+                        .setRolls(ContextIntProviders.exactly(1))
                         .add(LootItem.lootTableItem(item).setWeight(itemWeight))
                         .add(EmptyLootItem.emptyItem().setWeight(precision - itemWeight))
         );
     }
 
-    private static net.minecraft.world.level.storage.loot.providers.number.NumberProvider rolls(int minRolls, int maxRolls) {
-        return minRolls == maxRolls ? ConstantValue.exactly(minRolls) : UniformGenerator.between(minRolls, maxRolls);
+    private static Holder<ContextIntProvider> rolls(int minRolls, int maxRolls) {
+        return minRolls == maxRolls ? ContextIntProviders.exactly(minRolls) : ContextIntProviders.between(minRolls, maxRolls);
     }
 
     public static LootTable.Builder addPotionPool(LootTable.Builder input, Item item, Identifier potionId, CompletableFuture<HolderLookup.Provider> registryLookup) {

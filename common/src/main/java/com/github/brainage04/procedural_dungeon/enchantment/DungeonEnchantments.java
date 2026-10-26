@@ -56,7 +56,7 @@ import net.minecraft.world.level.storage.loot.predicates.InvertedLootItemConditi
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraft.world.level.storage.loot.predicates.LootItemEntityPropertyCondition;
 import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition;
-import net.minecraft.world.level.storage.loot.providers.number.EnchantmentLevelProvider;
+import net.minecraft.world.level.storage.loot.providers.number.floats.ContextFloatProviders;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -196,7 +196,7 @@ public final class DungeonEnchantments {
         }
 
         LootItemCondition.Builder stormChance = LootItemRandomChanceCondition.randomChance(
-                EnchantmentLevelProvider.forEnchantmentLevel(LevelBasedValue.perLevel(0.15F)));
+                ContextFloatProviders.forEnchantmentLevel(LevelBasedValue.perLevel(0.15F)));
         LootItemCondition.Builder attackerClear = LootItemEntityPropertyCondition.hasProperties(
                 EntityTarget.ATTACKER,
                 EntityPredicate.Builder.entity().distance(DistancePredicate.horizontal(MinMaxBounds.Doubles.atLeast(SAFE_LIGHTNING_DISTANCE)))
@@ -322,7 +322,7 @@ public final class DungeonEnchantments {
                                 ),
                                 new PlaySoundEffect(List.of(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.WARDEN_SONIC_BOOM)), ConstantFloat.of(3.0F), ConstantFloat.of(1.0F))
                         ),
-                        LootItemRandomChanceCondition.randomChance(EnchantmentLevelProvider.forEnchantmentLevel(LevelBasedValue.perLevel(0.1F)))
+                        LootItemRandomChanceCondition.randomChance(ContextFloatProviders.forEnchantmentLevel(LevelBasedValue.perLevel(0.1F)))
                 ));
 
         // Kept through death; DungeonSoulbound holds these items back from the death drop.
