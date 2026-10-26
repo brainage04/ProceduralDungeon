@@ -188,12 +188,7 @@ public class VariantSinglePoolElement extends StructurePoolElement {
     ) {
         ArrayList<StructureTemplate.JigsawBlockInfo> translated = new ArrayList<>(jigsaws.size());
         for (StructureTemplate.JigsawBlockInfo jigsaw : jigsaws) {
-            StructureTemplate.StructureBlockInfo info = jigsaw.info();
-            translated.add(jigsaw.withInfo(new StructureTemplate.StructureBlockInfo(
-                    info.pos().offset(offset),
-                    info.state(),
-                    info.nbt()
-            )));
+            translated.add(jigsaw.withInfo(jigsaw.pos().offset(offset), jigsaw.state()));
         }
         return translated;
     }
@@ -220,7 +215,8 @@ public class VariantSinglePoolElement extends StructurePoolElement {
         }
 
         return new StructureTemplate.JigsawBlockInfo(
-                info.info(),
+                info.pos(),
+                info.state(),
                 info.jointType(),
                 info.name(),
                 replacement,

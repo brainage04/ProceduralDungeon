@@ -334,15 +334,10 @@ public final class StagedDungeonLayoutCompiler {
                 for (StructureTemplate.JigsawBlockInfo jigsaw : piece.element().getShuffledJigsawBlocks(
                         templateManager, BlockPos.ZERO, piece.rotation(), random)) {
                     if (!targets.contains(jigsaw.target())
-                            || !JigsawBlock.getFrontFacing(jigsaw.info().state()).getAxis().isHorizontal()) {
+                            || !JigsawBlock.getFrontFacing(jigsaw.state()).getAxis().isHorizontal()) {
                         continue;
                     }
-                    StructureTemplate.StructureBlockInfo info = jigsaw.info();
-                    StructureTemplate.JigsawBlockInfo placed = jigsaw.withInfo(new StructureTemplate.StructureBlockInfo(
-                            info.pos().offset(piece.position()),
-                            info.state(),
-                            info.nbt()
-                    ));
+                    StructureTemplate.JigsawBlockInfo placed = jigsaw.withInfo(jigsaw.pos().offset(piece.position()), jigsaw.state());
                     sockets.add(new RoomSocket(piece, placed, nodes.get(piece).depth()));
                 }
             }
@@ -362,9 +357,9 @@ public final class StagedDungeonLayoutCompiler {
         ) {
             for (RoomSocket socket : sockets) {
                 StagedDungeonPieceSpec parent = socket.parent();
-                StructureTemplate.StructureBlockInfo sourceInfo = socket.jigsaw().info();
-                Direction sourceFacing = JigsawBlock.getFrontFacing(sourceInfo.state());
-                int sourceDeltaY = sourceInfo.pos().getY() - parent.boundingBox().minY();
+                BlockPos sourcePos = socket.jigsaw().pos();
+                Direction sourceFacing = JigsawBlock.getFrontFacing(socket.jigsaw().state());
+                int sourceDeltaY = sourcePos.getY() - parent.boundingBox().minY();
                 boolean parentRigid = parent.element().getProjection() == StructureTemplatePool.Projection.RIGID;
 
                 for (StructurePoolElement candidate : candidatesForSocket.apply(socket)) {
@@ -374,12 +369,12 @@ public final class StagedDungeonLayoutCompiler {
                         for (StructureTemplate.JigsawBlockInfo targetJigsaw : targetJigsaws) {
                             boolean attaches = matchJigsawNames
                                     ? JigsawBlock.canAttach(socket.jigsaw(), targetJigsaw)
-                                    : JigsawBlock.getFrontFacing(targetJigsaw.info().state()) == sourceFacing.getOpposite();
+                                    : JigsawBlock.getFrontFacing(targetJigsaw.state()) == sourceFacing.getOpposite();
                             if (!attaches) {
                                 continue;
                             }
 
-                            CandidatePlacement placement = createCandidatePlacement(context, parent, parentRigid, sourceInfo,
+                            CandidatePlacement placement = createCandidatePlacement(context, parent, parentRigid, sourcePos,
                                     sourceFacing, sourceDeltaY, socket.attachmentPos(), candidate, rotation, targetJigsaw,
                                     templateManager);
                             if (!allowedBounds.containsDeflated(placement.boundingBox())
@@ -411,7 +406,7 @@ public final class StagedDungeonLayoutCompiler {
     ) {
         for (StructureTemplate.JigsawBlockInfo jigsaw : element.getShuffledJigsawBlocks(templateManager, pos, rotation, random)) {
             if (name.equals(jigsaw.name())) {
-                return Optional.of(jigsaw.info().pos());
+                return Optional.of(jigsaw.pos());
             }
         }
         return Optional.empty();
@@ -439,9 +434,8 @@ public final class StagedDungeonLayoutCompiler {
 
         for (StructureTemplate.JigsawBlockInfo sourceJigsaw : parentElement.getShuffledJigsawBlocks(templateManager, parentPos, parentRotation, random)) {
             DungeonGenerationProfiler.recordGraphSourceJigsaw();
-            StructureTemplate.StructureBlockInfo sourceInfo = sourceJigsaw.info();
-            Direction sourceFacing = JigsawBlock.getFrontFacing(sourceInfo.state());
-            BlockPos sourcePos = sourceInfo.pos();
+            BlockPos sourcePos = sourceJigsaw.pos();
+            Direction sourceFacing = JigsawBlock.getFrontFacing(sourceJigsaw.state());
             BlockPos attachmentPos = sourcePos.relative(sourceFacing);
             int sourceDeltaY = sourcePos.getY() - parentMinY;
             Optional<Holder.Reference<StructureTemplatePool>> poolHolder = pools.get(PoolAliasLookup.EMPTY.lookup(sourceJigsaw.pool()));
@@ -500,7 +494,7 @@ public final class StagedDungeonLayoutCompiler {
                                 context,
                                 parent,
                                 parentRigid,
-                                sourceInfo,
+                                sourcePos,
                                 sourceFacing,
                                 sourceDeltaY,
                                 attachmentPos,
@@ -640,7 +634,7 @@ public final class StagedDungeonLayoutCompiler {
             Structure.GenerationContext context,
             StagedDungeonPieceSpec parent,
             boolean parentRigid,
-            StructureTemplate.StructureBlockInfo sourceInfo,
+            BlockPos sourcePos,
             Direction sourceFacing,
             int sourceDeltaY,
             BlockPos attachmentPos,
@@ -649,7 +643,7 @@ public final class StagedDungeonLayoutCompiler {
             StructureTemplate.JigsawBlockInfo targetJigsaw,
             StructureTemplateManager templateManager
     ) {
-        BlockPos targetPos = targetJigsaw.info().pos();
+        BlockPos targetPos = targetJigsaw.pos();
         BlockPos candidatePos = attachmentPos.subtract(targetPos);
         BoundingBox candidateBox = candidate.getBoundingBox(templateManager, candidatePos, rotation);
         boolean candidateRigid = candidate.getProjection() == StructureTemplatePool.Projection.RIGID;
@@ -660,8 +654,8 @@ public final class StagedDungeonLayoutCompiler {
             targetY = parent.boundingBox().minY() + connectionOffsetY;
         } else {
             targetY = context.chunkGenerator().getFirstFreeHeight(
-                    sourceInfo.pos().getX(),
-                    sourceInfo.pos().getZ(),
+                    sourcePos.getX(),
+                    sourcePos.getZ(),
                     Heightmap.Types.WORLD_SURFACE_WG,
                     context.heightAccessor(),
                     context.randomState()
@@ -691,7 +685,7 @@ public final class StagedDungeonLayoutCompiler {
 
     private record RoomSocket(StagedDungeonPieceSpec parent, StructureTemplate.JigsawBlockInfo jigsaw, int depth) {
         private BlockPos attachmentPos() {
-            return jigsaw.info().pos().relative(JigsawBlock.getFrontFacing(jigsaw.info().state()));
+            return jigsaw.pos().relative(JigsawBlock.getFrontFacing(jigsaw.state()));
         }
     }
 

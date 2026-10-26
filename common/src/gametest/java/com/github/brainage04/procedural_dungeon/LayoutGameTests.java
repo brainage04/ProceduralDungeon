@@ -744,7 +744,7 @@ public final class LayoutGameTests {
                     "A reloaded template must change the cached box, still " + after);
             List<BlockPos> expectedJigsaws =
                     bossRoom.getJigsaws(BlockPos.ZERO, Rotation.NONE).stream()
-                            .map(jigsaw -> jigsaw.info().pos())
+                            .map(jigsaw -> jigsaw.pos())
                             .sorted(Comparator.comparingLong(BlockPos::asLong))
                             .toList();
             List<BlockPos> jigsawsAfter = jigsawPositions(element, templates);
@@ -763,7 +763,7 @@ public final class LayoutGameTests {
                 .getShuffledJigsawBlocks(
                         templates, BlockPos.ZERO, Rotation.NONE, RandomSource.create(0L))
                 .stream()
-                .map(jigsaw -> jigsaw.info().pos())
+                .map(jigsaw -> jigsaw.pos())
                 .sorted(Comparator.comparingLong(BlockPos::asLong))
                 .toList();
     }
