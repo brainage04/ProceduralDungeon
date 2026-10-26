@@ -646,7 +646,10 @@ public final class LayoutGameTests {
                         biomeSource,
                         registries.lookupOrThrow(Registries.NOISE_SETTINGS).getOrThrow(settings));
         long seed = 0x5EED_D06EL;
-        RandomState randomState = RandomState.create(registries, settings, seed);
+        RandomState randomState = RandomState.create(
+                registries.lookupOrThrow(Registries.NOISE),
+                seed,
+                registries.lookupOrThrow(Registries.NOISE_SETTINGS).getOrThrow(settings).value());
         StructurePieceSerializationContext serialization =
                 StructurePieceSerializationContext.fromLevel(level);
 

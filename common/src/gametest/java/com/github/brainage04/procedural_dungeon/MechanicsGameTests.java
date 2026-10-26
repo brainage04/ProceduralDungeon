@@ -107,10 +107,15 @@ public final class MechanicsGameTests {
                                 .getOrThrow(NoiseGeneratorSettings.OVERWORLD));
         long seed = 0x5EED_D06EL;
         RandomState randomState =
-                RandomState.create(access, NoiseGeneratorSettings.OVERWORLD, seed);
+                RandomState.create(
+                        access.lookupOrThrow(Registries.NOISE),
+                        seed,
+                        access.lookupOrThrow(Registries.NOISE_SETTINGS)
+                                .getOrThrow(NoiseGeneratorSettings.OVERWORLD)
+                                .value());
         ChunkGeneratorStructureState state =
                 ChunkGeneratorStructureState.createForFlat(
-                        randomState, seed, biomes, Stream.of(set));
+                        randomState, seed, ChunkPos.ZERO, biomes, Stream.of(set));
         RandomSpreadStructurePlacement placement =
                 (RandomSpreadStructurePlacement) set.value().placement();
         ResourceKey<Level> overworld = Level.OVERWORLD;
