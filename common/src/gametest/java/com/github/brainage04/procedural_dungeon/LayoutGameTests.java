@@ -43,7 +43,6 @@ import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Beardifier;
-import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 import net.minecraft.world.level.levelgen.RandomState;
@@ -578,10 +577,9 @@ public final class LayoutGameTests {
                 new Beardifier(rigids, List.of(), natural.start().getBoundingBox().inflatedBy(24));
         for (BoundingBox room : upperRooms) {
             BlockPos center = room.getCenter();
-            double density =
-                    beardifier.compute(
-                            new DensityFunction.SinglePointContext(
-                                    center.getX(), room.minY() + 1, center.getZ()));
+            float density =
+                    beardifier.sampleValue(
+                            SamplerContext.EMPTY_UNCACHED, center.getX(), room.minY() + 1, center.getZ());
             helper.assertTrue(
                     density > 0.0,
                     "The ground around the room at %s must be buried, density %.3f"
