@@ -330,6 +330,12 @@ private BlockState maybeReplaceStairs(BlockState state, RandomSource random) {
         return null;
     }
 
+    // A themed dungeon weathers its own shapes: stone brick variants would drop another palette's rock into a
+    // nether, sand, or ice floor.
+    if (shapeStates != null) {
+        BlockState themed = shapeStates.replace(state);
+        return themed != null ? themed : null;
+    }
     BlockState[] mossy = new BlockState[] {
             Blocks.MOSSY_STONE_BRICK_STAIRS.withPropertiesOf(state),
             MOSSY_STONE_BRICK_SLAB
@@ -338,11 +344,23 @@ private BlockState maybeReplaceStairs(BlockState state, RandomSource random) {
 }
 
 private BlockState maybeReplaceSlab(BlockState state, RandomSource random) {
-    return random.nextFloat() < ageChance ? Blocks.MOSSY_STONE_BRICK_SLAB.withPropertiesOf(state) : null;
+    if (random.nextFloat() >= ageChance) {
+        return null;
+    }
+    if (shapeStates != null) {
+        return shapeStates.replace(state);
+    }
+    return Blocks.MOSSY_STONE_BRICK_SLAB.withPropertiesOf(state);
 }
 
 private BlockState maybeReplaceWall(BlockState state, RandomSource random) {
-    return random.nextFloat() < ageChance ? Blocks.MOSSY_STONE_BRICK_WALL.withPropertiesOf(state) : null;
+    if (random.nextFloat() >= ageChance) {
+        return null;
+    }
+    if (shapeStates != null) {
+        return shapeStates.replace(state);
+    }
+    return Blocks.MOSSY_STONE_BRICK_WALL.withPropertiesOf(state);
 }
 
 private static BlockState maybeReplaceObsidian(RandomSource random) {
