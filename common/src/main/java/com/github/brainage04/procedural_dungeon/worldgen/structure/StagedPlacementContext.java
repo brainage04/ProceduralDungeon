@@ -1,11 +1,13 @@
 package com.github.brainage04.procedural_dungeon.worldgen.structure;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.AABB;
 
 import org.jspecify.annotations.Nullable;
 
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
@@ -14,17 +16,34 @@ import java.util.UUID;
  * #JOB_TAG}, {@link #PIECE_TAG} and {@link #MARKER_TAG} tags, and a spawn whose tags already exist
  * inside the dungeon is skipped, so a resumed job never adds a second guardian or frame.
  *
+ * <p>It also carries the build's {@link DungeonBlockRecords} to the placement processors, and
+ * whether the piece is a puzzle room or a progression room, whose free-standing blocks belong to the
+ * dungeon and must not be treated as decorations.
+ *
  * @param search where to look for an existing tagged entity: the dungeon's bounds (guardians can
  *     wander)
+ * @param records the build's block records, or null for placements that are not tracked
+ * @param puzzleRoom whether this piece is a puzzle room, whose interior players may not build in
+ * @param protectedRoom whether this piece is a puzzle or progression room, whose functional blocks
+ *     stay part of the dungeon
+ * @param functional blocks of this piece that are workstations or containers, for the lock plan to
+ *     protect after the piece is placed
  */
-public record StagedPlacementContext(UUID job, int piece, AABB search) {
+public record StagedPlacementContext(
+        UUID job,
+        int piece,
+        AABB search,
+        @Nullable DungeonBlockRecords records,
+        boolean puzzleRoom,
+        boolean protectedRoom,
+        List<BlockPos> functional) {
     public static final String JOB_TAG = "procedural_dungeon.job=";
     public static final String PIECE_TAG = "procedural_dungeon.piece=";
     public static final String MARKER_TAG = "procedural_dungeon.marker=";
 
     private static final ThreadLocal<StagedPlacementContext> CURRENT = new ThreadLocal<>();
 
-    static @Nullable StagedPlacementContext current() {
+    public static @Nullable StagedPlacementContext current() {
         return CURRENT.get();
     }
 
@@ -33,6 +52,32 @@ public record StagedPlacementContext(UUID job, int piece, AABB search) {
             CURRENT.remove();
         } else {
             CURRENT.set(context);
+        }
+    }
+
+    /** The records of the placement running on this thread, or null. */
+    public static @Nullable DungeonBlockRecords currentRecords() {
+        StagedPlacementContext context = CURRENT.get();
+        return context == null ? null : context.records;
+    }
+
+    /** Whether the piece being placed on this thread is a puzzle room. */
+    public static boolean placingInPuzzleRoom() {
+        StagedPlacementContext context = CURRENT.get();
+        return context != null && context.puzzleRoom;
+    }
+
+    /** Whether the piece being placed on this thread is a puzzle or progression room. */
+    public static boolean placingInProtectedRoom() {
+        StagedPlacementContext context = CURRENT.get();
+        return context != null && context.protectedRoom;
+    }
+
+    /** Notes a workstation or container of the piece being placed, for the lock plan. */
+    public static void noteFunctional(BlockPos pos) {
+        StagedPlacementContext context = CURRENT.get();
+        if (context != null) {
+            context.functional.add(pos.immutable());
         }
     }
 

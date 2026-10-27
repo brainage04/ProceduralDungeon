@@ -15,10 +15,14 @@ import com.github.brainage04.procedural_dungeon.lock.DungeonKeyType;
 import com.github.brainage04.procedural_dungeon.lock.DungeonLockManager;
 import com.github.brainage04.procedural_dungeon.lock.DungeonLockSaveData;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonChunkTickets;
+import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonPuzzleRooms;
+import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonLayout;
+import com.github.brainage04.procedural_dungeon.worldgen.structure.VariantSinglePoolElement;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonGenerationManager;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonPieceSpec;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -79,7 +83,10 @@ public final class ApiGameTests {
                         ApiGameTests::apiBuildFollowsTheCallersBudgetAndCancelReleasesItsTickets),
                 new DungeonGameTestSuite.TestCase(
                         "api_reset_and_forget_rebuild_and_drop_a_dungeon",
-                        ApiGameTests::apiResetAndForgetRebuildAndDropADungeon));
+                        ApiGameTests::apiResetAndForgetRebuildAndDropADungeon),
+                new DungeonGameTestSuite.TestCase(
+                        "api_block_records_separate_obstacles_from_structure",
+                        ApiGameTests::apiBlockRecordsSeparateObstaclesFromStructure));
     }
 
     /**
@@ -378,6 +385,136 @@ public final class ApiGameTests {
                             helper.assertTrue(
                                     boss(level, bounds) == null,
                                     "forget must remove the guardians");
+                        })
+                .thenSucceed();
+    }
+
+    /**
+     * The build's block records tell a player's break and build rules what a block is: loose
+     * terrain left standing, cobwebs, spawners and free-standing workstations are breakable, walls
+     * and floors are structure, a door's two sides and a puzzle room's air refuse building, and a
+     * breakable block is never also a no-build cell.
+     */
+    public static void apiBlockRecordsSeparateObstaclesFromStructure(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        DungeonRequest request = new DungeonRequest("deepslate", 3, 5, 0xB10C_0000L, false);
+        DungeonPlan plan = DungeonPlanner.planNow(level.getServer(), request).orElseThrow();
+        BlockPos origin = helper.absolutePos(new BlockPos(12288, 32, -12288));
+        DungeonHandle[] built = new DungeonHandle[1];
+        helper.startSequence()
+                .thenExecute(
+                        () -> {
+                            StagedJobGameTests.holdChunks(
+                                    level,
+                                    plan.bounds()
+                                            .moved(origin.getX(), origin.getY(), origin.getZ()));
+                            built[0] =
+                                    ProceduralDungeonApi.build(
+                                            level,
+                                            plan,
+                                            origin,
+                                            new BuildOptions(true, 1.0, false));
+                        })
+                .thenWaitUntil(
+                        () ->
+                                advanceUntilComplete(
+                                        helper,
+                                        level,
+                                        built[0],
+                                        "block records need a complete build"))
+                .thenExecute(
+                        () -> {
+                            DungeonHandle handle = built[0];
+                            BoundingBox box = handle.bounds();
+                            int breakables = 0;
+                            int structures = 0;
+                            for (BlockPos pos :
+                                    BlockPos.betweenClosed(
+                                            box.minX(),
+                                            box.minY(),
+                                            box.minZ(),
+                                            box.maxX(),
+                                            box.maxY(),
+                                            box.maxZ())) {
+                                if (handle.isBreakable(pos)) {
+                                    breakables++;
+                                    helper.assertTrue(
+                                            !level.getBlockState(pos).isAir(),
+                                            "A breakable position must hold its block, got air at "
+                                                    + pos.toShortString());
+                                    helper.assertTrue(
+                                            !handle.blocksBuilding(pos),
+                                            "A breakable block must not also be a no-build cell at "
+                                                    + pos.toShortString());
+                                } else if (handle.blocksBuilding(pos)
+                                        && !level.getBlockState(pos).isAir()) {
+                                    structures++;
+                                }
+                            }
+                            helper.assertTrue(
+                                    breakables > 0,
+                                    "Loose terrain, cobwebs, spawners or workstations must be"
+                                            + " breakable");
+                            helper.assertTrue(
+                                    structures > 0, "Walls and floors must be the dungeon's");
+
+                            BlockPos door = handle.bossDoor().orElseThrow();
+                            helper.assertTrue(
+                                    handle.blocksBuilding(door),
+                                    "The boss door's own cell must refuse building");
+                            int sides = 0;
+                            for (Direction direction : Direction.Plane.HORIZONTAL) {
+                                if (handle.blocksBuilding(door.relative(direction))) {
+                                    sides++;
+                                }
+                            }
+                            helper.assertTrue(
+                                    sides >= 2,
+                                    "Both sides of the boss door must refuse building, found "
+                                            + sides);
+
+                            StagedDungeonLayout layout =
+                                    StagedDungeonGenerationManager.layout(level, handle.id())
+                                            .orElseThrow();
+                            boolean sawPuzzleRoom = false;
+                            for (StagedDungeonPieceSpec piece : layout.pieces()) {
+                                if (!(piece.element() instanceof VariantSinglePoolElement variant)
+                                        || !DungeonPuzzleRooms.isPuzzle(
+                                                variant.templateLocation())) {
+                                    continue;
+                                }
+                                sawPuzzleRoom = true;
+                                BoundingBox room = piece.boundingBox();
+                                boolean airRefused = false;
+                                for (BlockPos pos :
+                                        BlockPos.betweenClosed(
+                                                room.minX(),
+                                                room.minY(),
+                                                room.minZ(),
+                                                room.maxX(),
+                                                room.maxY(),
+                                                room.maxZ())) {
+                                    if (level.getBlockState(pos).isAir()) {
+                                        helper.assertTrue(
+                                                handle.blocksBuilding(pos),
+                                                "Puzzle-room air must refuse building at "
+                                                        + pos.toShortString());
+                                        airRefused = true;
+                                        break;
+                                    }
+                                }
+                                helper.assertTrue(
+                                        airRefused,
+                                        "A placed puzzle room must have interior air");
+                            }
+                            helper.assertTrue(
+                                    sawPuzzleRoom,
+                                    "The test layout must contain a puzzle room");
+                        })
+                .thenExecute(
+                        () -> {
+                            StagedJobGameTests.releaseChunks(level, built[0].bounds());
+                            ProceduralDungeonApi.forget(level, built[0].bounds());
                         })
                 .thenSucceed();
     }

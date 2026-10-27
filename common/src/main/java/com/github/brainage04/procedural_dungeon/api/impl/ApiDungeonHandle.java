@@ -3,6 +3,7 @@ package com.github.brainage04.procedural_dungeon.api.impl;
 import com.github.brainage04.procedural_dungeon.api.DungeonHandle;
 import com.github.brainage04.procedural_dungeon.api.DungeonState;
 import com.github.brainage04.procedural_dungeon.lock.DungeonKeyType;
+import com.github.brainage04.procedural_dungeon.lock.DungeonLockManager;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonGenerationManager;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonLayout;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonPieceSpec;
@@ -63,6 +64,19 @@ public record ApiDungeonHandle(ServerLevel level, UUID id) implements DungeonHan
     @Override
     public Optional<String> failure() {
         return Optional.ofNullable(view().failure());
+    }
+
+    @Override
+    public boolean isBreakable(BlockPos pos) {
+        return StagedDungeonGenerationManager.blockRecords(level, id).isBreakable(pos);
+    }
+
+    @Override
+    public boolean blocksBuilding(BlockPos pos) {
+        // A guardian's room stays sealed while it lives, and a puzzle room while its chest is shut:
+        // neither may be walled off or bridged around, and its doorway cells are already recorded.
+        return StagedDungeonGenerationManager.blockRecords(level, id).blocksBuilding(pos)
+                || DungeonLockManager.isProtectedFrom(level, pos, null);
     }
 
     @Override
