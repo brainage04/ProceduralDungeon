@@ -29,6 +29,9 @@ public interface DungeonHandle {
      */
     BlockPos startSpawn();
 
+    /** The start piece's box: the entrance room the party arrives in. */
+    BoundingBox startRoom();
+
     /** Lower half of the boss room's door, which the boss key unlocks. */
     Optional<BlockPos> bossDoor();
 
