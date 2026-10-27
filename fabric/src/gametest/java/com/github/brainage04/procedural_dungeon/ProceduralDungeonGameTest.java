@@ -56,6 +56,11 @@ public final class ProceduralDungeonGameTest {
     }
 
     @GameTest
+    public void bossBarNamesTheBossOnlyInsideItsRoom(GameTestHelper helper) {
+        DungeonGameTestSuite.bossBarNamesTheBossOnlyInsideItsRoom(helper);
+    }
+
+    @GameTest
     public void trialSpawnersEjectTieredDungeonLoot(GameTestHelper helper) {
         DungeonGameTestSuite.trialSpawnersEjectTieredDungeonLoot(helper);
     }

@@ -311,6 +311,12 @@ public final class DungeonLockManager {
         return data != null && data.isEncounterLocked(pos.asLong());
     }
 
+    /** The box of the guarded room holding {@code pos} while its guardian lives, or empty. */
+    public static Optional<BoundingBox> roomBoxAt(ServerLevel level, BlockPos pos) {
+        DungeonLockSaveData data = existingData(level);
+        return data == null ? Optional.empty() : data.roomBoxAt(pos);
+    }
+
     public static boolean isDoorLocked(ServerLevel level, BlockPos pos) {
         DungeonLockSaveData data = existingData(level);
         return data != null && data.isLockedDoor(pos.asLong());

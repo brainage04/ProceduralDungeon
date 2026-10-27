@@ -4,6 +4,7 @@ import com.github.brainage04.procedural_dungeon.ProceduralDungeon;
 import com.github.brainage04.procedural_dungeon.command.DungeonLocksCommand;
 import com.github.brainage04.procedural_dungeon.command.StructureGalleryCommand;
 import com.github.brainage04.procedural_dungeon.command.core.ModCommands;
+import com.github.brainage04.procedural_dungeon.guardian.GuardianBossBar;
 import com.github.brainage04.procedural_dungeon.lock.DungeonBossKeys;
 import com.github.brainage04.procedural_dungeon.lock.DungeonLockManager;
 import com.github.brainage04.procedural_dungeon.rule.DungeonGameRules;
@@ -65,8 +66,10 @@ public final class ProceduralDungeonFabric implements ModInitializer {
         ServerTickEvents.END_SERVER_TICK.register(StagedDungeonGenerationManager::runServerTick);
         ServerTickEvents.END_SERVER_TICK.register(server -> DungeonLocksCommand.tickRevealMarkers());
         ServerTickEvents.END_SERVER_TICK.register(DungeonBossKeys::tick);
+        ServerTickEvents.END_SERVER_TICK.register(GuardianBossBar::tick);
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> DungeonLocksCommand.clearRevealMarkers());
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> DungeonBossKeys.clear());
+        ServerLifecycleEvents.SERVER_STOPPING.register(server -> GuardianBossBar.clear());
         ServerLifecycleEvents.SERVER_STOPPING.register(StagedDungeonGenerationManager::serverStopping);
         ServerLifecycleEvents.SERVER_STARTED.register(server -> StagedDungeonGenerationManager.resetSession());
         ServerLifecycleEvents.SERVER_STARTED.register(StructureGalleryCommand::initializeAutobuild);

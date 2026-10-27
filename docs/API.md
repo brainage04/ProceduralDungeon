@@ -70,6 +70,8 @@ ProceduralDungeonApi.plan(server, request).thenAccept(plan -> plan.ifPresent(com
 
 Only API builds raise events; natural and `/generatedungeon` dungeons raise none. A listener that throws is logged and the others still run.
 
+A boss also gets a boss bar with its name and health, which only the players standing in its room see: it appears on entry, follows the boss's health, and goes when the player leaves, when the boss dies, or when the build is forgotten. Nothing needs registering for it.
+
 ## Stopping, reusing and cleaning up
 
 - `dungeon.cancel()` stops placing and releases the build's tickets. Placed blocks, locks and guardians stay.

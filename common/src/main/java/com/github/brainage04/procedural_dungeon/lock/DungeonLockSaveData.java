@@ -401,6 +401,19 @@ public class DungeonLockSaveData extends SavedData {
     }
 
     /**
+     * The box of the guarded room holding {@code pos} while its guardian lives, or empty. The box is the room's
+     * interior, which a boss room's boss bar scans for its viewers.
+     */
+    public Optional<BoundingBox> roomBoxAt(BlockPos pos) {
+        for (Room room : roomsAt(pos)) {
+            if (room.guardianAlive() && room.box().isInside(pos)) {
+                return Optional.of(room.box());
+            }
+        }
+        return Optional.empty();
+    }
+
+    /**
      * Whether {@code pos} lies inside a room that is still protected, and the room does not also hold {@code from}
      * (a piston or a fluid source moving something inside one room is that room's own business).
      */

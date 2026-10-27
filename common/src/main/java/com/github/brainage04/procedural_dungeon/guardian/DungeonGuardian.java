@@ -129,6 +129,9 @@ public enum DungeonGuardian {
         mob.addTag(HOME_TAG_PREFIX + pos.asLong());
         level.addFreshEntityWithPassengers(mob);
         DungeonEvents.guardianSpawned(level.getLevel(), mob, boss());
+        if (boss()) {
+            GuardianBossBar.adopt(level.getLevel(), mob);
+        }
         return Optional.of(mob);
     }
 

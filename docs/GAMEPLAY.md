@@ -28,6 +28,8 @@ The boss and miniboss are placeholders for now:
 | Dungeon Warden (boss) | Wither skeleton | 60 + 40 per tier | Tier sword and full tier armour |
 | Dungeon Sentinel (miniboss) | Vindicator | 30 + 15 per tier | Tier sword |
 
+A boss room's boss shows a boss bar with its name and health to the players standing in that room, so a player learns who the boss is on entering without the room being advertised from outside: the bar appears on entry and goes when the player leaves, when the boss dies, or when the dungeon's records go.
+
 A guardian keeps its custom name, so death messages still name it, but it carries no always-visible name tag: a name tag is drawn from 64 blocks away, through walls, which would give the boss room away before it was entered. `/gamerule procedural_dungeon:guardian_name_tags true` puts the tags back for a dungeon where that does not matter. The rule is read when a guardian spawns, like its health.
 
 # Structures

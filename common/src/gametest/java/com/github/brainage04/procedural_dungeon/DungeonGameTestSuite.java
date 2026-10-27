@@ -5,6 +5,7 @@ import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonTier;
 import com.github.brainage04.procedural_dungeon.enchantment.DungeonEnchantments;
 import com.github.brainage04.procedural_dungeon.guardian.DungeonGuardian;
+import com.github.brainage04.procedural_dungeon.guardian.GuardianBossBar;
 import com.github.brainage04.procedural_dungeon.lock.DungeonKeyType;
 import com.github.brainage04.procedural_dungeon.lock.DungeonLockManager;
 import com.github.brainage04.procedural_dungeon.lock.DungeonLockPlan;
@@ -38,6 +39,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.EnchantmentTags;
@@ -134,6 +136,7 @@ public final class DungeonGameTestSuite {
                 new TestCase("every_layout_has_a_boss_room_and_a_boss_key_vault", DungeonGameTestSuite::everyLayoutHasABossRoomAndABossKeyVault),
                 new TestCase("guarded_door_opens_only_with_its_key", DungeonGameTestSuite::guardedDoorOpensOnlyWithItsKey),
                 new TestCase("placed_boss_room_is_guarded_locked_and_stocked", DungeonGameTestSuite::placedBossRoomIsGuardedLockedAndStocked),
+                new TestCase("boss_bar_names_the_boss_only_inside_its_room", DungeonGameTestSuite::bossBarNamesTheBossOnlyInsideItsRoom),
                 new TestCase("trial_spawners_eject_tiered_dungeon_loot", DungeonGameTestSuite::trialSpawnersEjectTieredDungeonLoot),
                 new TestCase("surface_entrances_lead_down_into_a_full_dungeon", DungeonGameTestSuite::surfaceEntrancesLeadDownIntoAFullDungeon),
                 new TestCase("dungeon_enchantments_are_reward_only_and_take_effect", DungeonGameTestSuite::dungeonEnchantmentsAreRewardOnlyAndTakeEffect),
@@ -501,6 +504,82 @@ public final class DungeonGameTestSuite {
                 "The vault must hold exactly one Boss Key bound to the door, found " + vaultKeys.size());
 
         boss.discard();
+        helper.succeed();
+    }
+
+    /**
+     * The boss room's boss bar names the boss and shows its health to the players inside that room only, so it cannot
+     * be used to find the room from outside, and it goes as soon as the boss dies.
+     */
+    public static void bossBarNamesTheBossOnlyInsideItsRoom(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        DungeonTier tier = DungeonTier.TIER_2;
+        BlockPos origin = helper.absolutePos(BlockPos.ZERO).offset(0, 0, 2048);
+        StagedDungeonLayout layout = GenerateDungeonCommand.compileLayout(level, DungeonTheme.DEEPSLATE, tier, tier.size, origin)
+                .orElseThrow(() -> new AssertionError("Layout must compile"));
+        StagedDungeonPieceSpec bossRoom = pieces(layout, DungeonProgressionRooms.BOSS_ROOM).getFirst();
+        helper.assertTrue(place(level, layout, bossRoom) == 1, "The boss room piece must place");
+        awaitBoss(helper, bossRoom.boundingBox(), 20);
+    }
+
+    /**
+     * Runs the bar's assertions once the room's guardian exists. Tests share one level and one tick, so a guardian
+     * placed by the tick's own placement can arrive a tick after the piece's blocks: wait for it rather than sample it.
+     */
+    private static void awaitBoss(GameTestHelper helper, BoundingBox room, int ticksLeft) {
+        List<Mob> guardians = helper.getLevel().getEntitiesOfClass(Mob.class, AABB.of(room),
+                mob -> mob.entityTags().contains(DungeonGuardian.TAG));
+        if (guardians.isEmpty()) {
+            helper.assertTrue(ticksLeft > 0, "The boss room must spawn its guardian");
+            helper.runAfterDelay(1, () -> awaitBoss(helper, room, ticksLeft - 1));
+            return;
+        }
+        Mob boss = guardians.getFirst();
+        ServerBossEvent bar = GuardianBossBar.bar(boss)
+                .orElseThrow(() -> new AssertionError("The boss must get a boss bar"));
+        helper.assertTrue(Component.literal("Dungeon Warden").equals(bar.getName()),
+                "The boss bar must carry the boss's name, got " + bar.getName());
+        helper.assertTrue(bar.getPlayers().isEmpty(), "No one may see the boss bar before entering the room");
+
+        BlockPos center = room.getCenter();
+        Vec3 inside = Vec3.atCenterOf(center);
+        // Just beyond the room's far wall, beside the room rather than in it.
+        Vec3 outside = new Vec3(room.maxX() + 4.0, center.getY(), center.getZ());
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        try {
+            player.snapTo(outside);
+            GuardianBossBar.tick(helper.getLevel().getServer());
+            helper.assertTrue(bar.getPlayers().isEmpty(),
+                    "A player outside the boss room must not see its boss bar");
+
+            player.snapTo(inside);
+            GuardianBossBar.tick(helper.getLevel().getServer());
+            helper.assertTrue(bar.getPlayers().contains(player),
+                    "A player inside the boss room must see its boss bar");
+            helper.assertTrue(bar.getProgress() > 0.99F,
+                    "The boss bar must start full: the boss is at full health, got " + bar.getProgress());
+
+            player.snapTo(outside);
+            GuardianBossBar.tick(helper.getLevel().getServer());
+            helper.assertTrue(bar.getPlayers().isEmpty(),
+                    "The boss bar must go when the player leaves the room");
+
+            player.snapTo(inside);
+            GuardianBossBar.tick(helper.getLevel().getServer());
+            helper.assertTrue(bar.getPlayers().contains(player),
+                    "The boss bar must come back when the player enters again");
+
+            boss.setHealth(0.0F);
+            boss.die(helper.getLevel().damageSources().genericKill());
+            GuardianBossBar.tick(helper.getLevel().getServer());
+            helper.assertTrue(GuardianBossBar.bar(boss).isEmpty(),
+                    "The boss bar must go when the boss dies");
+        } finally {
+            if (!boss.isRemoved()) {
+                boss.discard();
+            }
+            helper.getLevel().getServer().getPlayerList().remove(player);
+        }
         helper.succeed();
     }
 
@@ -1237,9 +1316,11 @@ public final class DungeonGameTestSuite {
         return count;
     }
 
-    private static void place(ServerLevel level, StagedDungeonLayout layout, StagedDungeonPieceSpec piece) {
-        StagedDungeonGenerationManager.placeSynchronously(level, List.of(piece), LiquidSettings.IGNORE_WATERLOGGING);
+    /** Places {@code piece} and records its locks; returns how many pieces were placed (0 or 1). */
+    private static int place(ServerLevel level, StagedDungeonLayout layout, StagedDungeonPieceSpec piece) {
+        int placed = StagedDungeonGenerationManager.placeSynchronously(level, List.of(piece), LiquidSettings.IGNORE_WATERLOGGING);
         DungeonLockManager.applyPlanForPiece(level, layout.lockPlan(), piece.boundingBox());
+        return placed;
     }
 
     private static List<StagedDungeonPieceSpec> pieces(StagedDungeonLayout layout, Identifier template) {
