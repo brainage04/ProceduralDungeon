@@ -23,4 +23,9 @@ public final class GeneratorSanityGameTest {
     public void spawnerPiecesNearTheBossStayWithinTheAreaCap(GameTestHelper helper) {
         GeneratorSanityGameTests.spawnersNearTheBossStayWithinTheAreaCap(helper);
     }
+
+    @GameTest(maxTicks = 600)
+    public void themedFloorsKeepTheirThemesPalette(GameTestHelper helper) {
+        GeneratorSanityGameTests.themedFloorsKeepTheirThemesPalette(helper);
+    }
 }

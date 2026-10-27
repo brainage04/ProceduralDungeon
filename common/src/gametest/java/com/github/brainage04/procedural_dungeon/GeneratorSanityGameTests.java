@@ -91,6 +91,22 @@ import java.util.Comparator;
  * that.
  */
 public final class GeneratorSanityGameTests {
+    private static final Set<Identifier> SHARED_BLOCK_IDS = ids(
+            "anvil", "barrel", "blast_furnace", "bone_block", "bookshelf", "campfire", "candle",
+            "cartography_table", "cauldron", "chain", "chest", "chipped_anvil", "chiseled_bookshelf",
+            "clay", "coarse_dirt", "comparator", "copper_block", "crafter", "crafting_table",
+            "damaged_anvil", "dark_oak_fence", "dark_oak_fence_gate", "dark_oak_slab", "dark_oak_stairs",
+            "dispenser", "enchanting_table", "fletching_table", "furnace", "glass", "gold_block",
+            "gravel", "grindstone", "iron_bars", "iron_block", "iron_chain", "iron_door", "jukebox",
+            "ladder", "lantern", "lapis_block", "lava", "lever", "loom", "note_block", "oak_fence",
+            "oak_log", "oak_stairs", "oak_wall_sign", "piston", "piston_head", "pointed_dripstone",
+            "redstone_torch", "redstone_wall_torch", "redstone_wire", "reinforced_deepslate", "repeater",
+            "scaffolding", "skeleton_skull", "slime_block", "smithing_table", "smoker", "smooth_stone",
+            "soul_lantern", "soul_wall_torch", "spawner", "spruce_fence", "spruce_slab", "spruce_stairs",
+            "stone_button", "stone_pressure_plate", "stripped_oak_log", "target", "trial_spawner", "water",
+            "waxed_copper_bulb", "white_bed"
+    );
+
     /** Hostile mobs a spawner piece may hold, by tier: mirrors {@code spawner.roomMobCap} in tiers.json. */
     private static final int[] ROOM_MOB_CAP = {8, 10, 12, 14, 16};
     /** Hostile mobs allowed around any dungeon spawner, by tier: mirrors {@code spawner.areaMobCap} in tiers.json. */
@@ -123,7 +139,10 @@ public final class GeneratorSanityGameTests {
                         GeneratorSanityGameTests::spawnerRoomsStayWithinTheirCap),
                 new DungeonGameTestSuite.TestCase(
                         "spawner_pieces_near_the_boss_stay_within_the_area_cap",
-                        GeneratorSanityGameTests::spawnersNearTheBossStayWithinTheAreaCap));
+                        GeneratorSanityGameTests::spawnersNearTheBossStayWithinTheAreaCap),
+                new DungeonGameTestSuite.TestCase(
+                        "themed_floors_keep_their_themes_palette",
+                        GeneratorSanityGameTests::themedFloorsKeepTheirThemesPalette));
     }
 
     /**
@@ -288,6 +307,96 @@ public final class GeneratorSanityGameTests {
     }
 
 
+
+    /**
+     * A themed floor may use only its own theme's blocks: its rule outputs, its shapes, its dimension's ores, and the
+     * shared functional and decorative blocks every dungeon uses. A block from another theme, or a default palette
+     * block, is a leak: the owner reported grey deepslate in a nether_wastes room.
+     *
+     * <p>Only the pieces' own boxes are read, and they are filled with the theme's rock first, so the world outside the
+     * pieces cannot be mistaken for a template block.
+     */
+    public static void themedFloorsKeepTheirThemesPalette(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        for (DungeonTheme theme : DungeonTheme.values()) {
+            Set<Identifier> allowed = themedBlocks(theme);
+            StagedDungeonLayout layout = placeWholeFloor(level, theme, DungeonTier.TIER_3, themeGround(theme));
+            Map<Identifier, Integer> foreign = new TreeMap<>(Comparator.comparing(Identifier::toString));
+            for (StagedDungeonPieceSpec piece : layout.pieces()) {
+                BoundingBox box = piece.boundingBox();
+                for (BlockPos pos :
+                        BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
+                    BlockState state = level.getBlockState(pos);
+                    Identifier id = BuiltInRegistries.BLOCK.getKey(state.getBlock());
+                    if (!state.isAir() && !allowed.contains(id)) {
+                        foreign.merge(id, 1, Integer::sum);
+                    }
+                }
+            }
+            Map<Identifier, Integer> leaks = new TreeMap<>(Comparator.comparing(Identifier::toString));
+            for (Map.Entry<Identifier, Integer> entry : foreign.entrySet()) {
+                String path = entry.getKey().getPath();
+                boolean deepslate = path.contains("deepslate") && !path.contains("reinforced");
+                boolean defaultPalette = path.equals("cobblestone") || path.startsWith("cobblestone_");
+                if (deepslate || defaultPalette) {
+                    leaks.put(entry.getKey(), entry.getValue());
+                }
+            }
+            helper.assertTrue(
+                    leaks.isEmpty(),
+                    "%s floors may not keep another palette's rock: %s (all foreign blocks: %s)"
+                            .formatted(theme.getSerializedName(), leaks, foreign));
+            if (!foreign.isEmpty()) {
+                ProceduralDungeon.LOGGER.info(
+                        "{} floors: further palette blocks outside the theme: {}",
+                        theme.getSerializedName(),
+                        foreign);
+            }
+            level.getEntitiesOfClass(Mob.class, AABB.of(layout.boundingBox())).forEach(Mob::discard);
+        }
+        helper.succeed();
+    }
+
+    /** Every block a floor of {@code theme} may contain: its own palette plus the shared allow-list. */
+    private static Set<Identifier> themedBlocks(DungeonTheme theme) {
+        Set<Identifier> allowed = new HashSet<>(SHARED_BLOCK_IDS);
+        for (DungeonTheme.ProcessorRuleSpec rule : theme.processorRules) {
+            allowed.add(Identifier.parse(rule.output()));
+        }
+        DungeonTheme.ShapeReplacementSpec shapes = theme.shapeReplacements;
+        allowed.add(Identifier.parse(shapes.fallback()));
+        for (String shape : new String[] {shapes.stairs(), shapes.slab(), shapes.wall()}) {
+            if (shape != null) {
+                allowed.add(Identifier.parse(shape));
+            }
+        }
+        for (DungeonTheme.ProcessorRuleSpec rule : theme.mineralRules()) {
+            allowed.add(Identifier.parse(rule.output()));
+        }
+        for (DungeonTheme.ProcessorRuleSpec rule : theme.frameRules()) {
+            allowed.add(Identifier.parse(rule.output()));
+        }
+        allowed.add(Identifier.withDefaultNamespace("cobweb"));
+        return allowed;
+    }
+
+    private static Set<Identifier> ids(String... paths) {
+        Set<Identifier> ids = new HashSet<>();
+        for (String path : paths) {
+            ids.add(Identifier.withDefaultNamespace(path));
+        }
+        return Set.copyOf(ids);
+    }
+
+    /** The theme's own rock, which fills the test world where a real dimension's ground would stand. */
+    private static Block themeGround(DungeonTheme theme) {
+        Block block = BuiltInRegistries.BLOCK.getValue(Identifier.parse(theme.shapeReplacements.fallback()));
+        if (block == null) {
+            throw new AssertionError("Unknown theme ground: " + theme.shapeReplacements.fallback());
+        }
+        return block;
+    }
+
     private static final class Room {
         private final String label;
         private final BoundingBox box;
@@ -323,12 +432,20 @@ public final class GeneratorSanityGameTests {
     // ---------------------------------------------------------------- floors
 
     private static StagedDungeonLayout placeWholeFloor(ServerLevel level, DungeonTheme theme, DungeonTier tier) {
+        return placeWholeFloor(level, theme, tier, Blocks.STONE);
+    }
+
+    /**
+     * Compiles and places a whole floor into ground of {@code ground}, so a template air cell a processor drops leaves
+     * that block standing, as the dimension's own terrain does in a real world.
+     */
+    private static StagedDungeonLayout placeWholeFloor(ServerLevel level, DungeonTheme theme, DungeonTier tier, Block ground) {
         BlockPos origin = nextOrigin();
         StagedDungeonLayout layout = GenerateDungeonCommand.compileLayout(level, theme, tier, tier.size, origin)
                 .orElseThrow(() -> new AssertionError(
                         "Layout must compile: %s tier %d".formatted(theme.getSerializedName(), tier.tier)));
         for (StagedDungeonPieceSpec piece : layout.pieces()) {
-            fill(level, piece.boundingBox(), Blocks.STONE.defaultBlockState());
+            fill(level, piece.boundingBox(), ground.defaultBlockState());
         }
         generateChunks(level, layout.boundingBox());
         StagedDungeonGenerationManager.placeSynchronously(level, layout.pieces(), LiquidSettings.IGNORE_WATERLOGGING);

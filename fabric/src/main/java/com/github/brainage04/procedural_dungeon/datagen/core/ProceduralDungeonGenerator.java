@@ -419,8 +419,13 @@ public class ProceduralDungeonGenerator extends FabricDynamicRegistryProvider {
             Set<String> paletteBlocks = new HashSet<>();
             List<String> paletteBlockList = new ArrayList<>();
             ListTag palette = tag.getListOrEmpty("palette");
-            for (int i = 0; i < palette.size(); i++) {
-                String block = palette.getCompoundOrEmpty(i).getString("Name").orElse(null);
+            for (int index = 0; index < palette.size(); index++) {
+                // The hand-authored templates name their palette entries "Name"; the generated ones use 26.3's
+                // "id". Reading only one of them left the generated templates (boss, miniboss, puzzle, entrance,
+                // smith variants) with no palette at all, so no theme rule, shape replacement, or loot replacement
+                // was ever attached to them.
+                CompoundTag entry = palette.getCompoundOrEmpty(index);
+                String block = entry.getString("Name").or(() -> entry.getString("id")).orElse(null);
                 if (block != null) {
                     paletteBlocks.add(block);
                 }
