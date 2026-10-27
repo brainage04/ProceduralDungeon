@@ -67,7 +67,8 @@ public enum DungeonTheme implements StringRepresentable {
             "weaponsmith"
     );
     private static List<ProcessorRuleSpec> bookshelfRules;
-    private static List<ProcessorRuleSpec> mineralRules;
+    /** Mineral decoration rules per dimension: Nether and End themes must not turn their ores into deepslate. */
+    private static Map<String, List<ProcessorRuleSpec>> mineralRulesByDimension;
     private static List<ProcessorRuleSpec> airRules;
     private static float ageChance;
     private static float rotChance;
@@ -76,7 +77,12 @@ public enum DungeonTheme implements StringRepresentable {
         JsonObject spec = DungeonSpecLoader.load("themes.json");
         JsonObject generic = spec.getAsJsonObject("generic");
         bookshelfRules = rules(generic.getAsJsonArray("bookshelf"));
-        mineralRules = rules(generic.getAsJsonArray("minerals"));
+        JsonObject minerals = generic.getAsJsonObject("minerals");
+        Map<String, List<ProcessorRuleSpec>> byDimension = new LinkedHashMap<>();
+        for (String dimension : minerals.keySet()) {
+            byDimension.put(dimension, rules(minerals.getAsJsonArray(dimension)));
+        }
+        mineralRulesByDimension = Map.copyOf(byDimension);
         airRules = rules(generic.getAsJsonArray("air"));
         ageChance = generic.getAsJsonObject("decay").get("age").getAsFloat();
         rotChance = generic.getAsJsonObject("decay").get("rot").getAsFloat();
@@ -111,8 +117,23 @@ public enum DungeonTheme implements StringRepresentable {
         return bookshelfRules;
     }
 
-    public static List<ProcessorRuleSpec> mineralRules() {
-        return mineralRules;
+    /** The mineral decoration rules of this theme's dimension, so every ore stays the block of its own rock. */
+    public List<ProcessorRuleSpec> mineralRules() {
+        List<ProcessorRuleSpec> rules = mineralRulesByDimension.get(dimension.identifier().getPath());
+        return rules != null ? rules : mineralRulesByDimension.getOrDefault("overworld", List.of());
+    }
+
+    /**
+     * The stone-brick frames of progression and puzzle rooms, carved from this theme's own rock. Applied before the
+     * age pass, so no grey stone brick or its cracked, mossy, or stair forms survive in a theme of another colour.
+     */
+    public List<ProcessorRuleSpec> frameRules() {
+        String rock = shapeReplacements.fallback();
+        return List.of(
+                new ProcessorRuleSpec("minecraft:stone_bricks", 1.0F, rock),
+                new ProcessorRuleSpec("minecraft:chiseled_stone_bricks", 1.0F, rock),
+                new ProcessorRuleSpec("minecraft:deepslate_bricks", 1.0F, rock)
+        );
     }
 
     public static List<ProcessorRuleSpec> airRules() {

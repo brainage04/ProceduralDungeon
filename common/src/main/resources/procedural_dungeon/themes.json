@@ -12,73 +12,134 @@
         "output": "minecraft:stripped_oak_log"
       }
     ],
-    "minerals": [
-      {
-        "input": "minecraft:copper_block",
-        "probability": 0.1,
-        "output": "minecraft:raw_copper_block"
-      },
-      {
-        "input": "minecraft:copper_block",
-        "probability": 0.1,
-        "output": "minecraft:copper_ore"
-      },
-      {
-        "input": "minecraft:copper_block",
-        "probability": 0.1,
-        "output": "minecraft:deepslate_copper_ore"
-      },
-      {
-        "input": "minecraft:iron_block",
-        "probability": 0.1,
-        "output": "minecraft:raw_iron_block"
-      },
-      {
-        "input": "minecraft:iron_block",
-        "probability": 0.1,
-        "output": "minecraft:iron_ore"
-      },
-      {
-        "input": "minecraft:iron_block",
-        "probability": 0.1,
-        "output": "minecraft:deepslate_iron_ore"
-      },
-      {
-        "input": "minecraft:gold_block",
-        "probability": 0.1,
-        "output": "minecraft:raw_gold_block"
-      },
-      {
-        "input": "minecraft:gold_block",
-        "probability": 0.1,
-        "output": "minecraft:gold_ore"
-      },
-      {
-        "input": "minecraft:gold_block",
-        "probability": 0.1,
-        "output": "minecraft:deepslate_gold_ore"
-      },
-      {
-        "input": "minecraft:diamond_block",
-        "probability": 0.15,
-        "output": "minecraft:diamond_ore"
-      },
-      {
-        "input": "minecraft:diamond_block",
-        "probability": 0.15,
-        "output": "minecraft:deepslate_diamond_ore"
-      },
-      {
-        "input": "minecraft:lapis_block",
-        "probability": 0.15,
-        "output": "minecraft:lapis_ore"
-      },
-      {
-        "input": "minecraft:lapis_block",
-        "probability": 0.15,
-        "output": "minecraft:deepslate_lapis_ore"
-      }
-    ],
+    "minerals": {
+      "overworld": [
+        {
+          "input": "minecraft:copper_block",
+          "probability": 0.1,
+          "output": "minecraft:raw_copper_block"
+        },
+        {
+          "input": "minecraft:copper_block",
+          "probability": 0.1,
+          "output": "minecraft:copper_ore"
+        },
+        {
+          "input": "minecraft:copper_block",
+          "probability": 0.1,
+          "output": "minecraft:deepslate_copper_ore"
+        },
+        {
+          "input": "minecraft:iron_block",
+          "probability": 0.1,
+          "output": "minecraft:raw_iron_block"
+        },
+        {
+          "input": "minecraft:iron_block",
+          "probability": 0.1,
+          "output": "minecraft:iron_ore"
+        },
+        {
+          "input": "minecraft:iron_block",
+          "probability": 0.1,
+          "output": "minecraft:deepslate_iron_ore"
+        },
+        {
+          "input": "minecraft:gold_block",
+          "probability": 0.1,
+          "output": "minecraft:raw_gold_block"
+        },
+        {
+          "input": "minecraft:gold_block",
+          "probability": 0.1,
+          "output": "minecraft:gold_ore"
+        },
+        {
+          "input": "minecraft:gold_block",
+          "probability": 0.1,
+          "output": "minecraft:deepslate_gold_ore"
+        },
+        {
+          "input": "minecraft:diamond_block",
+          "probability": 0.15,
+          "output": "minecraft:diamond_ore"
+        },
+        {
+          "input": "minecraft:diamond_block",
+          "probability": 0.15,
+          "output": "minecraft:deepslate_diamond_ore"
+        },
+        {
+          "input": "minecraft:lapis_block",
+          "probability": 0.15,
+          "output": "minecraft:lapis_ore"
+        },
+        {
+          "input": "minecraft:lapis_block",
+          "probability": 0.15,
+          "output": "minecraft:deepslate_lapis_ore"
+        }
+      ],
+      "the_nether": [
+        {
+          "input": "minecraft:copper_block",
+          "probability": 0.1,
+          "output": "minecraft:raw_copper_block"
+        },
+        {
+          "input": "minecraft:copper_block",
+          "probability": 0.1,
+          "output": "minecraft:nether_quartz_ore"
+        },
+        {
+          "input": "minecraft:iron_block",
+          "probability": 0.1,
+          "output": "minecraft:raw_iron_block"
+        },
+        {
+          "input": "minecraft:iron_block",
+          "probability": 0.1,
+          "output": "minecraft:nether_quartz_ore"
+        },
+        {
+          "input": "minecraft:gold_block",
+          "probability": 0.1,
+          "output": "minecraft:raw_gold_block"
+        },
+        {
+          "input": "minecraft:gold_block",
+          "probability": 0.1,
+          "output": "minecraft:nether_gold_ore"
+        },
+        {
+          "input": "minecraft:diamond_block",
+          "probability": 0.15,
+          "output": "minecraft:nether_quartz_ore"
+        },
+        {
+          "input": "minecraft:lapis_block",
+          "probability": 0.15,
+          "output": "minecraft:nether_quartz_ore"
+        }
+      ],
+      "the_end": [
+        {
+          "input": "minecraft:copper_block",
+          "probability": 0.1,
+          "output": "minecraft:raw_copper_block"
+        },
+        {
+          "input": "minecraft:iron_block",
+          "probability": 0.1,
+          "output": "minecraft:raw_iron_block"
+        },
+        {
+          "input": "minecraft:gold_block",
+          "probability": 0.1,
+          "output": "minecraft:raw_gold_block"
+        }
+      ]
+    },
     "air": [
       {
         "input": "minecraft:air",

@@ -199,7 +199,8 @@ public class ProceduralDungeonGenerator extends FabricDynamicRegistryProvider {
         return create(List.of(new FusedDungeonProcessor(
                 List.of(
                         fusedRules(DungeonTheme.bookshelfRules(), capabilities),
-                        fusedRules(DungeonTheme.mineralRules(), capabilities),
+                        fusedRules(theme.frameRules(), capabilities),
+                        fusedRules(theme.mineralRules(), capabilities),
                         fusedRules(DungeonTheme.airRules(), capabilities)
                 ).stream().filter(rules -> !rules.isEmpty()).toList(),
                 List.of(fusedRules(theme.processorRules, capabilities)).stream()
@@ -245,7 +246,8 @@ public class ProceduralDungeonGenerator extends FabricDynamicRegistryProvider {
     ) {
         List<String> components = new ArrayList<>();
         addRuleComponent(entries, generatedKeys, components, "generic/bookshelf", DungeonTheme.bookshelfRules(), capabilities);
-        addRuleComponent(entries, generatedKeys, components, "generic/minerals", DungeonTheme.mineralRules(), capabilities);
+        addRuleComponent(entries, generatedKeys, components, "theme/%s/frame".formatted(theme.getSerializedName()), theme.frameRules(), capabilities);
+        addRuleComponent(entries, generatedKeys, components, "generic/minerals/%s".formatted(theme.dimension.identifier().getPath()), theme.mineralRules(), capabilities);
         addRuleComponent(entries, generatedKeys, components, "generic/air", DungeonTheme.airRules(), capabilities);
 
         String decayKey = "dungeon/component/generic/decay";
@@ -305,7 +307,8 @@ public class ProceduralDungeonGenerator extends FabricDynamicRegistryProvider {
     private static List<String> profileComponents(DungeonTheme theme, int tier, TemplateCapabilities capabilities) {
         List<String> components = new ArrayList<>();
         addRuleComponentKey(components, "generic/bookshelf", DungeonTheme.bookshelfRules(), capabilities);
-        addRuleComponentKey(components, "generic/minerals", DungeonTheme.mineralRules(), capabilities);
+        addRuleComponentKey(components, "theme/%s/frame".formatted(theme.getSerializedName()), theme.frameRules(), capabilities);
+        addRuleComponentKey(components, "generic/minerals/%s".formatted(theme.dimension.identifier().getPath()), theme.mineralRules(), capabilities);
         addRuleComponentKey(components, "generic/air", DungeonTheme.airRules(), capabilities);
         components.add("dungeon/component/generic/decay");
         if (capabilities.hasThemeShapes()) {
