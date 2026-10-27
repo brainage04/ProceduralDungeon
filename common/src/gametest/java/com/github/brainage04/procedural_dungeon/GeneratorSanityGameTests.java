@@ -182,7 +182,10 @@ public final class GeneratorSanityGameTests {
                 // walkway clearance and by the whole-floor route below.
                 int lowest = ports.stream().mapToInt(BlockPos::getY).min().orElseThrow();
                 int highest = ports.stream().mapToInt(BlockPos::getY).max().orElseThrow();
-                boolean levelPorts = highest - lowest <= 2;
+                // A trap is laid over its parent hallway and does not supply the floor, so its crossing is
+                // checked inside the parent piece's box, which covers the trap's footprint.
+                boolean levelPorts = highest - lowest <= 2
+                        && !templateId(piece).getPath().contains("/hallway/trap/");
                 Set<BlockPos> inside = reachable(level, List.of(ports.getFirst()), piece.boundingBox());
                 for (BlockPos port : ports) {
                     if (!levelPorts) {
