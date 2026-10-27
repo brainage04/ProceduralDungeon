@@ -65,6 +65,14 @@ public interface DungeonHandle {
     }
 
     /**
+     * Forgets that {@code pos} held one of the dungeon's obstacles, once its block has been broken.
+     * Without this a block a game later puts into the empty cell would still answer {@link
+     * #isBreakable}. Records of a forgotten or reloaded build are empty, so the call does nothing.
+     */
+    default void forgetBreakable(BlockPos pos) {}
+
+
+    /**
      * Places pieces until {@code budgetNanos} is spent or no piece is ready (its chunks still
      * load). Only for builds with {@link BuildOptions#callerDrivesBudget()}; others are advanced by
      * Procedural Dungeon's own tick and return 0 here.

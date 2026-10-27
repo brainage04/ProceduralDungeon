@@ -265,6 +265,17 @@ private static void recordBlock(
     if (state.isAir()) {
         return;
     }
+    if (!state.getFluidState().isEmpty()) {
+        // A fluid cell is not the dungeon's structure: a player may place a block into it, which is
+        // what bridging over a lava pit needs. In a puzzle room the fluid is the mechanism, so it
+        // stays a no-build cell; a protected room keeps it structural like everything else there.
+        if (StagedPlacementContext.placingInPuzzleRoom()) {
+            records.forbidBuilding(info.pos());
+        } else if (StagedPlacementContext.placingInProtectedRoom()) {
+            records.record(info.pos(), DungeonBlockRecords.STRUCTURE);
+        }
+        return;
+    }
     if (state.is(Blocks.COBWEB) || state.is(Blocks.SPAWNER) || state.is(Blocks.TRIAL_SPAWNER)) {
         records.record(info.pos(), DungeonBlockRecords.BREAKABLE);
     } else if (isFunctional(state.getBlock()) && !StagedPlacementContext.placingInProtectedRoom()) {

@@ -428,6 +428,8 @@ public final class ApiGameTests {
                             BoundingBox box = handle.bounds();
                             int breakables = 0;
                             int structures = 0;
+                            int buildableFluids = 0;
+                            BlockPos firstBreakable = null;
                             for (BlockPos pos :
                                     BlockPos.betweenClosed(
                                             box.minX(),
@@ -436,8 +438,15 @@ public final class ApiGameTests {
                                             box.maxX(),
                                             box.maxY(),
                                             box.maxZ())) {
+                                if (!level.getBlockState(pos).getFluidState().isEmpty()
+                                        && !handle.blocksBuilding(pos)) {
+                                    buildableFluids++;
+                                }
                                 if (handle.isBreakable(pos)) {
                                     breakables++;
+                                    if (firstBreakable == null) {
+                                        firstBreakable = pos.immutable();
+                                    }
                                     helper.assertTrue(
                                             !level.getBlockState(pos).isAir(),
                                             "A breakable position must hold its block, got air at "
@@ -457,6 +466,15 @@ public final class ApiGameTests {
                                             + " breakable");
                             helper.assertTrue(
                                     structures > 0, "Walls and floors must be the dungeon's");
+                            helper.assertTrue(
+                                    buildableFluids > 0,
+                                    "A fluid cell outside a puzzle room must accept a block (bridging"
+                                            + " over lava)");
+                            handle.forgetBreakable(firstBreakable);
+                            helper.assertTrue(
+                                    !handle.isBreakable(firstBreakable),
+                                    "Forgetting a broken obstacle stops its old cell answering"
+                                            + " breakable");
 
                             BlockPos door = handle.bossDoor().orElseThrow();
                             helper.assertTrue(

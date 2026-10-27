@@ -73,10 +73,20 @@ public record ApiDungeonHandle(ServerLevel level, UUID id) implements DungeonHan
 
     @Override
     public boolean blocksBuilding(BlockPos pos) {
+        // A record that is gone with its job says nothing about the cell: refuse, as the interface's
+        // default does, rather than open a forgotten build's whole volume to building.
+        if (StagedDungeonGenerationManager.job(level, id).isEmpty()) {
+            return true;
+        }
         // A guardian's room stays sealed while it lives, and a puzzle room while its chest is shut:
         // neither may be walled off or bridged around, and its doorway cells are already recorded.
         return StagedDungeonGenerationManager.blockRecords(level, id).blocksBuilding(pos)
                 || DungeonLockManager.isProtectedFrom(level, pos, null);
+    }
+
+    @Override
+    public void forgetBreakable(BlockPos pos) {
+        StagedDungeonGenerationManager.blockRecords(level, id).forget(pos);
     }
 
     @Override
