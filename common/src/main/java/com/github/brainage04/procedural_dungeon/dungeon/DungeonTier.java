@@ -48,6 +48,10 @@ public enum DungeonTier {
     public int spawnerRequiredPlayerRange;
     public int spawnerSpawnCount;
     public int spawnerSpawnRange;
+    /** Hostile mobs one spawner piece may hold; its spawners share it as their MaxNearbyEntities. */
+    public int spawnerRoomMobCap;
+    /** Hostile mobs allowed around any dungeon spawner before it stops spawning; see DungeonSpawnerCaps. */
+    public int spawnerAreaMobCap;
 
     static {
         JsonArray tiers = DungeonSpecLoader.load("tiers.json").getAsJsonArray("tiers");
@@ -141,6 +145,8 @@ public enum DungeonTier {
         this.spawnerRequiredPlayerRange = spawner.get("requiredPlayerRange").getAsInt();
         this.spawnerSpawnCount = spawner.get("spawnCount").getAsInt();
         this.spawnerSpawnRange = spawner.get("spawnRange").getAsInt();
+        this.spawnerRoomMobCap = spawner.get("roomMobCap").getAsInt();
+        this.spawnerAreaMobCap = spawner.get("areaMobCap").getAsInt();
     }
 
     private static Item[] items(JsonArray ids) {

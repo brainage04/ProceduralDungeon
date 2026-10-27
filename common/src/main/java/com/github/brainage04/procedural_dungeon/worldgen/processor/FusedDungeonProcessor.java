@@ -43,6 +43,11 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 
 public class FusedDungeonProcessor implements StructureProcessor { public static final String SPAWNER_MARKER_TAG = "procedural_dungeon_spawner_marker";
 public static final String SPAWNER_TIER_TAG = "procedural_dungeon_spawner_tier";
+/**
+ * How many spawner markers the piece has, written next to the tier by the pool element. The spawners of one piece
+ * share its mob cap, so each is allowed a share of it.
+ */
+public static final String SPAWNER_ROOM_COUNT_TAG = "procedural_dungeon_spawner_room_count";
 public static final String TRIAL_SPAWNER_LOOT = "procedural_dungeon:trial_spawner";
 public static final String TRIAL_SPAWNER_OMINOUS_LOOT = "procedural_dungeon:trial_spawner/ominous";
 
@@ -238,14 +243,18 @@ private StructureTemplate.StructureBlockInfo createSpawner(
 ) {
     Identifier entity = spawnerEntities.get(random.nextInt(spawnerEntities.size()));
     int spawnerTier = blockInfo.nbt() == null ? 1 : blockInfo.nbt().getIntOr(SPAWNER_TIER_TAG, 1);
-    DungeonTier tier = DungeonTier.values()[Math.clamp(spawnerTier, 1, DungeonTier.values().length) - 1];
+    int tierIndex = Math.clamp(spawnerTier, 1, DungeonTier.values().length);
+    DungeonTier tier = DungeonTier.values()[tierIndex - 1];
+    // A room's spawners share the room's mob cap, so a room with many spawners never fills past it.
+    int roomSpawners = blockInfo.nbt() == null ? 1 : Math.max(1, blockInfo.nbt().getIntOr(SPAWNER_ROOM_COUNT_TAG, 1));
+    int budget = Math.clamp(tier.spawnerRoomMobCap / roomSpawners, 1, tier.spawnerMaxNearbyEntities);
 
     CompoundTag nbt = new CompoundTag();
     nbt.put("components", new CompoundTag());
-    nbt.putInt("MaxNearbyEntities", tier.spawnerMaxNearbyEntities);
+    nbt.putInt("MaxNearbyEntities", budget);
     nbt.putInt("RequiredPlayerRange", tier.spawnerRequiredPlayerRange);
     nbt.putInt("SpawnCount", tier.spawnerSpawnCount);
-    nbt.put("SpawnData", spawnData(entity));
+    nbt.put("SpawnData", spawnData(entity, tierIndex));
     nbt.putInt("MaxSpawnDelay", tier.spawnerMaxSpawnDelay);
     nbt.putString("id", "minecraft:mob_spawner");
     nbt.putInt("SpawnRange", tier.spawnerSpawnRange);
@@ -255,10 +264,16 @@ private StructureTemplate.StructureBlockInfo createSpawner(
     return new StructureTemplate.StructureBlockInfo(blockInfo.pos(), Blocks.SPAWNER.defaultBlockState(), nbt);
 }
 
-private static CompoundTag spawnData(Identifier entity) {
+/**
+ * The mob to spawn, carrying the dungeon tier: {@link com.github.brainage04.procedural_dungeon.dungeon.DungeonSpawnerCaps}
+ * reads it back from the spawner's saved data, so a dungeon spawner is recognised after a restart and the area cap
+ * applies to it. The spawned mob ignores the extra tag.
+ */
+private static CompoundTag spawnData(Identifier entity, int spawnerTier) {
     CompoundTag spawnData = new CompoundTag();
     CompoundTag entityTag = new CompoundTag();
     entityTag.putString("id", entity.toString());
+    entityTag.putInt(SPAWNER_TIER_TAG, spawnerTier);
     spawnData.put("entity", entityTag);
     return spawnData;
 }
@@ -478,6 +493,10 @@ private static Map<Block, Shape> inputShapes() {
     shapes.put(Blocks.MOSSY_STONE_BRICK_SLAB, Shape.SLAB);
     shapes.put(Blocks.COBBLESTONE_WALL, Shape.WALL);
     shapes.put(Blocks.MOSSY_STONE_BRICK_WALL, Shape.WALL);
+    // Entrance details: their bricks follow the theme's frame rule, and their shapes follow its shapes.
+    shapes.put(Blocks.DEEPSLATE_BRICK_STAIRS, Shape.STAIR);
+    shapes.put(Blocks.DEEPSLATE_TILE_SLAB, Shape.SLAB);
+    shapes.put(Blocks.COBBLED_DEEPSLATE_WALL, Shape.WALL);
     return Collections.unmodifiableMap(shapes);
 }
 
