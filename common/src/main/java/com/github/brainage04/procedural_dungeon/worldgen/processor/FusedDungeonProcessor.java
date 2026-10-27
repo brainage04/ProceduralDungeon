@@ -195,9 +195,15 @@ public StructureTemplate.StructureBlockInfo processBlock(
 
     // Block entities, doors, and door frames of guarded rooms never rot, so loot, keys, and locks always generate.
     if (result.nbt() == null && !classification.rotProtected()) {
+        boolean wasAir = result.state().isAir();
+        BlockPos rotPos = result.pos();
         result = applyRot(result, data.getRandom(result.pos()));
         if (result == null) {
-            return null;
+            // A rotted air cell used to be skipped, which left whatever the host world holds standing in the room:
+            // grey deepslate in a nether floor when the arena's world is deepslate. It now places the theme's own
+            // rubble, so the room keeps its theme's rock whatever world the dungeon is carved into, and becomes air
+            // for a theme that declares no ground.
+            return wasAir ? new StructureTemplate.StructureBlockInfo(rotPos, rubbleState(), null) : null;
         }
     }
 
@@ -323,6 +329,11 @@ private BlockState maybeReplaceFullStoneBlock(RandomSource random) {
             randomFacingStairs(random, Blocks.MOSSY_STONE_BRICK_STAIRS)
     };
     return randomBlock(random, nonMossy, mossy);
+}
+
+/** The theme's ground block, which a rotted air cell keeps standing in the room; air when the theme has none. */
+private BlockState rubbleState() {
+    return shapeStates == null ? Blocks.AIR.defaultBlockState() : shapeStates.fallbackState();
 }
 
 private BlockState maybeReplaceStairs(BlockState state, RandomSource random) {
