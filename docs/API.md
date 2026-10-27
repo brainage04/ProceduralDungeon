@@ -84,6 +84,7 @@ For an arena in a shared dimension, also clear the area's blocks, items, arrows 
 |---|---|---|
 | `/gamerule procedural_dungeon:natural_generation` | `true` | Dungeons start in newly generated chunks, and `/locate` finds them. Chunks that already hold a dungeon start keep it. |
 | `/gamerule procedural_dungeon:grindstone_salvage` | `true` | A grindstone turns an enchanted item and a book into an enchanted book, and a relic into Relic Essence. |
+| `/gamerule procedural_dungeon:guardian_name_tags` | `false` | Boss and miniboss guardians carry an always-visible name tag, which every client draws from 64 blocks away, through walls. Off, a guardian keeps its custom name, so death messages still name it, but shows no tag; read when a guardian spawns, like its health. |
 | `ProceduralDungeonApi.naturalGeneration(Predicate<ResourceKey<Level>>)` | every dimension | Natural generation only in the dimensions the predicate accepts, on top of the game rule. It runs on worldgen threads, so it must be thread-safe. |
 | `ProceduralDungeonApi.globalMechanics(Predicate<ServerLevel>)` | every level | Grindstone salvage, the anvil's over-max levels and Relic Essence, and Soulbound apply only in the accepted levels. |
 

@@ -28,6 +28,8 @@ The boss and miniboss are placeholders for now:
 | Dungeon Warden (boss) | Wither skeleton | 60 + 40 per tier | Tier sword and full tier armour |
 | Dungeon Sentinel (miniboss) | Vindicator | 30 + 15 per tier | Tier sword |
 
+A guardian keeps its custom name, so death messages still name it, but it carries no always-visible name tag: a name tag is drawn from 64 blocks away, through walls, which would give the boss room away before it was entered. `/gamerule procedural_dungeon:guardian_name_tags true` puts the tags back for a dungeon where that does not matter. The rule is read when a guardian spawns, like its health.
+
 # Structures
 
 Hallways branch from the start room in three lengths:

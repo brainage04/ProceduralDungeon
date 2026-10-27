@@ -30,14 +30,27 @@ public final class DungeonGameRules {
      */
     public static final GameRule<Boolean> GRINDSTONE_SALVAGE = bool(GameRuleCategory.PLAYER);
 
+    /**
+     * {@code procedural_dungeon:guardian_name_tags}: boss and miniboss guardians carry a name tag
+     * every client renders from a distance, through walls. Off, a guardian keeps its custom name
+     * (death messages still name it) but has no always-visible tag, so the boss room is not given
+     * away before it is entered. Read when a guardian spawns, like its health.
+     */
+    public static final GameRule<Boolean> GUARDIAN_NAME_TAGS = bool(GameRuleCategory.MOBS, false);
+
     private DungeonGameRules() {}
 
     public static void register(BiConsumer<Identifier, GameRule<?>> registry) {
         registry.accept(ProceduralDungeon.of("natural_generation"), NATURAL_GENERATION);
         registry.accept(ProceduralDungeon.of("grindstone_salvage"), GRINDSTONE_SALVAGE);
+        registry.accept(ProceduralDungeon.of("guardian_name_tags"), GUARDIAN_NAME_TAGS);
     }
 
     private static GameRule<Boolean> bool(GameRuleCategory category) {
+        return bool(category, true);
+    }
+
+    private static GameRule<Boolean> bool(GameRuleCategory category, boolean defaultValue) {
         return new GameRule<>(
                 category,
                 GameRuleType.BOOL,
@@ -45,7 +58,7 @@ public final class DungeonGameRules {
                 GameRuleTypeVisitor::visitBoolean,
                 Codec.BOOL,
                 value -> value ? 1 : 0,
-                true,
+                defaultValue,
                 FeatureFlagSet.of());
     }
 }

@@ -52,7 +52,7 @@ The best loot is reserved for the rooms that are hardest to reach. Ordinary ches
 - **Boss chests:** unbreakable relics, a Victor's Feast, enchanted equipment and boss-only enchantments.
 - **Salvage:** use a grindstone and a book to recover non-curse enchantments, or grind a relic alone to recover its bonuses as Relic Essence. Anvils apply the essence to another compatible item.
 
-The boss and miniboss are placeholders for now: a wither skeleton and a vindicator.
+The boss and miniboss are placeholders for now: a wither skeleton and a vindicator. No guardian carries an always-visible name tag, which would point at the boss room from 64 blocks away through walls; `/gamerule procedural_dungeon:guardian_name_tags true` brings the tags back.
 
 ## Getting started
 

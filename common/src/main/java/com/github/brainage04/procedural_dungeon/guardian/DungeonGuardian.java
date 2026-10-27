@@ -3,6 +3,7 @@ package com.github.brainage04.procedural_dungeon.guardian;
 import com.github.brainage04.procedural_dungeon.ProceduralDungeon;
 import com.github.brainage04.procedural_dungeon.api.impl.DungeonEvents;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonTier;
+import com.github.brainage04.procedural_dungeon.rule.DungeonGameRules;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -120,7 +121,9 @@ public enum DungeonGuardian {
             equip(mob, EquipmentSlot.FEET, tier.boots);
         }
         mob.setCustomName(Component.literal(displayName));
-        mob.setCustomNameVisible(true);
+        // The name stays, so death messages still name the guardian; only the always-visible tag is a switch, because
+        // a client renders it from 64 blocks away, through walls, and so gives the boss room away.
+        mob.setCustomNameVisible(level.getLevel().getGameRules().get(DungeonGameRules.GUARDIAN_NAME_TAGS));
         mob.setPersistenceRequired();
         mob.addTag(TAG);
         mob.addTag(HOME_TAG_PREFIX + pos.asLong());
