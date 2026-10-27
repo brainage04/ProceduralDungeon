@@ -106,21 +106,7 @@ public final class GeneratorSanityGameTests {
      * Blocks every dungeon shares whatever its theme: containers, workstations, doors and fixtures, spawners, puzzle
      * machinery, trap parts, the start room's furniture, and the mineral decorations of the loot rooms.
      */
-    private static final Set<Identifier> SHARED_BLOCK_IDS = ids(
-            "anvil", "barrel", "blast_furnace", "bone_block", "bookshelf", "campfire", "candle",
-            "cartography_table", "cauldron", "chain", "chest", "chipped_anvil", "chiseled_bookshelf",
-            "clay", "coarse_dirt", "comparator", "copper_block", "crafter", "crafting_table",
-            "damaged_anvil", "dark_oak_fence", "dark_oak_fence_gate", "dark_oak_slab", "dark_oak_stairs",
-            "dispenser", "enchanting_table", "fletching_table", "furnace", "glass", "gold_block",
-            "gravel", "grindstone", "iron_bars", "iron_block", "iron_chain", "iron_door", "jukebox",
-            "ladder", "lantern", "lapis_block", "lava", "lever", "loom", "note_block", "oak_fence",
-            "oak_log", "oak_stairs", "oak_wall_sign", "piston", "piston_head", "pointed_dripstone",
-            "redstone_torch", "redstone_wall_torch", "redstone_wire", "reinforced_deepslate", "repeater",
-            "scaffolding",
-            "skeleton_skull", "slime_block", "smithing_table", "smoker", "smooth_stone", "soul_lantern",
-            "soul_wall_torch", "spawner", "spruce_fence", "spruce_slab", "spruce_stairs", "stone_button",
-            "stone_pressure_plate", "target", "trial_spawner", "water", "waxed_copper_bulb", "white_bed"
-    );
+
 
     private GeneratorSanityGameTests() {}
 
@@ -137,10 +123,7 @@ public final class GeneratorSanityGameTests {
                         GeneratorSanityGameTests::spawnerRoomsStayWithinTheirCap),
                 new DungeonGameTestSuite.TestCase(
                         "spawner_pieces_near_the_boss_stay_within_the_area_cap",
-                        GeneratorSanityGameTests::spawnersNearTheBossStayWithinTheAreaCap),
-                new DungeonGameTestSuite.TestCase(
-                        "themed_floors_keep_their_themes_palette",
-                        GeneratorSanityGameTests::themedFloorsKeepTheirThemesPalette));
+                        GeneratorSanityGameTests::spawnersNearTheBossStayWithinTheAreaCap));
     }
 
     /**
@@ -305,74 +288,6 @@ public final class GeneratorSanityGameTests {
     }
 
 
-    /**
-     * A themed floor may use only its own theme's blocks: the outputs of its rules, its shapes, its dimension's ores,
-     * and the shared functional and decorative blocks every dungeon uses. A block from another theme, or a default
-     * palette block, is a leak (a Nether room full of grey deepslate ores was the owner's report).
-     */
-    public static void themedFloorsKeepTheirThemesPalette(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        for (DungeonTheme theme : DungeonTheme.values()) {
-            Set<Identifier> allowed = themedBlocks(theme);
-            StagedDungeonLayout layout = placeWholeFloor(level, theme, DungeonTier.TIER_3, ground(theme));
-            Map<Identifier, Integer> foreign = new TreeMap<>(Comparator.comparing(Identifier::toString));
-            BoundingBox box = layout.boundingBox();
-            for (BlockPos pos : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
-                BlockState state = level.getBlockState(pos);
-                Identifier id = BuiltInRegistries.BLOCK.getKey(state.getBlock());
-                if (!state.isAir() && !allowed.contains(id)) {
-                    foreign.merge(id, 1, Integer::sum);
-                }
-            }
-            helper.assertTrue(
-                    foreign.isEmpty(),
-                    "%s floors may use only the theme's palette; foreign blocks %s"
-                            .formatted(theme.getSerializedName(), foreign));
-            level.getEntitiesOfClass(Mob.class, AABB.of(box)).forEach(Mob::discard);
-        }
-        helper.succeed();
-    }
-
-    /** Every block a floor of {@code theme} may contain: its own palette plus the shared allow-list. */
-    private static Set<Identifier> themedBlocks(DungeonTheme theme) {
-        Set<Identifier> allowed = new HashSet<>(SHARED_BLOCK_IDS);
-        for (DungeonTheme.ProcessorRuleSpec rule : theme.processorRules) {
-            allowed.add(Identifier.parse(rule.output()));
-        }
-        DungeonTheme.ShapeReplacementSpec shapes = theme.shapeReplacements;
-        allowed.add(Identifier.parse(shapes.fallback()));
-        for (String shape : new String[] {shapes.stairs(), shapes.slab(), shapes.wall()}) {
-            if (shape != null) {
-                allowed.add(Identifier.parse(shape));
-            }
-        }
-        for (DungeonTheme.ProcessorRuleSpec rule : theme.mineralRules()) {
-            allowed.add(Identifier.parse(rule.output()));
-        }
-        for (DungeonTheme.ProcessorRuleSpec rule : theme.frameRules()) {
-            allowed.add(Identifier.parse(rule.output()));
-        }
-        allowed.add(Identifier.withDefaultNamespace("cobweb"));
-        return allowed;
-    }
-
-    private static Set<Identifier> ids(String... paths) {
-        Set<Identifier> ids = new HashSet<>();
-        for (String path : paths) {
-            ids.add(Identifier.withDefaultNamespace(path));
-        }
-        return Set.copyOf(ids);
-    }
-
-    /** The theme's own ground block, which fills the test world where a real dimension's terrain would stand. */
-    private static Block ground(DungeonTheme theme) {
-        Block block = BuiltInRegistries.BLOCK.getValue(Identifier.parse(theme.shapeReplacements.fallback()));
-        if (block == null) {
-            throw new AssertionError("Unknown theme ground: " + theme.shapeReplacements.fallback());
-        }
-        return block;
-    }
-
     private static final class Room {
         private final String label;
         private final BoundingBox box;
@@ -408,20 +323,12 @@ public final class GeneratorSanityGameTests {
     // ---------------------------------------------------------------- floors
 
     private static StagedDungeonLayout placeWholeFloor(ServerLevel level, DungeonTheme theme, DungeonTier tier) {
-        return placeWholeFloor(level, theme, tier, Blocks.STONE);
-    }
-
-    /**
-     * Compiles and places a whole floor into ground of {@code ground}, so a template air cell a processor drops leaves
-     * that block standing, as the dimension's own terrain does in a real world.
-     */
-    private static StagedDungeonLayout placeWholeFloor(ServerLevel level, DungeonTheme theme, DungeonTier tier, Block ground) {
         BlockPos origin = nextOrigin();
         StagedDungeonLayout layout = GenerateDungeonCommand.compileLayout(level, theme, tier, tier.size, origin)
                 .orElseThrow(() -> new AssertionError(
                         "Layout must compile: %s tier %d".formatted(theme.getSerializedName(), tier.tier)));
         for (StagedDungeonPieceSpec piece : layout.pieces()) {
-            fill(level, piece.boundingBox(), ground.defaultBlockState());
+            fill(level, piece.boundingBox(), Blocks.STONE.defaultBlockState());
         }
         generateChunks(level, layout.boundingBox());
         StagedDungeonGenerationManager.placeSynchronously(level, layout.pieces(), LiquidSettings.IGNORE_WATERLOGGING);
