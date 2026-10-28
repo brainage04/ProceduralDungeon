@@ -171,6 +171,7 @@ public final class DungeonGameTestSuite {
                 new TestCase("generation_command_finishes_its_queued_dungeon", DungeonGameTestSuite::generationCommandFinishesItsQueuedDungeon),
                 new TestCase("locked_doors_ignore_redstone_until_unlocked", DungeonGameTestSuite::lockedDoorsIgnoreRedstoneUntilUnlocked),
                 new TestCase("crafter_puzzle_opens_when_the_disc_plays", DungeonGameTestSuite::crafterPuzzleOpensWhenTheDiscPlays),
+                new TestCase("every_puzzle_chest_opens_like_a_vanilla_chest", DungeonGameTestSuite::everyPuzzleChestOpensLikeAVanillaChest),
                 new TestCase("every_puzzle_room_hides_its_machinery", DungeonGameTestSuite::everyPuzzleRoomHidesItsMachinery),
                 new TestCase("puzzle_solve_plays_the_fanfare_to_the_room_only", DungeonGameTestSuite::puzzleSolvePlaysTheFanfareToTheRoomOnly),
                 new TestCase("lock_refusals_knock_once_per_half_second", DungeonGameTestSuite::lockRefusalsKnockOncePerHalfSecond)
@@ -973,10 +974,11 @@ public final class DungeonGameTestSuite {
         }
         frames.get(0).setRotation(7);
         frames.get(1).setRotation(7);
-        helper.runAfterDelay(10, () -> {
+        // A lane has a comparator, and the gate two repeaters, so leave the circuit time to settle.
+        helper.runAfterDelay(SETTLE_TICKS, () -> {
             helper.assertTrue(!room.solved(), "Two of three arrows must not open the chest");
             frames.get(2).setRotation(7);
-            helper.runAfterDelay(10, () -> {
+            helper.runAfterDelay(SETTLE_TICKS, () -> {
                 helper.assertTrue(room.solved(), "Three upward arrows must open the chest");
                 Player player = helper.makeMockPlayer(GameType.SURVIVAL);
                 helper.assertTrue(DungeonLockManager.useBlock(player, level, room.chest()) == InteractionResult.PASS
@@ -999,12 +1001,12 @@ public final class DungeonGameTestSuite {
                     .toList();
             shelves.forEach(shelf -> shelf.setItem(5, new ItemStack(Items.BOOK)));
             shelves.get(1).removeItem(0, 1);
-            helper.runAfterDelay(10, () -> {
+            helper.runAfterDelay(SETTLE_TICKS, () -> {
                 helper.assertTrue(!room.solved(), "A shelf last touched on another slot must keep the chest shut");
                 shelves.get(1).setItem(0, new ItemStack(Items.BOOK));
                 shelves.get(1).removeItem(5, 1);
                 shelves.get(1).setItem(5, new ItemStack(Items.BOOK));
-                helper.runAfterDelay(10, () -> {
+                helper.runAfterDelay(SETTLE_TICKS, () -> {
                     helper.assertTrue(room.solved(), "Every shelf ending on its last slot must open the chest");
                     room.release();
                     helper.succeed();
@@ -1108,6 +1110,47 @@ public final class DungeonGameTestSuite {
     }
 
     /**
+     * Every puzzle room's reward chest opens like any other chest. Nothing solid may stand on it: vanilla refuses a
+     * chest with a solid block above it ({@link ChestBlock#isChestBlockedAt}), so it would stay shut however the puzzle
+     * is solved, and a wall-backed niche above the chest would do exactly that.
+     */
+    public static void everyPuzzleChestOpensLikeAVanillaChest(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        List<PlacedPuzzle> placed = new ArrayList<>();
+        List<String> blocked = new ArrayList<>();
+        List<String> unopened = new ArrayList<>();
+        ServerPlayer player = joinMockPlayer(helper, helper.absolutePos(new BlockPos(1, 2, 1)));
+        try {
+            for (Rotation rotation : Rotation.values()) {
+                for (DungeonPuzzleRooms.Puzzle puzzle : DungeonPuzzleRooms.Puzzle.values()) {
+                    PlacedPuzzle room = placePuzzle(helper, puzzle, rotation);
+                    placed.add(room);
+                    String label = room.puzzle() + " " + room.rotation();
+                    BlockPos chest = room.chest();
+                    if (ChestBlock.isChestBlockedAt(level, chest)) {
+                        blocked.add(label + ": " + level.getBlockState(chest.above()).getBlock().getName().getString()
+                                + " stands on the chest at " + chest.toShortString());
+                        continue;
+                    }
+                    player.setPos(chest.getX() + 0.5, chest.getY(), chest.getZ() + 0.5);
+                    level.getBlockState(chest).useWithoutItem(level, player, new BlockHitResult(
+                            Vec3.atCenterOf(chest), Direction.UP, chest, false));
+                    if (player.containerMenu == player.inventoryMenu) {
+                        unopened.add(label + ": opening the chest at " + chest.toShortString() + " opened no menu");
+                    }
+                    player.closeContainer();
+                }
+            }
+        } finally {
+            leaveMockPlayers(helper, player);
+            placed.forEach(PlacedPuzzle::release);
+        }
+        helper.assertTrue(blocked.isEmpty(), "Puzzle chests are blocked by a block on top of them:\n" + String.join("\n", blocked));
+        helper.assertTrue(unopened.isEmpty(), "Puzzle chests do not open like a vanilla chest:\n" + String.join("\n", unopened));
+        helper.succeed();
+    }
+
+    /**
      * Every puzzle room hides its machinery. Each room's circuit sits in a machine behind the puzzle wall (the whole
      * blocks at template z 12 and beyond, glass-filled between the components); from every cell a player can stand in,
      * no redstone component of that machine - dust, a diode, an observer, a torch - and no see-through cell of it may
@@ -1121,7 +1164,7 @@ public final class DungeonGameTestSuite {
         ServerLevel level = helper.getLevel();
         List<PlacedPuzzle> placed = new ArrayList<>();
         List<String> leaks = new ArrayList<>();
-        for (Rotation rotation : List.of(Rotation.NONE, Rotation.CLOCKWISE_90)) {
+        for (Rotation rotation : Rotation.values()) {
             for (DungeonPuzzleRooms.Puzzle puzzle : DungeonPuzzleRooms.Puzzle.values()) {
                 PlacedPuzzle room = placePuzzle(helper, puzzle, rotation);
                 placed.add(room);
@@ -1244,7 +1287,7 @@ public final class DungeonGameTestSuite {
             helper.runAfterDelay(10, () -> {
                 helper.assertTrue(fanfare(inside).isEmpty(), "A refused puzzle must play no fanfare");
                 solveBookshelves(level, room);
-                helper.runAfterDelay(10, () -> {
+                helper.runAfterDelay(SETTLE_TICKS, () -> {
                     helper.assertTrue(room.solved(), "Every shelf ending on its last slot must solve the room");
                     helper.assertTrue(DungeonLockManager.useBlock(insider, level, room.chest()) != InteractionResult.FAIL,
                             "A solved puzzle must release its chest");
@@ -1424,6 +1467,9 @@ public final class DungeonGameTestSuite {
         return (int) Math.round(12.0 + 12.0 * Math.log(pitch) / Math.log(2.0));
     }
 
+    /** Ticks a puzzle's circuit gets to settle: its lanes hold comparators and the gate two repeaters. */
+    private static final int SETTLE_TICKS = 30;
+
     private static final AtomicInteger PUZZLE_SLOTS = new AtomicInteger();
     private static final int PUZZLE_RUN_X = 12288 + 1024 * new Random().nextInt(4096);
 
@@ -1503,8 +1549,14 @@ public final class DungeonGameTestSuite {
             return StructureTemplate.calculateRelativePosition(new StructurePlaceSettings().setRotation(rotation), new BlockPos(x, y, z)).offset(origin);
         }
 
+        /** The room's reward chest, wherever the template puts it in the piece. */
         BlockPos chest() {
-            return at(9, 2, 11);
+            for (BlockPos pos : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
+                if (level.getBlockState(pos).getBlock() instanceof ChestBlock) {
+                    return pos.immutable();
+                }
+            }
+            throw new AssertionError("The " + puzzle + " room holds no reward chest");
         }
 
         boolean solved() {

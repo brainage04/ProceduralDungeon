@@ -136,6 +136,11 @@ public final class ProceduralDungeonGameTest {
     }
 
     @GameTest(maxTicks = 200)
+    public void everyPuzzleChestOpensLikeAVanillaChest(GameTestHelper helper) {
+        DungeonGameTestSuite.everyPuzzleChestOpensLikeAVanillaChest(helper);
+    }
+
+    @GameTest(maxTicks = 200)
     public void everyPuzzleRoomHidesItsMachinery(GameTestHelper helper) {
         DungeonGameTestSuite.everyPuzzleRoomHidesItsMachinery(helper);
     }
