@@ -1279,8 +1279,11 @@ public final class DungeonGameTestSuite {
             BlockPos seat = room.at(5, 2, 5);
             ServerPlayer insider = joinMockPlayer(helper, seat);
             ServerPlayer outsider = joinMockPlayer(helper, seat.offset(0, 24, 0));
+            // Walks into the room after the chest is opened: the fanfare has already chosen its listeners.
+            ServerPlayer latecomer = joinMockPlayer(helper, seat.offset(0, 24, 0));
             EmbeddedChannel inside = channelOf(insider);
             EmbeddedChannel outside = channelOf(outsider);
+            EmbeddedChannel late = channelOf(latecomer);
             helper.assertTrue(DungeonLockManager.useBlock(insider, level, room.chest()) == InteractionResult.FAIL,
                     "An unsolved puzzle must refuse its reward chest");
             // The refusal's knock (a lock sounds at most once every ten ticks) has long gone by now.
@@ -1292,6 +1295,7 @@ public final class DungeonGameTestSuite {
                     helper.assertTrue(DungeonLockManager.useBlock(insider, level, room.chest()) != InteractionResult.FAIL,
                             "A solved puzzle must release its chest");
                     helper.runAfterDelay(2, () -> {
+                        latecomer.setPos(seat.getX() + 0.5, seat.getY(), seat.getZ() + 0.5);
                         int early = fanfare(inside).size();
                         int notes = PuzzleSolveFanfare.lengthTicks() / PuzzleSolveFanfare.TICKS_PER_NOTE;
                         helper.assertTrue(early > 0 && early < notes,
@@ -1320,12 +1324,14 @@ public final class DungeonGameTestSuite {
                             helper.assertTrue(PuzzleSolveFanfare.lengthTicks() >= 20 && PuzzleSolveFanfare.lengthTicks() <= 30,
                                     "The fanfare must last about a second, lasts " + PuzzleSolveFanfare.lengthTicks() + " ticks");
                             helper.assertTrue(fanfare(outside).isEmpty(), "A player outside the room must hear no fanfare");
+                            helper.assertTrue(fanfare(late).isEmpty(),
+                                    "A player who joins the room after the solve must hear no fanfare");
                             // The chest is open now: a further click plays nothing.
                             clear(inside);
                             DungeonLockManager.useBlock(insider, level, room.chest());
                             helper.runAfterDelay(20, () -> {
                                 helper.assertTrue(fanfare(inside).isEmpty(), "An opened chest must play no second fanfare");
-                                leaveMockPlayers(helper, insider, outsider);
+                                leaveMockPlayers(helper, insider, outsider, latecomer);
                                 room.release();
                                 helper.succeed();
                             });
