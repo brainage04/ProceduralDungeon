@@ -26,10 +26,12 @@ import net.minecraft.world.phys.Vec3;
  * (note-block indices 6, 8, 10, 13, 15, 18, 20 and 22). The whole fanfare is {@link #lengthTicks()}
  * ticks, about 1.2 seconds. It is an original phrase, not a cover of any game's.
  *
- * <p>The notes go straight to each listener's connection, positioned at the chest: players outside
- * the room hear nothing at all, and the fanfare is not heard by someone who arrives after it
- * started. It plays once, when the chest's lock is released - a replay never happens, because an
- * opened puzzle chest is not locked again - and never on a click that the mechanism still refuses.
+ * <p>It plays to the players who are in the room when the puzzle is solved: the listeners are taken
+ * once, at that moment, and each note goes straight to their connections from the chest. Players
+ * outside the room hear nothing at all, and a player who comes into the room after the solve hears
+ * nothing either, because the fanfare has already chosen who it is for. It plays once, when the
+ * chest's lock is released - a replay never happens, because an opened puzzle chest is not locked
+ * again - and never on a click that the mechanism still refuses.
  *
  * <p>The pending fanfares are ticked by the loaders' server tick hooks ({@link #tick}, {@link
  * #clear}).
@@ -77,7 +79,16 @@ public final class PuzzleSolveFanfare {
      * outside does.
      */
     public static void play(ServerLevel level, BoundingBox room, BlockPos origin) {
-        PENDING.add(new Pending(level, room, Vec3.atCenterOf(origin)));
+        List<ServerPlayer> listeners = new ArrayList<>();
+        for (ServerPlayer player : level.players()) {
+            if (room.isInside(player.blockPosition())) {
+                listeners.add(player);
+            }
+        }
+        if (listeners.isEmpty()) {
+            return;
+        }
+        PENDING.add(new Pending(level, listeners, Vec3.atCenterOf(origin)));
     }
 
     /**
@@ -111,13 +122,16 @@ public final class PuzzleSolveFanfare {
     /** A fanfare being played out, note by note, over its {@link #lengthTicks()} ticks. */
     private static final class Pending {
         private final ServerLevel level;
-        private final BoundingBox room;
+
+        /** The players who were in the room at the solve; the fanfare is for them alone. */
+        private final List<ServerPlayer> listeners;
+
         private final Vec3 origin;
         private int age;
 
-        private Pending(ServerLevel level, BoundingBox room, Vec3 origin) {
+        private Pending(ServerLevel level, List<ServerPlayer> listeners, Vec3 origin) {
             this.level = level;
-            this.room = room;
+            this.listeners = List.copyOf(listeners);
             this.origin = origin;
         }
 
@@ -125,8 +139,8 @@ public final class PuzzleSolveFanfare {
             Holder<SoundEvent> sound = note.instrument().getSoundEvent();
             float pitch = NoteBlock.getPitchFromNote(note.note());
             long seed = this.level.getRandom().nextLong();
-            for (ServerPlayer player : this.level.players()) {
-                if (!this.room.isInside(player.blockPosition())) {
+            for (ServerPlayer player : this.listeners) {
+                if (player.level() != this.level) {
                     continue;
                 }
                 player.connection.send(
