@@ -146,12 +146,19 @@ Loot tiers:
 
 Each tier mostly rolls its own material, with smaller chances for the neighbouring tiers.
 
-Spawner tiers:
-1. MaxNearbyEntities=4, MinSpawnDelay=200, MaxSpawnDelay=800, RequiredPlayerRange=16, SpawnCount=1, SpawnRange=4
-2. MaxNearbyEntities=8, MinSpawnDelay=175, MaxSpawnDelay=650, RequiredPlayerRange=20, SpawnCount=2, SpawnRange=5
-3. MaxNearbyEntities=12, MinSpawnDelay=150, MaxSpawnDelay=500, RequiredPlayerRange=24, SpawnCount=3, SpawnRange=6
-4. MaxNearbyEntities=16, MinSpawnDelay=125, MaxSpawnDelay=350, RequiredPlayerRange=28, SpawnCount=4, SpawnRange=7
-5. MaxNearbyEntities=20, MinSpawnDelay=100, MaxSpawnDelay=200, RequiredPlayerRange=32, SpawnCount=5, SpawnRange=8
+Spawner tiers (the per-spawner limit is the smaller of MaxNearbyEntities and the room's share of its cap):
+1. MaxNearbyEntities=4, MinSpawnDelay=200, MaxSpawnDelay=800, RequiredPlayerRange=16, SpawnCount=1, SpawnRange=4, room cap 8, area cap 10
+2. MaxNearbyEntities=8, MinSpawnDelay=175, MaxSpawnDelay=650, RequiredPlayerRange=20, SpawnCount=2, SpawnRange=5, room cap 10, area cap 12
+3. MaxNearbyEntities=12, MinSpawnDelay=150, MaxSpawnDelay=500, RequiredPlayerRange=24, SpawnCount=3, SpawnRange=6, room cap 12, area cap 14
+4. MaxNearbyEntities=16, MinSpawnDelay=125, MaxSpawnDelay=350, RequiredPlayerRange=28, SpawnCount=4, SpawnRange=7, room cap 14, area cap 16
+5. MaxNearbyEntities=20, MinSpawnDelay=100, MaxSpawnDelay=200, RequiredPlayerRange=32, SpawnCount=5, SpawnRange=8, room cap 16, area cap 18
+
+A room's spawners share the room's cap: each spawner's MaxNearbyEntities is the room cap divided by the number of
+spawners in the piece (a large end room has 8, a trap 2), never below 1 and never above the tier's value, so a room
+of 8 spawners fills to the room cap rather than 8 times a spawner's limit. On top of that, a dungeon spawner stops
+spawning while the monsters within 24 blocks of it plus its next batch would pass the tier's area cap, which keeps a
+large room, repeated trap pieces, and a room beside the boss from stacking into a crowd no player can clear. Ordinary
+spawners outside dungeons keep vanilla behaviour.
 
 # Themes
 

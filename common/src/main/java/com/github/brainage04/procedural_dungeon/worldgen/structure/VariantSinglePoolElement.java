@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicReference;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
@@ -69,6 +70,7 @@ public class VariantSinglePoolElement extends StructurePoolElement {
     private final Map<Rotation, TemplateCache<List<StructureTemplate.JigsawBlockInfo>>> jigsawCache = new ConcurrentHashMap<>();
     private final Map<Rotation, TemplateCache<BoundingBox>> boundingBoxCache = new ConcurrentHashMap<>();
     private final Map<Rotation, TemplateCache<List<StructureTemplate.StructureBlockInfo>>> dataMarkerCache = new ConcurrentHashMap<>();
+    private final AtomicReference<TemplateCache<List<BlockPos>>> clearanceCache = new AtomicReference<>();
 
     public VariantSinglePoolElement(SinglePoolElement delegate, Identifier variant, int spawnerTier, int branchLimit) {
         super(delegate.getProjection());
@@ -281,11 +283,21 @@ public class VariantSinglePoolElement extends StructurePoolElement {
         );
         if (placed) {
             placeGuardians(structureTemplateManager, world, pos, rotation, box);
+            BoundingBox placedBox = new BoundingBox(
+                    Math.max(boundingBox.minX(), box.minX()), Math.max(boundingBox.minY(), box.minY()), Math.max(boundingBox.minZ(), box.minZ()),
+                    Math.min(boundingBox.maxX(), box.maxX()), Math.min(boundingBox.maxY(), box.maxY()), Math.min(boundingBox.maxZ(), box.maxZ())
+            );
+            // A dropped template air cell leaves the ground standing; clear the ones in front of interactive blocks so
+            // chests, doors, and puzzle mechanisms stay usable.
+            DungeonInteractionClearance.clear(
+                    world,
+                    clearanceCells(structureTemplateManager.getOrCreate(delegate.getTemplateLocation())),
+                    pos,
+                    rotation,
+                    placedBox
+            );
             if (world instanceof ServerLevel level && DungeonPuzzleRooms.isPuzzle(delegate.getTemplateLocation())) {
-                DungeonPuzzleRooms.finishPlacement(level, new BoundingBox(
-                        Math.max(boundingBox.minX(), box.minX()), Math.max(boundingBox.minY(), box.minY()), Math.max(boundingBox.minZ(), box.minZ()),
-                        Math.min(boundingBox.maxX(), box.maxX()), Math.min(boundingBox.maxY(), box.maxY()), Math.min(boundingBox.maxZ(), box.maxZ())
-                ));
+                DungeonPuzzleRooms.finishPlacement(level, placedBox);
             }
         }
         if (DungeonGenerationProfiler.isActive()) {
@@ -433,6 +445,19 @@ public class VariantSinglePoolElement extends StructurePoolElement {
     }
 
     /**
+     * The template air cells in front of interactive blocks, read once per template: a resource reload replaces the
+     * template object, and the next placement then reads the new cells.
+     */
+    private List<BlockPos> clearanceCells(StructureTemplate template) {
+        TemplateCache<List<BlockPos>> cached = clearanceCache.get();
+        if (cached == null || cached.template() != template) {
+            cached = new TemplateCache<>(template, List.copyOf(DungeonInteractionClearance.cells(template)));
+            clearanceCache.set(cached);
+        }
+        return cached.value();
+    }
+
+    /**
      * Runs the processors over the template. Unless a processor evaluates the entire piece (vanilla's
      * {@link StructureProcessor#evaluatesEntirePieceState()}), blocks outside {@code settings}' box are dropped first, so
      * a piece placed one chunk at a time processes each block once instead of once per chunk.
@@ -448,6 +473,9 @@ public class VariantSinglePoolElement extends StructurePoolElement {
         List<StructureProcessor> processors = settings.getProcessors();
         BoundingBox clip = settings.getBoundingBox();
         boolean perBlock = clip != null && processors.stream().noneMatch(StructureProcessor::evaluatesEntirePieceState);
+        // The piece's spawners share its mob cap, so each needs to know how many of them there are. The count comes
+        // from the whole template, not from the part being placed, so a room split over chunks still shares one cap.
+        int roomSpawners = spawnerMarkers(blocks);
         ArrayList<StructureTemplate.StructureBlockInfo> originalBlocks = new ArrayList<>(blocks.size());
         List<StructureTemplate.StructureBlockInfo> processedBlocks = new ArrayList<>(blocks.size());
         for (StructureTemplate.StructureBlockInfo original : blocks) {
@@ -458,6 +486,7 @@ public class VariantSinglePoolElement extends StructurePoolElement {
             CompoundTag nbt = original.nbt() == null ? null : original.nbt().copy();
             if (FusedDungeonProcessor.isSpawnerMarker(original.state(), nbt)) {
                 nbt.putInt(FusedDungeonProcessor.SPAWNER_TIER_TAG, spawnerTier);
+                nbt.putInt(FusedDungeonProcessor.SPAWNER_ROOM_COUNT_TAG, roomSpawners);
             }
             StructureTemplate.StructureBlockInfo current = new StructureTemplate.StructureBlockInfo(
                     transformedPos,
@@ -480,6 +509,20 @@ public class VariantSinglePoolElement extends StructurePoolElement {
             processedBlocks = processor.finalizeProcessing(world, pos, pivot, originalBlocks, processedBlocks, settings);
         }
         return processedBlocks;
+    }
+
+    /**
+     * How many spawner markers the piece's template holds: its spawners share its mob cap. Counted from the whole
+     * template so every spawner of a room gets the same budget, even when the room is placed chunk by chunk.
+     */
+    private static int spawnerMarkers(List<StructureTemplate.StructureBlockInfo> blocks) {
+        int count = 0;
+        for (StructureTemplate.StructureBlockInfo block : blocks) {
+            if (FusedDungeonProcessor.isSpawnerMarker(block.state(), block.nbt())) {
+                count++;
+            }
+        }
+        return Math.max(1, count);
     }
 
     private static void placeProcessedBlocks(

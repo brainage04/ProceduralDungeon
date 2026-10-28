@@ -30,6 +30,8 @@
         "maxNearbyEntities": 4,
         "requiredPlayerRange": 16,
         "spawnRange": 4,
+        "roomMobCap": 8,
+        "areaMobCap": 10,
         "minSpawnDelay": 200,
         "maxSpawnDelay": 800
       }
@@ -64,6 +66,8 @@
         "maxNearbyEntities": 8,
         "requiredPlayerRange": 20,
         "spawnRange": 5,
+        "roomMobCap": 10,
+        "areaMobCap": 12,
         "minSpawnDelay": 175,
         "maxSpawnDelay": 650
       }
@@ -98,6 +102,8 @@
         "maxNearbyEntities": 12,
         "requiredPlayerRange": 24,
         "spawnRange": 6,
+        "roomMobCap": 12,
+        "areaMobCap": 14,
         "minSpawnDelay": 150,
         "maxSpawnDelay": 500
       }
@@ -132,6 +138,8 @@
         "maxNearbyEntities": 16,
         "requiredPlayerRange": 28,
         "spawnRange": 7,
+        "roomMobCap": 14,
+        "areaMobCap": 16,
         "minSpawnDelay": 125,
         "maxSpawnDelay": 350
       }
@@ -166,6 +174,8 @@
         "maxNearbyEntities": 20,
         "requiredPlayerRange": 32,
         "spawnRange": 8,
+        "roomMobCap": 16,
+        "areaMobCap": 18,
         "minSpawnDelay": 100,
         "maxSpawnDelay": 200
       }
