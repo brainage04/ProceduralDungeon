@@ -6,7 +6,8 @@ import com.github.brainage04.procedural_dungeon.guardian.DungeonGuardian;
 import com.github.brainage04.procedural_dungeon.reward.RelicEssence;
 import com.github.brainage04.procedural_dungeon.rule.DungeonGameRules;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonStructure;
-
+import java.util.List;
+import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
@@ -56,9 +57,6 @@ import net.minecraft.world.level.levelgen.structure.StructureSet;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-
-import java.util.List;
-import java.util.stream.Stream;
 
 /**
  * The switches that keep Procedural Dungeon's world-wide behaviour out of places that should not
@@ -309,9 +307,9 @@ public final class MechanicsGameTests {
     }
 
     /**
-     * Boss and miniboss guardians keep their custom name, but carry no always-visible name tag while
-     * {@code procedural_dungeon:guardian_name_tags} is off, its default: the tag names the boss room
-     * from 64 blocks away, through walls. With the rule on, the tag comes back.
+     * Boss and miniboss guardians keep their custom name, but carry no always-visible name tag
+     * while {@code procedural_dungeon:guardian_name_tags} is off, its default: the tag names the
+     * boss room from 64 blocks away, through walls. With the rule on, the tag comes back.
      */
     public static void guardianNameTagsAreOffUntilTheGameRuleShowsThem(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
@@ -324,8 +322,14 @@ public final class MechanicsGameTests {
         Mob miniboss = null;
         try {
             server.getGameRules().set(DungeonGameRules.GUARDIAN_NAME_TAGS, false, server);
-            boss = DungeonGuardian.BOSS.spawn(level, helper.absolutePos(new BlockPos(2, 1, 2)), Rotation.NONE, 1)
-                    .orElseThrow(() -> new AssertionError("The boss must spawn"));
+            boss =
+                    DungeonGuardian.BOSS
+                            .spawn(
+                                    level,
+                                    helper.absolutePos(new BlockPos(2, 1, 2)),
+                                    Rotation.NONE,
+                                    1)
+                            .orElseThrow(() -> new AssertionError("The boss must spawn"));
             helper.assertTrue(
                     Component.literal("Dungeon Warden").equals(boss.getCustomName()),
                     "With the game rule off, the boss must keep its custom name, got "
@@ -335,8 +339,14 @@ public final class MechanicsGameTests {
                     "With the game rule off, the boss must not carry an always-visible name tag");
 
             server.getGameRules().set(DungeonGameRules.GUARDIAN_NAME_TAGS, true, server);
-            miniboss = DungeonGuardian.MINIBOSS.spawn(level, helper.absolutePos(new BlockPos(5, 1, 2)), Rotation.NONE, 1)
-                    .orElseThrow(() -> new AssertionError("The miniboss must spawn"));
+            miniboss =
+                    DungeonGuardian.MINIBOSS
+                            .spawn(
+                                    level,
+                                    helper.absolutePos(new BlockPos(5, 1, 2)),
+                                    Rotation.NONE,
+                                    1)
+                            .orElseThrow(() -> new AssertionError("The miniboss must spawn"));
             helper.assertTrue(
                     Component.literal("Dungeon Sentinel").equals(miniboss.getCustomName()),
                     "With the game rule on, the miniboss must carry its custom name, got "

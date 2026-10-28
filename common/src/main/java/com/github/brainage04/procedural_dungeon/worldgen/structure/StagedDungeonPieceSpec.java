@@ -14,49 +14,87 @@ public record StagedDungeonPieceSpec(
         Rotation rotation,
         BoundingBox boundingBox,
         int groundLevelDelta,
-        boolean startPiece
-) {
-    private static final Codec<Rotation> ROTATION_CODEC = Rotation.CODEC.withAlternative(
-            Codec.STRING.xmap(Rotation::valueOf, Rotation::name)
-    );
+        boolean startPiece) {
+    private static final Codec<Rotation> ROTATION_CODEC =
+            Rotation.CODEC.withAlternative(Codec.STRING.xmap(Rotation::valueOf, Rotation::name));
 
     /**
-     * Encodes pool elements, so it needs registry ops (SavedData and structure pieces provide them).
+     * Encodes pool elements, so it needs registry ops (SavedData and structure pieces provide
+     * them).
      */
-    public static final Codec<StagedDungeonPieceSpec> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            StructurePoolElement.CODEC.fieldOf("element").forGetter(piece -> {
-                DungeonGenerationProfiler.recordPieceEncode();
-                return piece.element();
-            }),
-            Codec.INT.optionalFieldOf("x", 0).forGetter(piece -> piece.position().getX()),
-            Codec.INT.optionalFieldOf("y", 0).forGetter(piece -> piece.position().getY()),
-            Codec.INT.optionalFieldOf("z", 0).forGetter(piece -> piece.position().getZ()),
-            ROTATION_CODEC.optionalFieldOf("rotation", Rotation.NONE).forGetter(StagedDungeonPieceSpec::rotation),
-            BoundingBox.CODEC.fieldOf("bounding_box").forGetter(StagedDungeonPieceSpec::boundingBox),
-            Codec.INT.optionalFieldOf("ground_level_delta").forGetter(piece -> Optional.of(piece.groundLevelDelta())),
-            Codec.BOOL.optionalFieldOf("start_piece", false).forGetter(StagedDungeonPieceSpec::startPiece)
-    ).apply(instance, (element, x, y, z, rotation, box, groundLevelDelta, startPiece) -> new StagedDungeonPieceSpec(
-            element,
-            new BlockPos(x, y, z),
-            rotation,
-            box,
-            groundLevelDelta.orElseGet(element::getGroundLevelDelta),
-            startPiece
-    )));
+    public static final Codec<StagedDungeonPieceSpec> CODEC =
+            RecordCodecBuilder.create(
+                    instance ->
+                            instance.group(
+                                            StructurePoolElement.CODEC
+                                                    .fieldOf("element")
+                                                    .forGetter(
+                                                            piece -> {
+                                                                DungeonGenerationProfiler
+                                                                        .recordPieceEncode();
+                                                                return piece.element();
+                                                            }),
+                                            Codec.INT
+                                                    .optionalFieldOf("x", 0)
+                                                    .forGetter(piece -> piece.position().getX()),
+                                            Codec.INT
+                                                    .optionalFieldOf("y", 0)
+                                                    .forGetter(piece -> piece.position().getY()),
+                                            Codec.INT
+                                                    .optionalFieldOf("z", 0)
+                                                    .forGetter(piece -> piece.position().getZ()),
+                                            ROTATION_CODEC
+                                                    .optionalFieldOf("rotation", Rotation.NONE)
+                                                    .forGetter(StagedDungeonPieceSpec::rotation),
+                                            BoundingBox.CODEC
+                                                    .fieldOf("bounding_box")
+                                                    .forGetter(StagedDungeonPieceSpec::boundingBox),
+                                            Codec.INT
+                                                    .optionalFieldOf("ground_level_delta")
+                                                    .forGetter(
+                                                            piece ->
+                                                                    Optional.of(
+                                                                            piece
+                                                                                    .groundLevelDelta())),
+                                            Codec.BOOL
+                                                    .optionalFieldOf("start_piece", false)
+                                                    .forGetter(StagedDungeonPieceSpec::startPiece))
+                                    .apply(
+                                            instance,
+                                            (element,
+                                                    x,
+                                                    y,
+                                                    z,
+                                                    rotation,
+                                                    box,
+                                                    groundLevelDelta,
+                                                    startPiece) ->
+                                                    new StagedDungeonPieceSpec(
+                                                            element,
+                                                            new BlockPos(x, y, z),
+                                                            rotation,
+                                                            box,
+                                                            groundLevelDelta.orElseGet(
+                                                                    element::getGroundLevelDelta),
+                                                            startPiece)));
 
     public StagedDungeonPieceSpec(
             StructurePoolElement element,
             BlockPos position,
             Rotation rotation,
             BoundingBox boundingBox,
-            int groundLevelDelta
-    ) {
+            int groundLevelDelta) {
         this(element, position, rotation, boundingBox, groundLevelDelta, false);
     }
 
     /** The same piece moved by the given offset. */
     public StagedDungeonPieceSpec moved(int dx, int dy, int dz) {
-        return new StagedDungeonPieceSpec(element, position.offset(dx, dy, dz), rotation, boundingBox.moved(dx, dy, dz),
-                groundLevelDelta, startPiece);
+        return new StagedDungeonPieceSpec(
+                element,
+                position.offset(dx, dy, dz),
+                rotation,
+                boundingBox.moved(dx, dy, dz),
+                groundLevelDelta,
+                startPiece);
     }
 }

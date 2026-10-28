@@ -1,7 +1,6 @@
 package com.github.brainage04.procedural_dungeon.api.impl;
 
 import com.github.brainage04.procedural_dungeon.api.DungeonHandle;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -9,7 +8,6 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
-
 import org.jspecify.annotations.Nullable;
 
 /**

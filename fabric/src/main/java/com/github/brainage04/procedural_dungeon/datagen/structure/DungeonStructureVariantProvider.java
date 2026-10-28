@@ -10,8 +10,8 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Random;
 import java.util.Map;
+import java.util.Random;
 import java.util.concurrent.CompletableFuture;
 import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -26,12 +26,14 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 
 public class DungeonStructureVariantProvider implements DataProvider {
-    private static final List<String> SMITH_ROOMS = List.of("armorsmith", "toolsmith", "weaponsmith");
+    private static final List<String> SMITH_ROOMS =
+            List.of("armorsmith", "toolsmith", "weaponsmith");
 
     private final PackOutput.PathProvider structureResolver;
 
     public DungeonStructureVariantProvider(FabricPackOutput output) {
-        this.structureResolver = output.createPathProvider(PackOutput.Target.DATA_PACK, "structure");
+        this.structureResolver =
+                output.createPathProvider(PackOutput.Target.DATA_PACK, "structure");
     }
 
     @Override
@@ -41,31 +43,39 @@ public class DungeonStructureVariantProvider implements DataProvider {
             for (DungeonTier tier : DungeonTier.values()) {
                 CompoundTag nbt = readStructure("dungeon/hallway/room/%s".formatted(room));
                 equipArmorStands(nbt, room, tier);
-                futures.add(saveNbt(writer, nbt, structurePath("dungeon/hallway/room/%s/tier_%d".formatted(room, tier.tier))));
+                futures.add(
+                        saveNbt(
+                                writer,
+                                nbt,
+                                structurePath(
+                                        "dungeon/hallway/room/%s/tier_%d"
+                                                .formatted(room, tier.tier))));
             }
         }
 
-        futures.add(saveNbt(
-                writer,
-                staircaseUpVariant(readStructure("dungeon/hallway/room/staircase_diagonal_down")),
-                structurePath("dungeon/hallway/room/staircase_diagonal_up")
-        ));
-        futures.add(saveNbt(
-                writer,
-                staircaseUpVariant(readStructure("dungeon/hallway/room/staircase_spiral_down")),
-                structurePath("dungeon/hallway/room/staircase_spiral_up")
-        ));
-        futures.add(saveNbt(
-                writer,
-                startShaftVariant(readStructure("dungeon/start")),
-                structurePath(DungeonShaft.START_TEMPLATE)
-        ));
+        futures.add(
+                saveNbt(
+                        writer,
+                        staircaseUpVariant(
+                                readStructure("dungeon/hallway/room/staircase_diagonal_down")),
+                        structurePath("dungeon/hallway/room/staircase_diagonal_up")));
+        futures.add(
+                saveNbt(
+                        writer,
+                        staircaseUpVariant(
+                                readStructure("dungeon/hallway/room/staircase_spiral_down")),
+                        structurePath("dungeon/hallway/room/staircase_spiral_up")));
+        futures.add(
+                saveNbt(
+                        writer,
+                        startShaftVariant(readStructure("dungeon/start")),
+                        structurePath(DungeonShaft.START_TEMPLATE)));
         return CompletableFuture.allOf(futures.toArray(CompletableFuture[]::new));
     }
 
     /**
-     * The start room with a jigsaw in the centre of its ceiling, where a surface entrance's shaft attaches, and a
-     * scaffolding column from the floor up through that ceiling hole.
+     * The start room with a jigsaw in the centre of its ceiling, where a surface entrance's shaft
+     * attaches, and a scaffolding column from the floor up through that ceiling hole.
      */
     private static CompoundTag startShaftVariant(CompoundTag structure) {
         CompoundTag copy = structure.copy();
@@ -84,9 +94,21 @@ public class DungeonStructureVariantProvider implements DataProvider {
         jigsaw.putInt("selection_priority", 0);
         jigsaw.putString("id", "minecraft:jigsaw");
         jigsaw.putString("target", "minecraft:empty");
-        setBlock(copy, centerX, ceilingY, centerZ, paletteEntry("minecraft:jigsaw", Map.of("orientation", "up_north")), jigsaw);
+        setBlock(
+                copy,
+                centerX,
+                ceilingY,
+                centerZ,
+                paletteEntry("minecraft:jigsaw", Map.of("orientation", "up_north")),
+                jigsaw);
         for (int y = 1; y < ceilingY; y++) {
-            setBlock(copy, centerX, y, centerZ, paletteEntry("minecraft:scaffolding", DungeonShaft.SCAFFOLDING_PROPERTIES), null);
+            setBlock(
+                    copy,
+                    centerX,
+                    y,
+                    centerZ,
+                    paletteEntry("minecraft:scaffolding", DungeonShaft.SCAFFOLDING_PROPERTIES),
+                    null);
         }
         return copy;
     }
@@ -100,7 +122,8 @@ public class DungeonStructureVariantProvider implements DataProvider {
         return entry;
     }
 
-    private static void setBlock(CompoundTag structure, int x, int y, int z, CompoundTag state, CompoundTag nbt) {
+    private static void setBlock(
+            CompoundTag structure, int x, int y, int z, CompoundTag state, CompoundTag nbt) {
         ListTag palette = structure.getListOrEmpty("palette");
         int stateIndex = palette.indexOf(state);
         if (stateIndex < 0) {
@@ -118,7 +141,8 @@ public class DungeonStructureVariantProvider implements DataProvider {
             }
         }
         if (block == null) {
-            throw new IllegalStateException("Start room has no block at %d %d %d".formatted(x, y, z));
+            throw new IllegalStateException(
+                    "Start room has no block at %d %d %d".formatted(x, y, z));
         }
         block.putInt("state", stateIndex);
         if (nbt == null) {
@@ -134,7 +158,10 @@ public class DungeonStructureVariantProvider implements DataProvider {
 
     private static CompoundTag readStructure(String path) {
         String resource = "data/procedural_dungeon/structure/%s.nbt".formatted(path);
-        InputStream input = DungeonStructureVariantProvider.class.getClassLoader().getResourceAsStream(resource);
+        InputStream input =
+                DungeonStructureVariantProvider.class
+                        .getClassLoader()
+                        .getResourceAsStream(resource);
         if (input == null) {
             throw new IllegalStateException("Missing source structure resource: " + resource);
         }
@@ -179,15 +206,31 @@ public class DungeonStructureVariantProvider implements DataProvider {
             }
         } else if (room.equals("toolsmith")) {
             List<String> toolSlots = new ArrayList<>(List.of("axe", "shovel", "pickaxe", "hoe"));
-            putStack(equipment, "mainhand", toolItem(toolSlots.remove(random.nextInt(toolSlots.size())), tier, random));
+            putStack(
+                    equipment,
+                    "mainhand",
+                    toolItem(toolSlots.remove(random.nextInt(toolSlots.size())), tier, random));
             if (random.nextBoolean()) {
-                putStack(equipment, "offhand", toolItem(toolSlots.remove(random.nextInt(toolSlots.size())), tier, random));
+                putStack(
+                        equipment,
+                        "offhand",
+                        toolItem(toolSlots.remove(random.nextInt(toolSlots.size())), tier, random));
             }
         } else if (room.equals("weaponsmith")) {
             List<String> weaponSlots = new ArrayList<>(List.of("sword", "axe"));
-            putStack(equipment, "mainhand", weaponItem(weaponSlots.remove(random.nextInt(weaponSlots.size())), tier, random));
+            putStack(
+                    equipment,
+                    "mainhand",
+                    weaponItem(
+                            weaponSlots.remove(random.nextInt(weaponSlots.size())), tier, random));
             if (random.nextBoolean()) {
-                putStack(equipment, "offhand", weaponItem(weaponSlots.remove(random.nextInt(weaponSlots.size())), tier, random));
+                putStack(
+                        equipment,
+                        "offhand",
+                        weaponItem(
+                                weaponSlots.remove(random.nextInt(weaponSlots.size())),
+                                tier,
+                                random));
             }
         }
         return equipment;
@@ -258,13 +301,15 @@ public class DungeonStructureVariantProvider implements DataProvider {
             }
         }
 
-        Comparator<CompoundTag> byHorizontalPosition = Comparator
-                .comparingInt((CompoundTag block) -> block.getListOrEmpty("pos").getIntOr(0, 0))
-                .thenComparingInt(block -> block.getListOrEmpty("pos").getIntOr(2, 0));
+        Comparator<CompoundTag> byHorizontalPosition =
+                Comparator.comparingInt(
+                                (CompoundTag block) -> block.getListOrEmpty("pos").getIntOr(0, 0))
+                        .thenComparingInt(block -> block.getListOrEmpty("pos").getIntOr(2, 0));
         bottomJigsaws.sort(byHorizontalPosition);
         topJigsaws.sort(byHorizontalPosition);
         if (bottomJigsaws.size() != topJigsaws.size()) {
-            throw new IllegalStateException("Cannot create staircase up variant with unmatched jigsaw halves");
+            throw new IllegalStateException(
+                    "Cannot create staircase up variant with unmatched jigsaw halves");
         }
 
         for (int i = 0; i < bottomJigsaws.size(); i++) {
@@ -286,10 +331,8 @@ public class DungeonStructureVariantProvider implements DataProvider {
         CompoundTag firstNbt = first.getCompound("nbt").map(CompoundTag::copy).orElse(null);
 
         first.putInt("state", second.getIntOr("state", -1));
-        second.getCompound("nbt").ifPresentOrElse(
-                nbt -> first.put("nbt", nbt.copy()),
-                () -> first.remove("nbt")
-        );
+        second.getCompound("nbt")
+                .ifPresentOrElse(nbt -> first.put("nbt", nbt.copy()), () -> first.remove("nbt"));
 
         second.putInt("state", firstState);
         if (firstNbt == null) {
@@ -300,14 +343,16 @@ public class DungeonStructureVariantProvider implements DataProvider {
     }
 
     private static CompletableFuture<?> saveNbt(CachedOutput writer, CompoundTag nbt, Path path) {
-        return CompletableFuture.runAsync(() -> {
-            try {
-                byte[] bytes = writeCompressed(nbt);
-                writer.writeIfNeeded(path, bytes, Hashing.sha256().hashBytes(bytes));
-            } catch (IOException e) {
-                throw new IllegalStateException("Failed to write generated dungeon structure: " + path, e);
-            }
-        });
+        return CompletableFuture.runAsync(
+                () -> {
+                    try {
+                        byte[] bytes = writeCompressed(nbt);
+                        writer.writeIfNeeded(path, bytes, Hashing.sha256().hashBytes(bytes));
+                    } catch (IOException e) {
+                        throw new IllegalStateException(
+                                "Failed to write generated dungeon structure: " + path, e);
+                    }
+                });
     }
 
     private static byte[] writeCompressed(CompoundTag nbt) throws IOException {

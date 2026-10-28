@@ -1,7 +1,6 @@
 package com.github.brainage04.procedural_dungeon.lock;
 
 import com.github.brainage04.procedural_dungeon.api.impl.DungeonEvents;
-
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;

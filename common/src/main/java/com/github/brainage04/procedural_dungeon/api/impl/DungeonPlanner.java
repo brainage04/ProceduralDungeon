@@ -8,7 +8,9 @@ import com.github.brainage04.procedural_dungeon.dungeon.DungeonTier;
 import com.github.brainage04.procedural_dungeon.util.RegistryKeyUtils;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonLayout;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonLayoutCompiler;
-
+import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
+import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
@@ -24,10 +26,6 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 import net.minecraft.world.level.levelgen.structure.structures.JigsawStructure;
 import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSettings;
-
-import java.util.Optional;
-import java.util.concurrent.CompletableFuture;
-import java.util.function.Supplier;
 
 /**
  * Compiles {@link DungeonRequest}s off the server thread. A plan is compiled at {@link
@@ -110,7 +108,10 @@ public final class DungeonPlanner {
                         server.registryAccess(),
                         generator,
                         generator.getBiomeSource(),
-                        overworld.getChunkSource().randomState().createClimateSampler(SamplerContext.EMPTY_UNCACHED),
+                        overworld
+                                .getChunkSource()
+                                .randomState()
+                                .createClimateSampler(SamplerContext.EMPTY_UNCACHED),
                         overworld.getChunkSource().randomState(),
                         server.getStructureTemplateManager(),
                         request.seed(),

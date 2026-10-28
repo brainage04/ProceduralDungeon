@@ -17,7 +17,16 @@ import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeon
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonStructure;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.VariantSinglePoolElement;
 import com.google.gson.JsonObject;
-
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Optional;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
@@ -63,17 +72,6 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
-
-import java.io.IOException;
-import java.io.UncheckedIOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Optional;
-import java.util.concurrent.atomic.AtomicInteger;
-import java.util.function.Predicate;
 
 /** Layout compilation, natural world generation, and placement-processor tests. */
 public final class LayoutGameTests {
@@ -380,7 +378,9 @@ public final class LayoutGameTests {
                         minibossPos,
                         Rotation.CLOCKWISE_90,
                         miniboss.getBoundingBox(
-                                level.getStructureTemplateManager(), minibossPos, Rotation.CLOCKWISE_90),
+                                level.getStructureTemplateManager(),
+                                minibossPos,
+                                Rotation.CLOCKWISE_90),
                         0));
 
         StructureTemplateManager templates = level.getStructureTemplateManager();
@@ -579,7 +579,10 @@ public final class LayoutGameTests {
             BlockPos center = room.getCenter();
             float density =
                     beardifier.sampleValue(
-                            SamplerContext.EMPTY_UNCACHED, center.getX(), room.minY() + 1, center.getZ());
+                            SamplerContext.EMPTY_UNCACHED,
+                            center.getX(),
+                            room.minY() + 1,
+                            center.getZ());
             helper.assertTrue(
                     density > 0.0,
                     "The ground around the room at %s must be buried, density %.3f"
@@ -644,10 +647,14 @@ public final class LayoutGameTests {
                         biomeSource,
                         registries.lookupOrThrow(Registries.NOISE_SETTINGS).getOrThrow(settings));
         long seed = 0x5EED_D06EL;
-        RandomState randomState = RandomState.create(
-                registries.lookupOrThrow(Registries.NOISE),
-                seed,
-                registries.lookupOrThrow(Registries.NOISE_SETTINGS).getOrThrow(settings).value());
+        RandomState randomState =
+                RandomState.create(
+                        registries.lookupOrThrow(Registries.NOISE),
+                        seed,
+                        registries
+                                .lookupOrThrow(Registries.NOISE_SETTINGS)
+                                .getOrThrow(settings)
+                                .value());
         StructurePieceSerializationContext serialization =
                 StructurePieceSerializationContext.fromLevel(level);
 
@@ -787,7 +794,9 @@ public final class LayoutGameTests {
                         level.registryAccess(),
                         generator,
                         generator.getBiomeSource(),
-                        level.getChunkSource().randomState().createClimateSampler(SamplerContext.EMPTY_UNCACHED),
+                        level.getChunkSource()
+                                .randomState()
+                                .createClimateSampler(SamplerContext.EMPTY_UNCACHED),
                         level.getChunkSource().randomState(),
                         level.getStructureTemplateManager(),
                         level.getSeed(),

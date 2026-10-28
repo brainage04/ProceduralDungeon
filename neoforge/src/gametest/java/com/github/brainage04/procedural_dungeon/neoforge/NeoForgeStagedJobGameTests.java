@@ -3,7 +3,6 @@ package com.github.brainage04.procedural_dungeon.neoforge;
 import com.github.brainage04.procedural_dungeon.DungeonGameTestSuite;
 import com.github.brainage04.procedural_dungeon.ProceduralDungeon;
 import com.github.brainage04.procedural_dungeon.StagedJobGameTests;
-
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.SubscribeEvent;

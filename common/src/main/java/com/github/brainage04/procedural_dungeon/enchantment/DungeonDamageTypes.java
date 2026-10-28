@@ -10,14 +10,19 @@ import net.minecraft.world.damagesource.DamageType;
 
 public final class DungeonDamageTypes {
     /**
-     * The blast of a {@link DungeonEnchantments#VOLATILE} or {@link DungeonEnchantments#CATACLYSM} kill. It reuses the
-     * vanilla {@code explosion} death message so vanilla clients can translate it.
+     * The blast of a {@link DungeonEnchantments#VOLATILE} or {@link DungeonEnchantments#CATACLYSM}
+     * kill. It reuses the vanilla {@code explosion} death message so vanilla clients can translate
+     * it.
      */
-    public static final ResourceKey<DamageType> DUNGEON_BLAST = ResourceKey.create(Registries.DAMAGE_TYPE, ProceduralDungeon.of("dungeon_blast"));
+    public static final ResourceKey<DamageType> DUNGEON_BLAST =
+            ResourceKey.create(Registries.DAMAGE_TYPE, ProceduralDungeon.of("dungeon_blast"));
+
     /**
-     * Enchantment explosions of these types never touch their wielder or the wielder's allies; see {@link DungeonAllies}.
+     * Enchantment explosions of these types never touch their wielder or the wielder's allies; see
+     * {@link DungeonAllies}.
      */
-    public static final TagKey<DamageType> SPARES_ALLIES = TagKey.create(Registries.DAMAGE_TYPE, ProceduralDungeon.of("spares_allies"));
+    public static final TagKey<DamageType> SPARES_ALLIES =
+            TagKey.create(Registries.DAMAGE_TYPE, ProceduralDungeon.of("spares_allies"));
 
     private DungeonDamageTypes() {}
 

@@ -24,8 +24,8 @@ import net.minecraft.world.level.block.CrafterBlock;
 import net.minecraft.world.level.block.DiodeBlock;
 import net.minecraft.world.level.block.LeverBlock;
 import net.minecraft.world.level.block.NoteBlock;
-import net.minecraft.world.level.block.RedstoneWireBlock;
 import net.minecraft.world.level.block.RedstoneTorchBlock;
+import net.minecraft.world.level.block.RedstoneWireBlock;
 import net.minecraft.world.level.block.RepeaterBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.TargetBlock;
@@ -35,18 +35,21 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.storage.loot.LootTable;
 
 /**
- * Puzzle rooms: optional dead-end rooms whose reward chest holds vanilla rarities found nowhere else in a dungeon.
- * Each puzzle is solved with vanilla mechanics and checked by redstone built into the room. The mechanism ends in a
- * repeater that powers the block under the reward chest; the chest stays locked until that repeater is powered, so
- * breaking walls or wiring a torch next to the chest does not open it.
+ * Puzzle rooms: optional dead-end rooms whose reward chest holds vanilla rarities found nowhere
+ * else in a dungeon. Each puzzle is solved with vanilla mechanics and checked by redstone built
+ * into the room. The mechanism ends in a repeater that powers the block under the reward chest; the
+ * chest stays locked until that repeater is powered, so breaking walls or wiring a torch next to
+ * the chest does not open it.
  *
- * <p>Pieces are placed without block updates, so {@link #finishPlacement} settles the room's redstone afterwards.
+ * <p>Pieces are placed without block updates, so {@link #finishPlacement} settles the room's
+ * redstone afterwards.
  */
 public final class DungeonPuzzleRooms {
     public static final String LOOT_TABLE = "puzzle_room";
+
     /**
-     * Data marker for an item frame holding an arrow at the given rotation, hanging on the block to the marker's south
-     * (in template coordinates), e.g. {@code procedural_dungeon:puzzle_frame/3}.
+     * Data marker for an item frame holding an arrow at the given rotation, hanging on the block to
+     * the marker's south (in template coordinates), e.g. {@code procedural_dungeon:puzzle_frame/3}.
      */
     public static final String FRAME_MARKER = ProceduralDungeon.MOD_ID + ":puzzle_frame/";
 
@@ -72,9 +75,7 @@ public final class DungeonPuzzleRooms {
             return ProceduralDungeon.of("dungeon/hallway/room/puzzle/" + id);
         }
 
-        /**
-         * The room name used for theme room weights.
-         */
+        /** The room name used for theme room weights. */
         public String roomName() {
             return "puzzle_" + id;
         }
@@ -90,11 +91,13 @@ public final class DungeonPuzzleRooms {
     }
 
     /**
-     * Hangs the arrow frame of a {@link #FRAME_MARKER} marker at {@code pos} in a piece placed with {@code rotation}.
+     * Hangs the arrow frame of a {@link #FRAME_MARKER} marker at {@code pos} in a piece placed with
+     * {@code rotation}.
      *
      * @return the frame, already added to the level
      */
-    public static ItemFrame hangFrame(ServerLevel level, BlockPos pos, Rotation rotation, String metadata) {
+    public static ItemFrame hangFrame(
+            ServerLevel level, BlockPos pos, Rotation rotation, String metadata) {
         int itemRotation = Integer.parseInt(metadata.substring(FRAME_MARKER.length()));
         level.setBlock(pos, Blocks.CAVE_AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
         ItemFrame frame = new ItemFrame(level, pos, rotation.rotate(Direction.NORTH));
@@ -105,17 +108,22 @@ public final class DungeonPuzzleRooms {
     }
 
     /**
-     * Settles the redstone of a freshly placed puzzle room inside {@code box}, locks its reward chest and protects the
-     * room until the puzzle is solved.
+     * Settles the redstone of a freshly placed puzzle room inside {@code box}, locks its reward
+     * chest and protects the room until the puzzle is solved.
      */
     public static void finishPlacement(ServerLevel level, BoundingBox box) {
         List<BlockPos> components = new ArrayList<>();
         List<BlockPos> chests = new ArrayList<>();
-        for (BlockPos pos : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
+        for (BlockPos pos :
+                BlockPos.betweenClosed(
+                        box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
             BlockState state = level.getBlockState(pos);
             if (state.getFluidState().isSource()) {
                 // Water and lava placed without updates stay still until something ticks them.
-                level.scheduleTick(pos.immutable(), state.getFluidState().getType(), state.getFluidState().getType().getTickDelay(level));
+                level.scheduleTick(
+                        pos.immutable(),
+                        state.getFluidState().getType(),
+                        state.getFluidState().getType().getTickDelay(level));
             }
             if (isRedstone(state)) {
                 components.add(pos.immutable());
@@ -124,8 +132,10 @@ public final class DungeonPuzzleRooms {
             }
         }
 
-        // Dust is saved without connections; shape it from its neighbours first, then let every component read its
-        // inputs. Torches and repeaters that change schedule ticks, so the circuit settles over the next few ticks.
+        // Dust is saved without connections; shape it from its neighbours first, then let every
+        // component read its
+        // inputs. Torches and repeaters that change schedule ticks, so the circuit settles over the
+        // next few ticks.
         for (BlockPos pos : components) {
             BlockState state = level.getBlockState(pos);
             BlockState shaped = Block.updateFromNeighbourShapes(state, level, pos);
@@ -146,24 +156,21 @@ public final class DungeonPuzzleRooms {
         }
     }
 
-    /**
-     * Whether the mechanism under the puzzle chest at {@code chest} is powered.
-     */
+    /** Whether the mechanism under the puzzle chest at {@code chest} is powered. */
     public static boolean isSolved(ServerLevel level, BlockPos chest) {
         return mechanismRepeater(level, chest)
                 .map(pos -> level.getBlockState(pos).getValue(RepeaterBlock.POWERED))
                 .orElse(false);
     }
 
-    /**
-     * The repeater that outputs into the block under {@code chest}.
-     */
+    /** The repeater that outputs into the block under {@code chest}. */
     private static Optional<BlockPos> mechanismRepeater(ServerLevel level, BlockPos chest) {
         BlockPos signal = chest.below();
         for (Direction direction : Direction.Plane.HORIZONTAL) {
             BlockPos pos = signal.relative(direction);
             BlockState state = level.getBlockState(pos);
-            // A repeater's facing points at its input, so it outputs into the block on the opposite side.
+            // A repeater's facing points at its input, so it outputs into the block on the opposite
+            // side.
             if (state.is(Blocks.REPEATER) && state.getValue(RepeaterBlock.FACING) == direction) {
                 return Optional.of(pos);
             }

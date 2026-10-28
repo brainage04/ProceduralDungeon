@@ -10,19 +10,24 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.enchantment.Enchantment;
 
 /**
- * Writes the entries {@link DungeonEnchantments#bootstrap} and {@link DungeonDamageTypes#bootstrap} add to the
- * datagen registries.
+ * Writes the entries {@link DungeonEnchantments#bootstrap} and {@link DungeonDamageTypes#bootstrap}
+ * add to the datagen registries.
  */
 public class DungeonEnchantmentProvider extends FabricDynamicRegistryProvider {
-    public DungeonEnchantmentProvider(FabricPackOutput output, CompletableFuture<HolderLookup.Provider> registriesFuture) {
+    public DungeonEnchantmentProvider(
+            FabricPackOutput output, CompletableFuture<HolderLookup.Provider> registriesFuture) {
         super(output, registriesFuture);
     }
 
     @Override
     protected void configure(HolderLookup.Provider registries, Entries entries) {
-        HolderLookup.RegistryLookup<Enchantment> enchantments = registries.lookupOrThrow(Registries.ENCHANTMENT);
+        HolderLookup.RegistryLookup<Enchantment> enchantments =
+                registries.lookupOrThrow(Registries.ENCHANTMENT);
         DungeonEnchantments.all().forEach(key -> entries.add(enchantments.getOrThrow(key)));
-        entries.add(registries.lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(DungeonDamageTypes.DUNGEON_BLAST));
+        entries.add(
+                registries
+                        .lookupOrThrow(Registries.DAMAGE_TYPE)
+                        .getOrThrow(DungeonDamageTypes.DUNGEON_BLAST));
     }
 
     @Override

@@ -26,9 +26,13 @@ public class ServerExplosionMixin {
     // NeoForge moves the vanilla body into an overload taking the affected blocks.
     @WrapOperation(
             method = {"hurtEntities()V", "hurtEntities(Ljava/util/List;)V"},
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;ignoreExplosion(Lnet/minecraft/world/level/Explosion;)Z")
-    )
-    private boolean proceduralDungeon$spareAllies(Entity entity, Explosion explosion, Operation<Boolean> original) {
+            at =
+                    @At(
+                            value = "INVOKE",
+                            target =
+                                    "Lnet/minecraft/world/entity/Entity;ignoreExplosion(Lnet/minecraft/world/level/Explosion;)Z"))
+    private boolean proceduralDungeon$spareAllies(
+            Entity entity, Explosion explosion, Operation<Boolean> original) {
         return original.call(entity, explosion) || DungeonAllies.sparedByCurrentBlast(entity);
     }
 }

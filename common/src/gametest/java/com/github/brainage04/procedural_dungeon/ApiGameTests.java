@@ -16,11 +16,18 @@ import com.github.brainage04.procedural_dungeon.lock.DungeonLockManager;
 import com.github.brainage04.procedural_dungeon.lock.DungeonLockSaveData;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonChunkTickets;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonPuzzleRooms;
-import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonLayout;
-import com.github.brainage04.procedural_dungeon.worldgen.structure.VariantSinglePoolElement;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonGenerationManager;
+import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonLayout;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonPieceSpec;
-
+import com.github.brainage04.procedural_dungeon.worldgen.structure.VariantSinglePoolElement;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.locks.LockSupport;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -34,17 +41,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
-
 import org.jspecify.annotations.Nullable;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.UUID;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.locks.LockSupport;
 
 /**
  * The public API: off-thread seeded plans, caller-driven builds with owned tickets, handles,
@@ -522,12 +519,10 @@ public final class ApiGameTests {
                                     }
                                 }
                                 helper.assertTrue(
-                                        airRefused,
-                                        "A placed puzzle room must have interior air");
+                                        airRefused, "A placed puzzle room must have interior air");
                             }
                             helper.assertTrue(
-                                    sawPuzzleRoom,
-                                    "The test layout must contain a puzzle room");
+                                    sawPuzzleRoom, "The test layout must contain a puzzle room");
                         })
                 .thenExecute(
                         () -> {

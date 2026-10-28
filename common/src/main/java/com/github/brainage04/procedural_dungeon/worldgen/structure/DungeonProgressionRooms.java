@@ -9,13 +9,16 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 
 /**
- * Templates and pools of the dungeon progression: the guaranteed boss room and boss key vault that the layout compiler
- * attaches to every dungeon, and the optional miniboss rooms that appear through the ordinary room pool.
+ * Templates and pools of the dungeon progression: the guaranteed boss room and boss key vault that
+ * the layout compiler attaches to every dungeon, and the optional miniboss rooms that appear
+ * through the ordinary room pool.
  */
 public final class DungeonProgressionRooms {
     public static final Identifier BOSS_ROOM = ProceduralDungeon.of("dungeon/critical/boss_room");
-    public static final Identifier BOSS_KEY_VAULT = ProceduralDungeon.of("dungeon/critical/boss_key_vault");
-    public static final Identifier MINIBOSS_ROOM = ProceduralDungeon.of("dungeon/hallway/room/miniboss");
+    public static final Identifier BOSS_KEY_VAULT =
+            ProceduralDungeon.of("dungeon/critical/boss_key_vault");
+    public static final Identifier MINIBOSS_ROOM =
+            ProceduralDungeon.of("dungeon/hallway/room/miniboss");
 
     public static final String BOSS_ROOM_POOL = "critical/boss_room";
     public static final String BOSS_KEY_VAULT_POOL = "critical/boss_key_vault";
@@ -36,12 +39,13 @@ public final class DungeonProgressionRooms {
     }
 
     /**
-     * The pool of a dungeon variant, e.g. {@code procedural_dungeon:dungeon/overworld/cobblestone/tier_1/critical/boss_room}.
+     * The pool of a dungeon variant, e.g. {@code
+     * procedural_dungeon:dungeon/overworld/cobblestone/tier_1/critical/boss_room}.
      */
     public static ResourceKey<StructureTemplatePool> pool(Identifier variant, String pool) {
         return ResourceKey.create(
                 Registries.TEMPLATE_POOL,
-                Identifier.fromNamespaceAndPath(variant.getNamespace(), "%s/%s".formatted(variant.getPath(), pool))
-        );
+                Identifier.fromNamespaceAndPath(
+                        variant.getNamespace(), "%s/%s".formatted(variant.getPath(), pool)));
     }
 }

@@ -1,5 +1,8 @@
 package com.github.brainage04.procedural_dungeon.command;
 
+import static net.minecraft.commands.Commands.argument;
+import static net.minecraft.commands.Commands.literal;
+
 import com.github.brainage04.procedural_dungeon.ProceduralDungeon;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
@@ -36,17 +39,16 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 import net.minecraft.world.level.storage.LevelResource;
 
-import static net.minecraft.commands.Commands.argument;
-import static net.minecraft.commands.Commands.literal;
-
 public class StructureGalleryCommand {
-    private static final String AUTOBUILD_PROPERTY = "procedural_dungeon.structureGallery.autobuild";
-    private static final String SHUTDOWN_AFTER_BUILD_PROPERTY = "procedural_dungeon.structureGallery.shutdownAfterBuild";
+    private static final String AUTOBUILD_PROPERTY =
+            "procedural_dungeon.structureGallery.autobuild";
+    private static final String SHUTDOWN_AFTER_BUILD_PROPERTY =
+            "procedural_dungeon.structureGallery.shutdownAfterBuild";
     private static final String MARKER_FILE = "procedural_dungeon_structure_gallery_built.marker";
-    private static final List<Path> SOURCE_STRUCTURE_ROOTS = List.of(
-            Path.of("common/src/main/resources/data/procedural_dungeon/structure"),
-            Path.of("common/src/main/generated/data/procedural_dungeon/structure")
-    );
+    private static final List<Path> SOURCE_STRUCTURE_ROOTS =
+            List.of(
+                    Path.of("common/src/main/resources/data/procedural_dungeon/structure"),
+                    Path.of("common/src/main/generated/data/procedural_dungeon/structure"));
     private static final int DEFAULT_Y = -60;
     private static final int DEFAULT_SPACING = 4;
     private static final int CLEAR_MARGIN = 8;
@@ -54,56 +56,61 @@ public class StructureGalleryCommand {
     private static final int STRUCTURE_BLOCK_MAX_AXIS = 48;
 
     public static void initialize(CommandDispatcher<CommandSourceStack> dispatcher) {
-        dispatcher.register(literal("structuregallery")
-                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
-                .then(literal("build")
-                        .executes(context -> build(context.getSource(), DEFAULT_SPACING))
-                        .then(argument("spacing", IntegerArgumentType.integer(0, 256))
-                                .executes(context -> build(
-                                        context.getSource(),
-                                        IntegerArgumentType.getInteger(context, "spacing")
-                                ))
-                        )
-                )
-                .then(literal("save")
-                        .executes(context -> save(context.getSource()))
-                )
-        );
+        dispatcher.register(
+                literal("structuregallery")
+                        .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                        .then(
+                                literal("build")
+                                        .executes(
+                                                context ->
+                                                        build(context.getSource(), DEFAULT_SPACING))
+                                        .then(
+                                                argument(
+                                                                "spacing",
+                                                                IntegerArgumentType.integer(0, 256))
+                                                        .executes(
+                                                                context ->
+                                                                        build(
+                                                                                context.getSource(),
+                                                                                IntegerArgumentType
+                                                                                        .getInteger(
+                                                                                                context,
+                                                                                                "spacing")))))
+                        .then(literal("save").executes(context -> save(context.getSource()))));
     }
 
     public static void initializeAutobuild(MinecraftServer server) {
-            if (!Boolean.getBoolean(AUTOBUILD_PROPERTY)) {
+        if (!Boolean.getBoolean(AUTOBUILD_PROPERTY)) {
+            return;
+        }
+
+        Path marker = markerPath(server);
+        if (Files.exists(marker)) {
+            int expectedStructures = baseStructureSourcePaths().size();
+            Optional<Integer> markerCount = readMarkerCount(marker);
+            if (markerCount.isPresent() && markerCount.get() == expectedStructures) {
+                ProceduralDungeon.LOGGER.info(
+                        "Structure gallery already exists; skipping autobuild.");
+                shutdownAfterBuild(server);
                 return;
             }
 
-            Path marker = markerPath(server);
-            if (Files.exists(marker)) {
-                int expectedStructures = baseStructureSourcePaths().size();
-                Optional<Integer> markerCount = readMarkerCount(marker);
-                if (markerCount.isPresent() && markerCount.get() == expectedStructures) {
-                    ProceduralDungeon.LOGGER.info("Structure gallery already exists; skipping autobuild.");
-                    shutdownAfterBuild(server);
-                    return;
-                }
+            ProceduralDungeon.LOGGER.info(
+                    "Structure gallery marker is stale; rebuilding gallery for {} structures.",
+                    expectedStructures);
+        }
 
-                ProceduralDungeon.LOGGER.info(
-                        "Structure gallery marker is stale; rebuilding gallery for {} structures.",
-                        expectedStructures
-                );
-            }
-
-            try {
-                BuildResult result = build(server.overworld(), DEFAULT_SPACING);
-                writeMarker(marker, result);
-                ProceduralDungeon.LOGGER.info(
-                        "Built structure gallery with {} structures at spacing {}.",
-                        result.count(),
-                        result.spacing()
-                );
-                shutdownAfterBuild(server);
-            } catch (Exception e) {
-                ProceduralDungeon.LOGGER.error("Failed to autobuild structure gallery.", e);
-            }
+        try {
+            BuildResult result = build(server.overworld(), DEFAULT_SPACING);
+            writeMarker(marker, result);
+            ProceduralDungeon.LOGGER.info(
+                    "Built structure gallery with {} structures at spacing {}.",
+                    result.count(),
+                    result.spacing());
+            shutdownAfterBuild(server);
+        } catch (Exception e) {
+            ProceduralDungeon.LOGGER.error("Failed to autobuild structure gallery.", e);
+        }
     }
 
     private static int build(CommandSourceStack source, int spacing) {
@@ -111,13 +118,17 @@ public class StructureGalleryCommand {
             BuildResult result = build(source.getLevel(), spacing);
             writeMarker(markerPath(source.getServer()), result);
 
-            source.sendSuccess(() -> Component.literal(
-                    "Built structure gallery with %d structures at Y=%d and spacing %d."
-                            .formatted(result.count(), DEFAULT_Y, result.spacing())
-            ), true);
+            source.sendSuccess(
+                    () ->
+                            Component.literal(
+                                    "Built structure gallery with %d structures at Y=%d and spacing %d."
+                                            .formatted(
+                                                    result.count(), DEFAULT_Y, result.spacing())),
+                    true);
             return result.count();
         } catch (Exception e) {
-            source.sendFailure(Component.literal("Failed to build structure gallery: " + e.getMessage()));
+            source.sendFailure(
+                    Component.literal("Failed to build structure gallery: " + e.getMessage()));
             ProceduralDungeon.LOGGER.error("Failed to build structure gallery.", e);
             return 0;
         }
@@ -147,11 +158,11 @@ public class StructureGalleryCommand {
             TemplateEntry entry = templates.get(i);
             int col = i % columns;
             int row = i / columns;
-            BlockPos origin = base.offset(
-                    offsetForIndex(columnWidths, col, spacing) + CLEAR_MARGIN,
-                    0,
-                    offsetForIndex(rowDepths, row, spacing) + CLEAR_MARGIN
-            );
+            BlockPos origin =
+                    base.offset(
+                            offsetForIndex(columnWidths, col, spacing) + CLEAR_MARGIN,
+                            0,
+                            offsetForIndex(rowDepths, row, spacing) + CLEAR_MARGIN);
             placeGalleryCell(world, origin, entry);
         }
 
@@ -166,37 +177,39 @@ public class StructureGalleryCommand {
                 origin.toShortString(),
                 size.getX(),
                 size.getY(),
-                size.getZ()
-        );
-        if (size.getX() > STRUCTURE_BLOCK_MAX_AXIS || size.getY() > STRUCTURE_BLOCK_MAX_AXIS || size.getZ() > STRUCTURE_BLOCK_MAX_AXIS) {
+                size.getZ());
+        if (size.getX() > STRUCTURE_BLOCK_MAX_AXIS
+                || size.getY() > STRUCTURE_BLOCK_MAX_AXIS
+                || size.getZ() > STRUCTURE_BLOCK_MAX_AXIS) {
             ProceduralDungeon.LOGGER.warn(
                     "Gallery structure '{}' exceeds the vanilla Structure Block axis limit of {} blocks: {}x{}x{}.",
                     entry.id(),
                     STRUCTURE_BLOCK_MAX_AXIS,
                     size.getX(),
                     size.getY(),
-                    size.getZ()
-            );
+                    size.getZ());
         }
         BlockPos clearMin = origin.offset(-CLEAR_MARGIN, -1, -CLEAR_MARGIN);
-        BlockPos clearMax = origin.offset(
-                Math.max(size.getX(), 1) + CLEAR_MARGIN,
-                Math.max(size.getY(), 1) + CLEAR_HEIGHT_EXTRA,
-                Math.max(size.getZ(), 1) + CLEAR_MARGIN
-        );
+        BlockPos clearMax =
+                origin.offset(
+                        Math.max(size.getX(), 1) + CLEAR_MARGIN,
+                        Math.max(size.getY(), 1) + CLEAR_HEIGHT_EXTRA,
+                        Math.max(size.getZ(), 1) + CLEAR_MARGIN);
         loadChunks(world, clearMin, clearMax);
         fill(world, clearMin, clearMax, Blocks.AIR.defaultBlockState());
 
         BlockPos floorMin = origin.offset(-2, -1, -2);
-        BlockPos floorMax = origin.offset(Math.max(size.getX(), 1) + 1, -1, Math.max(size.getZ(), 1) + 1);
+        BlockPos floorMax =
+                origin.offset(Math.max(size.getX(), 1) + 1, -1, Math.max(size.getZ(), 1) + 1);
         fill(world, floorMin, floorMax, Blocks.SMOOTH_STONE.defaultBlockState());
 
-        StructurePlaceSettings settings = new StructurePlaceSettings()
-                .setMirror(Mirror.NONE)
-                .setRotation(Rotation.NONE)
-                .setIgnoreEntities(false)
-                .setLiquidSettings(LiquidSettings.IGNORE_WATERLOGGING)
-                .setFinalizeEntities(true);
+        StructurePlaceSettings settings =
+                new StructurePlaceSettings()
+                        .setMirror(Mirror.NONE)
+                        .setRotation(Rotation.NONE)
+                        .setIgnoreEntities(false)
+                        .setLiquidSettings(LiquidSettings.IGNORE_WATERLOGGING)
+                        .setFinalizeEntities(true);
         entry.template().placeInWorld(world, origin, origin, settings, world.getRandom(), 3);
 
         placeStructureBlock(world, origin.offset(-2, 0, -2), origin, entry.id(), size);
@@ -220,14 +233,17 @@ public class StructureGalleryCommand {
             BlockPos blockPos,
             BlockPos structureOrigin,
             Identifier id,
-            Vec3i size
-    ) {
-        BlockState state = Blocks.STRUCTURE_BLOCK.defaultBlockState().setValue(StructureBlock.MODE, StructureMode.SAVE);
+            Vec3i size) {
+        BlockState state =
+                Blocks.STRUCTURE_BLOCK
+                        .defaultBlockState()
+                        .setValue(StructureBlock.MODE, StructureMode.SAVE);
         world.setBlock(blockPos, state, 3);
 
         BlockEntity blockEntity = world.getBlockEntity(blockPos);
         if (!(blockEntity instanceof StructureBlockEntity structureBlock)) {
-            throw new IllegalStateException("Failed to create Structure Block at " + blockPos.toShortString());
+            throw new IllegalStateException(
+                    "Failed to create Structure Block at " + blockPos.toShortString());
         }
 
         structureBlock.setMode(StructureMode.SAVE);
@@ -247,30 +263,36 @@ public class StructureGalleryCommand {
     private static int save(CommandSourceStack source) {
         try {
             SaveResult result = saveChangedStructures(source.getServer());
-            source.sendSuccess(() -> Component.literal(
-                    "Saved %d structure file(s) from the gallery world back to source structure folders."
-                            .formatted(result.saved())
-            ), true);
+            source.sendSuccess(
+                    () ->
+                            Component.literal(
+                                    "Saved %d structure file(s) from the gallery world back to source structure folders."
+                                            .formatted(result.saved())),
+                    true);
 
             if (result.missing() > 0) {
-                source.sendSuccess(() -> Component.literal(
-                        "Skipped %d base structure(s) that have not been saved from a Structure Block yet."
-                                .formatted(result.missing())
-                ), false);
+                source.sendSuccess(
+                        () ->
+                                Component.literal(
+                                        "Skipped %d base structure(s) that have not been saved from a Structure Block yet."
+                                                .formatted(result.missing())),
+                        false);
             }
 
             return result.saved();
         } catch (Exception e) {
-            source.sendFailure(Component.literal("Failed to save gallery structures: " + e.getMessage()));
+            source.sendFailure(
+                    Component.literal("Failed to save gallery structures: " + e.getMessage()));
             ProceduralDungeon.LOGGER.error("Failed to save gallery structures.", e);
             return 0;
         }
     }
 
     private static SaveResult saveChangedStructures(MinecraftServer server) throws IOException {
-        Path generatedRoot = server.getWorldPath(LevelResource.GENERATED_DIR)
-                .resolve(ProceduralDungeon.MOD_ID)
-                .resolve("structures");
+        Path generatedRoot =
+                server.getWorldPath(LevelResource.GENERATED_DIR)
+                        .resolve(ProceduralDungeon.MOD_ID)
+                        .resolve("structures");
         Map<Identifier, Path> sourceStructures = baseStructureSourcePaths();
 
         int saved = 0;
@@ -322,22 +344,23 @@ public class StructureGalleryCommand {
         }
 
         if (structures.isEmpty()) {
-            throw new IllegalStateException("Could not find any procedural dungeon source structure directories.");
+            throw new IllegalStateException(
+                    "Could not find any procedural dungeon source structure directories.");
         }
         return structures;
     }
 
     private static List<Identifier> baseStructureIds(Path sourceRoot) {
         try (var paths = Files.walk(sourceRoot)) {
-            return paths
-                    .filter(Files::isRegularFile)
+            return paths.filter(Files::isRegularFile)
                     .filter(path -> path.getFileName().toString().endsWith(".nbt"))
                     .map(sourceRoot::relativize)
                     .map(StructureGalleryCommand::toStructureId)
                     .sorted(Comparator.comparing(Identifier::toString))
                     .toList();
         } catch (IOException e) {
-            throw new IllegalStateException("Failed to list source structures under " + sourceRoot, e);
+            throw new IllegalStateException(
+                    "Failed to list source structures under " + sourceRoot, e);
         }
     }
 
@@ -385,7 +408,9 @@ public class StructureGalleryCommand {
             Files.createDirectories(parent);
         }
 
-        Files.writeString(marker, "Built %d structures at spacing %d.%n".formatted(result.count(), result.spacing()));
+        Files.writeString(
+                marker,
+                "Built %d structures at spacing %d.%n".formatted(result.count(), result.spacing()));
     }
 
     private static void shutdownAfterBuild(MinecraftServer server) {
@@ -393,7 +418,8 @@ public class StructureGalleryCommand {
             return;
         }
 
-        ProceduralDungeon.LOGGER.info("Saving structure gallery world and stopping preparation server.");
+        ProceduralDungeon.LOGGER.info(
+                "Saving structure gallery world and stopping preparation server.");
         server.saveEverything(false, true, true);
         server.halt(false);
     }
@@ -416,12 +442,9 @@ public class StructureGalleryCommand {
         }
     }
 
-    private record TemplateEntry(Identifier id, StructureTemplate template) {
-    }
+    private record TemplateEntry(Identifier id, StructureTemplate template) {}
 
-    private record BuildResult(int count, int spacing) {
-    }
+    private record BuildResult(int count, int spacing) {}
 
-    private record SaveResult(int saved, int missing) {
-    }
+    private record SaveResult(int saved, int missing) {}
 }

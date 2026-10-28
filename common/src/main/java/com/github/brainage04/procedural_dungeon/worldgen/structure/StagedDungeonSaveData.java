@@ -23,48 +23,57 @@ import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 
 /**
- * Staged dungeon jobs of one level. Each job's layout is encoded once per save, through {@link StagedDungeonJob#CODEC};
- * placing a piece only moves the job's cursor and marks this data dirty.
+ * Staged dungeon jobs of one level. Each job's layout is encoded once per save, through {@link
+ * StagedDungeonJob#CODEC}; placing a piece only moves the job's cursor and marks this data dirty.
  *
- * <p>Format 2 (r61) replaces format 1's {@code pending_jobs} (the remaining pieces of each job, re-encoded after every
- * placement). Format 1 jobs are migrated on load and resume as after an unclean shutdown.
+ * <p>Format 2 (r61) replaces format 1's {@code pending_jobs} (the remaining pieces of each job,
+ * re-encoded after every placement). Format 1 jobs are migrated on load and resume as after an
+ * unclean shutdown.
  */
 public class StagedDungeonSaveData extends SavedData {
     static final int FORMAT_VERSION = 2;
 
-    private static final Codec<StagedDungeonSaveData> CODEC = new Codec<>() {
-        @Override
-        public <T> DataResult<Pair<StagedDungeonSaveData, T>> decode(DynamicOps<T> ops, T input) {
-            return DataResult.success(Pair.of(StagedDungeonSaveData.decode(new Dynamic<>(ops, input)), ops.empty()));
-        }
+    private static final Codec<StagedDungeonSaveData> CODEC =
+            new Codec<>() {
+                @Override
+                public <T> DataResult<Pair<StagedDungeonSaveData, T>> decode(
+                        DynamicOps<T> ops, T input) {
+                    return DataResult.success(
+                            Pair.of(
+                                    StagedDungeonSaveData.decode(new Dynamic<>(ops, input)),
+                                    ops.empty()));
+                }
 
-        @Override
-        public <T> DataResult<T> encode(StagedDungeonSaveData data, DynamicOps<T> ops, T prefix) {
-            return data.encode(ops, prefix);
-        }
-    };
+                @Override
+                public <T> DataResult<T> encode(
+                        StagedDungeonSaveData data, DynamicOps<T> ops, T prefix) {
+                    return data.encode(ops, prefix);
+                }
+            };
 
     /**
-     * {@code command_storage} holds arbitrary NBT, so no vanilla data fix will rewrite PD's records; PD versions its own
-     * format with {@code format_version}.
+     * {@code command_storage} holds arbitrary NBT, so no vanilla data fix will rewrite PD's
+     * records; PD versions its own format with {@code format_version}.
      */
-    public static final SavedDataType<StagedDungeonSaveData> TYPE = new SavedDataType<>(
-            ProceduralDungeon.of("staged_dungeon_generation"),
-            StagedDungeonSaveData::new,
-            CODEC,
-            DataFixTypes.SAVED_DATA_COMMAND_STORAGE
-    );
+    public static final SavedDataType<StagedDungeonSaveData> TYPE =
+            new SavedDataType<>(
+                    ProceduralDungeon.of("staged_dungeon_generation"),
+                    StagedDungeonSaveData::new,
+                    CODEC,
+                    DataFixTypes.SAVED_DATA_COMMAND_STORAGE);
 
     private final LongSet completedStartChunks = new LongOpenHashSet();
     private final Map<UUID, StagedDungeonJob> jobs = new LinkedHashMap<>();
+
     /**
-     * Job records that could not be read, kept verbatim so nothing is lost; each counts as a failed job.
+     * Job records that could not be read, kept verbatim so nothing is lost; each counts as a failed
+     * job.
      */
     private final List<UnreadableJob> unreadableJobs = new ArrayList<>();
-    /**
-     * Whether the last save was the final save of a clean stop.
-     */
+
+    /** Whether the last save was the final save of a clean stop. */
     private final boolean loadedAfterCleanShutdown;
+
     private final int migratedLegacyJobs;
     private boolean stopping;
     private boolean legacyTicketsReleased;
@@ -81,8 +90,7 @@ public class StagedDungeonSaveData extends SavedData {
             List<StagedDungeonJob> jobs,
             List<UnreadableJob> unreadableJobs,
             boolean cleanShutdown,
-            int migratedLegacyJobs
-    ) {
+            int migratedLegacyJobs) {
         this.completedStartChunks.addAll(completedStartChunks);
         for (StagedDungeonJob job : jobs) {
             this.jobs.putIfAbsent(job.id, job);
@@ -102,15 +110,24 @@ public class StagedDungeonSaveData extends SavedData {
 
     private static <T> StagedDungeonSaveData decode(Dynamic<T> input) {
         int version = input.get("format_version").asInt(1);
-        List<Long> completed = input.get("completed_start_chunks").asList(chunk -> chunk.asLong(0L));
+        List<Long> completed =
+                input.get("completed_start_chunks").asList(chunk -> chunk.asLong(0L));
         List<StagedDungeonJob> jobs = new ArrayList<>();
         List<UnreadableJob> unreadable = new ArrayList<>();
         for (Dynamic<T> entry : input.get("jobs").asList(Function.identity())) {
-            StagedDungeonJob.CODEC.parse(entry).ifSuccess(jobs::add).ifError(error -> unreadable.add(UnreadableJob.of(entry, error.message())));
+            StagedDungeonJob.CODEC
+                    .parse(entry)
+                    .ifSuccess(jobs::add)
+                    .ifError(error -> unreadable.add(UnreadableJob.of(entry, error.message())));
         }
         for (Dynamic<T> entry : input.get("unreadable_jobs").asList(Function.identity())) {
-            unreadable.add(new UnreadableJob(entry.get("record").orElseEmptyMap().convert(NbtOps.INSTANCE).getValue(),
-                    entry.get("error").asString("")));
+            unreadable.add(
+                    new UnreadableJob(
+                            entry.get("record")
+                                    .orElseEmptyMap()
+                                    .convert(NbtOps.INSTANCE)
+                                    .getValue(),
+                            entry.get("error").asString("")));
         }
         int migrated = 0;
         for (Dynamic<T> entry : input.get("pending_jobs").asList(Function.identity())) {
@@ -123,10 +140,15 @@ public class StagedDungeonSaveData extends SavedData {
             }
         }
         for (UnreadableJob job : unreadable) {
-            ProceduralDungeon.LOGGER.error("Kept an unreadable staged dungeon job as failed: {}", job.error());
+            ProceduralDungeon.LOGGER.error(
+                    "Kept an unreadable staged dungeon job as failed: {}", job.error());
         }
         if (migrated > 0) {
-            ProceduralDungeon.LOGGER.warn("Migrated {} staged dungeon job(s) from format {} to format {}.", migrated, version, FORMAT_VERSION);
+            ProceduralDungeon.LOGGER.warn(
+                    "Migrated {} staged dungeon job(s) from format {} to format {}.",
+                    migrated,
+                    version,
+                    FORMAT_VERSION);
         }
         // Format 1 had no shutdown flag; its jobs resume like after an unclean stop.
         boolean clean = version >= FORMAT_VERSION && input.get("clean_shutdown").asBoolean(false);
@@ -137,7 +159,8 @@ public class StagedDungeonSaveData extends SavedData {
         RecordBuilder<T> builder = ops.mapBuilder();
         builder.add("format_version", ops.createInt(FORMAT_VERSION));
         builder.add("clean_shutdown", ops.createBoolean(stopping));
-        builder.add("completed_start_chunks", ops.createLongList(completedStartChunks.longStream()));
+        builder.add(
+                "completed_start_chunks", ops.createLongList(completedStartChunks.longStream()));
         List<T> encodedJobs = new ArrayList<>(jobs.size());
         for (StagedDungeonJob job : jobs.values()) {
             if (!job.options.persistent()) {
@@ -151,10 +174,24 @@ public class StagedDungeonSaveData extends SavedData {
         }
         builder.add("jobs", ops.createList(encodedJobs.stream()));
         if (!unreadableJobs.isEmpty()) {
-            builder.add("unreadable_jobs", ops.createList(unreadableJobs.stream().map(job -> ops.createMap(Map.of(
-                    ops.createString("record"), NbtOps.INSTANCE.convertTo(ops, job.record()),
-                    ops.createString("error"), ops.createString(job.error())
-            )))));
+            builder.add(
+                    "unreadable_jobs",
+                    ops.createList(
+                            unreadableJobs.stream()
+                                    .map(
+                                            job ->
+                                                    ops.createMap(
+                                                            Map.of(
+                                                                    ops.createString("record"),
+                                                                            NbtOps.INSTANCE
+                                                                                    .convertTo(
+                                                                                            ops,
+                                                                                            job
+                                                                                                    .record()),
+                                                                    ops.createString("error"),
+                                                                            ops.createString(
+                                                                                    job
+                                                                                            .error()))))));
         }
         return builder.build(prefix);
     }
@@ -193,9 +230,7 @@ public class StagedDungeonSaveData extends SavedData {
         return migratedLegacyJobs;
     }
 
-    /**
-     * Whether the migrated jobs' leaked FORCED tickets still need releasing; true only once.
-     */
+    /** Whether the migrated jobs' leaked FORCED tickets still need releasing; true only once. */
     boolean takeLegacyTicketRelease() {
         if (legacyTicketsReleased) {
             return false;
@@ -205,7 +240,8 @@ public class StagedDungeonSaveData extends SavedData {
     }
 
     /**
-     * Called on server stopping, before the final save: the record and every chunk are then saved together.
+     * Called on server stopping, before the final save: the record and every chunk are then saved
+     * together.
      */
     void markStopping() {
         stopping = true;
@@ -218,9 +254,7 @@ public class StagedDungeonSaveData extends SavedData {
         }
     }
 
-    /**
-     * A record that failed to decode, with the raw tag and the decoder's message.
-     */
+    /** A record that failed to decode, with the raw tag and the decoder's message. */
     record UnreadableJob(Tag record, String error) {
         static <T> UnreadableJob of(Dynamic<T> record, String error) {
             return new UnreadableJob(record.convert(NbtOps.INSTANCE).getValue(), error);

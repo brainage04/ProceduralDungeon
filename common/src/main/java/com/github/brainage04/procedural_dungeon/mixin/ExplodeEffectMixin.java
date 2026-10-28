@@ -13,23 +13,37 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Marks which entity wields a dungeon explosion enchantment while its blast resolves, so the blast can spare that
- * entity's allies; the effect's own damage source does not carry the wielder.
+ * Marks which entity wields a dungeon explosion enchantment while its blast resolves, so the blast
+ * can spare that entity's allies; the effect's own damage source does not carry the wielder.
  */
 @Mixin(ExplodeEffect.class)
 public class ExplodeEffectMixin {
     @Inject(method = "apply", at = @At("HEAD"))
-    private void proceduralDungeon$markOwner(ServerLevel level, int enchantmentLevel, EnchantedItemInUse item, Entity entity, Vec3 position, CallbackInfo ci) {
-        boolean sparesAllies = ((ExplodeEffect) (Object) this).damageType()
-                .map(type -> type.is(DungeonDamageTypes.SPARES_ALLIES))
-                .orElse(false);
+    private void proceduralDungeon$markOwner(
+            ServerLevel level,
+            int enchantmentLevel,
+            EnchantedItemInUse item,
+            Entity entity,
+            Vec3 position,
+            CallbackInfo ci) {
+        boolean sparesAllies =
+                ((ExplodeEffect) (Object) this)
+                        .damageType()
+                        .map(type -> type.is(DungeonDamageTypes.SPARES_ALLIES))
+                        .orElse(false);
         if (sparesAllies) {
             DungeonAllies.beginBlast(item.owner());
         }
     }
 
     @Inject(method = "apply", at = @At("RETURN"))
-    private void proceduralDungeon$clearOwner(ServerLevel level, int enchantmentLevel, EnchantedItemInUse item, Entity entity, Vec3 position, CallbackInfo ci) {
+    private void proceduralDungeon$clearOwner(
+            ServerLevel level,
+            int enchantmentLevel,
+            EnchantedItemInUse item,
+            Entity entity,
+            Vec3 position,
+            CallbackInfo ci) {
         DungeonAllies.endBlast();
     }
 }

@@ -131,54 +131,135 @@ import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.scores.Scoreboard;
 
 public final class DungeonGameTestSuite {
-    private static final List<DungeonTheme> LAYOUT_THEMES = List.of(
-            DungeonTheme.COBBLESTONE,
-            DungeonTheme.SCULK,
-            DungeonTheme.NETHER_WASTES,
-            DungeonTheme.END_CITY
-    );
-    private static final List<BlockPos> LAYOUT_ORIGINS = List.of(
-            new BlockPos(0, 64, 0),
-            new BlockPos(1024, 40, -2048),
-            new BlockPos(-4096, 90, 3072)
-    );
+    private static final List<DungeonTheme> LAYOUT_THEMES =
+            List.of(
+                    DungeonTheme.COBBLESTONE,
+                    DungeonTheme.SCULK,
+                    DungeonTheme.NETHER_WASTES,
+                    DungeonTheme.END_CITY);
+    private static final List<BlockPos> LAYOUT_ORIGINS =
+            List.of(
+                    new BlockPos(0, 64, 0),
+                    new BlockPos(1024, 40, -2048),
+                    new BlockPos(-4096, 90, 3072));
 
     private DungeonGameTestSuite() {}
 
     public static List<TestCase> tests() {
-        List<TestCase> tests = new ArrayList<>(List.of(
-                new TestCase("variant_catalog_is_stable_and_complete", DungeonGameTestSuite::variantCatalogIsStableAndComplete),
-                new TestCase("seeded_loot_selection_is_repeatable_and_tier_bounded", DungeonGameTestSuite::seededLootSelectionIsRepeatableAndTierBounded),
-                new TestCase("every_layout_has_a_boss_room_and_a_boss_key_vault", DungeonGameTestSuite::everyLayoutHasABossRoomAndABossKeyVault),
-                new TestCase("guarded_door_opens_only_with_its_key", DungeonGameTestSuite::guardedDoorOpensOnlyWithItsKey),
-                new TestCase("placed_boss_room_is_guarded_locked_and_stocked", DungeonGameTestSuite::placedBossRoomIsGuardedLockedAndStocked),
-                new TestCase("boss_bar_names_the_boss_only_inside_its_room", DungeonGameTestSuite::bossBarNamesTheBossOnlyInsideItsRoom),
-                new TestCase("trial_spawners_eject_tiered_dungeon_loot", DungeonGameTestSuite::trialSpawnersEjectTieredDungeonLoot),
-                new TestCase("surface_entrances_lead_down_into_a_full_dungeon", DungeonGameTestSuite::surfaceEntrancesLeadDownIntoAFullDungeon),
-                new TestCase("dungeon_enchantments_are_reward_only_and_take_effect", DungeonGameTestSuite::dungeonEnchantmentsAreRewardOnlyAndTakeEffect),
-                new TestCase("boss_rewards_are_exclusive_and_relics_keep_base_stats", DungeonGameTestSuite::bossRewardsAreExclusiveAndRelicsKeepBaseStats),
-                new TestCase("over_max_books_apply_through_anvils", DungeonGameTestSuite::overMaxBooksApplyThroughAnvils),
-                new TestCase("enchantment_blasts_spare_allies", DungeonGameTestSuite::enchantmentBlastsSpareAllies),
-                new TestCase("kill_enchantments_reward_the_killer_and_burst_on_enemies", DungeonGameTestSuite::killEnchantmentsRewardTheKillerAndBurstOnEnemies),
-                new TestCase("soulbound_items_survive_death", DungeonGameTestSuite::soulboundItemsSurviveDeath),
-                new TestCase("grindstones_salvage_books_and_essence_that_anvils_reapply", DungeonGameTestSuite::grindstonesSalvageBooksAndEssenceThatAnvilsReapply),
-                new TestCase("puzzle_rooms_place_whole_and_hold_their_chests", DungeonGameTestSuite::puzzleRoomsPlaceWholeAndHoldTheirChests),
-                new TestCase("frame_puzzle_opens_when_every_arrow_points_up", DungeonGameTestSuite::framePuzzleOpensWhenEveryArrowPointsUp),
-                new TestCase("bookshelf_puzzle_opens_when_every_shelf_ends_on_its_last_slot", DungeonGameTestSuite::bookshelfPuzzleOpensWhenEveryShelfEndsOnItsLastSlot),
-                new TestCase("target_puzzle_opens_when_every_bulb_is_lit", DungeonGameTestSuite::targetPuzzleOpensWhenEveryBulbIsLit),
-                new TestCase("chord_puzzle_opens_only_for_its_chord", DungeonGameTestSuite::chordPuzzleOpensOnlyForItsChord),
-                new TestCase("sluice_puzzle_opens_when_the_stream_reaches_the_torch", DungeonGameTestSuite::sluicePuzzleOpensWhenTheStreamReachesTheTorch),
-                new TestCase("double_chest_unlocks_both_halves_with_one_key", DungeonGameTestSuite::doubleChestUnlocksBothHalvesWithOneKey),
-                new TestCase("lock_records_survive_save_and_reload", DungeonGameTestSuite::lockRecordsSurviveSaveAndReload),
-                new TestCase("commands_reject_invalid_arguments_and_non_operators", DungeonGameTestSuite::commandsRejectInvalidArgumentsAndNonOperators),
-                new TestCase("generation_command_finishes_its_queued_dungeon", DungeonGameTestSuite::generationCommandFinishesItsQueuedDungeon),
-                new TestCase("locked_doors_ignore_redstone_until_unlocked", DungeonGameTestSuite::lockedDoorsIgnoreRedstoneUntilUnlocked),
-                new TestCase("crafter_puzzle_opens_when_the_disc_plays", DungeonGameTestSuite::crafterPuzzleOpensWhenTheDiscPlays),
-                new TestCase("every_puzzle_chest_opens_like_a_vanilla_chest", DungeonGameTestSuite::everyPuzzleChestOpensLikeAVanillaChest),
-                new TestCase("every_puzzle_room_hides_its_machinery", DungeonGameTestSuite::everyPuzzleRoomHidesItsMachinery),
-                new TestCase("puzzle_solve_plays_the_fanfare_to_the_room_only", DungeonGameTestSuite::puzzleSolvePlaysTheFanfareToTheRoomOnly),
-                new TestCase("lock_refusals_knock_once_per_half_second", DungeonGameTestSuite::lockRefusalsKnockOncePerHalfSecond)
-        ));
+        List<TestCase> tests =
+                new ArrayList<>(
+                        List.of(
+                                new TestCase(
+                                        "variant_catalog_is_stable_and_complete",
+                                        DungeonGameTestSuite::variantCatalogIsStableAndComplete),
+                                new TestCase(
+                                        "seeded_loot_selection_is_repeatable_and_tier_bounded",
+                                        DungeonGameTestSuite
+                                                ::seededLootSelectionIsRepeatableAndTierBounded),
+                                new TestCase(
+                                        "every_layout_has_a_boss_room_and_a_boss_key_vault",
+                                        DungeonGameTestSuite
+                                                ::everyLayoutHasABossRoomAndABossKeyVault),
+                                new TestCase(
+                                        "guarded_door_opens_only_with_its_key",
+                                        DungeonGameTestSuite::guardedDoorOpensOnlyWithItsKey),
+                                new TestCase(
+                                        "placed_boss_room_is_guarded_locked_and_stocked",
+                                        DungeonGameTestSuite
+                                                ::placedBossRoomIsGuardedLockedAndStocked),
+                                new TestCase(
+                                        "boss_bar_names_the_boss_only_inside_its_room",
+                                        DungeonGameTestSuite::bossBarNamesTheBossOnlyInsideItsRoom),
+                                new TestCase(
+                                        "trial_spawners_eject_tiered_dungeon_loot",
+                                        DungeonGameTestSuite::trialSpawnersEjectTieredDungeonLoot),
+                                new TestCase(
+                                        "surface_entrances_lead_down_into_a_full_dungeon",
+                                        DungeonGameTestSuite
+                                                ::surfaceEntrancesLeadDownIntoAFullDungeon),
+                                new TestCase(
+                                        "dungeon_enchantments_are_reward_only_and_take_effect",
+                                        DungeonGameTestSuite
+                                                ::dungeonEnchantmentsAreRewardOnlyAndTakeEffect),
+                                new TestCase(
+                                        "boss_rewards_are_exclusive_and_relics_keep_base_stats",
+                                        DungeonGameTestSuite
+                                                ::bossRewardsAreExclusiveAndRelicsKeepBaseStats),
+                                new TestCase(
+                                        "over_max_books_apply_through_anvils",
+                                        DungeonGameTestSuite::overMaxBooksApplyThroughAnvils),
+                                new TestCase(
+                                        "enchantment_blasts_spare_allies",
+                                        DungeonGameTestSuite::enchantmentBlastsSpareAllies),
+                                new TestCase(
+                                        "kill_enchantments_reward_the_killer_and_burst_on_enemies",
+                                        DungeonGameTestSuite
+                                                ::killEnchantmentsRewardTheKillerAndBurstOnEnemies),
+                                new TestCase(
+                                        "soulbound_items_survive_death",
+                                        DungeonGameTestSuite::soulboundItemsSurviveDeath),
+                                new TestCase(
+                                        "grindstones_salvage_books_and_essence_that_anvils_reapply",
+                                        DungeonGameTestSuite
+                                                ::grindstonesSalvageBooksAndEssenceThatAnvilsReapply),
+                                new TestCase(
+                                        "puzzle_rooms_place_whole_and_hold_their_chests",
+                                        DungeonGameTestSuite
+                                                ::puzzleRoomsPlaceWholeAndHoldTheirChests),
+                                new TestCase(
+                                        "frame_puzzle_opens_when_every_arrow_points_up",
+                                        DungeonGameTestSuite
+                                                ::framePuzzleOpensWhenEveryArrowPointsUp),
+                                new TestCase(
+                                        "bookshelf_puzzle_opens_when_every_shelf_ends_on_its_last_slot",
+                                        DungeonGameTestSuite
+                                                ::bookshelfPuzzleOpensWhenEveryShelfEndsOnItsLastSlot),
+                                new TestCase(
+                                        "target_puzzle_opens_when_every_bulb_is_lit",
+                                        DungeonGameTestSuite::targetPuzzleOpensWhenEveryBulbIsLit),
+                                new TestCase(
+                                        "chord_puzzle_opens_only_for_its_chord",
+                                        DungeonGameTestSuite::chordPuzzleOpensOnlyForItsChord),
+                                new TestCase(
+                                        "sluice_puzzle_opens_when_the_stream_reaches_the_torch",
+                                        DungeonGameTestSuite
+                                                ::sluicePuzzleOpensWhenTheStreamReachesTheTorch),
+                                new TestCase(
+                                        "double_chest_unlocks_both_halves_with_one_key",
+                                        DungeonGameTestSuite
+                                                ::doubleChestUnlocksBothHalvesWithOneKey),
+                                new TestCase(
+                                        "lock_records_survive_save_and_reload",
+                                        DungeonGameTestSuite::lockRecordsSurviveSaveAndReload),
+                                new TestCase(
+                                        "commands_reject_invalid_arguments_and_non_operators",
+                                        DungeonGameTestSuite
+                                                ::commandsRejectInvalidArgumentsAndNonOperators),
+                                new TestCase(
+                                        "generation_command_finishes_its_queued_dungeon",
+                                        DungeonGameTestSuite
+                                                ::generationCommandFinishesItsQueuedDungeon),
+                                new TestCase(
+                                        "locked_doors_ignore_redstone_until_unlocked",
+                                        DungeonGameTestSuite
+                                                ::lockedDoorsIgnoreRedstoneUntilUnlocked),
+                                new TestCase(
+                                        "crafter_puzzle_opens_when_the_disc_plays",
+                                        DungeonGameTestSuite::crafterPuzzleOpensWhenTheDiscPlays),
+                                new TestCase(
+                                        "every_puzzle_chest_opens_like_a_vanilla_chest",
+                                        DungeonGameTestSuite
+                                                ::everyPuzzleChestOpensLikeAVanillaChest),
+                                new TestCase(
+                                        "every_puzzle_room_hides_its_machinery",
+                                        DungeonGameTestSuite::everyPuzzleRoomHidesItsMachinery),
+                                new TestCase(
+                                        "puzzle_solve_plays_the_fanfare_to_the_room_only",
+                                        DungeonGameTestSuite
+                                                ::puzzleSolvePlaysTheFanfareToTheRoomOnly),
+                                new TestCase(
+                                        "lock_refusals_knock_once_per_half_second",
+                                        DungeonGameTestSuite::lockRefusalsKnockOncePerHalfSecond)));
         tests.addAll(MechanicsGameTests.tests());
         tests.addAll(ApiGameTests.tests());
         tests.addAll(LayoutGameTests.tests());
@@ -188,11 +269,16 @@ public final class DungeonGameTestSuite {
 
     public static void variantCatalogIsStableAndComplete(GameTestHelper helper) {
         List<String> variants = DungeonVariantSmokeTester.getVariantKeys();
-        helper.assertTrue(variants.size() == DungeonTheme.values().length * DungeonTier.values().length,
+        helper.assertTrue(
+                variants.size() == DungeonTheme.values().length * DungeonTier.values().length,
                 "Every theme/tier pair must have one deterministic variant key");
-        helper.assertTrue(variants.stream().distinct().count() == variants.size(), "Dungeon variant keys must be unique");
-        helper.assertTrue(variants.getFirst().endsWith("tier_1"), "Variant catalog must start with tier 1");
-        helper.assertTrue(variants.getLast().endsWith("tier_5"), "Variant catalog must end with tier 5");
+        helper.assertTrue(
+                variants.stream().distinct().count() == variants.size(),
+                "Dungeon variant keys must be unique");
+        helper.assertTrue(
+                variants.getFirst().endsWith("tier_1"), "Variant catalog must start with tier 1");
+        helper.assertTrue(
+                variants.getLast().endsWith("tier_5"), "Variant catalog must end with tier 5");
         helper.succeed();
     }
 
@@ -200,50 +286,87 @@ public final class DungeonGameTestSuite {
         List<DungeonTier> first = lootSequence(0xD06E0L);
         List<DungeonTier> second = lootSequence(0xD06E0L);
         helper.assertTrue(first.equals(second), "A fixed seed must select the same loot tiers");
-        helper.assertTrue(first.stream().allMatch(tier -> tier.ordinal() >= 0 && tier.ordinal() < DungeonTier.values().length),
+        helper.assertTrue(
+                first.stream()
+                        .allMatch(
+                                tier ->
+                                        tier.ordinal() >= 0
+                                                && tier.ordinal() < DungeonTier.values().length),
                 "Loot selection must always return a defined dungeon tier");
         helper.succeed();
     }
 
     /**
-     * The boss room and its key are guaranteed: every compiled layout has one boss room behind a boss-key door and
-     * one vault whose chest holds the boss key, and every locked miniboss door has a chest planned for its key.
+     * The boss room and its key are guaranteed: every compiled layout has one boss room behind a
+     * boss-key door and one vault whose chest holds the boss key, and every locked miniboss door
+     * has a chest planned for its key.
      */
     public static void everyLayoutHasABossRoomAndABossKeyVault(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         for (DungeonTheme theme : LAYOUT_THEMES) {
             for (DungeonTier tier : DungeonTier.values()) {
                 for (BlockPos origin : LAYOUT_ORIGINS) {
-                    String label = "%s tier %d at %s".formatted(theme.getSerializedName(), tier.tier, origin.toShortString());
-                    Optional<StagedDungeonLayout> compiled = GenerateDungeonCommand.compileLayout(level, theme, tier, tier.size, origin);
+                    String label =
+                            "%s tier %d at %s"
+                                    .formatted(
+                                            theme.getSerializedName(),
+                                            tier.tier,
+                                            origin.toShortString());
+                    Optional<StagedDungeonLayout> compiled =
+                            GenerateDungeonCommand.compileLayout(
+                                    level, theme, tier, tier.size, origin);
                     helper.assertTrue(compiled.isPresent(), "Layout must compile: " + label);
                     StagedDungeonLayout layout = compiled.get();
                     DungeonLockPlan plan = layout.lockPlan();
 
-                    List<StagedDungeonPieceSpec> bossRooms = pieces(layout, DungeonProgressionRooms.BOSS_ROOM);
-                    List<StagedDungeonPieceSpec> vaults = pieces(layout, DungeonProgressionRooms.BOSS_KEY_VAULT);
+                    List<StagedDungeonPieceSpec> bossRooms =
+                            pieces(layout, DungeonProgressionRooms.BOSS_ROOM);
+                    List<StagedDungeonPieceSpec> vaults =
+                            pieces(layout, DungeonProgressionRooms.BOSS_KEY_VAULT);
                     helper.assertTrue(bossRooms.size() == 1, "Exactly one boss room: " + label);
                     helper.assertTrue(vaults.size() == 1, "Exactly one boss key vault: " + label);
 
                     BoundingBox bossBox = bossRooms.getFirst().boundingBox();
-                    List<DungeonLockPlan.Door> bossDoors = plan.doors().stream()
-                            .filter(door -> door.lock().equals(Optional.of(DungeonKeyType.BOSS)))
-                            .toList();
-                    helper.assertTrue(bossDoors.size() == 1 && bossBox.isInside(BlockPos.of(bossDoors.getFirst().pos())),
+                    List<DungeonLockPlan.Door> bossDoors =
+                            plan.doors().stream()
+                                    .filter(
+                                            door ->
+                                                    door.lock()
+                                                            .equals(
+                                                                    Optional.of(
+                                                                            DungeonKeyType.BOSS)))
+                                    .toList();
+                    helper.assertTrue(
+                            bossDoors.size() == 1
+                                    && bossBox.isInside(BlockPos.of(bossDoors.getFirst().pos())),
                             "The boss room door must need the boss key: " + label);
 
                     BoundingBox vaultBox = vaults.getFirst().boundingBox();
-                    Identifier vaultLoot = ProceduralDungeon.of("boss_key_vault/tier_%d".formatted(tier.tier));
-                    helper.assertTrue(plan.keySources().stream().anyMatch(source ->
-                                    vaultBox.isInside(BlockPos.of(source.pos())) && source.lootTable().equals(vaultLoot)),
+                    Identifier vaultLoot =
+                            ProceduralDungeon.of("boss_key_vault/tier_%d".formatted(tier.tier));
+                    helper.assertTrue(
+                            plan.keySources().stream()
+                                    .anyMatch(
+                                            source ->
+                                                    vaultBox.isInside(BlockPos.of(source.pos()))
+                                                            && source.lootTable()
+                                                                    .equals(vaultLoot)),
                             "The vault chest must hold the boss key: " + label);
 
-                    long minibossKeys = plan.keySources().stream()
-                            .filter(source -> source.lootTable().getPath().contains("/miniboss_key_source/"))
-                            .count();
-                    helper.assertTrue(minibossKeys == plan.lockedDoorCount(DungeonKeyType.MINIBOSS),
+                    long minibossKeys =
+                            plan.keySources().stream()
+                                    .filter(
+                                            source ->
+                                                    source.lootTable()
+                                                            .getPath()
+                                                            .contains("/miniboss_key_source/"))
+                                    .count();
+                    helper.assertTrue(
+                            minibossKeys == plan.lockedDoorCount(DungeonKeyType.MINIBOSS),
                             "Every locked miniboss door needs one key chest: " + label);
-                    helper.assertTrue(plan.doors().size() - bossDoors.size() == pieces(layout, DungeonProgressionRooms.MINIBOSS_ROOM).size(),
+                    helper.assertTrue(
+                            plan.doors().size() - bossDoors.size()
+                                    == pieces(layout, DungeonProgressionRooms.MINIBOSS_ROOM).size(),
                             "Every miniboss room must plan its door: " + label);
                 }
             }
@@ -255,41 +378,71 @@ public final class DungeonGameTestSuite {
         ServerLevel level = helper.getLevel();
         BlockPos lower = helper.absolutePos(new BlockPos(1, 1, 1));
         BlockPos upper = lower.above();
-        level.setBlock(lower, Blocks.IRON_DOOR.defaultBlockState().setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER), 3);
-        level.setBlock(upper, Blocks.IRON_DOOR.defaultBlockState().setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER), 3);
+        level.setBlock(
+                lower,
+                Blocks.IRON_DOOR
+                        .defaultBlockState()
+                        .setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER),
+                3);
+        level.setBlock(
+                upper,
+                Blocks.IRON_DOOR
+                        .defaultBlockState()
+                        .setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER),
+                3);
         DungeonLockManager.applyPlanForPiece(
                 level,
-                new DungeonLockPlan(List.of(), List.of(), List.of(new DungeonLockPlan.Door(lower.asLong(), Optional.of(DungeonKeyType.BOSS))), List.of()),
-                new BoundingBox(lower)
-        );
+                new DungeonLockPlan(
+                        List.of(),
+                        List.of(),
+                        List.of(
+                                new DungeonLockPlan.Door(
+                                        lower.asLong(), Optional.of(DungeonKeyType.BOSS))),
+                        List.of()),
+                new BoundingBox(lower));
 
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
-        helper.assertTrue(DungeonLockManager.useBlock(player, level, upper) == InteractionResult.FAIL,
+        helper.assertTrue(
+                DungeonLockManager.useBlock(player, level, upper) == InteractionResult.FAIL,
                 "A boss door must refuse a player without keys");
-        helper.assertTrue(!DungeonLockManager.canBreak(player, level, lower) && !DungeonLockManager.canBreak(player, level, upper),
+        helper.assertTrue(
+                !DungeonLockManager.canBreak(player, level, lower)
+                        && !DungeonLockManager.canBreak(player, level, upper),
                 "Both halves of a locked door must be unbreakable");
 
         player.getInventory().add(DungeonKeyType.RUSTED.createStack());
         player.getInventory().add(DungeonKeyType.MINIBOSS.createStack());
         ItemStack forgedBossKey = new ItemStack(DungeonKeyType.BOSS.item());
-        forgedBossKey.set(DataComponents.ITEM_NAME, Component.literal(DungeonKeyType.BOSS.displayName()));
+        forgedBossKey.set(
+                DataComponents.ITEM_NAME, Component.literal(DungeonKeyType.BOSS.displayName()));
         player.getInventory().add(forgedBossKey);
-        helper.assertTrue(DungeonLockManager.useBlock(player, level, lower) == InteractionResult.FAIL,
+        helper.assertTrue(
+                DungeonLockManager.useBlock(player, level, lower) == InteractionResult.FAIL,
                 "A boss door must refuse rusted and miniboss keys, and a plain key merely named like a boss key");
-        helper.assertTrue(player.getInventory().countItem(DungeonKeyType.BOSS.item()) == 1,
+        helper.assertTrue(
+                player.getInventory().countItem(DungeonKeyType.BOSS.item()) == 1,
                 "The forged key must not be consumed");
-        helper.assertTrue(keyCount(player, DungeonKeyType.RUSTED) == 1
+        helper.assertTrue(
+                keyCount(player, DungeonKeyType.RUSTED) == 1
                         && keyCount(player, DungeonKeyType.MINIBOSS) == 1,
                 "A refused key must not be consumed");
-        helper.assertTrue(!level.getBlockState(lower).getValue(DoorBlock.OPEN), "A refused door must stay shut");
+        helper.assertTrue(
+                !level.getBlockState(lower).getValue(DoorBlock.OPEN),
+                "A refused door must stay shut");
 
         player.getInventory().add(DungeonKeyType.BOSS.createStack());
-        helper.assertTrue(DungeonLockManager.useBlock(player, level, upper) == InteractionResult.SUCCESS,
+        helper.assertTrue(
+                DungeonLockManager.useBlock(player, level, upper) == InteractionResult.SUCCESS,
                 "The boss key must unlock the boss door");
-        helper.assertTrue(keyCount(player, DungeonKeyType.BOSS) == 0, "Unlocking consumes the boss key");
-        helper.assertTrue(level.getBlockState(lower).getValue(DoorBlock.OPEN) && level.getBlockState(upper).getValue(DoorBlock.OPEN),
+        helper.assertTrue(
+                keyCount(player, DungeonKeyType.BOSS) == 0, "Unlocking consumes the boss key");
+        helper.assertTrue(
+                level.getBlockState(lower).getValue(DoorBlock.OPEN)
+                        && level.getBlockState(upper).getValue(DoorBlock.OPEN),
                 "An unlocked door opens");
-        helper.assertTrue(DungeonLockManager.canBreak(player, level, lower) && DungeonLockManager.canBreak(player, level, upper),
+        helper.assertTrue(
+                DungeonLockManager.canBreak(player, level, lower)
+                        && DungeonLockManager.canBreak(player, level, upper),
                 "An unlocked door is no longer protected");
         helper.succeed();
     }
@@ -298,29 +451,54 @@ public final class DungeonGameTestSuite {
         ServerLevel level = helper.getLevel();
         BlockPos left = helper.absolutePos(new BlockPos(1, 1, 1));
         BlockPos right = left.east();
-        level.setBlock(left, Blocks.CHEST.defaultBlockState()
-                .setValue(ChestBlock.FACING, Direction.NORTH).setValue(ChestBlock.TYPE, ChestType.LEFT), 2);
-        level.setBlock(right, Blocks.CHEST.defaultBlockState()
-                .setValue(ChestBlock.FACING, Direction.NORTH).setValue(ChestBlock.TYPE, ChestType.RIGHT), 2);
-        DungeonLockManager.applyPlanForPiece(level,
-                new DungeonLockPlan(List.of(left.asLong()), List.of(), List.of(), List.of()), new BoundingBox(left));
+        level.setBlock(
+                left,
+                Blocks.CHEST
+                        .defaultBlockState()
+                        .setValue(ChestBlock.FACING, Direction.NORTH)
+                        .setValue(ChestBlock.TYPE, ChestType.LEFT),
+                2);
+        level.setBlock(
+                right,
+                Blocks.CHEST
+                        .defaultBlockState()
+                        .setValue(ChestBlock.FACING, Direction.NORTH)
+                        .setValue(ChestBlock.TYPE, ChestType.RIGHT),
+                2);
+        DungeonLockManager.applyPlanForPiece(
+                level,
+                new DungeonLockPlan(List.of(left.asLong()), List.of(), List.of(), List.of()),
+                new BoundingBox(left));
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         ItemStack keys = DungeonKeyType.RUSTED.createStack();
         keys.setCount(2);
         player.getInventory().setItem(0, keys);
-        helper.assertTrue(!DungeonLockManager.canBreak(player, level, left) && !DungeonLockManager.canBreak(player, level, right),
+        helper.assertTrue(
+                !DungeonLockManager.canBreak(player, level, left)
+                        && !DungeonLockManager.canBreak(player, level, right),
                 "Both halves of a locked double chest must resist breaking");
-        helper.assertTrue(DungeonLockManager.isExplosionProtected(level, left) && DungeonLockManager.isExplosionProtected(level, right),
+        helper.assertTrue(
+                DungeonLockManager.isExplosionProtected(level, left)
+                        && DungeonLockManager.isExplosionProtected(level, right),
                 "Both halves of a locked double chest must resist explosions");
-        helper.assertTrue(DungeonLockManager.useBlock(player, level, right) == InteractionResult.PASS,
+        helper.assertTrue(
+                DungeonLockManager.useBlock(player, level, right) == InteractionResult.PASS,
                 "Opening either half with its key must allow the vanilla chest interaction");
-        helper.assertTrue(keyCount(player, DungeonKeyType.RUSTED) == 1, "One double chest must consume exactly one key");
-        helper.assertTrue(DungeonLockManager.canBreak(player, level, left) && DungeonLockManager.canBreak(player, level, right),
+        helper.assertTrue(
+                keyCount(player, DungeonKeyType.RUSTED) == 1,
+                "One double chest must consume exactly one key");
+        helper.assertTrue(
+                DungeonLockManager.canBreak(player, level, left)
+                        && DungeonLockManager.canBreak(player, level, right),
                 "Unlocking either half must release both halves");
-        helper.assertTrue(!DungeonLockManager.isExplosionProtected(level, left) && !DungeonLockManager.isExplosionProtected(level, right),
+        helper.assertTrue(
+                !DungeonLockManager.isExplosionProtected(level, left)
+                        && !DungeonLockManager.isExplosionProtected(level, right),
                 "Unlocked double chests must no longer resist explosions");
         DungeonLockManager.useBlock(player, level, left);
-        helper.assertTrue(keyCount(player, DungeonKeyType.RUSTED) == 1, "Reopening an unlocked chest must not consume another key");
+        helper.assertTrue(
+                keyCount(player, DungeonKeyType.RUSTED) == 1,
+                "Reopening an unlocked chest must not consume another key");
         helper.succeed();
     }
 
@@ -337,22 +515,39 @@ public final class DungeonGameTestSuite {
         original.addKeySourceChest(keyChest);
         original.addPuzzleChest(puzzleChest);
         var codec = DungeonLockSaveData.TYPE.codec();
-        DungeonLockSaveData restored = codec.parse(JsonOps.INSTANCE, codec.encodeStart(JsonOps.INSTANCE, original).getOrThrow()).getOrThrow();
-        helper.assertTrue(restored.requiredKey(chest).orElseThrow() == DungeonKeyType.RUSTED
+        DungeonLockSaveData restored =
+                codec.parse(
+                                JsonOps.INSTANCE,
+                                codec.encodeStart(JsonOps.INSTANCE, original).getOrThrow())
+                        .getOrThrow();
+        helper.assertTrue(
+                restored.requiredKey(chest).orElseThrow() == DungeonKeyType.RUSTED
                         && restored.requiredKey(bossDoor).orElseThrow() == DungeonKeyType.BOSS
-                        && restored.requiredKey(minibossDoor).orElseThrow() == DungeonKeyType.MINIBOSS,
+                        && restored.requiredKey(minibossDoor).orElseThrow()
+                                == DungeonKeyType.MINIBOSS,
                 "Saving and loading must retain each lock's required key");
-        helper.assertTrue(restored.isPuzzleLocked(puzzleChest) && restored.getKeySourceChests().contains(keyChest),
+        helper.assertTrue(
+                restored.isPuzzleLocked(puzzleChest)
+                        && restored.getKeySourceChests().contains(keyChest),
                 "Saving and loading must retain puzzle locks and key sources");
-        helper.assertTrue(restored.isExplosionProtected(keyChest), "Key-source explosion protection must survive loading");
+        helper.assertTrue(
+                restored.isExplosionProtected(keyChest),
+                "Key-source explosion protection must survive loading");
         restored.unlock(chest);
         restored.unlock(bossDoor);
         restored.unlock(puzzleChest);
-        DungeonLockSaveData savedAgain = codec.parse(JsonOps.INSTANCE, codec.encodeStart(JsonOps.INSTANCE, restored).getOrThrow()).getOrThrow();
-        helper.assertTrue(savedAgain.requiredKey(chest).isEmpty() && savedAgain.requiredKey(bossDoor).isEmpty()
+        DungeonLockSaveData savedAgain =
+                codec.parse(
+                                JsonOps.INSTANCE,
+                                codec.encodeStart(JsonOps.INSTANCE, restored).getOrThrow())
+                        .getOrThrow();
+        helper.assertTrue(
+                savedAgain.requiredKey(chest).isEmpty()
+                        && savedAgain.requiredKey(bossDoor).isEmpty()
                         && !savedAgain.isPuzzleLocked(puzzleChest),
                 "A second save must not resurrect unlocked blocks");
-        helper.assertTrue(savedAgain.requiredKey(minibossDoor).orElseThrow() == DungeonKeyType.MINIBOSS
+        helper.assertTrue(
+                savedAgain.requiredKey(minibossDoor).orElseThrow() == DungeonKeyType.MINIBOSS
                         && savedAgain.isExplosionProtected(keyChest),
                 "Unlocking unrelated blocks must not clear other locks or key-source protection");
         helper.succeed();
@@ -361,23 +556,40 @@ public final class DungeonGameTestSuite {
     public static void commandsRejectInvalidArgumentsAndNonOperators(GameTestHelper helper) {
         var server = helper.getLevel().getServer();
         var dispatcher = server.getCommands().getDispatcher();
-        var unprivileged = server.createCommandSourceStack().withPermission(net.minecraft.server.permissions.PermissionSet.NO_PERMISSIONS);
-        for (String command : List.of("generatedungeon", "generatedungeonstatus", "dungeonlocks",
-                "testdungeonvariants", "benchmarkdungeons", "structuregallery")) {
-            helper.assertTrue(!dispatcher.getRoot().getChild(command).canUse(unprivileged),
+        var unprivileged =
+                server.createCommandSourceStack()
+                        .withPermission(
+                                net.minecraft.server.permissions.PermissionSet.NO_PERMISSIONS);
+        for (String command :
+                List.of(
+                        "generatedungeon",
+                        "generatedungeonstatus",
+                        "dungeonlocks",
+                        "testdungeonvariants",
+                        "benchmarkdungeons",
+                        "structuregallery")) {
+            helper.assertTrue(
+                    !dispatcher.getRoot().getChild(command).canUse(unprivileged),
                     command + " must reject non-operators");
         }
-        var source = server.createCommandSourceStack().withLevel(helper.getLevel()).withSuppressedOutput();
+        var source =
+                server.createCommandSourceStack()
+                        .withLevel(helper.getLevel())
+                        .withSuppressedOutput();
         var before = StagedDungeonGenerationManager.status(helper.getLevel());
         try {
-            helper.assertTrue(dispatcher.execute("generatedungeon procedural_dungeon:missing 1 1", source) == 0,
+            helper.assertTrue(
+                    dispatcher.execute("generatedungeon procedural_dungeon:missing 1 1", source)
+                            == 0,
                     "An unknown theme must be rejected without scheduling");
-            for (String command : List.of(
-                    "generatedungeon procedural_dungeon:cobblestone 0 1",
-                    "generatedungeon procedural_dungeon:cobblestone 6 1",
-                    "generatedungeon procedural_dungeon:cobblestone 1 0",
-                    "generatedungeon procedural_dungeon:cobblestone 1 21",
-                    "dungeonlocks list 0", "dungeonlocks reveal 513")) {
+            for (String command :
+                    List.of(
+                            "generatedungeon procedural_dungeon:cobblestone 0 1",
+                            "generatedungeon procedural_dungeon:cobblestone 6 1",
+                            "generatedungeon procedural_dungeon:cobblestone 1 0",
+                            "generatedungeon procedural_dungeon:cobblestone 1 21",
+                            "dungeonlocks list 0",
+                            "dungeonlocks reveal 513")) {
                 boolean rejected = false;
                 try {
                     dispatcher.execute(command, source);
@@ -387,9 +599,12 @@ public final class DungeonGameTestSuite {
                 helper.assertTrue(rejected, "Out-of-range arguments must be rejected: " + command);
             }
         } catch (CommandSyntaxException exception) {
-            throw new AssertionError("The registered generation command must accept its documented argument shape", exception);
+            throw new AssertionError(
+                    "The registered generation command must accept its documented argument shape",
+                    exception);
         }
-        helper.assertTrue(StagedDungeonGenerationManager.status(helper.getLevel()).equals(before),
+        helper.assertTrue(
+                StagedDungeonGenerationManager.status(helper.getLevel()).equals(before),
                 "Rejected generation commands must not enqueue work");
         helper.succeed();
     }
@@ -397,45 +612,66 @@ public final class DungeonGameTestSuite {
     public static void generationCommandFinishesItsQueuedDungeon(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         BlockPos origin = helper.absolutePos(new BlockPos(8192, 32, -8192));
-        StagedDungeonLayout expected = GenerateDungeonCommand.compileLayout(level, DungeonTheme.COBBLESTONE,
-                DungeonTier.TIER_1, 1, origin).orElseThrow();
-        // GameTest servers advance ticks without waiting for real time. Keep disk/worldgen I/O out of this
-        // tick-hook test, or its tick deadline can expire before asynchronous chunk loading gets CPU time.
+        StagedDungeonLayout expected =
+                GenerateDungeonCommand.compileLayout(
+                                level, DungeonTheme.COBBLESTONE, DungeonTier.TIER_1, 1, origin)
+                        .orElseThrow();
+        // GameTest servers advance ticks without waiting for real time. Keep disk/worldgen I/O out
+        // of this
+        // tick-hook test, or its tick deadline can expire before asynchronous chunk loading gets
+        // CPU time.
         BoundingBox bounds = expected.boundingBox();
         for (int x = bounds.minX() >> 4; x <= bounds.maxX() >> 4; x++) {
             for (int z = bounds.minZ() >> 4; z <= bounds.maxZ() >> 4; z++) {
                 level.getChunk(x, z);
             }
         }
-        var source = level.getServer().createCommandSourceStack().withLevel(level)
-                .withPosition(Vec3.atLowerCornerOf(origin)).withSuppressedOutput();
+        var source =
+                level.getServer()
+                        .createCommandSourceStack()
+                        .withLevel(level)
+                        .withPosition(Vec3.atLowerCornerOf(origin))
+                        .withSuppressedOutput();
         int pendingBefore = StagedDungeonGenerationManager.status(level).pendingPieces();
         try {
-            helper.assertTrue(level.getServer().getCommands().getDispatcher()
-                    .execute("generatedungeon procedural_dungeon:cobblestone 1 1", source) == 1,
+            helper.assertTrue(
+                    level.getServer()
+                                    .getCommands()
+                                    .getDispatcher()
+                                    .execute(
+                                            "generatedungeon procedural_dungeon:cobblestone 1 1",
+                                            source)
+                            == 1,
                     "The generation command must schedule its requested depth");
         } catch (CommandSyntaxException exception) {
             throw new AssertionError("The documented generation command must execute", exception);
         }
-        // The layout compiles on a worldgen worker and is queued on a later tick, so the command does not stall its
+        // The layout compiles on a worldgen worker and is queued on a later tick, so the command
+        // does not stall its
         // tick; api_plans_compile_off_thread_from_the_request_alone times that shared compile path.
-        helper.assertTrue(StagedDungeonGenerationManager.status(level).pendingPieces() == pendingBefore,
+        helper.assertTrue(
+                StagedDungeonGenerationManager.status(level).pendingPieces() == pendingBefore,
                 "Generation must not compile and queue the dungeon inside the command's tick");
-        // Other tests' jobs may share the level, so follow only this command's job: it is done once its doors stand
-        // and no job with its bounds is left (the job is queued, and may finish, between two checks).
-        helper.succeedWhen(() -> {
-            helper.assertTrue(StagedDungeonGenerationManager.jobs(level).stream()
-                            .noneMatch(view -> view.bounds().equals(bounds)),
-                    "The loader's tick hook must drain queued generation");
-            for (DungeonLockPlan.Door door : expected.lockPlan().doors()) {
-                if (door.lock().isPresent()) {
-                    BlockPos pos = BlockPos.of(door.pos());
-                    helper.assertTrue(level.getBlockState(pos).is(Blocks.IRON_DOOR)
-                                    && DungeonLockManager.isExplosionProtected(level, pos),
-                            "Queued generation must place and protect progression doors");
-                }
-            }
-        });
+        // Other tests' jobs may share the level, so follow only this command's job: it is done once
+        // its doors stand
+        // and no job with its bounds is left (the job is queued, and may finish, between two
+        // checks).
+        helper.succeedWhen(
+                () -> {
+                    helper.assertTrue(
+                            StagedDungeonGenerationManager.jobs(level).stream()
+                                    .noneMatch(view -> view.bounds().equals(bounds)),
+                            "The loader's tick hook must drain queued generation");
+                    for (DungeonLockPlan.Door door : expected.lockPlan().doors()) {
+                        if (door.lock().isPresent()) {
+                            BlockPos pos = BlockPos.of(door.pos());
+                            helper.assertTrue(
+                                    level.getBlockState(pos).is(Blocks.IRON_DOOR)
+                                            && DungeonLockManager.isExplosionProtected(level, pos),
+                                    "Queued generation must place and protect progression doors");
+                        }
+                    }
+                });
     }
 
     public static void lockedDoorsIgnoreRedstoneUntilUnlocked(GameTestHelper helper) {
@@ -443,33 +679,54 @@ public final class DungeonGameTestSuite {
         BlockPos lower = helper.absolutePos(new BlockPos(3, 1, 3));
         BlockPos upper = lower.above();
         level.setBlock(lower.below(), Blocks.STONE.defaultBlockState(), 3);
-        level.setBlock(lower, Blocks.IRON_DOOR.defaultBlockState().setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER), 2);
-        level.setBlock(upper, Blocks.IRON_DOOR.defaultBlockState().setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER), 2);
-        DungeonLockManager.applyPlanForPiece(level,
-                new DungeonLockPlan(List.of(), List.of(), List.of(new DungeonLockPlan.Door(lower.asLong(), Optional.of(DungeonKeyType.BOSS))), List.of()),
+        level.setBlock(
+                lower,
+                Blocks.IRON_DOOR
+                        .defaultBlockState()
+                        .setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER),
+                2);
+        level.setBlock(
+                upper,
+                Blocks.IRON_DOOR
+                        .defaultBlockState()
+                        .setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER),
+                2);
+        DungeonLockManager.applyPlanForPiece(
+                level,
+                new DungeonLockPlan(
+                        List.of(),
+                        List.of(),
+                        List.of(
+                                new DungeonLockPlan.Door(
+                                        lower.asLong(), Optional.of(DungeonKeyType.BOSS))),
+                        List.of()),
                 new BoundingBox(lower));
         for (BlockPos poweredHalf : List.of(lower, upper)) {
             BlockPos power = poweredHalf.west();
             level.setBlock(power, Blocks.REDSTONE_BLOCK.defaultBlockState(), 3);
             level.neighborChanged(lower, Blocks.REDSTONE_BLOCK, null);
             level.neighborChanged(upper, Blocks.REDSTONE_BLOCK, null);
-            helper.assertTrue(!level.getBlockState(lower).getValue(DoorBlock.OPEN)
+            helper.assertTrue(
+                    !level.getBlockState(lower).getValue(DoorBlock.OPEN)
                             && !level.getBlockState(upper).getValue(DoorBlock.OPEN),
                     "Redstone beside either locked door half must not bypass its key");
             level.removeBlock(power, false);
         }
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         player.getInventory().add(DungeonKeyType.BOSS.createStack());
-        helper.assertTrue(DungeonLockManager.useBlock(player, level, upper) == InteractionResult.SUCCESS,
+        helper.assertTrue(
+                DungeonLockManager.useBlock(player, level, upper) == InteractionResult.SUCCESS,
                 "The matching key must still open a door after blocked redstone updates");
         BlockPos power = lower.west();
         level.setBlock(power, Blocks.REDSTONE_BLOCK.defaultBlockState(), 3);
         level.neighborChanged(lower, Blocks.REDSTONE_BLOCK, null);
-        helper.assertTrue(level.getBlockState(lower).getValue(DoorBlock.POWERED),
+        helper.assertTrue(
+                level.getBlockState(lower).getValue(DoorBlock.POWERED),
                 "Unlocked doors must resume normal redstone behaviour");
         level.removeBlock(power, false);
         level.neighborChanged(lower, Blocks.REDSTONE_BLOCK, null);
-        helper.assertTrue(!level.getBlockState(lower).getValue(DoorBlock.OPEN)
+        helper.assertTrue(
+                !level.getBlockState(lower).getValue(DoorBlock.OPEN)
                         && !level.getBlockState(upper).getValue(DoorBlock.OPEN),
                 "Removing power must close both halves of an unlocked door");
         helper.succeed();
@@ -479,35 +736,80 @@ public final class DungeonGameTestSuite {
         ServerLevel level = helper.getLevel();
         DungeonTier tier = DungeonTier.TIER_3;
         BlockPos origin = helper.absolutePos(BlockPos.ZERO).offset(2048, 0, 2048);
-        StagedDungeonLayout layout = GenerateDungeonCommand.compileLayout(level, DungeonTheme.COBBLESTONE, tier, tier.size, origin)
-                .orElseThrow(() -> new AssertionError("Layout must compile"));
-        StagedDungeonPieceSpec bossRoom = pieces(layout, DungeonProgressionRooms.BOSS_ROOM).getFirst();
-        StagedDungeonPieceSpec vault = pieces(layout, DungeonProgressionRooms.BOSS_KEY_VAULT).getFirst();
+        StagedDungeonLayout layout =
+                GenerateDungeonCommand.compileLayout(
+                                level, DungeonTheme.COBBLESTONE, tier, tier.size, origin)
+                        .orElseThrow(() -> new AssertionError("Layout must compile"));
+        StagedDungeonPieceSpec bossRoom =
+                pieces(layout, DungeonProgressionRooms.BOSS_ROOM).getFirst();
+        StagedDungeonPieceSpec vault =
+                pieces(layout, DungeonProgressionRooms.BOSS_KEY_VAULT).getFirst();
         place(level, layout, bossRoom);
         place(level, layout, vault);
 
         BoundingBox bossBox = bossRoom.boundingBox();
-        List<Mob> guardians = level.getEntitiesOfClass(Mob.class, AABB.of(bossBox), mob -> mob.entityTags().contains(DungeonGuardian.TAG));
-        helper.assertTrue(guardians.size() == 1, "The boss room must spawn one guardian, found " + guardians.size());
+        List<Mob> guardians =
+                level.getEntitiesOfClass(
+                        Mob.class,
+                        AABB.of(bossBox),
+                        mob -> mob.entityTags().contains(DungeonGuardian.TAG));
+        helper.assertTrue(
+                guardians.size() == 1,
+                "The boss room must spawn one guardian, found " + guardians.size());
         Mob boss = guardians.getFirst();
-        helper.assertTrue(boss.getMaxHealth() == (float) DungeonGuardian.BOSS.maxHealth(tier.tier) && boss.isPersistenceRequired(),
+        helper.assertTrue(
+                boss.getMaxHealth() == (float) DungeonGuardian.BOSS.maxHealth(tier.tier)
+                        && boss.isPersistenceRequired(),
                 "The boss must have tier-scaled health and never despawn");
 
-        BlockPos door = BlockPos.of(layout.lockPlan().doors().stream()
-                .filter(planned -> planned.lock().equals(Optional.of(DungeonKeyType.BOSS)))
-                .findFirst().orElseThrow().pos());
-        helper.assertTrue(level.getBlockState(door).is(Blocks.IRON_DOOR) && level.getBlockState(door.above()).is(Blocks.IRON_DOOR),
+        BlockPos door =
+                BlockPos.of(
+                        layout.lockPlan().doors().stream()
+                                .filter(
+                                        planned ->
+                                                planned.lock()
+                                                        .equals(Optional.of(DungeonKeyType.BOSS)))
+                                .findFirst()
+                                .orElseThrow()
+                                .pos());
+        helper.assertTrue(
+                level.getBlockState(door).is(Blocks.IRON_DOOR)
+                        && level.getBlockState(door.above()).is(Blocks.IRON_DOOR),
                 "The boss room door must be placed");
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
-        helper.assertTrue(DungeonLockManager.useBlock(player, level, door) == InteractionResult.FAIL, "The boss room door must be locked");
+        helper.assertTrue(
+                DungeonLockManager.useBlock(player, level, door) == InteractionResult.FAIL,
+                "The boss room door must be locked");
 
         List<ResourceKey<LootTable>> bossLoot = chestLoot(level, bossBox);
-        helper.assertTrue(bossLoot.size() == 2 && bossLoot.stream().allMatch(loot -> loot.identifier().getPath().startsWith("boss_room/")),
+        helper.assertTrue(
+                bossLoot.size() == 2
+                        && bossLoot.stream()
+                                .allMatch(
+                                        loot ->
+                                                loot.identifier()
+                                                        .getPath()
+                                                        .startsWith("boss_room/")),
                 "The boss room must hold two boss loot chests: " + bossLoot);
-        // The vault is rolled from its tiered loot when placed, so its Boss Key can carry the door's key id.
-        BlockPos vaultChest = BlockPos.of(layout.lockPlan().keySources().stream()
-                .filter(source -> source.lootTable().equals(ProceduralDungeon.of("boss_key_vault/tier_%d".formatted(tier.tier))))
-                .findFirst().orElseThrow(() -> new AssertionError("The plan must fill the vault from the tiered boss key loot")).pos());
+        // The vault is rolled from its tiered loot when placed, so its Boss Key can carry the
+        // door's key id.
+        BlockPos vaultChest =
+                BlockPos.of(
+                        layout.lockPlan().keySources().stream()
+                                .filter(
+                                        source ->
+                                                source.lootTable()
+                                                        .equals(
+                                                                ProceduralDungeon.of(
+                                                                        "boss_key_vault/tier_%d"
+                                                                                .formatted(
+                                                                                        tier.tier))))
+                                .findFirst()
+                                .orElseThrow(
+                                        () ->
+                                                new AssertionError(
+                                                        "The plan must fill the vault from the tiered boss key loot"))
+                                .pos());
         ChestBlockEntity vaultEntity = (ChestBlockEntity) level.getBlockEntity(vaultChest);
         List<ItemStack> vaultKeys = new ArrayList<>();
         int otherLoot = 0;
@@ -519,48 +821,65 @@ public final class DungeonGameTestSuite {
                 otherLoot++;
             }
         }
-        helper.assertTrue(vault.boundingBox().isInside(vaultChest) && vaultEntity.getLootTable() == null && otherLoot > 0,
+        helper.assertTrue(
+                vault.boundingBox().isInside(vaultChest)
+                        && vaultEntity.getLootTable() == null
+                        && otherLoot > 0,
                 "The vault chest must be rolled from its tiered loot");
-        helper.assertTrue(vaultKeys.size() == 1 && DungeonKeyType.keyId(vaultKeys.getFirst()).isPresent(),
-                "The vault must hold exactly one Boss Key bound to the door, found " + vaultKeys.size());
+        helper.assertTrue(
+                vaultKeys.size() == 1 && DungeonKeyType.keyId(vaultKeys.getFirst()).isPresent(),
+                "The vault must hold exactly one Boss Key bound to the door, found "
+                        + vaultKeys.size());
 
         boss.discard();
         helper.succeed();
     }
 
     /**
-     * The boss room's boss bar names the boss and shows its health to the players inside that room only, so it cannot
-     * be used to find the room from outside, and it goes as soon as the boss dies.
+     * The boss room's boss bar names the boss and shows its health to the players inside that room
+     * only, so it cannot be used to find the room from outside, and it goes as soon as the boss
+     * dies.
      */
     public static void bossBarNamesTheBossOnlyInsideItsRoom(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         DungeonTier tier = DungeonTier.TIER_2;
         BlockPos origin = helper.absolutePos(BlockPos.ZERO).offset(0, 0, 2048);
-        StagedDungeonLayout layout = GenerateDungeonCommand.compileLayout(level, DungeonTheme.DEEPSLATE, tier, tier.size, origin)
-                .orElseThrow(() -> new AssertionError("Layout must compile"));
-        StagedDungeonPieceSpec bossRoom = pieces(layout, DungeonProgressionRooms.BOSS_ROOM).getFirst();
+        StagedDungeonLayout layout =
+                GenerateDungeonCommand.compileLayout(
+                                level, DungeonTheme.DEEPSLATE, tier, tier.size, origin)
+                        .orElseThrow(() -> new AssertionError("Layout must compile"));
+        StagedDungeonPieceSpec bossRoom =
+                pieces(layout, DungeonProgressionRooms.BOSS_ROOM).getFirst();
         helper.assertTrue(place(level, layout, bossRoom) == 1, "The boss room piece must place");
         awaitBoss(helper, bossRoom.boundingBox(), 20);
     }
 
     /**
-     * Runs the bar's assertions once the room's guardian exists. Tests share one level and one tick, so a guardian
-     * placed by the tick's own placement can arrive a tick after the piece's blocks: wait for it rather than sample it.
+     * Runs the bar's assertions once the room's guardian exists. Tests share one level and one
+     * tick, so a guardian placed by the tick's own placement can arrive a tick after the piece's
+     * blocks: wait for it rather than sample it.
      */
     private static void awaitBoss(GameTestHelper helper, BoundingBox room, int ticksLeft) {
-        List<Mob> guardians = helper.getLevel().getEntitiesOfClass(Mob.class, AABB.of(room),
-                mob -> mob.entityTags().contains(DungeonGuardian.TAG));
+        List<Mob> guardians =
+                helper.getLevel()
+                        .getEntitiesOfClass(
+                                Mob.class,
+                                AABB.of(room),
+                                mob -> mob.entityTags().contains(DungeonGuardian.TAG));
         if (guardians.isEmpty()) {
             helper.assertTrue(ticksLeft > 0, "The boss room must spawn its guardian");
             helper.runAfterDelay(1, () -> awaitBoss(helper, room, ticksLeft - 1));
             return;
         }
         Mob boss = guardians.getFirst();
-        ServerBossEvent bar = GuardianBossBar.bar(boss)
-                .orElseThrow(() -> new AssertionError("The boss must get a boss bar"));
-        helper.assertTrue(Component.literal("Dungeon Warden").equals(bar.getName()),
+        ServerBossEvent bar =
+                GuardianBossBar.bar(boss)
+                        .orElseThrow(() -> new AssertionError("The boss must get a boss bar"));
+        helper.assertTrue(
+                Component.literal("Dungeon Warden").equals(bar.getName()),
                 "The boss bar must carry the boss's name, got " + bar.getName());
-        helper.assertTrue(bar.getPlayers().isEmpty(), "No one may see the boss bar before entering the room");
+        helper.assertTrue(
+                bar.getPlayers().isEmpty(), "No one may see the boss bar before entering the room");
 
         BlockPos center = room.getCenter();
         Vec3 inside = Vec3.atCenterOf(center);
@@ -570,31 +889,37 @@ public final class DungeonGameTestSuite {
         try {
             player.snapTo(outside);
             GuardianBossBar.tick(helper.getLevel().getServer());
-            helper.assertTrue(bar.getPlayers().isEmpty(),
+            helper.assertTrue(
+                    bar.getPlayers().isEmpty(),
                     "A player outside the boss room must not see its boss bar");
 
             player.snapTo(inside);
             GuardianBossBar.tick(helper.getLevel().getServer());
-            helper.assertTrue(bar.getPlayers().contains(player),
+            helper.assertTrue(
+                    bar.getPlayers().contains(player),
                     "A player inside the boss room must see its boss bar");
-            helper.assertTrue(bar.getProgress() > 0.99F,
-                    "The boss bar must start full: the boss is at full health, got " + bar.getProgress());
+            helper.assertTrue(
+                    bar.getProgress() > 0.99F,
+                    "The boss bar must start full: the boss is at full health, got "
+                            + bar.getProgress());
 
             player.snapTo(outside);
             GuardianBossBar.tick(helper.getLevel().getServer());
-            helper.assertTrue(bar.getPlayers().isEmpty(),
+            helper.assertTrue(
+                    bar.getPlayers().isEmpty(),
                     "The boss bar must go when the player leaves the room");
 
             player.snapTo(inside);
             GuardianBossBar.tick(helper.getLevel().getServer());
-            helper.assertTrue(bar.getPlayers().contains(player),
+            helper.assertTrue(
+                    bar.getPlayers().contains(player),
                     "The boss bar must come back when the player enters again");
 
             boss.setHealth(0.0F);
             boss.die(helper.getLevel().damageSources().genericKill());
             GuardianBossBar.tick(helper.getLevel().getServer());
-            helper.assertTrue(GuardianBossBar.bar(boss).isEmpty(),
-                    "The boss bar must go when the boss dies");
+            helper.assertTrue(
+                    GuardianBossBar.bar(boss).isEmpty(), "The boss bar must go when the boss dies");
         } finally {
             if (!boss.isRemoved()) {
                 boss.discard();
@@ -607,79 +932,139 @@ public final class DungeonGameTestSuite {
     public static void trialSpawnersEjectTieredDungeonLoot(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         DungeonTier tier = DungeonTier.TIER_4;
-        ResourceKey<StructureTemplatePool> roomPool = RegistryKeyUtils.create(
-                Registries.TEMPLATE_POOL, "%s/hallway/room".formatted(RegistryKeyUtils.getKeyString(DungeonTheme.DEEPSLATE, tier)));
-        StructurePoolElement corridor = level.registryAccess().lookupOrThrow(Registries.TEMPLATE_POOL).getOrThrow(roomPool).value()
-                .getShuffledTemplates(RandomSource.create(0L)).stream()
-                .filter(element -> element instanceof VariantSinglePoolElement variant
-                        && variant.templateLocation().getPath().equals("dungeon/hallway/room/spawner_corridor"))
-                .findFirst()
-                .orElseThrow(() -> new AssertionError("The room pool must contain the spawner corridor"));
+        ResourceKey<StructureTemplatePool> roomPool =
+                RegistryKeyUtils.create(
+                        Registries.TEMPLATE_POOL,
+                        "%s/hallway/room"
+                                .formatted(
+                                        RegistryKeyUtils.getKeyString(
+                                                DungeonTheme.DEEPSLATE, tier)));
+        StructurePoolElement corridor =
+                level
+                        .registryAccess()
+                        .lookupOrThrow(Registries.TEMPLATE_POOL)
+                        .getOrThrow(roomPool)
+                        .value()
+                        .getShuffledTemplates(RandomSource.create(0L))
+                        .stream()
+                        .filter(
+                                element ->
+                                        element instanceof VariantSinglePoolElement variant
+                                                && variant.templateLocation()
+                                                        .getPath()
+                                                        .equals(
+                                                                "dungeon/hallway/room/spawner_corridor"))
+                        .findFirst()
+                        .orElseThrow(
+                                () ->
+                                        new AssertionError(
+                                                "The room pool must contain the spawner corridor"));
 
         BlockPos origin = helper.absolutePos(BlockPos.ZERO).offset(-2048, 0, 2048);
-        BoundingBox box = corridor.getBoundingBox(level.getStructureTemplateManager(), origin, Rotation.NONE);
+        BoundingBox box =
+                corridor.getBoundingBox(level.getStructureTemplateManager(), origin, Rotation.NONE);
         StagedDungeonGenerationManager.placeSynchronously(
                 level,
                 List.of(new StagedDungeonPieceSpec(corridor, origin, Rotation.NONE, box, 0)),
-                LiquidSettings.IGNORE_WATERLOGGING
-        );
+                LiquidSettings.IGNORE_WATERLOGGING);
 
         Identifier normal = ProceduralDungeon.of("trial_spawner/tier_%d".formatted(tier.tier));
-        Identifier ominous = ProceduralDungeon.of("trial_spawner/ominous/tier_%d".formatted(tier.tier));
+        Identifier ominous =
+                ProceduralDungeon.of("trial_spawner/ominous/tier_%d".formatted(tier.tier));
         int spawners = 0;
-        for (BlockPos pos : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
+        for (BlockPos pos :
+                BlockPos.betweenClosed(
+                        box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
             if (level.getBlockEntity(pos) instanceof TrialSpawnerBlockEntity spawner) {
                 spawners++;
-                helper.assertTrue(ejectedLoot(spawner.getTrialSpawner().normalConfig().lootTablesToEject().unwrap()).equals(List.of(normal)),
+                helper.assertTrue(
+                        ejectedLoot(
+                                        spawner.getTrialSpawner()
+                                                .normalConfig()
+                                                .lootTablesToEject()
+                                                .unwrap())
+                                .equals(List.of(normal)),
                         "Normal trial spawner rewards must use " + normal);
-                helper.assertTrue(ejectedLoot(spawner.getTrialSpawner().ominousConfig().lootTablesToEject().unwrap()).equals(List.of(ominous)),
+                helper.assertTrue(
+                        ejectedLoot(
+                                        spawner.getTrialSpawner()
+                                                .ominousConfig()
+                                                .lootTablesToEject()
+                                                .unwrap())
+                                .equals(List.of(ominous)),
                         "Ominous trial spawner rewards must use " + ominous);
             }
         }
-        helper.assertTrue(spawners == 2, "The spawner corridor must place two trial spawners, found " + spawners);
+        helper.assertTrue(
+                spawners == 2,
+                "The spawner corridor must place two trial spawners, found " + spawners);
         helper.succeed();
     }
 
     /**
-     * Natural Overworld and End dungeons start at a surface entrance; the start room must hang below its shaft, and
-     * the dungeon must grow from there to its boss room instead of stopping at the entrance.
+     * Natural Overworld and End dungeons start at a surface entrance; the start room must hang
+     * below its shaft, and the dungeon must grow from there to its boss room instead of stopping at
+     * the entrance.
      */
     public static void surfaceEntrancesLeadDownIntoAFullDungeon(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         for (DungeonTheme theme : List.of(DungeonTheme.COBBLESTONE, DungeonTheme.END_CITY)) {
             for (DungeonTier tier : DungeonTier.values()) {
                 String label = "%s tier %d".formatted(theme.getSerializedName(), tier.tier);
-                ResourceKey<StructureTemplatePool> entrancePool = RegistryKeyUtils.create(
-                        Registries.TEMPLATE_POOL, "%s/entrance".formatted(RegistryKeyUtils.getKeyString(theme, tier)));
+                ResourceKey<StructureTemplatePool> entrancePool =
+                        RegistryKeyUtils.create(
+                                Registries.TEMPLATE_POOL,
+                                "%s/entrance"
+                                        .formatted(RegistryKeyUtils.getKeyString(theme, tier)));
                 var generator = level.getChunkSource().getGenerator();
-                // A layout that cannot fit its boss room is dropped, and a few tier 5 spots are; so each tier is
+                // A layout that cannot fit its boss room is dropped, and a few tier 5 spots are; so
+                // each tier is
                 // checked at the first of a handful of spots that compiles.
                 Optional<StagedDungeonLayout> compiled = Optional.empty();
                 for (int attempt = 0; attempt < 8 && compiled.isEmpty(); attempt++) {
-                    BlockPos origin = new BlockPos(tier.tier * 512 + attempt * 1024, 150, -tier.tier * 512 - attempt * 2048);
-                    Structure.GenerationContext context = new Structure.GenerationContext(level.registryAccess(), generator,
-                            generator.getBiomeSource(),
-                            level.getChunkSource().randomState().createClimateSampler(SamplerContext.EMPTY_UNCACHED),
-                            level.getChunkSource().randomState(), level.getStructureTemplateManager(),
-                            level.getSeed(), ChunkPos.containing(origin), level, ignored -> true);
-                    compiled = StagedDungeonLayoutCompiler.compile(
-                            context,
-                            level.registryAccess().lookupOrThrow(Registries.TEMPLATE_POOL).getOrThrow(entrancePool),
-                            Optional.of(Identifier.withDefaultNamespace("start")),
-                            tier.worldgenSize,
-                            origin,
-                            Optional.empty(),
-                            new JigsawStructure.MaxDistance(tier.maxDistanceFromCenter),
-                            LiquidSettings.IGNORE_WATERLOGGING
-                    );
+                    BlockPos origin =
+                            new BlockPos(
+                                    tier.tier * 512 + attempt * 1024,
+                                    150,
+                                    -tier.tier * 512 - attempt * 2048);
+                    Structure.GenerationContext context =
+                            new Structure.GenerationContext(
+                                    level.registryAccess(),
+                                    generator,
+                                    generator.getBiomeSource(),
+                                    level.getChunkSource()
+                                            .randomState()
+                                            .createClimateSampler(SamplerContext.EMPTY_UNCACHED),
+                                    level.getChunkSource().randomState(),
+                                    level.getStructureTemplateManager(),
+                                    level.getSeed(),
+                                    ChunkPos.containing(origin),
+                                    level,
+                                    ignored -> true);
+                    compiled =
+                            StagedDungeonLayoutCompiler.compile(
+                                    context,
+                                    level.registryAccess()
+                                            .lookupOrThrow(Registries.TEMPLATE_POOL)
+                                            .getOrThrow(entrancePool),
+                                    Optional.of(Identifier.withDefaultNamespace("start")),
+                                    tier.worldgenSize,
+                                    origin,
+                                    Optional.empty(),
+                                    new JigsawStructure.MaxDistance(tier.maxDistanceFromCenter),
+                                    LiquidSettings.IGNORE_WATERLOGGING);
                 }
                 helper.assertTrue(compiled.isPresent(), "Entrance layouts must compile: " + label);
                 StagedDungeonLayout layout = compiled.get();
                 BoundingBox entrance = layout.pieces().getFirst().boundingBox();
-                List<StagedDungeonPieceSpec> startRooms = pieces(layout, ProceduralDungeon.of("dungeon/start_shaft"));
-                helper.assertTrue(startRooms.size() == 1 && startRooms.getFirst().boundingBox().maxY() < entrance.minY(),
+                List<StagedDungeonPieceSpec> startRooms =
+                        pieces(layout, ProceduralDungeon.of("dungeon/start_shaft"));
+                helper.assertTrue(
+                        startRooms.size() == 1
+                                && startRooms.getFirst().boundingBox().maxY() < entrance.minY(),
                         "The start room must hang below the entrance: " + label);
-                helper.assertTrue(pieces(layout, DungeonProgressionRooms.BOSS_ROOM).size() == 1,
+                helper.assertTrue(
+                        pieces(layout, DungeonProgressionRooms.BOSS_ROOM).size() == 1,
                         "The dungeon below an entrance must reach its boss room: " + label);
             }
         }
@@ -687,145 +1072,210 @@ public final class DungeonGameTestSuite {
     }
 
     /**
-     * Dungeon enchantments exist only as dungeon rewards: no vanilla source (enchanting table, trading, random loot,
-     * mob equipment, enchant-with-levels loot) may roll them. Their effects must reach the victim.
+     * Dungeon enchantments exist only as dungeon rewards: no vanilla source (enchanting table,
+     * trading, random loot, mob equipment, enchant-with-levels loot) may roll them. Their effects
+     * must reach the victim.
      */
     public static void dungeonEnchantmentsAreRewardOnlyAndTakeEffect(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        HolderLookup.RegistryLookup<Enchantment> enchantments = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
-        List<TagKey<Enchantment>> vanillaSources = List.of(
-                EnchantmentTags.IN_ENCHANTING_TABLE,
-                EnchantmentTags.ON_RANDOM_LOOT,
-                EnchantmentTags.TRADEABLE,
-                EnchantmentTags.ON_TRADED_EQUIPMENT,
-                EnchantmentTags.ON_MOB_SPAWN_EQUIPMENT,
-                DungeonEnchantments.LOOT_DAMAGE_OPTIONS
-        );
+        HolderLookup.RegistryLookup<Enchantment> enchantments =
+                level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+        List<TagKey<Enchantment>> vanillaSources =
+                List.of(
+                        EnchantmentTags.IN_ENCHANTING_TABLE,
+                        EnchantmentTags.ON_RANDOM_LOOT,
+                        EnchantmentTags.TRADEABLE,
+                        EnchantmentTags.ON_TRADED_EQUIPMENT,
+                        EnchantmentTags.ON_MOB_SPAWN_EQUIPMENT,
+                        DungeonEnchantments.LOOT_DAMAGE_OPTIONS);
         for (ResourceKey<Enchantment> key : DungeonEnchantments.all()) {
-            Holder<Enchantment> enchantment = enchantments.get(key).orElseThrow(() -> new AssertionError("Missing enchantment " + key));
+            Holder<Enchantment> enchantment =
+                    enchantments
+                            .get(key)
+                            .orElseThrow(() -> new AssertionError("Missing enchantment " + key));
             for (TagKey<Enchantment> source : vanillaSources) {
-                helper.assertTrue(!enchantment.is(source), key.identifier() + " must not be obtainable through " + source.location());
+                helper.assertTrue(
+                        !enchantment.is(source),
+                        key.identifier() + " must not be obtainable through " + source.location());
             }
         }
 
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         // Undead are immune to poison, so the victim is a pillager.
-        Pillager venomTarget = helper.spawnWithNoFreeWill(EntityTypes.PILLAGER, new BlockPos(1, 1, 1));
-        player.setItemInHand(InteractionHand.MAIN_HAND, enchanted(enchantments, Items.IRON_SWORD, key("venom"), 1));
+        Pillager venomTarget =
+                helper.spawnWithNoFreeWill(EntityTypes.PILLAGER, new BlockPos(1, 1, 1));
+        player.setItemInHand(
+                InteractionHand.MAIN_HAND,
+                enchanted(enchantments, Items.IRON_SWORD, key("venom"), 1));
         player.attack(venomTarget);
         helper.assertTrue(venomTarget.hasEffect(MobEffects.POISON), "Venom must poison the victim");
 
-        ItemStack netherBane = enchanted(enchantments, Items.IRON_SWORD, key("bane_of_the_nether"), 5);
+        ItemStack netherBane =
+                enchanted(enchantments, Items.IRON_SWORD, key("bane_of_the_nether"), 5);
         Blaze blaze = helper.spawnWithNoFreeWill(EntityTypes.BLAZE, new BlockPos(3, 1, 1));
         DamageSource source = level.damageSources().playerAttack(player);
         helper.assertTrue(
                 EnchantmentHelper.modifyDamage(level, netherBane, blaze, source, 1.0F) >= 13.5F
-                        && EnchantmentHelper.modifyDamage(level, netherBane, venomTarget, source, 1.0F) == 1.0F,
-                "Bane of the Nether V must add 12.5 damage against nether mobs and nothing against others"
-        );
+                        && EnchantmentHelper.modifyDamage(
+                                        level, netherBane, venomTarget, source, 1.0F)
+                                == 1.0F,
+                "Bane of the Nether V must add 12.5 damage against nether mobs and nothing against others");
 
         helper.succeed();
     }
 
     /**
-     * Enchanted golden apples, heavy cores, netherite templates, Mending, and relics come only from boss chests, every
-     * boss chest holds one relic, and a relic's bonus adds to the base item's stats instead of replacing them.
+     * Enchanted golden apples, heavy cores, netherite templates, Mending, and relics come only from
+     * boss chests, every boss chest holds one relic, and a relic's bonus adds to the base item's
+     * stats instead of replacing them.
      */
     public static void bossRewardsAreExclusiveAndRelicsKeepBaseStats(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         HolderLookup.Provider registries = level.getServer().reloadableRegistries().lookup();
         var ops = level.registryAccess().createSerializationContext(JsonOps.INSTANCE);
-        List<String> bossOnly = List.of(
-                "minecraft:enchanted_golden_apple",
-                "minecraft:heavy_core",
-                "minecraft:netherite_upgrade_smithing_template",
-                "minecraft:mending",
-                "minecraft:unbreakable",
-                "minecraft:death_protection"
-        );
-        registries.lookupOrThrow(Registries.LOOT_TABLE).listElementIds()
+        List<String> bossOnly =
+                List.of(
+                        "minecraft:enchanted_golden_apple",
+                        "minecraft:heavy_core",
+                        "minecraft:netherite_upgrade_smithing_template",
+                        "minecraft:mending",
+                        "minecraft:unbreakable",
+                        "minecraft:death_protection");
+        registries
+                .lookupOrThrow(Registries.LOOT_TABLE)
+                .listElementIds()
                 .filter(key -> key.identifier().getNamespace().equals(ProceduralDungeon.MOD_ID))
                 .filter(key -> !key.identifier().getPath().startsWith("boss_room/"))
-                .forEach(key -> {
-                    String json = LootTable.DIRECT_CODEC.encodeStart(ops, level.getServer().reloadableRegistries().getLootTable(key))
-                            .getOrThrow().toString();
-                    for (String item : bossOnly) {
-                        helper.assertTrue(!json.contains(item), key.identifier() + " must not contain boss-only " + item);
-                    }
-                });
+                .forEach(
+                        key -> {
+                            String json =
+                                    LootTable.DIRECT_CODEC
+                                            .encodeStart(
+                                                    ops,
+                                                    level.getServer()
+                                                            .reloadableRegistries()
+                                                            .getLootTable(key))
+                                            .getOrThrow()
+                                            .toString();
+                            for (String item : bossOnly) {
+                                helper.assertTrue(
+                                        !json.contains(item),
+                                        key.identifier() + " must not contain boss-only " + item);
+                            }
+                        });
 
-        LootParams params = new LootParams.Builder(level)
-                .withParameter(LootContextParams.ORIGIN, helper.absoluteVec(Vec3.ZERO))
-                .create(LootContextParamSets.CHEST);
+        LootParams params =
+                new LootParams.Builder(level)
+                        .withParameter(LootContextParams.ORIGIN, helper.absoluteVec(Vec3.ZERO))
+                        .create(LootContextParamSets.CHEST);
         for (DungeonTier tier : DungeonTier.values()) {
-            LootTable bossRoom = level.getServer().reloadableRegistries().getLootTable(
-                    ResourceKey.create(Registries.LOOT_TABLE, ProceduralDungeon.of("boss_room/tier_%d".formatted(tier.tier))));
+            LootTable bossRoom =
+                    level.getServer()
+                            .reloadableRegistries()
+                            .getLootTable(
+                                    ResourceKey.create(
+                                            Registries.LOOT_TABLE,
+                                            ProceduralDungeon.of(
+                                                    "boss_room/tier_%d".formatted(tier.tier))));
             boolean sawAxe = false;
             RandomSource random = RandomSource.create(tier.tier);
             for (int roll = 0; roll < 64; roll++) {
                 List<ItemStack> loot = bossRoom.getRandomItems(params, random);
-                List<ItemStack> relics = loot.stream()
-                        .filter(stack -> stack.has(DataComponents.UNBREAKABLE) || stack.has(DataComponents.DEATH_PROTECTION))
-                        .toList();
-                helper.assertTrue(relics.size() == 1, "Every tier %d boss chest must hold one relic: %s".formatted(tier.tier, loot));
-                helper.assertTrue(loot.stream().anyMatch(stack -> stack.is(Items.ENCHANTED_GOLDEN_APPLE)),
+                List<ItemStack> relics =
+                        loot.stream()
+                                .filter(
+                                        stack ->
+                                                stack.has(DataComponents.UNBREAKABLE)
+                                                        || stack.has(
+                                                                DataComponents.DEATH_PROTECTION))
+                                .toList();
+                helper.assertTrue(
+                        relics.size() == 1,
+                        "Every tier %d boss chest must hold one relic: %s"
+                                .formatted(tier.tier, loot));
+                helper.assertTrue(
+                        loot.stream().anyMatch(stack -> stack.is(Items.ENCHANTED_GOLDEN_APPLE)),
                         "Every boss chest must hold an enchanted golden apple");
                 ItemStack relic = relics.getFirst();
                 if (relic.is(tier.axe)) {
                     sawAxe = true;
-                    double damage = relic.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY)
-                            .compute(Attributes.ATTACK_DAMAGE, 1.0, EquipmentSlot.MAINHAND);
-                    double baseDamage = new ItemStack(tier.axe).getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY)
-                            .compute(Attributes.ATTACK_DAMAGE, 1.0, EquipmentSlot.MAINHAND);
-                    helper.assertTrue(damage == baseDamage + tier.tier,
-                            "The Warden's Cleaver must add %d attack damage to its base %s, got %s".formatted(tier.tier, baseDamage, damage));
+                    double damage =
+                            relic.getOrDefault(
+                                            DataComponents.ATTRIBUTE_MODIFIERS,
+                                            ItemAttributeModifiers.EMPTY)
+                                    .compute(Attributes.ATTACK_DAMAGE, 1.0, EquipmentSlot.MAINHAND);
+                    double baseDamage =
+                            new ItemStack(tier.axe)
+                                    .getOrDefault(
+                                            DataComponents.ATTRIBUTE_MODIFIERS,
+                                            ItemAttributeModifiers.EMPTY)
+                                    .compute(Attributes.ATTACK_DAMAGE, 1.0, EquipmentSlot.MAINHAND);
+                    helper.assertTrue(
+                            damage == baseDamage + tier.tier,
+                            "The Warden's Cleaver must add %d attack damage to its base %s, got %s"
+                                    .formatted(tier.tier, baseDamage, damage));
                 }
             }
-            helper.assertTrue(sawAxe, "64 tier %d boss chests must include a Warden's Cleaver".formatted(tier.tier));
+            helper.assertTrue(
+                    sawAxe,
+                    "64 tier %d boss chests must include a Warden's Cleaver".formatted(tier.tier));
         }
         helper.succeed();
     }
 
     /**
-     * An over-max reward book keeps its level on an anvil, but anvils never raise a level past the highest one supplied.
+     * An over-max reward book keeps its level on an anvil, but anvils never raise a level past the
+     * highest one supplied.
      */
     public static void overMaxBooksApplyThroughAnvils(GameTestHelper helper) {
-        HolderLookup.RegistryLookup<Enchantment> enchantments = helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+        HolderLookup.RegistryLookup<Enchantment> enchantments =
+                helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
         Holder<Enchantment> sharpness = enchantments.getOrThrow(Enchantments.SHARPNESS);
         Player player = helper.makeMockPlayer(GameType.CREATIVE);
 
         ItemStack book = new ItemStack(Items.ENCHANTED_BOOK);
         book.set(DataComponents.STORED_ENCHANTMENTS, storedEnchantment(sharpness, 6));
-        helper.assertTrue(anvil(player, new ItemStack(Items.IRON_SWORD), book).getEnchantments().getLevel(sharpness) == 6,
+        helper.assertTrue(
+                anvil(player, new ItemStack(Items.IRON_SWORD), book)
+                                .getEnchantments()
+                                .getLevel(sharpness)
+                        == 6,
                 "A Sharpness VI book must give a sword Sharpness VI");
 
         ItemStack sixSword = enchanted(enchantments, Items.IRON_SWORD, Enchantments.SHARPNESS, 6);
-        helper.assertTrue(anvil(player, sixSword, book).getEnchantments().getLevel(sharpness) == 6,
+        helper.assertTrue(
+                anvil(player, sixSword, book).getEnchantments().getLevel(sharpness) == 6,
                 "Combining two Sharpness VI must not reach VII");
 
         ItemStack fiveSword = enchanted(enchantments, Items.IRON_SWORD, Enchantments.SHARPNESS, 5);
         ItemStack fiveBook = new ItemStack(Items.ENCHANTED_BOOK);
         fiveBook.set(DataComponents.STORED_ENCHANTMENTS, storedEnchantment(sharpness, 5));
-        helper.assertTrue(anvil(player, fiveSword, fiveBook).getEnchantments().getLevel(sharpness) == 5,
+        helper.assertTrue(
+                anvil(player, fiveSword, fiveBook).getEnchantments().getLevel(sharpness) == 5,
                 "Vanilla maximums still cap ordinary combinations");
         helper.succeed();
     }
 
     /**
-     * Volatile and Cataclysm blasts hurt strangers but spare the wielder's teammates and pets; only Cataclysm breaks
-     * blocks.
+     * Volatile and Cataclysm blasts hurt strangers but spare the wielder's teammates and pets; only
+     * Cataclysm breaks blocks.
      */
     public static void enchantmentBlastsSpareAllies(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        HolderLookup.RegistryLookup<Enchantment> enchantments = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+        HolderLookup.RegistryLookup<Enchantment> enchantments =
+                level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         Scoreboard scoreboard = level.getScoreboard();
-        PlayerTeam team = scoreboard.addPlayerTeam("pd_allies_" + helper.absolutePos(BlockPos.ZERO).asLong());
+        PlayerTeam team =
+                scoreboard.addPlayerTeam("pd_allies_" + helper.absolutePos(BlockPos.ZERO).asLong());
         scoreboard.addPlayerToTeam(player.getScoreboardName(), team);
         try {
-            for (ResourceKey<Enchantment> key : List.of(DungeonEnchantments.VOLATILE, DungeonEnchantments.CATACLYSM)) {
-                // Neighbouring tests build right up to this 8-block area, so everything stays near its middle, where
-                // their blocks cannot shield the stranger from the blast. The Cataclysm row runs last so its bigger
+            for (ResourceKey<Enchantment> key :
+                    List.of(DungeonEnchantments.VOLATILE, DungeonEnchantments.CATACLYSM)) {
+                // Neighbouring tests build right up to this 8-block area, so everything stays near
+                // its middle, where
+                // their blocks cannot shield the stranger from the blast. The Cataclysm row runs
+                // last so its bigger
                 // blast cannot skew the first.
                 int z = key == DungeonEnchantments.VOLATILE ? 2 : 5;
                 Pig doomed = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(4, 1, z));
@@ -838,19 +1288,33 @@ public final class DungeonGameTestSuite {
                 helper.setBlock(wall, Blocks.DIRT);
                 doomed.setHealth(0.1F);
                 player.snapTo(helper.absoluteVec(new Vec3(4.5, 1.0, z + 2.5)));
-                player.setItemInHand(InteractionHand.MAIN_HAND, enchanted(enchantments, Items.IRON_SWORD, key, 3));
+                player.setItemInHand(
+                        InteractionHand.MAIN_HAND,
+                        enchanted(enchantments, Items.IRON_SWORD, key, 3));
                 float playerHealth = player.getHealth();
                 player.attack(doomed);
 
                 String name = key.identifier().getPath();
-                helper.assertTrue(doomed.isDeadOrDying(), "The %s victim must die from the hit".formatted(name));
-                helper.assertTrue(stranger.getHealth() < stranger.getMaxHealth(), "A %s kill must blast nearby strangers".formatted(name));
-                helper.assertTrue(teammate.getHealth() == teammate.getMaxHealth(), "A %s blast must spare the wielder's teammates".formatted(name));
-                helper.assertTrue(pet.getHealth() == pet.getMaxHealth(), "A %s blast must spare the wielder's pets".formatted(name));
-                helper.assertTrue(player.getHealth() == playerHealth, "A %s blast must spare its wielder".formatted(name));
+                helper.assertTrue(
+                        doomed.isDeadOrDying(),
+                        "The %s victim must die from the hit".formatted(name));
+                helper.assertTrue(
+                        stranger.getHealth() < stranger.getMaxHealth(),
+                        "A %s kill must blast nearby strangers".formatted(name));
+                helper.assertTrue(
+                        teammate.getHealth() == teammate.getMaxHealth(),
+                        "A %s blast must spare the wielder's teammates".formatted(name));
+                helper.assertTrue(
+                        pet.getHealth() == pet.getMaxHealth(),
+                        "A %s blast must spare the wielder's pets".formatted(name));
+                helper.assertTrue(
+                        player.getHealth() == playerHealth,
+                        "A %s blast must spare its wielder".formatted(name));
                 boolean wallStands = helper.getBlockState(wall).is(Blocks.DIRT);
-                helper.assertTrue(wallStands == (key == DungeonEnchantments.VOLATILE),
-                        "Only Cataclysm may break blocks; %s left the wall %s".formatted(name, wallStands ? "standing" : "broken"));
+                helper.assertTrue(
+                        wallStands == (key == DungeonEnchantments.VOLATILE),
+                        "Only Cataclysm may break blocks; %s left the wall %s"
+                                .formatted(name, wallStands ? "standing" : "broken"));
             }
         } finally {
             scoreboard.removePlayerTeam(team);
@@ -859,21 +1323,41 @@ public final class DungeonGameTestSuite {
     }
 
     /**
-     * Siphon, Warding, and Bloodlust reward the killer; the novas hit enemies around the victim, but not the killer's
-     * pets or anything out of range; Warden's Wrath darkens every victim; Insight multiplies experience.
+     * Siphon, Warding, and Bloodlust reward the killer; the novas hit enemies around the victim,
+     * but not the killer's pets or anything out of range; Warden's Wrath darkens every victim;
+     * Insight multiplies experience.
      */
     public static void killEnchantmentsRewardTheKillerAndBurstOnEnemies(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        HolderLookup.RegistryLookup<Enchantment> enchantments = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+        HolderLookup.RegistryLookup<Enchantment> enchantments =
+                level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
 
         // Instant effects land on the killer's next tick, which a mock player never takes.
-        killWith(helper, player, enchanted(enchantments, Items.IRON_SWORD, DungeonEnchantments.SIPHON, 2), new BlockPos(0, 1, 1));
-        helper.assertTrue(effectAmplifier(player, MobEffects.INSTANT_HEALTH) == 1, "Siphon II must give the killer Instant Health II");
-        killWith(helper, player, enchanted(enchantments, Items.IRON_SWORD, DungeonEnchantments.WARDING, 3), new BlockPos(0, 1, 3));
-        helper.assertTrue(effectAmplifier(player, MobEffects.ABSORPTION) == 2, "Warding III must give Absorption III");
-        killWith(helper, player, enchanted(enchantments, Items.IRON_SWORD, DungeonEnchantments.BLOODLUST, 2), new BlockPos(0, 1, 5));
-        helper.assertTrue(effectAmplifier(player, MobEffects.SPEED) == 1 && effectAmplifier(player, MobEffects.STRENGTH) == 1,
+        killWith(
+                helper,
+                player,
+                enchanted(enchantments, Items.IRON_SWORD, DungeonEnchantments.SIPHON, 2),
+                new BlockPos(0, 1, 1));
+        helper.assertTrue(
+                effectAmplifier(player, MobEffects.INSTANT_HEALTH) == 1,
+                "Siphon II must give the killer Instant Health II");
+        killWith(
+                helper,
+                player,
+                enchanted(enchantments, Items.IRON_SWORD, DungeonEnchantments.WARDING, 3),
+                new BlockPos(0, 1, 3));
+        helper.assertTrue(
+                effectAmplifier(player, MobEffects.ABSORPTION) == 2,
+                "Warding III must give Absorption III");
+        killWith(
+                helper,
+                player,
+                enchanted(enchantments, Items.IRON_SWORD, DungeonEnchantments.BLOODLUST, 2),
+                new BlockPos(0, 1, 5));
+        helper.assertTrue(
+                effectAmplifier(player, MobEffects.SPEED) == 1
+                        && effectAmplifier(player, MobEffects.STRENGTH) == 1,
                 "Bloodlust II must give Speed II and Strength II");
 
         for (DungeonEnchantments.Nova nova : DungeonEnchantments.NOVAS) {
@@ -883,21 +1367,34 @@ public final class DungeonGameTestSuite {
             Pillager far = helper.spawnWithNoFreeWill(EntityTypes.PILLAGER, new BlockPos(7, 1, z));
             Wolf pet = helper.spawnWithNoFreeWill(EntityTypes.WOLF, new BlockPos(1, 1, z + 1));
             pet.tame(player);
-            killWith(helper, player, enchanted(enchantments, Items.IRON_SWORD, nova.key(), 3), new BlockPos(0, 1, z));
+            killWith(
+                    helper,
+                    player,
+                    enchanted(enchantments, Items.IRON_SWORD, nova.key(), 3),
+                    new BlockPos(0, 1, z));
             String name = nova.name();
             helper.assertTrue(struck(near, nova), name + " III must hit an enemy 3 blocks away");
-            helper.assertTrue(!struck(far, nova), name + " III (radius 6) must not reach an enemy 7 blocks away");
+            helper.assertTrue(
+                    !struck(far, nova),
+                    name + " III (radius 6) must not reach an enemy 7 blocks away");
             helper.assertTrue(!struck(pet, nova), name + " must spare the killer's pets");
         }
 
         Pillager target = helper.spawnWithNoFreeWill(EntityTypes.PILLAGER, new BlockPos(5, 1, 7));
-        player.setItemInHand(InteractionHand.MAIN_HAND, enchanted(enchantments, Items.IRON_SWORD, DungeonEnchantments.WARDENS_WRATH, 1));
+        player.setItemInHand(
+                InteractionHand.MAIN_HAND,
+                enchanted(enchantments, Items.IRON_SWORD, DungeonEnchantments.WARDENS_WRATH, 1));
         player.attack(target);
-        helper.assertTrue(target.hasEffect(MobEffects.DARKNESS), "Warden's Wrath must darken its victim");
+        helper.assertTrue(
+                target.hasEffect(MobEffects.DARKNESS), "Warden's Wrath must darken its victim");
 
         Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(7, 1, 7));
-        player.setItemInHand(InteractionHand.MAIN_HAND, enchanted(enchantments, Items.IRON_SWORD, DungeonEnchantments.INSIGHT, 3));
-        helper.assertTrue(EnchantmentHelper.processMobExperience(level, player, pig, 10) == 25, "Insight III must multiply experience by 2.5");
+        player.setItemInHand(
+                InteractionHand.MAIN_HAND,
+                enchanted(enchantments, Items.IRON_SWORD, DungeonEnchantments.INSIGHT, 3));
+        helper.assertTrue(
+                EnchantmentHelper.processMobExperience(level, player, pig, 10) == 25,
+                "Insight III must multiply experience by 2.5");
         helper.succeed();
     }
 
@@ -906,24 +1403,46 @@ public final class DungeonGameTestSuite {
      */
     public static void soulboundItemsSurviveDeath(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        HolderLookup.RegistryLookup<Enchantment> enchantments = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+        HolderLookup.RegistryLookup<Enchantment> enchantments =
+                level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         player.snapTo(helper.absoluteVec(new Vec3(2.5, 1.0, 2.5)));
-        player.getInventory().setItem(3, enchanted(enchantments, Items.IRON_SWORD, DungeonEnchantments.SOULBOUND, 1));
+        player.getInventory()
+                .setItem(
+                        3,
+                        enchanted(
+                                enchantments, Items.IRON_SWORD, DungeonEnchantments.SOULBOUND, 1));
         player.getInventory().setItem(4, new ItemStack(Items.DIRT, 16));
-        player.setItemSlot(EquipmentSlot.HEAD, enchanted(enchantments, Items.IRON_HELMET, DungeonEnchantments.SOULBOUND, 1));
+        player.setItemSlot(
+                EquipmentSlot.HEAD,
+                enchanted(enchantments, Items.IRON_HELMET, DungeonEnchantments.SOULBOUND, 1));
         Vec3 deathPos = player.position();
 
-        // A mock player's client never finishes loading, which makes it invulnerable, so it dies directly.
+        // A mock player's client never finishes loading, which makes it invulnerable, so it dies
+        // directly.
         player.setHealth(0.0F);
         player.die(level.damageSources().genericKill());
-        ServerPlayer respawned = level.getServer().getPlayerList().respawn(player, false, Entity.RemovalReason.KILLED);
+        ServerPlayer respawned =
+                level.getServer()
+                        .getPlayerList()
+                        .respawn(player, false, Entity.RemovalReason.KILLED);
         try {
-            helper.assertTrue(respawned.getInventory().getItem(3).is(Items.IRON_SWORD), "A soulbound sword must stay in its slot");
-            helper.assertTrue(respawned.getItemBySlot(EquipmentSlot.HEAD).is(Items.IRON_HELMET), "A soulbound helmet must stay worn");
-            helper.assertTrue(respawned.getInventory().getItem(4).isEmpty(), "Ordinary items must not come back");
-            helper.assertTrue(!level.getEntitiesOfClass(ItemEntity.class, new AABB(deathPos, deathPos).inflate(4.0),
-                    item -> item.getItem().is(Items.DIRT)).isEmpty(), "Ordinary items must drop where the player died");
+            helper.assertTrue(
+                    respawned.getInventory().getItem(3).is(Items.IRON_SWORD),
+                    "A soulbound sword must stay in its slot");
+            helper.assertTrue(
+                    respawned.getItemBySlot(EquipmentSlot.HEAD).is(Items.IRON_HELMET),
+                    "A soulbound helmet must stay worn");
+            helper.assertTrue(
+                    respawned.getInventory().getItem(4).isEmpty(),
+                    "Ordinary items must not come back");
+            helper.assertTrue(
+                    !level.getEntitiesOfClass(
+                                    ItemEntity.class,
+                                    new AABB(deathPos, deathPos).inflate(4.0),
+                                    item -> item.getItem().is(Items.DIRT))
+                            .isEmpty(),
+                    "Ordinary items must drop where the player died");
         } finally {
             level.getServer().getPlayerList().remove(respawned);
         }
@@ -931,67 +1450,105 @@ public final class DungeonGameTestSuite {
     }
 
     /**
-     * A grindstone moves an item's enchantments onto a book for experience and grinds a relic's bonuses into an
-     * essence, leaving the items otherwise intact; an anvil puts the essence onto another armour piece.
+     * A grindstone moves an item's enchantments onto a book for experience and grinds a relic's
+     * bonuses into an essence, leaving the items otherwise intact; an anvil puts the essence onto
+     * another armour piece.
      */
     public static void grindstonesSalvageBooksAndEssenceThatAnvilsReapply(GameTestHelper helper) {
-        HolderLookup.RegistryLookup<Enchantment> enchantments = helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+        HolderLookup.RegistryLookup<Enchantment> enchantments =
+                helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
         Holder<Enchantment> sharpness = enchantments.getOrThrow(Enchantments.SHARPNESS);
         Holder<Enchantment> vanishing = enchantments.getOrThrow(Enchantments.VANISHING_CURSE);
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
 
         ItemStack sword = enchanted(enchantments, Items.IRON_SWORD, Enchantments.SHARPNESS, 6);
         sword.enchant(vanishing, 1);
-        GrindstoneMenu grindstone = new GrindstoneMenu(0, player.getInventory(), ContainerLevelAccess.NULL);
+        GrindstoneMenu grindstone =
+                new GrindstoneMenu(0, player.getInventory(), ContainerLevelAccess.NULL);
         grindstone.getSlot(0).set(sword);
         grindstone.getSlot(1).set(new ItemStack(Items.BOOK, 3));
-        helper.assertTrue(grindstone.getSlot(1).mayPlace(new ItemStack(Items.BOOK)), "A grindstone must accept a plain book");
+        helper.assertTrue(
+                grindstone.getSlot(1).mayPlace(new ItemStack(Items.BOOK)),
+                "A grindstone must accept a plain book");
         ItemStack book = grindstone.getSlot(2).getItem();
-        ItemEnchantments stored = book.getOrDefault(DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY);
-        helper.assertTrue(book.is(Items.ENCHANTED_BOOK) && stored.getLevel(sharpness) == 6 && stored.getLevel(vanishing) == 0,
-                "An item and a book must make a book of the item's non-curse enchantments, got " + book);
+        ItemEnchantments stored =
+                book.getOrDefault(DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY);
+        helper.assertTrue(
+                book.is(Items.ENCHANTED_BOOK)
+                        && stored.getLevel(sharpness) == 6
+                        && stored.getLevel(vanishing) == 0,
+                "An item and a book must make a book of the item's non-curse enchantments, got "
+                        + book);
         player.experienceLevel = 5;
-        helper.assertTrue(!grindstone.getSlot(2).mayPickup(player), "Extracting Sharpness VI must cost 6 levels");
+        helper.assertTrue(
+                !grindstone.getSlot(2).mayPickup(player),
+                "Extracting Sharpness VI must cost 6 levels");
         player.experienceLevel = 10;
         grindstone.clicked(2, 0, ContainerInput.PICKUP, player);
-        helper.assertTrue(grindstone.getCarried().is(Items.ENCHANTED_BOOK), "Taking the result must give the book");
+        helper.assertTrue(
+                grindstone.getCarried().is(Items.ENCHANTED_BOOK),
+                "Taking the result must give the book");
         ItemStack stripped = grindstone.getSlot(0).getItem();
-        helper.assertTrue(stripped.is(Items.IRON_SWORD) && stripped.getEnchantments().getLevel(sharpness) == 0
+        helper.assertTrue(
+                stripped.is(Items.IRON_SWORD)
+                        && stripped.getEnchantments().getLevel(sharpness) == 0
                         && stripped.getEnchantments().getLevel(vanishing) == 1,
                 "The item must stay, keeping only its curses: " + stripped);
-        helper.assertTrue(grindstone.getSlot(1).getItem().getCount() == 2 && player.experienceLevel == 4,
+        helper.assertTrue(
+                grindstone.getSlot(1).getItem().getCount() == 2 && player.experienceLevel == 4,
                 "Extraction must use one book and 6 levels");
 
         ItemStack relic = new ItemStack(Items.IRON_CHESTPLATE);
-        relic.set(DataComponents.ATTRIBUTE_MODIFIERS, relic.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY)
-                .withModifierAdded(Attributes.MAX_HEALTH,
-                        new AttributeModifier(ProceduralDungeon.of("relic/test/max_health"), 4.0, AttributeModifier.Operation.ADD_VALUE),
-                        EquipmentSlotGroup.CHEST));
+        relic.set(
+                DataComponents.ATTRIBUTE_MODIFIERS,
+                relic.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY)
+                        .withModifierAdded(
+                                Attributes.MAX_HEALTH,
+                                new AttributeModifier(
+                                        ProceduralDungeon.of("relic/test/max_health"),
+                                        4.0,
+                                        AttributeModifier.Operation.ADD_VALUE),
+                                EquipmentSlotGroup.CHEST));
         double baseArmor = armorOf(new ItemStack(Items.IRON_CHESTPLATE), EquipmentSlot.CHEST);
-        GrindstoneMenu essenceGrindstone = new GrindstoneMenu(0, player.getInventory(), ContainerLevelAccess.NULL);
+        GrindstoneMenu essenceGrindstone =
+                new GrindstoneMenu(0, player.getInventory(), ContainerLevelAccess.NULL);
         essenceGrindstone.getSlot(0).set(relic);
         essenceGrindstone.clicked(2, 0, ContainerInput.PICKUP, player);
         ItemStack essence = essenceGrindstone.getCarried();
         ItemStack ground = essenceGrindstone.getSlot(0).getItem();
-        helper.assertTrue(RelicEssence.isEssence(essence), "Grinding a relic alone must give a Relic Essence, got " + essence);
-        helper.assertTrue(!RelicEssence.hasBonuses(ground) && armorOf(ground, EquipmentSlot.CHEST) == baseArmor,
+        helper.assertTrue(
+                RelicEssence.isEssence(essence),
+                "Grinding a relic alone must give a Relic Essence, got " + essence);
+        helper.assertTrue(
+                !RelicEssence.hasBonuses(ground)
+                        && armorOf(ground, EquipmentSlot.CHEST) == baseArmor,
                 "The relic must lose its bonuses but keep its base armour");
 
-        helper.assertTrue(RelicEssence.applyTo(new ItemStack(Items.IRON_SWORD), essence).isEmpty(), "Armour essence must not fit a sword");
+        helper.assertTrue(
+                RelicEssence.applyTo(new ItemStack(Items.IRON_SWORD), essence).isEmpty(),
+                "Armour essence must not fit a sword");
         ItemStack helmet = anvil(player, new ItemStack(Items.IRON_HELMET), essence);
-        double health = helmet.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY)
-                .compute(Attributes.MAX_HEALTH, 20.0, EquipmentSlot.HEAD);
-        helper.assertTrue(health == 24.0, "Armour essence must move its bonus onto a helmet's head slot, got " + health);
-        ItemStack twice = RelicEssence.applyTo(helmet, essence).orElseThrow(() -> new AssertionError("Essences must stack on one item"));
-        double stacked = twice.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY)
-                .compute(Attributes.MAX_HEALTH, 20.0, EquipmentSlot.HEAD);
+        double health =
+                helmet.getOrDefault(
+                                DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY)
+                        .compute(Attributes.MAX_HEALTH, 20.0, EquipmentSlot.HEAD);
+        helper.assertTrue(
+                health == 24.0,
+                "Armour essence must move its bonus onto a helmet's head slot, got " + health);
+        ItemStack twice =
+                RelicEssence.applyTo(helmet, essence)
+                        .orElseThrow(() -> new AssertionError("Essences must stack on one item"));
+        double stacked =
+                twice.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY)
+                        .compute(Attributes.MAX_HEALTH, 20.0, EquipmentSlot.HEAD);
         helper.assertTrue(stacked == 28.0, "Two essences must add both bonuses, got " + stacked);
         helper.succeed();
     }
 
     /**
-     * Every puzzle room places whole in any rotation: machine rooms hold their chest shut and start unsolved, the
-     * parkour and stealth rooms leave theirs open. Their rarities (trims, sherds, discs) are found in no other chest.
+     * Every puzzle room places whole in any rotation: machine rooms hold their chest shut and start
+     * unsolved, the parkour and stealth rooms leave theirs open. Their rarities (trims, sherds,
+     * discs) are found in no other chest.
      */
     public static void puzzleRoomsPlaceWholeAndHoldTheirChests(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
@@ -1003,168 +1560,290 @@ public final class DungeonGameTestSuite {
         }
 
         var ops = level.registryAccess().createSerializationContext(JsonOps.INSTANCE);
-        level.getServer().reloadableRegistries().lookup().lookupOrThrow(Registries.LOOT_TABLE).listElementIds()
+        level.getServer()
+                .reloadableRegistries()
+                .lookup()
+                .lookupOrThrow(Registries.LOOT_TABLE)
+                .listElementIds()
                 .filter(key -> key.identifier().getNamespace().equals(ProceduralDungeon.MOD_ID))
-                .filter(key -> !key.identifier().getPath().startsWith(DungeonPuzzleRooms.LOOT_TABLE + "/"))
-                .forEach(key -> {
-                    String json = LootTable.DIRECT_CODEC.encodeStart(ops, level.getServer().reloadableRegistries().getLootTable(key))
-                            .getOrThrow().toString();
-                    for (String rarity : List.of("_armor_trim_smithing_template", "_pottery_sherd", "minecraft:music_disc_")) {
-                        helper.assertTrue(!json.contains(rarity), key.identifier() + " must not contain puzzle rarity " + rarity);
-                    }
-                });
+                .filter(
+                        key ->
+                                !key.identifier()
+                                        .getPath()
+                                        .startsWith(DungeonPuzzleRooms.LOOT_TABLE + "/"))
+                .forEach(
+                        key -> {
+                            String json =
+                                    LootTable.DIRECT_CODEC
+                                            .encodeStart(
+                                                    ops,
+                                                    level.getServer()
+                                                            .reloadableRegistries()
+                                                            .getLootTable(key))
+                                            .getOrThrow()
+                                            .toString();
+                            for (String rarity :
+                                    List.of(
+                                            "_armor_trim_smithing_template",
+                                            "_pottery_sherd",
+                                            "minecraft:music_disc_")) {
+                                helper.assertTrue(
+                                        !json.contains(rarity),
+                                        key.identifier()
+                                                + " must not contain puzzle rarity "
+                                                + rarity);
+                            }
+                        });
 
-        helper.runAfterDelay(10, () -> {
-            for (PlacedPuzzle room : placed) {
-                String label = room.puzzle() + " " + room.rotation();
-                boolean machine = room.puzzle() != DungeonPuzzleRooms.Puzzle.PARKOUR && room.puzzle() != DungeonPuzzleRooms.Puzzle.STEALTH;
-                helper.assertTrue(level.getBlockState(room.chest()).is(Blocks.CHEST), label + " must hold a reward chest");
-                helper.assertTrue(DungeonLockManager.isPuzzleLocked(level, room.chest()) == machine,
-                        label + (machine ? " must hold its chest shut" : " must leave its chest open"));
-                helper.assertTrue(!room.solved(), label + " must start unsolved");
-            }
-            PlacedPuzzle stealth = placed.stream().filter(room -> room.puzzle() == DungeonPuzzleRooms.Puzzle.STEALTH).findFirst().orElseThrow();
-            helper.assertTrue(level.getBlockState(stealth.at(1, 1, 9)).getValue(SculkShriekerBlock.CAN_SUMMON),
-                    "The stealth room's shriekers must be able to summon the Warden");
-            PlacedPuzzle parkour = placed.stream().filter(room -> room.puzzle() == DungeonPuzzleRooms.Puzzle.PARKOUR).findFirst().orElseThrow();
-            helper.assertTrue(level.getBlockState(parkour.at(5, 1, 5)).is(Blocks.LAVA), "The parkour room's pit must be lava");
-            placed.forEach(PlacedPuzzle::release);
-            helper.succeed();
-        });
+        helper.runAfterDelay(
+                10,
+                () -> {
+                    for (PlacedPuzzle room : placed) {
+                        String label = room.puzzle() + " " + room.rotation();
+                        boolean machine =
+                                room.puzzle() != DungeonPuzzleRooms.Puzzle.PARKOUR
+                                        && room.puzzle() != DungeonPuzzleRooms.Puzzle.STEALTH;
+                        helper.assertTrue(
+                                level.getBlockState(room.chest()).is(Blocks.CHEST),
+                                label + " must hold a reward chest");
+                        helper.assertTrue(
+                                DungeonLockManager.isPuzzleLocked(level, room.chest()) == machine,
+                                label
+                                        + (machine
+                                                ? " must hold its chest shut"
+                                                : " must leave its chest open"));
+                        helper.assertTrue(!room.solved(), label + " must start unsolved");
+                    }
+                    PlacedPuzzle stealth =
+                            placed.stream()
+                                    .filter(
+                                            room ->
+                                                    room.puzzle()
+                                                            == DungeonPuzzleRooms.Puzzle.STEALTH)
+                                    .findFirst()
+                                    .orElseThrow();
+                    helper.assertTrue(
+                            level.getBlockState(stealth.at(1, 1, 9))
+                                    .getValue(SculkShriekerBlock.CAN_SUMMON),
+                            "The stealth room's shriekers must be able to summon the Warden");
+                    PlacedPuzzle parkour =
+                            placed.stream()
+                                    .filter(
+                                            room ->
+                                                    room.puzzle()
+                                                            == DungeonPuzzleRooms.Puzzle.PARKOUR)
+                                    .findFirst()
+                                    .orElseThrow();
+                    helper.assertTrue(
+                            level.getBlockState(parkour.at(5, 1, 5)).is(Blocks.LAVA),
+                            "The parkour room's pit must be lava");
+                    placed.forEach(PlacedPuzzle::release);
+                    helper.succeed();
+                });
     }
 
     /**
-     * Arrows in frames, placed in a rotated room, must all point up (frame rotation 7) to open the chest.
+     * Arrows in frames, placed in a rotated room, must all point up (frame rotation 7) to open the
+     * chest.
      */
     public static void framePuzzleOpensWhenEveryArrowPointsUp(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        PlacedPuzzle room = placePuzzle(helper, DungeonPuzzleRooms.Puzzle.FRAMES, Rotation.CLOCKWISE_90);
-        whenTicking(helper, room, () -> {
-            // Entities join a freshly loaded chunk a few ticks after it loads.
-            helper.runAfterDelay(20, () -> framesPlaced(helper, level, room));
-        });
+        PlacedPuzzle room =
+                placePuzzle(helper, DungeonPuzzleRooms.Puzzle.FRAMES, Rotation.CLOCKWISE_90);
+        whenTicking(
+                helper,
+                room,
+                () -> {
+                    // Entities join a freshly loaded chunk a few ticks after it loads.
+                    helper.runAfterDelay(20, () -> framesPlaced(helper, level, room));
+                });
     }
 
     private static void framesPlaced(GameTestHelper helper, ServerLevel level, PlacedPuzzle room) {
         List<ItemFrame> frames = level.getEntitiesOfClass(ItemFrame.class, AABB.of(room.box()));
-        helper.assertTrue(frames.size() == 3, "The frame puzzle must hang three frames, found " + frames.size());
+        helper.assertTrue(
+                frames.size() == 3,
+                "The frame puzzle must hang three frames, found " + frames.size());
         for (ItemFrame frame : frames) {
-            helper.assertTrue(frame.getDirection() == Rotation.CLOCKWISE_90.rotate(Direction.NORTH) && frame.getItem().is(Items.ARROW),
+            helper.assertTrue(
+                    frame.getDirection() == Rotation.CLOCKWISE_90.rotate(Direction.NORTH)
+                            && frame.getItem().is(Items.ARROW),
                     "Frames must hold arrows and turn with the room");
         }
         frames.get(0).setRotation(7);
         frames.get(1).setRotation(7);
         // A lane has a comparator, and the gate two repeaters, so leave the circuit time to settle.
-        helper.runAfterDelay(SETTLE_TICKS, () -> {
-            helper.assertTrue(!room.solved(), "Two of three arrows must not open the chest");
-            frames.get(2).setRotation(7);
-            helper.runAfterDelay(SETTLE_TICKS, () -> {
-                helper.assertTrue(room.solved(), "Three upward arrows must open the chest");
-                Player player = helper.makeMockPlayer(GameType.SURVIVAL);
-                helper.assertTrue(DungeonLockManager.useBlock(player, level, room.chest()) == InteractionResult.PASS
-                        && !DungeonLockManager.isPuzzleLocked(level, room.chest()), "A solved puzzle must release its chest");
-                room.release();
-                helper.succeed();
-            });
-        });
+        helper.runAfterDelay(
+                SETTLE_TICKS,
+                () -> {
+                    helper.assertTrue(
+                            !room.solved(), "Two of three arrows must not open the chest");
+                    frames.get(2).setRotation(7);
+                    helper.runAfterDelay(
+                            SETTLE_TICKS,
+                            () -> {
+                                helper.assertTrue(
+                                        room.solved(), "Three upward arrows must open the chest");
+                                Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+                                helper.assertTrue(
+                                        DungeonLockManager.useBlock(player, level, room.chest())
+                                                        == InteractionResult.PASS
+                                                && !DungeonLockManager.isPuzzleLocked(
+                                                        level, room.chest()),
+                                        "A solved puzzle must release its chest");
+                                room.release();
+                                helper.succeed();
+                            });
+                });
     }
 
-    /**
-     * Each chiseled bookshelf's last touched slot must be its last one (bottom right).
-     */
+    /** Each chiseled bookshelf's last touched slot must be its last one (bottom right). */
     public static void bookshelfPuzzleOpensWhenEveryShelfEndsOnItsLastSlot(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        PlacedPuzzle room = placePuzzle(helper, DungeonPuzzleRooms.Puzzle.BOOKSHELVES, Rotation.NONE);
-        whenTicking(helper, room, () -> {
-            List<ChiseledBookShelfBlockEntity> shelves = List.of(2, 5, 8).stream()
-                    .map(x -> (ChiseledBookShelfBlockEntity) level.getBlockEntity(room.at(x, 3, 11)))
-                    .toList();
-            shelves.forEach(shelf -> shelf.setItem(5, new ItemStack(Items.BOOK)));
-            shelves.get(1).removeItem(0, 1);
-            helper.runAfterDelay(SETTLE_TICKS, () -> {
-                helper.assertTrue(!room.solved(), "A shelf last touched on another slot must keep the chest shut");
-                shelves.get(1).setItem(0, new ItemStack(Items.BOOK));
-                shelves.get(1).removeItem(5, 1);
-                shelves.get(1).setItem(5, new ItemStack(Items.BOOK));
-                helper.runAfterDelay(SETTLE_TICKS, () -> {
-                    helper.assertTrue(room.solved(), "Every shelf ending on its last slot must open the chest");
-                    room.release();
-                    helper.succeed();
+        PlacedPuzzle room =
+                placePuzzle(helper, DungeonPuzzleRooms.Puzzle.BOOKSHELVES, Rotation.NONE);
+        whenTicking(
+                helper,
+                room,
+                () -> {
+                    List<ChiseledBookShelfBlockEntity> shelves =
+                            List.of(2, 5, 8).stream()
+                                    .map(
+                                            x ->
+                                                    (ChiseledBookShelfBlockEntity)
+                                                            level.getBlockEntity(room.at(x, 3, 11)))
+                                    .toList();
+                    shelves.forEach(shelf -> shelf.setItem(5, new ItemStack(Items.BOOK)));
+                    shelves.get(1).removeItem(0, 1);
+                    helper.runAfterDelay(
+                            SETTLE_TICKS,
+                            () -> {
+                                helper.assertTrue(
+                                        !room.solved(),
+                                        "A shelf last touched on another slot must keep the chest shut");
+                                shelves.get(1).setItem(0, new ItemStack(Items.BOOK));
+                                shelves.get(1).removeItem(5, 1);
+                                shelves.get(1).setItem(5, new ItemStack(Items.BOOK));
+                                helper.runAfterDelay(
+                                        SETTLE_TICKS,
+                                        () -> {
+                                            helper.assertTrue(
+                                                    room.solved(),
+                                                    "Every shelf ending on its last slot must open the chest");
+                                            room.release();
+                                            helper.succeed();
+                                        });
+                            });
                 });
-            });
-        });
     }
 
-    /**
-     * Arrows toggle the copper bulb over each target; all three lit opens the chest.
-     */
+    /** Arrows toggle the copper bulb over each target; all three lit opens the chest. */
     public static void targetPuzzleOpensWhenEveryBulbIsLit(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         PlacedPuzzle room = placePuzzle(helper, DungeonPuzzleRooms.Puzzle.TARGETS, Rotation.NONE);
-        whenTicking(helper, room, () -> {
-            shootAt(level, room, 2);
-            shootAt(level, room, 5);
-            helper.runAfterDelay(30, () -> {
-                helper.assertTrue(level.getBlockState(room.at(2, 4, 11)).getValue(CopperBulbBlock.LIT), "A hit target must light its bulb");
-                helper.assertTrue(!room.solved(), "Two lit bulbs must not open the chest");
-                shootAt(level, room, 8);
-                helper.runAfterDelay(30, () -> {
-                    helper.assertTrue(room.solved(), "Three lit bulbs must open the chest");
-                    room.release();
-                    helper.succeed();
+        whenTicking(
+                helper,
+                room,
+                () -> {
+                    shootAt(level, room, 2);
+                    shootAt(level, room, 5);
+                    helper.runAfterDelay(
+                            30,
+                            () -> {
+                                helper.assertTrue(
+                                        level.getBlockState(room.at(2, 4, 11))
+                                                .getValue(CopperBulbBlock.LIT),
+                                        "A hit target must light its bulb");
+                                helper.assertTrue(
+                                        !room.solved(), "Two lit bulbs must not open the chest");
+                                shootAt(level, room, 8);
+                                helper.runAfterDelay(
+                                        30,
+                                        () -> {
+                                            helper.assertTrue(
+                                                    room.solved(),
+                                                    "Three lit bulbs must open the chest");
+                                            room.release();
+                                            helper.succeed();
+                                        });
+                            });
                 });
-            });
-        });
     }
 
-    /**
-     * Only the first, third, and fourth levers on (the second and last off) open the chest.
-     */
+    /** Only the first, third, and fourth levers on (the second and last off) open the chest. */
     public static void chordPuzzleOpensOnlyForItsChord(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        PlacedPuzzle room = placePuzzle(helper, DungeonPuzzleRooms.Puzzle.CHORD, Rotation.CLOCKWISE_180);
-        whenTicking(helper, room, () -> {
-            Player player = helper.makeMockPlayer(GameType.SURVIVAL);
-            for (int x = 3; x <= 7; x++) {
-                use(level, player, room.at(x, 3, 10));
-            }
-            helper.runAfterDelay(10, () -> {
-                helper.assertTrue(!room.solved(), "Every lever on must keep the chest shut");
-                use(level, player, room.at(4, 3, 10));
-                use(level, player, room.at(7, 3, 10));
-                helper.runAfterDelay(10, () -> {
-                    helper.assertTrue(room.solved(), "The chord (first, third, fourth) must open the chest");
-                    room.release();
-                    helper.succeed();
+        PlacedPuzzle room =
+                placePuzzle(helper, DungeonPuzzleRooms.Puzzle.CHORD, Rotation.CLOCKWISE_180);
+        whenTicking(
+                helper,
+                room,
+                () -> {
+                    Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+                    for (int x = 3; x <= 7; x++) {
+                        use(level, player, room.at(x, 3, 10));
+                    }
+                    helper.runAfterDelay(
+                            10,
+                            () -> {
+                                helper.assertTrue(
+                                        !room.solved(), "Every lever on must keep the chest shut");
+                                use(level, player, room.at(4, 3, 10));
+                                use(level, player, room.at(7, 3, 10));
+                                helper.runAfterDelay(
+                                        10,
+                                        () -> {
+                                            helper.assertTrue(
+                                                    room.solved(),
+                                                    "The chord (first, third, fourth) must open the chest");
+                                            room.release();
+                                            helper.succeed();
+                                        });
+                            });
                 });
-            });
-        });
     }
 
     /**
-     * With the drain open the stream never reaches the torch; with both gates open and the drain shut it washes the
-     * torch away and opens the chest.
+     * With the drain open the stream never reaches the torch; with both gates open and the drain
+     * shut it washes the torch away and opens the chest.
      */
     public static void sluicePuzzleOpensWhenTheStreamReachesTheTorch(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         PlacedPuzzle room = placePuzzle(helper, DungeonPuzzleRooms.Puzzle.SLUICE, Rotation.NONE);
-        whenTicking(helper, room, () -> {
-            Player player = helper.makeMockPlayer(GameType.SURVIVAL);
-            use(level, player, room.at(4, 4, 4));
-            use(level, player, room.at(4, 3, 9));
-            use(level, player, room.at(5, 3, 7));
-            helper.runAfterDelay(120, () -> {
-                helper.assertTrue(level.getBlockState(room.at(2, 2, 11)).is(Blocks.REDSTONE_TORCH), "An open drain must divert the stream from the torch");
-                helper.assertTrue(!room.solved(), "The torch standing must keep the chest shut");
-                use(level, player, room.at(5, 3, 7));
-                helper.runAfterDelay(120, () -> {
-                    helper.assertTrue(!level.getBlockState(room.at(2, 2, 11)).is(Blocks.REDSTONE_TORCH), "The stream must wash the torch away");
-                    helper.assertTrue(room.solved(), "Washing the torch away must open the chest");
-                    room.release();
-                    helper.succeed();
+        whenTicking(
+                helper,
+                room,
+                () -> {
+                    Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+                    use(level, player, room.at(4, 4, 4));
+                    use(level, player, room.at(4, 3, 9));
+                    use(level, player, room.at(5, 3, 7));
+                    helper.runAfterDelay(
+                            120,
+                            () -> {
+                                helper.assertTrue(
+                                        level.getBlockState(room.at(2, 2, 11))
+                                                .is(Blocks.REDSTONE_TORCH),
+                                        "An open drain must divert the stream from the torch");
+                                helper.assertTrue(
+                                        !room.solved(),
+                                        "The torch standing must keep the chest shut");
+                                use(level, player, room.at(5, 3, 7));
+                                helper.runAfterDelay(
+                                        120,
+                                        () -> {
+                                            helper.assertTrue(
+                                                    !level.getBlockState(room.at(2, 2, 11))
+                                                            .is(Blocks.REDSTONE_TORCH),
+                                                    "The stream must wash the torch away");
+                                            helper.assertTrue(
+                                                    room.solved(),
+                                                    "Washing the torch away must open the chest");
+                                            room.release();
+                                            helper.succeed();
+                                        });
+                            });
                 });
-            });
-        });
     }
 
     /**
@@ -1173,26 +1852,38 @@ public final class DungeonGameTestSuite {
     public static void crafterPuzzleOpensWhenTheDiscPlays(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         PlacedPuzzle room = placePuzzle(helper, DungeonPuzzleRooms.Puzzle.CRAFTER, Rotation.NONE);
-        whenTicking(helper, room, () -> {
-            CrafterBlockEntity crafter = (CrafterBlockEntity) level.getBlockEntity(room.at(5, 3, 11));
-            for (int slot = 0; slot < 9; slot++) {
-                crafter.setItem(slot, new ItemStack(Items.DISC_FRAGMENT_5));
-            }
-            use(level, helper.makeMockPlayer(GameType.SURVIVAL), room.at(5, 3, 10));
-            helper.runAfterDelay(20, () -> {
-                JukeboxBlockEntity jukebox = (JukeboxBlockEntity) level.getBlockEntity(room.at(5, 3, 12));
-                helper.assertTrue(jukebox.getTheItem().is(Items.MUSIC_DISC_5), "The crafted disc must land in the jukebox");
-                helper.assertTrue(room.solved(), "A playing disc must open the chest");
-                room.release();
-                helper.succeed();
-            });
-        });
+        whenTicking(
+                helper,
+                room,
+                () -> {
+                    CrafterBlockEntity crafter =
+                            (CrafterBlockEntity) level.getBlockEntity(room.at(5, 3, 11));
+                    for (int slot = 0; slot < 9; slot++) {
+                        crafter.setItem(slot, new ItemStack(Items.DISC_FRAGMENT_5));
+                    }
+                    use(level, helper.makeMockPlayer(GameType.SURVIVAL), room.at(5, 3, 10));
+                    helper.runAfterDelay(
+                            20,
+                            () -> {
+                                JukeboxBlockEntity jukebox =
+                                        (JukeboxBlockEntity)
+                                                level.getBlockEntity(room.at(5, 3, 12));
+                                helper.assertTrue(
+                                        jukebox.getTheItem().is(Items.MUSIC_DISC_5),
+                                        "The crafted disc must land in the jukebox");
+                                helper.assertTrue(
+                                        room.solved(), "A playing disc must open the chest");
+                                room.release();
+                                helper.succeed();
+                            });
+                });
     }
 
     /**
-     * Every puzzle room's reward chest opens like any other chest. Nothing solid may stand on it: vanilla refuses a
-     * chest with a solid block above it ({@link ChestBlock#isChestBlockedAt}), so it would stay shut however the puzzle
-     * is solved, and a wall-backed niche above the chest would do exactly that.
+     * Every puzzle room's reward chest opens like any other chest. Nothing solid may stand on it:
+     * vanilla refuses a chest with a solid block above it ({@link ChestBlock#isChestBlockedAt}), so
+     * it would stay shut however the puzzle is solved, and a wall-backed niche above the chest
+     * would do exactly that.
      */
     public static void everyPuzzleChestOpensLikeAVanillaChest(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
@@ -1208,15 +1899,30 @@ public final class DungeonGameTestSuite {
                     String label = room.puzzle() + " " + room.rotation();
                     BlockPos chest = room.chest();
                     if (ChestBlock.isChestBlockedAt(level, chest)) {
-                        blocked.add(label + ": " + level.getBlockState(chest.above()).getBlock().getName().getString()
-                                + " stands on the chest at " + chest.toShortString());
+                        blocked.add(
+                                label
+                                        + ": "
+                                        + level.getBlockState(chest.above())
+                                                .getBlock()
+                                                .getName()
+                                                .getString()
+                                        + " stands on the chest at "
+                                        + chest.toShortString());
                         continue;
                     }
                     player.setPos(chest.getX() + 0.5, chest.getY(), chest.getZ() + 0.5);
-                    level.getBlockState(chest).useWithoutItem(level, player, new BlockHitResult(
-                            Vec3.atCenterOf(chest), Direction.UP, chest, false));
+                    level.getBlockState(chest)
+                            .useWithoutItem(
+                                    level,
+                                    player,
+                                    new BlockHitResult(
+                                            Vec3.atCenterOf(chest), Direction.UP, chest, false));
                     if (player.containerMenu == player.inventoryMenu) {
-                        unopened.add(label + ": opening the chest at " + chest.toShortString() + " opened no menu");
+                        unopened.add(
+                                label
+                                        + ": opening the chest at "
+                                        + chest.toShortString()
+                                        + " opened no menu");
                     }
                     player.closeContainer();
                 }
@@ -1225,20 +1931,27 @@ public final class DungeonGameTestSuite {
             leaveMockPlayers(helper, player);
             placed.forEach(PlacedPuzzle::release);
         }
-        helper.assertTrue(blocked.isEmpty(), "Puzzle chests are blocked by a block on top of them:\n" + String.join("\n", blocked));
-        helper.assertTrue(unopened.isEmpty(), "Puzzle chests do not open like a vanilla chest:\n" + String.join("\n", unopened));
+        helper.assertTrue(
+                blocked.isEmpty(),
+                "Puzzle chests are blocked by a block on top of them:\n"
+                        + String.join("\n", blocked));
+        helper.assertTrue(
+                unopened.isEmpty(),
+                "Puzzle chests do not open like a vanilla chest:\n" + String.join("\n", unopened));
         helper.succeed();
     }
 
     /**
-     * Every puzzle room hides its machinery. Each room's circuit sits in a machine behind the puzzle wall (the whole
-     * blocks at template z 12 and beyond, glass-filled between the components); from every cell a player can stand in,
-     * no redstone component of that machine - dust, a diode, an observer, a torch - and no see-through cell of it may
-     * be in sight. Glass counts as transparent: a sight line keeps going through it.
+     * Every puzzle room hides its machinery. Each room's circuit sits in a machine behind the
+     * puzzle wall (the whole blocks at template z 12 and beyond, glass-filled between the
+     * components); from every cell a player can stand in, no redstone component of that machine -
+     * dust, a diode, an observer, a torch - and no see-through cell of it may be in sight. Glass
+     * counts as transparent: a sight line keeps going through it.
      *
-     * <p>The wall at template z 11 is the room's own face. What stands there is the puzzle itself - a shelf, a target
-     * and its bulb, a note block, the crafter and its button, the chest, or the sluice room's torch that the stream
-     * washes away - so a component in that plane is a control the player works, not hidden machinery.
+     * <p>The wall at template z 11 is the room's own face. What stands there is the puzzle itself -
+     * a shelf, a target and its bulb, a note block, the crafter and its button, the chest, or the
+     * sluice room's torch that the stream washes away - so a component in that plane is a control
+     * the player works, not hidden machinery.
      */
     public static void everyPuzzleRoomHidesItsMachinery(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
@@ -1252,20 +1965,25 @@ public final class DungeonGameTestSuite {
             }
         }
         placed.forEach(PlacedPuzzle::release);
-        helper.assertTrue(leaks.isEmpty(), "Puzzle machinery is in sight of a player in the room:\n" + String.join("\n", leaks));
+        helper.assertTrue(
+                leaks.isEmpty(),
+                "Puzzle machinery is in sight of a player in the room:\n"
+                        + String.join("\n", leaks));
         helper.succeed();
     }
 
     /**
-     * What a player standing anywhere in {@code room} can see of its machine, one line per leak; empty when the room
-     * hides all of it.
+     * What a player standing anywhere in {@code room} can see of its machine, one line per leak;
+     * empty when the room hides all of it.
      *
-     * <p>Every sight line from the room into the machine crosses the wall at template z 11 and enters the machine's
-     * first row, z 12, so that row holds the window: every see-through cell of it must be hidden, and so must every
-     * component of the whole machine (which is checked separately, in case a component is itself opaque).
+     * <p>Every sight line from the room into the machine crosses the wall at template z 11 and
+     * enters the machine's first row, z 12, so that row holds the window: every see-through cell of
+     * it must be hidden, and so must every component of the whole machine (which is checked
+     * separately, in case a component is itself opaque).
      */
     private static List<String> machineryInSight(ServerLevel level, PlacedPuzzle room) {
-        // Every cell of the room a player fits in, with both feet and head clear, over something to stand on.
+        // Every cell of the room a player fits in, with both feet and head clear, over something to
+        // stand on.
         List<BlockPos> seats = new ArrayList<>();
         for (int x = 1; x <= 9; x++) {
             for (int y = 2; y <= 6; y++) {
@@ -1295,13 +2013,21 @@ public final class DungeonGameTestSuite {
         }
         List<String> leaks = new ArrayList<>();
         for (BlockPos target : targets) {
-            BlockState state = level.getBlockState(room.at(target.getX(), target.getY(), target.getZ()));
+            BlockState state =
+                    level.getBlockState(room.at(target.getX(), target.getY(), target.getZ()));
             for (BlockPos seat : seats) {
-                Vec3 eye = Vec3.atCenterOf(room.at(seat.getX(), seat.getY(), seat.getZ())).add(0.0, 0.62, 0.0);
+                Vec3 eye =
+                        Vec3.atCenterOf(room.at(seat.getX(), seat.getY(), seat.getZ()))
+                                .add(0.0, 0.62, 0.0);
                 if (canSee(level, eye, room.at(target.getX(), target.getY(), target.getZ()))) {
-                    leaks.add("%s %s: %s at %s is in sight of a player standing at %s".formatted(
-                            room.puzzle(), room.rotation(), state.getBlock().getName().getString(),
-                            target.toShortString(), seat.toShortString()));
+                    leaks.add(
+                            "%s %s: %s at %s is in sight of a player standing at %s"
+                                    .formatted(
+                                            room.puzzle(),
+                                            room.rotation(),
+                                            state.getBlock().getName().getString(),
+                                            target.toShortString(),
+                                            seat.toShortString()));
                     break;
                 }
             }
@@ -1312,8 +2038,12 @@ public final class DungeonGameTestSuite {
     /** Whether a player fits in {@code feet}, head clear and over something to stand on. */
     private static boolean standsOn(ServerLevel level, BlockPos feet) {
         return level.getBlockState(feet).getCollisionShape(level, feet).isEmpty()
-                && level.getBlockState(feet.above()).getCollisionShape(level, feet.above()).isEmpty()
-                && !level.getBlockState(feet.below()).getCollisionShape(level, feet.below()).isEmpty();
+                && level.getBlockState(feet.above())
+                        .getCollisionShape(level, feet.above())
+                        .isEmpty()
+                && !level.getBlockState(feet.below())
+                        .getCollisionShape(level, feet.below())
+                        .isEmpty();
     }
 
     /** The circuit parts a puzzle room hides: dust, diodes, observers and redstone torches. */
@@ -1326,8 +2056,9 @@ public final class DungeonGameTestSuite {
     }
 
     /**
-     * Whether {@code eye} can see {@code target}: the middle of one of its faces, or its middle, reached without
-     * passing through a block that occludes sight. Glass, air, torches and the components themselves do not occlude.
+     * Whether {@code eye} can see {@code target}: the middle of one of its faces, or its middle,
+     * reached without passing through a block that occludes sight. Glass, air, torches and the
+     * components themselves do not occlude.
      */
     private static boolean canSee(ServerLevel level, Vec3 eye, BlockPos target) {
         Vec3 middle = Vec3.atCenterOf(target);
@@ -1337,9 +2068,16 @@ public final class DungeonGameTestSuite {
             points.add(middle.add(Vec3.atLowerCornerOf(direction.getUnitVec3i()).scale(0.49)));
         }
         for (Vec3 point : points) {
-            BlockPos blocked = BlockGetter.traverseBlocks(eye, point, null,
-                    (context, pos) -> !pos.equals(target) && level.getBlockState(pos).canOcclude() ? pos.immutable() : null,
-                    context -> null);
+            BlockPos blocked =
+                    BlockGetter.traverseBlocks(
+                            eye,
+                            point,
+                            null,
+                            (context, pos) ->
+                                    !pos.equals(target) && level.getBlockState(pos).canOcclude()
+                                            ? pos.immutable()
+                                            : null,
+                            context -> null);
             if (blocked == null) {
                 return true;
             }
@@ -1348,132 +2086,260 @@ public final class DungeonGameTestSuite {
     }
 
     /**
-     * Solving a puzzle room plays its fanfare to every player inside the room and to nobody else: a short rising
-     * note-block phrase on the bit instrument, pling on its last note, started once and played out note by note. A
-     * click the mechanism still refuses, and a click of the chest once it is already open, play no fanfare at all.
+     * Solving a puzzle room plays its fanfare to every player inside the room and to nobody else: a
+     * short rising note-block phrase on the bit instrument, pling on its last note, started once
+     * and played out note by note. A click the mechanism still refuses, and a click of the chest
+     * once it is already open, play no fanfare at all.
      */
     public static void puzzleSolvePlaysTheFanfareToTheRoomOnly(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        PlacedPuzzle room = placePuzzle(helper, DungeonPuzzleRooms.Puzzle.BOOKSHELVES, Rotation.NONE);
-        whenTicking(helper, room, () -> {
-            BlockPos seat = room.at(5, 2, 5);
-            ServerPlayer insider = joinMockPlayer(helper, seat);
-            ServerPlayer outsider = joinMockPlayer(helper, seat.offset(0, 24, 0));
-            // Walks into the room after the chest is opened: the fanfare has already chosen its listeners.
-            ServerPlayer latecomer = joinMockPlayer(helper, seat.offset(0, 24, 0));
-            EmbeddedChannel inside = channelOf(insider);
-            EmbeddedChannel outside = channelOf(outsider);
-            EmbeddedChannel late = channelOf(latecomer);
-            helper.assertTrue(DungeonLockManager.useBlock(insider, level, room.chest()) == InteractionResult.FAIL,
-                    "An unsolved puzzle must refuse its reward chest");
-            // The refusal's knock (a lock sounds at most once every ten ticks) has long gone by now.
-            helper.runAfterDelay(10, () -> {
-                helper.assertTrue(fanfare(inside).isEmpty(), "A refused puzzle must play no fanfare");
-                solveBookshelves(level, room);
-                helper.runAfterDelay(SETTLE_TICKS, () -> {
-                    helper.assertTrue(room.solved(), "Every shelf ending on its last slot must solve the room");
-                    helper.assertTrue(DungeonLockManager.useBlock(insider, level, room.chest()) != InteractionResult.FAIL,
-                            "A solved puzzle must release its chest");
-                    helper.runAfterDelay(2, () -> {
-                        latecomer.setPos(seat.getX() + 0.5, seat.getY(), seat.getZ() + 0.5);
-                        int early = fanfare(inside).size();
-                        int notes = PuzzleSolveFanfare.lengthTicks() / PuzzleSolveFanfare.TICKS_PER_NOTE;
-                        helper.assertTrue(early > 0 && early < notes,
-                                "The fanfare must start at once and play out over time, heard " + early + " of " + notes);
-                        helper.runAfterDelay(PuzzleSolveFanfare.lengthTicks() + 5, () -> {
-                            List<ClientboundSoundPacket> heard = fanfare(inside);
-                            helper.assertTrue(heard.size() == notes,
-                                    "Every player in the room must hear all " + notes + " notes once, heard " + heard.size());
-                            helper.assertTrue(heard.getLast().getSound().value() == SoundEvents.NOTE_BLOCK_PLING.value(),
-                                    "The fanfare must end on the pling");
-                            int previous = -1;
-                            for (int i = 0; i < heard.size(); i++) {
-                                ClientboundSoundPacket note = heard.get(i);
-                                helper.assertTrue(note.getSource() == SoundSource.RECORDS,
-                                        "The fanfare must sound on the note-block channel, got " + note.getSource());
-                                if (i < heard.size() - 1) {
-                                    helper.assertTrue(note.getSound().value() == SoundEvents.NOTE_BLOCK_BIT.value(),
-                                            "Note " + i + " must be on the bit instrument, got " + note.getSound());
-                                }
-                                int pitch = noteOf(note.getPitch());
-                                helper.assertTrue(pitch > previous, "The fanfare must rise: note " + pitch + " after " + previous);
-                                helper.assertTrue(Math.abs(NoteBlock.getPitchFromNote(pitch) - note.getPitch()) < 1e-4,
-                                        "Note " + i + " must be a note-block pitch, got " + note.getPitch());
-                                previous = pitch;
-                            }
-                            helper.assertTrue(PuzzleSolveFanfare.lengthTicks() >= 20 && PuzzleSolveFanfare.lengthTicks() <= 30,
-                                    "The fanfare must last about a second, lasts " + PuzzleSolveFanfare.lengthTicks() + " ticks");
-                            helper.assertTrue(fanfare(outside).isEmpty(), "A player outside the room must hear no fanfare");
-                            helper.assertTrue(fanfare(late).isEmpty(),
-                                    "A player who joins the room after the solve must hear no fanfare");
-                            // The chest is open now: a further click plays nothing.
-                            clear(inside);
-                            DungeonLockManager.useBlock(insider, level, room.chest());
-                            helper.runAfterDelay(20, () -> {
-                                helper.assertTrue(fanfare(inside).isEmpty(), "An opened chest must play no second fanfare");
-                                leaveMockPlayers(helper, insider, outsider, latecomer);
-                                room.release();
-                                helper.succeed();
+        PlacedPuzzle room =
+                placePuzzle(helper, DungeonPuzzleRooms.Puzzle.BOOKSHELVES, Rotation.NONE);
+        whenTicking(
+                helper,
+                room,
+                () -> {
+                    BlockPos seat = room.at(5, 2, 5);
+                    ServerPlayer insider = joinMockPlayer(helper, seat);
+                    ServerPlayer outsider = joinMockPlayer(helper, seat.offset(0, 24, 0));
+                    // Walks into the room after the chest is opened: the fanfare has already chosen
+                    // its listeners.
+                    ServerPlayer latecomer = joinMockPlayer(helper, seat.offset(0, 24, 0));
+                    EmbeddedChannel inside = channelOf(insider);
+                    EmbeddedChannel outside = channelOf(outsider);
+                    EmbeddedChannel late = channelOf(latecomer);
+                    helper.assertTrue(
+                            DungeonLockManager.useBlock(insider, level, room.chest())
+                                    == InteractionResult.FAIL,
+                            "An unsolved puzzle must refuse its reward chest");
+                    // The refusal's knock (a lock sounds at most once every ten ticks) has long
+                    // gone by now.
+                    helper.runAfterDelay(
+                            10,
+                            () -> {
+                                helper.assertTrue(
+                                        fanfare(inside).isEmpty(),
+                                        "A refused puzzle must play no fanfare");
+                                solveBookshelves(level, room);
+                                helper.runAfterDelay(
+                                        SETTLE_TICKS,
+                                        () -> {
+                                            helper.assertTrue(
+                                                    room.solved(),
+                                                    "Every shelf ending on its last slot must solve the room");
+                                            helper.assertTrue(
+                                                    DungeonLockManager.useBlock(
+                                                                    insider, level, room.chest())
+                                                            != InteractionResult.FAIL,
+                                                    "A solved puzzle must release its chest");
+                                            helper.runAfterDelay(
+                                                    2,
+                                                    () -> {
+                                                        latecomer.setPos(
+                                                                seat.getX() + 0.5,
+                                                                seat.getY(),
+                                                                seat.getZ() + 0.5);
+                                                        int early = fanfare(inside).size();
+                                                        int notes =
+                                                                PuzzleSolveFanfare.lengthTicks()
+                                                                        / PuzzleSolveFanfare
+                                                                                .TICKS_PER_NOTE;
+                                                        helper.assertTrue(
+                                                                early > 0 && early < notes,
+                                                                "The fanfare must start at once and play out over time, heard "
+                                                                        + early
+                                                                        + " of "
+                                                                        + notes);
+                                                        helper.runAfterDelay(
+                                                                PuzzleSolveFanfare.lengthTicks()
+                                                                        + 5,
+                                                                () -> {
+                                                                    List<ClientboundSoundPacket>
+                                                                            heard = fanfare(inside);
+                                                                    helper.assertTrue(
+                                                                            heard.size() == notes,
+                                                                            "Every player in the room must hear all "
+                                                                                    + notes
+                                                                                    + " notes once, heard "
+                                                                                    + heard.size());
+                                                                    helper.assertTrue(
+                                                                            heard.getLast()
+                                                                                            .getSound()
+                                                                                            .value()
+                                                                                    == SoundEvents
+                                                                                            .NOTE_BLOCK_PLING
+                                                                                            .value(),
+                                                                            "The fanfare must end on the pling");
+                                                                    int previous = -1;
+                                                                    for (int i = 0;
+                                                                            i < heard.size();
+                                                                            i++) {
+                                                                        ClientboundSoundPacket
+                                                                                note = heard.get(i);
+                                                                        helper.assertTrue(
+                                                                                note.getSource()
+                                                                                        == SoundSource
+                                                                                                .RECORDS,
+                                                                                "The fanfare must sound on the note-block channel, got "
+                                                                                        + note
+                                                                                                .getSource());
+                                                                        if (i < heard.size() - 1) {
+                                                                            helper.assertTrue(
+                                                                                    note.getSound()
+                                                                                                    .value()
+                                                                                            == SoundEvents
+                                                                                                    .NOTE_BLOCK_BIT
+                                                                                                    .value(),
+                                                                                    "Note "
+                                                                                            + i
+                                                                                            + " must be on the bit instrument, got "
+                                                                                            + note
+                                                                                                    .getSound());
+                                                                        }
+                                                                        int pitch =
+                                                                                noteOf(
+                                                                                        note
+                                                                                                .getPitch());
+                                                                        helper.assertTrue(
+                                                                                pitch > previous,
+                                                                                "The fanfare must rise: note "
+                                                                                        + pitch
+                                                                                        + " after "
+                                                                                        + previous);
+                                                                        helper.assertTrue(
+                                                                                Math.abs(
+                                                                                                NoteBlock
+                                                                                                                .getPitchFromNote(
+                                                                                                                        pitch)
+                                                                                                        - note
+                                                                                                                .getPitch())
+                                                                                        < 1e-4,
+                                                                                "Note "
+                                                                                        + i
+                                                                                        + " must be a note-block pitch, got "
+                                                                                        + note
+                                                                                                .getPitch());
+                                                                        previous = pitch;
+                                                                    }
+                                                                    helper.assertTrue(
+                                                                            PuzzleSolveFanfare
+                                                                                                    .lengthTicks()
+                                                                                            >= 20
+                                                                                    && PuzzleSolveFanfare
+                                                                                                    .lengthTicks()
+                                                                                            <= 30,
+                                                                            "The fanfare must last about a second, lasts "
+                                                                                    + PuzzleSolveFanfare
+                                                                                            .lengthTicks()
+                                                                                    + " ticks");
+                                                                    helper.assertTrue(
+                                                                            fanfare(outside)
+                                                                                    .isEmpty(),
+                                                                            "A player outside the room must hear no fanfare");
+                                                                    helper.assertTrue(
+                                                                            fanfare(late).isEmpty(),
+                                                                            "A player who joins the room after the solve must hear no fanfare");
+                                                                    // The chest is open now: a
+                                                                    // further click plays nothing.
+                                                                    clear(inside);
+                                                                    DungeonLockManager.useBlock(
+                                                                            insider,
+                                                                            level,
+                                                                            room.chest());
+                                                                    helper.runAfterDelay(
+                                                                            20,
+                                                                            () -> {
+                                                                                helper.assertTrue(
+                                                                                        fanfare(
+                                                                                                        inside)
+                                                                                                .isEmpty(),
+                                                                                        "An opened chest must play no second fanfare");
+                                                                                leaveMockPlayers(
+                                                                                        helper,
+                                                                                        insider,
+                                                                                        outsider,
+                                                                                        latecomer);
+                                                                                room.release();
+                                                                                helper.succeed();
+                                                                            });
+                                                                });
+                                                    });
+                                        });
                             });
-                        });
-                    });
                 });
-            });
-        });
     }
 
-    /** Sets every shelf of a placed bookshelf room to its last slot, which solves it a few ticks later. */
+    /**
+     * Sets every shelf of a placed bookshelf room to its last slot, which solves it a few ticks
+     * later.
+     */
     private static void solveBookshelves(ServerLevel level, PlacedPuzzle room) {
         for (int x : List.of(2, 5, 8)) {
-            ChiseledBookShelfBlockEntity shelf = (ChiseledBookShelfBlockEntity) level.getBlockEntity(room.at(x, 3, 11));
+            ChiseledBookShelfBlockEntity shelf =
+                    (ChiseledBookShelfBlockEntity) level.getBlockEntity(room.at(x, 3, 11));
             shelf.setItem(5, new ItemStack(Items.BOOK));
         }
     }
 
     /**
-     * A lock that refuses a player knocks once, however often they click it: ten clicks inside half a second are one
-     * knock, a click after the interval knocks again, and a key that opens the lock clunks.
+     * A lock that refuses a player knocks once, however often they click it: ten clicks inside half
+     * a second are one knock, a click after the interval knocks again, and a key that opens the
+     * lock clunks.
      */
     public static void lockRefusalsKnockOncePerHalfSecond(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         BlockPos chest = helper.absolutePos(new BlockPos(3, 2, 3));
         level.setBlock(chest, Blocks.CHEST.defaultBlockState(), 3);
-        DungeonLockManager.applyPlanForPiece(level,
+        DungeonLockManager.applyPlanForPiece(
+                level,
                 new DungeonLockPlan(List.of(chest.asLong()), List.of(), List.of(), List.of()),
                 BoundingBox.fromCorners(chest, chest));
         ServerPlayer player = joinMockPlayer(helper, chest.offset(1, 0, 0));
         EmbeddedChannel channel = channelOf(player);
 
         for (int click = 0; click < 10; click++) {
-            helper.assertTrue(DungeonLockManager.useBlock(player, level, chest) == InteractionResult.FAIL,
+            helper.assertTrue(
+                    DungeonLockManager.useBlock(player, level, chest) == InteractionResult.FAIL,
                     "A rusted lock must refuse a player without a key");
         }
         List<ClientboundSoundPacket> knocks = sounds(channel);
-        helper.assertTrue(knocks.size() == 1,
+        helper.assertTrue(
+                knocks.size() == 1,
                 "Ten clicks inside half a second must knock once, heard " + knocks.size());
-        helper.assertTrue(knocks.getFirst().getSound().value() == SoundEvents.CHEST_LOCKED,
-                "A refusal must knock on the locked-chest sound, got " + knocks.getFirst().getSound());
+        helper.assertTrue(
+                knocks.getFirst().getSound().value() == SoundEvents.CHEST_LOCKED,
+                "A refusal must knock on the locked-chest sound, got "
+                        + knocks.getFirst().getSound());
 
-        helper.runAfterDelay(DungeonLockManager.REFUSAL_SOUND_INTERVAL_TICKS + 1, () -> {
-            clear(channel);
-            DungeonLockManager.useBlock(player, level, chest);
-            helper.assertTrue(sounds(channel).size() == 1, "A click after the interval must knock once more");
-            clear(channel);
-            player.getInventory().setItem(0, DungeonKeyType.RUSTED.createStack());
-            helper.assertTrue(DungeonLockManager.useBlock(player, level, chest) != InteractionResult.FAIL,
-                    "A rusted key must open a rusted lock");
-            List<ClientboundSoundPacket> unlocked = sounds(channel);
-            helper.assertTrue(unlocked.size() == 1
-                            && unlocked.getFirst().getSound().value() == SoundEvents.VAULT_OPEN_SHUTTER,
-                    "A key opening a lock must clunk on the vault-shutter sound, heard " + unlocked);
-            leaveMockPlayers(helper, player);
-            helper.succeed();
-        });
+        helper.runAfterDelay(
+                DungeonLockManager.REFUSAL_SOUND_INTERVAL_TICKS + 1,
+                () -> {
+                    clear(channel);
+                    DungeonLockManager.useBlock(player, level, chest);
+                    helper.assertTrue(
+                            sounds(channel).size() == 1,
+                            "A click after the interval must knock once more");
+                    clear(channel);
+                    player.getInventory().setItem(0, DungeonKeyType.RUSTED.createStack());
+                    helper.assertTrue(
+                            DungeonLockManager.useBlock(player, level, chest)
+                                    != InteractionResult.FAIL,
+                            "A rusted key must open a rusted lock");
+                    List<ClientboundSoundPacket> unlocked = sounds(channel);
+                    helper.assertTrue(
+                            unlocked.size() == 1
+                                    && unlocked.getFirst().getSound().value()
+                                            == SoundEvents.VAULT_OPEN_SHUTTER,
+                            "A key opening a lock must clunk on the vault-shutter sound, heard "
+                                    + unlocked);
+                    leaveMockPlayers(helper, player);
+                    helper.succeed();
+                });
     }
 
     /**
-     * A player joined through the server's own player list, on an embedded connection, standing at {@code seat}; its
-     * packets are the channel {@link #channelOf} returns.
+     * A player joined through the server's own player list, on an embedded connection, standing at
+     * {@code seat}; its packets are the channel {@link #channelOf} returns.
      */
     @SuppressWarnings("removal")
     private static ServerPlayer joinMockPlayer(GameTestHelper helper, BlockPos seat) {
@@ -1491,13 +2357,15 @@ public final class DungeonGameTestSuite {
     /** The packets the server sent {@code player}: its embedded client connection keeps them. */
     private static EmbeddedChannel channelOf(ServerPlayer player) {
         try {
-            return (EmbeddedChannel) fieldValue(fieldValue(player.connection, "connection"), "channel");
+            return (EmbeddedChannel)
+                    fieldValue(fieldValue(player.connection, "connection"), "channel");
         } catch (ReflectiveOperationException exception) {
             throw new IllegalStateException("Cannot reach a mock player's connection", exception);
         }
     }
 
-    private static Object fieldValue(Object target, String name) throws ReflectiveOperationException {
+    private static Object fieldValue(Object target, String name)
+            throws ReflectiveOperationException {
         for (Class<?> type = target.getClass(); type != null; type = type.getSuperclass()) {
             try {
                 Field field = type.getDeclaredField(name);
@@ -1541,57 +2409,97 @@ public final class DungeonGameTestSuite {
         List<ClientboundSoundPacket> notes = new ArrayList<>();
         for (ClientboundSoundPacket sound : sounds(channel)) {
             SoundEvent event = sound.getSound().value();
-            if (event == SoundEvents.NOTE_BLOCK_BIT.value() || event == SoundEvents.NOTE_BLOCK_PLING.value()) {
+            if (event == SoundEvents.NOTE_BLOCK_BIT.value()
+                    || event == SoundEvents.NOTE_BLOCK_PLING.value()) {
                 notes.add(sound);
             }
         }
         return notes;
     }
 
-    /** The note-block note index that sounds at {@code pitch}, the inverse of {@link NoteBlock#getPitchFromNote}. */
+    /**
+     * The note-block note index that sounds at {@code pitch}, the inverse of {@link
+     * NoteBlock#getPitchFromNote}.
+     */
     private static int noteOf(float pitch) {
         return (int) Math.round(12.0 + 12.0 * Math.log(pitch) / Math.log(2.0));
     }
 
-    /** Ticks a puzzle's circuit gets to settle: its lanes hold comparators and the gate two repeaters. */
+    /**
+     * Ticks a puzzle's circuit gets to settle: its lanes hold comparators and the gate two
+     * repeaters.
+     */
     private static final int SETTLE_TICKS = 30;
 
     private static final AtomicInteger PUZZLE_SLOTS = new AtomicInteger();
     private static final int PUZZLE_RUN_X = 12288 + 1024 * new Random().nextInt(4096);
 
-    private static PlacedPuzzle placePuzzle(GameTestHelper helper, DungeonPuzzleRooms.Puzzle puzzle, Rotation rotation) {
+    private static PlacedPuzzle placePuzzle(
+            GameTestHelper helper, DungeonPuzzleRooms.Puzzle puzzle, Rotation rotation) {
         ServerLevel level = helper.getLevel();
         // Sculk dungeons are the only ones whose room pool includes the stealth room.
-        ResourceKey<StructureTemplatePool> poolKey = RegistryKeyUtils.create(
-                Registries.TEMPLATE_POOL, RegistryKeyUtils.getKeyString(DungeonTheme.SCULK, DungeonTier.TIER_1) + "/hallway/room");
-        StructurePoolElement element = level.registryAccess().lookupOrThrow(Registries.TEMPLATE_POOL).getOrThrow(poolKey).value()
-                .getShuffledTemplates(RandomSource.create(0)).stream()
-                .filter(candidate -> candidate instanceof VariantSinglePoolElement variant && variant.templateLocation().equals(puzzle.template()))
-                .findFirst()
-                .orElseThrow(() -> new AssertionError("The sculk room pool must offer " + puzzle));
-        // Far from the test grid, each room in its own chunks, so one test releasing its chunks never stops another's.
-        // The test world is kept between runs, so every run builds in fresh chunks, away from the last run's frames.
+        ResourceKey<StructureTemplatePool> poolKey =
+                RegistryKeyUtils.create(
+                        Registries.TEMPLATE_POOL,
+                        RegistryKeyUtils.getKeyString(DungeonTheme.SCULK, DungeonTier.TIER_1)
+                                + "/hallway/room");
+        StructurePoolElement element =
+                level
+                        .registryAccess()
+                        .lookupOrThrow(Registries.TEMPLATE_POOL)
+                        .getOrThrow(poolKey)
+                        .value()
+                        .getShuffledTemplates(RandomSource.create(0))
+                        .stream()
+                        .filter(
+                                candidate ->
+                                        candidate instanceof VariantSinglePoolElement variant
+                                                && variant.templateLocation()
+                                                        .equals(puzzle.template()))
+                        .findFirst()
+                        .orElseThrow(
+                                () ->
+                                        new AssertionError(
+                                                "The sculk room pool must offer " + puzzle));
+        // Far from the test grid, each room in its own chunks, so one test releasing its chunks
+        // never stops another's.
+        // The test world is kept between runs, so every run builds in fresh chunks, away from the
+        // last run's frames.
         int slot = PUZZLE_SLOTS.getAndIncrement();
-        BlockPos origin = new BlockPos(PUZZLE_RUN_X + 64 * (slot % 16), 100, 12288 + 64 * (slot / 16));
-        BoundingBox box = element.getBoundingBox(level.getStructureTemplateManager(), origin, rotation);
+        BlockPos origin =
+                new BlockPos(PUZZLE_RUN_X + 64 * (slot % 16), 100, 12288 + 64 * (slot / 16));
+        BoundingBox box =
+                element.getBoundingBox(level.getStructureTemplateManager(), origin, rotation);
         forceChunks(level, box, true);
-        // A chunk only ticks blocks and entities once its eight neighbours are loaded too. Load them now rather than
-        // leave them to asynchronous worldgen, which a sprinting GameTest server can outrun by the whole test.
+        // A chunk only ticks blocks and entities once its eight neighbours are loaded too. Load
+        // them now rather than
+        // leave them to asynchronous worldgen, which a sprinting GameTest server can outrun by the
+        // whole test.
         for (int x = (box.minX() >> 4) - 1; x <= (box.maxX() >> 4) + 1; x++) {
             for (int z = (box.minZ() >> 4) - 1; z <= (box.maxZ() >> 4) + 1; z++) {
                 level.getChunk(x, z);
             }
         }
-        element.place(level.getStructureTemplateManager(), level, level.structureManager(), level.getChunkSource().getGenerator(),
-                origin, origin, rotation, box, RandomSource.create(0), LiquidSettings.IGNORE_WATERLOGGING, false);
+        element.place(
+                level.getStructureTemplateManager(),
+                level,
+                level.structureManager(),
+                level.getChunkSource().getGenerator(),
+                origin,
+                origin,
+                rotation,
+                box,
+                RandomSource.create(0),
+                LiquidSettings.IGNORE_WATERLOGGING,
+                false);
         return new PlacedPuzzle(level, puzzle, origin, rotation, box);
     }
 
     /**
-     * Runs {@code then} once every chunk of the room ticks blocks and entities. Puzzles answer through scheduled
-     * redstone, fluid and entity ticks; on a fresh chunk those wait until the chunk is promoted to ticking, and a
-     * sprinting GameTest server would spend the test's tick window before that. Each waiting tick is padded to a real
-     * server's 50 ms.
+     * Runs {@code then} once every chunk of the room ticks blocks and entities. Puzzles answer
+     * through scheduled redstone, fluid and entity ticks; on a fresh chunk those wait until the
+     * chunk is promoted to ticking, and a sprinting GameTest server would spend the test's tick
+     * window before that. Each waiting tick is padded to a real server's 50 ms.
      */
     private static void whenTicking(GameTestHelper helper, PlacedPuzzle room, Runnable then) {
         ServerLevel level = room.level();
@@ -1599,7 +2507,8 @@ public final class DungeonGameTestSuite {
         for (int x = box.minX() >> 4; x <= box.maxX() >> 4; x++) {
             for (int z = box.minZ() >> 4; z <= box.maxZ() >> 4; z++) {
                 if (!level.shouldTickBlocksAt(ChunkPos.pack(x, z))
-                        || !level.isPositionEntityTicking(new BlockPos(x << 4, box.minY(), z << 4))) {
+                        || !level.isPositionEntityTicking(
+                                new BlockPos(x << 4, box.minY(), z << 4))) {
                     LockSupport.parkNanos(50_000_000L);
                     helper.runAfterDelay(1, () -> whenTicking(helper, room, then));
                     return;
@@ -1618,7 +2527,11 @@ public final class DungeonGameTestSuite {
     }
 
     private static void use(ServerLevel level, Player player, BlockPos pos) {
-        level.getBlockState(pos).useWithoutItem(level, player, new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false));
+        level.getBlockState(pos)
+                .useWithoutItem(
+                        level,
+                        player,
+                        new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false));
     }
 
     private static void shootAt(ServerLevel level, PlacedPuzzle room, int x) {
@@ -1630,14 +2543,29 @@ public final class DungeonGameTestSuite {
         level.addFreshEntity(arrow);
     }
 
-    private record PlacedPuzzle(ServerLevel level, DungeonPuzzleRooms.Puzzle puzzle, BlockPos origin, Rotation rotation, BoundingBox box) {
+    private record PlacedPuzzle(
+            ServerLevel level,
+            DungeonPuzzleRooms.Puzzle puzzle,
+            BlockPos origin,
+            Rotation rotation,
+            BoundingBox box) {
         BlockPos at(int x, int y, int z) {
-            return StructureTemplate.calculateRelativePosition(new StructurePlaceSettings().setRotation(rotation), new BlockPos(x, y, z)).offset(origin);
+            return StructureTemplate.calculateRelativePosition(
+                            new StructurePlaceSettings().setRotation(rotation),
+                            new BlockPos(x, y, z))
+                    .offset(origin);
         }
 
         /** The room's reward chest, wherever the template puts it in the piece. */
         BlockPos chest() {
-            for (BlockPos pos : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
+            for (BlockPos pos :
+                    BlockPos.betweenClosed(
+                            box.minX(),
+                            box.minY(),
+                            box.minZ(),
+                            box.maxX(),
+                            box.maxY(),
+                            box.maxZ())) {
                 if (level.getBlockState(pos).getBlock() instanceof ChestBlock) {
                     return pos.immutable();
                 }
@@ -1654,7 +2582,8 @@ public final class DungeonGameTestSuite {
         }
     }
 
-    private static void killWith(GameTestHelper helper, Player player, ItemStack weapon, BlockPos pos) {
+    private static void killWith(
+            GameTestHelper helper, Player player, ItemStack weapon, BlockPos pos) {
         Pig victim = helper.spawnWithNoFreeWill(EntityTypes.PIG, pos);
         victim.setHealth(0.1F);
         player.snapTo(helper.absoluteVec(Vec3.atBottomCenterOf(pos)));
@@ -1669,11 +2598,14 @@ public final class DungeonGameTestSuite {
     }
 
     private static boolean struck(LivingEntity entity, DungeonEnchantments.Nova nova) {
-        return nova.ignites() ? entity.getRemainingFireTicks() > 0 : nova.effects().stream().allMatch(entity::hasEffect);
+        return nova.ignites()
+                ? entity.getRemainingFireTicks() > 0
+                : nova.effects().stream().allMatch(entity::hasEffect);
     }
 
     private static double armorOf(ItemStack stack, EquipmentSlot slot) {
-        return stack.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY).compute(Attributes.ARMOR, 0.0, slot);
+        return stack.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY)
+                .compute(Attributes.ARMOR, 0.0, slot);
     }
 
     private static ItemStack anvil(Player player, ItemStack input, ItemStack addition) {
@@ -1690,7 +2622,11 @@ public final class DungeonGameTestSuite {
         return stored.toImmutable();
     }
 
-    private static ItemStack enchanted(HolderLookup.RegistryLookup<Enchantment> enchantments, Item item, ResourceKey<Enchantment> key, int level) {
+    private static ItemStack enchanted(
+            HolderLookup.RegistryLookup<Enchantment> enchantments,
+            Item item,
+            ResourceKey<Enchantment> key,
+            int level) {
         ItemStack stack = new ItemStack(item);
         stack.enchant(enchantments.getOrThrow(key), level);
         return stack;
@@ -1712,22 +2648,32 @@ public final class DungeonGameTestSuite {
     }
 
     /** Places {@code piece} and records its locks; returns how many pieces were placed (0 or 1). */
-    private static int place(ServerLevel level, StagedDungeonLayout layout, StagedDungeonPieceSpec piece) {
-        int placed = StagedDungeonGenerationManager.placeSynchronously(level, List.of(piece), LiquidSettings.IGNORE_WATERLOGGING);
+    private static int place(
+            ServerLevel level, StagedDungeonLayout layout, StagedDungeonPieceSpec piece) {
+        int placed =
+                StagedDungeonGenerationManager.placeSynchronously(
+                        level, List.of(piece), LiquidSettings.IGNORE_WATERLOGGING);
         DungeonLockManager.applyPlanForPiece(level, layout.lockPlan(), piece.boundingBox());
         return placed;
     }
 
-    private static List<StagedDungeonPieceSpec> pieces(StagedDungeonLayout layout, Identifier template) {
+    private static List<StagedDungeonPieceSpec> pieces(
+            StagedDungeonLayout layout, Identifier template) {
         return layout.pieces().stream()
-                .filter(piece -> piece.element() instanceof VariantSinglePoolElement variant && variant.templateLocation().equals(template))
+                .filter(
+                        piece ->
+                                piece.element() instanceof VariantSinglePoolElement variant
+                                        && variant.templateLocation().equals(template))
                 .toList();
     }
 
     private static List<ResourceKey<LootTable>> chestLoot(ServerLevel level, BoundingBox box) {
         List<ResourceKey<LootTable>> lootTables = new ArrayList<>();
-        for (BlockPos pos : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
-            if (level.getBlockEntity(pos) instanceof ChestBlockEntity chest && chest.getLootTable() != null) {
+        for (BlockPos pos :
+                BlockPos.betweenClosed(
+                        box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
+            if (level.getBlockEntity(pos) instanceof ChestBlockEntity chest
+                    && chest.getLootTable() != null) {
                 lootTables.add(chest.getLootTable());
             }
         }
@@ -1741,7 +2687,8 @@ public final class DungeonGameTestSuite {
     private static List<DungeonTier> lootSequence(long seed) {
         Random random = new Random(seed);
         List<DungeonTier> result = new ArrayList<>();
-        for (DungeonTier tier : DungeonTier.values()) for (int roll = 0; roll < 32; roll++) result.add(tier.randomLootTier(random));
+        for (DungeonTier tier : DungeonTier.values())
+            for (int roll = 0; roll < 32; roll++) result.add(tier.randomLootTier(random));
         return result;
     }
 

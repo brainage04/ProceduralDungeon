@@ -9,14 +9,13 @@ import net.minecraft.commands.synchronization.SuggestionProviders;
 import net.minecraft.resources.Identifier;
 
 public class ModSuggestionProviders {
-    public static final SuggestionProvider<SharedSuggestionProvider> DUNGEON_THEMES = SuggestionProviders.register(
-            Identifier.fromNamespaceAndPath(ProceduralDungeon.MOD_ID, "dungeon_themes"),
-            (context, builder) -> SharedSuggestionProvider.suggestResource(
-                    Arrays.stream(DungeonTheme.values()),
-                    builder,
-                    DungeonTheme::getId,
-                    DungeonTheme::getName
-            )
-    );
-
+    public static final SuggestionProvider<SharedSuggestionProvider> DUNGEON_THEMES =
+            SuggestionProviders.register(
+                    Identifier.fromNamespaceAndPath(ProceduralDungeon.MOD_ID, "dungeon_themes"),
+                    (context, builder) ->
+                            SharedSuggestionProvider.suggestResource(
+                                    Arrays.stream(DungeonTheme.values()),
+                                    builder,
+                                    DungeonTheme::getId,
+                                    DungeonTheme::getName));
 }

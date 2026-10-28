@@ -18,11 +18,15 @@ import net.minecraft.world.item.enchantment.ItemEnchantments;
 
 /**
  * Grindstone salvage on top of the vanilla recipes:
+ *
  * <ul>
- *     <li>an enchanted item and a plain book make an enchanted book of the item's enchantments; the item keeps
- *     its curses and loses the rest, and the book costs one experience level per enchantment level (at most 30);</li>
- *     <li>an item carrying dungeon bonuses, alone, makes a {@link RelicEssence}; the item keeps everything else.</li>
+ *   <li>an enchanted item and a plain book make an enchanted book of the item's enchantments; the
+ *       item keeps its curses and loses the rest, and the book costs one experience level per
+ *       enchantment level (at most 30);
+ *   <li>an item carrying dungeon bonuses, alone, makes a {@link RelicEssence}; the item keeps
+ *       everything else.
  * </ul>
+ *
  * The inputs are never destroyed: taking the result strips the item in place.
  */
 public final class DungeonSalvage {
@@ -50,7 +54,8 @@ public final class DungeonSalvage {
         }
         ItemEnchantments.Mutable extracted = new ItemEnchantments.Mutable(ItemEnchantments.EMPTY);
         int levels = 0;
-        for (var entry : item.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY).entrySet()) {
+        for (var entry :
+                item.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY).entrySet()) {
             Holder<Enchantment> enchantment = entry.getKey();
             if (!enchantment.is(EnchantmentTags.CURSE)) {
                 extracted.set(enchantment, entry.getIntValue());
@@ -66,10 +71,11 @@ public final class DungeonSalvage {
     }
 
     /**
-     * Replaces the grindstone's input and result slots with ones that also accept salvage inputs and settle salvage
-     * results, deferring to the vanilla slots otherwise.
+     * Replaces the grindstone's input and result slots with ones that also accept salvage inputs
+     * and settle salvage results, deferring to the vanilla slots otherwise.
      */
-    public static void wrapGrindstoneSlots(NonNullList<Slot> slots, Container inputs, ContainerLevelAccess access) {
+    public static void wrapGrindstoneSlots(
+            NonNullList<Slot> slots, Container inputs, ContainerLevelAccess access) {
         for (int index = 0; index < 2; index++) {
             slots.set(index, new InputSlot(slots.get(index)));
         }
@@ -77,8 +83,8 @@ public final class DungeonSalvage {
     }
 
     /**
-     * A salvage result costing {@code cost} levels. {@code itemSlot} is the item being stripped; {@code bookSlot} is the
-     * consumed book, or -1 when the result is an essence.
+     * A salvage result costing {@code cost} levels. {@code itemSlot} is the item being stripped;
+     * {@code bookSlot} is the consumed book, or -1 when the result is an essence.
      */
     public record Grind(ItemStack result, int cost, int itemSlot, int bookSlot) {
         public boolean affordable(Player player) {
@@ -91,8 +97,13 @@ public final class DungeonSalvage {
                 inputs.setItem(itemSlot, RelicEssence.strip(item));
             } else {
                 ItemStack stripped = item.copy();
-                ItemEnchantments remaining = EnchantmentHelper.updateEnchantments(
-                        stripped, enchantments -> enchantments.removeIf(enchantment -> !enchantment.is(EnchantmentTags.CURSE)));
+                ItemEnchantments remaining =
+                        EnchantmentHelper.updateEnchantments(
+                                stripped,
+                                enchantments ->
+                                        enchantments.removeIf(
+                                                enchantment ->
+                                                        !enchantment.is(EnchantmentTags.CURSE)));
                 int repairCost = 0;
                 for (int i = 0; i < remaining.size(); i++) {
                     repairCost = AnvilMenu.calculateIncreasedRepairCost(repairCost);
@@ -118,7 +129,9 @@ public final class DungeonSalvage {
 
         @Override
         public boolean mayPlace(ItemStack stack) {
-            return vanilla.mayPlace(stack) || stack.is(Items.BOOK) || RelicEssence.hasBonuses(stack);
+            return vanilla.mayPlace(stack)
+                    || stack.is(Items.BOOK)
+                    || RelicEssence.hasBonuses(stack);
         }
     }
 
@@ -146,7 +159,9 @@ public final class DungeonSalvage {
 
         @Override
         public boolean mayPickup(Player player) {
-            return current().map(grind -> grind.affordable(player)).orElseGet(() -> vanilla.mayPickup(player));
+            return current()
+                    .map(grind -> grind.affordable(player))
+                    .orElseGet(() -> vanilla.mayPickup(player));
         }
 
         @Override

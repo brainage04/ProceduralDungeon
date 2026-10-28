@@ -23,19 +23,34 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public class DoorBlockMixin {
     /** Redstone must not open a locked door. */
     @Inject(method = "neighborChanged", at = @At("HEAD"), cancellable = true)
-    private void proceduralDungeon$holdLockedDoor(BlockState state, Level level, BlockPos pos, Block source,
-                                                 Orientation orientation, boolean moved, CallbackInfo ci) {
-        if (level instanceof ServerLevel serverLevel && DungeonLockManager.isDoorLocked(serverLevel, pos)) {
+    private void proceduralDungeon$holdLockedDoor(
+            BlockState state,
+            Level level,
+            BlockPos pos,
+            Block source,
+            Orientation orientation,
+            boolean moved,
+            CallbackInfo ci) {
+        if (level instanceof ServerLevel serverLevel
+                && DungeonLockManager.isDoorLocked(serverLevel, pos)) {
             ci.cancel();
         }
     }
 
     /** Losing the block underneath (or the other half) must not pop a locked door off. */
     @Inject(method = "updateShape", at = @At("RETURN"), cancellable = true)
-    private void proceduralDungeon$keepLockedDoorStanding(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos,
-                                                         Direction direction, BlockPos neighborPos, BlockState neighborState,
-                                                         RandomSource random, CallbackInfoReturnable<BlockState> cir) {
-        if (!cir.getReturnValue().is(state.getBlock()) && level instanceof ServerLevel serverLevel
+    private void proceduralDungeon$keepLockedDoorStanding(
+            BlockState state,
+            LevelReader level,
+            ScheduledTickAccess ticks,
+            BlockPos pos,
+            Direction direction,
+            BlockPos neighborPos,
+            BlockState neighborState,
+            RandomSource random,
+            CallbackInfoReturnable<BlockState> cir) {
+        if (!cir.getReturnValue().is(state.getBlock())
+                && level instanceof ServerLevel serverLevel
                 && DungeonLockManager.isDoorLocked(serverLevel, pos)) {
             cir.setReturnValue(state);
         }

@@ -16,9 +16,7 @@ import net.minecraft.nbt.IntTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtIo;
 
-/**
- * Builds structure template NBT block by block for generated dungeon pieces.
- */
+/** Builds structure template NBT block by block for generated dungeon pieces. */
 final class StructureBuilder {
     static final int MAX_STRUCTURE_BLOCK_AXIS = 48;
 
@@ -30,10 +28,12 @@ final class StructureBuilder {
     private final Map<String, CompoundTag> blocks = new LinkedHashMap<>();
 
     StructureBuilder(int xSize, int ySize, int zSize) {
-        if (xSize > MAX_STRUCTURE_BLOCK_AXIS || ySize > MAX_STRUCTURE_BLOCK_AXIS || zSize > MAX_STRUCTURE_BLOCK_AXIS) {
+        if (xSize > MAX_STRUCTURE_BLOCK_AXIS
+                || ySize > MAX_STRUCTURE_BLOCK_AXIS
+                || zSize > MAX_STRUCTURE_BLOCK_AXIS) {
             throw new IllegalStateException(
-                    "Generated structure exceeds the Structure Block limit: %dx%dx%d".formatted(xSize, ySize, zSize)
-            );
+                    "Generated structure exceeds the Structure Block limit: %dx%dx%d"
+                            .formatted(xSize, ySize, zSize));
         }
         this.xSize = xSize;
         this.ySize = ySize;
@@ -48,7 +48,8 @@ final class StructureBuilder {
         blockEntity(x, y, z, name, properties, null);
     }
 
-    void blockEntity(int x, int y, int z, String name, Map<String, String> properties, CompoundTag nbt) {
+    void blockEntity(
+            int x, int y, int z, String name, Map<String, String> properties, CompoundTag nbt) {
         if (x < 0 || x >= xSize || y < 0 || y >= ySize || z < 0 || z >= zSize) {
             return;
         }
@@ -66,7 +67,16 @@ final class StructureBuilder {
         }
     }
 
-    void jigsaw(int x, int y, int z, String orientation, String name, String pool, String target, String finalState, String joint) {
+    void jigsaw(
+            int x,
+            int y,
+            int z,
+            String orientation,
+            String name,
+            String pool,
+            String target,
+            String finalState,
+            String joint) {
         CompoundTag nbt = new CompoundTag();
         nbt.put("components", new CompoundTag());
         nbt.putString("joint", joint);
@@ -81,7 +91,8 @@ final class StructureBuilder {
     }
 
     /**
-     * A data structure block; the placement processors remove it and the metadata is handled in code.
+     * A data structure block; the placement processors remove it and the metadata is handled in
+     * code.
      */
     void dataMarker(int x, int y, int z, String metadata) {
         CompoundTag nbt = new CompoundTag();
@@ -94,7 +105,8 @@ final class StructureBuilder {
 
     CompoundTag build() {
         CompoundTag structure = new CompoundTag();
-        structure.putInt("DataVersion", SharedConstants.getCurrentVersion().dataVersion().version());
+        structure.putInt(
+                "DataVersion", SharedConstants.getCurrentVersion().dataVersion().version());
         structure.put("size", intList(xSize, ySize, zSize));
         structure.put("entities", new ListTag());
 
@@ -122,16 +134,18 @@ final class StructureBuilder {
     }
 
     static CompletableFuture<?> save(CachedOutput writer, CompoundTag nbt, Path path) {
-        return CompletableFuture.runAsync(() -> {
-            try {
-                ByteArrayOutputStream output = new ByteArrayOutputStream();
-                NbtIo.writeCompressed(nbt, output);
-                byte[] bytes = output.toByteArray();
-                writer.writeIfNeeded(path, bytes, Hashing.sha256().hashBytes(bytes));
-            } catch (IOException e) {
-                throw new IllegalStateException("Failed to write generated structure: " + path, e);
-            }
-        });
+        return CompletableFuture.runAsync(
+                () -> {
+                    try {
+                        ByteArrayOutputStream output = new ByteArrayOutputStream();
+                        NbtIo.writeCompressed(nbt, output);
+                        byte[] bytes = output.toByteArray();
+                        writer.writeIfNeeded(path, bytes, Hashing.sha256().hashBytes(bytes));
+                    } catch (IOException e) {
+                        throw new IllegalStateException(
+                                "Failed to write generated structure: " + path, e);
+                    }
+                });
     }
 
     private int paletteIndex(PaletteState state) {
@@ -166,9 +180,10 @@ final class StructureBuilder {
 
     private record PaletteState(String name, Map<String, String> properties) {
         /**
-         * A block state as 26.3 writes it: {@code id} and {@code properties} (the block state codec's own names). A
-         * template that carries the current data version is not run through the field-name datafixer, so the older
-         * {@code Name}/{@code Properties} spelling would load as air.
+         * A block state as 26.3 writes it: {@code id} and {@code properties} (the block state
+         * codec's own names). A template that carries the current data version is not run through
+         * the field-name datafixer, so the older {@code Name}/{@code Properties} spelling would
+         * load as air.
          */
         private CompoundTag toTag() {
             CompoundTag tag = new CompoundTag();

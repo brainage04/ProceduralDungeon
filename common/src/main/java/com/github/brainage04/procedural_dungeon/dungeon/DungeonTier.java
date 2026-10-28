@@ -15,11 +15,11 @@ public enum DungeonTier {
     TIER_5;
 
     private static final int[][] LOOT_TIER_WEIGHTS = {
-            {80, 16, 4, 0, 0},
-            {12, 70, 15, 3, 0},
-            {3, 12, 70, 12, 3},
-            {0, 3, 12, 70, 15},
-            {0, 0, 4, 16, 80}
+        {80, 16, 4, 0, 0},
+        {12, 70, 15, 3, 0},
+        {3, 12, 70, 12, 3},
+        {0, 3, 12, 70, 15},
+        {0, 0, 4, 16, 80}
     };
 
     public int tier;
@@ -48,9 +48,16 @@ public enum DungeonTier {
     public int spawnerRequiredPlayerRange;
     public int spawnerSpawnCount;
     public int spawnerSpawnRange;
-    /** Hostile mobs one spawner piece may hold; its spawners share it as their MaxNearbyEntities. */
+
+    /**
+     * Hostile mobs one spawner piece may hold; its spawners share it as their MaxNearbyEntities.
+     */
     public int spawnerRoomMobCap;
-    /** Hostile mobs allowed around any dungeon spawner before it stops spawning; see DungeonSpawnerCaps. */
+
+    /**
+     * Hostile mobs allowed around any dungeon spawner before it stops spawning; see
+     * DungeonSpawnerCaps.
+     */
     public int spawnerAreaMobCap;
 
     static {

@@ -15,17 +15,15 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Holds soulbound items back from the death drop; they stay in the dead player's inventory until respawn. Only where
- * {@link DungeonSwitches#globalMechanics} allows it in the level the player died in.
+ * Holds soulbound items back from the death drop; they stay in the dead player's inventory until
+ * respawn. Only where {@link DungeonSwitches#globalMechanics} allows it in the level the player
+ * died in.
  */
 @Mixin(Inventory.class)
 public class InventoryMixin {
-    @Shadow
-    @Final
-    public Player player;
+    @Shadow @Final public Player player;
 
-    @Unique
-    private Map<Integer, ItemStack> proceduralDungeon$soulbound = Map.of();
+    @Unique private Map<Integer, ItemStack> proceduralDungeon$soulbound = Map.of();
 
     @Inject(method = "dropAll", at = @At("HEAD"))
     private void proceduralDungeon$holdBackSoulbound(CallbackInfo ci) {

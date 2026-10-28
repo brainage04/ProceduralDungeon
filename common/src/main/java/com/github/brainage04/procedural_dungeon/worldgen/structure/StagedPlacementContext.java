@@ -1,15 +1,13 @@
 package com.github.brainage04.procedural_dungeon.worldgen.structure;
 
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.AABB;
-
 import org.jspecify.annotations.Nullable;
-
-import java.util.List;
-import java.util.Set;
-import java.util.UUID;
 
 /**
  * The staged job and piece a placement belongs to. Entities the placement spawns carry {@link
@@ -17,8 +15,8 @@ import java.util.UUID;
  * inside the dungeon is skipped, so a resumed job never adds a second guardian or frame.
  *
  * <p>It also carries the build's {@link DungeonBlockRecords} to the placement processors, and
- * whether the piece is a puzzle room or a progression room, whose free-standing blocks belong to the
- * dungeon and must not be treated as decorations.
+ * whether the piece is a puzzle room or a progression room, whose free-standing blocks belong to
+ * the dungeon and must not be treated as decorations.
  *
  * @param search where to look for an existing tagged entity: the dungeon's bounds (guardians can
  *     wander)

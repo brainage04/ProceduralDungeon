@@ -60,50 +60,94 @@ import net.minecraft.world.level.storage.loot.providers.number.floats.ContextFlo
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Enchantments only found in dungeon reward chests. They are plain data-driven enchantments, so vanilla clients receive
- * them through registry sync; their names are literal text because clients have no translations for them. None of
- * them are in the enchanting-table, trading, or random-loot tags.
+ * Enchantments only found in dungeon reward chests. They are plain data-driven enchantments, so
+ * vanilla clients receive them through registry sync; their names are literal text because clients
+ * have no translations for them. None of them are in the enchanting-table, trading, or random-loot
+ * tags.
  */
 public final class DungeonEnchantments {
-    public static final TagKey<Item> AFFLICTION_ENCHANTABLE = TagKey.create(Registries.ITEM, ProceduralDungeon.of("enchantable/affliction"));
-    public static final TagKey<EntityType<?>> SENSITIVE_TO_BANE_OF_THE_DEEP = entityTag("sensitive_to_bane_of_the_deep");
-    public static final TagKey<EntityType<?>> SENSITIVE_TO_BANE_OF_THE_NETHER = entityTag("sensitive_to_bane_of_the_nether");
-    public static final TagKey<EntityType<?>> SENSITIVE_TO_BANE_OF_THE_END = entityTag("sensitive_to_bane_of_the_end");
-    public static final TagKey<EntityType<?>> SENSITIVE_TO_BANE_OF_ILLAGERS = entityTag("sensitive_to_bane_of_illagers");
-    /**
-     * The vanilla damage enchantments that enchant-with-levels loot may roll; unlike {@code #minecraft:exclusive_set/damage}
-     * it leaves out the dungeon banes, so those stay reward-only.
-     */
-    public static final TagKey<Enchantment> LOOT_DAMAGE_OPTIONS = TagKey.create(Registries.ENCHANTMENT, ProceduralDungeon.of("loot_options/damage"));
-    /**
-     * Volatile and Cataclysm both detonate the victim, so only one of them fits on a weapon.
-     */
-    public static final TagKey<Enchantment> DETONATION_EXCLUSIVE = TagKey.create(Registries.ENCHANTMENT, ProceduralDungeon.of("exclusive_set/detonation"));
+    public static final TagKey<Item> AFFLICTION_ENCHANTABLE =
+            TagKey.create(Registries.ITEM, ProceduralDungeon.of("enchantable/affliction"));
+    public static final TagKey<EntityType<?>> SENSITIVE_TO_BANE_OF_THE_DEEP =
+            entityTag("sensitive_to_bane_of_the_deep");
+    public static final TagKey<EntityType<?>> SENSITIVE_TO_BANE_OF_THE_NETHER =
+            entityTag("sensitive_to_bane_of_the_nether");
+    public static final TagKey<EntityType<?>> SENSITIVE_TO_BANE_OF_THE_END =
+            entityTag("sensitive_to_bane_of_the_end");
+    public static final TagKey<EntityType<?>> SENSITIVE_TO_BANE_OF_ILLAGERS =
+            entityTag("sensitive_to_bane_of_illagers");
 
-    public static final List<Bane> BANES = List.of(
-            new Bane(key("bane_of_the_deep"), "Bane of the Deep", Optional.of(SENSITIVE_TO_BANE_OF_THE_DEEP)),
-            new Bane(key("bane_of_the_nether"), "Bane of the Nether", Optional.of(SENSITIVE_TO_BANE_OF_THE_NETHER)),
-            new Bane(key("bane_of_the_end"), "Bane of the End", Optional.of(SENSITIVE_TO_BANE_OF_THE_END)),
-            new Bane(key("bane_of_illagers"), "Bane of Illagers", Optional.of(SENSITIVE_TO_BANE_OF_ILLAGERS)),
-            new Bane(key("duelist"), "Duelist", Optional.empty())
-    );
+    /**
+     * The vanilla damage enchantments that enchant-with-levels loot may roll; unlike {@code
+     * #minecraft:exclusive_set/damage} it leaves out the dungeon banes, so those stay reward-only.
+     */
+    public static final TagKey<Enchantment> LOOT_DAMAGE_OPTIONS =
+            TagKey.create(Registries.ENCHANTMENT, ProceduralDungeon.of("loot_options/damage"));
+
+    /** Volatile and Cataclysm both detonate the victim, so only one of them fits on a weapon. */
+    public static final TagKey<Enchantment> DETONATION_EXCLUSIVE =
+            TagKey.create(Registries.ENCHANTMENT, ProceduralDungeon.of("exclusive_set/detonation"));
+
+    public static final List<Bane> BANES =
+            List.of(
+                    new Bane(
+                            key("bane_of_the_deep"),
+                            "Bane of the Deep",
+                            Optional.of(SENSITIVE_TO_BANE_OF_THE_DEEP)),
+                    new Bane(
+                            key("bane_of_the_nether"),
+                            "Bane of the Nether",
+                            Optional.of(SENSITIVE_TO_BANE_OF_THE_NETHER)),
+                    new Bane(
+                            key("bane_of_the_end"),
+                            "Bane of the End",
+                            Optional.of(SENSITIVE_TO_BANE_OF_THE_END)),
+                    new Bane(
+                            key("bane_of_illagers"),
+                            "Bane of Illagers",
+                            Optional.of(SENSITIVE_TO_BANE_OF_ILLAGERS)),
+                    new Bane(key("duelist"), "Duelist", Optional.empty()));
     public static final ResourceKey<Enchantment> ANNIHILATION = key("annihilation");
 
-    public static final List<Affliction> AFFLICTIONS = List.of(
-            new Affliction(key("venom"), "Venom", MobEffects.POISON, 3.0F, 1.0F, true),
-            new Affliction(key("withering"), "Withering", MobEffects.WITHER, 3.0F, 1.0F, true),
-            new Affliction(key("crippling"), "Crippling", MobEffects.SLOWNESS, 2.0F, 1.0F, true),
-            new Affliction(key("blinding"), "Blinding", MobEffects.BLINDNESS, 1.5F, 1.0F, false),
-            new Affliction(key("eclipse"), "Eclipse", MobEffects.DARKNESS, 3.0F, 2.0F, false),
-            new Affliction(key("famine"), "Famine", MobEffects.HUNGER, 5.0F, 3.0F, true),
-            new Affliction(key("infestation"), "Infestation", MobEffects.INFESTED, 5.0F, 5.0F, false),
-            new Affliction(key("updraft"), "Updraft", MobEffects.LEVITATION, 0.5F, 0.5F, true),
-            new Affliction(key("drifting"), "Drifting", MobEffects.SLOW_FALLING, 3.0F, 2.0F, false),
-            new Affliction(key("sapping"), "Sapping", MobEffects.MINING_FATIGUE, 5.0F, 3.0F, true),
-            new Affliction(key("vertigo"), "Vertigo", MobEffects.NAUSEA, 4.0F, 2.0F, false),
-            new Affliction(key("oozing"), "Oozing", MobEffects.OOZING, 10.0F, 5.0F, false),
-            new Affliction(key("enfeebling"), "Enfeebling", MobEffects.WEAKNESS, 3.0F, 1.0F, true)
-    );
+    public static final List<Affliction> AFFLICTIONS =
+            List.of(
+                    new Affliction(key("venom"), "Venom", MobEffects.POISON, 3.0F, 1.0F, true),
+                    new Affliction(
+                            key("withering"), "Withering", MobEffects.WITHER, 3.0F, 1.0F, true),
+                    new Affliction(
+                            key("crippling"), "Crippling", MobEffects.SLOWNESS, 2.0F, 1.0F, true),
+                    new Affliction(
+                            key("blinding"), "Blinding", MobEffects.BLINDNESS, 1.5F, 1.0F, false),
+                    new Affliction(
+                            key("eclipse"), "Eclipse", MobEffects.DARKNESS, 3.0F, 2.0F, false),
+                    new Affliction(key("famine"), "Famine", MobEffects.HUNGER, 5.0F, 3.0F, true),
+                    new Affliction(
+                            key("infestation"),
+                            "Infestation",
+                            MobEffects.INFESTED,
+                            5.0F,
+                            5.0F,
+                            false),
+                    new Affliction(
+                            key("updraft"), "Updraft", MobEffects.LEVITATION, 0.5F, 0.5F, true),
+                    new Affliction(
+                            key("drifting"),
+                            "Drifting",
+                            MobEffects.SLOW_FALLING,
+                            3.0F,
+                            2.0F,
+                            false),
+                    new Affliction(
+                            key("sapping"), "Sapping", MobEffects.MINING_FATIGUE, 5.0F, 3.0F, true),
+                    new Affliction(key("vertigo"), "Vertigo", MobEffects.NAUSEA, 4.0F, 2.0F, false),
+                    new Affliction(key("oozing"), "Oozing", MobEffects.OOZING, 10.0F, 5.0F, false),
+                    new Affliction(
+                            key("enfeebling"),
+                            "Enfeebling",
+                            MobEffects.WEAKNESS,
+                            3.0F,
+                            1.0F,
+                            true));
 
     public static final ResourceKey<Enchantment> STORMCALLER = key("stormcaller");
     public static final ResourceKey<Enchantment> VOLATILE = key("volatile");
@@ -116,18 +160,35 @@ public final class DungeonEnchantments {
     public static final ResourceKey<Enchantment> SOULBOUND = key("soulbound");
 
     /**
-     * On-kill bursts that hit everything around the victim except the killer's allies. Vanilla enchantment effects have
-     * no area form, so {@link DungeonKillEffects} applies them; their enchantments carry no data-driven effects.
+     * On-kill bursts that hit everything around the victim except the killer's allies. Vanilla
+     * enchantment effects have no area form, so {@link DungeonKillEffects} applies them; their
+     * enchantments carry no data-driven effects.
      */
-    public static final List<Nova> NOVAS = List.of(
-            new Nova(key("pyre"), "Pyre", List.of(), true, ParticleTypes.FLAME, SoundEvents.FIRECHARGE_USE),
-            new Nova(key("plague"), "Plague", List.of(MobEffects.POISON), false, ParticleTypes.ITEM_SLIME, SoundEvents.SPLASH_POTION_BREAK),
-            new Nova(key("dread"), "Dread", List.of(MobEffects.WEAKNESS, MobEffects.SLOWNESS), false, ParticleTypes.SQUID_INK, SoundEvents.WITHER_SHOOT)
-    );
+    public static final List<Nova> NOVAS =
+            List.of(
+                    new Nova(
+                            key("pyre"),
+                            "Pyre",
+                            List.of(),
+                            true,
+                            ParticleTypes.FLAME,
+                            SoundEvents.FIRECHARGE_USE),
+                    new Nova(
+                            key("plague"),
+                            "Plague",
+                            List.of(MobEffects.POISON),
+                            false,
+                            ParticleTypes.ITEM_SLIME,
+                            SoundEvents.SPLASH_POTION_BREAK),
+                    new Nova(
+                            key("dread"),
+                            "Dread",
+                            List.of(MobEffects.WEAKNESS, MobEffects.SLOWNESS),
+                            false,
+                            ParticleTypes.SQUID_INK,
+                            SoundEvents.WITHER_SHOOT));
 
-    /**
-     * Beyond this horizontal distance a summoned lightning bolt cannot reach the attacker.
-     */
+    /** Beyond this horizontal distance a summoned lightning bolt cannot reach the attacker. */
     private static final double SAFE_LIGHTNING_DISTANCE = 4.0;
 
     private DungeonEnchantments() {}
@@ -160,179 +221,360 @@ public final class DungeonEnchantments {
         HolderSet<Item> afflictionWeapons = items.getOrThrow(AFFLICTION_ENCHANTABLE);
 
         for (Bane bane : BANES) {
-            EntityPredicate.Builder target = bane.sensitiveTo()
-                    .map(tag -> EntityPredicate.Builder.entity().entityType(EntityTypePredicate.of(entityTypes, tag)))
-                    .orElseGet(() -> EntityPredicate.Builder.entity().of(entityTypes, EntityTypes.PLAYER));
-            register(context, bane.key(), bane.name(), Enchantment.enchantment(Enchantment.definition(
-                            weapons, meleeWeapons, 1, 5,
-                            Enchantment.dynamicCost(5, 8), Enchantment.dynamicCost(25, 8), 4, EquipmentSlotGroup.MAINHAND))
-                    .exclusiveWith(enchantments.getOrThrow(EnchantmentTags.DAMAGE_EXCLUSIVE))
-                    .withEffect(
-                            EnchantmentEffectComponents.DAMAGE,
-                            new AddValue(LevelBasedValue.perLevel(2.5F)),
-                            LootItemEntityPropertyCondition.hasProperties(EntityTarget.THIS, target)
-                    ));
+            EntityPredicate.Builder target =
+                    bane.sensitiveTo()
+                            .map(
+                                    tag ->
+                                            EntityPredicate.Builder.entity()
+                                                    .entityType(
+                                                            EntityTypePredicate.of(
+                                                                    entityTypes, tag)))
+                            .orElseGet(
+                                    () ->
+                                            EntityPredicate.Builder.entity()
+                                                    .of(entityTypes, EntityTypes.PLAYER));
+            register(
+                    context,
+                    bane.key(),
+                    bane.name(),
+                    Enchantment.enchantment(
+                                    Enchantment.definition(
+                                            weapons,
+                                            meleeWeapons,
+                                            1,
+                                            5,
+                                            Enchantment.dynamicCost(5, 8),
+                                            Enchantment.dynamicCost(25, 8),
+                                            4,
+                                            EquipmentSlotGroup.MAINHAND))
+                            .exclusiveWith(
+                                    enchantments.getOrThrow(EnchantmentTags.DAMAGE_EXCLUSIVE))
+                            .withEffect(
+                                    EnchantmentEffectComponents.DAMAGE,
+                                    new AddValue(LevelBasedValue.perLevel(2.5F)),
+                                    LootItemEntityPropertyCondition.hasProperties(
+                                            EntityTarget.THIS, target)));
         }
 
         // Smite's potency against every target: the rarest reward, only in boss chests.
-        register(context, ANNIHILATION, "Annihilation", Enchantment.enchantment(Enchantment.definition(
-                        weapons, meleeWeapons, 1, 5,
-                        Enchantment.dynamicCost(20, 10), Enchantment.dynamicCost(50, 10), 8, EquipmentSlotGroup.MAINHAND))
-                .exclusiveWith(enchantments.getOrThrow(EnchantmentTags.DAMAGE_EXCLUSIVE))
-                .withEffect(EnchantmentEffectComponents.DAMAGE, new AddValue(LevelBasedValue.perLevel(2.5F))));
+        register(
+                context,
+                ANNIHILATION,
+                "Annihilation",
+                Enchantment.enchantment(
+                                Enchantment.definition(
+                                        weapons,
+                                        meleeWeapons,
+                                        1,
+                                        5,
+                                        Enchantment.dynamicCost(20, 10),
+                                        Enchantment.dynamicCost(50, 10),
+                                        8,
+                                        EquipmentSlotGroup.MAINHAND))
+                        .exclusiveWith(enchantments.getOrThrow(EnchantmentTags.DAMAGE_EXCLUSIVE))
+                        .withEffect(
+                                EnchantmentEffectComponents.DAMAGE,
+                                new AddValue(LevelBasedValue.perLevel(2.5F))));
 
         for (Affliction affliction : AFFLICTIONS) {
-            LevelBasedValue duration = LevelBasedValue.perLevel(affliction.baseSeconds(), affliction.secondsPerLevel());
-            LevelBasedValue amplifier = affliction.amplifierScales() ? LevelBasedValue.perLevel(0.0F, 1.0F) : LevelBasedValue.constant(0.0F);
-            register(context, affliction.key(), affliction.name(), Enchantment.enchantment(Enchantment.definition(
-                            afflictionWeapons, afflictionWeapons, 1, 3,
-                            Enchantment.dynamicCost(10, 10), Enchantment.dynamicCost(40, 10), 4, EquipmentSlotGroup.MAINHAND))
-                    .withEffect(
-                            EnchantmentEffectComponents.POST_ATTACK,
-                            EnchantmentTarget.ATTACKER,
-                            EnchantmentTarget.VICTIM,
-                            new ApplyMobEffect(HolderSet.direct(affliction.effect()), duration, duration, amplifier, amplifier)
-                    ));
+            LevelBasedValue duration =
+                    LevelBasedValue.perLevel(
+                            affliction.baseSeconds(), affliction.secondsPerLevel());
+            LevelBasedValue amplifier =
+                    affliction.amplifierScales()
+                            ? LevelBasedValue.perLevel(0.0F, 1.0F)
+                            : LevelBasedValue.constant(0.0F);
+            register(
+                    context,
+                    affliction.key(),
+                    affliction.name(),
+                    Enchantment.enchantment(
+                                    Enchantment.definition(
+                                            afflictionWeapons,
+                                            afflictionWeapons,
+                                            1,
+                                            3,
+                                            Enchantment.dynamicCost(10, 10),
+                                            Enchantment.dynamicCost(40, 10),
+                                            4,
+                                            EquipmentSlotGroup.MAINHAND))
+                            .withEffect(
+                                    EnchantmentEffectComponents.POST_ATTACK,
+                                    EnchantmentTarget.ATTACKER,
+                                    EnchantmentTarget.VICTIM,
+                                    new ApplyMobEffect(
+                                            HolderSet.direct(affliction.effect()),
+                                            duration,
+                                            duration,
+                                            amplifier,
+                                            amplifier)));
         }
 
-        LootItemCondition.Builder stormChance = LootItemRandomChanceCondition.randomChance(
-                ContextFloatProviders.forEnchantmentLevel(LevelBasedValue.perLevel(0.15F)));
-        LootItemCondition.Builder attackerClear = LootItemEntityPropertyCondition.hasProperties(
-                EntityTarget.ATTACKER,
-                EntityPredicate.Builder.entity().distance(DistancePredicate.horizontal(MinMaxBounds.Doubles.atLeast(SAFE_LIGHTNING_DISTANCE)))
-        );
-        register(context, STORMCALLER, "Stormcaller", Enchantment.enchantment(Enchantment.definition(
-                        afflictionWeapons, afflictionWeapons, 1, 3,
-                        Enchantment.dynamicCost(15, 10), Enchantment.dynamicCost(45, 10), 8, EquipmentSlotGroup.MAINHAND))
-                // From a distance the bolt is real; up close it would strike the attacker too, so it becomes a
-                // targeted jolt with the same damage type.
-                .withEffect(
-                        EnchantmentEffectComponents.POST_ATTACK,
-                        EnchantmentTarget.ATTACKER,
-                        EnchantmentTarget.VICTIM,
-                        AllOf.entityEffects(
-                                new SummonEntityEffect(HolderSet.direct(EntityTypes.LIGHTNING_BOLT.builtInRegistryHolder()), false),
-                                new PlaySoundEffect(List.of(SoundEvents.TRIDENT_THUNDER), ConstantFloat.of(5.0F), ConstantFloat.of(1.0F))
-                        ),
-                        AllOfCondition.allOf(stormChance, attackerClear)
-                )
-                .withEffect(
-                        EnchantmentEffectComponents.POST_ATTACK,
-                        EnchantmentTarget.ATTACKER,
-                        EnchantmentTarget.VICTIM,
-                        AllOf.entityEffects(
-                                new DamageEntity(
-                                        LevelBasedValue.perLevel(3.0F, 1.0F),
-                                        LevelBasedValue.perLevel(5.0F, 1.0F),
-                                        damageTypes.getOrThrow(DamageTypes.LIGHTNING_BOLT)
-                                ),
-                                new SpawnParticlesEffect(
-                                        ParticleTypes.ELECTRIC_SPARK,
-                                        SpawnParticlesEffect.inBoundingBox(),
-                                        SpawnParticlesEffect.inBoundingBox(),
-                                        SpawnParticlesEffect.fixedVelocity(ConstantFloat.of(0.5F)),
-                                        SpawnParticlesEffect.fixedVelocity(ConstantFloat.of(0.5F)),
-                                        ConstantFloat.of(1.0F)
-                                ),
-                                new PlaySoundEffect(List.of(SoundEvents.TRIDENT_THUNDER), ConstantFloat.of(0.6F), ConstantFloat.of(1.6F))
-                        ),
-                        AllOfCondition.allOf(stormChance, InvertedLootItemCondition.invert(attackerClear))
-                ));
+        LootItemCondition.Builder stormChance =
+                LootItemRandomChanceCondition.randomChance(
+                        ContextFloatProviders.forEnchantmentLevel(LevelBasedValue.perLevel(0.15F)));
+        LootItemCondition.Builder attackerClear =
+                LootItemEntityPropertyCondition.hasProperties(
+                        EntityTarget.ATTACKER,
+                        EntityPredicate.Builder.entity()
+                                .distance(
+                                        DistancePredicate.horizontal(
+                                                MinMaxBounds.Doubles.atLeast(
+                                                        SAFE_LIGHTNING_DISTANCE))));
+        register(
+                context,
+                STORMCALLER,
+                "Stormcaller",
+                Enchantment.enchantment(
+                                Enchantment.definition(
+                                        afflictionWeapons,
+                                        afflictionWeapons,
+                                        1,
+                                        3,
+                                        Enchantment.dynamicCost(15, 10),
+                                        Enchantment.dynamicCost(45, 10),
+                                        8,
+                                        EquipmentSlotGroup.MAINHAND))
+                        // From a distance the bolt is real; up close it would strike the attacker
+                        // too, so it becomes a
+                        // targeted jolt with the same damage type.
+                        .withEffect(
+                                EnchantmentEffectComponents.POST_ATTACK,
+                                EnchantmentTarget.ATTACKER,
+                                EnchantmentTarget.VICTIM,
+                                AllOf.entityEffects(
+                                        new SummonEntityEffect(
+                                                HolderSet.direct(
+                                                        EntityTypes.LIGHTNING_BOLT
+                                                                .builtInRegistryHolder()),
+                                                false),
+                                        new PlaySoundEffect(
+                                                List.of(SoundEvents.TRIDENT_THUNDER),
+                                                ConstantFloat.of(5.0F),
+                                                ConstantFloat.of(1.0F))),
+                                AllOfCondition.allOf(stormChance, attackerClear))
+                        .withEffect(
+                                EnchantmentEffectComponents.POST_ATTACK,
+                                EnchantmentTarget.ATTACKER,
+                                EnchantmentTarget.VICTIM,
+                                AllOf.entityEffects(
+                                        new DamageEntity(
+                                                LevelBasedValue.perLevel(3.0F, 1.0F),
+                                                LevelBasedValue.perLevel(5.0F, 1.0F),
+                                                damageTypes.getOrThrow(DamageTypes.LIGHTNING_BOLT)),
+                                        new SpawnParticlesEffect(
+                                                ParticleTypes.ELECTRIC_SPARK,
+                                                SpawnParticlesEffect.inBoundingBox(),
+                                                SpawnParticlesEffect.inBoundingBox(),
+                                                SpawnParticlesEffect.fixedVelocity(
+                                                        ConstantFloat.of(0.5F)),
+                                                SpawnParticlesEffect.fixedVelocity(
+                                                        ConstantFloat.of(0.5F)),
+                                                ConstantFloat.of(1.0F)),
+                                        new PlaySoundEffect(
+                                                List.of(SoundEvents.TRIDENT_THUNDER),
+                                                ConstantFloat.of(0.6F),
+                                                ConstantFloat.of(1.6F))),
+                                AllOfCondition.allOf(
+                                        stormChance,
+                                        InvertedLootItemCondition.invert(attackerClear))));
 
         CompoundTag dead = new CompoundTag();
         dead.putFloat("Health", 0.0F);
-        LootItemCondition.Builder killingBlow = LootItemEntityPropertyCondition.hasProperties(
-                EntityTarget.THIS, EntityPredicate.Builder.entity().nbt(new NbtPredicate(dead)));
-        // Kills detonate the victim. The blast spares the wielder and the wielder's allies (DungeonAllies); Volatile
+        LootItemCondition.Builder killingBlow =
+                LootItemEntityPropertyCondition.hasProperties(
+                        EntityTarget.THIS,
+                        EntityPredicate.Builder.entity().nbt(new NbtPredicate(dead)));
+        // Kills detonate the victim. The blast spares the wielder and the wielder's allies
+        // (DungeonAllies); Volatile
         // leaves blocks untouched, Cataclysm breaks them like TNT.
-        register(context, VOLATILE, "Volatile", Enchantment.enchantment(Enchantment.definition(
-                        afflictionWeapons, afflictionWeapons, 1, 3,
-                        Enchantment.dynamicCost(15, 10), Enchantment.dynamicCost(45, 10), 8, EquipmentSlotGroup.MAINHAND))
-                .exclusiveWith(enchantments.getOrThrow(DETONATION_EXCLUSIVE))
-                .withEffect(
-                        EnchantmentEffectComponents.POST_ATTACK,
-                        EnchantmentTarget.ATTACKER,
-                        EnchantmentTarget.VICTIM,
-                        detonation(damageTypes, LevelBasedValue.perLevel(1.5F, 0.5F), ExplosionInteraction.NONE),
-                        killingBlow
-                ));
-        register(context, CATACLYSM, "Cataclysm", Enchantment.enchantment(Enchantment.definition(
-                        afflictionWeapons, afflictionWeapons, 1, 3,
-                        Enchantment.dynamicCost(15, 10), Enchantment.dynamicCost(45, 10), 8, EquipmentSlotGroup.MAINHAND))
-                .exclusiveWith(enchantments.getOrThrow(DETONATION_EXCLUSIVE))
-                .withEffect(
-                        EnchantmentEffectComponents.POST_ATTACK,
-                        EnchantmentTarget.ATTACKER,
-                        EnchantmentTarget.VICTIM,
-                        detonation(damageTypes, LevelBasedValue.perLevel(2.0F, 1.0F), ExplosionInteraction.TNT),
-                        killingBlow
-                ));
+        register(
+                context,
+                VOLATILE,
+                "Volatile",
+                Enchantment.enchantment(
+                                Enchantment.definition(
+                                        afflictionWeapons,
+                                        afflictionWeapons,
+                                        1,
+                                        3,
+                                        Enchantment.dynamicCost(15, 10),
+                                        Enchantment.dynamicCost(45, 10),
+                                        8,
+                                        EquipmentSlotGroup.MAINHAND))
+                        .exclusiveWith(enchantments.getOrThrow(DETONATION_EXCLUSIVE))
+                        .withEffect(
+                                EnchantmentEffectComponents.POST_ATTACK,
+                                EnchantmentTarget.ATTACKER,
+                                EnchantmentTarget.VICTIM,
+                                detonation(
+                                        damageTypes,
+                                        LevelBasedValue.perLevel(1.5F, 0.5F),
+                                        ExplosionInteraction.NONE),
+                                killingBlow));
+        register(
+                context,
+                CATACLYSM,
+                "Cataclysm",
+                Enchantment.enchantment(
+                                Enchantment.definition(
+                                        afflictionWeapons,
+                                        afflictionWeapons,
+                                        1,
+                                        3,
+                                        Enchantment.dynamicCost(15, 10),
+                                        Enchantment.dynamicCost(45, 10),
+                                        8,
+                                        EquipmentSlotGroup.MAINHAND))
+                        .exclusiveWith(enchantments.getOrThrow(DETONATION_EXCLUSIVE))
+                        .withEffect(
+                                EnchantmentEffectComponents.POST_ATTACK,
+                                EnchantmentTarget.ATTACKER,
+                                EnchantmentTarget.VICTIM,
+                                detonation(
+                                        damageTypes,
+                                        LevelBasedValue.perLevel(2.0F, 1.0F),
+                                        ExplosionInteraction.TNT),
+                                killingBlow));
 
         // Rewards for the killer. Instant Health I heals 4 health, II heals 8.
-        registerKillBuff(context, SIPHON, "Siphon", afflictionWeapons, 2,
-                buff(MobEffects.INSTANT_HEALTH, LevelBasedValue.constant(1.0F)), killingBlow);
-        registerKillBuff(context, WARDING, "Warding", afflictionWeapons, 3,
-                buff(MobEffects.ABSORPTION, LevelBasedValue.perLevel(15.0F, 5.0F)), killingBlow);
-        registerKillBuff(context, BLOODLUST, "Bloodlust", afflictionWeapons, 2,
+        registerKillBuff(
+                context,
+                SIPHON,
+                "Siphon",
+                afflictionWeapons,
+                2,
+                buff(MobEffects.INSTANT_HEALTH, LevelBasedValue.constant(1.0F)),
+                killingBlow);
+        registerKillBuff(
+                context,
+                WARDING,
+                "Warding",
+                afflictionWeapons,
+                3,
+                buff(MobEffects.ABSORPTION, LevelBasedValue.perLevel(15.0F, 5.0F)),
+                killingBlow);
+        registerKillBuff(
+                context,
+                BLOODLUST,
+                "Bloodlust",
+                afflictionWeapons,
+                2,
                 AllOf.entityEffects(
                         buff(MobEffects.SPEED, LevelBasedValue.perLevel(8.0F, 4.0F)),
-                        buff(MobEffects.STRENGTH, LevelBasedValue.perLevel(8.0F, 4.0F))
-                ), killingBlow);
-        register(context, INSIGHT, "Insight", Enchantment.enchantment(Enchantment.definition(
-                        afflictionWeapons, afflictionWeapons, 1, 3,
-                        Enchantment.dynamicCost(10, 10), Enchantment.dynamicCost(40, 10), 4, EquipmentSlotGroup.MAINHAND))
-                .withEffect(EnchantmentEffectComponents.MOB_EXPERIENCE, new MultiplyValue(LevelBasedValue.perLevel(1.5F, 0.5F))));
+                        buff(MobEffects.STRENGTH, LevelBasedValue.perLevel(8.0F, 4.0F))),
+                killingBlow);
+        register(
+                context,
+                INSIGHT,
+                "Insight",
+                Enchantment.enchantment(
+                                Enchantment.definition(
+                                        afflictionWeapons,
+                                        afflictionWeapons,
+                                        1,
+                                        3,
+                                        Enchantment.dynamicCost(10, 10),
+                                        Enchantment.dynamicCost(40, 10),
+                                        4,
+                                        EquipmentSlotGroup.MAINHAND))
+                        .withEffect(
+                                EnchantmentEffectComponents.MOB_EXPERIENCE,
+                                new MultiplyValue(LevelBasedValue.perLevel(1.5F, 0.5F))));
 
         for (Nova nova : NOVAS) {
-            register(context, nova.key(), nova.name(), Enchantment.enchantment(Enchantment.definition(
-                    afflictionWeapons, afflictionWeapons, 1, 3,
-                    Enchantment.dynamicCost(10, 10), Enchantment.dynamicCost(40, 10), 4, EquipmentSlotGroup.MAINHAND)));
+            register(
+                    context,
+                    nova.key(),
+                    nova.name(),
+                    Enchantment.enchantment(
+                            Enchantment.definition(
+                                    afflictionWeapons,
+                                    afflictionWeapons,
+                                    1,
+                                    3,
+                                    Enchantment.dynamicCost(10, 10),
+                                    Enchantment.dynamicCost(40, 10),
+                                    4,
+                                    EquipmentSlotGroup.MAINHAND)));
         }
 
         // Darkness on every hit, and a chance of the Warden's armour-piercing sonic boom.
         LevelBasedValue boomDamage = LevelBasedValue.perLevel(6.0F, 2.0F);
-        register(context, WARDENS_WRATH, "Warden's Wrath", Enchantment.enchantment(Enchantment.definition(
-                        afflictionWeapons, afflictionWeapons, 1, 3,
-                        Enchantment.dynamicCost(20, 10), Enchantment.dynamicCost(50, 10), 8, EquipmentSlotGroup.MAINHAND))
-                .withEffect(
-                        EnchantmentEffectComponents.POST_ATTACK,
-                        EnchantmentTarget.ATTACKER,
-                        EnchantmentTarget.VICTIM,
-                        new ApplyMobEffect(
-                                HolderSet.direct(MobEffects.DARKNESS),
-                                LevelBasedValue.perLevel(3.0F, 1.0F),
-                                LevelBasedValue.perLevel(3.0F, 1.0F),
-                                LevelBasedValue.constant(0.0F),
-                                LevelBasedValue.constant(0.0F)
-                        )
-                )
-                .withEffect(
-                        EnchantmentEffectComponents.POST_ATTACK,
-                        EnchantmentTarget.ATTACKER,
-                        EnchantmentTarget.VICTIM,
-                        AllOf.entityEffects(
-                                new DamageEntity(boomDamage, boomDamage, damageTypes.getOrThrow(DamageTypes.SONIC_BOOM)),
-                                new SpawnParticlesEffect(
-                                        ParticleTypes.SONIC_BOOM,
-                                        SpawnParticlesEffect.inBoundingBox(),
-                                        SpawnParticlesEffect.inBoundingBox(),
-                                        SpawnParticlesEffect.fixedVelocity(ConstantFloat.of(0.0F)),
-                                        SpawnParticlesEffect.fixedVelocity(ConstantFloat.of(0.0F)),
-                                        ConstantFloat.of(1.0F)
-                                ),
-                                new PlaySoundEffect(List.of(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.WARDEN_SONIC_BOOM)), ConstantFloat.of(3.0F), ConstantFloat.of(1.0F))
-                        ),
-                        LootItemRandomChanceCondition.randomChance(ContextFloatProviders.forEnchantmentLevel(LevelBasedValue.perLevel(0.1F)))
-                ));
+        register(
+                context,
+                WARDENS_WRATH,
+                "Warden's Wrath",
+                Enchantment.enchantment(
+                                Enchantment.definition(
+                                        afflictionWeapons,
+                                        afflictionWeapons,
+                                        1,
+                                        3,
+                                        Enchantment.dynamicCost(20, 10),
+                                        Enchantment.dynamicCost(50, 10),
+                                        8,
+                                        EquipmentSlotGroup.MAINHAND))
+                        .withEffect(
+                                EnchantmentEffectComponents.POST_ATTACK,
+                                EnchantmentTarget.ATTACKER,
+                                EnchantmentTarget.VICTIM,
+                                new ApplyMobEffect(
+                                        HolderSet.direct(MobEffects.DARKNESS),
+                                        LevelBasedValue.perLevel(3.0F, 1.0F),
+                                        LevelBasedValue.perLevel(3.0F, 1.0F),
+                                        LevelBasedValue.constant(0.0F),
+                                        LevelBasedValue.constant(0.0F)))
+                        .withEffect(
+                                EnchantmentEffectComponents.POST_ATTACK,
+                                EnchantmentTarget.ATTACKER,
+                                EnchantmentTarget.VICTIM,
+                                AllOf.entityEffects(
+                                        new DamageEntity(
+                                                boomDamage,
+                                                boomDamage,
+                                                damageTypes.getOrThrow(DamageTypes.SONIC_BOOM)),
+                                        new SpawnParticlesEffect(
+                                                ParticleTypes.SONIC_BOOM,
+                                                SpawnParticlesEffect.inBoundingBox(),
+                                                SpawnParticlesEffect.inBoundingBox(),
+                                                SpawnParticlesEffect.fixedVelocity(
+                                                        ConstantFloat.of(0.0F)),
+                                                SpawnParticlesEffect.fixedVelocity(
+                                                        ConstantFloat.of(0.0F)),
+                                                ConstantFloat.of(1.0F)),
+                                        new PlaySoundEffect(
+                                                List.of(
+                                                        BuiltInRegistries.SOUND_EVENT.wrapAsHolder(
+                                                                SoundEvents.WARDEN_SONIC_BOOM)),
+                                                ConstantFloat.of(3.0F),
+                                                ConstantFloat.of(1.0F))),
+                                LootItemRandomChanceCondition.randomChance(
+                                        ContextFloatProviders.forEnchantmentLevel(
+                                                LevelBasedValue.perLevel(0.1F)))));
 
         // Kept through death; DungeonSoulbound holds these items back from the death drop.
         HolderSet<Item> anything = items.getOrThrow(ItemTags.VANISHING_ENCHANTABLE);
-        register(context, SOULBOUND, "Soulbound", Enchantment.enchantment(Enchantment.definition(
-                anything, anything, 1, 1,
-                Enchantment.constantCost(25), Enchantment.constantCost(50), 8, EquipmentSlotGroup.ANY)));
+        register(
+                context,
+                SOULBOUND,
+                "Soulbound",
+                Enchantment.enchantment(
+                        Enchantment.definition(
+                                anything,
+                                anything,
+                                1,
+                                1,
+                                Enchantment.constantCost(25),
+                                Enchantment.constantCost(50),
+                                8,
+                                EquipmentSlotGroup.ANY)));
     }
 
-    private static ExplodeEffect detonation(HolderGetter<DamageType> damageTypes, LevelBasedValue radius, ExplosionInteraction interaction) {
+    private static ExplodeEffect detonation(
+            HolderGetter<DamageType> damageTypes,
+            LevelBasedValue radius,
+            ExplosionInteraction interaction) {
         return new ExplodeEffect(
                 false,
                 Optional.of(damageTypes.getOrThrow(DungeonDamageTypes.DUNGEON_BLAST)),
@@ -345,13 +587,10 @@ public final class DungeonEnchantments {
                 ParticleTypes.EXPLOSION,
                 ParticleTypes.EXPLOSION_EMITTER,
                 WeightedList.of(),
-                SoundEvents.GENERIC_EXPLODE
-        );
+                SoundEvents.GENERIC_EXPLODE);
     }
 
-    /**
-     * {@code effect} for {@code seconds}, amplifier {@code level - 1}.
-     */
+    /** {@code effect} for {@code seconds}, amplifier {@code level - 1}. */
     private static ApplyMobEffect buff(Holder<MobEffect> effect, LevelBasedValue seconds) {
         LevelBasedValue amplifier = LevelBasedValue.perLevel(0.0F, 1.0F);
         return new ApplyMobEffect(HolderSet.direct(effect), seconds, seconds, amplifier, amplifier);
@@ -364,17 +603,42 @@ public final class DungeonEnchantments {
             HolderSet<Item> supported,
             int maxLevel,
             EnchantmentEntityEffect effect,
-            LootItemCondition.Builder killingBlow
-    ) {
-        register(context, key, name, Enchantment.enchantment(Enchantment.definition(
-                        supported, supported, 1, maxLevel,
-                        Enchantment.dynamicCost(10, 10), Enchantment.dynamicCost(40, 10), 4, EquipmentSlotGroup.MAINHAND))
-                .withEffect(EnchantmentEffectComponents.POST_ATTACK, EnchantmentTarget.ATTACKER, EnchantmentTarget.ATTACKER, effect, killingBlow));
+            LootItemCondition.Builder killingBlow) {
+        register(
+                context,
+                key,
+                name,
+                Enchantment.enchantment(
+                                Enchantment.definition(
+                                        supported,
+                                        supported,
+                                        1,
+                                        maxLevel,
+                                        Enchantment.dynamicCost(10, 10),
+                                        Enchantment.dynamicCost(40, 10),
+                                        4,
+                                        EquipmentSlotGroup.MAINHAND))
+                        .withEffect(
+                                EnchantmentEffectComponents.POST_ATTACK,
+                                EnchantmentTarget.ATTACKER,
+                                EnchantmentTarget.ATTACKER,
+                                effect,
+                                killingBlow));
     }
 
-    private static void register(BootstrapContext<Enchantment> context, ResourceKey<Enchantment> key, String name, Enchantment.Builder builder) {
+    private static void register(
+            BootstrapContext<Enchantment> context,
+            ResourceKey<Enchantment> key,
+            String name,
+            Enchantment.Builder builder) {
         Enchantment built = builder.build(key.identifier());
-        context.register(key, new Enchantment(Component.literal(name), built.definition(), built.exclusiveSet(), built.effects()));
+        context.register(
+                key,
+                new Enchantment(
+                        Component.literal(name),
+                        built.definition(),
+                        built.exclusiveSet(),
+                        built.effects()));
     }
 
     private static ResourceKey<Enchantment> key(String name) {
@@ -385,14 +649,15 @@ public final class DungeonEnchantments {
         return TagKey.create(Registries.ENTITY_TYPE, ProceduralDungeon.of(name));
     }
 
-    /**
-     * Smite-strength bonus damage against {@code sensitiveTo}, or against players when empty.
-     */
-    public record Bane(ResourceKey<Enchantment> key, String name, Optional<TagKey<EntityType<?>>> sensitiveTo) {}
+    /** Smite-strength bonus damage against {@code sensitiveTo}, or against players when empty. */
+    public record Bane(
+            ResourceKey<Enchantment> key,
+            String name,
+            Optional<TagKey<EntityType<?>>> sensitiveTo) {}
 
     /**
-     * Applies {@code effect} on every hit for {@code baseSeconds + secondsPerLevel * (level - 1)}; the amplifier is
-     * {@code level - 1} when {@code amplifierScales}, otherwise 0.
+     * Applies {@code effect} on every hit for {@code baseSeconds + secondsPerLevel * (level - 1)};
+     * the amplifier is {@code level - 1} when {@code amplifierScales}, otherwise 0.
      */
     public record Affliction(
             ResourceKey<Enchantment> key,
@@ -400,12 +665,11 @@ public final class DungeonEnchantments {
             Holder<MobEffect> effect,
             float baseSeconds,
             float secondsPerLevel,
-            boolean amplifierScales
-    ) {}
+            boolean amplifierScales) {}
 
     /**
-     * On a kill, {@code effects} (amplifier {@code level - 1}) and optionally fire hit every non-allied living entity
-     * within {@link #radius(int)} of the victim for {@link #seconds(int)}.
+     * On a kill, {@code effects} (amplifier {@code level - 1}) and optionally fire hit every
+     * non-allied living entity within {@link #radius(int)} of the victim for {@link #seconds(int)}.
      */
     public record Nova(
             ResourceKey<Enchantment> key,
@@ -413,8 +677,7 @@ public final class DungeonEnchantments {
             List<Holder<MobEffect>> effects,
             boolean ignites,
             ParticleOptions particle,
-            SoundEvent sound
-    ) {
+            SoundEvent sound) {
         public static double radius(int level) {
             return 1.5 + 1.5 * level;
         }

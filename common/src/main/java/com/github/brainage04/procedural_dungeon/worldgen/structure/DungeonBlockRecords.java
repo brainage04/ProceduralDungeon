@@ -62,7 +62,9 @@ public final class DungeonBlockRecords {
         return noBuild.contains(key) || kinds.getOrDefault(key, NONE) == STRUCTURE;
     }
 
-    /** Forgets a position's record, once its block is gone: a new block there is not an obstacle. */
+    /**
+     * Forgets a position's record, once its block is gone: a new block there is not an obstacle.
+     */
     public void forget(BlockPos pos) {
         kinds.remove(pos.asLong());
     }

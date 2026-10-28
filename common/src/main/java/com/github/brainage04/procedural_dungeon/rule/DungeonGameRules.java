@@ -3,15 +3,13 @@ package com.github.brainage04.procedural_dungeon.rule;
 import com.github.brainage04.procedural_dungeon.ProceduralDungeon;
 import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.serialization.Codec;
-
+import java.util.function.BiConsumer;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.level.gamerules.GameRule;
 import net.minecraft.world.level.gamerules.GameRuleCategory;
 import net.minecraft.world.level.gamerules.GameRuleType;
 import net.minecraft.world.level.gamerules.GameRuleTypeVisitor;
-
-import java.util.function.BiConsumer;
 
 /**
  * The server-wide switches an operator sets with {@code /gamerule}. Mods that embed Procedural

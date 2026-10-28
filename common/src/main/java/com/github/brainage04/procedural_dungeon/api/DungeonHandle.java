@@ -1,11 +1,10 @@
 package com.github.brainage04.procedural_dungeon.api;
 
+import java.util.Optional;
+import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
-
-import java.util.Optional;
-import java.util.UUID;
 
 /**
  * One built dungeon. A handle is a view: every call reads the build's current state, so a handle
@@ -50,10 +49,10 @@ public interface DungeonHandle {
     }
 
     /**
-     * Whether a player may break the block at {@code pos}: one of the dungeon's obstacles,
-     * cobwebs, spawners or free-standing functional blocks (workstations and containers), never a
-     * wall, floor, ceiling, door, puzzle mechanism, locked container or boss-room block. Answers
-     * false for a build read back after a restart, whose records are not saved.
+     * Whether a player may break the block at {@code pos}: one of the dungeon's obstacles, cobwebs,
+     * spawners or free-standing functional blocks (workstations and containers), never a wall,
+     * floor, ceiling, door, puzzle mechanism, locked container or boss-room block. Answers false
+     * for a build read back after a restart, whose records are not saved.
      */
     default boolean isBreakable(BlockPos pos) {
         return false;
@@ -73,7 +72,6 @@ public interface DungeonHandle {
      * #isBreakable}. Records of a forgotten or reloaded build are empty, so the call does nothing.
      */
     default void forgetBreakable(BlockPos pos) {}
-
 
     /**
      * Places pieces until {@code budgetNanos} is spent or no piece is ready (its chunks still

@@ -1,14 +1,12 @@
 package com.github.brainage04.procedural_dungeon.rule;
 
+import java.util.Objects;
+import java.util.function.Predicate;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
-
 import org.jspecify.annotations.Nullable;
-
-import java.util.Objects;
-import java.util.function.Predicate;
 
 /**
  * Decides where Procedural Dungeon's world-wide behaviour applies: the {@link DungeonGameRules} an

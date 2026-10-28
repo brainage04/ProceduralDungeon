@@ -16,14 +16,29 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(LivingEntity.class)
 public class LivingEntityMixin {
     // After NeoForge's cancellable death event, so cancelled deaths trigger nothing.
-    @Inject(method = "die", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;handleKillingBlow()V"))
+    @Inject(
+            method = "die",
+            at =
+                    @At(
+                            value = "INVOKE",
+                            target =
+                                    "Lnet/minecraft/world/entity/LivingEntity;handleKillingBlow()V"))
     private void proceduralDungeon$killEffects(DamageSource source, CallbackInfo ci) {
         LivingEntity victim = (LivingEntity) (Object) this;
         if (victim.level() instanceof ServerLevel level) {
             DungeonKillEffects.onKill(level, victim, source);
             if (victim instanceof Mob mob) {
-                DungeonGuardian.of(mob).ifPresent(guardian -> DungeonEvents.guardianKilled(level, mob,
-                        victim.getKillCredit() instanceof ServerPlayer player ? player : null, guardian.boss()));
+                DungeonGuardian.of(mob)
+                        .ifPresent(
+                                guardian ->
+                                        DungeonEvents.guardianKilled(
+                                                level,
+                                                mob,
+                                                victim.getKillCredit()
+                                                                instanceof ServerPlayer player
+                                                        ? player
+                                                        : null,
+                                                guardian.boss()));
             }
         }
     }

@@ -23,28 +23,30 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  */
 @Mixin(GrindstoneMenu.class)
 public class GrindstoneMenuMixin {
-    @Shadow
-    @Final
-    private Container repairSlots;
+    @Shadow @Final private Container repairSlots;
 
-    @Unique
-    private boolean proceduralDungeon$salvage;
+    @Unique private boolean proceduralDungeon$salvage;
 
     @Inject(
-            method = "<init>(ILnet/minecraft/world/entity/player/Inventory;Lnet/minecraft/world/inventory/ContainerLevelAccess;)V",
-            at = @At("TAIL")
-    )
-    private void proceduralDungeon$wrapSlots(int containerId, Inventory inventory, ContainerLevelAccess access, CallbackInfo ci) {
-        this.proceduralDungeon$salvage = access.evaluate((level, pos) -> DungeonSwitches.grindstoneSalvage(level), true);
+            method =
+                    "<init>(ILnet/minecraft/world/entity/player/Inventory;Lnet/minecraft/world/inventory/ContainerLevelAccess;)V",
+            at = @At("TAIL"))
+    private void proceduralDungeon$wrapSlots(
+            int containerId, Inventory inventory, ContainerLevelAccess access, CallbackInfo ci) {
+        this.proceduralDungeon$salvage =
+                access.evaluate((level, pos) -> DungeonSwitches.grindstoneSalvage(level), true);
         if (this.proceduralDungeon$salvage) {
-            DungeonSalvage.wrapGrindstoneSlots(((AbstractContainerMenu) (Object) this).slots, this.repairSlots, access);
+            DungeonSalvage.wrapGrindstoneSlots(
+                    ((AbstractContainerMenu) (Object) this).slots, this.repairSlots, access);
         }
     }
 
     @Inject(method = "computeResult", at = @At("HEAD"), cancellable = true)
-    private void proceduralDungeon$salvage(ItemStack input, ItemStack additional, CallbackInfoReturnable<ItemStack> cir) {
+    private void proceduralDungeon$salvage(
+            ItemStack input, ItemStack additional, CallbackInfoReturnable<ItemStack> cir) {
         if (this.proceduralDungeon$salvage) {
-            DungeonSalvage.grind(input, additional).ifPresent(grind -> cir.setReturnValue(grind.result()));
+            DungeonSalvage.grind(input, additional)
+                    .ifPresent(grind -> cir.setReturnValue(grind.result()));
         }
     }
 }

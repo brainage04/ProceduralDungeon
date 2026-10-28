@@ -3,7 +3,6 @@ package com.github.brainage04.procedural_dungeon.api.impl;
 import com.github.brainage04.procedural_dungeon.api.DungeonPlan;
 import com.github.brainage04.procedural_dungeon.api.DungeonRequest;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonLayout;
-
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 /**

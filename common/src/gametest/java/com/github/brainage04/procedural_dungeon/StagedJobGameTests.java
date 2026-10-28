@@ -24,7 +24,27 @@ import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeon
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonSaveData;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedPlacementContext;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.VariantSinglePoolElement;
-
+import java.io.IOException;
+import java.lang.reflect.Field;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Random;
+import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicLong;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.concurrent.locks.LockSupport;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -70,28 +90,6 @@ import net.minecraft.world.level.saveddata.SavedDataType;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.level.storage.SavedDataStorage;
 import net.minecraft.world.phys.AABB;
-
-import java.io.IOException;
-import java.lang.reflect.Field;
-import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.Random;
-import java.util.UUID;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
-import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.concurrent.atomic.AtomicInteger;
-import java.util.concurrent.atomic.AtomicLong;
-import java.util.concurrent.atomic.AtomicReference;
-import java.util.concurrent.locks.LockSupport;
 
 /**
  * Staged generation and persistence: job records, tickets, failures, budget, chunk-wise placement
@@ -181,7 +179,8 @@ public final class StagedJobGameTests {
         ServerLevel level = helper.getLevel();
         StagedDungeonPieceSpec piece = smallPiece(level, region(level, 64));
         Identifier id = ((VariantSinglePoolElement) piece.element()).templateLocation();
-        CompoundTag saved = level.getStructureTemplateManager().getOrCreate(id).save(new CompoundTag());
+        CompoundTag saved =
+                level.getStructureTemplateManager().getOrCreate(id).save(new CompoundTag());
         List<Block> types = BuiltInRegistries.BLOCK.stream().limit(128).toList();
         StructurePlaceSettings settings = new StructurePlaceSettings();
         int threads = 8;

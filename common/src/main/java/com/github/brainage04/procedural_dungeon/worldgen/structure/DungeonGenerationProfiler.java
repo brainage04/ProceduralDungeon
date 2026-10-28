@@ -40,9 +40,7 @@ public final class DungeonGenerationProfiler {
         return run == null ? Snapshot.EMPTY : run.snapshot();
     }
 
-    /**
-     * Counts one staged piece spec encoded (job SavedData or a natural start's marker piece).
-     */
+    /** Counts one staged piece spec encoded (job SavedData or a natural start's marker piece). */
     public static void recordPieceEncode() {
         Run run = CURRENT.get();
         if (run != null) {
@@ -230,7 +228,12 @@ public final class DungeonGenerationProfiler {
         }
     }
 
-    public static void recordPiece(Identifier variant, Identifier template, BoundingBox boundingBox, boolean placed, long placementNanos) {
+    public static void recordPiece(
+            Identifier variant,
+            Identifier template,
+            BoundingBox boundingBox,
+            boolean placed,
+            long placementNanos) {
         Run run = CURRENT.get();
         if (run == null) {
             return;
@@ -246,7 +249,8 @@ public final class DungeonGenerationProfiler {
         run.piecePlacementNanos += placementNanos;
         run.maxPiecePlacementNanos = Math.max(run.maxPiecePlacementNanos, placementNanos);
 
-        PieceCount.Mutable pieceCount = run.pieceCounts.computeIfAbsent(template.toString(), PieceCount.Mutable::new);
+        PieceCount.Mutable pieceCount =
+                run.pieceCounts.computeIfAbsent(template.toString(), PieceCount.Mutable::new);
         pieceCount.total++;
         if (placed) {
             pieceCount.placed++;
@@ -261,7 +265,9 @@ public final class DungeonGenerationProfiler {
             return;
         }
 
-        ProcessorTiming.Mutable timing = run.processorTimings.computeIfAbsent(id, ignored -> new ProcessorTiming.Mutable(id));
+        ProcessorTiming.Mutable timing =
+                run.processorTimings.computeIfAbsent(
+                        id, ignored -> new ProcessorTiming.Mutable(id));
         timing.calls++;
         timing.nanos += nanos;
     }
@@ -311,7 +317,8 @@ public final class DungeonGenerationProfiler {
         private int pieceEncodes;
         private final Map<String, ProcessorTiming.Mutable> processorTimings = new LinkedHashMap<>();
         private final Map<String, PieceCount.Mutable> pieceCounts = new LinkedHashMap<>();
-        private final Map<String, GraphCandidateCount.Mutable> graphCandidateCounts = new LinkedHashMap<>();
+        private final Map<String, GraphCandidateCount.Mutable> graphCandidateCounts =
+                new LinkedHashMap<>();
 
         private Snapshot snapshot() {
             return new Snapshot(
@@ -348,13 +355,10 @@ public final class DungeonGenerationProfiler {
                     processorTimings.values().stream()
                             .map(ProcessorTiming.Mutable::snapshot)
                             .toList(),
-                    pieceCounts.values().stream()
-                            .map(PieceCount.Mutable::snapshot)
-                            .toList(),
+                    pieceCounts.values().stream().map(PieceCount.Mutable::snapshot).toList(),
                     graphCandidateCounts.values().stream()
                             .map(GraphCandidateCount.Mutable::snapshot)
-                            .toList()
-            );
+                            .toList());
         }
     }
 
@@ -391,16 +395,11 @@ public final class DungeonGenerationProfiler {
             int pieceEncodes,
             List<ProcessorTiming> processorTimings,
             List<PieceCount> pieceCounts,
-            List<GraphCandidateCount> graphCandidateCounts
-    ) {
-        public static final Snapshot EMPTY = new Snapshot(
-                0, 0, 0, 0, 0, 0, 0, 0,
-                0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-                0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-                List.of(),
-                List.of(),
-                List.of()
-        );
+            List<GraphCandidateCount> graphCandidateCounts) {
+        public static final Snapshot EMPTY =
+                new Snapshot(
+                        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+                        0, 0, 0, 0, 0, List.of(), List.of(), List.of());
 
         public int prunedExpandableJigsaws() {
             return Math.max(0, expandableJigsaws - keptExpandableJigsaws);
@@ -444,7 +443,13 @@ public final class DungeonGenerationProfiler {
         }
     }
 
-    public record GraphCandidateCount(String template, int attempts, int attachMatches, int outOfBounds, int collision, int accepted) {
+    public record GraphCandidateCount(
+            String template,
+            int attempts,
+            int attachMatches,
+            int outOfBounds,
+            int collision,
+            int accepted) {
         private static final class Mutable {
             private final String template;
             private int attempts;
@@ -458,7 +463,8 @@ public final class DungeonGenerationProfiler {
             }
 
             private GraphCandidateCount snapshot() {
-                return new GraphCandidateCount(template, attempts, attachMatches, outOfBounds, collision, accepted);
+                return new GraphCandidateCount(
+                        template, attempts, attachMatches, outOfBounds, collision, accepted);
             }
         }
     }

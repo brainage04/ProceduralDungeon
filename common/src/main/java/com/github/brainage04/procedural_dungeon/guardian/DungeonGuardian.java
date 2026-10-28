@@ -21,16 +21,19 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Rotation;
 
 /**
- * Placeholder guardians of the boss and miniboss rooms: a vanilla mob with tier-scaled health and gear. Room templates
- * mark the spawn point with a data structure block whose metadata is {@link #marker()}.
+ * Placeholder guardians of the boss and miniboss rooms: a vanilla mob with tier-scaled health and
+ * gear. Room templates mark the spawn point with a data structure block whose metadata is {@link
+ * #marker()}.
  */
 public enum DungeonGuardian {
     BOSS("boss", EntityTypes.WITHER_SKELETON, "Dungeon Warden", 60.0, 40.0, true),
     MINIBOSS("miniboss", EntityTypes.VINDICATOR, "Dungeon Sentinel", 30.0, 15.0, false);
 
     public static final String TAG = ProceduralDungeon.MOD_ID + ".guardian";
+
     /**
-     * Prefix of the tag holding the guardian's spawn point (a packed block position), which ties it to its room.
+     * Prefix of the tag holding the guardian's spawn point (a packed block position), which ties it
+     * to its room.
      */
     public static final String HOME_TAG_PREFIX = ProceduralDungeon.MOD_ID + ".guardian_home=";
 
@@ -47,8 +50,7 @@ public enum DungeonGuardian {
             String displayName,
             double baseHealth,
             double healthPerTier,
-            boolean armored
-    ) {
+            boolean armored) {
         this.name = name;
         this.type = type;
         this.displayName = displayName;
@@ -96,17 +98,20 @@ public enum DungeonGuardian {
      *
      * @return the spawned guardian, or empty if its entity type could not be created
      */
-    public Optional<Mob> spawn(ServerLevelAccessor level, BlockPos pos, Rotation rotation, int tierNumber) {
+    public Optional<Mob> spawn(
+            ServerLevelAccessor level, BlockPos pos, Rotation rotation, int tierNumber) {
         Mob mob = type.create(level.getLevel(), EntitySpawnReason.STRUCTURE);
         if (mob == null) {
             return Optional.empty();
         }
 
-        DungeonTier tier = DungeonTier.values()[Math.clamp(tierNumber, 1, DungeonTier.values().length) - 1];
+        DungeonTier tier =
+                DungeonTier.values()[Math.clamp(tierNumber, 1, DungeonTier.values().length) - 1];
         float yaw = rotation.rotate(Direction.NORTH).toYRot();
         mob.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, yaw, 0.0F);
         mob.setYHeadRot(yaw);
-        mob.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), EntitySpawnReason.STRUCTURE, null);
+        mob.finalizeSpawn(
+                level, level.getCurrentDifficultyAt(pos), EntitySpawnReason.STRUCTURE, null);
 
         AttributeInstance maxHealth = mob.getAttribute(Attributes.MAX_HEALTH);
         if (maxHealth != null) {
@@ -121,9 +126,11 @@ public enum DungeonGuardian {
             equip(mob, EquipmentSlot.FEET, tier.boots);
         }
         mob.setCustomName(Component.literal(displayName));
-        // The name stays, so death messages still name the guardian; only the always-visible tag is a switch, because
+        // The name stays, so death messages still name the guardian; only the always-visible tag is
+        // a switch, because
         // a client renders it from 64 blocks away, through walls, and so gives the boss room away.
-        mob.setCustomNameVisible(level.getLevel().getGameRules().get(DungeonGameRules.GUARDIAN_NAME_TAGS));
+        mob.setCustomNameVisible(
+                level.getLevel().getGameRules().get(DungeonGameRules.GUARDIAN_NAME_TAGS));
         mob.setPersistenceRequired();
         mob.addTag(TAG);
         mob.addTag(HOME_TAG_PREFIX + pos.asLong());
@@ -136,7 +143,8 @@ public enum DungeonGuardian {
     }
 
     /**
-     * The spawn point of a guardian, or empty for any other mob and for guardians spawned before homes were tagged.
+     * The spawn point of a guardian, or empty for any other mob and for guardians spawned before
+     * homes were tagged.
      */
     public static Optional<BlockPos> home(Mob mob) {
         if (!mob.entityTags().contains(TAG)) {
@@ -145,7 +153,8 @@ public enum DungeonGuardian {
         for (String tag : mob.entityTags()) {
             if (tag.startsWith(HOME_TAG_PREFIX)) {
                 try {
-                    return Optional.of(BlockPos.of(Long.parseLong(tag.substring(HOME_TAG_PREFIX.length()))));
+                    return Optional.of(
+                            BlockPos.of(Long.parseLong(tag.substring(HOME_TAG_PREFIX.length()))));
                 } catch (NumberFormatException ignored) {
                     return Optional.empty();
                 }

@@ -12,20 +12,6 @@ import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
-import net.fabricmc.fabric.api.datagen.v1.provider.SimpleFabricLootTableSubProvider;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.Identifier;
-import net.minecraft.tags.EnchantmentTags;
-import net.minecraft.tags.TagKey;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.level.storage.loot.LootTable;
-import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import java.io.IOException;
 import java.io.Reader;
 import java.nio.file.Files;
@@ -35,46 +21,62 @@ import java.util.List;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.BiConsumer;
+import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
+import net.fabricmc.fabric.api.datagen.v1.provider.SimpleFabricLootTableSubProvider;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.tags.EnchantmentTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 
 public class DungeonLootTableProvider extends SimpleFabricLootTableSubProvider {
     private static final Gson GSON = new Gson();
-    private static final Path SPEC_PATH = Path.of("common/src/main/datagen/procedural_dungeon/loot_tables.json");
+    private static final Path SPEC_PATH =
+            Path.of("common/src/main/datagen/procedural_dungeon/loot_tables.json");
     private static final String[] TIERED_TABLE_ORDER = {
-            "starter_loot",
-            "hallway_end",
-            "hallway_end/key_source",
-            "hallway_end/miniboss_key_source",
-            "hallway_loot",
-            "hallway_loot/key_source",
-            "hallway_loot/miniboss_key_source",
-            "armorsmith",
-            "weaponsmith",
-            "toolsmith",
-            "enchanter",
-            "hallway/trap/negative_potions",
-            "boss_key_vault",
-            "boss_room",
-            "miniboss_room",
-            "puzzle_room",
-            "trial_spawner",
-            "trial_spawner/ominous"
+        "starter_loot",
+        "hallway_end",
+        "hallway_end/key_source",
+        "hallway_end/miniboss_key_source",
+        "hallway_loot",
+        "hallway_loot/key_source",
+        "hallway_loot/miniboss_key_source",
+        "armorsmith",
+        "weaponsmith",
+        "toolsmith",
+        "enchanter",
+        "hallway/trap/negative_potions",
+        "boss_key_vault",
+        "boss_room",
+        "miniboss_room",
+        "puzzle_room",
+        "trial_spawner",
+        "trial_spawner/ominous"
     };
-    private static final Set<String> THEME_FLAVOURED_TABLES = Set.of(
-            "hallway_end",
-            "hallway_end/key_source",
-            "hallway_end/miniboss_key_source",
-            "hallway_loot",
-            "hallway_loot/key_source",
-            "hallway_loot/miniboss_key_source",
-            "enchanter",
-            "boss_room",
-            "miniboss_room"
-    );
+    private static final Set<String> THEME_FLAVOURED_TABLES =
+            Set.of(
+                    "hallway_end",
+                    "hallway_end/key_source",
+                    "hallway_end/miniboss_key_source",
+                    "hallway_loot",
+                    "hallway_loot/key_source",
+                    "hallway_loot/miniboss_key_source",
+                    "enchanter",
+                    "boss_room",
+                    "miniboss_room");
 
     private final CompletableFuture<HolderLookup.Provider> registryLookup;
     private final JsonObject lootTableSpecs;
 
-    public DungeonLootTableProvider(FabricPackOutput output, CompletableFuture<HolderLookup.Provider> registryLookup) {
+    public DungeonLootTableProvider(
+            FabricPackOutput output, CompletableFuture<HolderLookup.Provider> registryLookup) {
         super(output, registryLookup, LootContextParamSets.CHEST);
         this.registryLookup = registryLookup;
         this.lootTableSpecs = loadLootTableSpecs();
@@ -88,25 +90,31 @@ public class DungeonLootTableProvider extends SimpleFabricLootTableSubProvider {
         return ProceduralDungeon.of("%s/tier_%d".formatted(tableName, tier.tier));
     }
 
-    public static Identifier getLootTableId(String tableName, DungeonTheme theme, DungeonTier tier) {
-        return ProceduralDungeon.of("%s/%s/tier_%d".formatted(tableName, theme.getSerializedName(), tier.tier));
+    public static Identifier getLootTableId(
+            String tableName, DungeonTheme theme, DungeonTier tier) {
+        return ProceduralDungeon.of(
+                "%s/%s/tier_%d".formatted(tableName, theme.getSerializedName(), tier.tier));
     }
 
-    public static Identifier getLootTableReplacementId(String tableName, DungeonTheme theme, int tier) {
+    public static Identifier getLootTableReplacementId(
+            String tableName, DungeonTheme theme, int tier) {
         return getLootTableReplacementId(tableName, theme, DungeonTier.values()[tier - 1]);
     }
 
-    public static Identifier getLootTableReplacementId(String tableName, DungeonTheme theme, DungeonTier tier) {
+    public static Identifier getLootTableReplacementId(
+            String tableName, DungeonTheme theme, DungeonTier tier) {
         return THEME_FLAVOURED_TABLES.contains(tableName) && !theme.profile.lootFlavour().isEmpty()
                 ? getLootTableId(tableName, theme, tier)
                 : getLootTableId(tableName, tier);
     }
 
-    private static ResourceKey<LootTable> getLootTableRegistryKey(String tableName, DungeonTier tier) {
+    private static ResourceKey<LootTable> getLootTableRegistryKey(
+            String tableName, DungeonTier tier) {
         return ResourceKey.create(Registries.LOOT_TABLE, getLootTableId(tableName, tier));
     }
 
-    private static ResourceKey<LootTable> getLootTableRegistryKey(String tableName, DungeonTheme theme, DungeonTier tier) {
+    private static ResourceKey<LootTable> getLootTableRegistryKey(
+            String tableName, DungeonTheme theme, DungeonTier tier) {
         return ResourceKey.create(Registries.LOOT_TABLE, getLootTableId(tableName, theme, tier));
     }
 
@@ -133,7 +141,11 @@ public class DungeonLootTableProvider extends SimpleFabricLootTableSubProvider {
         throw new IllegalStateException("Failed to find loot table spec: " + SPEC_PATH);
     }
 
-    private static LootTable.Builder fromSpec(JsonObject allSpecs, JsonArray specs, DungeonTier dungeonTier, CompletableFuture<HolderLookup.Provider> registryLookup) {
+    private static LootTable.Builder fromSpec(
+            JsonObject allSpecs,
+            JsonArray specs,
+            DungeonTier dungeonTier,
+            CompletableFuture<HolderLookup.Provider> registryLookup) {
         return fromSpec(allSpecs, specs, dungeonTier, registryLookup, null, null);
     }
 
@@ -143,21 +155,37 @@ public class DungeonLootTableProvider extends SimpleFabricLootTableSubProvider {
             DungeonTier dungeonTier,
             CompletableFuture<HolderLookup.Provider> registryLookup,
             DungeonTheme theme,
-            String tableName
-    ) {
+            String tableName) {
         LootTable.Builder builder = new LootTable.Builder();
 
         for (JsonElement element : specs) {
-            builder = applySpec(allSpecs, builder, element.getAsJsonObject(), dungeonTier, registryLookup);
+            builder =
+                    applySpec(
+                            allSpecs,
+                            builder,
+                            element.getAsJsonObject(),
+                            dungeonTier,
+                            registryLookup);
         }
 
         return theme == null ? builder : addThemeFlavour(builder, theme, tableName);
     }
 
-    private static LootTable.Builder applySpec(JsonObject allSpecs, LootTable.Builder builder, JsonObject spec, DungeonTier dungeonTier, CompletableFuture<HolderLookup.Provider> registryLookup) {
+    private static LootTable.Builder applySpec(
+            JsonObject allSpecs,
+            LootTable.Builder builder,
+            JsonObject spec,
+            DungeonTier dungeonTier,
+            CompletableFuture<HolderLookup.Provider> registryLookup) {
         if (spec.has("copy")) {
             for (JsonElement element : allSpecs.getAsJsonArray(spec.get("copy").getAsString())) {
-                builder = applySpec(allSpecs, builder, element.getAsJsonObject(), dungeonTier, registryLookup);
+                builder =
+                        applySpec(
+                                allSpecs,
+                                builder,
+                                element.getAsJsonObject(),
+                                dungeonTier,
+                                registryLookup);
             }
             return builder;
         }
@@ -166,7 +194,14 @@ public class DungeonLootTableProvider extends SimpleFabricLootTableSubProvider {
             int[] count = countRange(spec);
             int[] rolls = rollsRange(spec, dungeonTier);
             for (JsonElement item : spec.getAsJsonArray("each")) {
-                builder = LootTableUtils.addPool(builder, item(item.getAsString()), count[0], count[1], rolls[0], rolls[1]);
+                builder =
+                        LootTableUtils.addPool(
+                                builder,
+                                item(item.getAsString()),
+                                count[0],
+                                count[1],
+                                rolls[0],
+                                rolls[1]);
             }
             return builder;
         }
@@ -175,17 +210,19 @@ public class DungeonLootTableProvider extends SimpleFabricLootTableSubProvider {
             int[] count = countRange(spec);
             int[] rolls = rollsRange(spec, dungeonTier);
             JsonArray items = spec.getAsJsonArray("items");
-            LootTableUtils.WeightedItem[] weightedItems = new LootTableUtils.WeightedItem[items.size()];
+            LootTableUtils.WeightedItem[] weightedItems =
+                    new LootTableUtils.WeightedItem[items.size()];
 
             for (int i = 0; i < items.size(); i++) {
                 JsonObject itemSpec = items.get(i).getAsJsonObject();
-                weightedItems[i] = new LootTableUtils.WeightedItem(
-                        item(itemSpec.get("item").getAsString()),
-                        intValue(itemSpec.get("weight"), dungeonTier)
-                );
+                weightedItems[i] =
+                        new LootTableUtils.WeightedItem(
+                                item(itemSpec.get("item").getAsString()),
+                                intValue(itemSpec.get("weight"), dungeonTier));
             }
 
-            return LootTableUtils.addWeightedPool(builder, weightedItems, count[0], count[1], rolls[0], rolls[1]);
+            return LootTableUtils.addWeightedPool(
+                    builder, weightedItems, count[0], count[1], rolls[0], rolls[1]);
         }
 
         if (spec.has("tierItems")) {
@@ -197,8 +234,7 @@ public class DungeonLootTableProvider extends SimpleFabricLootTableSubProvider {
                     count[0],
                     count[1],
                     rolls[0],
-                    rolls[1]
-            );
+                    rolls[1]);
         }
 
         if (spec.has("tierEquipment")) {
@@ -208,18 +244,16 @@ public class DungeonLootTableProvider extends SimpleFabricLootTableSubProvider {
             List<LootTableUtils.WeightedEnchantedItem> items = new ArrayList<>();
             List<LootTableUtils.WeightedEnchantedItem[]> itemGroups = new ArrayList<>();
             for (JsonElement equipment : spec.getAsJsonArray("tierEquipment")) {
-                LootTableUtils.WeightedItem[] weightedItems = weightedTierItems(equipment.getAsString(), dungeonTier);
-                LootTableUtils.WeightedEnchantedItem[] enchantedItems = enchantedItems(weightedItems, enchant);
+                LootTableUtils.WeightedItem[] weightedItems =
+                        weightedTierItems(equipment.getAsString(), dungeonTier);
+                LootTableUtils.WeightedEnchantedItem[] enchantedItems =
+                        enchantedItems(weightedItems, enchant);
                 itemGroups.add(enchantedItems);
                 addEnchantedItems(items, enchantedItems);
             }
             if (spec.has("distinct") && spec.get("distinct").getAsBoolean()) {
                 return LootTableUtils.addDistinctWeightedEnchantedItemGroups(
-                        builder,
-                        itemGroups,
-                        levels,
-                        registryLookup
-                );
+                        builder, itemGroups, levels, registryLookup);
             }
             return LootTableUtils.addWeightedEnchantedItemPool(
                     builder,
@@ -227,8 +261,7 @@ public class DungeonLootTableProvider extends SimpleFabricLootTableSubProvider {
                     levels,
                     rolls[0],
                     rolls[1],
-                    registryLookup
-            );
+                    registryLookup);
         }
 
         if (spec.has("equipmentChoices")) {
@@ -241,30 +274,30 @@ public class DungeonLootTableProvider extends SimpleFabricLootTableSubProvider {
                 TagKey<Enchantment> enchant = enchantTag(choice.get("enchant").getAsString());
                 if (choice.has("tierEquipment")) {
                     for (JsonElement equipment : choice.getAsJsonArray("tierEquipment")) {
-                        LootTableUtils.WeightedItem[] weightedItems = weightedTierItems(equipment.getAsString(), dungeonTier);
-                        LootTableUtils.WeightedEnchantedItem[] enchantedItems = enchantedItems(weightedItems, enchant);
+                        LootTableUtils.WeightedItem[] weightedItems =
+                                weightedTierItems(equipment.getAsString(), dungeonTier);
+                        LootTableUtils.WeightedEnchantedItem[] enchantedItems =
+                                enchantedItems(weightedItems, enchant);
                         itemGroups.add(enchantedItems);
                         addEnchantedItems(items, enchantedItems);
                     }
                 } else if (choice.has("item")) {
-                    LootTableUtils.WeightedEnchantedItem enchantedItem = new LootTableUtils.WeightedEnchantedItem(
-                            item(choice.get("item").getAsString()),
-                            choice.has("weight") ? intValue(choice.get("weight"), dungeonTier) : 100,
-                            enchant
-                    );
+                    LootTableUtils.WeightedEnchantedItem enchantedItem =
+                            new LootTableUtils.WeightedEnchantedItem(
+                                    item(choice.get("item").getAsString()),
+                                    choice.has("weight")
+                                            ? intValue(choice.get("weight"), dungeonTier)
+                                            : 100,
+                                    enchant);
                     items.add(enchantedItem);
-                    itemGroups.add(new LootTableUtils.WeightedEnchantedItem[]{enchantedItem});
+                    itemGroups.add(new LootTableUtils.WeightedEnchantedItem[] {enchantedItem});
                 } else {
                     throw new IllegalArgumentException("Unsupported equipment choice: " + choice);
                 }
             }
             if (spec.has("distinct") && spec.get("distinct").getAsBoolean()) {
                 return LootTableUtils.addDistinctWeightedEnchantedItemGroups(
-                        builder,
-                        itemGroups,
-                        levels,
-                        registryLookup
-                );
+                        builder, itemGroups, levels, registryLookup);
             }
             return LootTableUtils.addWeightedEnchantedItemPool(
                     builder,
@@ -272,8 +305,7 @@ public class DungeonLootTableProvider extends SimpleFabricLootTableSubProvider {
                     levels,
                     rolls[0],
                     rolls[1],
-                    registryLookup
-            );
+                    registryLookup);
         }
 
         if (spec.has("dungeonKey")) {
@@ -281,7 +313,8 @@ public class DungeonLootTableProvider extends SimpleFabricLootTableSubProvider {
             if (key == null) {
                 throw new IllegalArgumentException("Unknown dungeon key: " + spec);
             }
-            return LootTableUtils.addRewardPool(builder, List.of(new Reward(key.item(), key.components())), 1, 1, 1, 1);
+            return LootTableUtils.addRewardPool(
+                    builder, List.of(new Reward(key.item(), key.components())), 1, 1, 1, 1);
         }
 
         if (spec.has("relics")) {
@@ -289,7 +322,13 @@ public class DungeonLootTableProvider extends SimpleFabricLootTableSubProvider {
                 throw new IllegalArgumentException("Unknown relic pool: " + spec);
             }
             int[] rolls = rollsRange(spec, dungeonTier);
-            return LootTableUtils.addRewardPool(builder, DungeonRelics.bossRelics(dungeonTier, registryLookup.join()), 1, 1, rolls[0], rolls[1]);
+            return LootTableUtils.addRewardPool(
+                    builder,
+                    DungeonRelics.bossRelics(dungeonTier, registryLookup.join()),
+                    1,
+                    1,
+                    rolls[0],
+                    rolls[1]);
         }
 
         if (spec.has("reward")) {
@@ -298,40 +337,60 @@ public class DungeonLootTableProvider extends SimpleFabricLootTableSubProvider {
             }
             int[] count = countRange(spec);
             int[] rolls = rollsRange(spec, dungeonTier);
-            return LootTableUtils.addRewardPool(builder, List.of(DungeonRelics.victorsFeast(dungeonTier)), count[0], count[1], rolls[0], rolls[1]);
+            return LootTableUtils.addRewardPool(
+                    builder,
+                    List.of(DungeonRelics.victorsFeast(dungeonTier)),
+                    count[0],
+                    count[1],
+                    rolls[0],
+                    rolls[1]);
         }
 
         if (spec.has("exclusiveBooks")) {
             List<LootTableUtils.ExclusiveBook> books = new ArrayList<>();
             for (JsonElement element : spec.getAsJsonArray("exclusiveBooks")) {
                 JsonObject book = element.getAsJsonObject();
-                books.add(new LootTableUtils.ExclusiveBook(
-                        Identifier.parse(book.get("enchantment").getAsString()),
-                        intValue(book.get("weight"), dungeonTier),
-                        book.has("overMax") && book.get("overMax").getAsBoolean()
-                ));
+                books.add(
+                        new LootTableUtils.ExclusiveBook(
+                                Identifier.parse(book.get("enchantment").getAsString()),
+                                intValue(book.get("weight"), dungeonTier),
+                                book.has("overMax") && book.get("overMax").getAsBoolean()));
             }
             int[] rolls = rollsRange(spec, dungeonTier);
-            return LootTableUtils.addExclusiveBookPool(builder, books, dungeonTier.tier, DungeonTier.values().length, rolls[0], rolls[1], registryLookup);
+            return LootTableUtils.addExclusiveBookPool(
+                    builder,
+                    books,
+                    dungeonTier.tier,
+                    DungeonTier.values().length,
+                    rolls[0],
+                    rolls[1],
+                    registryLookup);
         }
 
         if (spec.has("chance")) {
-            return LootTableUtils.addChancePool(builder, item(spec.get("item").getAsString()), spec.get("chance").getAsDouble());
+            return LootTableUtils.addChancePool(
+                    builder,
+                    item(spec.get("item").getAsString()),
+                    spec.get("chance").getAsDouble());
         }
 
         if (spec.has("netheriteUpgradeSmithingTemplate")) {
-            return LootTableUtils.addChancePool(builder, Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE, smithingTemplateChance(dungeonTier));
+            return LootTableUtils.addChancePool(
+                    builder,
+                    Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE,
+                    smithingTemplateChance(dungeonTier));
         }
 
         if (spec.has("enchantedBooks")) {
             JsonArray enchantments = spec.getAsJsonArray("enchantedBooks");
-            LootTableUtils.WeightedEnchantment[] weightedEnchantments = new LootTableUtils.WeightedEnchantment[enchantments.size()];
+            LootTableUtils.WeightedEnchantment[] weightedEnchantments =
+                    new LootTableUtils.WeightedEnchantment[enchantments.size()];
             for (int i = 0; i < enchantments.size(); i++) {
                 JsonObject enchantment = enchantments.get(i).getAsJsonObject();
-                weightedEnchantments[i] = new LootTableUtils.WeightedEnchantment(
-                        Identifier.parse(enchantment.get("enchantment").getAsString()),
-                        intValue(enchantment.get("weight"), dungeonTier)
-                );
+                weightedEnchantments[i] =
+                        new LootTableUtils.WeightedEnchantment(
+                                Identifier.parse(enchantment.get("enchantment").getAsString()),
+                                intValue(enchantment.get("weight"), dungeonTier));
             }
             int[] rolls = rollsRange(spec, dungeonTier);
             return LootTableUtils.addEnchantedBookPool(
@@ -341,14 +400,21 @@ public class DungeonLootTableProvider extends SimpleFabricLootTableSubProvider {
                     DungeonTier.values().length,
                     rolls[0],
                     rolls[1],
-                    registryLookup
-            );
+                    registryLookup);
         }
 
         if (spec.has("splashPotionsByTier")) {
-            JsonArray potions = spec.getAsJsonArray("splashPotionsByTier").get(dungeonTier.tier - 1).getAsJsonArray();
+            JsonArray potions =
+                    spec.getAsJsonArray("splashPotionsByTier")
+                            .get(dungeonTier.tier - 1)
+                            .getAsJsonArray();
             for (JsonElement potion : potions) {
-                builder = LootTableUtils.addPotionPool(builder, Items.SPLASH_POTION, Identifier.parse(potion.getAsString()), registryLookup);
+                builder =
+                        LootTableUtils.addPotionPool(
+                                builder,
+                                Items.SPLASH_POTION,
+                                Identifier.parse(potion.getAsString()),
+                                registryLookup);
             }
             return builder;
         }
@@ -359,14 +425,19 @@ public class DungeonLootTableProvider extends SimpleFabricLootTableSubProvider {
                     item(spec.get("item").getAsString()),
                     enchantTag(spec.get("enchant").getAsString()),
                     intValue(spec.get("levels"), dungeonTier),
-                    registryLookup
-            );
+                    registryLookup);
         }
 
         if (spec.has("item")) {
             int[] count = countRange(spec);
             int[] rolls = rollsRange(spec, dungeonTier);
-            return LootTableUtils.addPool(builder, item(spec.get("item").getAsString()), count[0], count[1], rolls[0], rolls[1]);
+            return LootTableUtils.addPool(
+                    builder,
+                    item(spec.get("item").getAsString()),
+                    count[0],
+                    count[1],
+                    rolls[0],
+                    rolls[1]);
         }
 
         throw new IllegalArgumentException("Unsupported loot table spec: " + spec);
@@ -377,26 +448,28 @@ public class DungeonLootTableProvider extends SimpleFabricLootTableSubProvider {
 
         if (count.isJsonArray()) {
             JsonArray range = count.getAsJsonArray();
-            return new int[]{range.get(0).getAsInt(), range.get(1).getAsInt()};
+            return new int[] {range.get(0).getAsInt(), range.get(1).getAsInt()};
         }
 
         int exactCount = count.getAsInt();
-        return new int[]{exactCount, exactCount};
+        return new int[] {exactCount, exactCount};
     }
 
     private static int[] rollsRange(JsonObject spec, DungeonTier dungeonTier) {
         if (!spec.has("rolls")) {
-            return new int[]{1, 1};
+            return new int[] {1, 1};
         }
 
         JsonElement rolls = spec.get("rolls");
         if (rolls.isJsonArray()) {
             JsonArray range = rolls.getAsJsonArray();
-            return new int[]{intValue(range.get(0), dungeonTier), intValue(range.get(1), dungeonTier)};
+            return new int[] {
+                intValue(range.get(0), dungeonTier), intValue(range.get(1), dungeonTier)
+            };
         }
 
         int exactRolls = intValue(rolls, dungeonTier);
-        return new int[]{exactRolls, exactRolls};
+        return new int[] {exactRolls, exactRolls};
     }
 
     private static double smithingTemplateChance(DungeonTier dungeonTier) {
@@ -426,7 +499,8 @@ public class DungeonLootTableProvider extends SimpleFabricLootTableSubProvider {
         return BuiltInRegistries.ITEM.getValue(identifier);
     }
 
-    private static LootTable.Builder addThemeFlavour(LootTable.Builder builder, DungeonTheme theme, String tableName) {
+    private static LootTable.Builder addThemeFlavour(
+            LootTable.Builder builder, DungeonTheme theme, String tableName) {
         List<DungeonTheme.WeightedItemSpec> flavour = theme.profile.lootFlavour();
         if (flavour.isEmpty()) {
             return builder;
@@ -447,7 +521,8 @@ public class DungeonLootTableProvider extends SimpleFabricLootTableSubProvider {
         return LootTableUtils.addWeightedPool(builder, items, 1, 2, 0, 1);
     }
 
-    private static LootTableUtils.WeightedItem[] weightedTierItems(String key, DungeonTier dungeonTier) {
+    private static LootTableUtils.WeightedItem[] weightedTierItems(
+            String key, DungeonTier dungeonTier) {
         List<LootTableUtils.WeightedItem> items = new ArrayList<>();
         for (DungeonTier.WeightedTier weightedTier : dungeonTier.weightedLootTiers()) {
             addDistributedWeight(items, tierItems(key, weightedTier.tier()), weightedTier.weight());
@@ -458,31 +533,30 @@ public class DungeonLootTableProvider extends SimpleFabricLootTableSubProvider {
     private static void addEnchantedItems(
             List<LootTableUtils.WeightedEnchantedItem> output,
             LootTableUtils.WeightedItem[] items,
-            TagKey<Enchantment> enchant
-    ) {
+            TagKey<Enchantment> enchant) {
         addEnchantedItems(output, enchantedItems(items, enchant));
     }
 
     private static void addEnchantedItems(
             List<LootTableUtils.WeightedEnchantedItem> output,
-            LootTableUtils.WeightedEnchantedItem[] items
-    ) {
+            LootTableUtils.WeightedEnchantedItem[] items) {
         output.addAll(List.of(items));
     }
 
     private static LootTableUtils.WeightedEnchantedItem[] enchantedItems(
-            LootTableUtils.WeightedItem[] items,
-            TagKey<Enchantment> enchant
-    ) {
-        LootTableUtils.WeightedEnchantedItem[] enchantedItems = new LootTableUtils.WeightedEnchantedItem[items.length];
+            LootTableUtils.WeightedItem[] items, TagKey<Enchantment> enchant) {
+        LootTableUtils.WeightedEnchantedItem[] enchantedItems =
+                new LootTableUtils.WeightedEnchantedItem[items.length];
         for (int i = 0; i < items.length; i++) {
             LootTableUtils.WeightedItem item = items[i];
-            enchantedItems[i] = new LootTableUtils.WeightedEnchantedItem(item.item(), item.weight(), enchant);
+            enchantedItems[i] =
+                    new LootTableUtils.WeightedEnchantedItem(item.item(), item.weight(), enchant);
         }
         return enchantedItems;
     }
 
-    private static void addDistributedWeight(List<LootTableUtils.WeightedItem> output, Item[] items, int weight) {
+    private static void addDistributedWeight(
+            List<LootTableUtils.WeightedItem> output, Item[] items, int weight) {
         int baseWeight = weight / items.length;
         int remainder = weight % items.length;
         for (int i = 0; i < items.length; i++) {
@@ -496,7 +570,7 @@ public class DungeonLootTableProvider extends SimpleFabricLootTableSubProvider {
     private static Item[] tierItems(String key, DungeonTier dungeonTier) {
         return switch (key) {
             case "resources" -> dungeonTier.resourceItems;
-            default -> new Item[]{tierItem(key, dungeonTier)};
+            default -> new Item[] {tierItem(key, dungeonTier)};
         };
     }
 
@@ -518,7 +592,8 @@ public class DungeonLootTableProvider extends SimpleFabricLootTableSubProvider {
     private static TagKey<Enchantment> enchantTag(String key) {
         return switch (key) {
             case "armor" -> EnchantmentTags.ARMOR_EXCLUSIVE;
-            // Vanilla damage enchantments only; the dungeon banes share their exclusive set but stay reward-only.
+            // Vanilla damage enchantments only; the dungeon banes share their exclusive set but
+            // stay reward-only.
             case "damage" -> DungeonEnchantments.LOOT_DAMAGE_OPTIONS;
             case "bow" -> EnchantmentTags.BOW_EXCLUSIVE;
             case "crossbow" -> EnchantmentTags.CROSSBOW_EXCLUSIVE;
@@ -538,12 +613,15 @@ public class DungeonLootTableProvider extends SimpleFabricLootTableSubProvider {
         }
 
         String[] parts = expression.substring(1).split("\\*", 2);
-        int value = switch (parts[0]) {
-            case "goodRolls" -> dungeonTier.goodRolls;
-            case "badRolls" -> dungeonTier.badRolls;
-            case "levels" -> dungeonTier.levels;
-            default -> throw new IllegalArgumentException("Unknown tier variable: " + parts[0]);
-        };
+        int value =
+                switch (parts[0]) {
+                    case "goodRolls" -> dungeonTier.goodRolls;
+                    case "badRolls" -> dungeonTier.badRolls;
+                    case "levels" -> dungeonTier.levels;
+                    default ->
+                            throw new IllegalArgumentException(
+                                    "Unknown tier variable: " + parts[0]);
+                };
 
         return parts.length == 2 ? (int) Math.round(value * Double.parseDouble(parts[1])) : value;
     }
@@ -554,16 +632,24 @@ public class DungeonLootTableProvider extends SimpleFabricLootTableSubProvider {
             for (String tableName : TIERED_TABLE_ORDER) {
                 biConsumer.accept(
                         getLootTableRegistryKey(tableName, dungeonTier),
-                        fromSpec(lootTableSpecs, lootTableSpecs.getAsJsonArray(tableName), dungeonTier, registryLookup)
-                );
+                        fromSpec(
+                                lootTableSpecs,
+                                lootTableSpecs.getAsJsonArray(tableName),
+                                dungeonTier,
+                                registryLookup));
             }
 
             for (DungeonTheme theme : DungeonTheme.values()) {
                 for (String tableName : THEME_FLAVOURED_TABLES) {
                     biConsumer.accept(
                             getLootTableRegistryKey(tableName, theme, dungeonTier),
-                            fromSpec(lootTableSpecs, lootTableSpecs.getAsJsonArray(tableName), dungeonTier, registryLookup, theme, tableName)
-                    );
+                            fromSpec(
+                                    lootTableSpecs,
+                                    lootTableSpecs.getAsJsonArray(tableName),
+                                    dungeonTier,
+                                    registryLookup,
+                                    theme,
+                                    tableName));
                 }
             }
         }

@@ -6,13 +6,15 @@ import net.minecraft.world.entity.player.Player;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Who a dungeon enchantment's area effects leave alone: the wielder, anyone the wielder is allied with (scoreboard
- * teammates, tamed pets), and players the wielder cannot harm (a shared team without friendly fire, or PvP disabled).
+ * Who a dungeon enchantment's area effects leave alone: the wielder, anyone the wielder is allied
+ * with (scoreboard teammates, tamed pets), and players the wielder cannot harm (a shared team
+ * without friendly fire, or PvP disabled).
  */
 public final class DungeonAllies {
     /**
-     * The wielder of the enchantment explosion currently detonating. Explosions resolve synchronously, so a
-     * thread-local set around the effect is visible to {@code ServerExplosion} while it picks its victims.
+     * The wielder of the enchantment explosion currently detonating. Explosions resolve
+     * synchronously, so a thread-local set around the effect is visible to {@code ServerExplosion}
+     * while it picks its victims.
      */
     private static final ThreadLocal<LivingEntity> BLAST_OWNER = new ThreadLocal<>();
 
@@ -22,7 +24,9 @@ public final class DungeonAllies {
         if (target == owner || target.isAlliedTo(owner) || owner.isAlliedTo(target)) {
             return true;
         }
-        return owner instanceof Player attacker && target instanceof Player victim && !attacker.canHarmPlayer(victim);
+        return owner instanceof Player attacker
+                && target instanceof Player victim
+                && !attacker.canHarmPlayer(victim);
     }
 
     public static void beginBlast(@Nullable LivingEntity owner) {

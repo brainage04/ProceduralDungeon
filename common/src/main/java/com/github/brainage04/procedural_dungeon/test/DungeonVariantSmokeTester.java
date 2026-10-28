@@ -25,13 +25,15 @@ public class DungeonVariantSmokeTester {
 
     public record Result(int attempted, List<String> variants) {}
 
-    public static Result placeRandomVariants(CommandSourceStack source, int count, int spacing, long seed)
+    public static Result placeRandomVariants(
+            CommandSourceStack source, int count, int spacing, long seed)
             throws CommandSyntaxException {
         BlockPos origin = BlockPos.containing(source.getPosition());
         return placeRandomVariants(source, origin, count, spacing, seed);
     }
 
-    public static Result placeRandomVariants(CommandSourceStack source, BlockPos origin, int count, int spacing, long seed)
+    public static Result placeRandomVariants(
+            CommandSourceStack source, BlockPos origin, int count, int spacing, long seed)
             throws CommandSyntaxException {
         List<String> variants = new ArrayList<>(getVariantKeys());
         Collections.shuffle(variants, new Random(seed));
@@ -47,8 +49,10 @@ public class DungeonVariantSmokeTester {
             loadNearbyChunks(world, pos, 8);
 
             ResourceKey<Structure> key = RegistryKeyUtils.create(Registries.STRUCTURE, variant);
-            var structure = source.registryAccess().lookupOrThrow(Registries.STRUCTURE).getOrThrow(key);
-            PlaceCommand.placeStructure(source.withPosition(Vec3.atBottomCenterOf(pos)), structure, pos);
+            var structure =
+                    source.registryAccess().lookupOrThrow(Registries.STRUCTURE).getOrThrow(key);
+            PlaceCommand.placeStructure(
+                    source.withPosition(Vec3.atBottomCenterOf(pos)), structure, pos);
             placed.add(variant);
         }
 

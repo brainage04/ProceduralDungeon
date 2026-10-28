@@ -8,11 +8,11 @@ import net.minecraft.resources.ResourceKey;
 
 public class RegistryKeyUtils {
     public static String getKeyString(DungeonTheme theme, DungeonTier tier) {
-        return "dungeon/%s/%s/tier_%s".formatted(
-                theme.dimension.identifier().getPath(),
-                theme.getSerializedName(),
-                tier.tier
-        );
+        return "dungeon/%s/%s/tier_%s"
+                .formatted(
+                        theme.dimension.identifier().getPath(),
+                        theme.getSerializedName(),
+                        tier.tier);
     }
 
     public static <T> ResourceKey<T> create(ResourceKey<Registry<T>> registry, String name) {

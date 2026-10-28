@@ -15,8 +15,9 @@ import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.level.storage.LevelStorageSource;
 
 /**
- * On the first title screen, replaces the playtest world with a fresh one and opens it, so launching the playtest client
- * goes straight into the game. Inactive outside the {@code runPlaytest} launch, like {@link ProceduralDungeonPlaytest}.
+ * On the first title screen, replaces the playtest world with a fresh one and opens it, so
+ * launching the playtest client goes straight into the game. Inactive outside the {@code
+ * runPlaytest} launch, like {@link ProceduralDungeonPlaytest}.
  */
 public class ProceduralDungeonPlaytestClient implements ClientModInitializer {
     private static final String WORLD_ID = "procedural_dungeon_playtest";
@@ -27,12 +28,13 @@ public class ProceduralDungeonPlaytestClient implements ClientModInitializer {
         if (!ProceduralDungeonPlaytest.enabled()) {
             return;
         }
-        ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
-            if (!opened && screen instanceof TitleScreen) {
-                opened = true;
-                client.execute(() -> openFreshWorld(client));
-            }
-        });
+        ScreenEvents.AFTER_INIT.register(
+                (client, screen, width, height) -> {
+                    if (!opened && screen instanceof TitleScreen) {
+                        opened = true;
+                        client.execute(() -> openFreshWorld(client));
+                    }
+                });
     }
 
     private static void openFreshWorld(Minecraft client) {
@@ -41,22 +43,23 @@ public class ProceduralDungeonPlaytestClient implements ClientModInitializer {
             try (LevelStorageSource.LevelStorageAccess access = levels.createAccess(WORLD_ID)) {
                 access.deleteLevel();
             } catch (IOException exception) {
-                ProceduralDungeon.LOGGER.error("Could not delete the previous playtest world", exception);
+                ProceduralDungeon.LOGGER.error(
+                        "Could not delete the previous playtest world", exception);
             }
         }
-        LevelSettings settings = new LevelSettings(
-                "Dungeon Playtest",
-                GameType.SURVIVAL,
-                new LevelSettings.DifficultySettings(Difficulty.NORMAL, false, false),
-                true,
-                WorldDataConfiguration.DEFAULT
-        );
-        client.createWorldOpenFlows().createFreshLevel(
-                WORLD_ID,
-                settings,
-                WorldOptions.defaultWithRandomSeed(),
-                WorldPresets::createNormalWorldDimensions,
-                new TitleScreen()
-        );
+        LevelSettings settings =
+                new LevelSettings(
+                        "Dungeon Playtest",
+                        GameType.SURVIVAL,
+                        new LevelSettings.DifficultySettings(Difficulty.NORMAL, false, false),
+                        true,
+                        WorldDataConfiguration.DEFAULT);
+        client.createWorldOpenFlows()
+                .createFreshLevel(
+                        WORLD_ID,
+                        settings,
+                        WorldOptions.defaultWithRandomSeed(),
+                        WorldPresets::createNormalWorldDimensions,
+                        new TitleScreen());
     }
 }

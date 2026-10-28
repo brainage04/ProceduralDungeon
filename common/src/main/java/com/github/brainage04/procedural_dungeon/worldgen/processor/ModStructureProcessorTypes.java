@@ -7,7 +7,8 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProc
 public final class ModStructureProcessorTypes {
     private ModStructureProcessorTypes() {}
 
-    public static void registerAll(BiConsumer<String, MapCodec<? extends StructureProcessor>> registrar) {
+    public static void registerAll(
+            BiConsumer<String, MapCodec<? extends StructureProcessor>> registrar) {
         registrar.accept("replace_jigsaw_pools", ReplaceJigsawPoolProcessor.CODEC);
         registrar.accept("replace_loot_tables", ReplaceLootTableProcessor.CODEC);
         registrar.accept("strip_invalid_block_entity", StripInvalidBlockEntityProcessor.CODEC);

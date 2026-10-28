@@ -1,10 +1,10 @@
 package com.github.brainage04.procedural_dungeon.worldgen.structure;
 
 import com.github.brainage04.procedural_dungeon.ProceduralDungeon;
-
 import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongSet;
-
+import java.util.IdentityHashMap;
+import java.util.Map;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.Ticket;
@@ -12,9 +12,6 @@ import net.minecraft.server.level.TicketType;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.TicketStorage;
-
-import java.util.IdentityHashMap;
-import java.util.Map;
 
 /**
  * Chunk tickets of staged dungeon jobs. PD owns its ticket type: it only loads chunks (no block or

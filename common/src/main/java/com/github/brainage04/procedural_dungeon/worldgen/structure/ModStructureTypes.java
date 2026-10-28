@@ -16,15 +16,17 @@ public final class ModStructureTypes {
     private ModStructureTypes() {}
 
     /**
-     * Registers the structure type and both piece types; {@code pieceRegistrar} returns the registered piece type.
+     * Registers the structure type and both piece types; {@code pieceRegistrar} returns the
+     * registered piece type.
      */
     public static void registerAll(
             BiConsumer<String, StructureType<StagedDungeonStructure>> structureRegistrar,
-            PieceRegistrar pieceRegistrar
-    ) {
+            PieceRegistrar pieceRegistrar) {
         structureRegistrar.accept("staged_dungeon", () -> StagedDungeonStructure.CODEC);
-        setStagedDungeonMarker(pieceRegistrar.register(STAGED_DUNGEON_MARKER_NAME, StagedDungeonMarkerPiece::new));
-        setStagedDungeonBounds(pieceRegistrar.register(STAGED_DUNGEON_BOUNDS_NAME, StagedDungeonBoundsPiece::new));
+        setStagedDungeonMarker(
+                pieceRegistrar.register(STAGED_DUNGEON_MARKER_NAME, StagedDungeonMarkerPiece::new));
+        setStagedDungeonBounds(
+                pieceRegistrar.register(STAGED_DUNGEON_BOUNDS_NAME, StagedDungeonBoundsPiece::new));
     }
 
     public static void setStagedDungeon(StructureType<StagedDungeonStructure> type) {

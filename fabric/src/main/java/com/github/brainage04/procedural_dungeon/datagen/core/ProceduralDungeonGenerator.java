@@ -1,20 +1,20 @@
 package com.github.brainage04.procedural_dungeon.datagen.core;
 
+import com.github.brainage04.procedural_dungeon.datagen.loot_table.DungeonLootTableProvider;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonTier;
-import com.github.brainage04.procedural_dungeon.datagen.loot_table.DungeonLootTableProvider;
+import com.github.brainage04.procedural_dungeon.util.RegistryKeyUtils;
 import com.github.brainage04.procedural_dungeon.worldgen.processor.FusedDungeonProcessor;
 import com.github.brainage04.procedural_dungeon.worldgen.processor.LootTableAndBlockEntityProcessor;
 import com.github.brainage04.procedural_dungeon.worldgen.processor.ThemeShapeReplacementProcessor;
-import com.github.brainage04.procedural_dungeon.util.RegistryKeyUtils;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
-import java.util.HexFormat;
 import java.util.HashSet;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -43,73 +43,85 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProc
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorList;
 
 public class ProceduralDungeonGenerator extends FabricDynamicRegistryProvider {
-    public static final List<String> BASE_STRUCTURES = List.of(
-            "dungeon/start",
-            "dungeon/hallway/small",
-            "dungeon/hallway/medium",
-            "dungeon/hallway/large",
-            "dungeon/hallway/end/small",
-            "dungeon/hallway/end/medium",
-            "dungeon/hallway/end/large",
-            "dungeon/hallway/loot/small",
-            "dungeon/hallway/loot/medium",
-            "dungeon/hallway/loot/large",
-            "dungeon/hallway/room/armorsmith",
-            "dungeon/hallway/room/enchanter",
-            "dungeon/hallway/room/spawner_corridor",
-            "dungeon/hallway/room/staircase_diagonal_down",
-            "dungeon/hallway/room/staircase_spiral_down",
-            "dungeon/hallway/room/toolsmith",
-            "dungeon/hallway/room/weaponsmith",
-            "dungeon/hallway/trap/dripstone",
-            "dungeon/hallway/trap/lava",
-            "dungeon/hallway/trap/negative_potions",
-            "dungeon/hallway/trap/spawners"
-    );
-    private static final Set<String> THEME_SHAPE_INPUTS = Set.of(
-            BuiltInRegistries.BLOCK.getKey(Blocks.COBBLESTONE_STAIRS).toString(),
-            BuiltInRegistries.BLOCK.getKey(Blocks.STONE_BRICK_STAIRS).toString(),
-            BuiltInRegistries.BLOCK.getKey(Blocks.MOSSY_STONE_BRICK_STAIRS).toString(),
-            BuiltInRegistries.BLOCK.getKey(Blocks.COBBLESTONE_SLAB).toString(),
-            BuiltInRegistries.BLOCK.getKey(Blocks.STONE_SLAB).toString(),
-            BuiltInRegistries.BLOCK.getKey(Blocks.STONE_BRICK_SLAB).toString(),
-            BuiltInRegistries.BLOCK.getKey(Blocks.MOSSY_STONE_BRICK_SLAB).toString(),
-            BuiltInRegistries.BLOCK.getKey(Blocks.COBBLESTONE_WALL).toString(),
-            BuiltInRegistries.BLOCK.getKey(Blocks.MOSSY_STONE_BRICK_WALL).toString()
-    );
-    private static final Map<String, TemplateCapabilities> TEMPLATE_CAPABILITIES = BASE_STRUCTURES.stream()
-            .collect(Collectors.toUnmodifiableMap(structure -> structure, ProceduralDungeonGenerator::readTemplateCapabilities));
+    public static final List<String> BASE_STRUCTURES =
+            List.of(
+                    "dungeon/start",
+                    "dungeon/hallway/small",
+                    "dungeon/hallway/medium",
+                    "dungeon/hallway/large",
+                    "dungeon/hallway/end/small",
+                    "dungeon/hallway/end/medium",
+                    "dungeon/hallway/end/large",
+                    "dungeon/hallway/loot/small",
+                    "dungeon/hallway/loot/medium",
+                    "dungeon/hallway/loot/large",
+                    "dungeon/hallway/room/armorsmith",
+                    "dungeon/hallway/room/enchanter",
+                    "dungeon/hallway/room/spawner_corridor",
+                    "dungeon/hallway/room/staircase_diagonal_down",
+                    "dungeon/hallway/room/staircase_spiral_down",
+                    "dungeon/hallway/room/toolsmith",
+                    "dungeon/hallway/room/weaponsmith",
+                    "dungeon/hallway/trap/dripstone",
+                    "dungeon/hallway/trap/lava",
+                    "dungeon/hallway/trap/negative_potions",
+                    "dungeon/hallway/trap/spawners");
+    private static final Set<String> THEME_SHAPE_INPUTS =
+            Set.of(
+                    BuiltInRegistries.BLOCK.getKey(Blocks.COBBLESTONE_STAIRS).toString(),
+                    BuiltInRegistries.BLOCK.getKey(Blocks.STONE_BRICK_STAIRS).toString(),
+                    BuiltInRegistries.BLOCK.getKey(Blocks.MOSSY_STONE_BRICK_STAIRS).toString(),
+                    BuiltInRegistries.BLOCK.getKey(Blocks.COBBLESTONE_SLAB).toString(),
+                    BuiltInRegistries.BLOCK.getKey(Blocks.STONE_SLAB).toString(),
+                    BuiltInRegistries.BLOCK.getKey(Blocks.STONE_BRICK_SLAB).toString(),
+                    BuiltInRegistries.BLOCK.getKey(Blocks.MOSSY_STONE_BRICK_SLAB).toString(),
+                    BuiltInRegistries.BLOCK.getKey(Blocks.COBBLESTONE_WALL).toString(),
+                    BuiltInRegistries.BLOCK.getKey(Blocks.MOSSY_STONE_BRICK_WALL).toString());
+    private static final Map<String, TemplateCapabilities> TEMPLATE_CAPABILITIES =
+            BASE_STRUCTURES.stream()
+                    .collect(
+                            Collectors.toUnmodifiableMap(
+                                    structure -> structure,
+                                    ProceduralDungeonGenerator::readTemplateCapabilities));
 
-    private static final List<String> TIERED_LOOT_TABLES = List.of(
-            "starter_loot",
-            "hallway_end",
-            "hallway_loot",
-            "armorsmith",
-            "weaponsmith",
-            "toolsmith",
-            "enchanter",
-            "hallway/trap/negative_potions",
-            "boss_key_vault",
-            "boss_room",
-            "miniboss_room",
-            "puzzle_room",
-            "trial_spawner",
-            "trial_spawner/ominous"
-    );
+    private static final List<String> TIERED_LOOT_TABLES =
+            List.of(
+                    "starter_loot",
+                    "hallway_end",
+                    "hallway_loot",
+                    "armorsmith",
+                    "weaponsmith",
+                    "toolsmith",
+                    "enchanter",
+                    "hallway/trap/negative_potions",
+                    "boss_key_vault",
+                    "boss_room",
+                    "miniboss_room",
+                    "puzzle_room",
+                    "trial_spawner",
+                    "trial_spawner/ominous");
 
-    public ProceduralDungeonGenerator(FabricPackOutput output, CompletableFuture<HolderLookup.Provider> registriesFuture) {
+    public ProceduralDungeonGenerator(
+            FabricPackOutput output, CompletableFuture<HolderLookup.Provider> registriesFuture) {
         super(output, registriesFuture);
     }
 
     private static StructureProcessorList createLootTable(DungeonTheme theme, DungeonTier tier) {
-        return create(List.of(new LootTableAndBlockEntityProcessor(createLootTableReplacements(theme, tier))));
+        return create(
+                List.of(
+                        new LootTableAndBlockEntityProcessor(
+                                createLootTableReplacements(theme, tier))));
     }
 
-    private static Map<Identifier, Identifier> createLootTableReplacements(DungeonTheme theme, DungeonTier tier) {
-        return TIERED_LOOT_TABLES.stream().collect(Collectors.toUnmodifiableMap(
-                DungeonLootTableProvider::getLootTableId,
-                table -> DungeonLootTableProvider.getLootTableReplacementId(table, theme, tier)
-        ));
+    private static Map<Identifier, Identifier> createLootTableReplacements(
+            DungeonTheme theme, DungeonTier tier) {
+        return TIERED_LOOT_TABLES.stream()
+                .collect(
+                        Collectors.toUnmodifiableMap(
+                                DungeonLootTableProvider::getLootTableId,
+                                table ->
+                                        DungeonLootTableProvider.getLootTableReplacementId(
+                                                table, theme, tier)));
     }
 
     private static StructureProcessorList create(List<StructureProcessor> rules) {
@@ -120,31 +132,32 @@ public class ProceduralDungeonGenerator extends FabricDynamicRegistryProvider {
         List<ProcessorRule> processorRules = new ArrayList<>(rules.size());
 
         for (DungeonTheme.ProcessorRuleSpec rule : rules) {
-            processorRules.add(new ProcessorRule(
-                    new RandomBlockMatchTest(block(rule.input()), rule.probability()),
-                    AlwaysTrueTest.INSTANCE,
-                    block(rule.output()).defaultBlockState()
-            ));
+            processorRules.add(
+                    new ProcessorRule(
+                            new RandomBlockMatchTest(block(rule.input()), rule.probability()),
+                            AlwaysTrueTest.INSTANCE,
+                            block(rule.output()).defaultBlockState()));
         }
 
         return create(List.of(new RuleProcessor(processorRules)));
     }
 
     private static StructureProcessorList createDecay() {
-        return create(List.of(
-                new BlockAgeProcessor(DungeonTheme.ageChance()),
-                new BlockRotProcessor(DungeonTheme.rotChance())
-        ));
+        return create(
+                List.of(
+                        new BlockAgeProcessor(DungeonTheme.ageChance()),
+                        new BlockRotProcessor(DungeonTheme.rotChance())));
     }
 
     private static StructureProcessorList createThemeShapes(DungeonTheme theme) {
         DungeonTheme.ShapeReplacementSpec replacements = theme.shapeReplacements;
-        return create(List.of(new ThemeShapeReplacementProcessor(
-                Identifier.parse(replacements.fallback()),
-                optionalIdentifier(replacements.stairs()),
-                optionalIdentifier(replacements.slab()),
-                optionalIdentifier(replacements.wall())
-        )));
+        return create(
+                List.of(
+                        new ThemeShapeReplacementProcessor(
+                                Identifier.parse(replacements.fallback()),
+                                optionalIdentifier(replacements.stairs()),
+                                optionalIdentifier(replacements.slab()),
+                                optionalIdentifier(replacements.wall()))));
     }
 
     private static Optional<Identifier> optionalIdentifier(String id) {
@@ -165,9 +178,15 @@ public class ProceduralDungeonGenerator extends FabricDynamicRegistryProvider {
         for (DungeonTheme theme : DungeonTheme.values()) {
             for (DungeonTier tier : DungeonTier.values()) {
                 String key = RegistryKeyUtils.getKeyString(theme, tier);
-                generateProcessorList(entries, generatedKeys, key, tier, theme, TemplateCapabilities.full());
+                generateProcessorList(
+                        entries, generatedKeys, key, tier, theme, TemplateCapabilities.full());
                 for (String structure : BASE_STRUCTURES) {
-                    generateTemplateProcessorList(entries, generatedKeys, tier, theme, TEMPLATE_CAPABILITIES.get(structure));
+                    generateTemplateProcessorList(
+                            entries,
+                            generatedKeys,
+                            tier,
+                            theme,
+                            TEMPLATE_CAPABILITIES.get(structure));
                 }
             }
         }
@@ -179,9 +198,9 @@ public class ProceduralDungeonGenerator extends FabricDynamicRegistryProvider {
             String key,
             DungeonTier tier,
             DungeonTheme theme,
-            TemplateCapabilities capabilities
-    ) {
-        addProcessorList(entries, generatedKeys, key, createFusedProcessorList(tier, theme, capabilities));
+            TemplateCapabilities capabilities) {
+        addProcessorList(
+                entries, generatedKeys, key, createFusedProcessorList(tier, theme, capabilities));
     }
 
     private static void generateTemplateProcessorList(
@@ -189,41 +208,55 @@ public class ProceduralDungeonGenerator extends FabricDynamicRegistryProvider {
             Set<String> generatedKeys,
             DungeonTier tier,
             DungeonTheme theme,
-            TemplateCapabilities capabilities
-    ) {
+            TemplateCapabilities capabilities) {
         List<String> components = profileComponents(theme, tier.tier, capabilities);
-        addProcessorList(entries, generatedKeys, profileProcessorKey(components), createFusedProcessorList(tier, theme, capabilities));
+        addProcessorList(
+                entries,
+                generatedKeys,
+                profileProcessorKey(components),
+                createFusedProcessorList(tier, theme, capabilities));
     }
 
-    private static StructureProcessorList createFusedProcessorList(DungeonTier tier, DungeonTheme theme, TemplateCapabilities capabilities) {
-        return create(List.of(new FusedDungeonProcessor(
+    private static StructureProcessorList createFusedProcessorList(
+            DungeonTier tier, DungeonTheme theme, TemplateCapabilities capabilities) {
+        return create(
                 List.of(
-                        fusedRules(DungeonTheme.bookshelfRules(), capabilities),
-                        fusedRules(theme.frameRules(), capabilities),
-                        fusedRules(theme.mineralRules(), capabilities),
-                        fusedRules(DungeonTheme.airRules(), capabilities)
-                ).stream().filter(rules -> !rules.isEmpty()).toList(),
-                List.of(fusedRules(theme.processorRules, capabilities)).stream()
-                        .filter(rules -> !rules.isEmpty())
-                        .toList(),
-                DungeonTheme.ageChance(),
-                DungeonTheme.rotChance(),
-                capabilities.hasThemeShapes() ? Optional.of(fusedShapes(theme)) : Optional.empty(),
-                capabilities.hasLootNbt() ? createLootTableReplacements(theme, tier) : Map.of(),
-                capabilities.hasSpawnerMarkers() ? spawnerEntities(theme) : List.of()
-        )));
+                        new FusedDungeonProcessor(
+                                List.of(
+                                                fusedRules(
+                                                        DungeonTheme.bookshelfRules(),
+                                                        capabilities),
+                                                fusedRules(theme.frameRules(), capabilities),
+                                                fusedRules(theme.mineralRules(), capabilities),
+                                                fusedRules(DungeonTheme.airRules(), capabilities))
+                                        .stream()
+                                        .filter(rules -> !rules.isEmpty())
+                                        .toList(),
+                                List.of(fusedRules(theme.processorRules, capabilities)).stream()
+                                        .filter(rules -> !rules.isEmpty())
+                                        .toList(),
+                                DungeonTheme.ageChance(),
+                                DungeonTheme.rotChance(),
+                                capabilities.hasThemeShapes()
+                                        ? Optional.of(fusedShapes(theme))
+                                        : Optional.empty(),
+                                capabilities.hasLootNbt()
+                                        ? createLootTableReplacements(theme, tier)
+                                        : Map.of(),
+                                capabilities.hasSpawnerMarkers()
+                                        ? spawnerEntities(theme)
+                                        : List.of())));
     }
 
     private static List<FusedDungeonProcessor.FusedRule> fusedRules(
-            List<DungeonTheme.ProcessorRuleSpec> rules,
-            TemplateCapabilities capabilities
-    ) {
+            List<DungeonTheme.ProcessorRuleSpec> rules, TemplateCapabilities capabilities) {
         return matchingRules(rules, capabilities).stream()
-                .map(rule -> new FusedDungeonProcessor.FusedRule(
-                        Identifier.parse(rule.input()),
-                        rule.probability(),
-                        Identifier.parse(rule.output())
-                ))
+                .map(
+                        rule ->
+                                new FusedDungeonProcessor.FusedRule(
+                                        Identifier.parse(rule.input()),
+                                        rule.probability(),
+                                        Identifier.parse(rule.output())))
                 .toList();
     }
 
@@ -233,8 +266,7 @@ public class ProceduralDungeonGenerator extends FabricDynamicRegistryProvider {
                 Identifier.parse(replacements.fallback()),
                 optionalIdentifier(replacements.stairs()),
                 optionalIdentifier(replacements.slab()),
-                optionalIdentifier(replacements.wall())
-        );
+                optionalIdentifier(replacements.wall()));
     }
 
     private static List<String> generateProfileComponents(
@@ -242,25 +274,55 @@ public class ProceduralDungeonGenerator extends FabricDynamicRegistryProvider {
             Set<String> generatedKeys,
             DungeonTier tier,
             DungeonTheme theme,
-            TemplateCapabilities capabilities
-    ) {
+            TemplateCapabilities capabilities) {
         List<String> components = new ArrayList<>();
-        addRuleComponent(entries, generatedKeys, components, "generic/bookshelf", DungeonTheme.bookshelfRules(), capabilities);
-        addRuleComponent(entries, generatedKeys, components, "theme/%s/frame".formatted(theme.getSerializedName()), theme.frameRules(), capabilities);
-        addRuleComponent(entries, generatedKeys, components, "generic/minerals/%s".formatted(theme.dimension.identifier().getPath()), theme.mineralRules(), capabilities);
-        addRuleComponent(entries, generatedKeys, components, "generic/air", DungeonTheme.airRules(), capabilities);
+        addRuleComponent(
+                entries,
+                generatedKeys,
+                components,
+                "generic/bookshelf",
+                DungeonTheme.bookshelfRules(),
+                capabilities);
+        addRuleComponent(
+                entries,
+                generatedKeys,
+                components,
+                "theme/%s/frame".formatted(theme.getSerializedName()),
+                theme.frameRules(),
+                capabilities);
+        addRuleComponent(
+                entries,
+                generatedKeys,
+                components,
+                "generic/minerals/%s".formatted(theme.dimension.identifier().getPath()),
+                theme.mineralRules(),
+                capabilities);
+        addRuleComponent(
+                entries,
+                generatedKeys,
+                components,
+                "generic/air",
+                DungeonTheme.airRules(),
+                capabilities);
 
         String decayKey = "dungeon/component/generic/decay";
         addProcessorList(entries, generatedKeys, decayKey, createDecay());
         components.add(decayKey);
 
         if (capabilities.hasThemeShapes()) {
-            String shapesKey = "dungeon/component/theme/%s/shapes".formatted(theme.getSerializedName());
+            String shapesKey =
+                    "dungeon/component/theme/%s/shapes".formatted(theme.getSerializedName());
             addProcessorList(entries, generatedKeys, shapesKey, createThemeShapes(theme));
             components.add(shapesKey);
         }
 
-        addRuleComponent(entries, generatedKeys, components, "theme/%s/rules".formatted(theme.getSerializedName()), theme.processorRules, capabilities);
+        addRuleComponent(
+                entries,
+                generatedKeys,
+                components,
+                "theme/%s/rules".formatted(theme.getSerializedName()),
+                theme.processorRules,
+                capabilities);
 
         if (capabilities.hasLootNbt()) {
             String lootKey = lootComponentKey(theme, tier.tier);
@@ -277,25 +339,32 @@ public class ProceduralDungeonGenerator extends FabricDynamicRegistryProvider {
             List<String> components,
             String path,
             List<DungeonTheme.ProcessorRuleSpec> rules,
-            TemplateCapabilities capabilities
-    ) {
+            TemplateCapabilities capabilities) {
         List<DungeonTheme.ProcessorRuleSpec> matchingRules = matchingRules(rules, capabilities);
         if (matchingRules.isEmpty()) {
             return;
         }
 
-        String componentKey = "dungeon/component/%s/%s".formatted(path, shortHash(canonicalRules(matchingRules)));
+        String componentKey =
+                "dungeon/component/%s/%s".formatted(path, shortHash(canonicalRules(matchingRules)));
         addProcessorList(entries, generatedKeys, componentKey, createBasic(matchingRules));
         components.add(componentKey);
     }
 
-    private static void addProcessorList(Entries entries, Set<String> generatedKeys, String key, StructureProcessorList structureProcessorList) {
+    private static void addProcessorList(
+            Entries entries,
+            Set<String> generatedKeys,
+            String key,
+            StructureProcessorList structureProcessorList) {
         if (generatedKeys.add(key)) {
-            entries.add(RegistryKeyUtils.create(Registries.PROCESSOR_LIST, key), structureProcessorList);
+            entries.add(
+                    RegistryKeyUtils.create(Registries.PROCESSOR_LIST, key),
+                    structureProcessorList);
         }
     }
 
-    public static String templateProcessorKey(String key, String structure, DungeonTheme theme, int tier) {
+    public static String templateProcessorKey(
+            String key, String structure, DungeonTheme theme, int tier) {
         TemplateCapabilities capabilities = TEMPLATE_CAPABILITIES.get(structure);
         if (capabilities == null) {
             throw new IllegalArgumentException("Unknown base structure: " + structure);
@@ -304,17 +373,32 @@ public class ProceduralDungeonGenerator extends FabricDynamicRegistryProvider {
         return profileProcessorKey(profileComponents(theme, tier, capabilities));
     }
 
-    private static List<String> profileComponents(DungeonTheme theme, int tier, TemplateCapabilities capabilities) {
+    private static List<String> profileComponents(
+            DungeonTheme theme, int tier, TemplateCapabilities capabilities) {
         List<String> components = new ArrayList<>();
-        addRuleComponentKey(components, "generic/bookshelf", DungeonTheme.bookshelfRules(), capabilities);
-        addRuleComponentKey(components, "theme/%s/frame".formatted(theme.getSerializedName()), theme.frameRules(), capabilities);
-        addRuleComponentKey(components, "generic/minerals/%s".formatted(theme.dimension.identifier().getPath()), theme.mineralRules(), capabilities);
+        addRuleComponentKey(
+                components, "generic/bookshelf", DungeonTheme.bookshelfRules(), capabilities);
+        addRuleComponentKey(
+                components,
+                "theme/%s/frame".formatted(theme.getSerializedName()),
+                theme.frameRules(),
+                capabilities);
+        addRuleComponentKey(
+                components,
+                "generic/minerals/%s".formatted(theme.dimension.identifier().getPath()),
+                theme.mineralRules(),
+                capabilities);
         addRuleComponentKey(components, "generic/air", DungeonTheme.airRules(), capabilities);
         components.add("dungeon/component/generic/decay");
         if (capabilities.hasThemeShapes()) {
-            components.add("dungeon/component/theme/%s/shapes".formatted(theme.getSerializedName()));
+            components.add(
+                    "dungeon/component/theme/%s/shapes".formatted(theme.getSerializedName()));
         }
-        addRuleComponentKey(components, "theme/%s/rules".formatted(theme.getSerializedName()), theme.processorRules, capabilities);
+        addRuleComponentKey(
+                components,
+                "theme/%s/rules".formatted(theme.getSerializedName()),
+                theme.processorRules,
+                capabilities);
         if (capabilities.hasLootNbt()) {
             components.add(lootComponentKey(theme, tier));
         }
@@ -326,18 +410,24 @@ public class ProceduralDungeonGenerator extends FabricDynamicRegistryProvider {
     }
 
     private static String lootComponentKey(DungeonTheme theme, int tier) {
-        String canonical = TIERED_LOOT_TABLES.stream()
-                .map(table -> "%s=%s".formatted(table, DungeonLootTableProvider.getLootTableReplacementId(table, theme, tier)))
-                .collect(Collectors.joining("\n"));
-        return "dungeon/component/loot/%s/tier_%d/%s".formatted(
-                theme.getSerializedName(),
-                tier,
-                shortHash(canonical)
-        );
+        String canonical =
+                TIERED_LOOT_TABLES.stream()
+                        .map(
+                                table ->
+                                        "%s=%s"
+                                                .formatted(
+                                                        table,
+                                                        DungeonLootTableProvider
+                                                                .getLootTableReplacementId(
+                                                                        table, theme, tier)))
+                        .collect(Collectors.joining("\n"));
+        return "dungeon/component/loot/%s/tier_%d/%s"
+                .formatted(theme.getSerializedName(), tier, shortHash(canonical));
     }
 
     private static String spawnerComponentKey(DungeonTheme theme) {
-        return "dungeon/component/spawner/%s/%s".formatted(theme.getSerializedName(), shortHash(canonicalSpawners(theme)));
+        return "dungeon/component/spawner/%s/%s"
+                .formatted(theme.getSerializedName(), shortHash(canonicalSpawners(theme)));
     }
 
     private static String canonicalSpawners(DungeonTheme theme) {
@@ -364,11 +454,12 @@ public class ProceduralDungeonGenerator extends FabricDynamicRegistryProvider {
             List<String> components,
             String path,
             List<DungeonTheme.ProcessorRuleSpec> rules,
-            TemplateCapabilities capabilities
-    ) {
+            TemplateCapabilities capabilities) {
         List<DungeonTheme.ProcessorRuleSpec> matchingRules = matchingRules(rules, capabilities);
         if (!matchingRules.isEmpty()) {
-            components.add("dungeon/component/%s/%s".formatted(path, shortHash(canonicalRules(matchingRules))));
+            components.add(
+                    "dungeon/component/%s/%s"
+                            .formatted(path, shortHash(canonicalRules(matchingRules))));
         }
     }
 
@@ -376,7 +467,10 @@ public class ProceduralDungeonGenerator extends FabricDynamicRegistryProvider {
         return "dungeon/profile/%s".formatted(shortHash(String.join("\n", componentKeys)));
     }
 
-    private static void addBasic(List<StructureProcessor> processors, List<DungeonTheme.ProcessorRuleSpec> rules, TemplateCapabilities capabilities) {
+    private static void addBasic(
+            List<StructureProcessor> processors,
+            List<DungeonTheme.ProcessorRuleSpec> rules,
+            TemplateCapabilities capabilities) {
         List<DungeonTheme.ProcessorRuleSpec> matchingRules = matchingRules(rules, capabilities);
         if (!matchingRules.isEmpty()) {
             processors.addAll(createBasic(matchingRules).list());
@@ -384,23 +478,27 @@ public class ProceduralDungeonGenerator extends FabricDynamicRegistryProvider {
     }
 
     private static List<DungeonTheme.ProcessorRuleSpec> matchingRules(
-            List<DungeonTheme.ProcessorRuleSpec> rules,
-            TemplateCapabilities capabilities
-    ) {
-        return rules.stream()
-                .filter(rule -> capabilities.hasBlock(rule.input()))
-                .toList();
+            List<DungeonTheme.ProcessorRuleSpec> rules, TemplateCapabilities capabilities) {
+        return rules.stream().filter(rule -> capabilities.hasBlock(rule.input())).toList();
     }
 
     private static String canonicalRules(List<DungeonTheme.ProcessorRuleSpec> rules) {
         return rules.stream()
-                .map(rule -> "%s|%s|%s".formatted(rule.input(), Float.toString(rule.probability()), rule.output()))
+                .map(
+                        rule ->
+                                "%s|%s|%s"
+                                        .formatted(
+                                                rule.input(),
+                                                Float.toString(rule.probability()),
+                                                rule.output()))
                 .collect(Collectors.joining("\n"));
     }
 
     private static String shortHash(String value) {
         try {
-            byte[] hash = MessageDigest.getInstance("SHA-1").digest(value.getBytes(StandardCharsets.UTF_8));
+            byte[] hash =
+                    MessageDigest.getInstance("SHA-1")
+                            .digest(value.getBytes(StandardCharsets.UTF_8));
             return HexFormat.of().formatHex(hash, 0, 8);
         } catch (NoSuchAlgorithmException e) {
             throw new IllegalStateException("SHA-1 digest is unavailable", e);
@@ -409,7 +507,8 @@ public class ProceduralDungeonGenerator extends FabricDynamicRegistryProvider {
 
     private static TemplateCapabilities readTemplateCapabilities(String structure) {
         String resource = "data/procedural_dungeon/structure/%s.nbt".formatted(structure);
-        InputStream input = ProceduralDungeonGenerator.class.getClassLoader().getResourceAsStream(resource);
+        InputStream input =
+                ProceduralDungeonGenerator.class.getClassLoader().getResourceAsStream(resource);
         if (input == null) {
             throw new IllegalStateException("Missing source structure resource: " + resource);
         }
@@ -420,9 +519,12 @@ public class ProceduralDungeonGenerator extends FabricDynamicRegistryProvider {
             List<String> paletteBlockList = new ArrayList<>();
             ListTag palette = tag.getListOrEmpty("palette");
             for (int index = 0; index < palette.size(); index++) {
-                // The hand-authored templates name their palette entries "Name"; the generated ones use 26.3's
-                // "id". Reading only one of them left the generated templates (boss, miniboss, puzzle, entrance,
-                // smith variants) with no palette at all, so no theme rule, shape replacement, or loot replacement
+                // The hand-authored templates name their palette entries "Name"; the generated ones
+                // use 26.3's
+                // "id". Reading only one of them left the generated templates (boss, miniboss,
+                // puzzle, entrance,
+                // smith variants) with no palette at all, so no theme rule, shape replacement, or
+                // loot replacement
                 // was ever attached to them.
                 CompoundTag entry = palette.getCompoundOrEmpty(index);
                 String block = entry.getString("Name").or(() -> entry.getString("id")).orElse(null);
@@ -438,7 +540,9 @@ public class ProceduralDungeonGenerator extends FabricDynamicRegistryProvider {
             for (int i = 0; i < blocks.size(); i++) {
                 CompoundTag block = blocks.getCompoundOrEmpty(i);
                 int stateIndex = block.getIntOr("state", -1);
-                if (!block.contains("nbt") || stateIndex < 0 || stateIndex >= paletteBlockList.size()) {
+                if (!block.contains("nbt")
+                        || stateIndex < 0
+                        || stateIndex >= paletteBlockList.size()) {
                     continue;
                 }
 
@@ -451,9 +555,11 @@ public class ProceduralDungeonGenerator extends FabricDynamicRegistryProvider {
                 }
             }
 
-            return new TemplateCapabilities(Set.copyOf(paletteBlocks), hasLootNbt, hasSpawnerMarkers);
+            return new TemplateCapabilities(
+                    Set.copyOf(paletteBlocks), hasLootNbt, hasSpawnerMarkers);
         } catch (IOException e) {
-            throw new IllegalStateException("Failed to read source structure resource: " + resource, e);
+            throw new IllegalStateException(
+                    "Failed to read source structure resource: " + resource, e);
         }
     }
 
@@ -478,7 +584,8 @@ public class ProceduralDungeonGenerator extends FabricDynamicRegistryProvider {
         return Identifier.parse(id.contains(":") ? id : "minecraft:" + id);
     }
 
-    private record TemplateCapabilities(Set<String> paletteBlocks, boolean hasLootNbt, boolean hasSpawnerMarkers) {
+    private record TemplateCapabilities(
+            Set<String> paletteBlocks, boolean hasLootNbt, boolean hasSpawnerMarkers) {
         private static TemplateCapabilities full() {
             return new TemplateCapabilities(Set.of(), true, false);
         }
@@ -488,7 +595,8 @@ public class ProceduralDungeonGenerator extends FabricDynamicRegistryProvider {
         }
 
         private boolean hasThemeShapes() {
-            return paletteBlocks.isEmpty() || THEME_SHAPE_INPUTS.stream().anyMatch(paletteBlocks::contains);
+            return paletteBlocks.isEmpty()
+                    || THEME_SHAPE_INPUTS.stream().anyMatch(paletteBlocks::contains);
         }
     }
 }

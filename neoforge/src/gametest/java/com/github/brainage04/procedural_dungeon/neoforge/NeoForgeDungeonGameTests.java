@@ -16,7 +16,13 @@ public final class NeoForgeDungeonGameTests {
 
     @SubscribeEvent
     public static void registerTestFunctions(RegisterEvent event) {
-        Stream.concat(DungeonGameTestSuite.tests().stream(), LockGameTests.tests().stream()).forEach(test ->
-                event.register(BuiltInRegistries.TEST_FUNCTION.key(), Identifier.fromNamespaceAndPath(ProceduralDungeon.MOD_ID, test.path()), test::function));
+        Stream.concat(DungeonGameTestSuite.tests().stream(), LockGameTests.tests().stream())
+                .forEach(
+                        test ->
+                                event.register(
+                                        BuiltInRegistries.TEST_FUNCTION.key(),
+                                        Identifier.fromNamespaceAndPath(
+                                                ProceduralDungeon.MOD_ID, test.path()),
+                                        test::function));
     }
 }

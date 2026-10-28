@@ -7,14 +7,12 @@ import com.github.brainage04.procedural_dungeon.lock.DungeonLockManager;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonGenerationManager;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonLayout;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonPieceSpec;
-
+import java.util.Optional;
+import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
-
-import java.util.Optional;
-import java.util.UUID;
 
 /** A live view of one API build's job record in {@link StagedDungeonGenerationManager}. */
 public record ApiDungeonHandle(ServerLevel level, UUID id) implements DungeonHandle {
@@ -78,7 +76,8 @@ public record ApiDungeonHandle(ServerLevel level, UUID id) implements DungeonHan
 
     @Override
     public boolean blocksBuilding(BlockPos pos) {
-        // A record that is gone with its job says nothing about the cell: refuse, as the interface's
+        // A record that is gone with its job says nothing about the cell: refuse, as the
+        // interface's
         // default does, rather than open a forgotten build's whole volume to building.
         if (StagedDungeonGenerationManager.job(level, id).isEmpty()) {
             return true;

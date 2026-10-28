@@ -3,8 +3,8 @@ package com.github.brainage04.procedural_dungeon.worldgen.structure;
 import com.github.brainage04.procedural_dungeon.ProceduralDungeon;
 import com.github.brainage04.procedural_dungeon.lock.DungeonLockPlan;
 import com.github.brainage04.procedural_dungeon.lock.DungeonLockPlanner;
-import java.util.Comparator;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.List;
@@ -41,14 +41,16 @@ public final class StagedDungeonLayoutCompiler {
     private static final int OCCUPANCY_BUCKET_SIZE = 32;
     private static final String TRAP_POOL_SUFFIX = "/hallway/trap";
     private static final String TRAP_TEMPLATE_PREFIX = "dungeon/hallway/trap/";
+
     /**
-     * Progression rooms attach to free room sockets and to free hallway ends, never to the start room.
+     * Progression rooms attach to free room sockets and to free hallway ends, never to the start
+     * room.
      */
-    private static final Set<Identifier> PROGRESSION_SOCKET_TARGETS = Set.of(
-            Identifier.withDefaultNamespace("room"),
-            Identifier.withDefaultNamespace("end")
-    );
-    private static final Identifier HALLWAY_SOCKET_TARGET = Identifier.withDefaultNamespace("start");
+    private static final Set<Identifier> PROGRESSION_SOCKET_TARGETS =
+            Set.of(Identifier.withDefaultNamespace("room"), Identifier.withDefaultNamespace("end"));
+
+    private static final Identifier HALLWAY_SOCKET_TARGET =
+            Identifier.withDefaultNamespace("start");
     private static final int MAX_HALLWAY_EXTENSIONS = 4;
     private static final long MIN_KEY_VAULT_DISTANCE_SQR = 32L * 32L;
 
@@ -62,18 +64,17 @@ public final class StagedDungeonLayoutCompiler {
             BlockPos startPos,
             Optional<Heightmap.Types> projectStartToHeightmap,
             JigsawStructure.MaxDistance maxDistanceFromCenter,
-            LiquidSettings liquidSettings
-    ) {
+            LiquidSettings liquidSettings) {
         long compileStart = DungeonGenerationProfiler.start();
-        Optional<StagedDungeonLayout> layout = compileWithBoundingBoxes(
-                context,
-                startPool,
-                startJigsawName,
-                maxDepth,
-                startPos,
-                projectStartToHeightmap,
-                maxDistanceFromCenter
-        );
+        Optional<StagedDungeonLayout> layout =
+                compileWithBoundingBoxes(
+                        context,
+                        startPool,
+                        startJigsawName,
+                        maxDepth,
+                        startPos,
+                        projectStartToHeightmap,
+                        maxDistanceFromCenter);
         if (compileStart != 0L) {
             DungeonGenerationProfiler.recordGraphExpansion(System.nanoTime() - compileStart);
         }
@@ -87,9 +88,9 @@ public final class StagedDungeonLayoutCompiler {
             int maxDepth,
             BlockPos startPos,
             Optional<Heightmap.Types> projectStartToHeightmap,
-            JigsawStructure.MaxDistance maxDistanceFromCenter
-    ) {
-        Registry<StructureTemplatePool> pools = context.registryAccess().lookupOrThrow(Registries.TEMPLATE_POOL);
+            JigsawStructure.MaxDistance maxDistanceFromCenter) {
+        Registry<StructureTemplatePool> pools =
+                context.registryAccess().lookupOrThrow(Registries.TEMPLATE_POOL);
         StructureTemplateManager templateManager = context.structureTemplateManager();
         RandomSource random = context.random();
         Rotation startRotation = Rotation.getRandom(random);
@@ -98,8 +99,16 @@ public final class StagedDungeonLayoutCompiler {
             return Optional.empty();
         }
 
-        Optional<BlockPos> namedStartJigsawPos = startJigsawName
-                .flatMap(name -> findNamedJigsaw(startElement, name, startPos, startRotation, templateManager, random));
+        Optional<BlockPos> namedStartJigsawPos =
+                startJigsawName.flatMap(
+                        name ->
+                                findNamedJigsaw(
+                                        startElement,
+                                        name,
+                                        startPos,
+                                        startRotation,
+                                        templateManager,
+                                        random));
         if (startJigsawName.isPresent() && namedStartJigsawPos.isEmpty()) {
             return Optional.empty();
         }
@@ -107,18 +116,23 @@ public final class StagedDungeonLayoutCompiler {
         BlockPos startJigsawPos = namedStartJigsawPos.orElse(startPos);
         BlockPos startOffset = startJigsawPos.subtract(startPos);
         BlockPos piecePos = startPos.subtract(startOffset);
-        BoundingBox startBox = startElement.getBoundingBox(templateManager, piecePos, startRotation);
+        BoundingBox startBox =
+                startElement.getBoundingBox(templateManager, piecePos, startRotation);
         int locatorX = (startBox.maxX() + startBox.minX()) / 2;
         int locatorZ = (startBox.maxZ() + startBox.minZ()) / 2;
-        int locatorY = projectStartToHeightmap
-                .map(type -> startPos.getY() + context.chunkGenerator().getFirstFreeHeight(
-                        locatorX,
-                        locatorZ,
-                        type,
-                        context.heightAccessor(),
-                        context.randomState()
-                ))
-                .orElse(piecePos.getY());
+        int locatorY =
+                projectStartToHeightmap
+                        .map(
+                                type ->
+                                        startPos.getY()
+                                                + context.chunkGenerator()
+                                                        .getFirstFreeHeight(
+                                                                locatorX,
+                                                                locatorZ,
+                                                                type,
+                                                                context.heightAccessor(),
+                                                                context.randomState()))
+                        .orElse(piecePos.getY());
         int startGroundY = startBox.minY() + startElement.getGroundLevelDelta();
         int startMoveY = locatorY - startGroundY;
         if (startMoveY != 0) {
@@ -131,46 +145,81 @@ public final class StagedDungeonLayoutCompiler {
         }
 
         BlockPos locator = new BlockPos(locatorX, locatorY + startOffset.getY(), locatorZ);
-        AllowedBounds allowedBounds = AllowedBounds.create(locator, maxDistanceFromCenter, context.heightAccessor());
+        AllowedBounds allowedBounds =
+                AllowedBounds.create(locator, maxDistanceFromCenter, context.heightAccessor());
         BoxOccupancy occupancy = new BoxOccupancy();
         ArrayList<StagedDungeonPieceSpec> pieces = new ArrayList<>();
         Map<StagedDungeonPieceSpec, PieceNode> nodes = new IdentityHashMap<>();
-        StagedDungeonPieceSpec startPiece = new StagedDungeonPieceSpec(
-                startElement,
-                piecePos,
-                startRotation,
-                startBox,
-                startElement.getGroundLevelDelta(),
-                true
-        );
+        StagedDungeonPieceSpec startPiece =
+                new StagedDungeonPieceSpec(
+                        startElement,
+                        piecePos,
+                        startRotation,
+                        startBox,
+                        startElement.getGroundLevelDelta(),
+                        true);
         pieces.add(startPiece);
         nodes.put(startPiece, new PieceNode(null, 0));
         occupancy.add(startBox);
 
         SequencedPriorityIterator<PendingPiece> queue = new SequencedPriorityIterator<>();
-        expandChildren(context, pools, templateManager, random, pieces, nodes, occupancy, queue, startPiece, 0,
-                maxDepth, allowedBounds);
+        expandChildren(
+                context,
+                pools,
+                templateManager,
+                random,
+                pieces,
+                nodes,
+                occupancy,
+                queue,
+                startPiece,
+                0,
+                maxDepth,
+                allowedBounds);
         while (queue.hasNext()) {
             PendingPiece pending = queue.next();
-            expandChildren(context, pools, templateManager, random, pieces, nodes, occupancy, queue, pending.piece(), pending.depth(),
-                    maxDepth, allowedBounds);
+            expandChildren(
+                    context,
+                    pools,
+                    templateManager,
+                    random,
+                    pieces,
+                    nodes,
+                    occupancy,
+                    queue,
+                    pending.piece(),
+                    pending.depth(),
+                    maxDepth,
+                    allowedBounds);
         }
 
-        if (!attachProgressionRooms(context, pools, templateManager, random, pieces, nodes, occupancy, allowedBounds)) {
+        if (!attachProgressionRooms(
+                context, pools, templateManager, random, pieces, nodes, occupancy, allowedBounds)) {
             return Optional.empty();
         }
 
-        BoundingBox boundingBox = pieces.stream()
-                .map(StagedDungeonPieceSpec::boundingBox)
-                .reduce(BoundingBox::encapsulating)
-                .orElseThrow();
+        BoundingBox boundingBox =
+                pieces.stream()
+                        .map(StagedDungeonPieceSpec::boundingBox)
+                        .reduce(BoundingBox::encapsulating)
+                        .orElseThrow();
         List<Integer> parents = parentIndices(pieces, nodes);
-        StagedDungeonLayout baseLayout = new StagedDungeonLayout(context.chunkPos(), locator, boundingBox, List.copyOf(pieces));
+        StagedDungeonLayout baseLayout =
+                new StagedDungeonLayout(
+                        context.chunkPos(), locator, boundingBox, List.copyOf(pieces));
         DungeonLockPlan lockPlan = DungeonLockPlanner.create(baseLayout, templateManager, random);
-        return Optional.of(new StagedDungeonLayout(context.chunkPos(), locator, boundingBox, baseLayout.pieces(), lockPlan, parents));
+        return Optional.of(
+                new StagedDungeonLayout(
+                        context.chunkPos(),
+                        locator,
+                        boundingBox,
+                        baseLayout.pieces(),
+                        lockPlan,
+                        parents));
     }
 
-    private static List<Integer> parentIndices(List<StagedDungeonPieceSpec> pieces, Map<StagedDungeonPieceSpec, PieceNode> nodes) {
+    private static List<Integer> parentIndices(
+            List<StagedDungeonPieceSpec> pieces, Map<StagedDungeonPieceSpec, PieceNode> nodes) {
         Map<StagedDungeonPieceSpec, Integer> indices = new IdentityHashMap<>(pieces.size());
         for (int i = 0; i < pieces.size(); i++) {
             indices.put(pieces.get(i), i);
@@ -184,12 +233,14 @@ public final class StagedDungeonLayoutCompiler {
     }
 
     /**
-     * Attaches the boss room to the deepest free room or hallway-end socket and the boss key vault to the deepest free
-     * socket on a different branch, preferring sockets away from the boss room. A branch is a subtree hanging off the
-     * hub, the first piece where the layout splits (the start room, or the start room below a surface entrance). Both
-     * rooms are dead ends reached through ordinary hallways, so every compiled layout has a walkable route to the key
-     * and to the boss door. When a small layout has no free socket that fits, spare hallway sockets of the start room
-     * grow extra hallways first, each a new branch; a layout that still has no room is rejected.
+     * Attaches the boss room to the deepest free room or hallway-end socket and the boss key vault
+     * to the deepest free socket on a different branch, preferring sockets away from the boss room.
+     * A branch is a subtree hanging off the hub, the first piece where the layout splits (the start
+     * room, or the start room below a surface entrance). Both rooms are dead ends reached through
+     * ordinary hallways, so every compiled layout has a walkable route to the key and to the boss
+     * door. When a small layout has no free socket that fits, spare hallway sockets of the start
+     * room grow extra hallways first, each a new branch; a layout that still has no room is
+     * rejected.
      */
     private static boolean attachProgressionRooms(
             Structure.GenerationContext context,
@@ -199,55 +250,74 @@ public final class StagedDungeonLayoutCompiler {
             List<StagedDungeonPieceSpec> pieces,
             Map<StagedDungeonPieceSpec, PieceNode> nodes,
             BoxOccupancy occupancy,
-            AllowedBounds allowedBounds
-    ) {
+            AllowedBounds allowedBounds) {
         if (!(pieces.getFirst().element() instanceof VariantSinglePoolElement start)) {
             return true;
         }
 
         Optional<Holder.Reference<StructureTemplatePool>> bossPool =
-                pools.get(DungeonProgressionRooms.pool(start.variant(), DungeonProgressionRooms.BOSS_ROOM_POOL));
+                pools.get(
+                        DungeonProgressionRooms.pool(
+                                start.variant(), DungeonProgressionRooms.BOSS_ROOM_POOL));
         Optional<Holder.Reference<StructureTemplatePool>> vaultPool =
-                pools.get(DungeonProgressionRooms.pool(start.variant(), DungeonProgressionRooms.BOSS_KEY_VAULT_POOL));
+                pools.get(
+                        DungeonProgressionRooms.pool(
+                                start.variant(), DungeonProgressionRooms.BOSS_KEY_VAULT_POOL));
         if (bossPool.isEmpty() || vaultPool.isEmpty()) {
-            ProceduralDungeon.LOGGER.warn("Dungeon variant {} has no boss room or boss key vault pool", start.variant());
+            ProceduralDungeon.LOGGER.warn(
+                    "Dungeon variant {} has no boss room or boss key vault pool", start.variant());
             return false;
         }
 
-        LayoutGrowth growth = new LayoutGrowth(context, pools, templateManager, random, pieces, nodes, occupancy, allowedBounds);
-        Optional<StagedDungeonPieceSpec> bossRoom = growth.attachProgressionRoom(bossPool.get(), sockets -> sockets);
+        LayoutGrowth growth =
+                new LayoutGrowth(
+                        context,
+                        pools,
+                        templateManager,
+                        random,
+                        pieces,
+                        nodes,
+                        occupancy,
+                        allowedBounds);
+        Optional<StagedDungeonPieceSpec> bossRoom =
+                growth.attachProgressionRoom(bossPool.get(), sockets -> sockets);
         if (bossRoom.isEmpty()) {
             return false;
         }
 
         StagedDungeonPieceSpec boss = bossRoom.get();
         BlockPos bossCenter = boss.boundingBox().getCenter();
-        return growth.attachProgressionRoom(vaultPool.get(), sockets -> {
-            // Extension hallways can split a single-child piece above the hub, so the hub is found again each attempt.
-            StagedDungeonPieceSpec hub = hub(pieces, nodes);
-            StagedDungeonPieceSpec bossBranch = branch(boss, hub, nodes);
-            ArrayList<RoomSocket> farFirst = new ArrayList<>(sockets.size());
-            ArrayList<RoomSocket> near = new ArrayList<>();
-            for (RoomSocket socket : sockets) {
-                StagedDungeonPieceSpec socketBranch = branch(socket.parent(), hub, nodes);
-                if (socketBranch != null && socketBranch == bossBranch) {
-                    continue;
-                }
-                if (horizontalDistanceSqr(socket.attachmentPos(), bossCenter) >= MIN_KEY_VAULT_DISTANCE_SQR) {
-                    farFirst.add(socket);
-                } else {
-                    near.add(socket);
-                }
-            }
-            farFirst.addAll(near);
-            return farFirst;
-        }).isPresent();
+        return growth.attachProgressionRoom(
+                        vaultPool.get(),
+                        sockets -> {
+                            // Extension hallways can split a single-child piece above the hub, so
+                            // the hub is found again each attempt.
+                            StagedDungeonPieceSpec hub = hub(pieces, nodes);
+                            StagedDungeonPieceSpec bossBranch = branch(boss, hub, nodes);
+                            ArrayList<RoomSocket> farFirst = new ArrayList<>(sockets.size());
+                            ArrayList<RoomSocket> near = new ArrayList<>();
+                            for (RoomSocket socket : sockets) {
+                                StagedDungeonPieceSpec socketBranch =
+                                        branch(socket.parent(), hub, nodes);
+                                if (socketBranch != null && socketBranch == bossBranch) {
+                                    continue;
+                                }
+                                if (horizontalDistanceSqr(socket.attachmentPos(), bossCenter)
+                                        >= MIN_KEY_VAULT_DISTANCE_SQR) {
+                                    farFirst.add(socket);
+                                } else {
+                                    near.add(socket);
+                                }
+                            }
+                            farFirst.addAll(near);
+                            return farFirst;
+                        })
+                .isPresent();
     }
 
-    /**
-     * The first piece, going down from the root, that has more than one child.
-     */
-    private static StagedDungeonPieceSpec hub(List<StagedDungeonPieceSpec> pieces, Map<StagedDungeonPieceSpec, PieceNode> nodes) {
+    /** The first piece, going down from the root, that has more than one child. */
+    private static StagedDungeonPieceSpec hub(
+            List<StagedDungeonPieceSpec> pieces, Map<StagedDungeonPieceSpec, PieceNode> nodes) {
         StagedDungeonPieceSpec hub = pieces.getFirst();
         while (true) {
             StagedDungeonPieceSpec onlyChild = null;
@@ -266,13 +336,13 @@ public final class StagedDungeonLayoutCompiler {
     }
 
     /**
-     * The child of {@code hub} whose subtree holds {@code piece}, or null for the hub and the pieces above it.
+     * The child of {@code hub} whose subtree holds {@code piece}, or null for the hub and the
+     * pieces above it.
      */
     private static StagedDungeonPieceSpec branch(
             StagedDungeonPieceSpec piece,
             StagedDungeonPieceSpec hub,
-            Map<StagedDungeonPieceSpec, PieceNode> nodes
-    ) {
+            Map<StagedDungeonPieceSpec, PieceNode> nodes) {
         StagedDungeonPieceSpec current = piece;
         while (current != null) {
             StagedDungeonPieceSpec parent = nodes.get(current).parent();
@@ -298,20 +368,24 @@ public final class StagedDungeonLayoutCompiler {
             List<StagedDungeonPieceSpec> pieces,
             Map<StagedDungeonPieceSpec, PieceNode> nodes,
             BoxOccupancy occupancy,
-            AllowedBounds allowedBounds
-    ) {
+            AllowedBounds allowedBounds) {
         private Optional<StagedDungeonPieceSpec> attachProgressionRoom(
-                Holder<StructureTemplatePool> pool,
-                UnaryOperator<List<RoomSocket>> socketOrder
-        ) {
+                Holder<StructureTemplatePool> pool, UnaryOperator<List<RoomSocket>> socketOrder) {
             List<StructurePoolElement> rooms = distinct(pool.value().getShuffledTemplates(random));
             for (int extensions = 0; ; extensions++) {
-                Optional<StagedDungeonPieceSpec> room = attachToFirstSocket(
-                        socketOrder.apply(sockets(PROGRESSION_SOCKET_TARGETS)), socket -> rooms, false);
+                Optional<StagedDungeonPieceSpec> room =
+                        attachToFirstSocket(
+                                socketOrder.apply(sockets(PROGRESSION_SOCKET_TARGETS)),
+                                socket -> rooms,
+                                false);
                 if (room.isPresent() || extensions == MAX_HALLWAY_EXTENSIONS) {
                     return room;
                 }
-                if (attachToFirstSocket(sockets(Set.of(HALLWAY_SOCKET_TARGET)), this::socketPoolTemplates, true).isEmpty()) {
+                if (attachToFirstSocket(
+                                sockets(Set.of(HALLWAY_SOCKET_TARGET)),
+                                this::socketPoolTemplates,
+                                true)
+                        .isEmpty()) {
                     return Optional.empty();
                 }
             }
@@ -324,20 +398,26 @@ public final class StagedDungeonLayoutCompiler {
         }
 
         /**
-         * Every horizontal socket with one of {@code targets}, deepest first; sockets at the same depth are in random
-         * order. Jigsaws at BlockPos.ZERO bypass the branch limit, so sockets skipped during expansion are offered too;
-         * occupied sockets are rejected later by the collision check.
+         * Every horizontal socket with one of {@code targets}, deepest first; sockets at the same
+         * depth are in random order. Jigsaws at BlockPos.ZERO bypass the branch limit, so sockets
+         * skipped during expansion are offered too; occupied sockets are rejected later by the
+         * collision check.
          */
         private List<RoomSocket> sockets(Set<Identifier> targets) {
             ArrayList<RoomSocket> sockets = new ArrayList<>();
             for (StagedDungeonPieceSpec piece : pieces) {
-                for (StructureTemplate.JigsawBlockInfo jigsaw : piece.element().getShuffledJigsawBlocks(
-                        templateManager, BlockPos.ZERO, piece.rotation(), random)) {
+                for (StructureTemplate.JigsawBlockInfo jigsaw :
+                        piece.element()
+                                .getShuffledJigsawBlocks(
+                                        templateManager, BlockPos.ZERO, piece.rotation(), random)) {
                     if (!targets.contains(jigsaw.target())
-                            || !JigsawBlock.getFrontFacing(jigsaw.state()).getAxis().isHorizontal()) {
+                            || !JigsawBlock.getFrontFacing(jigsaw.state())
+                                    .getAxis()
+                                    .isHorizontal()) {
                         continue;
                     }
-                    StructureTemplate.JigsawBlockInfo placed = jigsaw.withInfo(jigsaw.pos().offset(piece.position()), jigsaw.state());
+                    StructureTemplate.JigsawBlockInfo placed =
+                            jigsaw.withInfo(jigsaw.pos().offset(piece.position()), jigsaw.state());
                     sockets.add(new RoomSocket(piece, placed, nodes.get(piece).depth()));
                 }
             }
@@ -347,43 +427,63 @@ public final class StagedDungeonLayoutCompiler {
         }
 
         /**
-         * Places the first candidate that fits any socket, in socket order. Progression rooms only need an opposite
-         * facing entrance; hallway extensions must also match the socket's jigsaw names.
+         * Places the first candidate that fits any socket, in socket order. Progression rooms only
+         * need an opposite facing entrance; hallway extensions must also match the socket's jigsaw
+         * names.
          */
         private Optional<StagedDungeonPieceSpec> attachToFirstSocket(
                 List<RoomSocket> sockets,
                 Function<RoomSocket, List<StructurePoolElement>> candidatesForSocket,
-                boolean matchJigsawNames
-        ) {
+                boolean matchJigsawNames) {
             for (RoomSocket socket : sockets) {
                 StagedDungeonPieceSpec parent = socket.parent();
                 BlockPos sourcePos = socket.jigsaw().pos();
                 Direction sourceFacing = JigsawBlock.getFrontFacing(socket.jigsaw().state());
                 int sourceDeltaY = sourcePos.getY() - parent.boundingBox().minY();
-                boolean parentRigid = parent.element().getProjection() == StructureTemplatePool.Projection.RIGID;
+                boolean parentRigid =
+                        parent.element().getProjection() == StructureTemplatePool.Projection.RIGID;
 
                 for (StructurePoolElement candidate : candidatesForSocket.apply(socket)) {
                     for (Rotation rotation : Rotation.getShuffled(random)) {
                         List<StructureTemplate.JigsawBlockInfo> targetJigsaws =
-                                candidate.getShuffledJigsawBlocks(templateManager, BlockPos.ZERO, rotation, random);
+                                candidate.getShuffledJigsawBlocks(
+                                        templateManager, BlockPos.ZERO, rotation, random);
                         for (StructureTemplate.JigsawBlockInfo targetJigsaw : targetJigsaws) {
-                            boolean attaches = matchJigsawNames
-                                    ? JigsawBlock.canAttach(socket.jigsaw(), targetJigsaw)
-                                    : JigsawBlock.getFrontFacing(targetJigsaw.state()) == sourceFacing.getOpposite();
+                            boolean attaches =
+                                    matchJigsawNames
+                                            ? JigsawBlock.canAttach(socket.jigsaw(), targetJigsaw)
+                                            : JigsawBlock.getFrontFacing(targetJigsaw.state())
+                                                    == sourceFacing.getOpposite();
                             if (!attaches) {
                                 continue;
                             }
 
-                            CandidatePlacement placement = createCandidatePlacement(context, parent, parentRigid, sourcePos,
-                                    sourceFacing, sourceDeltaY, socket.attachmentPos(), candidate, rotation, targetJigsaw,
-                                    templateManager);
+                            CandidatePlacement placement =
+                                    createCandidatePlacement(
+                                            context,
+                                            parent,
+                                            parentRigid,
+                                            sourcePos,
+                                            sourceFacing,
+                                            sourceDeltaY,
+                                            socket.attachmentPos(),
+                                            candidate,
+                                            rotation,
+                                            targetJigsaw,
+                                            templateManager);
                             if (!allowedBounds.containsDeflated(placement.boundingBox())
-                                    || occupancy.intersectsDeflated(placement.boundingBox(), false)) {
+                                    || occupancy.intersectsDeflated(
+                                            placement.boundingBox(), false)) {
                                 continue;
                             }
 
-                            StagedDungeonPieceSpec piece = new StagedDungeonPieceSpec(candidate, placement.position(), rotation,
-                                    placement.boundingBox(), placement.groundLevelDelta());
+                            StagedDungeonPieceSpec piece =
+                                    new StagedDungeonPieceSpec(
+                                            candidate,
+                                            placement.position(),
+                                            rotation,
+                                            placement.boundingBox(),
+                                            placement.groundLevelDelta());
                             pieces.add(piece);
                             nodes.put(piece, new PieceNode(parent, socket.depth() + 1));
                             occupancy.add(placement.boundingBox());
@@ -402,9 +502,9 @@ public final class StagedDungeonLayoutCompiler {
             BlockPos pos,
             Rotation rotation,
             StructureTemplateManager templateManager,
-            RandomSource random
-    ) {
-        for (StructureTemplate.JigsawBlockInfo jigsaw : element.getShuffledJigsawBlocks(templateManager, pos, rotation, random)) {
+            RandomSource random) {
+        for (StructureTemplate.JigsawBlockInfo jigsaw :
+                element.getShuffledJigsawBlocks(templateManager, pos, rotation, random)) {
             if (name.equals(jigsaw.name())) {
                 return Optional.of(jigsaw.pos());
             }
@@ -424,21 +524,24 @@ public final class StagedDungeonLayoutCompiler {
             StagedDungeonPieceSpec parent,
             int depth,
             int maxDepth,
-            AllowedBounds allowedBounds
-    ) {
+            AllowedBounds allowedBounds) {
         StructurePoolElement parentElement = parent.element();
         BlockPos parentPos = parent.position();
         Rotation parentRotation = parent.rotation();
-        boolean parentRigid = parentElement.getProjection() == StructureTemplatePool.Projection.RIGID;
+        boolean parentRigid =
+                parentElement.getProjection() == StructureTemplatePool.Projection.RIGID;
         int parentMinY = parent.boundingBox().minY();
 
-        for (StructureTemplate.JigsawBlockInfo sourceJigsaw : parentElement.getShuffledJigsawBlocks(templateManager, parentPos, parentRotation, random)) {
+        for (StructureTemplate.JigsawBlockInfo sourceJigsaw :
+                parentElement.getShuffledJigsawBlocks(
+                        templateManager, parentPos, parentRotation, random)) {
             DungeonGenerationProfiler.recordGraphSourceJigsaw();
             BlockPos sourcePos = sourceJigsaw.pos();
             Direction sourceFacing = JigsawBlock.getFrontFacing(sourceJigsaw.state());
             BlockPos attachmentPos = sourcePos.relative(sourceFacing);
             int sourceDeltaY = sourcePos.getY() - parentMinY;
-            Optional<Holder.Reference<StructureTemplatePool>> poolHolder = pools.get(PoolAliasLookup.EMPTY.lookup(sourceJigsaw.pool()));
+            Optional<Holder.Reference<StructureTemplatePool>> poolHolder =
+                    pools.get(PoolAliasLookup.EMPTY.lookup(sourceJigsaw.pool()));
             if (poolHolder.isEmpty() || isUnexpectedEmptyPool(poolHolder.get())) {
                 DungeonGenerationProfiler.recordGraphRejectedEmptyPool();
                 continue;
@@ -455,7 +558,8 @@ public final class StagedDungeonLayoutCompiler {
                 candidates.addAll(poolHolder.get().value().getShuffledTemplates(random));
             }
             candidates.addAll(fallback.value().getShuffledTemplates(random));
-            // Pools list a template once per weight; trying it again after it failed changes nothing.
+            // Pools list a template once per weight; trying it again after it failed changes
+            // nothing.
             distinct(candidates);
             candidates.sort(StagedDungeonLayoutCompiler::compareVerticalPreference);
 
@@ -471,16 +575,14 @@ public final class StagedDungeonLayoutCompiler {
                 }
                 sawCandidate = true;
                 DungeonGenerationProfiler.recordGraphCandidateElement();
-                String candidateTemplate = DungeonGenerationProfiler.isActive() ? candidateTemplate(candidate) : null;
+                String candidateTemplate =
+                        DungeonGenerationProfiler.isActive() ? candidateTemplate(candidate) : null;
                 DungeonGenerationProfiler.recordGraphCandidateTemplate(candidateTemplate);
 
                 for (Rotation rotation : Rotation.getShuffled(random)) {
-                    List<StructureTemplate.JigsawBlockInfo> targetJigsaws = candidate.getShuffledJigsawBlocks(
-                            templateManager,
-                            BlockPos.ZERO,
-                            rotation,
-                            random
-                    );
+                    List<StructureTemplate.JigsawBlockInfo> targetJigsaws =
+                            candidate.getShuffledJigsawBlocks(
+                                    templateManager, BlockPos.ZERO, rotation, random);
 
                     for (StructureTemplate.JigsawBlockInfo targetJigsaw : targetJigsaws) {
                         if (!JigsawBlock.canAttach(sourceJigsaw, targetJigsaw)) {
@@ -488,47 +590,54 @@ public final class StagedDungeonLayoutCompiler {
                         }
                         sawAttachMatch = true;
                         DungeonGenerationProfiler.recordGraphAttachMatch();
-                        DungeonGenerationProfiler.recordGraphCandidateTemplateAttachMatch(candidateTemplate);
+                        DungeonGenerationProfiler.recordGraphCandidateTemplateAttachMatch(
+                                candidateTemplate);
 
-                        CandidatePlacement placement = createCandidatePlacement(
-                                context,
-                                parent,
-                                parentRigid,
-                                sourcePos,
-                                sourceFacing,
-                                sourceDeltaY,
-                                attachmentPos,
-                                candidate,
-                                rotation,
-                                targetJigsaw,
-                                templateManager
-                        );
+                        CandidatePlacement placement =
+                                createCandidatePlacement(
+                                        context,
+                                        parent,
+                                        parentRigid,
+                                        sourcePos,
+                                        sourceFacing,
+                                        sourceDeltaY,
+                                        attachmentPos,
+                                        candidate,
+                                        rotation,
+                                        targetJigsaw,
+                                        templateManager);
                         if (!allowedBounds.containsDeflated(placement.boundingBox())) {
                             rejectedByOutOfBounds = true;
                             DungeonGenerationProfiler.recordGraphRejectedOutOfBounds();
-                            DungeonGenerationProfiler.recordGraphCandidateTemplateRejectedOutOfBounds(candidateTemplate);
+                            DungeonGenerationProfiler
+                                    .recordGraphCandidateTemplateRejectedOutOfBounds(
+                                            candidateTemplate);
                             continue;
                         }
-                        boolean allowContainedOverlap = allowsContainedOverlap(sourceJigsaw, parent.element());
-                        if (occupancy.intersectsDeflated(placement.boundingBox(), allowContainedOverlap)) {
+                        boolean allowContainedOverlap =
+                                allowsContainedOverlap(sourceJigsaw, parent.element());
+                        if (occupancy.intersectsDeflated(
+                                placement.boundingBox(), allowContainedOverlap)) {
                             rejectedByCollision = true;
                             DungeonGenerationProfiler.recordGraphRejectedCollision();
-                            DungeonGenerationProfiler.recordGraphCandidateTemplateRejectedCollision(candidateTemplate);
+                            DungeonGenerationProfiler.recordGraphCandidateTemplateRejectedCollision(
+                                    candidateTemplate);
                             continue;
                         }
 
-                        StagedDungeonPieceSpec piece = new StagedDungeonPieceSpec(
-                                candidate,
-                                placement.position(),
-                                rotation,
-                                placement.boundingBox(),
-                                placement.groundLevelDelta()
-                        );
+                        StagedDungeonPieceSpec piece =
+                                new StagedDungeonPieceSpec(
+                                        candidate,
+                                        placement.position(),
+                                        rotation,
+                                        placement.boundingBox(),
+                                        placement.groundLevelDelta());
                         pieces.add(piece);
                         nodes.put(piece, new PieceNode(parent, depth + 1));
                         occupancy.add(placement.boundingBox());
                         DungeonGenerationProfiler.recordGraphAcceptedPiece();
-                        DungeonGenerationProfiler.recordGraphCandidateTemplateAccepted(candidateTemplate);
+                        DungeonGenerationProfiler.recordGraphCandidateTemplateAccepted(
+                                candidateTemplate);
 
                         if (depth + 1 <= maxDepth) {
                             queue.add(new PendingPiece(piece, depth + 1), placementPriority);
@@ -561,7 +670,8 @@ public final class StagedDungeonLayoutCompiler {
         }
     }
 
-    private static boolean allowsContainedOverlap(StructureTemplate.JigsawBlockInfo sourceJigsaw, StructurePoolElement parentElement) {
+    private static boolean allowsContainedOverlap(
+            StructureTemplate.JigsawBlockInfo sourceJigsaw, StructurePoolElement parentElement) {
         return isTrapPool(sourceJigsaw.pool().identifier()) || isTrapTemplate(parentElement);
     }
 
@@ -571,7 +681,8 @@ public final class StagedDungeonLayoutCompiler {
     }
 
     private static boolean isTrapTemplate(StructurePoolElement element) {
-        return element instanceof VariantSinglePoolElement variantElement && isTrapTemplate(variantElement.templateLocation());
+        return element instanceof VariantSinglePoolElement variantElement
+                && isTrapTemplate(variantElement.templateLocation());
     }
 
     private static boolean isTrapTemplate(Identifier template) {
@@ -580,8 +691,9 @@ public final class StagedDungeonLayoutCompiler {
     }
 
     /**
-     * Removes every repeat of an element in place, keeping its first position: a weighted shuffle lists heavier
-     * templates earlier, so the first occurrences keep the pool's preference without retrying a template.
+     * Removes every repeat of an element in place, keeping its first position: a weighted shuffle
+     * lists heavier templates earlier, so the first occurrences keep the pool's preference without
+     * retrying a template.
      */
     private static List<StructurePoolElement> distinct(List<StructurePoolElement> elements) {
         int kept = 0;
@@ -609,7 +721,8 @@ public final class StagedDungeonLayoutCompiler {
         return element.toString();
     }
 
-    private static int compareVerticalPreference(StructurePoolElement first, StructurePoolElement second) {
+    private static int compareVerticalPreference(
+            StructurePoolElement first, StructurePoolElement second) {
         return Integer.compare(verticalPreference(first), verticalPreference(second));
     }
 
@@ -622,12 +735,21 @@ public final class StagedDungeonLayoutCompiler {
 
     private static boolean isUpStairTemplate(StructurePoolElement element) {
         return element instanceof VariantSinglePoolElement variantElement
-                && variantElement.templateLocation().getPath().startsWith("dungeon/hallway/room/staircase_")
+                && variantElement
+                        .templateLocation()
+                        .getPath()
+                        .startsWith("dungeon/hallway/room/staircase_")
                 && variantElement.templateLocation().getPath().endsWith("_up");
     }
 
     private static boolean isUnexpectedEmptyPool(Holder<StructureTemplatePool> pool) {
-        return pool.value().size() == 0 && !pool.unwrapKey().map(key -> key.identifier().equals(Identifier.withDefaultNamespace("empty"))).orElse(false);
+        return pool.value().size() == 0
+                && !pool.unwrapKey()
+                        .map(
+                                key ->
+                                        key.identifier()
+                                                .equals(Identifier.withDefaultNamespace("empty")))
+                        .orElse(false);
     }
 
     private static CandidatePlacement createCandidatePlacement(
@@ -641,34 +763,38 @@ public final class StagedDungeonLayoutCompiler {
             StructurePoolElement candidate,
             Rotation rotation,
             StructureTemplate.JigsawBlockInfo targetJigsaw,
-            StructureTemplateManager templateManager
-    ) {
+            StructureTemplateManager templateManager) {
         BlockPos targetPos = targetJigsaw.pos();
         BlockPos candidatePos = attachmentPos.subtract(targetPos);
-        BoundingBox candidateBox = candidate.getBoundingBox(templateManager, candidatePos, rotation);
-        boolean candidateRigid = candidate.getProjection() == StructureTemplatePool.Projection.RIGID;
+        BoundingBox candidateBox =
+                candidate.getBoundingBox(templateManager, candidatePos, rotation);
+        boolean candidateRigid =
+                candidate.getProjection() == StructureTemplatePool.Projection.RIGID;
         int targetDeltaY = targetPos.getY();
         int connectionOffsetY = sourceDeltaY - targetDeltaY + sourceFacing.getStepY();
         int targetY;
         if (parentRigid && candidateRigid) {
             targetY = parent.boundingBox().minY() + connectionOffsetY;
         } else {
-            targetY = context.chunkGenerator().getFirstFreeHeight(
-                    sourcePos.getX(),
-                    sourcePos.getZ(),
-                    Heightmap.Types.WORLD_SURFACE_WG,
-                    context.heightAccessor(),
-                    context.randomState()
-            ) - targetDeltaY;
+            targetY =
+                    context.chunkGenerator()
+                                    .getFirstFreeHeight(
+                                            sourcePos.getX(),
+                                            sourcePos.getZ(),
+                                            Heightmap.Types.WORLD_SURFACE_WG,
+                                            context.heightAccessor(),
+                                            context.randomState())
+                            - targetDeltaY;
         }
 
         int moveY = targetY - candidateBox.minY();
         BoundingBox movedBox = candidateBox.moved(0, moveY, 0);
         BlockPos movedPos = candidatePos.offset(0, moveY, 0);
 
-        int groundLevelDelta = candidateRigid
-                ? parent.groundLevelDelta() - connectionOffsetY
-                : candidate.getGroundLevelDelta();
+        int groundLevelDelta =
+                candidateRigid
+                        ? parent.groundLevelDelta() - connectionOffsetY
+                        : candidate.getGroundLevelDelta();
         return new CandidatePlacement(movedPos, movedBox, groundLevelDelta);
     }
 
@@ -678,29 +804,31 @@ public final class StagedDungeonLayoutCompiler {
 
     private record PendingPiece(StagedDungeonPieceSpec piece, int depth) {}
 
-    /**
-     * The piece a piece was attached to (null for the root) and its jigsaw depth.
-     */
+    /** The piece a piece was attached to (null for the root) and its jigsaw depth. */
     private record PieceNode(StagedDungeonPieceSpec parent, int depth) {}
 
-    private record RoomSocket(StagedDungeonPieceSpec parent, StructureTemplate.JigsawBlockInfo jigsaw, int depth) {
+    private record RoomSocket(
+            StagedDungeonPieceSpec parent, StructureTemplate.JigsawBlockInfo jigsaw, int depth) {
         private BlockPos attachmentPos() {
             return jigsaw.pos().relative(JigsawBlock.getFrontFacing(jigsaw.state()));
         }
     }
 
-    private record CandidatePlacement(BlockPos position, BoundingBox boundingBox, int groundLevelDelta) {}
+    private record CandidatePlacement(
+            BlockPos position, BoundingBox boundingBox, int groundLevelDelta) {}
 
     private record AllowedBounds(int minX, int minY, int minZ, int maxX, int maxY, int maxZ) {
-        private static AllowedBounds create(BlockPos center, JigsawStructure.MaxDistance maxDistance, LevelHeightAccessor heightAccessor) {
+        private static AllowedBounds create(
+                BlockPos center,
+                JigsawStructure.MaxDistance maxDistance,
+                LevelHeightAccessor heightAccessor) {
             return new AllowedBounds(
                     center.getX() - maxDistance.horizontal(),
                     Math.max(center.getY() - maxDistance.vertical(), heightAccessor.getMinY()),
                     center.getZ() - maxDistance.horizontal(),
                     center.getX() + maxDistance.horizontal(),
                     Math.min(center.getY() + maxDistance.vertical(), heightAccessor.getMaxY()),
-                    center.getZ() + maxDistance.horizontal()
-            );
+                    center.getZ() + maxDistance.horizontal());
         }
 
         private boolean containsDeflated(BoundingBox box) {
@@ -719,14 +847,19 @@ public final class StagedDungeonLayoutCompiler {
         private void add(BoundingBox box) {
             for (int bucketX = bucket(box.minX()); bucketX <= bucket(box.maxX()); bucketX++) {
                 for (int bucketZ = bucket(box.minZ()); bucketZ <= bucket(box.maxZ()); bucketZ++) {
-                    buckets.computeIfAbsent(pack(bucketX, bucketZ), ignored -> new ArrayList<>()).add(box);
+                    buckets.computeIfAbsent(pack(bucketX, bucketZ), ignored -> new ArrayList<>())
+                            .add(box);
                 }
             }
         }
 
         private boolean intersectsDeflated(BoundingBox candidate, boolean allowContainedOverlap) {
-            for (int bucketX = bucket(candidate.minX()); bucketX <= bucket(candidate.maxX()); bucketX++) {
-                for (int bucketZ = bucket(candidate.minZ()); bucketZ <= bucket(candidate.maxZ()); bucketZ++) {
+            for (int bucketX = bucket(candidate.minX());
+                    bucketX <= bucket(candidate.maxX());
+                    bucketX++) {
+                for (int bucketZ = bucket(candidate.minZ());
+                        bucketZ <= bucket(candidate.maxZ());
+                        bucketZ++) {
                     List<BoundingBox> nearby = buckets.get(pack(bucketX, bucketZ));
                     if (nearby == null) {
                         continue;

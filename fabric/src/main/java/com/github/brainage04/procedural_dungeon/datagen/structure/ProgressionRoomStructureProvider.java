@@ -1,5 +1,7 @@
 package com.github.brainage04.procedural_dungeon.datagen.structure;
 
+import static com.github.brainage04.procedural_dungeon.datagen.structure.StructureBuilder.properties;
+
 import com.github.brainage04.procedural_dungeon.guardian.DungeonGuardian;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonProgressionRooms;
 import java.util.List;
@@ -12,13 +14,12 @@ import net.minecraft.data.PackOutput;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
 
-import static com.github.brainage04.procedural_dungeon.datagen.structure.StructureBuilder.properties;
-
 /**
- * Generates the boss room, boss key vault, and miniboss room templates. Each room is a dead end entered through one
- * "minecraft:room" jigsaw on its north wall: miniboss rooms join the ordinary room pool, while the layout compiler
- * attaches the boss room and vault to free room sockets or hallway ends. Their interiors and doorways are cave air,
- * which the placement processor never rots, so a room buried in solid ground is carved out completely.
+ * Generates the boss room, boss key vault, and miniboss room templates. Each room is a dead end
+ * entered through one "minecraft:room" jigsaw on its north wall: miniboss rooms join the ordinary
+ * room pool, while the layout compiler attaches the boss room and vault to free room sockets or
+ * hallway ends. Their interiors and doorways are cave air, which the placement processor never
+ * rots, so a room buried in solid ground is carved out completely.
  */
 public class ProgressionRoomStructureProvider implements DataProvider {
     private static final String WALL = "minecraft:cobblestone";
@@ -27,7 +28,8 @@ public class ProgressionRoomStructureProvider implements DataProvider {
     private final PackOutput.PathProvider structureResolver;
 
     public ProgressionRoomStructureProvider(FabricPackOutput output) {
-        this.structureResolver = output.createPathProvider(PackOutput.Target.DATA_PACK, "structure");
+        this.structureResolver =
+                output.createPathProvider(PackOutput.Target.DATA_PACK, "structure");
     }
 
     @Override
@@ -35,8 +37,7 @@ public class ProgressionRoomStructureProvider implements DataProvider {
         return CompletableFuture.allOf(
                 save(writer, DungeonProgressionRooms.BOSS_ROOM, bossRoom()),
                 save(writer, DungeonProgressionRooms.BOSS_KEY_VAULT, bossKeyVault()),
-                save(writer, DungeonProgressionRooms.MINIBOSS_ROOM, minibossRoom())
-        );
+                save(writer, DungeonProgressionRooms.MINIBOSS_ROOM, minibossRoom()));
     }
 
     private CompletableFuture<?> save(CachedOutput writer, Identifier template, CompoundTag nbt) {
@@ -51,11 +52,18 @@ public class ProgressionRoomStructureProvider implements DataProvider {
             }
         }
         builder.block(6, 0, 7, "minecraft:chiseled_stone_bricks");
-        for (int[] pillar : List.of(new int[]{2, 3}, new int[]{10, 3}, new int[]{2, 10}, new int[]{10, 10})) {
-            builder.fill(pillar[0], 1, pillar[1], pillar[0], 7, pillar[1], "minecraft:stone_bricks");
+        for (int[] pillar :
+                List.of(
+                        new int[] {2, 3},
+                        new int[] {10, 3},
+                        new int[] {2, 10},
+                        new int[] {10, 10})) {
+            builder.fill(
+                    pillar[0], 1, pillar[1], pillar[0], 7, pillar[1], "minecraft:stone_bricks");
             builder.block(pillar[0], 1, pillar[1], "minecraft:chiseled_stone_bricks");
         }
-        for (int[] lantern : List.of(new int[]{6, 4}, new int[]{6, 10}, new int[]{3, 7}, new int[]{9, 7})) {
+        for (int[] lantern :
+                List.of(new int[] {6, 4}, new int[] {6, 10}, new int[] {3, 7}, new int[] {9, 7})) {
             hangingLantern(builder, lantern[0], 7, lantern[1], "minecraft:soul_lantern");
         }
 
@@ -74,8 +82,18 @@ public class ProgressionRoomStructureProvider implements DataProvider {
         builder.fill(2, 1, 0, 4, 3, 0, AIR);
         builder.block(3, 1, 4, "minecraft:chiseled_stone_bricks");
         chest(builder, 3, 2, 4, "boss_key_vault");
-        builder.block(1, 1, 4, "minecraft:lantern", properties("hanging", "false", "waterlogged", "false"));
-        builder.block(5, 1, 4, "minecraft:lantern", properties("hanging", "false", "waterlogged", "false"));
+        builder.block(
+                1,
+                1,
+                4,
+                "minecraft:lantern",
+                properties("hanging", "false", "waterlogged", "false"));
+        builder.block(
+                5,
+                1,
+                4,
+                "minecraft:lantern",
+                properties("hanging", "false", "waterlogged", "false"));
         hangingLantern(builder, 3, 5, 2, "minecraft:lantern");
         entranceJigsaw(builder, 3);
         return builder.build();
@@ -83,8 +101,10 @@ public class ProgressionRoomStructureProvider implements DataProvider {
 
     private static CompoundTag minibossRoom() {
         StructureBuilder builder = shell(11, 7, 13);
-        for (int[] pillar : List.of(new int[]{2, 3}, new int[]{8, 3}, new int[]{2, 9}, new int[]{8, 9})) {
-            builder.fill(pillar[0], 1, pillar[1], pillar[0], 5, pillar[1], "minecraft:stone_bricks");
+        for (int[] pillar :
+                List.of(new int[] {2, 3}, new int[] {8, 3}, new int[] {2, 9}, new int[] {8, 9})) {
+            builder.fill(
+                    pillar[0], 1, pillar[1], pillar[0], 5, pillar[1], "minecraft:stone_bricks");
         }
         hangingLantern(builder, 5, 5, 4, "minecraft:lantern");
         hangingLantern(builder, 5, 5, 9, "minecraft:lantern");
@@ -94,9 +114,7 @@ public class ProgressionRoomStructureProvider implements DataProvider {
         return builder.build();
     }
 
-    /**
-     * A closed room: solid walls, floor, and ceiling around a cave air interior.
-     */
+    /** A closed room: solid walls, floor, and ceiling around a cave air interior. */
     private static StructureBuilder shell(int xSize, int ySize, int zSize) {
         StructureBuilder builder = new StructureBuilder(xSize, ySize, zSize);
         builder.fill(0, 0, 0, xSize - 1, ySize - 1, zSize - 1, WALL);
@@ -105,7 +123,8 @@ public class ProgressionRoomStructureProvider implements DataProvider {
     }
 
     /**
-     * Fills the 3x3 doorway above the entrance jigsaw with a reinforced deepslate frame around a locked iron door.
+     * Fills the 3x3 doorway above the entrance jigsaw with a reinforced deepslate frame around a
+     * locked iron door.
      */
     private static void guardedEntrance(StructureBuilder builder, int centerX) {
         builder.fill(centerX - 1, 1, 0, centerX - 1, 3, 0, "minecraft:reinforced_deepslate");
@@ -117,7 +136,16 @@ public class ProgressionRoomStructureProvider implements DataProvider {
     }
 
     private static void entranceJigsaw(StructureBuilder builder, int centerX) {
-        builder.jigsaw(centerX, 0, 0, "north_up", "minecraft:room", "minecraft:empty", "minecraft:empty", WALL, "rollable");
+        builder.jigsaw(
+                centerX,
+                0,
+                0,
+                "north_up",
+                "minecraft:room",
+                "minecraft:empty",
+                "minecraft:empty",
+                WALL,
+                "rollable");
     }
 
     private static void chest(StructureBuilder builder, int x, int y, int z, String lootTable) {
@@ -125,15 +153,24 @@ public class ProgressionRoomStructureProvider implements DataProvider {
         nbt.putString("LootTable", "procedural_dungeon:" + lootTable);
         nbt.put("components", new CompoundTag());
         nbt.putString("id", "minecraft:chest");
-        builder.blockEntity(x, y, z, "minecraft:chest", properties("facing", "north", "type", "single", "waterlogged", "false"), nbt);
+        builder.blockEntity(
+                x,
+                y,
+                z,
+                "minecraft:chest",
+                properties("facing", "north", "type", "single", "waterlogged", "false"),
+                nbt);
     }
 
-    private static void hangingLantern(StructureBuilder builder, int x, int y, int z, String lantern) {
+    private static void hangingLantern(
+            StructureBuilder builder, int x, int y, int z, String lantern) {
         builder.block(x, y, z, lantern, properties("hanging", "true", "waterlogged", "false"));
     }
 
     private static Map<String, String> door(String half) {
-        return properties("facing", "south", "half", half, "hinge", "left", "open", "false", "powered", "false");
+        return properties(
+                "facing", "south", "half", half, "hinge", "left", "open", "false", "powered",
+                "false");
     }
 
     @Override

@@ -6,6 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
@@ -14,7 +15,6 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSettings;
-import net.minecraft.util.RandomSource;
 
 public class StagedDungeonMarkerPiece extends StructurePiece {
     private final ChunkPos startChunk;
@@ -27,8 +27,7 @@ public class StagedDungeonMarkerPiece extends StructurePiece {
             BoundingBox boundingBox,
             List<StagedDungeonPieceSpec> pieces,
             LiquidSettings liquidSettings,
-            DungeonLockPlan lockPlan
-    ) {
+            DungeonLockPlan lockPlan) {
         super(ModStructureTypes.STAGED_DUNGEON_MARKER, 0, boundingBox);
         this.startChunk = startChunk;
         this.pieces = List.copyOf(pieces);
@@ -38,16 +37,21 @@ public class StagedDungeonMarkerPiece extends StructurePiece {
 
     public StagedDungeonMarkerPiece(StructurePieceSerializationContext context, CompoundTag tag) {
         super(ModStructureTypes.STAGED_DUNGEON_MARKER, tag);
-        this.startChunk = new ChunkPos(tag.getIntOr("start_chunk_x", 0), tag.getIntOr("start_chunk_z", 0));
-        this.liquidSettings = tag.read("liquid_settings", LiquidSettings.CODEC).orElse(LiquidSettings.IGNORE_WATERLOGGING);
+        this.startChunk =
+                new ChunkPos(tag.getIntOr("start_chunk_x", 0), tag.getIntOr("start_chunk_z", 0));
+        this.liquidSettings =
+                tag.read("liquid_settings", LiquidSettings.CODEC)
+                        .orElse(LiquidSettings.IGNORE_WATERLOGGING);
         this.lockPlan = tag.read("lock_plan", DungeonLockPlan.CODEC).orElse(DungeonLockPlan.EMPTY);
 
         var ops = context.registryAccess().createSerializationContext(NbtOps.INSTANCE);
-        this.pieces = tag.read("pieces", StagedDungeonPieceSpec.CODEC.listOf(), ops).orElse(List.of());
+        this.pieces =
+                tag.read("pieces", StagedDungeonPieceSpec.CODEC.listOf(), ops).orElse(List.of());
     }
 
     @Override
-    protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
+    protected void addAdditionalSaveData(
+            StructurePieceSerializationContext context, CompoundTag tag) {
         tag.putInt("start_chunk_x", startChunk.x());
         tag.putInt("start_chunk_z", startChunk.z());
         tag.store("liquid_settings", LiquidSettings.CODEC, liquidSettings);
@@ -65,11 +69,14 @@ public class StagedDungeonMarkerPiece extends StructurePiece {
             RandomSource random,
             BoundingBox box,
             ChunkPos chunkPos,
-            BlockPos pivot
-    ) {
-        // Features are decorated on worker threads, but the staged job queue belongs to the server thread.
+            BlockPos pivot) {
+        // Features are decorated on worker threads, but the staged job queue belongs to the server
+        // thread.
         ServerLevel level = world.getLevel();
-        level.getServer().execute(() -> StagedDungeonGenerationManager.enqueueFromWorldgenMarker(
-                level, startChunk, pieces, liquidSettings, lockPlan));
+        level.getServer()
+                .execute(
+                        () ->
+                                StagedDungeonGenerationManager.enqueueFromWorldgenMarker(
+                                        level, startChunk, pieces, liquidSettings, lockPlan));
     }
 }

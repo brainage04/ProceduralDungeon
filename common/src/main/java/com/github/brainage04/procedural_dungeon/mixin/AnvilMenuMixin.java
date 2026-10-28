@@ -18,34 +18,36 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Lets an anvil carry an enchantment above its vanilla maximum, such as a dungeon reward's Sharpness VI, onto another
- * item. The cap becomes the highest level already on either input, so combining two over-max items never climbs further.
- * Also applies a {@link RelicEssence} placed in the right-hand slot. Both apply only where
- * {@link DungeonSwitches#globalMechanics} allows them.
+ * Lets an anvil carry an enchantment above its vanilla maximum, such as a dungeon reward's
+ * Sharpness VI, onto another item. The cap becomes the highest level already on either input, so
+ * combining two over-max items never climbs further. Also applies a {@link RelicEssence} placed in
+ * the right-hand slot. Both apply only where {@link DungeonSwitches#globalMechanics} allows them.
  */
 @Mixin(AnvilMenu.class)
 public class AnvilMenuMixin {
-    @Shadow
-    @Final
-    private DataSlot cost;
+    @Shadow @Final private DataSlot cost;
 
-    @Shadow
-    private int repairItemCountCost;
+    @Shadow private int repairItemCountCost;
 
     // NeoForge moves the vanilla body of createResult into createResultInternal.
     @WrapOperation(
             method = {"createResult", "createResultInternal"},
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/enchantment/Enchantment;getMaxLevel()I")
-    )
-    private int proceduralDungeon$keepOverMaxLevels(Enchantment enchantment, Operation<Integer> original) {
+            at =
+                    @At(
+                            value = "INVOKE",
+                            target =
+                                    "Lnet/minecraft/world/item/enchantment/Enchantment;getMaxLevel()I"))
+    private int proceduralDungeon$keepOverMaxLevels(
+            Enchantment enchantment, Operation<Integer> original) {
         AnvilMenu menu = (AnvilMenu) (Object) this;
         if (!proceduralDungeon$enabled()) {
             return original.call(enchantment);
         }
         return Math.max(
                 original.call(enchantment),
-                Math.max(levelOn(menu.getSlot(0).getItem(), enchantment), levelOn(menu.getSlot(1).getItem(), enchantment))
-        );
+                Math.max(
+                        levelOn(menu.getSlot(0).getItem(), enchantment),
+                        levelOn(menu.getSlot(1).getItem(), enchantment)));
     }
 
     private static int levelOn(ItemStack stack, Enchantment enchantment) {
@@ -58,22 +60,28 @@ public class AnvilMenuMixin {
         return level;
     }
 
-    // Vanilla returns early, with no result, for anything that is not a book or a matching repair item.
-    @Inject(method = {"createResult", "createResultInternal"}, at = @At("RETURN"))
+    // Vanilla returns early, with no result, for anything that is not a book or a matching repair
+    // item.
+    @Inject(
+            method = {"createResult", "createResultInternal"},
+            at = @At("RETURN"))
     private void proceduralDungeon$applyEssence(CallbackInfo ci) {
         AnvilMenu menu = (AnvilMenu) (Object) this;
         if (!proceduralDungeon$enabled()) {
             return;
         }
-        RelicEssence.applyTo(menu.getSlot(0).getItem(), menu.getSlot(1).getItem()).ifPresent(result -> {
-            menu.getSlot(2).set(result);
-            this.cost.set(RelicEssence.APPLY_COST);
-            this.repairItemCountCost = 0;
-        });
+        RelicEssence.applyTo(menu.getSlot(0).getItem(), menu.getSlot(1).getItem())
+                .ifPresent(
+                        result -> {
+                            menu.getSlot(2).set(result);
+                            this.cost.set(RelicEssence.APPLY_COST);
+                            this.repairItemCountCost = 0;
+                        });
     }
 
     @Unique
     private boolean proceduralDungeon$enabled() {
-        return DungeonSwitches.globalMechanics(((ItemCombinerMenuAccessor) this).proceduralDungeon$player().level());
+        return DungeonSwitches.globalMechanics(
+                ((ItemCombinerMenuAccessor) this).proceduralDungeon$player().level());
     }
 }

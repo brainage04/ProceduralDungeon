@@ -1,5 +1,8 @@
 package com.github.brainage04.procedural_dungeon.command;
 
+import static net.minecraft.commands.Commands.argument;
+import static net.minecraft.commands.Commands.literal;
+
 import com.github.brainage04.procedural_dungeon.lock.DungeonKeyType;
 import com.github.brainage04.procedural_dungeon.lock.DungeonLockSaveData;
 import com.mojang.brigadier.CommandDispatcher;
@@ -27,9 +30,6 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
-import static net.minecraft.commands.Commands.argument;
-import static net.minecraft.commands.Commands.literal;
-
 public final class DungeonLocksCommand {
     private static final String REVEAL_MARKER_TAG = "procedural_dungeon.lock_reveal";
     private static final long REVEAL_TICKS = 20L * 30L;
@@ -43,101 +43,216 @@ public final class DungeonLocksCommand {
     public static void initialize(CommandDispatcher<CommandSourceStack> dispatcher) {
         registerRevealLifecycle();
 
-        dispatcher.register(literal("dungeonlocks")
-                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
-                .then(literal("list")
-                        .executes(context -> list(context.getSource(), Target.LOCKED_CHEST, 10))
-                        .then(argument("limit", IntegerArgumentType.integer(1, 100))
-                                .executes(context -> list(
-                                        context.getSource(),
-                                        Target.LOCKED_CHEST,
-                                        IntegerArgumentType.getInteger(context, "limit")
-                                ))
-                        )
-                )
-                .then(literal("nearest")
-                        .executes(context -> nearest(context.getSource(), Target.LOCKED_CHEST))
-                )
-                .then(literal("reveal")
-                        .executes(context -> reveal(context.getSource(), Target.LOCKED_CHEST, 128))
-                        .then(argument("radius", IntegerArgumentType.integer(1, 512))
-                                .executes(context -> reveal(
-                                        context.getSource(),
-                                        Target.LOCKED_CHEST,
-                                        IntegerArgumentType.getInteger(context, "radius")
-                                ))
-                        )
-                )
-                .then(literal("doors")
-                        .then(literal("list")
-                                .executes(context -> list(context.getSource(), Target.LOCKED_DOOR, 10))
-                                .then(argument("limit", IntegerArgumentType.integer(1, 100))
-                                        .executes(context -> list(
-                                                context.getSource(),
-                                                Target.LOCKED_DOOR,
-                                                IntegerArgumentType.getInteger(context, "limit")
-                                        ))
-                                )
-                        )
-                        .then(literal("nearest")
-                                .executes(context -> nearest(context.getSource(), Target.LOCKED_DOOR))
-                        )
-                        .then(literal("reveal")
-                                .executes(context -> reveal(context.getSource(), Target.LOCKED_DOOR, 128))
-                                .then(argument("radius", IntegerArgumentType.integer(1, 512))
-                                        .executes(context -> reveal(
-                                                context.getSource(),
-                                                Target.LOCKED_DOOR,
-                                                IntegerArgumentType.getInteger(context, "radius")
-                                        ))
-                                )
-                        )
-                )
-                .then(literal("keys")
-                        .then(literal("list")
-                                .executes(context -> list(context.getSource(), Target.KEY_SOURCE_CHEST, 10))
-                                .then(argument("limit", IntegerArgumentType.integer(1, 100))
-                                        .executes(context -> list(
-                                                context.getSource(),
-                                                Target.KEY_SOURCE_CHEST,
-                                                IntegerArgumentType.getInteger(context, "limit")
-                                        ))
-                                )
-                        )
-                        .then(literal("nearest")
-                                .executes(context -> nearest(context.getSource(), Target.KEY_SOURCE_CHEST))
-                        )
-                        .then(literal("reveal")
-                                .executes(context -> reveal(context.getSource(), Target.KEY_SOURCE_CHEST, 128))
-                                .then(argument("radius", IntegerArgumentType.integer(1, 512))
-                                        .executes(context -> reveal(
-                                                context.getSource(),
-                                                Target.KEY_SOURCE_CHEST,
-                                                IntegerArgumentType.getInteger(context, "radius")
-                                        ))
-                                )
-                        )
-                )
-        );
+        dispatcher.register(
+                literal("dungeonlocks")
+                        .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                        .then(
+                                literal("list")
+                                        .executes(
+                                                context ->
+                                                        list(
+                                                                context.getSource(),
+                                                                Target.LOCKED_CHEST,
+                                                                10))
+                                        .then(
+                                                argument(
+                                                                "limit",
+                                                                IntegerArgumentType.integer(1, 100))
+                                                        .executes(
+                                                                context ->
+                                                                        list(
+                                                                                context.getSource(),
+                                                                                Target.LOCKED_CHEST,
+                                                                                IntegerArgumentType
+                                                                                        .getInteger(
+                                                                                                context,
+                                                                                                "limit")))))
+                        .then(
+                                literal("nearest")
+                                        .executes(
+                                                context ->
+                                                        nearest(
+                                                                context.getSource(),
+                                                                Target.LOCKED_CHEST)))
+                        .then(
+                                literal("reveal")
+                                        .executes(
+                                                context ->
+                                                        reveal(
+                                                                context.getSource(),
+                                                                Target.LOCKED_CHEST,
+                                                                128))
+                                        .then(
+                                                argument(
+                                                                "radius",
+                                                                IntegerArgumentType.integer(1, 512))
+                                                        .executes(
+                                                                context ->
+                                                                        reveal(
+                                                                                context.getSource(),
+                                                                                Target.LOCKED_CHEST,
+                                                                                IntegerArgumentType
+                                                                                        .getInteger(
+                                                                                                context,
+                                                                                                "radius")))))
+                        .then(
+                                literal("doors")
+                                        .then(
+                                                literal("list")
+                                                        .executes(
+                                                                context ->
+                                                                        list(
+                                                                                context.getSource(),
+                                                                                Target.LOCKED_DOOR,
+                                                                                10))
+                                                        .then(
+                                                                argument(
+                                                                                "limit",
+                                                                                IntegerArgumentType
+                                                                                        .integer(
+                                                                                                1,
+                                                                                                100))
+                                                                        .executes(
+                                                                                context ->
+                                                                                        list(
+                                                                                                context
+                                                                                                        .getSource(),
+                                                                                                Target
+                                                                                                        .LOCKED_DOOR,
+                                                                                                IntegerArgumentType
+                                                                                                        .getInteger(
+                                                                                                                context,
+                                                                                                                "limit")))))
+                                        .then(
+                                                literal("nearest")
+                                                        .executes(
+                                                                context ->
+                                                                        nearest(
+                                                                                context.getSource(),
+                                                                                Target
+                                                                                        .LOCKED_DOOR)))
+                                        .then(
+                                                literal("reveal")
+                                                        .executes(
+                                                                context ->
+                                                                        reveal(
+                                                                                context.getSource(),
+                                                                                Target.LOCKED_DOOR,
+                                                                                128))
+                                                        .then(
+                                                                argument(
+                                                                                "radius",
+                                                                                IntegerArgumentType
+                                                                                        .integer(
+                                                                                                1,
+                                                                                                512))
+                                                                        .executes(
+                                                                                context ->
+                                                                                        reveal(
+                                                                                                context
+                                                                                                        .getSource(),
+                                                                                                Target
+                                                                                                        .LOCKED_DOOR,
+                                                                                                IntegerArgumentType
+                                                                                                        .getInteger(
+                                                                                                                context,
+                                                                                                                "radius"))))))
+                        .then(
+                                literal("keys")
+                                        .then(
+                                                literal("list")
+                                                        .executes(
+                                                                context ->
+                                                                        list(
+                                                                                context.getSource(),
+                                                                                Target
+                                                                                        .KEY_SOURCE_CHEST,
+                                                                                10))
+                                                        .then(
+                                                                argument(
+                                                                                "limit",
+                                                                                IntegerArgumentType
+                                                                                        .integer(
+                                                                                                1,
+                                                                                                100))
+                                                                        .executes(
+                                                                                context ->
+                                                                                        list(
+                                                                                                context
+                                                                                                        .getSource(),
+                                                                                                Target
+                                                                                                        .KEY_SOURCE_CHEST,
+                                                                                                IntegerArgumentType
+                                                                                                        .getInteger(
+                                                                                                                context,
+                                                                                                                "limit")))))
+                                        .then(
+                                                literal("nearest")
+                                                        .executes(
+                                                                context ->
+                                                                        nearest(
+                                                                                context.getSource(),
+                                                                                Target
+                                                                                        .KEY_SOURCE_CHEST)))
+                                        .then(
+                                                literal("reveal")
+                                                        .executes(
+                                                                context ->
+                                                                        reveal(
+                                                                                context.getSource(),
+                                                                                Target
+                                                                                        .KEY_SOURCE_CHEST,
+                                                                                128))
+                                                        .then(
+                                                                argument(
+                                                                                "radius",
+                                                                                IntegerArgumentType
+                                                                                        .integer(
+                                                                                                1,
+                                                                                                512))
+                                                                        .executes(
+                                                                                context ->
+                                                                                        reveal(
+                                                                                                context
+                                                                                                        .getSource(),
+                                                                                                Target
+                                                                                                        .KEY_SOURCE_CHEST,
+                                                                                                IntegerArgumentType
+                                                                                                        .getInteger(
+                                                                                                                context,
+                                                                                                                "radius")))))));
     }
 
     private static int list(CommandSourceStack source, Target target, int limit) {
         List<BlockPos> positions = sortedPositions(source.getLevel(), source.getPosition(), target);
         int shown = Math.min(limit, positions.size());
-        source.sendSuccess(() -> Component.literal(
-                "%s in %s: %d. Showing %d."
-                        .formatted(target.label(), source.getLevel().dimension().identifier(), positions.size(), shown)
-        ), false);
+        source.sendSuccess(
+                () ->
+                        Component.literal(
+                                "%s in %s: %d. Showing %d."
+                                        .formatted(
+                                                target.label(),
+                                                source.getLevel().dimension().identifier(),
+                                                positions.size(),
+                                                shown)),
+                false);
 
         Vec3 origin = source.getPosition();
         for (int i = 0; i < shown; i++) {
             int index = i + 1;
             BlockPos pos = positions.get(i);
             double distance = Math.sqrt(pos.distToCenterSqr(origin));
-            source.sendSuccess(() -> Component.literal(
-                    "%d. %d %d %d (%.1f blocks)"
-                    .formatted(index, pos.getX(), pos.getY(), pos.getZ(), distance)
-            ), false);
+            source.sendSuccess(
+                    () ->
+                            Component.literal(
+                                    "%d. %d %d %d (%.1f blocks)"
+                                            .formatted(
+                                                    index,
+                                                    pos.getX(),
+                                                    pos.getY(),
+                                                    pos.getZ(),
+                                                    distance)),
+                    false);
         }
         return positions.size();
     }
@@ -145,15 +260,25 @@ public final class DungeonLocksCommand {
     private static int nearest(CommandSourceStack source, Target target) {
         BlockPos nearest = nearest(source.getLevel(), source.getPosition(), target);
         if (nearest == null) {
-            source.sendFailure(Component.literal("No %s found in this dimension.".formatted(target.label().toLowerCase())));
+            source.sendFailure(
+                    Component.literal(
+                            "No %s found in this dimension."
+                                    .formatted(target.label().toLowerCase())));
             return 0;
         }
 
         double distance = Math.sqrt(nearest.distToCenterSqr(source.getPosition()));
-        source.sendSuccess(() -> Component.literal(
-                "Nearest %s: %d %d %d (%.1f blocks)"
-                        .formatted(target.singularLabel(), nearest.getX(), nearest.getY(), nearest.getZ(), distance)
-        ), false);
+        source.sendSuccess(
+                () ->
+                        Component.literal(
+                                "Nearest %s: %d %d %d (%.1f blocks)"
+                                        .formatted(
+                                                target.singularLabel(),
+                                                nearest.getX(),
+                                                nearest.getY(),
+                                                nearest.getZ(),
+                                                distance)),
+                false);
         mark(source.getLevel(), nearest);
         return 1;
     }
@@ -177,13 +302,22 @@ public final class DungeonLocksCommand {
 
         int finalMatched = matched;
         int finalSpawned = spawned;
-        source.sendSuccess(() -> Component.literal(
-                finalSpawned == finalMatched
-                        ? "Revealed %d %s within %d blocks for 30 seconds."
-                        .formatted(finalMatched, target.label().toLowerCase(), radius)
-                        : "Revealed %d %s within %d blocks for 30 seconds (%d marker(s) spawned in loaded chunks)."
-                        .formatted(finalMatched, target.label().toLowerCase(), radius, finalSpawned)
-        ), false);
+        source.sendSuccess(
+                () ->
+                        Component.literal(
+                                finalSpawned == finalMatched
+                                        ? "Revealed %d %s within %d blocks for 30 seconds."
+                                                .formatted(
+                                                        finalMatched,
+                                                        target.label().toLowerCase(),
+                                                        radius)
+                                        : "Revealed %d %s within %d blocks for 30 seconds (%d marker(s) spawned in loaded chunks)."
+                                                .formatted(
+                                                        finalMatched,
+                                                        target.label().toLowerCase(),
+                                                        radius,
+                                                        finalSpawned)),
+                false);
         return matched;
     }
 
@@ -202,14 +336,13 @@ public final class DungeonLocksCommand {
         if (data == null) {
             return List.of();
         }
-        List<Long> positions = switch (target) {
-            case LOCKED_CHEST -> data.getLockedChests();
-            case LOCKED_DOOR -> lockedDoorLowerHalves(data);
-            case KEY_SOURCE_CHEST -> data.getKeySourceChests();
-        };
-        return positions.stream()
-                .map(BlockPos::of)
-                .toList();
+        List<Long> positions =
+                switch (target) {
+                    case LOCKED_CHEST -> data.getLockedChests();
+                    case LOCKED_DOOR -> lockedDoorLowerHalves(data);
+                    case KEY_SOURCE_CHEST -> data.getKeySourceChests();
+                };
+        return positions.stream().map(BlockPos::of).toList();
     }
 
     private static boolean mark(ServerLevel level, BlockPos pos) {
@@ -218,12 +351,12 @@ public final class DungeonLocksCommand {
         Display.BlockDisplay marker = new Display.BlockDisplay(EntityTypes.BLOCK_DISPLAY, level);
         marker.setPos(pos.getX(), pos.getY(), pos.getZ());
         marker.setBlockState(markerBlockState(level, pos));
-        marker.setTransformation(new Transformation(
-                new Vector3f(MARKER_INSET, MARKER_INSET, MARKER_INSET),
-                new Quaternionf(),
-                new Vector3f(MARKER_SCALE, MARKER_SCALE, MARKER_SCALE),
-                new Quaternionf()
-        ));
+        marker.setTransformation(
+                new Transformation(
+                        new Vector3f(MARKER_INSET, MARKER_INSET, MARKER_INSET),
+                        new Quaternionf(),
+                        new Vector3f(MARKER_SCALE, MARKER_SCALE, MARKER_SCALE),
+                        new Quaternionf()));
         marker.setWidth(1.0F);
         marker.setHeight(1.0F);
         marker.noPhysics = true;
@@ -232,15 +365,14 @@ public final class DungeonLocksCommand {
         marker.setGlowingTag(true);
         marker.addTag(REVEAL_MARKER_TAG);
         if (level.addFreshEntity(marker)) {
-            REVEAL_MARKERS.add(new RevealMarker(level, pos, marker, level.getGameTime() + REVEAL_TICKS));
+            REVEAL_MARKERS.add(
+                    new RevealMarker(level, pos, marker, level.getGameTime() + REVEAL_TICKS));
             return true;
         }
         return false;
     }
 
-    /**
-     * Locked doors are stored per block; list each door once, by its lower half.
-     */
+    /** Locked doors are stored per block; list each door once, by its lower half. */
     private static List<Long> lockedDoorLowerHalves(DungeonLockSaveData data) {
         List<Long> doors = new ArrayList<>();
         for (DungeonKeyType key : DungeonKeyType.values()) {
@@ -262,10 +394,10 @@ public final class DungeonLocksCommand {
         }
         return Blocks.CHEST.defaultBlockState();
     }
+
     public static void registerRevealLifecycle() {
         revealTickRegistered = true;
     }
-
 
     public static void tickRevealMarkers() {
         Iterator<RevealMarker> iterator = REVEAL_MARKERS.iterator();
