@@ -19,14 +19,15 @@ import static com.github.brainage04.procedural_dungeon.datagen.structure.Structu
  * Generates the puzzle room templates. Every room shares one shell (11 x 9 x 17):
  * <ul>
  *     <li>a room (x 1-9, y 2-7, z 1-10) entered through a doorway in the north wall, with its floor at y 1;</li>
- *     <li>the puzzle wall at z 11, of reinforced deepslate, holding the reward chest in a niche at (9, 2, 11);</li>
+ *     <li>the puzzle wall at z 11, of reinforced deepslate, unbroken, with the reward chest against it at (9, 2, 10);</li>
  *     <li>a sealed machine (x 1-9, y 1-7, z 12-15) of glass, behind reinforced deepslate, that checks the puzzle.</li>
  * </ul>
  * The machine is an AND gate over lanes. A lane is the column {@code x} of the machine; its input powers the block at
  * (x, 3, 14) when the lane is satisfied. An "on" lane hangs a torch on that block, so the torch lights while the lane is
  * unsatisfied; an "off" lane feeds its block straight into the gate, so it counts as unsatisfied while powered. The
  * torches and off lanes join on a dust line at y 2, z 15, which powers the block under an output torch; the output
- * torch lights, and the final repeater under the chest powers, only while every lane is satisfied.
+ * torch lights, and the final repeater under the chest powers, only while every lane is satisfied. The chest stands on
+ * the room's floor, one block in front of the wall, so that repeater reaches it through the wall's bottom row.
  */
 public class PuzzleRoomStructureProvider implements DataProvider {
     private static final String WALL = "minecraft:cobblestone";
@@ -171,7 +172,10 @@ public class PuzzleRoomStructureProvider implements DataProvider {
         builder.block(3, 1, 7, AIR);
         gate(builder, 4, 2, 7);
 
-        // The torch at the channel end powers the face block above it while it stands.
+        // The torch at the channel end powers the face block above it while it stands. It stands in a one-block recess
+        // in the puzzle wall, which the stream washes into; the wall block behind it keeps the machine hidden, so only
+        // the torch - the room's own indicator - shows through the recess.
+        builder.block(2, 2, 12, FACE);
         builder.block(2, 2, 11, "minecraft:redstone_torch", properties("lit", "true"));
         repeater(builder, 2, 3, 12, "north");
         repeater(builder, 2, 3, 13, "north");
@@ -256,8 +260,10 @@ public class PuzzleRoomStructureProvider implements DataProvider {
         chest.putString("LootTable", "procedural_dungeon:" + DungeonPuzzleRooms.LOOT_TABLE);
         chest.put("components", new CompoundTag());
         chest.putString("id", "minecraft:chest");
-        builder.blockEntity(9, 2, 11, "minecraft:chest", properties("facing", "north", "type", "single", "waterlogged", "false"), chest);
-        builder.block(9, 3, 11, AIR);
+        // The chest stands on the room's floor against the puzzle wall, not in a niche: a solid block above a chest
+        // stops it opening (ChestBlock.isBlockedChestByBlock), and any opening in the wall above it would show the
+        // machine behind. The wall stays unbroken, so only the room's own controls are in sight.
+        builder.blockEntity(9, 2, 10, "minecraft:chest", properties("facing", "north", "type", "single", "waterlogged", "false"), chest);
 
         builder.block(3, 7, 5, "minecraft:lantern", properties("hanging", "true", "waterlogged", "false"));
         builder.block(7, 7, 5, "minecraft:lantern", properties("hanging", "true", "waterlogged", "false"));
@@ -301,6 +307,9 @@ public class PuzzleRoomStructureProvider implements DataProvider {
         builder.block(9, 2, 14, DUST);
         builder.block(9, 1, 13, "minecraft:redstone_wall_torch", properties("facing", "north", "lit", "false"));
         repeater(builder, 9, 1, 12, "south");
+        // One more repeater carries the output to the block under the chest, which is the room's floor on the far side
+        // of the wall. It sits in the wall's bottom row, a cell the room cannot see into.
+        repeater(builder, 9, 1, 11, "south");
     }
 
     /**

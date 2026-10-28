@@ -10,6 +10,7 @@ import com.github.brainage04.procedural_dungeon.lock.DungeonKeyType;
 import com.github.brainage04.procedural_dungeon.lock.DungeonLockManager;
 import com.github.brainage04.procedural_dungeon.lock.DungeonLockPlan;
 import com.github.brainage04.procedural_dungeon.lock.DungeonLockSaveData;
+import com.github.brainage04.procedural_dungeon.lock.PuzzleSolveFanfare;
 import com.github.brainage04.procedural_dungeon.reward.RelicEssence;
 import com.github.brainage04.procedural_dungeon.test.DungeonVariantSmokeTester;
 import com.github.brainage04.procedural_dungeon.util.RegistryKeyUtils;
@@ -22,6 +23,8 @@ import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeon
 import com.github.brainage04.procedural_dungeon.worldgen.structure.VariantSinglePoolElement;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.serialization.JsonOps;
+import io.netty.channel.embedded.EmbeddedChannel;
+import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -37,11 +40,16 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.BundlePacket;
+import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
@@ -80,12 +88,19 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.CopperBulbBlock;
+import net.minecraft.world.level.block.DiodeBlock;
 import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.NoteBlock;
+import net.minecraft.world.level.block.ObserverBlock;
+import net.minecraft.world.level.block.RedstoneTorchBlock;
+import net.minecraft.world.level.block.RedstoneWireBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.SculkShriekerBlock;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
@@ -93,6 +108,7 @@ import net.minecraft.world.level.block.entity.ChiseledBookShelfBlockEntity;
 import net.minecraft.world.level.block.entity.CrafterBlockEntity;
 import net.minecraft.world.level.block.entity.JukeboxBlockEntity;
 import net.minecraft.world.level.block.entity.TrialSpawnerBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.ChestType;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
@@ -157,7 +173,11 @@ public final class DungeonGameTestSuite {
                 new TestCase("commands_reject_invalid_arguments_and_non_operators", DungeonGameTestSuite::commandsRejectInvalidArgumentsAndNonOperators),
                 new TestCase("generation_command_finishes_its_queued_dungeon", DungeonGameTestSuite::generationCommandFinishesItsQueuedDungeon),
                 new TestCase("locked_doors_ignore_redstone_until_unlocked", DungeonGameTestSuite::lockedDoorsIgnoreRedstoneUntilUnlocked),
-                new TestCase("crafter_puzzle_opens_when_the_disc_plays", DungeonGameTestSuite::crafterPuzzleOpensWhenTheDiscPlays)
+                new TestCase("crafter_puzzle_opens_when_the_disc_plays", DungeonGameTestSuite::crafterPuzzleOpensWhenTheDiscPlays),
+                new TestCase("every_puzzle_chest_opens_like_a_vanilla_chest", DungeonGameTestSuite::everyPuzzleChestOpensLikeAVanillaChest),
+                new TestCase("every_puzzle_room_hides_its_machinery", DungeonGameTestSuite::everyPuzzleRoomHidesItsMachinery),
+                new TestCase("puzzle_solve_plays_the_fanfare_to_the_room_only", DungeonGameTestSuite::puzzleSolvePlaysTheFanfareToTheRoomOnly),
+                new TestCase("lock_refusals_knock_once_per_half_second", DungeonGameTestSuite::lockRefusalsKnockOncePerHalfSecond)
         ));
         tests.addAll(MechanicsGameTests.tests());
         tests.addAll(ApiGameTests.tests());
@@ -1034,10 +1054,11 @@ public final class DungeonGameTestSuite {
         }
         frames.get(0).setRotation(7);
         frames.get(1).setRotation(7);
-        helper.runAfterDelay(10, () -> {
+        // A lane has a comparator, and the gate two repeaters, so leave the circuit time to settle.
+        helper.runAfterDelay(SETTLE_TICKS, () -> {
             helper.assertTrue(!room.solved(), "Two of three arrows must not open the chest");
             frames.get(2).setRotation(7);
-            helper.runAfterDelay(10, () -> {
+            helper.runAfterDelay(SETTLE_TICKS, () -> {
                 helper.assertTrue(room.solved(), "Three upward arrows must open the chest");
                 Player player = helper.makeMockPlayer(GameType.SURVIVAL);
                 helper.assertTrue(DungeonLockManager.useBlock(player, level, room.chest()) == InteractionResult.PASS
@@ -1060,12 +1081,12 @@ public final class DungeonGameTestSuite {
                     .toList();
             shelves.forEach(shelf -> shelf.setItem(5, new ItemStack(Items.BOOK)));
             shelves.get(1).removeItem(0, 1);
-            helper.runAfterDelay(10, () -> {
+            helper.runAfterDelay(SETTLE_TICKS, () -> {
                 helper.assertTrue(!room.solved(), "A shelf last touched on another slot must keep the chest shut");
                 shelves.get(1).setItem(0, new ItemStack(Items.BOOK));
                 shelves.get(1).removeItem(5, 1);
                 shelves.get(1).setItem(5, new ItemStack(Items.BOOK));
-                helper.runAfterDelay(10, () -> {
+                helper.runAfterDelay(SETTLE_TICKS, () -> {
                     helper.assertTrue(room.solved(), "Every shelf ending on its last slot must open the chest");
                     room.release();
                     helper.succeed();
@@ -1168,6 +1189,367 @@ public final class DungeonGameTestSuite {
         });
     }
 
+    /**
+     * Every puzzle room's reward chest opens like any other chest. Nothing solid may stand on it: vanilla refuses a
+     * chest with a solid block above it ({@link ChestBlock#isChestBlockedAt}), so it would stay shut however the puzzle
+     * is solved, and a wall-backed niche above the chest would do exactly that.
+     */
+    public static void everyPuzzleChestOpensLikeAVanillaChest(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        List<PlacedPuzzle> placed = new ArrayList<>();
+        List<String> blocked = new ArrayList<>();
+        List<String> unopened = new ArrayList<>();
+        ServerPlayer player = joinMockPlayer(helper, helper.absolutePos(new BlockPos(1, 2, 1)));
+        try {
+            for (Rotation rotation : Rotation.values()) {
+                for (DungeonPuzzleRooms.Puzzle puzzle : DungeonPuzzleRooms.Puzzle.values()) {
+                    PlacedPuzzle room = placePuzzle(helper, puzzle, rotation);
+                    placed.add(room);
+                    String label = room.puzzle() + " " + room.rotation();
+                    BlockPos chest = room.chest();
+                    if (ChestBlock.isChestBlockedAt(level, chest)) {
+                        blocked.add(label + ": " + level.getBlockState(chest.above()).getBlock().getName().getString()
+                                + " stands on the chest at " + chest.toShortString());
+                        continue;
+                    }
+                    player.setPos(chest.getX() + 0.5, chest.getY(), chest.getZ() + 0.5);
+                    level.getBlockState(chest).useWithoutItem(level, player, new BlockHitResult(
+                            Vec3.atCenterOf(chest), Direction.UP, chest, false));
+                    if (player.containerMenu == player.inventoryMenu) {
+                        unopened.add(label + ": opening the chest at " + chest.toShortString() + " opened no menu");
+                    }
+                    player.closeContainer();
+                }
+            }
+        } finally {
+            leaveMockPlayers(helper, player);
+            placed.forEach(PlacedPuzzle::release);
+        }
+        helper.assertTrue(blocked.isEmpty(), "Puzzle chests are blocked by a block on top of them:\n" + String.join("\n", blocked));
+        helper.assertTrue(unopened.isEmpty(), "Puzzle chests do not open like a vanilla chest:\n" + String.join("\n", unopened));
+        helper.succeed();
+    }
+
+    /**
+     * Every puzzle room hides its machinery. Each room's circuit sits in a machine behind the puzzle wall (the whole
+     * blocks at template z 12 and beyond, glass-filled between the components); from every cell a player can stand in,
+     * no redstone component of that machine - dust, a diode, an observer, a torch - and no see-through cell of it may
+     * be in sight. Glass counts as transparent: a sight line keeps going through it.
+     *
+     * <p>The wall at template z 11 is the room's own face. What stands there is the puzzle itself - a shelf, a target
+     * and its bulb, a note block, the crafter and its button, the chest, or the sluice room's torch that the stream
+     * washes away - so a component in that plane is a control the player works, not hidden machinery.
+     */
+    public static void everyPuzzleRoomHidesItsMachinery(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        List<PlacedPuzzle> placed = new ArrayList<>();
+        List<String> leaks = new ArrayList<>();
+        for (Rotation rotation : Rotation.values()) {
+            for (DungeonPuzzleRooms.Puzzle puzzle : DungeonPuzzleRooms.Puzzle.values()) {
+                PlacedPuzzle room = placePuzzle(helper, puzzle, rotation);
+                placed.add(room);
+                leaks.addAll(machineryInSight(level, room));
+            }
+        }
+        placed.forEach(PlacedPuzzle::release);
+        helper.assertTrue(leaks.isEmpty(), "Puzzle machinery is in sight of a player in the room:\n" + String.join("\n", leaks));
+        helper.succeed();
+    }
+
+    /**
+     * What a player standing anywhere in {@code room} can see of its machine, one line per leak; empty when the room
+     * hides all of it.
+     *
+     * <p>Every sight line from the room into the machine crosses the wall at template z 11 and enters the machine's
+     * first row, z 12, so that row holds the window: every see-through cell of it must be hidden, and so must every
+     * component of the whole machine (which is checked separately, in case a component is itself opaque).
+     */
+    private static List<String> machineryInSight(ServerLevel level, PlacedPuzzle room) {
+        // Every cell of the room a player fits in, with both feet and head clear, over something to stand on.
+        List<BlockPos> seats = new ArrayList<>();
+        for (int x = 1; x <= 9; x++) {
+            for (int y = 2; y <= 6; y++) {
+                for (int z = 0; z <= 10; z++) {
+                    if (standsOn(level, room.at(x, y, z))) {
+                        seats.add(new BlockPos(x, y, z));
+                    }
+                }
+            }
+        }
+        List<BlockPos> targets = new ArrayList<>();
+        for (int x = 0; x <= 10; x++) {
+            for (int y = 0; y <= 8; y++) {
+                if (!level.getBlockState(room.at(x, y, 12)).canOcclude()) {
+                    targets.add(new BlockPos(x, y, 12));
+                }
+            }
+        }
+        for (int x = 0; x <= 10; x++) {
+            for (int y = 0; y <= 8; y++) {
+                for (int z = 13; z <= 16; z++) {
+                    if (isMechanism(level.getBlockState(room.at(x, y, z)))) {
+                        targets.add(new BlockPos(x, y, z));
+                    }
+                }
+            }
+        }
+        List<String> leaks = new ArrayList<>();
+        for (BlockPos target : targets) {
+            BlockState state = level.getBlockState(room.at(target.getX(), target.getY(), target.getZ()));
+            for (BlockPos seat : seats) {
+                Vec3 eye = Vec3.atCenterOf(room.at(seat.getX(), seat.getY(), seat.getZ())).add(0.0, 0.62, 0.0);
+                if (canSee(level, eye, room.at(target.getX(), target.getY(), target.getZ()))) {
+                    leaks.add("%s %s: %s at %s is in sight of a player standing at %s".formatted(
+                            room.puzzle(), room.rotation(), state.getBlock().getName().getString(),
+                            target.toShortString(), seat.toShortString()));
+                    break;
+                }
+            }
+        }
+        return leaks;
+    }
+
+    /** Whether a player fits in {@code feet}, head clear and over something to stand on. */
+    private static boolean standsOn(ServerLevel level, BlockPos feet) {
+        return level.getBlockState(feet).getCollisionShape(level, feet).isEmpty()
+                && level.getBlockState(feet.above()).getCollisionShape(level, feet.above()).isEmpty()
+                && !level.getBlockState(feet.below()).getCollisionShape(level, feet.below()).isEmpty();
+    }
+
+    /** The circuit parts a puzzle room hides: dust, diodes, observers and redstone torches. */
+    private static boolean isMechanism(BlockState state) {
+        Block block = state.getBlock();
+        return block instanceof RedstoneWireBlock
+                || block instanceof DiodeBlock
+                || block instanceof ObserverBlock
+                || block instanceof RedstoneTorchBlock;
+    }
+
+    /**
+     * Whether {@code eye} can see {@code target}: the middle of one of its faces, or its middle, reached without
+     * passing through a block that occludes sight. Glass, air, torches and the components themselves do not occlude.
+     */
+    private static boolean canSee(ServerLevel level, Vec3 eye, BlockPos target) {
+        Vec3 middle = Vec3.atCenterOf(target);
+        List<Vec3> points = new ArrayList<>();
+        points.add(middle);
+        for (Direction direction : Direction.values()) {
+            points.add(middle.add(Vec3.atLowerCornerOf(direction.getUnitVec3i()).scale(0.49)));
+        }
+        for (Vec3 point : points) {
+            BlockPos blocked = BlockGetter.traverseBlocks(eye, point, null,
+                    (context, pos) -> !pos.equals(target) && level.getBlockState(pos).canOcclude() ? pos.immutable() : null,
+                    context -> null);
+            if (blocked == null) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Solving a puzzle room plays its fanfare to every player inside the room and to nobody else: a short rising
+     * note-block phrase on the bit instrument, pling on its last note, started once and played out note by note. A
+     * click the mechanism still refuses, and a click of the chest once it is already open, play no fanfare at all.
+     */
+    public static void puzzleSolvePlaysTheFanfareToTheRoomOnly(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        PlacedPuzzle room = placePuzzle(helper, DungeonPuzzleRooms.Puzzle.BOOKSHELVES, Rotation.NONE);
+        whenTicking(helper, room, () -> {
+            BlockPos seat = room.at(5, 2, 5);
+            ServerPlayer insider = joinMockPlayer(helper, seat);
+            ServerPlayer outsider = joinMockPlayer(helper, seat.offset(0, 24, 0));
+            EmbeddedChannel inside = channelOf(insider);
+            EmbeddedChannel outside = channelOf(outsider);
+            helper.assertTrue(DungeonLockManager.useBlock(insider, level, room.chest()) == InteractionResult.FAIL,
+                    "An unsolved puzzle must refuse its reward chest");
+            // The refusal's knock (a lock sounds at most once every ten ticks) has long gone by now.
+            helper.runAfterDelay(10, () -> {
+                helper.assertTrue(fanfare(inside).isEmpty(), "A refused puzzle must play no fanfare");
+                solveBookshelves(level, room);
+                helper.runAfterDelay(SETTLE_TICKS, () -> {
+                    helper.assertTrue(room.solved(), "Every shelf ending on its last slot must solve the room");
+                    helper.assertTrue(DungeonLockManager.useBlock(insider, level, room.chest()) != InteractionResult.FAIL,
+                            "A solved puzzle must release its chest");
+                    helper.runAfterDelay(2, () -> {
+                        int early = fanfare(inside).size();
+                        int notes = PuzzleSolveFanfare.lengthTicks() / PuzzleSolveFanfare.TICKS_PER_NOTE;
+                        helper.assertTrue(early > 0 && early < notes,
+                                "The fanfare must start at once and play out over time, heard " + early + " of " + notes);
+                        helper.runAfterDelay(PuzzleSolveFanfare.lengthTicks() + 5, () -> {
+                            List<ClientboundSoundPacket> heard = fanfare(inside);
+                            helper.assertTrue(heard.size() == notes,
+                                    "Every player in the room must hear all " + notes + " notes once, heard " + heard.size());
+                            helper.assertTrue(heard.getLast().getSound().value() == SoundEvents.NOTE_BLOCK_PLING.value(),
+                                    "The fanfare must end on the pling");
+                            int previous = -1;
+                            for (int i = 0; i < heard.size(); i++) {
+                                ClientboundSoundPacket note = heard.get(i);
+                                helper.assertTrue(note.getSource() == SoundSource.RECORDS,
+                                        "The fanfare must sound on the note-block channel, got " + note.getSource());
+                                if (i < heard.size() - 1) {
+                                    helper.assertTrue(note.getSound().value() == SoundEvents.NOTE_BLOCK_BIT.value(),
+                                            "Note " + i + " must be on the bit instrument, got " + note.getSound());
+                                }
+                                int pitch = noteOf(note.getPitch());
+                                helper.assertTrue(pitch > previous, "The fanfare must rise: note " + pitch + " after " + previous);
+                                helper.assertTrue(Math.abs(NoteBlock.getPitchFromNote(pitch) - note.getPitch()) < 1e-4,
+                                        "Note " + i + " must be a note-block pitch, got " + note.getPitch());
+                                previous = pitch;
+                            }
+                            helper.assertTrue(PuzzleSolveFanfare.lengthTicks() >= 20 && PuzzleSolveFanfare.lengthTicks() <= 30,
+                                    "The fanfare must last about a second, lasts " + PuzzleSolveFanfare.lengthTicks() + " ticks");
+                            helper.assertTrue(fanfare(outside).isEmpty(), "A player outside the room must hear no fanfare");
+                            // The chest is open now: a further click plays nothing.
+                            clear(inside);
+                            DungeonLockManager.useBlock(insider, level, room.chest());
+                            helper.runAfterDelay(20, () -> {
+                                helper.assertTrue(fanfare(inside).isEmpty(), "An opened chest must play no second fanfare");
+                                leaveMockPlayers(helper, insider, outsider);
+                                room.release();
+                                helper.succeed();
+                            });
+                        });
+                    });
+                });
+            });
+        });
+    }
+
+    /** Sets every shelf of a placed bookshelf room to its last slot, which solves it a few ticks later. */
+    private static void solveBookshelves(ServerLevel level, PlacedPuzzle room) {
+        for (int x : List.of(2, 5, 8)) {
+            ChiseledBookShelfBlockEntity shelf = (ChiseledBookShelfBlockEntity) level.getBlockEntity(room.at(x, 3, 11));
+            shelf.setItem(5, new ItemStack(Items.BOOK));
+        }
+    }
+
+    /**
+     * A lock that refuses a player knocks once, however often they click it: ten clicks inside half a second are one
+     * knock, a click after the interval knocks again, and a key that opens the lock clunks.
+     */
+    public static void lockRefusalsKnockOncePerHalfSecond(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos chest = helper.absolutePos(new BlockPos(3, 2, 3));
+        level.setBlock(chest, Blocks.CHEST.defaultBlockState(), 3);
+        DungeonLockManager.applyPlanForPiece(level,
+                new DungeonLockPlan(List.of(chest.asLong()), List.of(), List.of(), List.of()),
+                BoundingBox.fromCorners(chest, chest));
+        ServerPlayer player = joinMockPlayer(helper, chest.offset(1, 0, 0));
+        EmbeddedChannel channel = channelOf(player);
+
+        for (int click = 0; click < 10; click++) {
+            helper.assertTrue(DungeonLockManager.useBlock(player, level, chest) == InteractionResult.FAIL,
+                    "A rusted lock must refuse a player without a key");
+        }
+        List<ClientboundSoundPacket> knocks = sounds(channel);
+        helper.assertTrue(knocks.size() == 1,
+                "Ten clicks inside half a second must knock once, heard " + knocks.size());
+        helper.assertTrue(knocks.getFirst().getSound().value() == SoundEvents.CHEST_LOCKED,
+                "A refusal must knock on the locked-chest sound, got " + knocks.getFirst().getSound());
+
+        helper.runAfterDelay(DungeonLockManager.REFUSAL_SOUND_INTERVAL_TICKS + 1, () -> {
+            clear(channel);
+            DungeonLockManager.useBlock(player, level, chest);
+            helper.assertTrue(sounds(channel).size() == 1, "A click after the interval must knock once more");
+            clear(channel);
+            player.getInventory().setItem(0, DungeonKeyType.RUSTED.createStack());
+            helper.assertTrue(DungeonLockManager.useBlock(player, level, chest) != InteractionResult.FAIL,
+                    "A rusted key must open a rusted lock");
+            List<ClientboundSoundPacket> unlocked = sounds(channel);
+            helper.assertTrue(unlocked.size() == 1
+                            && unlocked.getFirst().getSound().value() == SoundEvents.VAULT_OPEN_SHUTTER,
+                    "A key opening a lock must clunk on the vault-shutter sound, heard " + unlocked);
+            leaveMockPlayers(helper, player);
+            helper.succeed();
+        });
+    }
+
+    /**
+     * A player joined through the server's own player list, on an embedded connection, standing at {@code seat}; its
+     * packets are the channel {@link #channelOf} returns.
+     */
+    @SuppressWarnings("removal")
+    private static ServerPlayer joinMockPlayer(GameTestHelper helper, BlockPos seat) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setPos(seat.getX() + 0.5, seat.getY(), seat.getZ() + 0.5);
+        return player;
+    }
+
+    private static void leaveMockPlayers(GameTestHelper helper, ServerPlayer... players) {
+        for (ServerPlayer player : players) {
+            helper.getLevel().getServer().getPlayerList().remove(player);
+        }
+    }
+
+    /** The packets the server sent {@code player}: its embedded client connection keeps them. */
+    private static EmbeddedChannel channelOf(ServerPlayer player) {
+        try {
+            return (EmbeddedChannel) fieldValue(fieldValue(player.connection, "connection"), "channel");
+        } catch (ReflectiveOperationException exception) {
+            throw new IllegalStateException("Cannot reach a mock player's connection", exception);
+        }
+    }
+
+    private static Object fieldValue(Object target, String name) throws ReflectiveOperationException {
+        for (Class<?> type = target.getClass(); type != null; type = type.getSuperclass()) {
+            try {
+                Field field = type.getDeclaredField(name);
+                field.setAccessible(true);
+                return field.get(target);
+            } catch (NoSuchFieldException ignored) {
+                // Look on the superclass.
+            }
+        }
+        throw new NoSuchFieldException(target.getClass().getName() + "." + name);
+    }
+
+    /** Every sound packet {@code channel} has been sent, without taking them out of it. */
+    private static List<ClientboundSoundPacket> sounds(EmbeddedChannel channel) {
+        channel.flushOutbound();
+        List<ClientboundSoundPacket> heard = new ArrayList<>();
+        for (Object packet : channel.outboundMessages()) {
+            collectSounds(packet, heard);
+        }
+        return heard;
+    }
+
+    /** Forgets the packets {@code channel} holds, so the next read starts counting from now. */
+    private static void clear(EmbeddedChannel channel) {
+        channel.flushOutbound();
+        channel.outboundMessages().clear();
+    }
+
+    private static void collectSounds(Object packet, List<ClientboundSoundPacket> heard) {
+        if (packet instanceof ClientboundSoundPacket sound) {
+            heard.add(sound);
+        } else if (packet instanceof BundlePacket<?> bundle) {
+            for (Object child : bundle.subPackets()) {
+                collectSounds(child, heard);
+            }
+        }
+    }
+
+    /** Only the fanfare's note-block sounds, out of the packets {@code channel} holds. */
+    private static List<ClientboundSoundPacket> fanfare(EmbeddedChannel channel) {
+        List<ClientboundSoundPacket> notes = new ArrayList<>();
+        for (ClientboundSoundPacket sound : sounds(channel)) {
+            SoundEvent event = sound.getSound().value();
+            if (event == SoundEvents.NOTE_BLOCK_BIT.value() || event == SoundEvents.NOTE_BLOCK_PLING.value()) {
+                notes.add(sound);
+            }
+        }
+        return notes;
+    }
+
+    /** The note-block note index that sounds at {@code pitch}, the inverse of {@link NoteBlock#getPitchFromNote}. */
+    private static int noteOf(float pitch) {
+        return (int) Math.round(12.0 + 12.0 * Math.log(pitch) / Math.log(2.0));
+    }
+
+    /** Ticks a puzzle's circuit gets to settle: its lanes hold comparators and the gate two repeaters. */
+    private static final int SETTLE_TICKS = 30;
+
     private static final AtomicInteger PUZZLE_SLOTS = new AtomicInteger();
     private static final int PUZZLE_RUN_X = 12288 + 1024 * new Random().nextInt(4096);
 
@@ -1247,8 +1629,14 @@ public final class DungeonGameTestSuite {
             return StructureTemplate.calculateRelativePosition(new StructurePlaceSettings().setRotation(rotation), new BlockPos(x, y, z)).offset(origin);
         }
 
+        /** The room's reward chest, wherever the template puts it in the piece. */
         BlockPos chest() {
-            return at(9, 2, 11);
+            for (BlockPos pos : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
+                if (level.getBlockState(pos).getBlock() instanceof ChestBlock) {
+                    return pos.immutable();
+                }
+            }
+            throw new AssertionError("The " + puzzle + " room holds no reward chest");
         }
 
         boolean solved() {

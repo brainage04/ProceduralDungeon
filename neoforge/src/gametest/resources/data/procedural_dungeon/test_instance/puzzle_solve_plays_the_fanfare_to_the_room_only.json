@@ -1,0 +1,7 @@
+{
+  "environment": "minecraft:default",
+  "structure":"minecraftmodconventions:empty",
+  "max_ticks": 200,
+  "type": "minecraft:function",
+  "function": "procedural_dungeon:puzzle_solve_plays_the_fanfare_to_the_room_only"
+}

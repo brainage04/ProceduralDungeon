@@ -139,4 +139,24 @@ public final class ProceduralDungeonGameTest {
     public void crafterPuzzleOpensWhenTheDiscPlays(GameTestHelper helper) {
         DungeonGameTestSuite.crafterPuzzleOpensWhenTheDiscPlays(helper);
     }
+
+    @GameTest(maxTicks = 200)
+    public void everyPuzzleChestOpensLikeAVanillaChest(GameTestHelper helper) {
+        DungeonGameTestSuite.everyPuzzleChestOpensLikeAVanillaChest(helper);
+    }
+
+    @GameTest(maxTicks = 200)
+    public void everyPuzzleRoomHidesItsMachinery(GameTestHelper helper) {
+        DungeonGameTestSuite.everyPuzzleRoomHidesItsMachinery(helper);
+    }
+
+    @GameTest(maxTicks = 200)
+    public void puzzleSolvePlaysTheFanfareToTheRoomOnly(GameTestHelper helper) {
+        DungeonGameTestSuite.puzzleSolvePlaysTheFanfareToTheRoomOnly(helper);
+    }
+
+    @GameTest(maxTicks = 100)
+    public void lockRefusalsKnockOncePerHalfSecond(GameTestHelper helper) {
+        DungeonGameTestSuite.lockRefusalsKnockOncePerHalfSecond(helper);
+    }
 }

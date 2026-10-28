@@ -330,7 +330,7 @@ public final class LockGameTests {
                     RandomSource.create(0),
                     LiquidSettings.IGNORE_WATERLOGGING,
                     false);
-            BlockPos chest = origin.offset(9, 2, 11);
+            BlockPos chest = chestIn(level, box);
             helper.assertTrue(
                     DungeonLockManager.isPuzzleLocked(level, chest),
                     "The targets puzzle must hold its chest shut");
@@ -347,6 +347,16 @@ public final class LockGameTests {
             forceChunks(level, box, false);
         }
         helper.succeed();
+    }
+
+    /** The reward chest a placed puzzle room holds. */
+    private static BlockPos chestIn(ServerLevel level, BoundingBox box) {
+        for (BlockPos pos : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
+            if (level.getBlockState(pos).getBlock() instanceof ChestBlock) {
+                return pos.immutable();
+            }
+        }
+        throw new AssertionError("The placed puzzle room holds no reward chest");
     }
 
     /**

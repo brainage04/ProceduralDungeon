@@ -378,6 +378,20 @@ public class DungeonLockSaveData extends SavedData {
     }
 
     /**
+     * The box of the recorded room whose reward chest is {@code chest}, if any: the room a player must stand in to
+     * hear its puzzle's fanfare. Read before the chest's lock is released, which stops the room being protected and
+     * drops its record.
+     */
+    public Optional<BoundingBox> puzzleRoomBox(long chest) {
+        for (Room room : rooms.values()) {
+            if (room.puzzleChest().filter(candidate -> candidate == chest).isPresent()) {
+                return Optional.of(room.box());
+            }
+        }
+        return Optional.empty();
+    }
+
+    /**
      * Ends the encounter of the guarded room holding {@code home} (a guardian's spawn point): its reward chests
      * unlock. Returns the reward chests released, or an empty list when no living encounter holds that point.
      */
