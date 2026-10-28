@@ -36,6 +36,12 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.storage.loot.LootTable;
 
 public final class DungeonLockManager {
+    /**
+     * Ticks between two refusal knocks for one player: half a second. A spammed or held click repeats the message but
+     * is one knock, not a stack of them.
+     */
+    public static final int REFUSAL_SOUND_INTERVAL_TICKS = 10;
+
     private static final AtomicLong PLAN_ENTRIES_VISITED = new AtomicLong();
     /**
      * Ledger key marking a chunk whose ledger holds its lock state (no block position packs to it: its x lies far
@@ -64,7 +70,7 @@ public final class DungeonLockManager {
 
         if (data.isPuzzleLocked(lockPos.asLong())) {
             if (!DungeonPuzzleRooms.isSolved(level, lockPos)) {
-                displayMessage(player, "The room's mechanism holds this chest shut.");
+                refusal(player, lockPos, "The room's mechanism holds this chest shut.");
                 return InteractionResult.FAIL;
             }
             // The room's record goes away with the lock, so take the room before releasing it.
@@ -77,7 +83,7 @@ public final class DungeonLockManager {
             return InteractionResult.PASS;
         }
         if (data.isEncounterLocked(lockPos.asLong())) {
-            displayMessage(player, "The room's guardian still holds this chest shut.");
+            refusal(player, lockPos, "The room's guardian still holds this chest shut.");
             return InteractionResult.FAIL;
         }
         Optional<DungeonKeyType> requiredKey = data.requiredKey(lockPos.asLong());
@@ -92,13 +98,14 @@ public final class DungeonLockManager {
                 ? data.bossKey(lowerDoorHalf(level, lockPos).asLong())
                 : Optional.empty();
         if (bossKey.isPresent() ? !consumeBoundKey(player, bossKey.get().keyId()) : !consumeKey(player, key)) {
-            displayMessage(player, "This lock needs a %s.".formatted(key.displayName()));
+            refusal(player, lockPos, "This lock needs a %s.".formatted(key.displayName()));
             return InteractionResult.FAIL;
         }
 
         unlock(level, data, lockPos);
         flushToLedger(level, data);
         displayMessage(player, "Unlocked with a %s.".formatted(key.displayName()));
+        LockSounds.unlocked(player, lockPos);
         DungeonEvents.unlocked(level, player, key.getSerializedName(), pos);
         if (door) {
             openDoor(level, lockPos);
@@ -113,20 +120,20 @@ public final class DungeonLockManager {
             return true;
         }
         if (data.isPuzzleLocked(pos.asLong())) {
-            displayMessage(player, "The room's mechanism holds this chest shut.");
+            refusal(player, pos, "The room's mechanism holds this chest shut.");
             return false;
         }
         if (data.isEncounterLocked(pos.asLong())) {
-            displayMessage(player, "The room's guardian still holds this chest shut.");
+            refusal(player, pos, "The room's guardian still holds this chest shut.");
             return false;
         }
         Optional<DungeonKeyType> requiredKey = data.requiredKey(pos.asLong());
         if (requiredKey.isPresent()) {
-            displayMessage(player, "This lock needs a %s.".formatted(requiredKey.get().displayName()));
+            refusal(player, pos, "This lock needs a %s.".formatted(requiredKey.get().displayName()));
             return false;
         }
         if (data.isProtectedFrom(pos, null)) {
-            displayMessage(player, "A ward holds this room together while it is sealed.");
+            refusal(player, pos, "A ward holds this room together while it is sealed.");
             return false;
         }
         return true;
@@ -480,5 +487,14 @@ public final class DungeonLockManager {
         if (player instanceof ServerPlayer serverPlayer) {
             serverPlayer.sendSystemMessage(Component.literal(message));
         }
+    }
+
+    /**
+     * Tells {@code player} that the lock at {@code pos} stays shut for them, and knocks once: spamming the lock
+     * repeats the message but not the knock.
+     */
+    private static void refusal(Player player, BlockPos pos, String message) {
+        displayMessage(player, message);
+        LockSounds.denied(player, pos);
     }
 }

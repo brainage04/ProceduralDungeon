@@ -144,4 +144,9 @@ public final class ProceduralDungeonGameTest {
     public void puzzleSolvePlaysTheFanfareToTheRoomOnly(GameTestHelper helper) {
         DungeonGameTestSuite.puzzleSolvePlaysTheFanfareToTheRoomOnly(helper);
     }
+
+    @GameTest(maxTicks = 100)
+    public void lockRefusalsKnockOncePerHalfSecond(GameTestHelper helper) {
+        DungeonGameTestSuite.lockRefusalsKnockOncePerHalfSecond(helper);
+    }
 }

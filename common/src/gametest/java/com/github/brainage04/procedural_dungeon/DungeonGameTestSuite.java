@@ -172,7 +172,8 @@ public final class DungeonGameTestSuite {
                 new TestCase("locked_doors_ignore_redstone_until_unlocked", DungeonGameTestSuite::lockedDoorsIgnoreRedstoneUntilUnlocked),
                 new TestCase("crafter_puzzle_opens_when_the_disc_plays", DungeonGameTestSuite::crafterPuzzleOpensWhenTheDiscPlays),
                 new TestCase("every_puzzle_room_hides_its_machinery", DungeonGameTestSuite::everyPuzzleRoomHidesItsMachinery),
-                new TestCase("puzzle_solve_plays_the_fanfare_to_the_room_only", DungeonGameTestSuite::puzzleSolvePlaysTheFanfareToTheRoomOnly)
+                new TestCase("puzzle_solve_plays_the_fanfare_to_the_room_only", DungeonGameTestSuite::puzzleSolvePlaysTheFanfareToTheRoomOnly),
+                new TestCase("lock_refusals_knock_once_per_half_second", DungeonGameTestSuite::lockRefusalsKnockOncePerHalfSecond)
         ));
         tests.addAll(MechanicsGameTests.tests());
         tests.addAll(ApiGameTests.tests());
@@ -1298,6 +1299,47 @@ public final class DungeonGameTestSuite {
             ChiseledBookShelfBlockEntity shelf = (ChiseledBookShelfBlockEntity) level.getBlockEntity(room.at(x, 3, 11));
             shelf.setItem(5, new ItemStack(Items.BOOK));
         }
+    }
+
+    /**
+     * A lock that refuses a player knocks once, however often they click it: ten clicks inside half a second are one
+     * knock, a click after the interval knocks again, and a key that opens the lock clunks.
+     */
+    public static void lockRefusalsKnockOncePerHalfSecond(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos chest = helper.absolutePos(new BlockPos(3, 2, 3));
+        level.setBlock(chest, Blocks.CHEST.defaultBlockState(), 3);
+        DungeonLockManager.applyPlanForPiece(level,
+                new DungeonLockPlan(List.of(chest.asLong()), List.of(), List.of(), List.of()),
+                BoundingBox.fromCorners(chest, chest));
+        ServerPlayer player = joinMockPlayer(helper, chest.offset(1, 0, 0));
+        EmbeddedChannel channel = channelOf(player);
+
+        for (int click = 0; click < 10; click++) {
+            helper.assertTrue(DungeonLockManager.useBlock(player, level, chest) == InteractionResult.FAIL,
+                    "A rusted lock must refuse a player without a key");
+        }
+        List<ClientboundSoundPacket> knocks = sounds(channel);
+        helper.assertTrue(knocks.size() == 1,
+                "Ten clicks inside half a second must knock once, heard " + knocks.size());
+        helper.assertTrue(knocks.getFirst().getSound().value() == SoundEvents.CHEST_LOCKED,
+                "A refusal must knock on the locked-chest sound, got " + knocks.getFirst().getSound());
+
+        helper.runAfterDelay(DungeonLockManager.REFUSAL_SOUND_INTERVAL_TICKS + 1, () -> {
+            clear(channel);
+            DungeonLockManager.useBlock(player, level, chest);
+            helper.assertTrue(sounds(channel).size() == 1, "A click after the interval must knock once more");
+            clear(channel);
+            player.getInventory().setItem(0, DungeonKeyType.RUSTED.createStack());
+            helper.assertTrue(DungeonLockManager.useBlock(player, level, chest) != InteractionResult.FAIL,
+                    "A rusted key must open a rusted lock");
+            List<ClientboundSoundPacket> unlocked = sounds(channel);
+            helper.assertTrue(unlocked.size() == 1
+                            && unlocked.getFirst().getSound().value() == SoundEvents.VAULT_OPEN_SHUTTER,
+                    "A key opening a lock must clunk on the vault-shutter sound, heard " + unlocked);
+            leaveMockPlayers(helper, player);
+            helper.succeed();
+        });
     }
 
     /**
