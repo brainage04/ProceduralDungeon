@@ -514,7 +514,7 @@ public final class DungeonGameTestSuite {
         original.addLockedDoor(minibossDoor, DungeonKeyType.MINIBOSS);
         original.addKeySourceChest(keyChest);
         original.addPuzzleChest(puzzleChest);
-        var codec = DungeonLockSaveData.TYPE.codec();
+        var codec = DungeonLockSaveData.CODEC;
         DungeonLockSaveData restored =
                 codec.parse(
                                 JsonOps.INSTANCE,
@@ -885,7 +885,7 @@ public final class DungeonGameTestSuite {
         Vec3 inside = Vec3.atCenterOf(center);
         // Just beyond the room's far wall, beside the room rather than in it.
         Vec3 outside = new Vec3(room.maxX() + 4.0, center.getY(), center.getZ());
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = GameTestPlayers.mockServerPlayerInLevel(helper);
         try {
             player.snapTo(outside);
             GuardianBossBar.tick(helper.getLevel().getServer());
@@ -1237,21 +1237,27 @@ public final class DungeonGameTestSuite {
         book.set(DataComponents.STORED_ENCHANTMENTS, storedEnchantment(sharpness, 6));
         helper.assertTrue(
                 anvil(player, new ItemStack(Items.IRON_SWORD), book)
-                                .getEnchantments()
+                                .getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY)
                                 .getLevel(sharpness)
                         == 6,
                 "A Sharpness VI book must give a sword Sharpness VI");
 
         ItemStack sixSword = enchanted(enchantments, Items.IRON_SWORD, Enchantments.SHARPNESS, 6);
         helper.assertTrue(
-                anvil(player, sixSword, book).getEnchantments().getLevel(sharpness) == 6,
+                anvil(player, sixSword, book)
+                                .getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY)
+                                .getLevel(sharpness)
+                        == 6,
                 "Combining two Sharpness VI must not reach VII");
 
         ItemStack fiveSword = enchanted(enchantments, Items.IRON_SWORD, Enchantments.SHARPNESS, 5);
         ItemStack fiveBook = new ItemStack(Items.ENCHANTED_BOOK);
         fiveBook.set(DataComponents.STORED_ENCHANTMENTS, storedEnchantment(sharpness, 5));
         helper.assertTrue(
-                anvil(player, fiveSword, fiveBook).getEnchantments().getLevel(sharpness) == 5,
+                anvil(player, fiveSword, fiveBook)
+                                .getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY)
+                                .getLevel(sharpness)
+                        == 5,
                 "Vanilla maximums still cap ordinary combinations");
         helper.succeed();
     }
@@ -1405,7 +1411,7 @@ public final class DungeonGameTestSuite {
         ServerLevel level = helper.getLevel();
         HolderLookup.RegistryLookup<Enchantment> enchantments =
                 level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = GameTestPlayers.mockServerPlayerInLevel(helper);
         player.snapTo(helper.absoluteVec(new Vec3(2.5, 1.0, 2.5)));
         player.getInventory()
                 .setItem(
@@ -1491,8 +1497,14 @@ public final class DungeonGameTestSuite {
         ItemStack stripped = grindstone.getSlot(0).getItem();
         helper.assertTrue(
                 stripped.is(Items.IRON_SWORD)
-                        && stripped.getEnchantments().getLevel(sharpness) == 0
-                        && stripped.getEnchantments().getLevel(vanishing) == 1,
+                        && stripped.getOrDefault(
+                                                DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY)
+                                        .getLevel(sharpness)
+                                == 0
+                        && stripped.getOrDefault(
+                                                DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY)
+                                        .getLevel(vanishing)
+                                == 1,
                 "The item must stay, keeping only its curses: " + stripped);
         helper.assertTrue(
                 grindstone.getSlot(1).getItem().getCount() == 2 && player.experienceLevel == 4,
@@ -2341,9 +2353,8 @@ public final class DungeonGameTestSuite {
      * A player joined through the server's own player list, on an embedded connection, standing at
      * {@code seat}; its packets are the channel {@link #channelOf} returns.
      */
-    @SuppressWarnings("removal")
     private static ServerPlayer joinMockPlayer(GameTestHelper helper, BlockPos seat) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = GameTestPlayers.mockServerPlayerInLevel(helper);
         player.setPos(seat.getX() + 0.5, seat.getY(), seat.getZ() + 0.5);
         return player;
     }

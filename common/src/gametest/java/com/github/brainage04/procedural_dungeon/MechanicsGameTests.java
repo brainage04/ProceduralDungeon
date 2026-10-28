@@ -223,11 +223,11 @@ public final class MechanicsGameTests {
 
         helper.assertTrue(
                 anvil(player, new ItemStack(Items.IRON_SWORD), sixBook)
-                                .getEnchantments()
+                                .getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY)
                                 .getLevel(sharpness)
                         == 6,
                 "In scope, a Sharpness VI book must give Sharpness VI");
-        ServerPlayer dying = helper.makeMockServerPlayerInLevel();
+        ServerPlayer dying = GameTestPlayers.mockServerPlayerInLevel(helper);
         ServerPlayer respawned = null;
         ProceduralDungeonApi.globalMechanics(scoped -> scoped != level);
         try {
@@ -238,7 +238,7 @@ public final class MechanicsGameTests {
                     "Out of scope, a grindstone must not salvage a book, got " + result);
             int carried =
                     anvil(player, new ItemStack(Items.IRON_SWORD), sixBook)
-                            .getEnchantments()
+                            .getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY)
                             .getLevel(sharpness);
             helper.assertTrue(
                     carried <= 5, "Out of scope, an anvil must cap Sharpness at V, got " + carried);

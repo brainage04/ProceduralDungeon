@@ -580,7 +580,7 @@ public final class GeneratorSanityGameTests {
         level.getGameRules().set(GameRules.SPAWNER_BLOCKS_WORK, true, level.getServer());
         forceChunks(level, box, true);
         generateChunks(level, box);
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = GameTestPlayers.mockServerPlayerInLevel(helper);
         player.setGameMode(GameType.CREATIVE);
         player.teleportTo(playerAt.getX() + 0.5, playerAt.getY(), playerAt.getZ() + 0.5);
         return player;

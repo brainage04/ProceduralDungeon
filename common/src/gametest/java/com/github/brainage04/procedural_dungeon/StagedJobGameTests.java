@@ -510,7 +510,7 @@ public final class StagedJobGameTests {
         nether.getDataStorage()
                 .set(
                         StagedDungeonSaveData.TYPE,
-                        StagedDungeonSaveData.TYPE.codec().parse(ops, data).getOrThrow());
+                        StagedDungeonSaveData.CODEC.parse(ops, data).getOrThrow());
         StagedDungeonPieceSpec piece = smallPiece(helper.getLevel(), region(nether, 100));
         holdChunks(nether, piece.boundingBox());
         UUID id = enqueue(helper, nether, List.of(piece), DungeonLockPlan.EMPTY);
@@ -521,8 +521,7 @@ public final class StagedJobGameTests {
                             "The other job must finish" + describeJobs(nether));
                     CompoundTag encoded =
                             (CompoundTag)
-                                    StagedDungeonSaveData.TYPE
-                                            .codec()
+                                    StagedDungeonSaveData.CODEC
                                             .encodeStart(
                                                     ops,
                                                     nether.getDataStorage()
@@ -1032,10 +1031,9 @@ public final class StagedJobGameTests {
         legacy.put("pending_jobs", pending);
 
         StagedDungeonSaveData migrated =
-                StagedDungeonSaveData.TYPE.codec().parse(ops, legacy).getOrThrow();
+                StagedDungeonSaveData.CODEC.parse(ops, legacy).getOrThrow();
         CompoundTag encoded =
-                (CompoundTag)
-                        StagedDungeonSaveData.TYPE.codec().encodeStart(ops, migrated).getOrThrow();
+                (CompoundTag) StagedDungeonSaveData.CODEC.encodeStart(ops, migrated).getOrThrow();
         helper.assertTrue(
                 encoded.getIntOr("format_version", 0) == 2 && !encoded.contains("pending_jobs"),
                 "A migrated record must be written in format 2: " + encoded.keySet());
@@ -1048,12 +1046,10 @@ public final class StagedJobGameTests {
                 "A migrated job resumes like after an unclean stop");
         CompoundTag again =
                 (CompoundTag)
-                        StagedDungeonSaveData.TYPE
-                                .codec()
+                        StagedDungeonSaveData.CODEC
                                 .encodeStart(
                                         ops,
-                                        StagedDungeonSaveData.TYPE
-                                                .codec()
+                                        StagedDungeonSaveData.CODEC
                                                 .parse(ops, encoded)
                                                 .getOrThrow())
                                 .getOrThrow();
@@ -1101,12 +1097,10 @@ public final class StagedJobGameTests {
             data.put("jobs", jobs);
             CompoundTag encoded =
                     (CompoundTag)
-                            StagedDungeonSaveData.TYPE
-                                    .codec()
+                            StagedDungeonSaveData.CODEC
                                     .encodeStart(
                                             ops,
-                                            StagedDungeonSaveData.TYPE
-                                                    .codec()
+                                            StagedDungeonSaveData.CODEC
                                                     .parse(ops, data)
                                                     .getOrThrow())
                                     .getOrThrow();

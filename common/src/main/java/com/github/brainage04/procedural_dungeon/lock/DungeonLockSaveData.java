@@ -82,7 +82,8 @@ public class DungeonLockSaveData extends SavedData {
                                                     .forGetter(BossKey::keyId))
                                     .apply(instance, BossKey::new));
 
-    private static final Codec<DungeonLockSaveData> CODEC =
+    /** The codec {@link #TYPE} saves with; NeoForge deprecates {@code SavedDataType#codec()}. */
+    public static final Codec<DungeonLockSaveData> CODEC =
             RecordCodecBuilder.create(
                     instance ->
                             instance.group(
@@ -354,7 +355,7 @@ public class DungeonLockSaveData extends SavedData {
         LongSet stale = positionsByChunk.get(chunk);
         LongOpenHashSet affected =
                 stale == null ? new LongOpenHashSet() : new LongOpenHashSet(stale);
-        entries.keySet().forEach(affected::add);
+        entries.keySet().forEach(pos -> affected.add(pos.longValue()));
         boolean changed = false;
         for (long pos : affected) {
             CompoundTag entry = entries.get(pos);
@@ -493,7 +494,7 @@ public class DungeonLockSaveData extends SavedData {
                 room.rewardChests()
                         .forEach(
                                 chest -> {
-                                    if (encounterChests.remove(chest)) {
+                                    if (encounterChests.remove(chest.longValue())) {
                                         touched(chest);
                                     }
                                 });
@@ -545,8 +546,10 @@ public class DungeonLockSaveData extends SavedData {
 
     private boolean isProtected(Room room) {
         return room.guardianAlive()
-                || room.door().filter(lockedDoors::containsKey).isPresent()
-                || room.puzzleChest().filter(puzzleChests::contains).isPresent();
+                || room.door().filter(door -> lockedDoors.containsKey(door.longValue())).isPresent()
+                || room.puzzleChest()
+                        .filter(chest -> puzzleChests.contains(chest.longValue()))
+                        .isPresent();
     }
 
     private void pruneRooms() {

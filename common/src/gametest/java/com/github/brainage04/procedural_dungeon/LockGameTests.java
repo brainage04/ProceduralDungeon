@@ -501,7 +501,7 @@ public final class LockGameTests {
                                         + door
                                         + ",\"key\":\"boss_key\"}],\"key_source_chests\":[],\"puzzle_chests\":[]}")
                         .getAsJsonObject();
-        var codec = DungeonLockSaveData.TYPE.codec();
+        var codec = DungeonLockSaveData.CODEC;
         DungeonLockSaveData loaded = codec.parse(JsonOps.INSTANCE, old).getOrThrow();
         helper.assertTrue(
                 loaded.requiredKey(chest).orElseThrow() == DungeonKeyType.RUSTED
@@ -768,7 +768,7 @@ public final class LockGameTests {
         helper.assertTrue(
                 cleared.vaultKeys().size() == 1, "A key removed by /clear must be reissued");
 
-        ServerPlayer creative = helper.makeMockServerPlayerInLevel();
+        ServerPlayer creative = GameTestPlayers.mockServerPlayerInLevel(helper);
         creative.setGameMode(GameType.CREATIVE);
         // Inventory menu slots 36-44 are the hotbar.
         creative.getInventory().setItem(0, deleted.takeKey());
@@ -887,7 +887,7 @@ public final class LockGameTests {
                                     new DungeonLockPlan.Door(
                                             lower.asLong(), Optional.of(DungeonKeyType.BOSS)))),
                     box);
-            var codec = DungeonLockSaveData.TYPE.codec();
+            var codec = DungeonLockSaveData.CODEC;
             var indexBeforeUnlock =
                     codec.encodeStart(
                                     JsonOps.INSTANCE,
@@ -1193,7 +1193,7 @@ public final class LockGameTests {
     }
 
     private static ServerPlayer survivalPlayer(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = GameTestPlayers.mockServerPlayerInLevel(helper);
         player.setGameMode(GameType.SURVIVAL);
         return player;
     }

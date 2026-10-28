@@ -33,7 +33,8 @@ import net.minecraft.world.level.saveddata.SavedDataType;
 public class StagedDungeonSaveData extends SavedData {
     static final int FORMAT_VERSION = 2;
 
-    private static final Codec<StagedDungeonSaveData> CODEC =
+    /** The codec {@link #TYPE} saves with; NeoForge deprecates {@code SavedDataType#codec()}. */
+    public static final Codec<StagedDungeonSaveData> CODEC =
             new Codec<>() {
                 @Override
                 public <T> DataResult<Pair<StagedDungeonSaveData, T>> decode(

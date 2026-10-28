@@ -2,10 +2,12 @@ package com.github.brainage04.procedural_dungeon.datagen.enchantment;
 
 import com.github.brainage04.procedural_dungeon.enchantment.DungeonDamageTypes;
 import com.github.brainage04.procedural_dungeon.enchantment.DungeonEnchantments;
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagsProvider;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.DamageTypeTags;
@@ -54,30 +56,32 @@ public final class DungeonEnchantmentTagProviders {
         protected void addTags(HolderLookup.Provider registries) {
             builder(DungeonEnchantments.SENSITIVE_TO_BANE_OF_THE_DEEP).add(key(EntityTypes.WARDEN));
             builder(DungeonEnchantments.SENSITIVE_TO_BANE_OF_THE_NETHER)
-                    .add(
-                            key(EntityTypes.BLAZE),
-                            key(EntityTypes.GHAST),
-                            key(EntityTypes.MAGMA_CUBE),
-                            key(EntityTypes.PIGLIN),
-                            key(EntityTypes.PIGLIN_BRUTE),
-                            key(EntityTypes.ZOMBIFIED_PIGLIN),
-                            key(EntityTypes.HOGLIN),
-                            key(EntityTypes.ZOGLIN),
-                            key(EntityTypes.WITHER),
-                            key(EntityTypes.WITHER_SKELETON));
+                    .addAll(
+                            List.of(
+                                    key(EntityTypes.BLAZE),
+                                    key(EntityTypes.GHAST),
+                                    key(EntityTypes.MAGMA_CUBE),
+                                    key(EntityTypes.PIGLIN),
+                                    key(EntityTypes.PIGLIN_BRUTE),
+                                    key(EntityTypes.ZOMBIFIED_PIGLIN),
+                                    key(EntityTypes.HOGLIN),
+                                    key(EntityTypes.ZOGLIN),
+                                    key(EntityTypes.WITHER),
+                                    key(EntityTypes.WITHER_SKELETON)));
             builder(DungeonEnchantments.SENSITIVE_TO_BANE_OF_THE_END)
-                    .add(
-                            key(EntityTypes.ENDER_DRAGON),
-                            key(EntityTypes.ENDERMAN),
-                            key(EntityTypes.ENDERMITE),
-                            key(EntityTypes.SHULKER));
+                    .addAll(
+                            List.of(
+                                    key(EntityTypes.ENDER_DRAGON),
+                                    key(EntityTypes.ENDERMAN),
+                                    key(EntityTypes.ENDERMITE),
+                                    key(EntityTypes.SHULKER)));
             builder(DungeonEnchantments.SENSITIVE_TO_BANE_OF_ILLAGERS)
                     .addOptionalTag(EntityTypeTags.RAIDERS)
                     .add(key(EntityTypes.VEX));
         }
 
         private static ResourceKey<EntityType<?>> key(EntityType<?> type) {
-            return type.builtInRegistryHolder().key();
+            return BuiltInRegistries.ENTITY_TYPE.getResourceKey(type).orElseThrow();
         }
     }
 
@@ -90,18 +94,19 @@ public final class DungeonEnchantmentTagProviders {
         @Override
         protected void addTags(HolderLookup.Provider registries) {
             builder(DungeonEnchantments.LOOT_DAMAGE_OPTIONS)
-                    .add(
-                            Enchantments.SHARPNESS,
-                            Enchantments.SMITE,
-                            Enchantments.BANE_OF_ARTHROPODS,
-                            Enchantments.IMPALING,
-                            Enchantments.DENSITY,
-                            Enchantments.BREACH);
+                    .addAll(
+                            List.of(
+                                    Enchantments.SHARPNESS,
+                                    Enchantments.SMITE,
+                                    Enchantments.BANE_OF_ARTHROPODS,
+                                    Enchantments.IMPALING,
+                                    Enchantments.DENSITY,
+                                    Enchantments.BREACH));
             var damageExclusive =
                     builder(EnchantmentTags.DAMAGE_EXCLUSIVE).add(DungeonEnchantments.ANNIHILATION);
             DungeonEnchantments.BANES.forEach(bane -> damageExclusive.add(bane.key()));
             builder(DungeonEnchantments.DETONATION_EXCLUSIVE)
-                    .add(DungeonEnchantments.VOLATILE, DungeonEnchantments.CATACLYSM);
+                    .addAll(List.of(DungeonEnchantments.VOLATILE, DungeonEnchantments.CATACLYSM));
         }
     }
 

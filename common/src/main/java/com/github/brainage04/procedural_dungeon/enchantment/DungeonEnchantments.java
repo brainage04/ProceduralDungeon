@@ -345,8 +345,8 @@ public final class DungeonEnchantments {
                                 AllOf.entityEffects(
                                         new SummonEntityEffect(
                                                 HolderSet.direct(
-                                                        EntityTypes.LIGHTNING_BOLT
-                                                                .builtInRegistryHolder()),
+                                                        BuiltInRegistries.ENTITY_TYPE.wrapAsHolder(
+                                                                EntityTypes.LIGHTNING_BOLT)),
                                                 false),
                                         new PlaySoundEffect(
                                                 List.of(SoundEvents.TRIDENT_THUNDER),

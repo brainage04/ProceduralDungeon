@@ -239,7 +239,7 @@ public final class ApiGameTests {
                                     "Listeners must hear that the boss key was destroyed: "
                                             + RECORDER.keysDestroyed);
 
-                            ServerPlayer player = helper.makeMockServerPlayerInLevel();
+                            ServerPlayer player = GameTestPlayers.mockServerPlayerInLevel(helper);
                             try {
                                 // The door opens only for the key bound to it: the reissued one.
                                 player.getInventory().add(takeBossKey(level, door));
