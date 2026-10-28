@@ -23,6 +23,11 @@ public record ApiDungeonHandle(ServerLevel level, UUID id) implements DungeonHan
     }
 
     @Override
+    public BoundingBox startRoom() {
+        return startPiece(layout()).boundingBox();
+    }
+
+    @Override
     public BlockPos startSpawn() {
         BoundingBox box = startPiece(layout()).boundingBox();
         BlockPos middle = box.getCenter();

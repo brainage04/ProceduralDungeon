@@ -6,10 +6,14 @@ import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
 import com.github.brainage04.procedural_dungeon.rule.DungeonSwitches;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 import java.util.Arrays;
@@ -52,6 +56,25 @@ public final class ProceduralDungeonApi {
      */
     public static List<String> themes() {
         return THEMES;
+    }
+
+    /**
+     * The block a theme's own rock is made of, such as {@code minecraft:netherrack} for {@code
+     * "nether_wastes"}: the theme's shape fallback, which a dungeon carved into a world of another
+     * rock keeps its floors in. Empty for an unknown theme or one that declares no shapes.
+     */
+    public static Optional<BlockState> themeGround(String theme) {
+        return DungeonTheme.find(theme)
+                .map(found -> found.shapeReplacements)
+                .map(DungeonTheme.ShapeReplacementSpec::fallback)
+                .flatMap(ProceduralDungeonApi::block);
+    }
+
+    private static Optional<BlockState> block(String id) {
+        Identifier identifier = Identifier.tryParse(id);
+        return identifier == null
+                ? Optional.empty()
+                : BuiltInRegistries.BLOCK.getOptional(identifier).map(Block::defaultBlockState);
     }
 
     /**
