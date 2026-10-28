@@ -34,4 +34,9 @@ public final class ApiGameTest {
     public void apiRoomTargetsGiveExactlyThatManyRooms(GameTestHelper helper) {
         ApiGameTests.apiRoomTargetsGiveExactlyThatManyRooms(helper);
     }
+
+    @GameTest(maxTicks = 100)
+    public void apiEveryPoolTemplateHasAKind(GameTestHelper helper) {
+        ApiGameTests.apiEveryPoolTemplateHasAKind(helper);
+    }
 }

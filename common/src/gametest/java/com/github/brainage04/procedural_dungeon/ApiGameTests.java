@@ -23,18 +23,24 @@ import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeon
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonPieceSpec;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.VariantSinglePoolElement;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.locks.LockSupport;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -42,6 +48,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.pools.StructurePoolElement;
+import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 import net.minecraft.world.phys.AABB;
 import org.jspecify.annotations.Nullable;
 
@@ -88,7 +96,64 @@ public final class ApiGameTests {
                         ApiGameTests::apiBlockRecordsSeparateObstaclesFromStructure),
                 new DungeonGameTestSuite.TestCase(
                         "api_room_targets_give_exactly_that_many_rooms",
-                        ApiGameTests::apiRoomTargetsGiveExactlyThatManyRooms));
+                        ApiGameTests::apiRoomTargetsGiveExactlyThatManyRooms),
+                new DungeonGameTestSuite.TestCase(
+                        "api_every_pool_template_has_a_kind",
+                        ApiGameTests::apiEveryPoolTemplateHasAKind));
+    }
+
+    /**
+     * Every template in every ProceduralDungeon pool has a {@link DungeonPieceKind}: a template a
+     * room target cannot classify ({@code OTHER}) fails the test unless it is an entrance, which is
+     * not part of a planned layout. The workshops are exactly the three smiths (plain or per tier)
+     * and the enchanter, so a new template under {@code hallway/room/} cannot count as a room
+     * unseen. Every kind but {@code OTHER} must be met somewhere.
+     */
+    public static void apiEveryPoolTemplateHasAKind(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        RandomSource random = RandomSource.create(SEED);
+        Set<DungeonPieceKind> seen = EnumSet.noneOf(DungeonPieceKind.class);
+        List<String> unclassified = new ArrayList<>();
+        int templates = 0;
+        for (Holder.Reference<StructureTemplatePool> pool :
+                level.registryAccess()
+                        .lookupOrThrow(Registries.TEMPLATE_POOL)
+                        .listElements()
+                        .filter(
+                                pool ->
+                                        pool.key()
+                                                .identifier()
+                                                .getNamespace()
+                                                .equals(ProceduralDungeon.MOD_ID))
+                        .toList()) {
+            for (StructurePoolElement element : pool.value().getShuffledTemplates(random)) {
+                if (!(element instanceof VariantSinglePoolElement variant)) continue;
+                templates++;
+                Identifier template = variant.templateLocation();
+                DungeonPieceKind kind = DungeonPieceKind.of(template);
+                seen.add(kind);
+                String path = template.getPath();
+                if (kind == DungeonPieceKind.OTHER && !path.startsWith("dungeon/entrance/"))
+                    unclassified.add(template.toString());
+                if (kind == DungeonPieceKind.WORKSHOP)
+                    helper.assertTrue(
+                            path.matches(
+                                    "dungeon/hallway/room/(armorsmith|toolsmith|weaponsmith"
+                                            + "|enchanter)(/tier_[1-5])?"),
+                            "%s is not a known workshop template".formatted(template));
+            }
+        }
+        helper.assertTrue(templates > 0, "No ProceduralDungeon pool held a dungeon template");
+        helper.assertTrue(
+                unclassified.isEmpty(),
+                "Templates without a piece kind: %s"
+                        .formatted(unclassified.stream().distinct().sorted().toList()));
+        Set<DungeonPieceKind> expected = EnumSet.allOf(DungeonPieceKind.class);
+        expected.remove(DungeonPieceKind.OTHER);
+        expected.removeAll(seen);
+        helper.assertTrue(
+                expected.isEmpty(), "No pool template has the kinds %s".formatted(expected));
+        helper.succeed();
     }
 
     /**
