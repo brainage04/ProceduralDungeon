@@ -22,8 +22,12 @@ import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeon
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonLayout;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonPieceSpec;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.VariantSinglePoolElement;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.EnumSet;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -99,7 +103,10 @@ public final class ApiGameTests {
                         ApiGameTests::apiRoomTargetsGiveExactlyThatManyRooms),
                 new DungeonGameTestSuite.TestCase(
                         "api_every_pool_template_has_a_kind",
-                        ApiGameTests::apiEveryPoolTemplateHasAKind));
+                        ApiGameTests::apiEveryPoolTemplateHasAKind),
+                new DungeonGameTestSuite.TestCase(
+                        "api_untargeted_plans_keep_their_layout_and_depth_bounds_targets",
+                        ApiGameTests::apiUntargetedPlansKeepTheirLayoutAndDepthBoundsTargets));
     }
 
     /**
@@ -154,6 +161,73 @@ public final class ApiGameTests {
         helper.assertTrue(
                 expected.isEmpty(), "No pool template has the kinds %s".formatted(expected));
         helper.succeed();
+    }
+
+    /**
+     * Plans without a room target are byte for byte the layouts of the commit before room targets
+     * (6ead9e9c): the digests below were taken there, over the start chunk, locator, bounds, every
+     * piece (element with its baked branch limit, position, rotation, box, ground delta, start
+     * flag), the parent indices and the lock plan. And a target is bounded by the request's depth:
+     * tier 5 never meets 20 rooms at depth 1, so that plan is empty for every seed.
+     */
+    public static void apiUntargetedPlansKeepTheirLayoutAndDepthBoundsTargets(
+            GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Object[][] golden = {
+            {1, 8, 0L, "393fd97911f874bca13f39efb80e6e1cb93aaac10235b614adb478a3a7d8ac07"},
+            {3, 20, 1L, "8faa520c5cb5cdc38993262f4abb3530356874f90a283d1e8ec1853fd4a97ce7"},
+            {5, 20, 0L, "9053f32386d1c3d853b0dfe2768d47bef41996a7c17ded33bb004ff0ecc32036"}
+        };
+        for (Object[] row : golden) {
+            int tier = (int) row[0];
+            int depth = (int) row[1];
+            long seed = (long) row[2];
+            CompiledPlan plan =
+                    (CompiledPlan)
+                            DungeonPlanner.planNow(
+                                            level.getServer(),
+                                            new DungeonRequest(
+                                                    "cobblestone", tier, depth, seed, false))
+                                    .orElseThrow();
+            String digest = digest(plan.layout());
+            helper.assertTrue(
+                    digest.equals(row[3]),
+                    "cobblestone tier %d depth %d seed %d changed layout: %s"
+                            .formatted(tier, depth, seed, digest));
+        }
+        for (long seed = 0; seed < 5; seed++) {
+            helper.assertTrue(
+                    DungeonPlanner.planNow(
+                                    level.getServer(),
+                                    new DungeonRequest("cobblestone", 5, 1, seed, false, 20))
+                            .isEmpty(),
+                    "A depth-1 plan cannot hold 20 rooms (seed %d)".formatted(seed));
+        }
+        helper.succeed();
+    }
+
+    /** SHA-256 of everything a layout is made of, in hex. */
+    private static String digest(StagedDungeonLayout layout) {
+        StringBuilder text = new StringBuilder();
+        text.append(layout.startChunk()).append(layout.locator()).append(layout.boundingBox());
+        for (StagedDungeonPieceSpec piece : layout.pieces()) {
+            text.append('|')
+                    .append(piece.element())
+                    .append(piece.position())
+                    .append(piece.rotation())
+                    .append(piece.boundingBox())
+                    .append(piece.groundLevelDelta())
+                    .append(piece.startPiece());
+        }
+        text.append(layout.parents()).append(layout.lockPlan());
+        try {
+            return HexFormat.of()
+                    .formatHex(
+                            MessageDigest.getInstance("SHA-256")
+                                    .digest(text.toString().getBytes(StandardCharsets.UTF_8)));
+        } catch (NoSuchAlgorithmException missing) {
+            throw new IllegalStateException(missing);
+        }
     }
 
     /**

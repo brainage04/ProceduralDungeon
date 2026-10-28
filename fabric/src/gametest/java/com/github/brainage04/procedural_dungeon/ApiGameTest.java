@@ -39,4 +39,9 @@ public final class ApiGameTest {
     public void apiEveryPoolTemplateHasAKind(GameTestHelper helper) {
         ApiGameTests.apiEveryPoolTemplateHasAKind(helper);
     }
+
+    @GameTest(maxTicks = 100)
+    public void apiUntargetedPlansKeepTheirLayoutAndDepthBoundsTargets(GameTestHelper helper) {
+        ApiGameTests.apiUntargetedPlansKeepTheirLayoutAndDepthBoundsTargets(helper);
+    }
 }
