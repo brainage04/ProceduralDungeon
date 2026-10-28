@@ -6,9 +6,21 @@ package com.github.brainage04.procedural_dungeon.api;
  * @param theme theme name as {@code /generatedungeon} accepts it, for example {@code "cobblestone"}
  *     or {@code "procedural_dungeon:sculk"}
  * @param tier loot and difficulty tier, 1 to 5
- * @param depth jigsaw depth, 1 to 20; larger dungeons have more rooms
+ * @param depth jigsaw depth, 1 to 20: how far from the start the layout may grow; larger dungeons
+ *     have more rooms
  * @param seed layout seed; the same request always gives the same plan
  * @param surfaceEntrance start with the theme's surface entrance shaft instead of the start room
+ * @param rooms 0 for none, or a room target from {@link ProceduralDungeonApi#MIN_ROOMS} to {@link
+ *     ProceduralDungeonApi#MAX_ROOMS}: the plan holds exactly this many {@linkplain
+ *     DungeonPlan#rooms() rooms}, boss room and key vault included, or there is no plan for this
+ *     seed. A targeted plan grows with tier 5's branching whatever its tier, so the target alone
+ *     sets its size and the tier its loot and difficulty; {@code depth} still bounds it, so a
+ *     target normally comes with {@link ProceduralDungeonApi#MAX_DEPTH}.
  */
 public record DungeonRequest(
-        String theme, int tier, int depth, long seed, boolean surfaceEntrance) {}
+        String theme, int tier, int depth, long seed, boolean surfaceEntrance, int rooms) {
+    /** A request without a room target: the layout grows until {@code depth}. */
+    public DungeonRequest(String theme, int tier, int depth, long seed, boolean surfaceEntrance) {
+        this(theme, tier, depth, seed, surfaceEntrance, 0);
+    }
+}

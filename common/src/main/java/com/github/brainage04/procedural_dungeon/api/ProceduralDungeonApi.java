@@ -42,6 +42,14 @@ public final class ProceduralDungeonApi {
 
     public static final int MAX_DEPTH = 20;
 
+    /**
+     * The room targets {@link DungeonRequest#rooms()} accepts besides 0, inclusive. Every measured
+     * tier-5 seed met 100 at {@link #MAX_DEPTH}; larger targets no longer fit the tier spread.
+     */
+    public static final int MIN_ROOMS = 3;
+
+    public static final int MAX_ROOMS = 100;
+
     private static final List<String> THEMES =
             Arrays.stream(DungeonTheme.values()).map(DungeonTheme::getSerializedName).toList();
 
@@ -80,7 +88,8 @@ public final class ProceduralDungeonApi {
      * with the plan, or empty when no layout fits the request's constraints (try another seed). The
      * plan depends only on the request, not on any world or position.
      *
-     * @throws IllegalArgumentException for an unknown theme or an out-of-range tier or depth
+     * @throws IllegalArgumentException for an unknown theme or an out-of-range tier, depth or room
+     *     target
      */
     public static CompletableFuture<Optional<DungeonPlan>> plan(
             MinecraftServer server, DungeonRequest request) {

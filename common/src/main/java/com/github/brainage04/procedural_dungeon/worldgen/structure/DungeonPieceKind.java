@@ -1,0 +1,99 @@
+package com.github.brainage04.procedural_dungeon.worldgen.structure;
+
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.levelgen.structure.pools.StructurePoolElement;
+
+/**
+ * What a placed piece is, read from its template under {@code procedural_dungeon:dungeon/}. A
+ * {@link #isRoom() room} is a piece a player would call a room: a loot room, a smith or the
+ * enchanter, a miniboss room, a puzzle room, the boss room or the boss key vault. The start,
+ * corridors, hallway ends, traps, stairs and the spawner corridor are not rooms.
+ *
+ * <p>Each kind also has the branch role its pool elements are generated with, which sets how many
+ * of a piece's jigsaws may grow a branch at each tier ({@link #branchLimit}).
+ */
+public enum DungeonPieceKind {
+    START(false, BranchRole.START),
+    CORRIDOR(false, BranchRole.PRIMARY),
+    HALLWAY_END(false, BranchRole.SECONDARY),
+    TRAP(false, BranchRole.SECONDARY),
+    STAIRS(false, BranchRole.SECONDARY),
+    SPAWNER_CORRIDOR(false, BranchRole.SECONDARY),
+    LOOT_ROOM(true, BranchRole.SECONDARY),
+    WORKSHOP(true, BranchRole.SECONDARY),
+    MINIBOSS_ROOM(true, BranchRole.SECONDARY),
+    PUZZLE_ROOM(true, BranchRole.SECONDARY),
+    BOSS_ROOM(true, BranchRole.SECONDARY),
+    BOSS_KEY_VAULT(true, BranchRole.SECONDARY),
+    OTHER(false, BranchRole.SECONDARY);
+
+    private static final String PREFIX = "dungeon/";
+
+    private final boolean room;
+    private final BranchRole branchRole;
+
+    DungeonPieceKind(boolean room, BranchRole branchRole) {
+        this.room = room;
+        this.branchRole = branchRole;
+    }
+
+    /** Whether a player would call this piece a room; a room target counts these. */
+    public boolean isRoom() {
+        return room;
+    }
+
+    /**
+     * How many of this kind's expandable jigsaws may grow a branch at {@code tier} (1-5), as the
+     * generated pools bake it in: the start room and plain corridors branch more than the rest.
+     */
+    public int branchLimit(int tier) {
+        return branchRole.limit(tier);
+    }
+
+    /** The kind of a pool element; {@link #OTHER} for one without a dungeon template. */
+    public static DungeonPieceKind of(StructurePoolElement element) {
+        return element instanceof VariantSinglePoolElement variant
+                ? of(variant.templateLocation())
+                : OTHER;
+    }
+
+    /** The kind of a template, such as {@code procedural_dungeon:dungeon/hallway/loot/small}. */
+    public static DungeonPieceKind of(Identifier template) {
+        String path = template.getPath();
+        if (!path.startsWith(PREFIX)) return OTHER;
+        path = path.substring(PREFIX.length());
+        if (path.startsWith("start")) return START;
+        if (path.startsWith("critical/boss_key_vault")) return BOSS_KEY_VAULT;
+        if (path.startsWith("critical/boss_room")) return BOSS_ROOM;
+        if (path.startsWith("hallway/end/")) return HALLWAY_END;
+        if (path.startsWith("hallway/loot/")) return LOOT_ROOM;
+        if (path.startsWith("hallway/trap/")) return TRAP;
+        if (path.startsWith("hallway/room/staircase_")) return STAIRS;
+        if (path.startsWith("hallway/room/spawner_corridor")) return SPAWNER_CORRIDOR;
+        if (path.startsWith("hallway/room/miniboss")) return MINIBOSS_ROOM;
+        if (path.startsWith("hallway/room/puzzle/")) return PUZZLE_ROOM;
+        if (path.startsWith("hallway/room/")) return WORKSHOP;
+        if (path.equals("hallway/small")
+                || path.equals("hallway/medium")
+                || path.equals("hallway/large")) return CORRIDOR;
+        return OTHER;
+    }
+
+    /** The branch limits the datagen gives pool elements, by role and tier. */
+    public enum BranchRole {
+        START(1, 2, 3, 4, 4),
+        PRIMARY(1, 2, 2, 3, 4),
+        SECONDARY(1, 1, 2, 2, 3);
+
+        private final int[] limits;
+
+        BranchRole(int... limits) {
+            this.limits = limits;
+        }
+
+        /** The limit at {@code tier}, 1 to 5. */
+        public int limit(int tier) {
+            return limits[tier - 1];
+        }
+    }
+}

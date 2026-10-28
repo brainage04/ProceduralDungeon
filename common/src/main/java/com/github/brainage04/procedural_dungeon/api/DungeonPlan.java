@@ -13,6 +13,13 @@ public interface DungeonPlan {
     int totalPieces();
 
     /**
+     * The rooms a player walks into: loot rooms, smiths and the enchanter, miniboss and puzzle
+     * rooms, the boss room and the boss key vault; not the start, corridors, hallway ends, traps,
+     * stairs or spawner corridors. Equals {@link DungeonRequest#rooms()} for a targeted request.
+     */
+    int rooms();
+
+    /**
      * The blocks the dungeon occupies relative to its origin: {@code bounds().moved(origin)} is the
      * built dungeon's bounds.
      */

@@ -3,6 +3,7 @@ package com.github.brainage04.procedural_dungeon.api.impl;
 import com.github.brainage04.procedural_dungeon.api.DungeonPlan;
 import com.github.brainage04.procedural_dungeon.api.DungeonRequest;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonLayout;
+import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonLayoutCompiler;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 /**
@@ -14,6 +15,11 @@ public record CompiledPlan(DungeonRequest request, StagedDungeonLayout layout)
     @Override
     public int totalPieces() {
         return layout.pieces().size();
+    }
+
+    @Override
+    public int rooms() {
+        return StagedDungeonLayoutCompiler.countRooms(layout.pieces());
     }
 
     @Override

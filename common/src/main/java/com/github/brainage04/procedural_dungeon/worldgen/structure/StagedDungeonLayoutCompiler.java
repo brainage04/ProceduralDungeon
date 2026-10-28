@@ -65,6 +65,34 @@ public final class StagedDungeonLayoutCompiler {
             Optional<Heightmap.Types> projectStartToHeightmap,
             JigsawStructure.MaxDistance maxDistanceFromCenter,
             LiquidSettings liquidSettings) {
+        return compile(
+                context,
+                startPool,
+                startJigsawName,
+                maxDepth,
+                startPos,
+                projectStartToHeightmap,
+                maxDistanceFromCenter,
+                liquidSettings,
+                0);
+    }
+
+    /**
+     * As above, with a room target: {@code rooms} above 0 grows the layout, at tier 5's branch
+     * limits, until it holds exactly that many {@linkplain DungeonPieceKind#isRoom() rooms} with
+     * the boss room and key vault, and gives no layout when it cannot. {@code maxDepth} still
+     * bounds it.
+     */
+    public static Optional<StagedDungeonLayout> compile(
+            Structure.GenerationContext context,
+            Holder<StructureTemplatePool> startPool,
+            Optional<Identifier> startJigsawName,
+            int maxDepth,
+            BlockPos startPos,
+            Optional<Heightmap.Types> projectStartToHeightmap,
+            JigsawStructure.MaxDistance maxDistanceFromCenter,
+            LiquidSettings liquidSettings,
+            int rooms) {
         long compileStart = DungeonGenerationProfiler.start();
         Optional<StagedDungeonLayout> layout =
                 compileWithBoundingBoxes(
@@ -74,11 +102,21 @@ public final class StagedDungeonLayoutCompiler {
                         maxDepth,
                         startPos,
                         projectStartToHeightmap,
-                        maxDistanceFromCenter);
+                        maxDistanceFromCenter,
+                        rooms);
         if (compileStart != 0L) {
             DungeonGenerationProfiler.recordGraphExpansion(System.nanoTime() - compileStart);
         }
         return layout;
+    }
+
+    /** The {@linkplain DungeonPieceKind#isRoom() rooms} among {@code pieces}. */
+    public static int countRooms(List<StagedDungeonPieceSpec> pieces) {
+        int rooms = 0;
+        for (StagedDungeonPieceSpec piece : pieces) {
+            if (DungeonPieceKind.of(piece.element()).isRoom()) rooms++;
+        }
+        return rooms;
     }
 
     private static Optional<StagedDungeonLayout> compileWithBoundingBoxes(
@@ -88,7 +126,8 @@ public final class StagedDungeonLayoutCompiler {
             int maxDepth,
             BlockPos startPos,
             Optional<Heightmap.Types> projectStartToHeightmap,
-            JigsawStructure.MaxDistance maxDistanceFromCenter) {
+            JigsawStructure.MaxDistance maxDistanceFromCenter,
+            int rooms) {
         Registry<StructureTemplatePool> pools =
                 context.registryAccess().lookupOrThrow(Registries.TEMPLATE_POOL);
         StructureTemplateManager templateManager = context.structureTemplateManager();
@@ -162,6 +201,7 @@ public final class StagedDungeonLayoutCompiler {
         nodes.put(startPiece, new PieceNode(null, 0));
         occupancy.add(startBox);
 
+        RoomGrowth growth = new RoomGrowth(rooms);
         SequencedPriorityIterator<PendingPiece> queue = new SequencedPriorityIterator<>();
         expandChildren(
                 context,
@@ -175,7 +215,8 @@ public final class StagedDungeonLayoutCompiler {
                 startPiece,
                 0,
                 maxDepth,
-                allowedBounds);
+                allowedBounds,
+                growth);
         while (queue.hasNext()) {
             PendingPiece pending = queue.next();
             expandChildren(
@@ -190,11 +231,15 @@ public final class StagedDungeonLayoutCompiler {
                     pending.piece(),
                     pending.depth(),
                     maxDepth,
-                    allowedBounds);
+                    allowedBounds,
+                    growth);
         }
 
         if (!attachProgressionRooms(
                 context, pools, templateManager, random, pieces, nodes, occupancy, allowedBounds)) {
+            return Optional.empty();
+        }
+        if (!growth.met(pieces)) {
             return Optional.empty();
         }
 
@@ -524,7 +569,8 @@ public final class StagedDungeonLayoutCompiler {
             StagedDungeonPieceSpec parent,
             int depth,
             int maxDepth,
-            AllowedBounds allowedBounds) {
+            AllowedBounds allowedBounds,
+            RoomGrowth growth) {
         StructurePoolElement parentElement = parent.element();
         BlockPos parentPos = parent.position();
         Rotation parentRotation = parent.rotation();
@@ -533,8 +579,7 @@ public final class StagedDungeonLayoutCompiler {
         int parentMinY = parent.boundingBox().minY();
 
         for (StructureTemplate.JigsawBlockInfo sourceJigsaw :
-                parentElement.getShuffledJigsawBlocks(
-                        templateManager, parentPos, parentRotation, random)) {
+                growth.jigsaws(parentElement, templateManager, parentPos, parentRotation, random)) {
             DungeonGenerationProfiler.recordGraphSourceJigsaw();
             BlockPos sourcePos = sourceJigsaw.pos();
             Direction sourceFacing = JigsawBlock.getFrontFacing(sourceJigsaw.state());
@@ -554,7 +599,7 @@ public final class StagedDungeonLayoutCompiler {
             }
 
             ArrayList<StructurePoolElement> candidates = new ArrayList<>();
-            if (depth != maxDepth) {
+            if (depth != maxDepth && !growth.full()) {
                 candidates.addAll(poolHolder.get().value().getShuffledTemplates(random));
             }
             candidates.addAll(fallback.value().getShuffledTemplates(random));
@@ -639,6 +684,7 @@ public final class StagedDungeonLayoutCompiler {
                         DungeonGenerationProfiler.recordGraphCandidateTemplateAccepted(
                                 candidateTemplate);
 
+                        growth.placed(piece);
                         if (depth + 1 <= maxDepth) {
                             queue.add(new PendingPiece(piece, depth + 1), placementPriority);
                         }
@@ -803,6 +849,54 @@ public final class StagedDungeonLayoutCompiler {
     }
 
     private record PendingPiece(StagedDungeonPieceSpec piece, int depth) {}
+
+    /**
+     * How far a layout may grow. Without a room target ({@code rooms} 0) it grows until {@code
+     * maxDepth} as natural generation does. With one it grows, at tier 5's branch limits, until it
+     * holds {@code rooms - 2} {@linkplain DungeonPieceKind#isRoom() rooms}, so the boss room and
+     * key vault that attach afterwards make it exactly {@code rooms}.
+     */
+    private static final class RoomGrowth {
+        private static final int WIDEST_TIER = 5;
+        private static final int PROGRESSION_ROOMS = 2;
+
+        private final int rooms;
+        private int grown;
+
+        private RoomGrowth(int rooms) {
+            this.rooms = rooms;
+        }
+
+        private boolean targeted() {
+            return rooms > 0;
+        }
+
+        /** Whether new branches may still be offered the main pools. */
+        private boolean full() {
+            return targeted() && grown >= rooms - PROGRESSION_ROOMS;
+        }
+
+        private void placed(StagedDungeonPieceSpec piece) {
+            if (DungeonPieceKind.of(piece.element()).isRoom()) grown++;
+        }
+
+        private List<StructureTemplate.JigsawBlockInfo> jigsaws(
+                StructurePoolElement element,
+                StructureTemplateManager templateManager,
+                BlockPos pos,
+                Rotation rotation,
+                RandomSource random) {
+            return targeted() && element instanceof VariantSinglePoolElement variant
+                    ? variant.getShuffledJigsawBlocksAtTier(
+                            templateManager, pos, rotation, random, WIDEST_TIER)
+                    : element.getShuffledJigsawBlocks(templateManager, pos, rotation, random);
+        }
+
+        /** Whether a finished layout holds exactly the target; true without one. */
+        private boolean met(List<StagedDungeonPieceSpec> pieces) {
+            return !targeted() || countRooms(pieces) == rooms;
+        }
+    }
 
     /** The piece a piece was attached to (null for the root) and its jigsaw depth. */
     private record PieceNode(StagedDungeonPieceSpec parent, int depth) {}

@@ -44,7 +44,8 @@ public final class DungeonPlanner {
      * Resolves the request's pool on the server thread, compiles it on a worldgen worker as natural
      * generation does, and completes the future on the server thread.
      *
-     * @throws IllegalArgumentException for an unknown theme or an out-of-range tier or depth
+     * @throws IllegalArgumentException for an unknown theme or an out-of-range tier, depth or room
+     *     target
      */
     public static CompletableFuture<Optional<DungeonPlan>> plan(
             MinecraftServer server, DungeonRequest request) {
@@ -87,6 +88,16 @@ public final class DungeonPlanner {
                                     ProceduralDungeonApi.MAX_DEPTH,
                                     request.depth()));
         }
+        if (request.rooms() != 0
+                && (request.rooms() < ProceduralDungeonApi.MIN_ROOMS
+                        || request.rooms() > ProceduralDungeonApi.MAX_ROOMS)) {
+            throw new IllegalArgumentException(
+                    "Dungeon room target must be 0 or %d to %d: %d"
+                            .formatted(
+                                    ProceduralDungeonApi.MIN_ROOMS,
+                                    ProceduralDungeonApi.MAX_ROOMS,
+                                    request.rooms()));
+        }
         String poolName =
                 RegistryKeyUtils.getKeyString(theme, tier)
                         + (request.surfaceEntrance() ? "/entrance" : "/start");
@@ -121,7 +132,13 @@ public final class DungeonPlanner {
         JigsawStructure.MaxDistance maxDistance =
                 new JigsawStructure.MaxDistance(tier.maxDistanceFromCenter);
         return () ->
-                compile(context, pool, request.depth(), CANONICAL_ORIGIN, maxDistance)
+                compile(
+                                context,
+                                pool,
+                                request.depth(),
+                                CANONICAL_ORIGIN,
+                                maxDistance,
+                                request.rooms())
                         .map(compiled -> new CompiledPlan(request, compiled));
     }
 
@@ -151,6 +168,16 @@ public final class DungeonPlanner {
             int depth,
             BlockPos start,
             JigsawStructure.MaxDistance maxDistance) {
+        return compile(context, pool, depth, start, maxDistance, 0);
+    }
+
+    private static Optional<StagedDungeonLayout> compile(
+            Structure.GenerationContext context,
+            Holder<StructureTemplatePool> pool,
+            int depth,
+            BlockPos start,
+            JigsawStructure.MaxDistance maxDistance,
+            int rooms) {
         return StagedDungeonLayoutCompiler.compile(
                 context,
                 pool,
@@ -159,7 +186,8 @@ public final class DungeonPlanner {
                 start,
                 Optional.empty(),
                 maxDistance,
-                LiquidSettings.IGNORE_WATERLOGGING);
+                LiquidSettings.IGNORE_WATERLOGGING,
+                rooms);
     }
 
     /**

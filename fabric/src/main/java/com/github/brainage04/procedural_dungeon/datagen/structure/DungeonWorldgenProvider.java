@@ -5,6 +5,7 @@ import com.github.brainage04.procedural_dungeon.datagen.core.ProceduralDungeonGe
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonTier;
 import com.github.brainage04.procedural_dungeon.util.RegistryKeyUtils;
+import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonPieceKind;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonProgressionRooms;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonPuzzleRooms;
 import com.google.gson.JsonArray;
@@ -530,29 +531,15 @@ public class DungeonWorldgenProvider implements DataProvider {
     }
 
     private static int startBranchLimit(Identifier variantId) {
-        return switch (getTier(variantId)) {
-            case 1 -> 1;
-            case 2 -> 2;
-            case 3 -> 3;
-            default -> 4;
-        };
+        return DungeonPieceKind.BranchRole.START.limit(getTier(variantId));
     }
 
     private static int primaryBranchLimit(Identifier variantId) {
-        return switch (getTier(variantId)) {
-            case 1 -> 1;
-            case 2, 3 -> 2;
-            case 4 -> 3;
-            default -> 4;
-        };
+        return DungeonPieceKind.BranchRole.PRIMARY.limit(getTier(variantId));
     }
 
     private static int secondaryBranchLimit(Identifier variantId) {
-        return switch (getTier(variantId)) {
-            case 1, 2 -> 1;
-            case 3, 4 -> 2;
-            default -> 3;
-        };
+        return DungeonPieceKind.BranchRole.SECONDARY.limit(getTier(variantId));
     }
 
     private static JsonObject createStructureJson(

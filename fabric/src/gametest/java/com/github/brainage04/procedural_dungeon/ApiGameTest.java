@@ -29,4 +29,9 @@ public final class ApiGameTest {
     public void apiResetAndForgetRebuildAndDropADungeon(GameTestHelper helper) {
         ApiGameTests.apiResetAndForgetRebuildAndDropADungeon(helper);
     }
+
+    @GameTest(maxTicks = 100)
+    public void apiRoomTargetsGiveExactlyThatManyRooms(GameTestHelper helper) {
+        ApiGameTests.apiRoomTargetsGiveExactlyThatManyRooms(helper);
+    }
 }

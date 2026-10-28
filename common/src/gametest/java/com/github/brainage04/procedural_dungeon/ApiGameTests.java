@@ -15,6 +15,8 @@ import com.github.brainage04.procedural_dungeon.lock.DungeonKeyType;
 import com.github.brainage04.procedural_dungeon.lock.DungeonLockManager;
 import com.github.brainage04.procedural_dungeon.lock.DungeonLockSaveData;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonChunkTickets;
+import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonPieceKind;
+import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonProgressionRooms;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonPuzzleRooms;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonGenerationManager;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonLayout;
@@ -83,7 +85,98 @@ public final class ApiGameTests {
                         ApiGameTests::apiResetAndForgetRebuildAndDropADungeon),
                 new DungeonGameTestSuite.TestCase(
                         "api_block_records_separate_obstacles_from_structure",
-                        ApiGameTests::apiBlockRecordsSeparateObstaclesFromStructure));
+                        ApiGameTests::apiBlockRecordsSeparateObstaclesFromStructure),
+                new DungeonGameTestSuite.TestCase(
+                        "api_room_targets_give_exactly_that_many_rooms",
+                        ApiGameTests::apiRoomTargetsGiveExactlyThatManyRooms));
+    }
+
+    /**
+     * A room target gives plans of exactly that many rooms at tier 1 and tier 5, a tier-1 target
+     * grows past what tier 1's own branching allows (it uses tier 5's), a request without a target
+     * keeps its tier's branching, and targets outside 3-100 are refused. Five seeds each: a seed
+     * may have no layout, but every plan that compiles must meet the target.
+     */
+    public static void apiRoomTargetsGiveExactlyThatManyRooms(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        int[][] targets = {{1, 5}, {1, 20}, {5, 5}, {5, 20}, {5, 100}};
+        for (int[] target : targets) {
+            int tier = target[0];
+            int rooms = target[1];
+            int compiled = 0;
+            for (long seed = 0; seed < 5; seed++) {
+                Optional<DungeonPlan> plan =
+                        DungeonPlanner.planNow(
+                                level.getServer(),
+                                new DungeonRequest(
+                                        "cobblestone",
+                                        tier,
+                                        ProceduralDungeonApi.MAX_DEPTH,
+                                        seed,
+                                        false,
+                                        rooms));
+                if (plan.isEmpty()) continue;
+                compiled++;
+                helper.assertTrue(
+                        plan.get().rooms() == rooms,
+                        "A tier %d plan targeting %d rooms (seed %d) must hold exactly that many, held %d"
+                                .formatted(tier, rooms, seed, plan.get().rooms()));
+            }
+            helper.assertTrue(
+                    compiled > 0,
+                    "Some seed must meet a tier %d target of %d rooms".formatted(tier, rooms));
+        }
+        for (long seed = 0; seed < 5; seed++) {
+            DungeonPlan untargeted =
+                    DungeonPlanner.planNow(
+                                    level.getServer(),
+                                    new DungeonRequest(
+                                            "cobblestone",
+                                            1,
+                                            ProceduralDungeonApi.MAX_DEPTH,
+                                            seed,
+                                            false))
+                            .orElseThrow();
+            helper.assertTrue(
+                    untargeted.request().rooms() == 0 && untargeted.rooms() < 5,
+                    "A tier 1 request without a target must keep tier 1's branching, held %d rooms"
+                            .formatted(untargeted.rooms()));
+        }
+        for (int refused : new int[] {ProceduralDungeonApi.MIN_ROOMS - 1, -1, 101}) {
+            try {
+                DungeonPlanner.planNow(
+                        level.getServer(),
+                        new DungeonRequest(
+                                "cobblestone",
+                                5,
+                                ProceduralDungeonApi.MAX_DEPTH,
+                                SEED,
+                                false,
+                                refused));
+                throw helper.assertionException(
+                        "A room target of %d must be refused".formatted(refused));
+            } catch (IllegalArgumentException expected) {
+                // refused as documented
+            }
+        }
+        helper.assertTrue(
+                DungeonPieceKind.of(DungeonProgressionRooms.BOSS_ROOM).isRoom()
+                        && DungeonPieceKind.of(DungeonProgressionRooms.MINIBOSS_ROOM).isRoom()
+                        && DungeonPieceKind.of(ProceduralDungeon.of("dungeon/hallway/loot/small"))
+                                .isRoom()
+                        && !DungeonPieceKind.of(
+                                        ProceduralDungeon.of(
+                                                "dungeon/hallway/room/staircase_spiral_down"))
+                                .isRoom()
+                        && !DungeonPieceKind.of(
+                                        ProceduralDungeon.of(
+                                                "dungeon/hallway/room/spawner_corridor"))
+                                .isRoom()
+                        && !DungeonPieceKind.of(ProceduralDungeon.of("dungeon/hallway/small"))
+                                .isRoom(),
+                "Rooms are loot, workshop, miniboss, puzzle, boss and vault pieces, not stairs, "
+                        + "spawner corridors or corridors");
+        helper.succeed();
     }
 
     /**

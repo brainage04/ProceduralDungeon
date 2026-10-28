@@ -122,11 +122,40 @@ public class VariantSinglePoolElement extends StructurePoolElement {
             BlockPos pos,
             Rotation rotation,
             RandomSource random) {
+        return limitedJigsaws(structureTemplateManager, pos, rotation, random, branchLimit);
+    }
+
+    /**
+     * {@link #getShuffledJigsawBlocks} with the branch limit this element's kind has at {@code
+     * tier} instead of its own tier's: a room-targeted plan grows every tier's pieces with the
+     * widest tier's limits, so size comes from the target and the tier keeps meaning difficulty. An
+     * element generated without a limit stays without one. Consumes the random exactly as {@link
+     * #getShuffledJigsawBlocks} does.
+     */
+    public List<StructureTemplate.JigsawBlockInfo> getShuffledJigsawBlocksAtTier(
+            StructureTemplateManager structureTemplateManager,
+            BlockPos pos,
+            Rotation rotation,
+            RandomSource random,
+            int tier) {
+        int limit =
+                branchLimit == Integer.MAX_VALUE
+                        ? Integer.MAX_VALUE
+                        : DungeonPieceKind.of(templateLocation()).branchLimit(tier);
+        return limitedJigsaws(structureTemplateManager, pos, rotation, random, limit);
+    }
+
+    private List<StructureTemplate.JigsawBlockInfo> limitedJigsaws(
+            StructureTemplateManager structureTemplateManager,
+            BlockPos pos,
+            Rotation rotation,
+            RandomSource random,
+            int limit) {
         List<StructureTemplate.JigsawBlockInfo> jigsaws =
                 shuffledTranslatedJigsaws(structureTemplateManager, pos, rotation, random);
         int expandableJigsaws = countExpandable(jigsaws);
 
-        if (branchLimit == Integer.MAX_VALUE || pos.equals(BlockPos.ZERO)) {
+        if (limit == Integer.MAX_VALUE || pos.equals(BlockPos.ZERO)) {
             DungeonGenerationProfiler.recordJigsaws(
                     jigsaws.size(), expandableJigsaws, jigsaws.size(), expandableJigsaws);
             return jigsaws;
@@ -137,7 +166,7 @@ public class VariantSinglePoolElement extends StructurePoolElement {
         int branches = 0;
         int keptExpandable = 0;
         for (StructureTemplate.JigsawBlockInfo info : jigsaws) {
-            if (!isExpandable(info) || branches++ < branchLimit) {
+            if (!isExpandable(info) || branches++ < limit) {
                 limited.add(info);
                 if (isExpandable(info)) {
                     keptExpandable++;
