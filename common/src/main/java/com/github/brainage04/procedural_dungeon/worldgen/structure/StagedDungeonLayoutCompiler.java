@@ -240,6 +240,12 @@ public final class StagedDungeonLayoutCompiler {
             return Optional.empty();
         }
         if (!growth.met(pieces)) {
+            ProceduralDungeon.LOGGER.info(
+                    "Room target {} not met: the layout stopped at {} rooms within depth {} and"
+                            + " its tier's spread",
+                    rooms,
+                    countRooms(pieces),
+                    maxDepth);
             return Optional.empty();
         }
 

@@ -44,4 +44,9 @@ public final class ApiGameTest {
     public void apiUntargetedPlansKeepTheirLayoutAndDepthBoundsTargets(GameTestHelper helper) {
         ApiGameTests.apiUntargetedPlansKeepTheirLayoutAndDepthBoundsTargets(helper);
     }
+
+    @GameTest(maxTicks = 100)
+    public void apiEveryTierReachesItsRoomCap(GameTestHelper helper) {
+        ApiGameTests.apiEveryTierReachesItsRoomCap(helper);
+    }
 }

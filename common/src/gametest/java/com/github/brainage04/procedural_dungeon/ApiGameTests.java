@@ -106,7 +106,10 @@ public final class ApiGameTests {
                         ApiGameTests::apiEveryPoolTemplateHasAKind),
                 new DungeonGameTestSuite.TestCase(
                         "api_untargeted_plans_keep_their_layout_and_depth_bounds_targets",
-                        ApiGameTests::apiUntargetedPlansKeepTheirLayoutAndDepthBoundsTargets));
+                        ApiGameTests::apiUntargetedPlansKeepTheirLayoutAndDepthBoundsTargets),
+                new DungeonGameTestSuite.TestCase(
+                        "api_every_tier_reaches_its_room_cap",
+                        ApiGameTests::apiEveryTierReachesItsRoomCap));
     }
 
     /**
@@ -315,6 +318,65 @@ public final class ApiGameTests {
                                 .isRoom(),
                 "Rooms are loot, workshop, miniboss, puzzle, boss and vault pieces, not stairs, "
                         + "spawner corridors or corridors");
+        helper.succeed();
+    }
+
+    /**
+     * Every tier reaches its own room cap ({@link ProceduralDungeonApi#maxRooms}) on every theme
+     * within the first four seeds, the number of seeds a caller such as Skyport Minigames tries on
+     * one theme, so a target a tier accepts is one a retrying caller gets; one room more is refused
+     * instead of planning an empty dungeon seed after seed.
+     */
+    public static void apiEveryTierReachesItsRoomCap(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        for (int tier = ProceduralDungeonApi.MIN_TIER;
+                tier <= ProceduralDungeonApi.MAX_TIER;
+                tier++) {
+            int cap = ProceduralDungeonApi.maxRooms(tier);
+            helper.assertTrue(
+                    cap >= ProceduralDungeonApi.MIN_ROOMS && cap <= ProceduralDungeonApi.MAX_ROOMS,
+                    "Tier %d's room cap %d is outside %d-%d"
+                            .formatted(
+                                    tier,
+                                    cap,
+                                    ProceduralDungeonApi.MIN_ROOMS,
+                                    ProceduralDungeonApi.MAX_ROOMS));
+            for (String theme : ProceduralDungeonApi.themes()) {
+                boolean met = false;
+                for (long seed = 0; seed < 4 && !met; seed++) {
+                    Optional<DungeonPlan> plan =
+                            DungeonPlanner.planNow(
+                                    level.getServer(),
+                                    new DungeonRequest(
+                                            theme,
+                                            tier,
+                                            ProceduralDungeonApi.MAX_DEPTH,
+                                            seed,
+                                            false,
+                                            cap));
+                    met = plan.isPresent() && plan.get().rooms() == cap;
+                }
+                helper.assertTrue(
+                        met,
+                        "No seed of 0-3 gave a tier %d %s dungeon of %d rooms"
+                                .formatted(tier, theme, cap));
+            }
+            try {
+                DungeonPlanner.planNow(
+                        level.getServer(),
+                        new DungeonRequest(
+                                "cobblestone",
+                                tier,
+                                ProceduralDungeonApi.MAX_DEPTH,
+                                SEED,
+                                false,
+                                cap + 1));
+                throw helper.assertionException(
+                        "Tier %d must refuse a target of %d rooms".formatted(tier, cap + 1));
+            } catch (IllegalArgumentException expected) {
+                // refused as documented
+            }
+        }
         helper.succeed();
     }
 

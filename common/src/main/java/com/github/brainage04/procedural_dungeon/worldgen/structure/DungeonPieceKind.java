@@ -11,9 +11,9 @@ import net.minecraft.world.level.levelgen.structure.pools.StructurePoolElement;
  * enchanter, a miniboss room, a puzzle room, the boss room or the boss key vault. The start,
  * corridors, hallway ends, traps, stairs and the spawner corridor are not rooms.
  *
- * <p>Every template is named here by its family, so a new template outside these families is
- * {@link #OTHER}, never silently a room or silently not one; a GameTest walks every pool and fails
- * on an unclassified template other than an entrance.
+ * <p>Every template is named here by its family, so a new template outside these families is {@link
+ * #OTHER}, never silently a room or silently not one; a GameTest walks every pool and fails on an
+ * unclassified template other than an entrance.
  *
  * <p>Each kind also has the branch role its pool elements are generated with, which sets how many
  * of a piece's jigsaws may grow a branch at each tier ({@link #branchLimit}).

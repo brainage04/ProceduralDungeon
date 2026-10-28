@@ -43,17 +43,39 @@ public final class ProceduralDungeonApi {
     public static final int MAX_DEPTH = 20;
 
     /**
-     * The room targets {@link DungeonRequest#rooms()} accepts besides 0, inclusive. Every measured
-     * tier-5 seed met 100 at {@link #MAX_DEPTH}; larger targets no longer fit the tier spread.
+     * The room targets {@link DungeonRequest#rooms()} accepts besides 0, inclusive, at the tier
+     * that reaches furthest; {@link #maxRooms} gives each tier's own top. Every measured tier-5
+     * seed met 100 at {@link #MAX_DEPTH}; larger targets no longer fit the tier spread.
      */
     public static final int MIN_ROOMS = 3;
 
     public static final int MAX_ROOMS = 100;
 
+    /**
+     * The largest room target each tier accepts, tier 1 first. A tier's spread bounds how far a
+     * dungeon can grow, so a narrow tier stops short of {@link #MAX_ROOMS}. Tiers 1-4: the largest
+     * measured target (5-30 in steps of 5, then of 10 up to 100) that every theme met within seeds
+     * 0-3 at {@link #MAX_DEPTH}; the next one was missed by some theme (tier 1 at 40: 4 of 20
+     * themes, tier 2 at 60: 4, tier 3 at 90: 1). Tier 5 met 100 on 66 of 67 seeds over all themes.
+     */
+    private static final int[] MAX_ROOMS_BY_TIER = {30, 50, 80, 100, 100};
+
     private static final List<String> THEMES =
             Arrays.stream(DungeonTheme.values()).map(DungeonTheme::getSerializedName).toList();
 
     private ProceduralDungeonApi() {}
+
+    /**
+     * The largest room target a tier ({@link #MIN_TIER} to {@link #MAX_TIER}) accepts.
+     *
+     * @throws IllegalArgumentException for a tier out of range
+     */
+    public static int maxRooms(int tier) {
+        if (tier < MIN_TIER || tier > MAX_TIER)
+            throw new IllegalArgumentException(
+                    "Dungeon tier must be %d to %d: %d".formatted(MIN_TIER, MAX_TIER, tier));
+        return MAX_ROOMS_BY_TIER[tier - 1];
+    }
 
     /**
      * Every theme name {@link #plan} accepts in {@link DungeonRequest#theme()}, such as {@code

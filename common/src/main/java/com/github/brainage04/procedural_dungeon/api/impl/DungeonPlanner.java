@@ -88,14 +88,16 @@ public final class DungeonPlanner {
                                     ProceduralDungeonApi.MAX_DEPTH,
                                     request.depth()));
         }
+        int maxRooms = ProceduralDungeonApi.maxRooms(request.tier());
         if (request.rooms() != 0
                 && (request.rooms() < ProceduralDungeonApi.MIN_ROOMS
-                        || request.rooms() > ProceduralDungeonApi.MAX_ROOMS)) {
+                        || request.rooms() > maxRooms)) {
             throw new IllegalArgumentException(
-                    "Dungeon room target must be 0 or %d to %d: %d"
+                    "A tier %d dungeon's room target must be 0 or %d to %d: %d"
                             .formatted(
+                                    request.tier(),
                                     ProceduralDungeonApi.MIN_ROOMS,
-                                    ProceduralDungeonApi.MAX_ROOMS,
+                                    maxRooms,
                                     request.rooms()));
         }
         String poolName =
