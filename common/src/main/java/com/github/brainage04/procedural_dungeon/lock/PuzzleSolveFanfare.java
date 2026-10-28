@@ -17,19 +17,22 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The short rising chiptune a puzzle room plays to the players inside it when its mechanism releases the reward chest.
+ * The short rising chiptune a puzzle room plays to the players inside it when its mechanism
+ * releases the reward chest.
  *
- * <p>It is a sequence of vanilla note-block sounds - the {@code bit} instrument (a square-wave chiptune voice) with a
- * {@code pling} on the last note - pitched from the note-block scale, one note every {@link #TICKS_PER_NOTE} ticks:
- * C4, D4, E4, G4, A4, C5, D5, then E5 on the bell (note-block indices 6, 8, 10, 13, 15, 18, 20 and 22). The whole
- * fanfare is {@link #lengthTicks()} ticks, about 1.2 seconds. It is an original phrase, not a cover of any game's.
+ * <p>It is a sequence of vanilla note-block sounds - the {@code bit} instrument (a square-wave
+ * chiptune voice) with a {@code pling} on the last note - pitched from the note-block scale, one
+ * note every {@link #TICKS_PER_NOTE} ticks: C4, D4, E4, G4, A4, C5, D5, then E5 on the bell
+ * (note-block indices 6, 8, 10, 13, 15, 18, 20 and 22). The whole fanfare is {@link #lengthTicks()}
+ * ticks, about 1.2 seconds. It is an original phrase, not a cover of any game's.
  *
- * <p>The notes go straight to each listener's connection, positioned at the chest: players outside the room hear
- * nothing at all, and the fanfare is not heard by someone who arrives after it started. It plays once, when the chest's
- * lock is released - a replay never happens, because an opened puzzle chest is not locked again - and never on a click
- * that the mechanism still refuses.
+ * <p>The notes go straight to each listener's connection, positioned at the chest: players outside
+ * the room hear nothing at all, and the fanfare is not heard by someone who arrives after it
+ * started. It plays once, when the chest's lock is released - a replay never happens, because an
+ * opened puzzle chest is not locked again - and never on a click that the mechanism still refuses.
  *
- * <p>The pending fanfares are ticked by the loaders' server tick hooks ({@link #tick}, {@link #clear}).
+ * <p>The pending fanfares are ticked by the loaders' server tick hooks ({@link #tick}, {@link
+ * #clear}).
  */
 public final class PuzzleSolveFanfare {
     /**
@@ -38,21 +41,24 @@ public final class PuzzleSolveFanfare {
     private record Note(NoteBlockInstrument instrument, int note) {}
 
     /**
-     * The fanfare, in order. The last note rings on the pling instead of chirping on the bit, so the phrase ends on a
-     * bell the way a found secret does.
+     * The fanfare, in order. The last note rings on the pling instead of chirping on the bit, so
+     * the phrase ends on a bell the way a found secret does.
      */
-    private static final List<Note> NOTES = List.of(
-            new Note(NoteBlockInstrument.BIT, 6),
-            new Note(NoteBlockInstrument.BIT, 8),
-            new Note(NoteBlockInstrument.BIT, 10),
-            new Note(NoteBlockInstrument.BIT, 13),
-            new Note(NoteBlockInstrument.BIT, 15),
-            new Note(NoteBlockInstrument.BIT, 18),
-            new Note(NoteBlockInstrument.BIT, 20),
-            new Note(NoteBlockInstrument.PLING, 22)
-    );
+    private static final List<Note> NOTES =
+            List.of(
+                    new Note(NoteBlockInstrument.BIT, 6),
+                    new Note(NoteBlockInstrument.BIT, 8),
+                    new Note(NoteBlockInstrument.BIT, 10),
+                    new Note(NoteBlockInstrument.BIT, 13),
+                    new Note(NoteBlockInstrument.BIT, 15),
+                    new Note(NoteBlockInstrument.BIT, 18),
+                    new Note(NoteBlockInstrument.BIT, 20),
+                    new Note(NoteBlockInstrument.PLING, 22));
 
-    /** Ticks between two notes: three ticks is a sixteenth of a second's run, as a found-secret flourish goes. */
+    /**
+     * Ticks between two notes: three ticks is a sixteenth of a second's run, as a found-secret
+     * flourish goes.
+     */
     public static final int TICKS_PER_NOTE = 3;
 
     /** Fanfares still to finish, in the order they started. */
@@ -66,19 +72,22 @@ public final class PuzzleSolveFanfare {
     }
 
     /**
-     * Starts the fanfare for the players inside {@code room}, sounding from {@code origin} (the room's reward chest).
-     * Every player in the room at a note's tick hears that note; nobody outside does.
+     * Starts the fanfare for the players inside {@code room}, sounding from {@code origin} (the
+     * room's reward chest). Every player in the room at a note's tick hears that note; nobody
+     * outside does.
      */
     public static void play(ServerLevel level, BoundingBox room, BlockPos origin) {
         PENDING.add(new Pending(level, room, Vec3.atCenterOf(origin)));
     }
 
-    /** Plays the notes that are due this tick. Called from the loaders' end-of-server-tick hooks. */
+    /**
+     * Plays the notes that are due this tick. Called from the loaders' end-of-server-tick hooks.
+     */
     public static void tick(MinecraftServer server) {
         if (PENDING.isEmpty()) {
             return;
         }
-        for (Iterator<Pending> iterator = PENDING.iterator(); iterator.hasNext();) {
+        for (Iterator<Pending> iterator = PENDING.iterator(); iterator.hasNext(); ) {
             Pending fanfare = iterator.next();
             if (fanfare.level.getServer() != server) {
                 continue;
@@ -120,8 +129,16 @@ public final class PuzzleSolveFanfare {
                 if (!this.room.isInside(player.blockPosition())) {
                     continue;
                 }
-                player.connection.send(new ClientboundSoundPacket(sound, SoundSource.RECORDS,
-                        this.origin.x, this.origin.y, this.origin.z, NoteBlock.NOTE_VOLUME, pitch, seed));
+                player.connection.send(
+                        new ClientboundSoundPacket(
+                                sound,
+                                SoundSource.RECORDS,
+                                this.origin.x,
+                                this.origin.y,
+                                this.origin.z,
+                                NoteBlock.NOTE_VOLUME,
+                                pitch,
+                                seed));
             }
         }
     }
