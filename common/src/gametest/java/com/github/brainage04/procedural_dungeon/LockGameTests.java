@@ -933,12 +933,8 @@ public final class LockGameTests {
     // ---- Fixtures
 
     /**
-     * A tier-1 boss room and its key vault, placed far away with their locks applied and chunks
-     * forced.
-     */
-    /**
-     * Ticks a placed boss room may take to show its guardian: its chunk must start ticking entities
-     * first.
+     * Ticks a placed boss room may take to show its guardian, a margin over the neighbour chunks
+     * {@link #placeBoss} loads: its chunk must start ticking entities first.
      */
     private static final int GUARDIAN_WAIT_TICKS = 160;
 
@@ -947,8 +943,9 @@ public final class LockGameTests {
 
     /**
      * Runs {@code then} once the boss room holds its guardian. A chunk only takes the entities
-     * placed into it when it starts ticking them, so a freshly forced far chunk can show none for a
-     * while; waiting for the mob is what the test needs, not a fixed number of ticks.
+     * placed into it when it starts ticking them, which can lag the placement by a few dozen ticks
+     * even with its neighbours loaded; waiting for the mob is what the test needs, not a fixed
+     * number of ticks.
      */
     private static void whenGuardian(
             GameTestHelper helper, PlacedBoss boss, int ticksLeft, Runnable then) {
@@ -963,6 +960,10 @@ public final class LockGameTests {
         helper.runAfterDelay(1, () -> whenGuardian(helper, boss, ticksLeft - 1, then));
     }
 
+    /**
+     * A tier-1 boss room and its key vault, placed far away with their locks applied and chunks
+     * forced.
+     */
     private static PlacedBoss placeBoss(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         BlockPos origin = nextOrigin(0);
@@ -982,6 +983,12 @@ public final class LockGameTests {
                 piece(helper, layout, DungeonProgressionRooms.BOSS_KEY_VAULT);
         forceChunks(level, room.boundingBox(), true);
         forceChunks(level, vault.boundingBox(), true);
+        // A chunk only ticks its blocks and entities once its eight neighbours are loaded too;
+        // forcing the pieces' own chunks does not load them, so a guardian spawned into one would
+        // stay pending until asynchronous worldgen catches up, which a sprinting GameTest server
+        // can outrun by the whole test.
+        loadNeighbours(level, room.boundingBox());
+        loadNeighbours(level, vault.boundingBox());
         for (StagedDungeonPieceSpec piece : List.of(room, vault)) {
             StagedDungeonGenerationManager.placeSynchronously(
                     level, List.of(piece), LiquidSettings.IGNORE_WATERLOGGING);
@@ -1193,6 +1200,18 @@ public final class LockGameTests {
 
     private static void remove(ServerPlayer player) {
         player.level().getServer().getPlayerList().remove(player);
+    }
+
+    /**
+     * Loads the chunks around {@code box}, the neighbours its own chunks need before they tick
+     * entities.
+     */
+    private static void loadNeighbours(ServerLevel level, BoundingBox box) {
+        for (int x = (box.minX() >> 4) - 1; x <= (box.maxX() >> 4) + 1; x++) {
+            for (int z = (box.minZ() >> 4) - 1; z <= (box.maxZ() >> 4) + 1; z++) {
+                level.getChunk(x, z);
+            }
+        }
     }
 
     private static void forceChunks(ServerLevel level, BoundingBox box, boolean forced) {
