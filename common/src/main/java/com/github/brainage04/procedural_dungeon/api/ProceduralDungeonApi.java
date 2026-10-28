@@ -26,7 +26,10 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
  * Procedural Dungeon's world-wide behaviour out of places that should not have it. Everything is
  * server-side and runs on the server thread unless a method says otherwise.
  *
- * <p>Compatible changes keep {@link #VERSION}; a change that breaks callers raises it.
+ * <p>Compatible changes keep {@link #VERSION}; a change that breaks callers raises it. Procedural
+ * Dungeon alone implements {@link DungeonPlan} and {@link DungeonHandle}: they may gain methods in
+ * a compatible change, so callers must not implement them ({@link DungeonListener} is the caller's
+ * to implement and keeps default methods).
  */
 public final class ProceduralDungeonApi {
     /** The API version this jar implements. */
@@ -44,8 +47,10 @@ public final class ProceduralDungeonApi {
 
     /**
      * The room targets {@link DungeonRequest#rooms()} accepts besides 0, inclusive, at the tier
-     * that reaches furthest; {@link #maxRooms} gives each tier's own top. Every measured tier-5
-     * seed met 100 at {@link #MAX_DEPTH}; larger targets no longer fit the tier spread.
+     * that reaches furthest; {@link #maxRooms} gives each tier's own top. At {@link #MAX_DEPTH}
+     * about 90% of tier-5 seeds meet 100 (716 of 800 fresh seeds over all themes) and the rest
+     * leave the plan empty, so a caller retries another seed; larger targets no longer fit the tier
+     * spread.
      */
     public static final int MIN_ROOMS = 3;
 
@@ -56,7 +61,8 @@ public final class ProceduralDungeonApi {
      * dungeon can grow, so a narrow tier stops short of {@link #MAX_ROOMS}. Tiers 1-4: the largest
      * measured target (5-30 in steps of 5, then of 10 up to 100) that every theme met within seeds
      * 0-3 at {@link #MAX_DEPTH}; the next one was missed by some theme (tier 1 at 40: 4 of 20
-     * themes, tier 2 at 60: 4, tier 3 at 90: 1). Tier 5 met 100 on 66 of 67 seeds over all themes.
+     * themes, tier 2 at 60: 4, tier 3 at 90: 1). Tier 5 met 100 on all 20 themes within seeds 0-3
+     * and on about 90% of fresh seeds; on fresh seeds every tier meets its cap 83-90% of the time.
      */
     private static final int[] MAX_ROOMS_BY_TIER = {30, 50, 80, 100, 100};
 
