@@ -134,4 +134,14 @@ public final class ProceduralDungeonGameTest {
     public void crafterPuzzleOpensWhenTheDiscPlays(GameTestHelper helper) {
         DungeonGameTestSuite.crafterPuzzleOpensWhenTheDiscPlays(helper);
     }
+
+    @GameTest(maxTicks = 200)
+    public void everyPuzzleRoomHidesItsMachinery(GameTestHelper helper) {
+        DungeonGameTestSuite.everyPuzzleRoomHidesItsMachinery(helper);
+    }
+
+    @GameTest(maxTicks = 200)
+    public void puzzleSolvePlaysTheFanfareToTheRoomOnly(GameTestHelper helper) {
+        DungeonGameTestSuite.puzzleSolvePlaysTheFanfareToTheRoomOnly(helper);
+    }
 }

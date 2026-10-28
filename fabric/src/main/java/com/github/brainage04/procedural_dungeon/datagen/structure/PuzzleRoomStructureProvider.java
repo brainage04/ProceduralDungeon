@@ -171,7 +171,10 @@ public class PuzzleRoomStructureProvider implements DataProvider {
         builder.block(3, 1, 7, AIR);
         gate(builder, 4, 2, 7);
 
-        // The torch at the channel end powers the face block above it while it stands.
+        // The torch at the channel end powers the face block above it while it stands. It stands in a one-block recess
+        // in the puzzle wall, which the stream washes into; the wall block behind it keeps the machine hidden, so only
+        // the torch - the room's own indicator - shows through the recess.
+        builder.block(2, 2, 12, FACE);
         builder.block(2, 2, 11, "minecraft:redstone_torch", properties("lit", "true"));
         repeater(builder, 2, 3, 12, "north");
         repeater(builder, 2, 3, 13, "north");
@@ -256,8 +259,9 @@ public class PuzzleRoomStructureProvider implements DataProvider {
         chest.putString("LootTable", "procedural_dungeon:" + DungeonPuzzleRooms.LOOT_TABLE);
         chest.put("components", new CompoundTag());
         chest.putString("id", "minecraft:chest");
+        // The chest sits in a one-block niche: the wall above it stays solid, so no gap opens from the room into the
+        // machine behind the puzzle wall (a gap there shows the room's whole circuit through the machine's glass).
         builder.blockEntity(9, 2, 11, "minecraft:chest", properties("facing", "north", "type", "single", "waterlogged", "false"), chest);
-        builder.block(9, 3, 11, AIR);
 
         builder.block(3, 7, 5, "minecraft:lantern", properties("hanging", "true", "waterlogged", "false"));
         builder.block(7, 7, 5, "minecraft:lantern", properties("hanging", "true", "waterlogged", "false"));

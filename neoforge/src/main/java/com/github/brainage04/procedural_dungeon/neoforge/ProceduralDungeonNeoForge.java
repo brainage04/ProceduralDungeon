@@ -6,6 +6,7 @@ import com.github.brainage04.procedural_dungeon.command.StructureGalleryCommand;
 import com.github.brainage04.procedural_dungeon.command.core.ModCommands;
 import com.github.brainage04.procedural_dungeon.lock.DungeonBossKeys;
 import com.github.brainage04.procedural_dungeon.lock.DungeonLockManager;
+import com.github.brainage04.procedural_dungeon.lock.PuzzleSolveFanfare;
 import com.github.brainage04.procedural_dungeon.rule.DungeonGameRules;
 import com.github.brainage04.procedural_dungeon.rule.DungeonSwitches;
 import com.github.brainage04.procedural_dungeon.worldgen.processor.ModStructureProcessorTypes;
@@ -163,6 +164,7 @@ public final class ProceduralDungeonNeoForge {
         StagedDungeonGenerationManager.runServerTick(event.getServer());
         DungeonLocksCommand.tickRevealMarkers();
         DungeonBossKeys.tick(event.getServer());
+        PuzzleSolveFanfare.tick(event.getServer());
     }
 
     @SubscribeEvent
@@ -175,6 +177,7 @@ public final class ProceduralDungeonNeoForge {
     public static void serverStopping(ServerStoppingEvent event) {
         DungeonLocksCommand.clearRevealMarkers();
         DungeonBossKeys.clear();
+        PuzzleSolveFanfare.clear();
         StagedDungeonGenerationManager.serverStopping(event.getServer());
     }
 }
