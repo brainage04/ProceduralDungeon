@@ -231,7 +231,25 @@ public StructureTemplate.StructureBlockInfo processBlock(
             // grey deepslate in a nether floor when the arena's world is deepslate. It now places the theme's own
             // rubble, so the room keeps its theme's rock whatever world the dungeon is carved into, and becomes air
             // for a theme that declares no ground.
-            return wasAir ? new StructureTemplate.StructureBlockInfo(rotPos, rubbleState(), null) : null;
+            if (!wasAir) {
+                return null;
+            }
+            BlockState rubble = rubbleState();
+            if (!rubble.isAir()) {
+                // The themed rubble is the loose block a party clears out of a room, not the dungeon's wall: it
+                // answers breakable like the world-leftover blocks it replaced.
+                if (records != null) {
+                    records.record(rotPos, DungeonBlockRecords.BREAKABLE);
+                }
+                return new StructureTemplate.StructureBlockInfo(rotPos, rubble, null);
+            }
+            // A processor without theme shapes (the profile processor lists carry none) has no rubble to place,
+            // so the host world's block stays where it stood: that leftover is the room's loose obstacle, and it
+            // answers breakable; an already-air cell gains no record.
+            if (records != null && !world.getBlockState(rotPos).isAir()) {
+                records.record(rotPos, DungeonBlockRecords.BREAKABLE);
+            }
+            return null;
         }
     }
 
