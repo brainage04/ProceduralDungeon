@@ -50,7 +50,7 @@ public final class LockGameTest {
         LockGameTests.lockPlansApplyByChunk(helper);
     }
 
-    @GameTest(maxTicks = 100)
+    @GameTest(maxTicks = 300)
     public void bossLootWaitsForTheGuardian(GameTestHelper helper) {
         LockGameTests.bossLootWaitsForTheGuardian(helper);
     }

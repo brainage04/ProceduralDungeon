@@ -351,7 +351,9 @@ public final class LockGameTests {
 
     /** The reward chest a placed puzzle room holds. */
     private static BlockPos chestIn(ServerLevel level, BoundingBox box) {
-        for (BlockPos pos : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
+        for (BlockPos pos :
+                BlockPos.betweenClosed(
+                        box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
             if (level.getBlockState(pos).getBlock() instanceof ChestBlock) {
                 return pos.immutable();
             }
@@ -580,9 +582,12 @@ public final class LockGameTests {
         PlacedBoss boss = placeBoss(helper);
         ServerLevel level = boss.level();
         ServerPlayer player = survivalPlayer(helper);
-        // A freshly placed far chunk loads its entities a few ticks after the chunk itself.
-        helper.runAfterDelay(
-                20,
+        // A far chunk placed by a test only takes entities once it ticks them, which can take a
+        // while on a busy host.
+        whenGuardian(
+                helper,
+                boss,
+                GUARDIAN_WAIT_TICKS,
                 () -> {
                     player.getInventory().setItem(0, boss.takeKey());
                     rightClick(player, level, boss.door());
@@ -608,7 +613,7 @@ public final class LockGameTests {
                     guardian.kill(level);
                     // A dead mob leaves the world when its death animation ends.
                     helper.runAfterDelay(
-                            30,
+                            SETTLE_TICKS,
                             () -> {
                                 try {
                                     helper.assertTrue(
@@ -931,6 +936,33 @@ public final class LockGameTests {
      * A tier-1 boss room and its key vault, placed far away with their locks applied and chunks
      * forced.
      */
+    /**
+     * Ticks a placed boss room may take to show its guardian: its chunk must start ticking entities
+     * first.
+     */
+    private static final int GUARDIAN_WAIT_TICKS = 160;
+
+    /** Ticks a dead mob gets to finish its death animation and leave the world. */
+    private static final int SETTLE_TICKS = 30;
+
+    /**
+     * Runs {@code then} once the boss room holds its guardian. A chunk only takes the entities
+     * placed into it when it starts ticking them, so a freshly forced far chunk can show none for a
+     * while; waiting for the mob is what the test needs, not a fixed number of ticks.
+     */
+    private static void whenGuardian(
+            GameTestHelper helper, PlacedBoss boss, int ticksLeft, Runnable then) {
+        if (boss.hasGuardian()) {
+            then.run();
+            return;
+        }
+        if (ticksLeft <= 0) {
+            boss.guardian();
+            return;
+        }
+        helper.runAfterDelay(1, () -> whenGuardian(helper, boss, ticksLeft - 1, then));
+    }
+
     private static PlacedBoss placeBoss(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         BlockPos origin = nextOrigin(0);
@@ -1032,6 +1064,18 @@ public final class LockGameTests {
                 }
             }
             return chests;
+        }
+
+        /** Whether the room holds exactly its one guardian, in the level and findable. */
+        boolean hasGuardian() {
+            return guardians().size() == 1;
+        }
+
+        private List<Mob> guardians() {
+            return level.getEntitiesOfClass(
+                    Mob.class,
+                    AABB.of(room),
+                    mob -> mob.entityTags().contains(DungeonGuardian.TAG));
         }
 
         Mob guardian() {
