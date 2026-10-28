@@ -133,7 +133,8 @@ public final class DungeonLockManager {
             return false;
         }
         if (data.isProtectedFrom(pos, null)) {
-            refusal(player, pos, "A ward holds this room together while it is sealed.");
+            // The room's ward is not a lock: it holds, but nothing knocks.
+            displayMessage(player, "A ward holds this room together while it is sealed.");
             return false;
         }
         return true;
