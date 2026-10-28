@@ -225,6 +225,17 @@ public final class StagedDungeonGenerationManager {
     }
 
     /**
+     * The build's block records: which positions it made breakable obstacles, which belong to the
+     * dungeon, and where players must not build. Empty for a forgotten build, and for one read back
+     * after a restart, since the records are not saved.
+     */
+    public static DungeonBlockRecords blockRecords(ServerLevel level, UUID id) {
+        StagedDungeonSaveData data = existingData(level);
+        StagedDungeonJob job = data == null ? null : data.jobs().get(id);
+        return job == null ? DungeonBlockRecords.EMPTY : job.blockRecords();
+    }
+
+    /**
      * Test hook: the job's record as it would be saved now.
      */
     public static Tag snapshot(ServerLevel level, UUID id) {

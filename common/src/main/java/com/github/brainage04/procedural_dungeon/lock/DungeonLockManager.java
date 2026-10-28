@@ -306,6 +306,26 @@ public final class DungeonLockManager {
         return data != null && data.isPuzzleLocked(pos.asLong());
     }
 
+    /**
+     * Whether the block at {@code pos} is one the dungeon keeps: a lock, a key source, a puzzle or
+     * encounter chest (or the other half of its double chest), or anything inside a room that is
+     * still sealed.
+     */
+    public static boolean isProtectedContainer(ServerLevel level, BlockPos pos) {
+        DungeonLockSaveData data = existingData(level);
+        if (data == null) {
+            return false;
+        }
+        if (data.isLockedBlock(pos.asLong()) || data.isKeySource(pos.asLong())) {
+            return true;
+        }
+        BlockPos connected = connectedPos(level, pos);
+        if (connected != null && data.isLockedBlock(connected.asLong())) {
+            return true;
+        }
+        return data.hasRooms() && data.isProtectedFrom(pos, null);
+    }
+
     public static boolean isEncounterLocked(ServerLevel level, BlockPos pos) {
         DungeonLockSaveData data = existingData(level);
         return data != null && data.isEncounterLocked(pos.asLong());

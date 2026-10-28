@@ -50,6 +50,32 @@ public interface DungeonHandle {
     }
 
     /**
+     * Whether a player may break the block at {@code pos}: one of the dungeon's obstacles,
+     * cobwebs, spawners or free-standing functional blocks (workstations and containers), never a
+     * wall, floor, ceiling, door, puzzle mechanism, locked container or boss-room block. Answers
+     * false for a build read back after a restart, whose records are not saved.
+     */
+    default boolean isBreakable(BlockPos pos) {
+        return false;
+    }
+
+    /**
+     * Whether players must not place a block at {@code pos}: any block the dungeon placed, a
+     * doorway cell on either side of a door, or a puzzle room's interior.
+     */
+    default boolean blocksBuilding(BlockPos pos) {
+        return true;
+    }
+
+    /**
+     * Forgets that {@code pos} held one of the dungeon's obstacles, once its block has been broken.
+     * Without this a block a game later puts into the empty cell would still answer {@link
+     * #isBreakable}. Records of a forgotten or reloaded build are empty, so the call does nothing.
+     */
+    default void forgetBreakable(BlockPos pos) {}
+
+
+    /**
      * Places pieces until {@code budgetNanos} is spent or no piece is ready (its chunks still
      * load). Only for builds with {@link BuildOptions#callerDrivesBudget()}; others are advanced by
      * Procedural Dungeon's own tick and return 0 here.

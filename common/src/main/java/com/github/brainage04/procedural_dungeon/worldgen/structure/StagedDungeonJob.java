@@ -22,6 +22,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -165,6 +166,12 @@ final class StagedDungeonJob {
 
     /** Inhabited time of each chunk when it entered the job's window. */
     private final Long2LongOpenHashMap presenceBaselines;
+
+    /**
+     * What this build's placement made of each position. Collected as the pieces are placed and
+     * kept in memory only, so a build read back after a restart has an empty record.
+     */
+    private final DungeonBlockRecords blockRecords = new DungeonBlockRecords();
 
     private final LongSet heldChunks = new LongOpenHashSet();
     private final LongSet unbaselinedChunks = new LongOpenHashSet();
@@ -338,6 +345,25 @@ final class StagedDungeonJob {
         return new JobView(id, state, cursor, pieces.size(), bounds, failure, options, retain);
     }
 
+    DungeonBlockRecords blockRecords() {
+        return blockRecords;
+    }
+
+    private static boolean isPuzzleRoom(StagedDungeonPieceSpec piece) {
+        return piece.element() instanceof VariantSinglePoolElement variant
+                && DungeonPuzzleRooms.isPuzzle(variant.templateLocation());
+    }
+
+    private static boolean isProgressionRoom(StagedDungeonPieceSpec piece) {
+        if (!(piece.element() instanceof VariantSinglePoolElement variant)) {
+            return false;
+        }
+        Identifier template = variant.templateLocation();
+        return template.equals(DungeonProgressionRooms.BOSS_ROOM)
+                || template.equals(DungeonProgressionRooms.BOSS_KEY_VAULT)
+                || template.equals(DungeonProgressionRooms.MINIBOSS_ROOM);
+    }
+
     /**
      * After an unclean shutdown the record may be older or newer than the chunks, so walk every
      * part again; the markers skip what the chunks already hold. A kept completed job is checked
@@ -487,6 +513,9 @@ final class StagedDungeonJob {
             BoundingBox box,
             List<LevelChunk> chunks) {
         boolean placed;
+        boolean puzzle = isPuzzleRoom(piece);
+        boolean protectedRoom = puzzle || isProgressionRoom(piece);
+        List<BlockPos> functional = new ArrayList<>();
         try {
             placed =
                     StagedDungeonGenerationManager.placePiece(
@@ -495,7 +524,14 @@ final class StagedDungeonJob {
                             box,
                             liquidSettings,
                             placementRandom,
-                            new StagedPlacementContext(id, cursor, AABB.of(bounds)));
+                            new StagedPlacementContext(
+                                    id,
+                                    cursor,
+                                    AABB.of(bounds),
+                                    blockRecords,
+                                    puzzle,
+                                    protectedRoom,
+                                    functional));
         } catch (RuntimeException exception) {
             attempts++;
             ProceduralDungeon.LOGGER.warn(
@@ -524,6 +560,13 @@ final class StagedDungeonJob {
 
         attempts = 0;
         DungeonLockManager.applyPlanForPiece(level, lockPlan, box);
+        // A container the lock plan protects (loot, key, scroll or encounter chest) is part of the
+        // dungeon even where a free-standing workstation would be a decoration.
+        for (BlockPos pos : functional) {
+            if (DungeonLockManager.isProtectedContainer(level, pos)) {
+                blockRecords.protect(pos);
+            }
+        }
         for (LevelChunk chunk : chunks) {
             long packed = chunk.getPos().pack();
             DungeonChunkLedger.markPlaced(chunk, id, cursor);

@@ -1,7 +1,9 @@
 package com.github.brainage04.procedural_dungeon.worldgen.processor;
 
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonTier;
+import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonBlockRecords;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonGenerationProfiler;
+import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedPlacementContext;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -24,14 +26,28 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.Util;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.AbstractFurnaceBlock;
+import net.minecraft.world.level.block.AnvilBlock;
+import net.minecraft.world.level.block.BarrelBlock;
+import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.BrewingStandBlock;
+import net.minecraft.world.level.block.CartographyTableBlock;
+import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.CraftingTableBlock;
 import net.minecraft.world.level.block.CrossCollisionBlock;
 import net.minecraft.world.level.block.CopperBulbBlock;
 import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.EnchantingTableBlock;
 import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.GrindstoneBlock;
+import net.minecraft.world.level.block.LoomBlock;
 import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.SmithingTableBlock;
 import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.StonecutterBlock;
+import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Half;
@@ -40,6 +56,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlac
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+import org.jspecify.annotations.Nullable;
 
 public class FusedDungeonProcessor implements StructureProcessor { public static final String SPAWNER_MARKER_TAG = "procedural_dungeon_spawner_marker";
 public static final String SPAWNER_TIER_TAG = "procedural_dungeon_spawner_tier";
@@ -175,8 +192,19 @@ public StructureTemplate.StructureBlockInfo processBlock(
         StructurePlaceSettings data
 ) {
     StructureTemplate.StructureBlockInfo result = currentBlockInfo;
+    DungeonBlockRecords records = StagedPlacementContext.currentRecords();
+    if (records != null
+            && currentBlockInfo.state().isAir()
+            && StagedPlacementContext.placingInPuzzleRoom()) {
+        records.forbidBuilding(currentBlockInfo.pos());
+    }
     if (hasSpawnerMarkers && isSpawnerMarker(result.state(), result.nbt())) {
-        return createSpawner(result, data.getRandom(result.pos()));
+        StructureTemplate.StructureBlockInfo spawner =
+                createSpawner(result, data.getRandom(result.pos()));
+        if (records != null) {
+            records.record(spawner.pos(), DungeonBlockRecords.BREAKABLE);
+        }
+        return spawner;
     }
 
     if (hasPreRules && preRuleStage.mayApply(result.state().getBlock())) {
@@ -217,7 +245,89 @@ public StructureTemplate.StructureBlockInfo processBlock(
     if (result.nbt() == null && result.state().isAir() && world.getBlockState(result.pos()).isAir()) {
         return null;
     }
-    return hasLoot ? applyLootAndBlockEntity(result, data) : result;
+    StructureTemplate.StructureBlockInfo finished =
+            hasLoot ? applyLootAndBlockEntity(result, data) : result;
+    if (records != null) {
+        recordBlock(records, finished, data);
+    }
+    return finished;
+}
+
+/**
+ * Files a block the placement writes: an obstacle, cobweb or spawner a player may clear, a
+ * free-standing workstation or container, or the dungeon's own structure. Doorways also get their
+ * two sides marked, so a player cannot seal a door with a placed block.
+ */
+private static void recordBlock(
+        DungeonBlockRecords records,
+        StructureTemplate.StructureBlockInfo info,
+        StructurePlaceSettings data
+) {
+    BlockState state = info.state();
+    if (state.isAir()) {
+        return;
+    }
+    if (!state.getFluidState().isEmpty()) {
+        // A fluid cell is not the dungeon's structure: a player may place a block into it, which is
+        // what bridging over a lava pit needs. In a puzzle room the fluid is the mechanism, so it
+        // stays a no-build cell; a protected room keeps it structural like everything else there.
+        if (StagedPlacementContext.placingInPuzzleRoom()) {
+            records.forbidBuilding(info.pos());
+        } else if (StagedPlacementContext.placingInProtectedRoom()) {
+            records.record(info.pos(), DungeonBlockRecords.STRUCTURE);
+        }
+        return;
+    }
+    if (state.is(Blocks.COBWEB) || state.is(Blocks.SPAWNER) || state.is(Blocks.TRIAL_SPAWNER)) {
+        records.record(info.pos(), DungeonBlockRecords.BREAKABLE);
+    } else if (isFunctional(state.getBlock()) && !StagedPlacementContext.placingInProtectedRoom()) {
+        // Functional blocks are what a party carries out of a room: the placements are just a
+        // scattering of workstations and spare containers. In a puzzle or progression room they
+        // are part of the room and stay unbreakable.
+        records.record(info.pos(), DungeonBlockRecords.BREAKABLE);
+        StagedPlacementContext.noteFunctional(info.pos());
+    } else {
+        records.record(info.pos(), DungeonBlockRecords.STRUCTURE);
+    }
+
+    BlockState placed = state.mirror(data.getMirror()).rotate(data.getRotation());
+    Direction facing = doorFacing(placed);
+    if (facing != null) {
+        records.forbidBuilding(info.pos());
+        records.forbidBuilding(info.pos().relative(facing));
+        records.forbidBuilding(info.pos().relative(facing.getOpposite()));
+    }
+}
+
+/** The horizontal direction a door or trapdoor opens towards, or null for any other block. */
+private static @Nullable Direction doorFacing(BlockState state) {
+    Direction facing;
+    if (state.getBlock() instanceof DoorBlock) {
+        facing = state.getValue(DoorBlock.FACING);
+    } else if (state.getBlock() instanceof TrapDoorBlock) {
+        facing = state.getValue(TrapDoorBlock.FACING);
+    } else {
+        return null;
+    }
+    return facing.getAxis().isHorizontal() ? facing : null;
+}
+
+/** Workstations and containers a party can pick up, plus beds. */
+private static boolean isFunctional(Block block) {
+    return block instanceof CraftingTableBlock
+            || block instanceof SmithingTableBlock
+            || block instanceof AnvilBlock
+            || block instanceof GrindstoneBlock
+            || block instanceof AbstractFurnaceBlock
+            || block instanceof CartographyTableBlock
+            || block instanceof LoomBlock
+            || block instanceof StonecutterBlock
+            || block instanceof EnchantingTableBlock
+            || block instanceof BrewingStandBlock
+            || block instanceof BarrelBlock
+            || block instanceof ChestBlock
+            || block instanceof BedBlock
+            || block == Blocks.FLETCHING_TABLE;
 }
 
 public static boolean isSpawnerMarker(BlockState state, CompoundTag nbt) {
