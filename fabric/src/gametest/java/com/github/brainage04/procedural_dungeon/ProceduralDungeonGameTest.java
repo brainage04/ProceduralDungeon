@@ -158,4 +158,9 @@ public final class ProceduralDungeonGameTest {
     public void lockRefusalsKnockOncePerHalfSecond(GameTestHelper helper) {
         DungeonGameTestSuite.lockRefusalsKnockOncePerHalfSecond(helper);
     }
+
+    @GameTest(maxTicks = 200)
+    public void lava_trap_takes_the_theme_and_keeps_its_lava(GameTestHelper helper) {
+        LavaTrapGameTests.lavaTrapTakesTheThemeAndKeepsItsLava(helper);
+    }
 }
