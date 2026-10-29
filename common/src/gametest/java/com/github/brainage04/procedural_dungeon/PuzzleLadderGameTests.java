@@ -568,6 +568,16 @@ public final class PuzzleLadderGameTests {
                 level.getChunk(x, z);
             }
         }
+        // A chunk joins its entities into the level, and ticks them, only once its eight
+        // neighbours are loaded: the arrow frames the room hangs are entities, so a chunk still
+        // waiting on asynchronous worldgen can drop them between the hang and the first tick. Load
+        // the margin now, as the first tier's own puzzle test does, rather than let a sprinting
+        // GameTest server outrun the worldgen.
+        for (int x = (box.minX() >> 4) - 1; x <= (box.maxX() >> 4) + 1; x++) {
+            for (int z = (box.minZ() >> 4) - 1; z <= (box.maxZ() >> 4) + 1; z++) {
+                level.getChunk(x, z);
+            }
+        }
         element.place(
                 level.getStructureTemplateManager(),
                 level,
