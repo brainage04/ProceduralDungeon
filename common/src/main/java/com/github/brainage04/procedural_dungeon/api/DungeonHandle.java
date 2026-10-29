@@ -50,9 +50,10 @@ public interface DungeonHandle {
 
     /**
      * Whether a player may break the block at {@code pos}: one of the dungeon's obstacles, cobwebs,
-     * spawners or free-standing functional blocks (workstations and containers), never a wall,
-     * floor, ceiling, door, puzzle mechanism, locked container or boss-room block. Answers false
-     * for a build read back after a restart, whose records are not saved.
+     * spawners, free-standing functional blocks (workstations, containers, beds) or the decoration
+     * a room is furnished with (its bookshelves and its own lapis pile), never a wall, floor,
+     * ceiling, door, puzzle mechanism, locked container or boss-room block. Answers false for a
+     * build read back after a restart, whose records are not saved.
      */
     default boolean isBreakable(BlockPos pos) {
         return false;

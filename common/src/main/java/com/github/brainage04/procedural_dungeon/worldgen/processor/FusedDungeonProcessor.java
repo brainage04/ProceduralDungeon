@@ -307,8 +307,9 @@ public class FusedDungeonProcessor implements StructureProcessor {
 
     /**
      * Files a block the placement writes: an obstacle, cobweb or spawner a player may clear, a
-     * free-standing workstation or container, or the dungeon's own structure. Doorways also get
-     * their two sides marked, so a player cannot seal a door with a placed block.
+     * free-standing workstation or container, a room's own decoration, or the dungeon's own
+     * structure. Doorways also get their two sides marked, so a player cannot seal a door with a
+     * placed block.
      */
     private static void recordBlock(
             DungeonBlockRecords records,
@@ -332,15 +333,20 @@ public class FusedDungeonProcessor implements StructureProcessor {
             }
             return;
         }
+        boolean functional = isFunctional(state.getBlock());
         if (state.is(Blocks.COBWEB) || state.is(Blocks.SPAWNER) || state.is(Blocks.TRIAL_SPAWNER)) {
             records.record(info.pos(), DungeonBlockRecords.BREAKABLE);
-        } else if (isFunctional(state.getBlock())
-                && !StagedPlacementContext.placingInProtectedRoom()) {
-            // Functional blocks are what a party carries out of a room: the placements are just a
-            // scattering of workstations and spare containers. In a puzzle or progression room they
-            // are part of the room and stay unbreakable.
+        } else if (!StagedPlacementContext.placingInProtectedRoom()
+                && (functional || isDecoration(state.getBlock()))) {
+            // Functional blocks and a room's own decoration are what a party carries out of a room:
+            // the placements are just a scattering of workstations, spare containers, bookshelves
+            // and the room's mineral pile. In a puzzle or progression room they are part of the
+            // room
+            // and stay unbreakable.
             records.record(info.pos(), DungeonBlockRecords.BREAKABLE);
-            StagedPlacementContext.noteFunctional(info.pos());
+            if (functional) {
+                StagedPlacementContext.noteFunctional(info.pos());
+            }
         } else {
             records.record(info.pos(), DungeonBlockRecords.STRUCTURE);
         }
@@ -383,6 +389,20 @@ public class FusedDungeonProcessor implements StructureProcessor {
                 || block instanceof ChestBlock
                 || block instanceof BedBlock
                 || block == Blocks.FLETCHING_TABLE;
+    }
+
+    /**
+     * Decoration a room is furnished with that a party carries out: its bookshelves, plain or
+     * chiseled, and the lapis block of its own mineral pile. The theme's mineral rules may turn
+     * that block into the ore of the same mineral, so the lapis ores count as the same pile. No
+     * template builds walls, floors or ceilings out of any of them.
+     */
+    private static boolean isDecoration(Block block) {
+        return block == Blocks.BOOKSHELF
+                || block == Blocks.CHISELED_BOOKSHELF
+                || block == Blocks.LAPIS_BLOCK
+                || block == Blocks.LAPIS_ORE
+                || block == Blocks.DEEPSLATE_LAPIS_ORE;
     }
 
     public static boolean isSpawnerMarker(BlockState state, CompoundTag nbt) {

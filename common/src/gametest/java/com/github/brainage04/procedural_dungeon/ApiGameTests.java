@@ -51,6 +51,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.pools.StructurePoolElement;
 import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
@@ -98,6 +99,9 @@ public final class ApiGameTests {
                 new DungeonGameTestSuite.TestCase(
                         "api_block_records_separate_obstacles_from_structure",
                         ApiGameTests::apiBlockRecordsSeparateObstaclesFromStructure),
+                new DungeonGameTestSuite.TestCase(
+                        "api_room_furnishings_are_breakable",
+                        ApiGameTests::apiRoomFurnishingsAreBreakable),
                 new DungeonGameTestSuite.TestCase(
                         "api_room_targets_give_exactly_that_many_rooms",
                         ApiGameTests::apiRoomTargetsGiveExactlyThatManyRooms),
@@ -824,6 +828,136 @@ public final class ApiGameTests {
                             ProceduralDungeonApi.forget(level, built[0].bounds());
                         })
                 .thenSucceed();
+    }
+
+    /**
+     * The bookshelves and the lapis block a room is furnished with are a party's to break: every
+     * one outside a sealed puzzle or progression room answers breakable, the start room's two
+     * stacks included, while the same kind inside a puzzle room (whose chiseled shelves are the
+     * mechanism) stays the dungeon's. The structure those rooms are built from stays unbreakable;
+     * BM's dcb68_dungeon_room_furnishings_break checks a player's break of the wall beside a shelf.
+     * A theme may turn the lapis block into lapis ore, so the ores answer breakable too. The layout
+     * must provide both furnishings: the start room always has its stacks and the enchanter room
+     * its pile.
+     */
+    public static void apiRoomFurnishingsAreBreakable(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        DungeonRequest request = new DungeonRequest("deepslate", 1, 12, 42L, false);
+        DungeonPlan plan = DungeonPlanner.planNow(level.getServer(), request).orElseThrow();
+        BlockPos origin = helper.absolutePos(new BlockPos(12288, 32, -12288));
+        DungeonHandle[] built = new DungeonHandle[1];
+        helper.startSequence()
+                .thenExecute(
+                        () -> {
+                            StagedJobGameTests.holdChunks(
+                                    level,
+                                    plan.bounds()
+                                            .moved(origin.getX(), origin.getY(), origin.getZ()));
+                            built[0] =
+                                    ProceduralDungeonApi.build(
+                                            level,
+                                            plan,
+                                            origin,
+                                            new BuildOptions(true, 1.0, false));
+                        })
+                .thenWaitUntil(
+                        () ->
+                                advanceUntilComplete(
+                                        helper,
+                                        level,
+                                        built[0],
+                                        "room furnishings need a complete build"))
+                .thenExecute(
+                        () -> {
+                            DungeonHandle handle = built[0];
+                            BoundingBox box = handle.bounds();
+                            BoundingBox startRoom = handle.startRoom();
+                            List<BoundingBox> sealedRooms = sealedRoomBoxes(level, handle);
+                            List<BlockPos> bookshelves = new ArrayList<>();
+                            List<BlockPos> lapis = new ArrayList<>();
+                            for (BlockPos pos :
+                                    BlockPos.betweenClosed(
+                                            box.minX(),
+                                            box.minY(),
+                                            box.minZ(),
+                                            box.maxX(),
+                                            box.maxY(),
+                                            box.maxZ())) {
+                                BlockState state = level.getBlockState(pos);
+                                if (isBookshelf(state)) {
+                                    bookshelves.add(pos.immutable());
+                                } else if (isLapis(state)) {
+                                    lapis.add(pos.immutable());
+                                }
+                            }
+                            helper.assertTrue(
+                                    !bookshelves.isEmpty(),
+                                    "The test layout must place bookshelves: the start room has two"
+                                            + " stacks");
+                            helper.assertTrue(
+                                    bookshelves.stream().anyMatch(startRoom::isInside),
+                                    "The start room must keep its own bookshelf stacks");
+                            helper.assertTrue(
+                                    !lapis.isEmpty(),
+                                    "The test layout must furnish a room with its lapis pile");
+                            for (List<BlockPos> furnishings : List.of(bookshelves, lapis)) {
+                                for (BlockPos pos : furnishings) {
+                                    String what =
+                                            level.getBlockState(pos).getBlock()
+                                                    + " at "
+                                                    + pos.toShortString();
+                                    boolean sealed =
+                                            sealedRooms.stream()
+                                                    .anyMatch(room -> room.isInside(pos));
+                                    if (sealed) {
+                                        helper.assertTrue(
+                                                !handle.isBreakable(pos),
+                                                "A sealed room's own "
+                                                        + what
+                                                        + " must stay the"
+                                                        + " dungeon's");
+                                        continue;
+                                    }
+                                    helper.assertTrue(
+                                            handle.isBreakable(pos),
+                                            "A room's " + what + " must be breakable");
+                                }
+                            }
+                            StagedJobGameTests.releaseChunks(level, box);
+                            ProceduralDungeonApi.forget(level, box);
+                        })
+                .thenSucceed();
+    }
+
+    private static boolean isBookshelf(BlockState state) {
+        return state.is(Blocks.BOOKSHELF) || state.is(Blocks.CHISELED_BOOKSHELF);
+    }
+
+    private static boolean isLapis(BlockState state) {
+        return state.is(Blocks.LAPIS_BLOCK)
+                || state.is(Blocks.LAPIS_ORE)
+                || state.is(Blocks.DEEPSLATE_LAPIS_ORE);
+    }
+
+    /**
+     * The boxes of the pieces whose blocks stay the dungeon's while they hold their guardian or
+     * chest: puzzle rooms, the boss room, the boss key vault and miniboss rooms.
+     */
+    private static List<BoundingBox> sealedRoomBoxes(ServerLevel level, DungeonHandle handle) {
+        List<BoundingBox> boxes = new ArrayList<>();
+        StagedDungeonLayout layout =
+                StagedDungeonGenerationManager.layout(level, handle.id()).orElseThrow();
+        for (StagedDungeonPieceSpec piece : layout.pieces()) {
+            if (!(piece.element() instanceof VariantSinglePoolElement variant)) continue;
+            Identifier template = variant.templateLocation();
+            if (DungeonPuzzleRooms.isPuzzle(template)
+                    || template.equals(DungeonProgressionRooms.BOSS_ROOM)
+                    || template.equals(DungeonProgressionRooms.BOSS_KEY_VAULT)
+                    || template.equals(DungeonProgressionRooms.MINIBOSS_ROOM)) {
+                boxes.add(piece.boundingBox());
+            }
+        }
+        return boxes;
     }
 
     /**
