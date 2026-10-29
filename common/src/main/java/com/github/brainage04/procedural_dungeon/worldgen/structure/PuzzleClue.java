@@ -152,56 +152,71 @@ public final class PuzzleClue {
     }
 
     /**
-     * A clause set that leaves {@code answers} as the only answer of its domain, chosen greedily
-     * from the relations and anchors that can be stated about these lanes.
-     *
-     * <p>When no set within {@code fewest} clauses reaches a single answer, anchors are added until
-     * the set does, so the result is always unique.
+     * A clause set that leaves {@code answers} as the only answer of its domain: relations are
+     * chosen first, so a room states what its controls do relative to one another, and anchors are
+     * added only when no relation can narrow the answer further. Every clause holds for {@code
+     * answers}, so the one answer the set leaves is the room's own.
      */
-    public static List<Clause> uniqueClues(int[] answers, int domain, int fewest) {
-        List<Clause> candidates = new ArrayList<>();
-        for (int lane = 0; lane < answers.length; lane++) {
-            for (int value = 0; value < domain; value++) {
-                candidates.add(Clause.anchor(lane, value));
-            }
-        }
+    public static List<Clause> uniqueClues(int[] answers, int domain) {
+        List<Clause> relations = new ArrayList<>();
         for (int a = 0; a < answers.length; a++) {
             for (int b = a + 1; b < answers.length; b++) {
-                candidates.add(Clause.same(a, b));
-                if (domain == 2) candidates.add(Clause.differ(a, b));
+                relations.add(Clause.same(a, b));
+                if (domain == 2) {
+                    relations.add(Clause.differ(a, b));
+                }
             }
         }
         if (domain == 2) {
             for (int a = 0; a < answers.length; a++) {
                 for (int b = a + 1; b < answers.length; b++) {
                     for (int c = b + 1; c < answers.length; c++) {
-                        candidates.add(Clause.oneOf3(a, b, c));
+                        relations.add(Clause.oneOf3(a, b, c));
                     }
                 }
             }
         }
+        List<Clause> anchors = new ArrayList<>();
+        for (int lane = 0; lane < answers.length; lane++) {
+            for (int value = 0; value < domain; value++) {
+                anchors.add(Clause.anchor(lane, value));
+            }
+        }
         List<Clause> chosen = new ArrayList<>();
         while (solutions(chosen, answers.length, domain).size() > 1) {
-            Clause best = null;
-            int bestSize = Integer.MAX_VALUE;
-            for (Clause candidate : candidates) {
-                if (chosen.contains(candidate)) continue;
-                List<Clause> trial = new ArrayList<>(chosen);
-                trial.add(candidate);
-                int size = solutions(trial, answers.length, domain).size();
-                if (size == 0) continue;
-                // Stop at the first set that reaches one answer once the budget is spent.
-                if (size < bestSize) {
-                    best = candidate;
-                    bestSize = size;
-                }
+            Clause best = narrowing(relations, chosen, answers, domain);
+            if (best == null) {
+                best = narrowing(anchors, chosen, answers, domain);
             }
             if (best == null) {
                 throw new IllegalStateException("No clause set pins answer " + List.of(answers));
             }
             chosen.add(best);
-            if (chosen.size() >= fewest && bestSize == 1) break;
         }
         return chosen;
+    }
+
+    /**
+     * The candidate that narrows the clue's answer set most while still holding for the room's own
+     * answer, or {@code null} when no candidate narrows it.
+     */
+    private static Clause narrowing(
+            List<Clause> candidates, List<Clause> chosen, int[] answers, int domain) {
+        int current = solutions(chosen, answers.length, domain).size();
+        Clause best = null;
+        int bestSize = current;
+        for (Clause candidate : candidates) {
+            if (chosen.contains(candidate) || !candidate.holds(answers)) {
+                continue;
+            }
+            List<Clause> trial = new ArrayList<>(chosen);
+            trial.add(candidate);
+            int size = solutions(trial, answers.length, domain).size();
+            if (size > 0 && size < bestSize) {
+                best = candidate;
+                bestSize = size;
+            }
+        }
+        return best;
     }
 }

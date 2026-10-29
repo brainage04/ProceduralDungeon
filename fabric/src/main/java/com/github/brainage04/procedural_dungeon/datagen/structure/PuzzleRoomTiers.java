@@ -358,9 +358,7 @@ final class PuzzleRoomTiers {
             int[] answers = new int[clued.size()];
             for (int i = 0; i < answers.length; i++) answers[i] = clued.get(i);
             List<Clause> clue =
-                    answers.length >= 3
-                            ? PuzzleClue.uniqueClues(answers, 2, tier <= 3 ? 3 : 6)
-                            : List.of();
+                    answers.length >= 3 ? PuzzleClue.uniqueClues(answers, 2) : List.of();
             Plan plan = new Plan(List.copyOf(lanes), 2, clue);
             writeClue(clue, words);
             markers(builder, plan);
@@ -566,18 +564,20 @@ final class PuzzleRoomTiers {
         }
 
         /** A target lane: the bulb over the target latches, and its comparator is the lane. */
-        private void targetLane(int column, boolean lit) {
+        private void targetLane(int column, boolean answerOn) {
             builder.block(column, 3, 11, "minecraft:target", properties("power", "0"));
+            // The bulb is the lane's state: it starts dark, opposite its answer, so a party must
+            // hit the target once to light it rather than find the room already satisfied.
             builder.block(
                     column,
                     4,
                     11,
                     "minecraft:waxed_copper_bulb",
-                    properties("lit", Boolean.toString(lit), "powered", "false"));
+                    properties("lit", Boolean.toString(!answerOn), "powered", "false"));
             comparator(column, 4, 12, "north", "compare");
             builder.block(column, 4, 13, DUST);
             builder.block(column, 4, 14, DUST);
-            laneEnd(column, lit);
+            laneEnd(column, answerOn);
         }
 
         /**
