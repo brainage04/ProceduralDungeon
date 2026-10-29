@@ -178,8 +178,10 @@ public final class DungeonGameTestSuite {
                                                 ::bossShockwaveAnswersHitsFromOutOfReach),
                                 new TestCase(
                                         "enraged_guardian_gains_speed_and_damage",
-                                        DungeonGameTestSuite
-                                                ::enragedGuardianGainsSpeedAndDamage),
+                                        DungeonGameTestSuite::enragedGuardianGainsSpeedAndDamage),
+                                new TestCase(
+                                        "every_theme_spawns_a_wide_pool_of_mobs",
+                                        DungeonGameTestSuite::everyThemeSpawnsAWidePoolOfMobs),
                                 new TestCase(
                                         "guardians_ignore_their_kinds_knockback",
                                         DungeonGameTestSuite::guardiansIgnoreTheirKindsKnockback),
@@ -952,6 +954,44 @@ public final class DungeonGameTestSuite {
         helper.succeed();
     }
 
+    /**
+     * Every theme spawns a wide enough pool that a floor is not one mob repeated, and the owner's
+     * shulker rule holds: End City keeps the single shulker entry it has today, at its weight, and
+     * no other theme gains a shulker.
+     */
+    public static void everyThemeSpawnsAWidePoolOfMobs(GameTestHelper helper) {
+        for (DungeonTheme theme : DungeonTheme.values()) {
+            List<DungeonTheme.WeightedEntitySpec> pool = theme.profile.spawnerMobs();
+            int minimumKinds = theme == DungeonTheme.END_CITY ? 4 : 5;
+            helper.assertTrue(
+                    pool.size() >= minimumKinds,
+                    "%s must spawn at least %d kinds of mob, found %s"
+                            .formatted(
+                                    theme.getSerializedName(),
+                                    minimumKinds,
+                                    describeSpawnerPool(pool)));
+            List<DungeonTheme.WeightedEntitySpec> shulkers =
+                    pool.stream().filter(mob -> mob.entity().equals("minecraft:shulker")).toList();
+            if (theme == DungeonTheme.END_CITY) {
+                helper.assertTrue(
+                        shulkers.size() == 1 && shulkers.getFirst().weight() == 3,
+                        "End City keeps its one shulker entry at weight 3, found "
+                                + describeSpawnerPool(pool));
+            } else {
+                helper.assertTrue(
+                        shulkers.isEmpty(),
+                        "%s must not spawn shulkers, found %s"
+                                .formatted(theme.getSerializedName(), describeSpawnerPool(pool)));
+            }
+        }
+        helper.succeed();
+    }
+
+    /** A spawner pool as {@code [minecraft:zombiex4, ...]}, for a failure message. */
+    private static String describeSpawnerPool(List<DungeonTheme.WeightedEntitySpec> pool) {
+        return pool.stream().map(mob -> mob.entity() + "x" + mob.weight()).toList().toString();
+    }
+
     /** Waits for the placed boss room's guardian, then fights it. */
     private static void startFight(
             GameTestHelper helper, BoundingBox room, int ticksLeft, boolean kiting) {
@@ -977,9 +1017,7 @@ public final class DungeonGameTestSuite {
         player.getAbilities().invulnerable = false;
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DIAMOND_SWORD));
         player.teleportTo(
-                corner.getX() + 0.5 + (kiting ? 2.8 : 2.7),
-                corner.getY(),
-                corner.getZ() + 0.5);
+                corner.getX() + 0.5 + (kiting ? 2.8 : 2.7), corner.getY(), corner.getZ() + 0.5);
         guardian.setTarget(player);
         level.setChunkForced(corner.getX() >> 4, corner.getZ() >> 4, true);
         beginFightWhenVulnerable(helper, guardian, player, corner, kiting, 0);
@@ -987,10 +1025,10 @@ public final class DungeonGameTestSuite {
 
     /**
      * Waits out the join invulnerability a mock player carries: a player whose client never loads
-     * is invulnerable to every damage source for the 60 ticks after it joins
-     * ({@code ServerPlayer#isInvulnerableTo} refuses while {@code hasClientLoaded} is false), and a
-     * fight begun inside that window would measure a player no real fight ever faces. The guardian
-     * is not ticked while the harness waits, so it holds the corner it was put in.
+     * is invulnerable to every damage source for the 60 ticks after it joins ({@code
+     * ServerPlayer#isInvulnerableTo} refuses while {@code hasClientLoaded} is false), and a fight
+     * begun inside that window would measure a player no real fight ever faces. The guardian is not
+     * ticked while the harness waits, so it holds the corner it was put in.
      */
     private static void beginFightWhenVulnerable(
             GameTestHelper helper,

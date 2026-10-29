@@ -204,7 +204,7 @@
         "spawner_mobs": [
           {
             "entity": "minecraft:zombie",
-            "weight": 5
+            "weight": 4
           },
           {
             "entity": "minecraft:skeleton",
@@ -213,6 +213,14 @@
           {
             "entity": "minecraft:spider",
             "weight": 2
+          },
+          {
+            "entity": "minecraft:cave_spider",
+            "weight": 1
+          },
+          {
+            "entity": "minecraft:bogged",
+            "weight": 1
           }
         ],
         "loot_flavour": [
@@ -291,7 +299,7 @@
         "spawner_mobs": [
           {
             "entity": "minecraft:zombie",
-            "weight": 4
+            "weight": 3
           },
           {
             "entity": "minecraft:skeleton",
@@ -303,6 +311,10 @@
           },
           {
             "entity": "minecraft:silverfish",
+            "weight": 1
+          },
+          {
+            "entity": "minecraft:bogged",
             "weight": 1
           }
         ],
@@ -382,15 +394,23 @@
         "spawner_mobs": [
           {
             "entity": "minecraft:skeleton",
-            "weight": 4
+            "weight": 3
           },
           {
             "entity": "minecraft:zombie",
-            "weight": 3
+            "weight": 2
           },
           {
             "entity": "minecraft:spider",
             "weight": 2
+          },
+          {
+            "entity": "minecraft:cave_spider",
+            "weight": 1
+          },
+          {
+            "entity": "minecraft:witch",
+            "weight": 1
           }
         ],
         "loot_flavour": [
@@ -475,14 +495,22 @@
         "spawner_mobs": [
           {
             "entity": "minecraft:husk",
-            "weight": 6
+            "weight": 5
           },
           {
             "entity": "minecraft:skeleton",
-            "weight": 3
+            "weight": 2
           },
           {
             "entity": "minecraft:spider",
+            "weight": 1
+          },
+          {
+            "entity": "minecraft:bogged",
+            "weight": 1
+          },
+          {
+            "entity": "minecraft:wither_skeleton",
             "weight": 1
           }
         ],
@@ -568,11 +596,11 @@
         "spawner_mobs": [
           {
             "entity": "minecraft:bogged",
-            "weight": 5
+            "weight": 4
           },
           {
             "entity": "minecraft:spider",
-            "weight": 3
+            "weight": 2
           },
           {
             "entity": "minecraft:cave_spider",
@@ -580,6 +608,10 @@
           },
           {
             "entity": "minecraft:zombie",
+            "weight": 1
+          },
+          {
+            "entity": "minecraft:slime",
             "weight": 1
           }
         ],
@@ -672,7 +704,7 @@
           },
           {
             "entity": "minecraft:zombie",
-            "weight": 3
+            "weight": 2
           },
           {
             "entity": "minecraft:cave_spider",
@@ -680,6 +712,10 @@
           },
           {
             "entity": "minecraft:spider",
+            "weight": 1
+          },
+          {
+            "entity": "minecraft:silverfish",
             "weight": 1
           }
         ],
@@ -769,7 +805,7 @@
         "spawner_mobs": [
           {
             "entity": "minecraft:stray",
-            "weight": 6
+            "weight": 5
           },
           {
             "entity": "minecraft:skeleton",
@@ -777,6 +813,14 @@
           },
           {
             "entity": "minecraft:zombie",
+            "weight": 1
+          },
+          {
+            "entity": "minecraft:bogged",
+            "weight": 1
+          },
+          {
+            "entity": "minecraft:cave_spider",
             "weight": 1
           }
         ],
@@ -853,7 +897,7 @@
         "spawner_mobs": [
           {
             "entity": "minecraft:drowned",
-            "weight": 6
+            "weight": 5
           },
           {
             "entity": "minecraft:skeleton",
@@ -861,6 +905,14 @@
           },
           {
             "entity": "minecraft:guardian",
+            "weight": 1
+          },
+          {
+            "entity": "minecraft:bogged",
+            "weight": 1
+          },
+          {
+            "entity": "minecraft:witch",
             "weight": 1
           }
         ],
@@ -945,7 +997,7 @@
         "spawner_mobs": [
           {
             "entity": "minecraft:skeleton",
-            "weight": 4
+            "weight": 3
           },
           {
             "entity": "minecraft:zombie",
@@ -957,6 +1009,10 @@
           },
           {
             "entity": "minecraft:silverfish",
+            "weight": 1
+          },
+          {
+            "entity": "minecraft:cave_spider",
             "weight": 1
           }
         ],
@@ -1046,7 +1102,7 @@
         "spawner_mobs": [
           {
             "entity": "minecraft:zombie",
-            "weight": 4
+            "weight": 3
           },
           {
             "entity": "minecraft:skeleton",
@@ -1054,6 +1110,14 @@
           },
           {
             "entity": "minecraft:cave_spider",
+            "weight": 1
+          },
+          {
+            "entity": "minecraft:spider",
+            "weight": 1
+          },
+          {
+            "entity": "minecraft:silverfish",
             "weight": 1
           }
         ],
@@ -1144,7 +1208,7 @@
         "spawner_mobs": [
           {
             "entity": "minecraft:silverfish",
-            "weight": 6
+            "weight": 5
           },
           {
             "entity": "minecraft:skeleton",
@@ -1152,6 +1216,14 @@
           },
           {
             "entity": "minecraft:zombie",
+            "weight": 1
+          },
+          {
+            "entity": "minecraft:cave_spider",
+            "weight": 1
+          },
+          {
+            "entity": "minecraft:witch",
             "weight": 1
           }
         ],
@@ -1229,14 +1301,22 @@
         "spawner_mobs": [
           {
             "entity": "minecraft:zombified_piglin",
-            "weight": 4
-          },
-          {
-            "entity": "minecraft:magma_cube",
             "weight": 3
           },
           {
+            "entity": "minecraft:magma_cube",
+            "weight": 2
+          },
+          {
             "entity": "minecraft:skeleton",
+            "weight": 1
+          },
+          {
+            "entity": "minecraft:wither_skeleton",
+            "weight": 1
+          },
+          {
+            "entity": "minecraft:blaze",
             "weight": 1
           }
         ],
@@ -1312,14 +1392,22 @@
         "spawner_mobs": [
           {
             "entity": "minecraft:piglin",
-            "weight": 4
-          },
-          {
-            "entity": "minecraft:zombified_piglin",
             "weight": 3
           },
           {
+            "entity": "minecraft:zombified_piglin",
+            "weight": 2
+          },
+          {
             "entity": "minecraft:magma_cube",
+            "weight": 1
+          },
+          {
+            "entity": "minecraft:piglin_brute",
+            "weight": 1
+          },
+          {
+            "entity": "minecraft:blaze",
             "weight": 1
           }
         ],
@@ -1392,7 +1480,7 @@
         "spawner_mobs": [
           {
             "entity": "minecraft:enderman",
-            "weight": 4
+            "weight": 3
           },
           {
             "entity": "minecraft:zombified_piglin",
@@ -1400,6 +1488,14 @@
           },
           {
             "entity": "minecraft:magma_cube",
+            "weight": 1
+          },
+          {
+            "entity": "minecraft:endermite",
+            "weight": 1
+          },
+          {
+            "entity": "minecraft:skeleton",
             "weight": 1
           }
         ],
@@ -1467,7 +1563,7 @@
         "spawner_mobs": [
           {
             "entity": "minecraft:magma_cube",
-            "weight": 5
+            "weight": 4
           },
           {
             "entity": "minecraft:skeleton",
@@ -1475,6 +1571,14 @@
           },
           {
             "entity": "minecraft:zombified_piglin",
+            "weight": 1
+          },
+          {
+            "entity": "minecraft:blaze",
+            "weight": 1
+          },
+          {
+            "entity": "minecraft:piglin",
             "weight": 1
           }
         ],
@@ -1537,7 +1641,7 @@
         "spawner_mobs": [
           {
             "entity": "minecraft:skeleton",
-            "weight": 5
+            "weight": 4
           },
           {
             "entity": "minecraft:wither_skeleton",
@@ -1545,6 +1649,14 @@
           },
           {
             "entity": "minecraft:zombified_piglin",
+            "weight": 1
+          },
+          {
+            "entity": "minecraft:blaze",
+            "weight": 1
+          },
+          {
+            "entity": "minecraft:magma_cube",
             "weight": 1
           }
         ],
@@ -1620,14 +1732,22 @@
         "spawner_mobs": [
           {
             "entity": "minecraft:wither_skeleton",
-            "weight": 5
+            "weight": 4
           },
           {
             "entity": "minecraft:blaze",
-            "weight": 3
+            "weight": 2
           },
           {
             "entity": "minecraft:magma_cube",
+            "weight": 1
+          },
+          {
+            "entity": "minecraft:piglin_brute",
+            "weight": 1
+          },
+          {
+            "entity": "minecraft:skeleton",
             "weight": 1
           }
         ],
@@ -1709,7 +1829,7 @@
         "spawner_mobs": [
           {
             "entity": "minecraft:piglin",
-            "weight": 4
+            "weight": 3
           },
           {
             "entity": "minecraft:piglin_brute",
@@ -1717,6 +1837,14 @@
           },
           {
             "entity": "minecraft:magma_cube",
+            "weight": 1
+          },
+          {
+            "entity": "minecraft:zombified_piglin",
+            "weight": 1
+          },
+          {
+            "entity": "minecraft:blaze",
             "weight": 1
           }
         ],
@@ -1779,7 +1907,7 @@
         "spawner_mobs": [
           {
             "entity": "minecraft:endermite",
-            "weight": 4
+            "weight": 3
           },
           {
             "entity": "minecraft:silverfish",
@@ -1787,6 +1915,14 @@
           },
           {
             "entity": "minecraft:enderman",
+            "weight": 1
+          },
+          {
+            "entity": "minecraft:cave_spider",
+            "weight": 1
+          },
+          {
+            "entity": "minecraft:spider",
             "weight": 1
           }
         ],
@@ -1858,6 +1994,10 @@
           },
           {
             "entity": "minecraft:enderman",
+            "weight": 2
+          },
+          {
+            "entity": "minecraft:silverfish",
             "weight": 1
           }
         ],

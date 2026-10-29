@@ -70,6 +70,11 @@ public final class ProceduralDungeonGameTest {
     }
 
     @GameTest
+    public void everyThemeSpawnsAWidePoolOfMobs(GameTestHelper helper) {
+        DungeonGameTestSuite.everyThemeSpawnsAWidePoolOfMobs(helper);
+    }
+
+    @GameTest
     public void guardiansIgnoreTheirKindsKnockback(GameTestHelper helper) {
         DungeonGameTestSuite.guardiansIgnoreTheirKindsKnockback(helper);
     }
