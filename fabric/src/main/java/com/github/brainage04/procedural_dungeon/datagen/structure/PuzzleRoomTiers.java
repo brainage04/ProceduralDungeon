@@ -368,36 +368,42 @@ final class PuzzleRoomTiers {
         }
 
         /**
-         * Writes the clue as signs on the back wall and both side walls, so a player walks the room
-         * to read it. From the fourth tier up the back sign is a key that renames the two answers,
-         * and the clause signs talk in the key's words.
+         * Writes the clue as signs spread over the room's back and side walls, so reading it means
+         * walking the room. A clause is never split across signs. From the fourth tier up the back
+         * sign is a key that renames the two answers, and the clause signs talk in the key's words.
          */
         private void writeClue(List<Clause> clue, Words words) {
             boolean keyed = tier >= 4;
             List<List<String>> groups = new ArrayList<>();
-            for (int i = 0; i < Math.max(1, clue.size()); i += 3) {
-                List<String> lines = new ArrayList<>();
-                for (int j = i; j < Math.min(clue.size(), i + 3); j++) {
-                    lines.addAll(clauseLines(clue.get(j), words, keyed));
-                    if (lines.size() >= 4) break;
+            List<String> current = new ArrayList<>();
+            for (Clause clause : clue) {
+                List<String> clauseLines = clauseLines(clause, words, keyed);
+                if (!current.isEmpty() && current.size() + clauseLines.size() > 4) {
+                    groups.add(current);
+                    current = new ArrayList<>();
                 }
-                groups.add(lines.subList(0, Math.min(4, lines.size())));
+                current.addAll(clauseLines);
             }
-            if (keyed) {
-                sign(
-                        center,
-                        5,
-                        10,
-                        "north",
-                        "Sun " + words.nouns + " " + words.yes + ".",
-                        "Moon " + words.nouns + " " + words.no + ".",
-                        "",
-                        "");
-            } else {
-                sign(center, 5, 10, "north", lines(groups, 0));
+            if (!current.isEmpty()) groups.add(current);
+            int[][] spots = {
+                {center, 5, 10}, {1, 5, 4}, {output(), 5, 4}, {1, 5, 7}, {output(), 5, 7}
+            };
+            String[] facings = {"north", "east", "west", "east", "west"};
+            int group = 0;
+            for (int spot = 0; spot < spots.length; spot++) {
+                boolean key = keyed && spot == 0;
+                if (!key && group >= groups.size()) break;
+                String[] text =
+                        key
+                                ? new String[] {
+                                    "Sun " + words.nouns + " " + words.yes + ".",
+                                    "Moon " + words.nouns + " " + words.no + ".",
+                                    "",
+                                    ""
+                                }
+                                : lines(groups.get(group++));
+                sign(spots[spot][0], spots[spot][1], spots[spot][2], facings[spot], text);
             }
-            sign(1, 3, 5, "east", lines(groups, keyed ? 0 : 1));
-            sign(output(), 3, 5, "west", lines(groups, keyed ? 1 : 2));
         }
 
         private static String[] lines(List<List<String>> groups, int index) {
