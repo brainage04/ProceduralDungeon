@@ -37,6 +37,12 @@ public enum DungeonGuardian {
      */
     public static final String HOME_TAG_PREFIX = ProceduralDungeon.MOD_ID + ".guardian_home=";
 
+    /**
+     * Prefix of the tag holding the tier a guardian spawned at, so what it does with its own
+     * strength (a shockwave's damage, an enrage) scales with the dungeon it guards.
+     */
+    public static final String TIER_TAG_PREFIX = ProceduralDungeon.MOD_ID + ".guardian_tier=";
+
     private final String name;
     private final EntityType<? extends Mob> type;
     private final String displayName;
@@ -151,6 +157,7 @@ public enum DungeonGuardian {
         mob.setPersistenceRequired();
         mob.addTag(TAG);
         mob.addTag(HOME_TAG_PREFIX + pos.asLong());
+        mob.addTag(TIER_TAG_PREFIX + tier.tier);
         level.addFreshEntityWithPassengers(mob);
         DungeonEvents.guardianSpawned(level.getLevel(), mob, boss());
         if (boss()) {
@@ -178,6 +185,26 @@ public enum DungeonGuardian {
             }
         }
         return Optional.empty();
+    }
+
+    /**
+     * The tier a guardian spawned at, or 1 for a guardian tagged before tiers were recorded, so its
+     * own answers scale with its dungeon.
+     */
+    public static int tier(Mob mob) {
+        if (!mob.entityTags().contains(TAG)) {
+            return 1;
+        }
+        for (String tag : mob.entityTags()) {
+            if (tag.startsWith(TIER_TAG_PREFIX)) {
+                try {
+                    return Integer.parseInt(tag.substring(TIER_TAG_PREFIX.length()));
+                } catch (NumberFormatException ignored) {
+                    return 1;
+                }
+            }
+        }
+        return 1;
     }
 
     private static void equip(Mob mob, EquipmentSlot slot, Item item) {

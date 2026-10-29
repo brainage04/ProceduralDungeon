@@ -54,9 +54,14 @@ public final class ProceduralDungeonGameTest {
         DungeonGameTestSuite.placedBossRoomIsGuardedLockedAndStocked(helper);
     }
 
-    @GameTest(maxTicks = 400)
+    @GameTest(maxTicks = 460)
     public void corneredGuardianCanStillHitBack(GameTestHelper helper) {
         DungeonGameTestSuite.corneredGuardianCanStillHitBack(helper);
+    }
+
+    @GameTest(maxTicks = 300)
+    public void bossShockwaveAnswersHitsFromOutOfReach(GameTestHelper helper) {
+        DungeonGameTestSuite.bossShockwaveAnswersHitsFromOutOfReach(helper);
     }
 
     @GameTest

@@ -3,6 +3,7 @@ package com.github.brainage04.procedural_dungeon.mixin;
 import com.github.brainage04.procedural_dungeon.api.impl.DungeonEvents;
 import com.github.brainage04.procedural_dungeon.enchantment.DungeonKillEffects;
 import com.github.brainage04.procedural_dungeon.guardian.DungeonGuardian;
+import com.github.brainage04.procedural_dungeon.guardian.GuardianCombat;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
@@ -12,6 +13,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(LivingEntity.class)
 public class LivingEntityMixin {
@@ -30,16 +32,38 @@ public class LivingEntityMixin {
             if (victim instanceof Mob mob) {
                 DungeonGuardian.of(mob)
                         .ifPresent(
-                                guardian ->
-                                        DungeonEvents.guardianKilled(
-                                                level,
-                                                mob,
-                                                victim.getKillCredit()
-                                                                instanceof ServerPlayer player
-                                                        ? player
-                                                        : null,
-                                                guardian.boss()));
+                                guardian -> {
+                                    GuardianCombat.forget(mob);
+                                    DungeonEvents.guardianKilled(
+                                            level,
+                                            mob,
+                                            victim.getKillCredit() instanceof ServerPlayer player
+                                                    ? player
+                                                    : null,
+                                            guardian.boss());
+                                });
             }
+        }
+    }
+
+    /**
+     * Reports every hit a guardian survives, so it can answer a party that keeps outside its own
+     * reach. The hit is read once it has landed, so a refused or absorbed hit counts for nothing.
+     */
+    @Inject(
+            method =
+                    "hurtServer(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;F)Z",
+            at = @At("RETURN"))
+    private void proceduralDungeon$guardianTookAHit(
+            ServerLevel level,
+            DamageSource source,
+            float damage,
+            CallbackInfoReturnable<Boolean> callback) {
+        if (!callback.getReturnValueZ()) {
+            return;
+        }
+        if ((Object) this instanceof Mob mob && source.getEntity() instanceof LivingEntity attacker) {
+            GuardianCombat.recordHit(level, mob, attacker);
         }
     }
 }
