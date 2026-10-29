@@ -377,7 +377,8 @@ public final class PuzzleLadderGameTests {
         Player player = room.player();
         for (Lane lane : reading.lanes()) {
             switch (lane.kind()) {
-                case "lever" -> setLever(level, room.at(lane.column(), 3, 10), lane.value() == 1);
+                case "lever" ->
+                        setLever(level, player, room.at(lane.column(), 3, 10), lane.value() == 1);
                 case "frame" -> {
                     ItemFrame frame = room.frame(lane.column());
                     frame.setRotation(lane.value() == 1 ? 7 : 3);
@@ -405,18 +406,31 @@ public final class PuzzleLadderGameTests {
                                             false));
                 }
                 case "water" -> {
-                    setLever(level, room.at(4, 4, 4), false);
-                    setLever(level, room.at(4, 3, 9), false);
+                    setLever(level, player, room.at(4, 4, 4), false);
+                    setLever(level, player, room.at(4, 3, 9), false);
                 }
                 default -> throw new AssertionError("Unknown lane kind " + lane.kind());
             }
         }
     }
 
-    private static void setLever(ServerLevel level, BlockPos pos, boolean powered) {
+    /**
+     * Flips a wall lever the way a player does, so the room's circuit hears the flip. Writing the
+     * lever's {@code powered} state straight into the level is not the same thing: the lever's
+     * own update fires the notes and the components behind its wall, which a bare state write
+     * leaves dormant, and every lever room stayed shut until this used the block's own use path.
+     */
+    private static void setLever(ServerLevel level, Player player, BlockPos pos, boolean powered) {
         BlockState state = level.getBlockState(pos);
-        level.setBlockAndUpdate(pos, state.setValue(LeverBlock.POWERED, powered));
-        level.updateNeighborsAt(pos, state.getBlock());
+        if (!(state.getBlock() instanceof LeverBlock)
+                || state.getValue(LeverBlock.POWERED) == powered) {
+            return;
+        }
+        state.useWithoutItem(
+                level,
+                player,
+                new net.minecraft.world.phys.BlockHitResult(
+                        Vec3.atCenterOf(pos), Direction.UP, pos, false));
     }
 
     /** A bookshelf room solved by a player who owns nothing: the room supplies its books. */
