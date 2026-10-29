@@ -1276,8 +1276,7 @@ public final class DungeonGameTestSuite {
                                     consumeEffect ->
                                             consumeEffect
                                                             instanceof
-                                                            ApplyStatusEffectsConsumeEffect
-                                                                    applied
+                                                            ApplyStatusEffectsConsumeEffect applied
                                                     ? applied.effects().stream()
                                                     : Stream.<MobEffectInstance>empty())
                             .toList();
@@ -1299,7 +1298,8 @@ public final class DungeonGameTestSuite {
         for (int i = 1; i < statedBuffs.size(); i++) {
             helper.assertTrue(
                     statedBuffs.get(i) > statedBuffs.get(i - 1),
-                    "A deeper feast's longest stated buff must grow, got %s".formatted(statedBuffs));
+                    "A deeper feast's longest stated buff must grow, got %s"
+                            .formatted(statedBuffs));
         }
         helper.succeed();
     }

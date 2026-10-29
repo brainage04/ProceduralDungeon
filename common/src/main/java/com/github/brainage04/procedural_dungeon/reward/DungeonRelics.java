@@ -40,6 +40,12 @@ import net.minecraft.world.item.enchantment.ItemEnchantments;
  * item's own modifiers when the loot rolls.
  */
 public final class DungeonRelics {
+    /** The line every Victor's Feast starts its lore with. */
+    private static final String FEAST_LORE = "Eaten only by those who beat the dungeon.";
+
+    /** How many seconds a Victor's Feast's Regeneration lasts, whatever the tier. */
+    private static final int FEAST_REGENERATION_SECONDS = 10;
+
     private DungeonRelics() {}
 
     /**
@@ -187,32 +193,89 @@ public final class DungeonRelics {
 
     /**
      * A guaranteed boss-room food: a golden carrot that feeds like a feast and grants combat buffs
-     * that scale with tier.
+     * that scale with tier. Its lore names the tier and repeats how long every buff lasts, read
+     * from the consumable's own effects, so a feast from a deeper dungeon shows its longer buffs.
      */
     public static Reward victorsFeast(DungeonTier tier) {
         int seconds = 30 + 15 * tier.tier;
+        List<MobEffectInstance> effects =
+                List.of(
+                        new MobEffectInstance(MobEffects.STRENGTH, 20 * seconds, 0),
+                        new MobEffectInstance(MobEffects.RESISTANCE, 20 * seconds, 0),
+                        new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 20 * seconds, 0),
+                        new MobEffectInstance(
+                                MobEffects.REGENERATION, 20 * FEAST_REGENERATION_SECONDS, 1));
         Consumable consumable =
                 Consumable.builder()
-                        .onConsume(
-                                new ApplyStatusEffectsConsumeEffect(
-                                        List.of(
-                                                new MobEffectInstance(
-                                                        MobEffects.REGENERATION, 20 * 10, 1),
-                                                new MobEffectInstance(
-                                                        MobEffects.STRENGTH, 20 * seconds, 0),
-                                                new MobEffectInstance(
-                                                        MobEffects.RESISTANCE, 20 * seconds, 0),
-                                                new MobEffectInstance(
-                                                        MobEffects.FIRE_RESISTANCE,
-                                                        20 * seconds,
-                                                        0))))
+                        .onConsume(new ApplyStatusEffectsConsumeEffect(effects))
                         .build();
+        List<Component> lore = new ArrayList<>();
+        lore.add(lore(FEAST_LORE));
+        lore.add(
+                lore("Tier %d feast".formatted(tier.tier))
+                        .copy()
+                        .withStyle(ChatFormatting.DARK_PURPLE));
+        lore.addAll(feastEffectLines(effects));
+        lore.add(lore("Effects do not stack with another feast."));
         DataComponentMap components =
-                named("Victor's Feast", "Eaten only by those who beat the dungeon.", Rarity.EPIC)
+                named("Victor's Feast", FEAST_LORE, Rarity.EPIC)
+                        .set(DataComponents.LORE, new ItemLore(List.copyOf(lore)))
                         .set(DataComponents.FOOD, new FoodProperties(10, 20.0F, true))
                         .set(DataComponents.CONSUMABLE, consumable)
                         .build();
         return new Reward(Items.GOLDEN_CARROT, components);
+    }
+
+    /**
+     * One lore line per run of adjacent effects that share an amplifier and a duration, naming each
+     * effect and how long it lasts, e.g. {@code Strength I, Resistance I: 1:15}.
+     */
+    private static List<Component> feastEffectLines(List<MobEffectInstance> effects) {
+        List<Component> lines = new ArrayList<>();
+        for (int i = 0; i < effects.size(); ) {
+            MobEffectInstance first = effects.get(i);
+            List<String> names = new ArrayList<>();
+            do {
+                MobEffectInstance effect = effects.get(i++);
+                names.add(effectName(effect) + " " + roman(effect.getAmplifier() + 1));
+            } while (i < effects.size()
+                    && effects.get(i).getAmplifier() == first.getAmplifier()
+                    && effects.get(i).getDuration() == first.getDuration());
+            lines.add(
+                    lore("%s: %s".formatted(String.join(", ", names), clock(first.getDuration()))));
+        }
+        return lines;
+    }
+
+    /**
+     * An effect's name as its id spells it, e.g. {@code fire_resistance} is Fire Resistance. Read
+     * from the id rather than the translation, which datagen cannot resolve, so the lore keeps its
+     * words whatever language the pack is generated in.
+     */
+    private static String effectName(MobEffectInstance effect) {
+        String path = effect.getEffect().unwrapKey().orElseThrow().identifier().getPath();
+        StringBuilder name = new StringBuilder();
+        for (String word : path.split("_")) {
+            if (!name.isEmpty()) {
+                name.append(' ');
+            }
+            name.append(Character.toUpperCase(word.charAt(0))).append(word.substring(1));
+        }
+        return name.toString();
+    }
+
+    /** Ticks as a {@code m:ss} clock, the way a tooltip states an effect's time. */
+    private static String clock(int ticks) {
+        int seconds = ticks / 20;
+        return "%d:%02d".formatted(seconds / 60, seconds % 60);
+    }
+
+    /** An amplifier as the numeral a tooltip shows: 1 is I, 2 is II, and so on. */
+    private static String roman(int number) {
+        String[] numerals = {"I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"};
+        return number >= 1 && number <= numerals.length
+                ? numerals[number - 1]
+                : Integer.toString(number);
     }
 
     private static Reward phylactery() {
