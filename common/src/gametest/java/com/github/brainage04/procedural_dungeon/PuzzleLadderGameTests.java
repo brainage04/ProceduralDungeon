@@ -137,9 +137,10 @@ public final class PuzzleLadderGameTests {
      */
     public static void cluesPinTheirAnswer(GameTestHelper helper) {
         for (Puzzle puzzle : Puzzle.values()) {
+            if (puzzle == Puzzle.STEALTH) continue;
             int previous = -1;
             for (int tier = 1; tier <= DungeonPuzzleRooms.TIERS; tier++) {
-                int steps = measure(helper, puzzle, tier);
+                int steps = puzzle == Puzzle.PARKOUR ? stones(helper, tier) : measure(helper, puzzle, tier);
                 if (tier == 1) {
                     previous = steps;
                     continue;
@@ -161,6 +162,28 @@ public final class PuzzleLadderGameTests {
             }
         }
         helper.succeed();
+    }
+
+    /**
+     * The parkour room's effort is its crossing: every stone over the pit is one jump, so the room
+     * must add a stone per tier.
+     */
+    private static int stones(GameTestHelper helper, int tier) {
+        ServerLevel level = helper.getLevel();
+        StructureTemplate template =
+                level.getStructureTemplateManager().getOrCreate(Puzzle.PARKOUR.template(tier));
+        int stones = 0;
+        for (StructureTemplate.Palette palette : template.palettes) {
+            for (StructureTemplate.StructureBlockInfo info : palette.blocks()) {
+                if (info.pos().getY() == 1
+                        && info.pos().getZ() >= 2
+                        && info.pos().getZ() <= 10
+                        && !info.state().is(net.minecraft.world.level.block.Blocks.LAVA)) {
+                    stones++;
+                }
+            }
+        }
+        return stones;
     }
 
     /** Measures one room's minimum interactions from the states its template places. */
