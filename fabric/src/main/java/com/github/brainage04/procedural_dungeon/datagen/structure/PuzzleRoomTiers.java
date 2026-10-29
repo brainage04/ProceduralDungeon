@@ -299,6 +299,10 @@ final class PuzzleRoomTiers {
 
         CompoundTag parkour() {
             shell();
+            // The pit is the room's hazard, as in the first tier's room; every tier widens it with
+            // the room and adds a stone, so the crossing grows by one jump per tier. Without this
+            // fill the shell's floor at y=1 stands and the room is a flat walk to the chest.
+            builder.fill(1, 1, 3, width - 2, 1, 9, "minecraft:lava");
             int jumps = ladder(tier);
             for (int i = 0; i < jumps; i++) {
                 int column = 4 + (i % 2 == 0 ? 2 : 0);
