@@ -54,6 +54,11 @@ public final class ProceduralDungeonGameTest {
         DungeonGameTestSuite.placedBossRoomIsGuardedLockedAndStocked(helper);
     }
 
+    @GameTest(maxTicks = 400)
+    public void lootSeedsAreIndependentOfPlacementParts(GameTestHelper helper) {
+        LootSeedGameTests.lootSeedsAreIndependentOfPlacementParts(helper);
+    }
+
     @GameTest
     public void bossBarNamesTheBossOnlyInsideItsRoom(GameTestHelper helper) {
         DungeonGameTestSuite.bossBarNamesTheBossOnlyInsideItsRoom(helper);
