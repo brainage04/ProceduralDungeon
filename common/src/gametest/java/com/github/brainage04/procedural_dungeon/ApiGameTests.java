@@ -170,17 +170,20 @@ public final class ApiGameTests {
      * Plans without a room target are byte for byte the layouts of the commit before room targets
      * (6ead9e9c): the digests below were taken there, over the start chunk, locator, bounds, every
      * piece (element with its baked branch limit, position, rotation, box, ground delta, start
-     * flag), the parent indices and the lock plan. And a target is bounded by the request's depth:
-     * tier 5 never meets 20 rooms at depth 1, so that plan is empty for every seed.
+     * flag), the parent indices and the lock plan. They were retaken once, when the boss and
+     * miniboss rooms grew, because a piece's box is part of the digest. And a target is bounded by
+     * the request's depth: tier 5 never meets 20 rooms at depth 1, so that plan is empty for every
+     * seed.
      */
     public static void apiUntargetedPlansKeepTheirLayoutAndDepthBoundsTargets(
             GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         Object[][] golden = {
-            {1, 8, 0L, "393fd97911f874bca13f39efb80e6e1cb93aaac10235b614adb478a3a7d8ac07"},
-            {3, 20, 1L, "8faa520c5cb5cdc38993262f4abb3530356874f90a283d1e8ec1853fd4a97ce7"},
-            {5, 20, 0L, "9053f32386d1c3d853b0dfe2768d47bef41996a7c17ded33bb004ff0ecc32036"}
+            {1, 8, 0L, "98ca53656105516118cb5c6ab8605f58a477f8d417834c968a67358d57b5b6c7"},
+            {3, 20, 1L, "2a410f5a7036bdee606dcd599415d2a78d9d0d24519755c31059a5696b2db131"},
+            {5, 20, 0L, "a7f622e4dc2e03df7dd5f5c2fd19c72e89155f4c2a418c9f4868062ca66894ac"}
         };
+        List<String> changed = new ArrayList<>();
         for (Object[] row : golden) {
             int tier = (int) row[0];
             int depth = (int) row[1];
@@ -193,11 +196,16 @@ public final class ApiGameTests {
                                                     "cobblestone", tier, depth, seed, false))
                                     .orElseThrow();
             String digest = digest(plan.layout());
-            helper.assertTrue(
-                    digest.equals(row[3]),
-                    "cobblestone tier %d depth %d seed %d changed layout: %s"
-                            .formatted(tier, depth, seed, digest));
+            if (!digest.equals(row[3])) {
+                changed.add(
+                        "cobblestone tier %d depth %d seed %d changed layout: %s"
+                                .formatted(tier, depth, seed, digest));
+            }
         }
+        helper.assertTrue(
+                changed.isEmpty(),
+                "Pinned layouts changed (every row is reported, so one run retakes them all): "
+                        + String.join("; ", changed));
         for (long seed = 0; seed < 5; seed++) {
             helper.assertTrue(
                     DungeonPlanner.planNow(
