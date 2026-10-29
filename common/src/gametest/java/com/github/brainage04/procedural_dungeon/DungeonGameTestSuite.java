@@ -1,6 +1,7 @@
 package com.github.brainage04.procedural_dungeon;
 
 import com.github.brainage04.procedural_dungeon.command.GenerateDungeonCommand;
+import com.github.brainage04.procedural_dungeon.dungeon.DungeonMobTiers;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonSpawners;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonTier;
@@ -15,6 +16,7 @@ import com.github.brainage04.procedural_dungeon.lock.PuzzleSolveFanfare;
 import com.github.brainage04.procedural_dungeon.reward.RelicEssence;
 import com.github.brainage04.procedural_dungeon.test.DungeonVariantSmokeTester;
 import com.github.brainage04.procedural_dungeon.util.RegistryKeyUtils;
+import com.github.brainage04.procedural_dungeon.worldgen.processor.FusedDungeonProcessor;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonProgressionRooms;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonPuzzleRooms;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonGenerationManager;
@@ -27,8 +29,10 @@ import com.mojang.serialization.JsonOps;
 import io.netty.channel.embedded.EmbeddedChannel;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Random;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -43,6 +47,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.BundlePacket;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
@@ -193,6 +198,10 @@ public final class DungeonGameTestSuite {
                                 new TestCase(
                                         "every_theme_spawns_a_wide_pool_of_mobs",
                                         DungeonGameTestSuite::everyThemeSpawnsAWidePoolOfMobs),
+                                new TestCase(
+                                        "dungeon_spawners_scale_their_pool_with_the_tier",
+                                        DungeonGameTestSuite
+                                                ::dungeonSpawnersScaleTheirPoolWithTheTier),
                                 new TestCase(
                                         "guardians_ignore_their_kinds_knockback",
                                         DungeonGameTestSuite::guardiansIgnoreTheirKindsKnockback),
@@ -1007,6 +1016,130 @@ public final class DungeonGameTestSuite {
     /** A spawner pool as {@code [minecraft:zombiex4, ...]}, for a failure message. */
     private static String describeSpawnerPool(List<DungeonTheme.WeightedEntitySpec> pool) {
         return pool.stream().map(mob -> mob.entity() + "x" + mob.weight()).toList().toString();
+    }
+
+    /**
+     * A dungeon spawner rolls a wider pool the deeper the floor is: exactly the theme's own mobs at
+     * tiers 1 and 2, its veteran added from tier 3 and its heavyweight from tier 4, with the theme's
+     * own mobs never dropped, and the tier on every entry so the caps still read it.
+     */
+    public static void dungeonSpawnersScaleTheirPoolWithTheTier(GameTestHelper helper) {
+        RandomSource random = RandomSource.create(4242L);
+        for (DungeonTheme theme : DungeonTheme.values()) {
+            Map<String, Integer> base = new LinkedHashMap<>();
+            for (DungeonTheme.WeightedEntitySpec mob : theme.profile.spawnerMobs()) {
+                base.merge(mob.entity(), mob.weight(), Integer::sum);
+            }
+            String veteran = "minecraft:" + DungeonMobTiers.veteran(theme);
+            String heavyweight = "minecraft:" + DungeonMobTiers.heavyweight(theme);
+            for (int tier = 1; tier <= 5; tier++) {
+                CompoundTag tag = DungeonSpawners.spawnerTag(theme, tier, 1, random);
+                Map<String, Integer> potentials = spawnerPotentials(tag);
+                String where = "%s tier %d".formatted(theme.getSerializedName(), tier);
+                if (tier < DungeonMobTiers.VETERAN_TIER) {
+                    helper.assertTrue(
+                            potentials.equals(base),
+                            where + " must roll exactly the theme's own pool: " + potentials);
+                }
+                for (Map.Entry<String, Integer> mob : base.entrySet()) {
+                    helper.assertTrue(
+                            potentials.getOrDefault(mob.getKey(), 0) >= mob.getValue(),
+                            where
+                                    + " must still roll "
+                                    + mob.getKey()
+                                    + " at least "
+                                    + mob.getValue()
+                                    + " wide: "
+                                    + potentials);
+                }
+                int veteranWeight = base.getOrDefault(veteran, 0) + DungeonMobTiers.VETERAN_WEIGHT;
+                int heavyweightWeight =
+                        base.getOrDefault(heavyweight, 0) + DungeonMobTiers.HEAVYWEIGHT_WEIGHT;
+                if (tier >= DungeonMobTiers.VETERAN_TIER) {
+                    helper.assertTrue(
+                            potentials.getOrDefault(veteran, 0) >= veteranWeight,
+                            where
+                                    + " must roll its veteran "
+                                    + veteran
+                                    + " at weight "
+                                    + veteranWeight
+                                    + ": "
+                                    + potentials);
+                } else {
+                    helper.assertTrue(
+                            potentials.getOrDefault(veteran, 0) < veteranWeight,
+                            where
+                                    + " must not roll its veteran "
+                                    + veteran
+                                    + " yet: "
+                                    + potentials);
+                }
+                if (tier >= DungeonMobTiers.HEAVYWEIGHT_TIER) {
+                    helper.assertTrue(
+                            potentials.getOrDefault(heavyweight, 0) >= heavyweightWeight,
+                            where
+                                    + " must roll its heavyweight "
+                                    + heavyweight
+                                    + " at weight "
+                                    + heavyweightWeight
+                                    + ": "
+                                    + potentials);
+                } else {
+                    helper.assertTrue(
+                            potentials.getOrDefault(heavyweight, 0) < heavyweightWeight,
+                            where
+                                    + " must not roll its heavyweight "
+                                    + heavyweight
+                                    + " yet: "
+                                    + potentials);
+                }
+                helper.assertTrue(
+                        potentials.containsKey(spawnDataEntity(tag)),
+                        where + " must spawn from its own pool: " + spawnDataEntity(tag));
+                helper.assertTrue(
+                        spawnerPotentialsCarryTier(tag, Math.clamp(tier, 1, 5)),
+                        where + " must keep its tier on every spawn potential");
+            }
+        }
+        helper.succeed();
+    }
+
+    /** Whether every spawn potential carries {@code tier} in its entity tag. */
+    private static boolean spawnerPotentialsCarryTier(CompoundTag tag, int tier) {
+        ListTag entries = tag.getListOrEmpty("SpawnPotentials");
+        for (int index = 0; index < entries.size(); index++) {
+            int carried =
+                    entries.getCompoundOrEmpty(index)
+                            .getCompoundOrEmpty("data")
+                            .getCompoundOrEmpty("entity")
+                            .getIntOr(FusedDungeonProcessor.SPAWNER_TIER_TAG, 0);
+            if (carried != tier) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** A spawner tag's spawn potentials as {@code id -> weight}. */
+    private static Map<String, Integer> spawnerPotentials(CompoundTag tag) {
+        Map<String, Integer> potentials = new LinkedHashMap<>();
+        ListTag entries = tag.getListOrEmpty("SpawnPotentials");
+        for (int index = 0; index < entries.size(); index++) {
+            CompoundTag entry = entries.getCompoundOrEmpty(index);
+            String entity =
+                    entry.getCompoundOrEmpty("data")
+                            .getCompoundOrEmpty("entity")
+                            .getStringOr("id", "");
+            potentials.merge(entity, entry.getIntOr("weight", 0), Integer::sum);
+        }
+        return potentials;
+    }
+
+    /** The id a spawner tag spawns next. */
+    private static String spawnDataEntity(CompoundTag tag) {
+        return tag.getCompoundOrEmpty("SpawnData")
+                .getCompoundOrEmpty("entity")
+                .getStringOr("id", "");
     }
 
     /** Waits for the placed boss room's guardian, then fights it. */

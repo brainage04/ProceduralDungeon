@@ -79,7 +79,9 @@
         ]
       ],
       "processor_type": "procedural_dungeon:fused_dungeon_processor",
-      "rot_chance": 0.98
+      "rot_chance": 0.98,
+      "spawner_markers": false,
+      "spawner_theme": "stronghold"
     }
   ]
 }

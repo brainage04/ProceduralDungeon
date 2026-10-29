@@ -70,6 +70,11 @@ public final class ProceduralDungeonGameTest {
     }
 
     @GameTest
+    public void dungeonSpawnersScaleTheirPoolWithTheTier(GameTestHelper helper) {
+        DungeonGameTestSuite.dungeonSpawnersScaleTheirPoolWithTheTier(helper);
+    }
+
+    @GameTest
     public void everyThemeSpawnsAWidePoolOfMobs(GameTestHelper helper) {
         DungeonGameTestSuite.everyThemeSpawnsAWidePoolOfMobs(helper);
     }

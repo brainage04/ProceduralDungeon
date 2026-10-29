@@ -63,7 +63,10 @@ Hallway end rooms, which branch into 2 hallway rooms and 1 hallway loot room:
 - Medium: 4 monster spawners
 - Large: 8 monster spawners
 
-Spawner mobs depend on the theme.
+Spawner mobs depend on the theme, and a deeper floor rolls a wider pool of them: every tier spawns the
+theme's own mobs, tier 3 adds the theme's veteran (a husk among the cobblestone undead, a witch in the
+stronghold) at a low weight, and tier 4 adds its heavyweight (a blaze in the nether fortress, a piglin
+brute in the bastion). The pool is a weighted roll, so the theme's signature mob still dominates.
 
 Hallway loot rooms:
 - Small: 1 chest

@@ -1,9 +1,11 @@
 package com.github.brainage04.procedural_dungeon.dungeon;
 
 import com.github.brainage04.procedural_dungeon.worldgen.processor.FusedDungeonProcessor;
+import java.util.List;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.DifficultyInstance;
 
@@ -65,6 +67,61 @@ public final class DungeonSpawners {
         nbt.putInt("MinSpawnDelay", spec.spawnerMinSpawnDelay);
         nbt.put("SpawnPotentials", new ListTag());
         return nbt;
+    }
+
+    /**
+     * The block entity data of a dungeon spawner for {@code theme} at {@code tier}: the mob it
+     * spawns next, and the weighted pool of every mob it may roll from at that tier.
+     *
+     * <p>Vanilla already rolls {@code SpawnPotentials} as a weighted list when it is not empty
+     * ({@code BaseSpawner}), so a deeper floor needs no new spawn machinery: its pool is the
+     * theme's own mobs plus the ones {@link DungeonMobTiers} adds at that tier. Every entry keeps
+     * the tier in its entity tag, so {@link DungeonSpawnerCaps} still reads the tier back from the
+     * block.
+     */
+    public static CompoundTag spawnerTag(
+            DungeonTheme theme, int tier, int roomSpawners, RandomSource random) {
+        List<DungeonTheme.WeightedEntitySpec> pool = DungeonMobTiers.pool(theme, tier);
+        if (pool.isEmpty()) {
+            throw new IllegalStateException(
+                    "Theme has no spawner mobs: " + theme.getSerializedName());
+        }
+        CompoundTag nbt = spawnerTag(pick(pool, random), tier, roomSpawners);
+        nbt.put("SpawnPotentials", potentials(pool, tier));
+        return nbt;
+    }
+
+    /** One mob of {@code pool}, drawn with the pool's weights. */
+    private static Identifier pick(
+            List<DungeonTheme.WeightedEntitySpec> pool, RandomSource random) {
+        int total = 0;
+        for (DungeonTheme.WeightedEntitySpec mob : pool) {
+            total += Math.max(0, mob.weight());
+        }
+        int roll = total <= 0 ? 0 : random.nextInt(total);
+        for (DungeonTheme.WeightedEntitySpec mob : pool) {
+            roll -= Math.max(0, mob.weight());
+            if (roll < 0) {
+                return Identifier.parse(mob.entity());
+            }
+        }
+        return Identifier.parse(pool.getLast().entity());
+    }
+
+    /** {@code pool} as vanilla's weighted spawn potentials, each entry carrying the tier. */
+    private static ListTag potentials(List<DungeonTheme.WeightedEntitySpec> pool, int tier) {
+        ListTag potentials = new ListTag();
+        int tierIndex = Math.clamp(tier, 1, DungeonTier.values().length);
+        for (DungeonTheme.WeightedEntitySpec mob : pool) {
+            if (mob.weight() <= 0) {
+                continue;
+            }
+            CompoundTag entry = new CompoundTag();
+            entry.putInt("weight", mob.weight());
+            entry.put("data", spawnData(Identifier.parse(mob.entity()), tierIndex));
+            potentials.add(entry);
+        }
+        return potentials;
     }
 
     private static CompoundTag spawnData(Identifier entity, int tier) {

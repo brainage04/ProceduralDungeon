@@ -1,6 +1,7 @@
 package com.github.brainage04.procedural_dungeon.worldgen.processor;
 
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonSpawners;
+import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonBlockRecords;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonGenerationProfiler;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedPlacementContext;
@@ -151,11 +152,14 @@ public class FusedDungeonProcessor implements StructureProcessor {
                                                             processor ->
                                                                     processor
                                                                             .lootTableReplacements),
-                                            Identifier.CODEC
-                                                    .listOf()
-                                                    .optionalFieldOf("spawner_entities", List.of())
+                                            Codec.STRING
+                                                    .fieldOf("spawner_theme")
+                                                    .forGetter(processor -> processor.spawnerTheme),
+                                            Codec.BOOL
+                                                    .fieldOf("spawner_markers")
                                                     .forGetter(
-                                                            processor -> processor.spawnerEntities))
+                                                            processor ->
+                                                                    processor.hasSpawnerMarkers))
                                     .apply(instance, FusedDungeonProcessor::new));
 
     private final List<List<FusedRule>> preRuleGroups;
@@ -164,7 +168,7 @@ public class FusedDungeonProcessor implements StructureProcessor {
     private final float rotChance;
     private final Optional<ShapeReplacements> shapeReplacements;
     private final Map<Identifier, Identifier> lootTableReplacements;
-    private final List<Identifier> spawnerEntities;
+    private final String spawnerTheme;
     private final RuleStage preRuleStage;
     private final RuleStage postRuleStage;
     private final ShapeStates shapeStates;
@@ -184,14 +188,15 @@ public class FusedDungeonProcessor implements StructureProcessor {
             float rotChance,
             Optional<ShapeReplacements> shapeReplacements,
             Map<Identifier, Identifier> lootTableReplacements,
-            List<Identifier> spawnerEntities) {
+            String spawnerTheme,
+            boolean spawnerMarkers) {
         this.preRuleGroups = preRuleGroups.stream().map(List::copyOf).toList();
         this.postRuleGroups = postRuleGroups.stream().map(List::copyOf).toList();
         this.ageChance = ageChance;
         this.rotChance = rotChance;
         this.shapeReplacements = shapeReplacements;
         this.lootTableReplacements = Map.copyOf(lootTableReplacements);
-        this.spawnerEntities = List.copyOf(spawnerEntities);
+        this.spawnerTheme = spawnerTheme;
         this.preRuleStage = new RuleStage(this.preRuleGroups);
         this.postRuleStage = new RuleStage(this.postRuleGroups);
         this.shapeStates = shapeReplacements.map(ShapeStates::new).orElse(null);
@@ -205,7 +210,7 @@ public class FusedDungeonProcessor implements StructureProcessor {
         this.hasPostRules = !this.postRuleStage.isEmpty();
         this.hasShapes = this.shapeStates != null;
         this.hasLoot = !this.lootTableReplacementStrings.isEmpty();
-        this.hasSpawnerMarkers = !this.spawnerEntities.isEmpty();
+        this.hasSpawnerMarkers = spawnerMarkers;
     }
 
     @Override
@@ -411,7 +416,12 @@ public class FusedDungeonProcessor implements StructureProcessor {
 
     private StructureTemplate.StructureBlockInfo createSpawner(
             StructureTemplate.StructureBlockInfo blockInfo, RandomSource random) {
-        Identifier entity = spawnerEntities.get(random.nextInt(spawnerEntities.size()));
+        DungeonTheme theme =
+                DungeonTheme.find(spawnerTheme)
+                        .orElseThrow(
+                                () ->
+                                        new IllegalStateException(
+                                                "Unknown dungeon spawner theme: " + spawnerTheme));
         int spawnerTier =
                 blockInfo.nbt() == null ? 1 : blockInfo.nbt().getIntOr(SPAWNER_TIER_TAG, 1);
         int roomSpawners =
@@ -421,7 +431,7 @@ public class FusedDungeonProcessor implements StructureProcessor {
         return new StructureTemplate.StructureBlockInfo(
                 blockInfo.pos(),
                 Blocks.SPAWNER.defaultBlockState(),
-                DungeonSpawners.spawnerTag(entity, spawnerTier, roomSpawners));
+                DungeonSpawners.spawnerTag(theme, spawnerTier, roomSpawners, random));
     }
 
     private StateClassification classify(BlockState state) {

@@ -149,6 +149,8 @@
       ],
       "processor_type": "procedural_dungeon:fused_dungeon_processor",
       "rot_chance": 0.98,
+      "spawner_markers": false,
+      "spawner_theme": "deepslate",
       "theme_shapes": {
         "fallback": "minecraft:deepslate",
         "slab": "minecraft:cobbled_deepslate_slab",
