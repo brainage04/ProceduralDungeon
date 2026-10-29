@@ -81,13 +81,11 @@ public final class DungeonLockManager {
                 refusal(player, lockPos, "The room's mechanism holds this chest shut.");
                 return InteractionResult.FAIL;
             }
-            // The room's record goes away with the lock, so take the room before releasing it.
-            Optional<BoundingBox> room = data.puzzleRoomBox(lockPos.asLong());
+            // The room's record goes away with the lock: its fanfare already played at the solve.
             unlock(level, data, lockPos);
             flushToLedger(level, data);
             displayMessage(player, "The mechanism releases the chest.");
             DungeonEvents.puzzleSolved(level, pos);
-            room.ifPresent(box -> PuzzleSolveFanfare.play(level, box, pos));
             return InteractionResult.PASS;
         }
         if (data.isEncounterLocked(lockPos.asLong())) {
