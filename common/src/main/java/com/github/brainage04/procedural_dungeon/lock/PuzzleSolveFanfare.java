@@ -20,12 +20,11 @@ import net.minecraft.world.phys.Vec3;
  * The short rising chiptune a puzzle room plays the moment its mechanism solves it - the tick the
  * machine's gate powers the reward chest - to the players in the room and just outside it.
  *
- * <p>It is a sequence of vanilla note-block sounds, one tick grid at 20 ticks a second: six notes
- * of the bit instrument (the square-wave chiptune voice) climbing an F sharp major arpeggio and
- * then stepwise to the octave, F#4, A#4, C#5, D#5, E#5, F#5, with a pling over the last one for a
- * bell on the arrival. The last note is left to ring, so the phrase is a fast run up to a held high
- * note that resolves: {@link #lengthTicks()} ticks, about 1.4 seconds. It is an original phrase in
- * the style of a "found a secret" flourish, not a cover of any game's.
+ * <p>It is a sequence of vanilla note-block sounds, one tick grid at 20 ticks a second: seven notes
+ * of the bit instrument (the square-wave chiptune voice) climbing C4, D4, E4, G4, A4, C5, D5, and
+ * E5 on the pling for a bell on the last note. Every note is {@link #TICKS_PER_NOTE} ticks apart,
+ * so the phrase is a short rising run of {@link #lengthTicks()} ticks, about 1.2 seconds, in the
+ * style of a "found a secret" flourish. It is an original phrase, not a cover of any game's.
  *
  * <p>It plays to the players who can hear it at the solve: those inside the room and those within
  * {@link #HEARING_RADIUS} blocks of it (a corridor out, as a room's own walls drown nothing). The
@@ -43,34 +42,29 @@ public final class PuzzleSolveFanfare {
     /** The chip voice of the run. */
     private static final NoteBlockInstrument CHIP = NoteBlockInstrument.BIT;
 
-    /** The bell over the last note. */
+    /** The bell on the last note. */
     private static final NoteBlockInstrument BELL = NoteBlockInstrument.PLING;
-
-    /** Ticks the last note is left to ring before the fanfare is done. */
-    private static final int RING_TICKS = 16;
 
     /** One note of the fanfare: a note-block instrument and a note-block index (0-24). */
     private record Note(NoteBlockInstrument instrument, int note) {}
 
-    /** The notes that sound on one tick of the phrase. */
-    private record Onset(int tick, List<Note> notes) {}
-
     /**
-     * The phrase, in order: an F sharp major arpeggio (F#4, A#4, C#5) played fast, then the two
-     * steps above it (D#5, E#5) and the octave (F#5) with a bell over it. Uneven tick gaps are the
-     * point: a run that presses forward, then an arrival held.
+     * The phrase, in order: a run up C4, D4, E4, G4, A4, C5, D5 on the bit instrument, then E5 on
+     * the bell.
      */
-    private static final List<Onset> ONSETS =
+    private static final List<Note> NOTES =
             List.of(
-                    new Onset(0, List.of(new Note(CHIP, 12))),
-                    new Onset(2, List.of(new Note(CHIP, 16))),
-                    new Onset(4, List.of(new Note(CHIP, 19))),
-                    new Onset(7, List.of(new Note(CHIP, 21))),
-                    new Onset(9, List.of(new Note(CHIP, 23))),
-                    new Onset(12, List.of(new Note(CHIP, 24), new Note(BELL, 24))));
+                    new Note(CHIP, 6),
+                    new Note(CHIP, 8),
+                    new Note(CHIP, 10),
+                    new Note(CHIP, 13),
+                    new Note(CHIP, 15),
+                    new Note(CHIP, 18),
+                    new Note(CHIP, 20),
+                    new Note(BELL, 22));
 
-    /** The notes due on each tick of a fanfare; the ticks between onsets hold an empty list. */
-    private static final List<List<Note>> BY_TICK = buildTicks();
+    /** Ticks between two notes: three ticks is a sixteenth of a second's run. */
+    public static final int TICKS_PER_NOTE = 3;
 
     /** Fanfares still to finish, in the order they started. */
     private static final List<Pending> PENDING = new ArrayList<>();
@@ -79,7 +73,7 @@ public final class PuzzleSolveFanfare {
 
     /** How long the whole fanfare lasts, in ticks. */
     public static int lengthTicks() {
-        return BY_TICK.size();
+        return NOTES.size() * TICKS_PER_NOTE;
     }
 
     /**
@@ -119,8 +113,8 @@ public final class PuzzleSolveFanfare {
                 iterator.remove();
                 continue;
             }
-            for (Note note : BY_TICK.get(fanfare.age)) {
-                fanfare.play(note);
+            if (fanfare.age % TICKS_PER_NOTE == 0) {
+                fanfare.play(NOTES.get(fanfare.age / TICKS_PER_NOTE));
             }
             fanfare.age++;
         }
@@ -130,20 +124,6 @@ public final class PuzzleSolveFanfare {
     public static void clear() {
         PENDING.clear();
         PuzzleSolveWatcher.clear();
-    }
-
-    private static List<List<Note>> buildTicks() {
-        int length = ONSETS.getLast().tick() + RING_TICKS;
-        List<List<Note>> due = new ArrayList<>(length);
-        for (int tick = 0; tick < length; tick++) {
-            due.add(List.of());
-        }
-        for (Onset onset : ONSETS) {
-            List<Note> notes = new ArrayList<>(due.get(onset.tick()));
-            notes.addAll(onset.notes());
-            due.set(onset.tick(), List.copyOf(notes));
-        }
-        return List.copyOf(due);
     }
 
     /** A fanfare being played out, note by note, over its {@link #lengthTicks()} ticks. */
