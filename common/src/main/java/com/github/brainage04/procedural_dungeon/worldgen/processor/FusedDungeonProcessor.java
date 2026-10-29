@@ -1,6 +1,6 @@
 package com.github.brainage04.procedural_dungeon.worldgen.processor;
 
-import com.github.brainage04.procedural_dungeon.dungeon.DungeonTier;
+import com.github.brainage04.procedural_dungeon.dungeon.DungeonSpawners;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonBlockRecords;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonGenerationProfiler;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedPlacementContext;
@@ -414,46 +414,14 @@ public class FusedDungeonProcessor implements StructureProcessor {
         Identifier entity = spawnerEntities.get(random.nextInt(spawnerEntities.size()));
         int spawnerTier =
                 blockInfo.nbt() == null ? 1 : blockInfo.nbt().getIntOr(SPAWNER_TIER_TAG, 1);
-        int tierIndex = Math.clamp(spawnerTier, 1, DungeonTier.values().length);
-        DungeonTier tier = DungeonTier.values()[tierIndex - 1];
-        // A room's spawners share the room's mob cap, so a room with many spawners never fills past
-        // it.
         int roomSpawners =
                 blockInfo.nbt() == null
                         ? 1
                         : Math.max(1, blockInfo.nbt().getIntOr(SPAWNER_ROOM_COUNT_TAG, 1));
-        int budget =
-                Math.clamp(tier.spawnerRoomMobCap / roomSpawners, 1, tier.spawnerMaxNearbyEntities);
-
-        CompoundTag nbt = new CompoundTag();
-        nbt.put("components", new CompoundTag());
-        nbt.putInt("MaxNearbyEntities", budget);
-        nbt.putInt("RequiredPlayerRange", tier.spawnerRequiredPlayerRange);
-        nbt.putInt("SpawnCount", tier.spawnerSpawnCount);
-        nbt.put("SpawnData", spawnData(entity, tierIndex));
-        nbt.putInt("MaxSpawnDelay", tier.spawnerMaxSpawnDelay);
-        nbt.putString("id", "minecraft:mob_spawner");
-        nbt.putInt("SpawnRange", tier.spawnerSpawnRange);
-        nbt.putInt("Delay", 0);
-        nbt.putInt("MinSpawnDelay", tier.spawnerMinSpawnDelay);
-        nbt.put("SpawnPotentials", new net.minecraft.nbt.ListTag());
         return new StructureTemplate.StructureBlockInfo(
-                blockInfo.pos(), Blocks.SPAWNER.defaultBlockState(), nbt);
-    }
-
-    /**
-     * The mob to spawn, carrying the dungeon tier: {@link
-     * com.github.brainage04.procedural_dungeon.dungeon.DungeonSpawnerCaps} reads it back from the
-     * spawner's saved data, so a dungeon spawner is recognised after a restart and the area cap
-     * applies to it. The spawned mob ignores the extra tag.
-     */
-    private static CompoundTag spawnData(Identifier entity, int spawnerTier) {
-        CompoundTag spawnData = new CompoundTag();
-        CompoundTag entityTag = new CompoundTag();
-        entityTag.putString("id", entity.toString());
-        entityTag.putInt(SPAWNER_TIER_TAG, spawnerTier);
-        spawnData.put("entity", entityTag);
-        return spawnData;
+                blockInfo.pos(),
+                Blocks.SPAWNER.defaultBlockState(),
+                DungeonSpawners.spawnerTag(entity, spawnerTier, roomSpawners));
     }
 
     private StateClassification classify(BlockState state) {
