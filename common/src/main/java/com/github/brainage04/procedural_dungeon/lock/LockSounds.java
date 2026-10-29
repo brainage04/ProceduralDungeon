@@ -19,7 +19,8 @@ import net.minecraft.world.entity.player.Player;
  *
  * <p>A refusing lock is knocked at most once every {@link
  * DungeonLockManager#REFUSAL_SOUND_INTERVAL_TICKS} ticks for one player, so a held or spammed click
- * is one knock, not a stack of them; the refusal message still appears every time.
+ * is one knock, not a stack of them; the refusal message still appears once for each click, though
+ * a click reaches the server once per hand.
  */
 final class LockSounds {
     /**

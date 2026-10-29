@@ -165,7 +165,9 @@ public final class ProceduralDungeonNeoForge {
     @SubscribeEvent
     public static void useBlock(PlayerInteractEvent.RightClickBlock event) {
         if (event.getLevel() instanceof ServerLevel level) {
-            var result = DungeonLockManager.useBlock(event.getEntity(), level, event.getPos());
+            var result =
+                    DungeonLockManager.useBlock(
+                            event.getEntity(), level, event.getPos(), event.getHand());
             // A refusal is FAIL, which does not consume the action; any non-PASS result must stop
             // vanilla's interaction.
             if (result != InteractionResult.PASS) {

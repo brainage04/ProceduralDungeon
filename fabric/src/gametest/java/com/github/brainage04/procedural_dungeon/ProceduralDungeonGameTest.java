@@ -158,4 +158,9 @@ public final class ProceduralDungeonGameTest {
     public void lockRefusalsKnockOncePerHalfSecond(GameTestHelper helper) {
         DungeonGameTestSuite.lockRefusalsKnockOncePerHalfSecond(helper);
     }
+
+    @GameTest(maxTicks = 100)
+    public void aRefusedClickSaysItsMessageOnce(GameTestHelper helper) {
+        DungeonGameTestSuite.aRefusedClickSaysItsMessageOnce(helper);
+    }
 }
