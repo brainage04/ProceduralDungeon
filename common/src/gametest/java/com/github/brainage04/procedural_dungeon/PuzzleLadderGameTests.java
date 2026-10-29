@@ -196,7 +196,9 @@ public final class PuzzleLadderGameTests {
         List<Lane> clued = reading.lanes().stream().filter(lane -> !fixed(lane)).toList();
         int[] answers = new int[clued.size()];
         for (int i = 0; i < answers.length; i++) answers[i] = clued.get(i).value();
-        if (answers.length >= 3) {
+        // The first tier prints its answer on a sign instead of stating relations, so only the
+        // later tiers carry a clue that has to pin one answer.
+        if (answers.length >= 3 && tier > 1) {
             List<int[]> solutions = PuzzleClue.solutions(reading.clue(), answers.length, reading.domain());
             helper.assertTrue(
                     solutions.size() == 1,

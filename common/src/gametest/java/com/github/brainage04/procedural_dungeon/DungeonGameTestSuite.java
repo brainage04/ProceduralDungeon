@@ -2316,7 +2316,13 @@ public final class DungeonGameTestSuite {
         for (int x : List.of(2, 5, 8)) {
             ChiseledBookShelfBlockEntity shelf =
                     (ChiseledBookShelfBlockEntity) level.getBlockEntity(room.at(x, 3, 11));
-            shelf.setItem(5, new ItemStack(Items.BOOK));
+            if (shelf.getItem(5).isEmpty()) {
+                shelf.setItem(5, new ItemStack(Items.BOOK));
+            } else {
+                // The shelf already holds its last volume; taking it out is the player's touch, and
+                // it changes the shelf's occupancy, so its comparator re-reads the slot.
+                shelf.removeItem(5, 1);
+            }
         }
     }
 

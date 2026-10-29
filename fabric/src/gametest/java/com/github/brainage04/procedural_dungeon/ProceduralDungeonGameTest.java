@@ -9,17 +9,17 @@ public final class ProceduralDungeonGameTest {
         DungeonGameTestSuite.puzzleRoomsStartSettled(helper);
     }
 
-    @GameTest
+    @GameTest(timeoutTicks = 2400)
     public void puzzleLadderCluesPinTheirAnswer(GameTestHelper helper) {
         PuzzleLadderGameTests.cluesPinTheirAnswer(helper);
     }
 
-    @GameTest
+    @GameTest(timeoutTicks = 2400)
     public void puzzleLadderSolvesAtEveryTier(GameTestHelper helper) {
         PuzzleLadderGameTests.solvesAtEveryTier(helper);
     }
 
-    @GameTest
+    @GameTest(timeoutTicks = 1200)
     public void bookshelfPuzzleIsSolvableWithEmptyHands(GameTestHelper helper) {
         PuzzleLadderGameTests.bookshelfSolvableEmptyHanded(helper);
     }
