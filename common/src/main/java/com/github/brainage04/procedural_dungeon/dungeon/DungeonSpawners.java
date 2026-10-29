@@ -10,12 +10,12 @@ import net.minecraft.world.DifficultyInstance;
 /**
  * The spawner block a dungeon room places: its mob cap, its delays, and the mob to spawn.
  *
- * <p>The mob's entity tag carries the dungeon tier beside its id because {@link
- * DungeonSpawnerCaps} reads the tier back from the block entity's saved spawn data. A spawner
- * writes only its {@code SpawnData} and {@code SpawnPotentials} when a chunk saves, so a tier kept
- * anywhere else would be lost on reload. The tier is bookkeeping, not entity configuration: {@link
- * #markerOnlyEntityTag} tells the vanilla spawner so, and keeps it finalizing the mob, which is
- * what gives the mob its vanilla weapon, armour and enchantments.
+ * <p>The mob's entity tag carries the dungeon tier beside its id because {@link DungeonSpawnerCaps}
+ * reads the tier back from the block entity's saved spawn data. A spawner writes only its {@code
+ * SpawnData} and {@code SpawnPotentials} when a chunk saves, so a tier kept anywhere else would be
+ * lost on reload. The tier is bookkeeping, not entity configuration: {@link #markerOnlyEntityTag}
+ * tells the vanilla spawner so, and keeps it finalizing the mob, which is what gives the mob its
+ * vanilla weapon, armour and enchantments.
  */
 public final class DungeonSpawners {
     private DungeonSpawners() {}
