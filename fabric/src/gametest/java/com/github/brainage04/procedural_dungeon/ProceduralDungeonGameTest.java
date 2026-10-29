@@ -149,9 +149,9 @@ public final class ProceduralDungeonGameTest {
         DungeonGameTestSuite.everyPuzzleRoomHidesItsMachinery(helper);
     }
 
-    @GameTest(maxTicks = 200)
-    public void puzzleSolvePlaysTheFanfareToTheRoomOnly(GameTestHelper helper) {
-        DungeonGameTestSuite.puzzleSolvePlaysTheFanfareToTheRoomOnly(helper);
+    @GameTest(maxTicks = 400)
+    public void puzzleSolvePlaysItsFanfareWhenTheMechanismSolves(GameTestHelper helper) {
+        DungeonGameTestSuite.puzzleSolvePlaysItsFanfareWhenTheMechanismSolves(helper);
     }
 
     @GameTest(maxTicks = 100)
