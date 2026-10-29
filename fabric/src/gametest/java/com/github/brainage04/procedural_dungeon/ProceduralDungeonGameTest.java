@@ -5,6 +5,11 @@ import net.minecraft.gametest.framework.GameTestHelper;
 
 public final class ProceduralDungeonGameTest {
     @GameTest
+    public void puzzleRoomsStartSettled(GameTestHelper helper) {
+        DungeonGameTestSuite.puzzleRoomsStartSettled(helper);
+    }
+
+    @GameTest
     public void puzzleLadderCluesPinTheirAnswer(GameTestHelper helper) {
         PuzzleLadderGameTests.cluesPinTheirAnswer(helper);
     }

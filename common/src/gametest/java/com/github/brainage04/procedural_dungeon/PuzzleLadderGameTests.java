@@ -574,6 +574,9 @@ public final class PuzzleLadderGameTests {
                 RandomSource.create(0),
                 LiquidSettings.IGNORE_WATERLOGGING,
                 false);
+        // Settle the circuit as production does, so the room's starting state is the state the
+        // game gives a player rather than a dormant machine.
+        DungeonPuzzleRooms.finishPlacement(level, box);
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         return new Placed(level, puzzle, tier, origin, rotation, box, player);
     }

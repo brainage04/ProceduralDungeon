@@ -1559,6 +1559,32 @@ public final class DungeonGameTestSuite {
     }
 
     /**
+     * A freshly placed puzzle room is unsolved the instant it is placed, with no tick in between.
+     *
+     * <p>This pins the flake this test was added for: placement alone leaves a room's circuit
+     * dormant, and a dormant circuit reads solved for a room whose lane is satisfied at low input
+     * (the sluice's water lane is), so the sluice room could open its chest for a tick or two after
+     * placing. The helper settles the circuit exactly as production does, and this assertion takes
+     * no delay, so a placement that skips that step fails every run instead of once in ninety-five.
+     */
+    public static void puzzleRoomsStartSettled(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        List<PlacedPuzzle> placed = new ArrayList<>();
+        List<String> open = new ArrayList<>();
+        try {
+            for (DungeonPuzzleRooms.Puzzle puzzle : DungeonPuzzleRooms.Puzzle.values()) {
+                PlacedPuzzle room = placePuzzle(helper, puzzle, Rotation.NONE);
+                placed.add(room);
+                if (room.solved()) open.add(puzzle.name());
+            }
+        } finally {
+            placed.forEach(PlacedPuzzle::release);
+        }
+        helper.assertTrue(open.isEmpty(), "A placed puzzle room must be unsolved at once: " + open);
+        helper.succeed();
+    }
+
+    /**
      * Every puzzle room places whole in any rotation: machine rooms hold their chest shut and start
      * unsolved, the parkour and stealth rooms leave theirs open. Their rarities (trims, sherds,
      * discs) are found in no other chest.
@@ -2504,6 +2530,13 @@ public final class DungeonGameTestSuite {
                 RandomSource.create(0),
                 LiquidSettings.IGNORE_WATERLOGGING,
                 false);
+        // Production settles a freshly placed puzzle room (VariantSinglePoolElement and
+        // StagedDungeonJob), which shapes its dust, pokes every component and locks the chest.
+        // Placement alone leaves the circuit dormant, and a dormant circuit reads as a solved one
+        // for any room whose lane is satisfied at low input - the sluice's single lane is - so a
+        // room placed without this can open its chest for a tick or two. That was the flake in
+        // puzzle_rooms_place_whole_and_hold_their_chests. Settle here, as the game does.
+        DungeonPuzzleRooms.finishPlacement(level, box);
         return new PlacedPuzzle(level, puzzle, origin, rotation, box);
     }
 
