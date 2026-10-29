@@ -19,7 +19,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.RandomizableContainer;
-import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
@@ -55,8 +54,7 @@ public final class LootSeedGameTests {
                                     placement.tier(),
                                     placement.depth(),
                                     placement.origin())
-                            .orElseThrow(
-                                    () -> new AssertionError("Layout must compile: " + label));
+                            .orElseThrow(() -> new AssertionError("Layout must compile: " + label));
             placeAsTheJobDoes(level, layout);
             List<Chest> chests = chests(level, layout);
             helper.assertTrue(
@@ -99,8 +97,7 @@ public final class LootSeedGameTests {
             checked += chests.size();
         }
         helper.assertTrue(
-                checked >= 20,
-                "The test must see the chests of a whole dungeon, saw " + checked);
+                checked >= 20, "The test must see the chests of a whole dungeon, saw " + checked);
         helper.succeed();
     }
 
@@ -127,14 +124,17 @@ public final class LootSeedGameTests {
                         4,
                         base.offset(-4608, 0, -4608)),
                 new Placement(
-                        DungeonTheme.COBBLESTONE, DungeonTier.TIER_2, 2, base.offset(6144, 0, 6144)));
+                        DungeonTheme.COBBLESTONE,
+                        DungeonTier.TIER_2,
+                        2,
+                        base.offset(6144, 0, 6144)));
     }
 
     /**
      * Places every piece the way {@link
      * com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonJob} does: a puzzle
-     * room whole, every other piece in parts of one chunk, each part restarting the placement random
-     * from the piece's seed.
+     * room whole, every other piece in parts of one chunk, each part restarting the placement
+     * random from the piece's seed.
      */
     private static void placeAsTheJobDoes(ServerLevel level, StagedDungeonLayout layout) {
         for (StagedDungeonPieceSpec piece : layout.pieces()) {
@@ -190,7 +190,9 @@ public final class LootSeedGameTests {
                 Math.min(box.maxZ(), minZ + 15));
     }
 
-    /** Every container the layout places, read from the templates so nothing in the area is missed. */
+    /**
+     * Every container the layout places, read from the templates so nothing in the area is missed.
+     */
     private static List<Chest> chests(ServerLevel level, StagedDungeonLayout layout) {
         Map<BlockPos, Chest> chests = new LinkedHashMap<>();
         StructureTemplateManager templates = level.getStructureTemplateManager();
