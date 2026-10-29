@@ -2150,8 +2150,7 @@ public final class DungeonGameTestSuite {
                                                 helper.runAfterDelay(
                                                         1,
                                                         () -> {
-                                                            int started =
-                                                                    fanfare(inside).size();
+                                                            int started = fanfare(inside).size();
                                                             helper.assertTrue(
                                                                     started > 0,
                                                                     "Solving the room must start the fanfare, with no click on its chest");
@@ -2159,8 +2158,7 @@ public final class DungeonGameTestSuite {
                                                                     fanfare(nearby).size()
                                                                             == started,
                                                                     "A player just outside the room must hear the fanfare too, heard "
-                                                                            + fanfare(nearby)
-                                                                                    .size()
+                                                                            + fanfare(nearby).size()
                                                                             + " of "
                                                                             + started);
                                                             helper.assertTrue(
@@ -2170,118 +2168,126 @@ public final class DungeonGameTestSuite {
                                                                     seat.getX() + 0.5,
                                                                     seat.getY(),
                                                                     seat.getZ() + 0.5);
-                                                        helper.runAfterDelay(
-                                                                PuzzleSolveFanfare.lengthTicks()
-                                                                        + 3,
-                                                                () -> {
-                                                                    List<ClientboundSoundPacket>
-                                                                            heard = fanfare(inside);
-                                                                    helper.assertTrue(
-                                                                            heard.size() >= 6,
-                                                                            "The fanfare must be a phrase of several rising notes, heard "
-                                                                                    + heard
-                                                                                            .size());
-                                                                    helper.assertTrue(
-                                                                            fanfare(nearby).size()
-                                                                                    == heard.size(),
-                                                                            "Every player in earshot must hear all "
-                                                                                    + heard.size()
-                                                                                    + " notes, the player just outside heard "
-                                                                                    + fanfare(nearby)
-                                                                                            .size());
-                                                                    helper.assertTrue(
-                                                                            heard.getLast()
-                                                                                            .getSound()
-                                                                                            .value()
-                                                                                    == SoundEvents
-                                                                                            .NOTE_BLOCK_PLING
-                                                                                            .value(),
-                                                                            "The fanfare must end on the pling");
-                                                                    int previous = -1;
-                                                                    for (int i = 0;
-                                                                            i < heard.size();
-                                                                            i++) {
-                                                                        ClientboundSoundPacket
-                                                                                note = heard.get(i);
+                                                            helper.runAfterDelay(
+                                                                    PuzzleSolveFanfare.lengthTicks()
+                                                                            + 3,
+                                                                    () -> {
+                                                                        List<ClientboundSoundPacket>
+                                                                                heard =
+                                                                                        fanfare(
+                                                                                                inside);
                                                                         helper.assertTrue(
-                                                                                note.getSource()
-                                                                                        == SoundSource
-                                                                                                .RECORDS,
-                                                                                "The fanfare must sound on the note-block channel, got "
-                                                                                        + note
-                                                                                                .getSource());
-                                                                        if (i < heard.size() - 1) {
+                                                                                heard.size() >= 6,
+                                                                                "The fanfare must be a phrase of several rising notes, heard "
+                                                                                        + heard
+                                                                                                .size());
+                                                                        helper.assertTrue(
+                                                                                fanfare(nearby)
+                                                                                                .size()
+                                                                                        == heard
+                                                                                                .size(),
+                                                                                "Every player in earshot must hear all "
+                                                                                        + heard
+                                                                                                .size()
+                                                                                        + " notes, the player just outside heard "
+                                                                                        + fanfare(
+                                                                                                        nearby)
+                                                                                                .size());
+                                                                        helper.assertTrue(
+                                                                                heard.getLast()
+                                                                                                .getSound()
+                                                                                                .value()
+                                                                                        == SoundEvents
+                                                                                                .NOTE_BLOCK_PLING
+                                                                                                .value(),
+                                                                                "The fanfare must end on the pling");
+                                                                        int previous = -1;
+                                                                        for (int i = 0;
+                                                                                i < heard.size();
+                                                                                i++) {
+                                                                            ClientboundSoundPacket
+                                                                                    note =
+                                                                                            heard
+                                                                                                    .get(
+                                                                                                            i);
                                                                             helper.assertTrue(
-                                                                                    note.getSound()
-                                                                                                    .value()
-                                                                                            == SoundEvents
-                                                                                                    .NOTE_BLOCK_BIT
-                                                                                                    .value(),
+                                                                                    note.getSource()
+                                                                                            == SoundSource
+                                                                                                    .RECORDS,
+                                                                                    "The fanfare must sound on the note-block channel, got "
+                                                                                            + note
+                                                                                                    .getSource());
+                                                                            if (i
+                                                                                    < heard.size()
+                                                                                            - 1) {
+                                                                                helper.assertTrue(
+                                                                                        note.getSound()
+                                                                                                        .value()
+                                                                                                == SoundEvents
+                                                                                                        .NOTE_BLOCK_BIT
+                                                                                                        .value(),
+                                                                                        "Note "
+                                                                                                + i
+                                                                                                + " must be on the bit instrument, got "
+                                                                                                + note
+                                                                                                        .getSound());
+                                                                            }
+                                                                            int pitch =
+                                                                                    noteOf(
+                                                                                            note
+                                                                                                    .getPitch());
+                                                                            helper.assertTrue(
+                                                                                    pitch
+                                                                                            >= previous,
+                                                                                    "The fanfare must rise, never fall: note "
+                                                                                            + pitch
+                                                                                            + " after "
+                                                                                            + previous);
+                                                                            helper.assertTrue(
+                                                                                    Math.abs(
+                                                                                                    NoteBlock
+                                                                                                                    .getPitchFromNote(
+                                                                                                                            pitch)
+                                                                                                            - note
+                                                                                                                    .getPitch())
+                                                                                            < 1e-4,
                                                                                     "Note "
                                                                                             + i
-                                                                                            + " must be on the bit instrument, got "
+                                                                                            + " must be a note-block pitch, got "
                                                                                             + note
-                                                                                                    .getSound());
+                                                                                                    .getPitch());
+                                                                            previous = pitch;
                                                                         }
-                                                                        int pitch =
-                                                                                noteOf(
-                                                                                        note
-                                                                                                .getPitch());
                                                                         helper.assertTrue(
-                                                                                pitch >= previous,
-                                                                                "The fanfare must rise, never fall: note "
-                                                                                        + pitch
-                                                                                        + " after "
-                                                                                        + previous);
+                                                                                PuzzleSolveFanfare
+                                                                                                        .lengthTicks()
+                                                                                                >= 20
+                                                                                        && PuzzleSolveFanfare
+                                                                                                        .lengthTicks()
+                                                                                                <= 30,
+                                                                                "The fanfare must last about a second, lasts "
+                                                                                        + PuzzleSolveFanfare
+                                                                                                .lengthTicks()
+                                                                                        + " ticks");
                                                                         helper.assertTrue(
-                                                                                Math.abs(
-                                                                                                NoteBlock
-                                                                                                                .getPitchFromNote(
-                                                                                                                        pitch)
-                                                                                                        - note
-                                                                                                                .getPitch())
-                                                                                        < 1e-4,
-                                                                                "Note "
-                                                                                        + i
-                                                                                        + " must be a note-block pitch, got "
-                                                                                        + note
-                                                                                                .getPitch());
-                                                                        previous = pitch;
-                                                                    }
-                                                                    helper.assertTrue(
-                                                                            PuzzleSolveFanfare
-                                                                                                    .lengthTicks()
-                                                                                            >= 20
-                                                                                    && PuzzleSolveFanfare
-                                                                                                    .lengthTicks()
-                                                                                            <= 30,
-                                                                            "The fanfare must last about a second, lasts "
-                                                                                    + PuzzleSolveFanfare
-                                                                                            .lengthTicks()
-                                                                                    + " ticks");
-                                                                    helper.assertTrue(
-                                                                            fanfare(outside)
-                                                                                    .isEmpty(),
-                                                                            "A player outside the room must hear no fanfare");
-                                                                    helper.assertTrue(
-                                                                            fanfare(late).isEmpty(),
-                                                                            "A player who joins the room after the solve must hear no fanfare");
-                                                                    // Neither a second solve
-                                                                    // nor the opened chest may
-                                                                    // replay the fanfare.
-                                                                    clear(inside);
-                                                                    clear(nearby);
-                                                                    secondSolveAndChestAreSilent(
-                                                                            helper,
-                                                                            level,
-                                                                            room,
-                                                                            insider,
-                                                                            near,
-                                                                            outsider,
-                                                                            latecomer,
-                                                                            inside,
-                                                                            nearby);
-                                                                });
+                                                                                fanfare(outside)
+                                                                                        .isEmpty(),
+                                                                                "A player outside the room must hear no fanfare");
+                                                                        helper.assertTrue(
+                                                                                fanfare(late)
+                                                                                        .isEmpty(),
+                                                                                "A player who joins the room after the solve must hear no fanfare");
+                                                                        // Neither a second solve
+                                                                        // nor the opened chest may
+                                                                        // replay the fanfare.
+                                                                        clear(inside);
+                                                                        clear(nearby);
+                                                                        secondSolveAndChestAreSilent(
+                                                                                helper, level, room,
+                                                                                insider, near,
+                                                                                outsider, latecomer,
+                                                                                inside, nearby);
+                                                                    });
                                                         }));
                             });
                 });
@@ -2299,7 +2305,9 @@ public final class DungeonGameTestSuite {
         }
     }
 
-    /** Touches a bookshelf's first slot last, which releases the room's mechanism in a few ticks. */
+    /**
+     * Touches a bookshelf's first slot last, which releases the room's mechanism in a few ticks.
+     */
     private static void unsolveBookshelves(ServerLevel level, PlacedPuzzle room) {
         ChiseledBookShelfBlockEntity shelf =
                 (ChiseledBookShelfBlockEntity) level.getBlockEntity(room.at(5, 3, 11));
@@ -2380,7 +2388,9 @@ public final class DungeonGameTestSuite {
                                                         "A second solve must not replay the fanfare");
                                                 helper.assertTrue(
                                                         DungeonLockManager.useBlock(
-                                                                        insider, level, room.chest())
+                                                                        insider,
+                                                                        level,
+                                                                        room.chest())
                                                                 != InteractionResult.FAIL,
                                                         "A solved puzzle must release its chest");
                                                 helper.runAfterDelay(
@@ -2390,10 +2400,7 @@ public final class DungeonGameTestSuite {
                                                                     fanfare(inside).isEmpty(),
                                                                     "Opening the solved chest must not replay the fanfare");
                                                             leaveMockPlayers(
-                                                                    helper,
-                                                                    insider,
-                                                                    near,
-                                                                    outsider,
+                                                                    helper, insider, near, outsider,
                                                                     latecomer);
                                                             room.release();
                                                             helper.succeed();

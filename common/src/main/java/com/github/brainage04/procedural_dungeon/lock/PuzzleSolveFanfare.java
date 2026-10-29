@@ -83,9 +83,9 @@ public final class PuzzleSolveFanfare {
     }
 
     /**
-     * Starts the fanfare for the players who can hear {@code room}: those inside it and those within
-     * {@link #HEARING_RADIUS} blocks of it. Every one of them hears every note; the sound comes from
-     * the room's reward chest at {@code origin}.
+     * Starts the fanfare for the players who can hear {@code room}: those inside it and those
+     * within {@link #HEARING_RADIUS} blocks of it. Every one of them hears every note; the sound
+     * comes from the room's reward chest at {@code origin}.
      */
     static void play(ServerLevel level, BoundingBox room, BlockPos origin) {
         BoundingBox hearing = room.inflatedBy(HEARING_RADIUS);

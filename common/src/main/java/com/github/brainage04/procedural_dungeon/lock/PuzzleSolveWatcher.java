@@ -10,9 +10,8 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 
 /**
- * Watches every puzzle reward chest that a room's mechanism still holds shut, and starts the
- * room's fanfare the moment its mechanism powers the chest: the solve, not the opening of the
- * chest.
+ * Watches every puzzle reward chest that a room's mechanism still holds shut, and starts the room's
+ * fanfare the moment its mechanism powers the chest: the solve, not the opening of the chest.
  *
  * <p>The check is the room's own rule, {@link DungeonPuzzleRooms#isSolved}: one reading of the
  * mechanism's repeater per locked chest per tick, and only for chests in loaded chunks. Nothing is
