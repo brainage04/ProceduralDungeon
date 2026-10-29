@@ -368,4 +368,19 @@ public final class ProceduralDungeonGameTest {
     public void lava_trap_takes_the_theme_and_keeps_its_lava(GameTestHelper helper) {
         LavaTrapGameTests.lavaTrapTakesTheThemeAndKeepsItsLava(helper);
     }
+
+    @GameTest(maxTicks = 400)
+    public void deadEndsBranchesEndInSomethingToReach(GameTestHelper helper) {
+        DeadEndGameTests.layoutsEndEveryBranchInSomething(helper);
+    }
+
+    @GameTest(maxTicks = 200)
+    public void deadEndsLockPlanPointsAtKeptPieces(GameTestHelper helper) {
+        DeadEndGameTests.lockPlanPointsAtKeptPieces(helper);
+    }
+
+    @GameTest(maxTicks = 400)
+    public void deadEndsPrunedSocketsCloseWithSolidBlocks(GameTestHelper helper) {
+        DeadEndGameTests.prunedSocketsCloseWithSolidBlocks(helper);
+    }
 }

@@ -1,8 +1,10 @@
 package com.github.brainage04.procedural_dungeon.neoforge;
 
+import com.github.brainage04.procedural_dungeon.DeadEndGameTests;
 import com.github.brainage04.procedural_dungeon.DungeonGameTestSuite;
 import com.github.brainage04.procedural_dungeon.LockGameTests;
 import com.github.brainage04.procedural_dungeon.ProceduralDungeon;
+import java.util.List;
 import java.util.stream.Stream;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -16,7 +18,8 @@ public final class NeoForgeDungeonGameTests {
 
     @SubscribeEvent
     public static void registerTestFunctions(RegisterEvent event) {
-        Stream.concat(DungeonGameTestSuite.tests().stream(), LockGameTests.tests().stream())
+        Stream.of(DungeonGameTestSuite.tests(), LockGameTests.tests(), DeadEndGameTests.tests())
+                .flatMap(List::stream)
                 .forEach(
                         test ->
                                 event.register(

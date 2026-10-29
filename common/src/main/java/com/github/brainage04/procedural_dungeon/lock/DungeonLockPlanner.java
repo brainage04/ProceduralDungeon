@@ -181,6 +181,26 @@ public final class DungeonLockPlanner {
         return lockedChests;
     }
 
+    /**
+     * Whether {@code piece} holds a block this plan may name: a chest, barrel or iron door. The
+     * layout compiler never removes such a piece, so no lock entry can point at a removed one.
+     */
+    public static boolean holdsChestOrDoor(
+            StagedDungeonPieceSpec piece, StructureTemplateManager templateManager) {
+        if (!(piece.element() instanceof VariantSinglePoolElement variantElement)) {
+            return false;
+        }
+
+        StructureTemplate template = templateManager.getOrCreate(variantElement.templateLocation());
+        StructurePlaceSettings settings = placeSettings(piece);
+        for (Block block : CONTAINER_BLOCKS) {
+            if (!template.filterBlocks(piece.position(), settings, block).isEmpty()) {
+                return true;
+            }
+        }
+        return !template.filterBlocks(piece.position(), settings, Blocks.IRON_DOOR).isEmpty();
+    }
+
     private static List<ChestTarget> findChestTargets(
             StagedDungeonLayout layout, StructureTemplateManager templateManager) {
         ArrayList<ChestTarget> targets = new ArrayList<>();
