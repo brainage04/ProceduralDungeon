@@ -62,7 +62,8 @@ public class LivingEntityMixin {
         if (!callback.getReturnValueZ()) {
             return;
         }
-        if ((Object) this instanceof Mob mob && source.getEntity() instanceof LivingEntity attacker) {
+        if ((Object) this instanceof Mob mob
+                && source.getEntity() instanceof LivingEntity attacker) {
             GuardianCombat.recordHit(level, mob, attacker);
         }
     }

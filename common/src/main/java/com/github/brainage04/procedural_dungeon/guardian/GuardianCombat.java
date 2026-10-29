@@ -9,12 +9,16 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 
 /**
@@ -57,20 +61,37 @@ public final class GuardianCombat {
     /** Upward speed of the miniboss's charge, so it clears a block. */
     public static final double CHARGE_LIFT = 0.3;
 
+    /** Health fraction at or below which a guardian enrages. */
+    public static final float ENRAGE_HEALTH_FRACTION = 0.5F;
+
+    /** Speed an enraged guardian adds, as a share of its base speed. */
+    public static final double ENRAGE_SPEED = 0.3;
+
+    /** Attack damage an enraged guardian adds. */
+    public static final double ENRAGE_DAMAGE = 2.0;
+
+    /** Ticks an enraged guardian waits before it answers again. */
+    public static final int ENRAGED_ANSWER_COOLDOWN_TICKS = 50;
+
+    private static final Identifier ENRAGE_SPEED_ID = ProceduralDungeon.of("guardian_enrage_speed");
+    private static final Identifier ENRAGE_DAMAGE_ID =
+            ProceduralDungeon.of("guardian_enrage_damage");
+
     private static final Map<UUID, State> STATES = new HashMap<>();
 
     private GuardianCombat() {}
 
     /**
-     * Records a hit that landed on {@code guardian} and answers it once the party has landed
-     * enough of them from outside the guardian's own reach. Every guardian hit is seen here, so a
-     * hit from inside its reach clears what was counted: a party that closes in is not answered.
+     * Records a hit that landed on {@code guardian} and answers it once the party has landed enough
+     * of them from outside the guardian's own reach. Every guardian hit is seen here, so a hit from
+     * inside its reach clears what was counted: a party that closes in is not answered.
      */
     public static void recordHit(ServerLevel level, Mob guardian, LivingEntity attacker) {
         Optional<DungeonGuardian> kind = DungeonGuardian.of(guardian);
         if (kind.isEmpty() || guardian.isRemoved()) {
             return;
         }
+        updateEnrage(guardian);
         State state = STATES.computeIfAbsent(guardian.getUUID(), id -> new State());
         long now = level.getGameTime();
         if (guardian.isWithinMeleeAttackRange(attacker)) {
@@ -78,14 +99,14 @@ public final class GuardianCombat {
             return;
         }
         state.outOfReach.addLast(now);
-        while (!state.outOfReach.isEmpty()
-                && state.outOfReach.getFirst() <= now - WINDOW_TICKS) {
+        while (!state.outOfReach.isEmpty() && state.outOfReach.getFirst() <= now - WINDOW_TICKS) {
             state.outOfReach.removeFirst();
         }
         if (state.outOfReach.size() < HITS_TO_ANSWER) {
             return;
         }
-        if (state.answered && now - state.lastAnswer < ANSWER_COOLDOWN_TICKS) {
+        int cooldown = enraged(guardian) ? ENRAGED_ANSWER_COOLDOWN_TICKS : ANSWER_COOLDOWN_TICKS;
+        if (state.answered && now - state.lastAnswer < cooldown) {
             return;
         }
         state.outOfReach.clear();
@@ -96,6 +117,39 @@ public final class GuardianCombat {
         } else {
             charge(guardian);
         }
+    }
+
+    /**
+     * Enrages a guardian down to {@link #ENRAGE_HEALTH_FRACTION} of its health: it moves faster and
+     * hits harder, so a fight that drags on gets more dangerous instead of staying a slow, safe
+     * grind. Both modifiers are transient and re-applied idempotently, so a guardian healed back
+     * above the line loses them again.
+     */
+    public static void updateEnrage(Mob guardian) {
+        AttributeInstance speed = guardian.getAttribute(Attributes.MOVEMENT_SPEED);
+        AttributeInstance damage = guardian.getAttribute(Attributes.ATTACK_DAMAGE);
+        if (speed == null || damage == null) {
+            return;
+        }
+        if (guardian.getHealth() > guardian.getMaxHealth() * ENRAGE_HEALTH_FRACTION) {
+            speed.removeModifier(ENRAGE_SPEED_ID);
+            damage.removeModifier(ENRAGE_DAMAGE_ID);
+            return;
+        }
+        speed.addOrUpdateTransientModifier(
+                new AttributeModifier(
+                        ENRAGE_SPEED_ID,
+                        ENRAGE_SPEED,
+                        AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+        damage.addOrUpdateTransientModifier(
+                new AttributeModifier(
+                        ENRAGE_DAMAGE_ID, ENRAGE_DAMAGE, AttributeModifier.Operation.ADD_VALUE));
+    }
+
+    /** Whether a guardian is enraged, read from the modifier the enrage applies. */
+    public static boolean enraged(Mob guardian) {
+        AttributeInstance speed = guardian.getAttribute(Attributes.MOVEMENT_SPEED);
+        return speed != null && speed.hasModifier(ENRAGE_SPEED_ID);
     }
 
     /** Drops what was recorded for a guardian that is gone. */
@@ -109,8 +163,8 @@ public final class GuardianCombat {
     }
 
     /**
-     * The boss's answer: every player within {@link #SHOCKWAVE_RADIUS} blocks takes
-     * {@code 2 + tier} damage through the normal hurt path and is knocked away from the boss.
+     * The boss's answer: every player within {@link #SHOCKWAVE_RADIUS} blocks takes {@code 2 +
+     * tier} damage through the normal hurt path and is knocked away from the boss.
      */
     private static void shockwave(ServerLevel level, Mob guardian) {
         float damage = SHOCKWAVE_DAMAGE + DungeonGuardian.tier(guardian);

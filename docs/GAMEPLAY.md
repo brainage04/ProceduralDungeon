@@ -30,6 +30,8 @@ The boss and miniboss are placeholders for now:
 
 A guardian's own reach is short, so a party that keeps its distance would never be in danger. Three hits that land while the attacker stands outside its reach, within five seconds, make it answer, at most once every five seconds: the boss fires a soul shockwave that reaches five blocks for 2 plus its tier in damage, and the miniboss charges with Speed and a leap.
 
+A guardian worn down to half its health enrages: it moves 30% faster, hits for two more, and answers a party outside its reach twice as often, so a fight that drags on gets more dangerous instead of turning into a grind.
+
 A boss room's boss shows a boss bar with its name and health to the players standing in that room, so a player learns who the boss is on entering without the room being advertised from outside: the bar appears on entry and goes when the player leaves, when the boss dies, or when the dungeon's records go.
 
 A guardian keeps its custom name, so death messages still name it, but it carries no always-visible name tag: a name tag is drawn from 64 blocks away, through walls, which would give the boss room away before it was entered. `/gamerule procedural_dungeon:guardian_name_tags true` puts the tags back for a dungeon where that does not matter. The rule is read when a guardian spawns, like its health.

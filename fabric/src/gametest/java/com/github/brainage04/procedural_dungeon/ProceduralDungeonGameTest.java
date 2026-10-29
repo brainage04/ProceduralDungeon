@@ -64,6 +64,11 @@ public final class ProceduralDungeonGameTest {
         DungeonGameTestSuite.bossShockwaveAnswersHitsFromOutOfReach(helper);
     }
 
+    @GameTest(maxTicks = 120)
+    public void enragedGuardianGainsSpeedAndDamage(GameTestHelper helper) {
+        DungeonGameTestSuite.enragedGuardianGainsSpeedAndDamage(helper);
+    }
+
     @GameTest
     public void guardiansIgnoreTheirKindsKnockback(GameTestHelper helper) {
         DungeonGameTestSuite.guardiansIgnoreTheirKindsKnockback(helper);

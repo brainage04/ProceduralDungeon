@@ -177,6 +177,10 @@ public final class DungeonGameTestSuite {
                                         DungeonGameTestSuite
                                                 ::bossShockwaveAnswersHitsFromOutOfReach),
                                 new TestCase(
+                                        "enraged_guardian_gains_speed_and_damage",
+                                        DungeonGameTestSuite
+                                                ::enragedGuardianGainsSpeedAndDamage),
+                                new TestCase(
                                         "guardians_ignore_their_kinds_knockback",
                                         DungeonGameTestSuite::guardiansIgnoreTheirKindsKnockback),
                                 new TestCase(
@@ -889,6 +893,63 @@ public final class DungeonGameTestSuite {
                 pieces(layout, DungeonProgressionRooms.BOSS_ROOM).getFirst();
         helper.assertTrue(place(level, layout, bossRoom) == 1, "The boss room piece must place");
         helper.runAfterDelay(1, () -> startFight(helper, bossRoom.boundingBox(), 20, true));
+    }
+
+    /**
+     * A guardian down to half its health enrages: it moves faster and hits harder, so a fight that
+     * drags on gets more dangerous instead of staying a slow, safe grind.
+     */
+    public static void enragedGuardianGainsSpeedAndDamage(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        level.getChunkSource().setSimulationDistance(10);
+        DungeonTier tier = DungeonTier.TIER_3;
+        BlockPos origin = helper.absolutePos(BlockPos.ZERO).offset(7168, 0, 7168);
+        StagedDungeonLayout layout =
+                GenerateDungeonCommand.compileLayout(
+                                level, DungeonTheme.COBBLESTONE, tier, tier.size, origin)
+                        .orElseThrow(() -> new AssertionError("Layout must compile"));
+        StagedDungeonPieceSpec bossRoom =
+                pieces(layout, DungeonProgressionRooms.BOSS_ROOM).getFirst();
+        helper.assertTrue(place(level, layout, bossRoom) == 1, "The boss room piece must place");
+        helper.runAfterDelay(1, () -> enrageFight(helper, bossRoom.boundingBox(), 20));
+    }
+
+    /** Waits for the placed boss room's guardian, then takes it to half health and hits it once. */
+    private static void enrageFight(GameTestHelper helper, BoundingBox room, int ticksLeft) {
+        ServerLevel level = helper.getLevel();
+        List<Mob> guardians =
+                level.getEntitiesOfClass(
+                        Mob.class,
+                        AABB.of(room),
+                        mob -> mob.entityTags().contains(DungeonGuardian.TAG));
+        if (guardians.isEmpty()) {
+            helper.assertTrue(ticksLeft > 0, "The boss room must spawn its guardian");
+            helper.runAfterDelay(1, () -> enrageFight(helper, room, ticksLeft - 1));
+            return;
+        }
+        Mob guardian = guardians.getFirst();
+        ServerPlayer player = GameTestPlayers.mockSurvivalPlayerInLevel(helper);
+        level.getServer().setDifficulty(Difficulty.NORMAL, true);
+        player.getAbilities().invulnerable = false;
+        player.teleportTo(guardian.getX() + 2.0, guardian.getY(), guardian.getZ());
+        double baseSpeed = guardian.getAttributeBaseValue(Attributes.MOVEMENT_SPEED);
+        double baseDamage = guardian.getAttributeBaseValue(Attributes.ATTACK_DAMAGE);
+        guardian.setHealth(guardian.getMaxHealth() * 0.4F);
+        guardian.hurtServer(level, level.damageSources().playerAttack(player), 1.0F);
+        helper.assertTrue(
+                guardian.getAttributeValue(Attributes.MOVEMENT_SPEED) > baseSpeed,
+                "A guardian at 40% health must move faster: base "
+                        + baseSpeed
+                        + ", now "
+                        + guardian.getAttributeValue(Attributes.MOVEMENT_SPEED));
+        helper.assertTrue(
+                guardian.getAttributeValue(Attributes.ATTACK_DAMAGE) >= baseDamage + 2.0,
+                "A guardian at 40% health must hit for 2 more: base "
+                        + baseDamage
+                        + ", now "
+                        + guardian.getAttributeValue(Attributes.ATTACK_DAMAGE));
+        guardian.discard();
+        helper.succeed();
     }
 
     /** Waits for the placed boss room's guardian, then fights it. */
