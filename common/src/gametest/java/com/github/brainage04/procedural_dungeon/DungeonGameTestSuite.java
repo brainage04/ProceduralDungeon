@@ -173,6 +173,9 @@ public final class DungeonGameTestSuite {
                                         "cornered_guardian_can_still_hit_back",
                                         DungeonGameTestSuite::corneredGuardianCanStillHitBack),
                                 new TestCase(
+                                        "guardians_ignore_their_kinds_knockback",
+                                        DungeonGameTestSuite::guardiansIgnoreTheirKindsKnockback),
+                                new TestCase(
                                         "boss_bar_names_the_boss_only_inside_its_room",
                                         DungeonGameTestSuite::bossBarNamesTheBossOnlyInsideItsRoom),
                                 new TestCase(
@@ -844,8 +847,8 @@ public final class DungeonGameTestSuite {
      * A guardian backed into its room's corner is not a risk-free kill. A party member holds just
      * outside the guardian's own melee reach, as the owner did on floors 4 and 5, and the guardian
      * must answer with a hit of its own rather than stand there until it dies. The fight records
-     * the damage the guardian takes, the damage the player takes, the closest the guardian ever
-     * got and the tick it first landed a hit, so a regression reports its own numbers.
+     * the damage the guardian takes, the damage the player takes, the closest the guardian ever got
+     * and the tick it first landed a hit, so a regression reports its own numbers.
      */
     public static void corneredGuardianCanStillHitBack(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
@@ -865,8 +868,7 @@ public final class DungeonGameTestSuite {
     }
 
     /** Waits for the placed boss room's guardian, then fights it in the room's corner. */
-    private static void startCornerFight(
-            GameTestHelper helper, BoundingBox room, int ticksLeft) {
+    private static void startCornerFight(GameTestHelper helper, BoundingBox room, int ticksLeft) {
         ServerLevel level = helper.getLevel();
         List<Mob> guardians =
                 level.getEntitiesOfClass(
@@ -879,8 +881,7 @@ public final class DungeonGameTestSuite {
             return;
         }
         Mob guardian = guardians.getFirst();
-        BlockPos corner =
-                cornerOfRoom(level, DungeonGuardian.home(guardian).orElseThrow());
+        BlockPos corner = cornerOfRoom(level, DungeonGuardian.home(guardian).orElseThrow());
         guardian.teleportTo(corner.getX() + 0.5, corner.getY(), corner.getZ() + 0.5);
         guardian.setDeltaMovement(Vec3.ZERO);
         ServerPlayer player = GameTestPlayers.mockSurvivalPlayerInLevel(helper);
@@ -913,8 +914,8 @@ public final class DungeonGameTestSuite {
     }
 
     /**
-     * The owner's fight: a player holds just outside the guardian's own reach and hits it while
-     * the guardian is backed into a corner, giving ground as the guardian closes.
+     * The owner's fight: a player holds just outside the guardian's own reach and hits it while the
+     * guardian is backed into a corner, giving ground as the guardian closes.
      */
     private static final class CornerFight {
         /** Ticks of fighting before the test gives up. */
@@ -1079,6 +1080,35 @@ public final class DungeonGameTestSuite {
                             + measurement);
             helper.succeed();
         }
+    }
+
+    /**
+     * Each guardian ignores the share of a knock its kind sets: the boss all of it, so a party
+     * cannot shove it into a corner, and the miniboss four fifths.
+     */
+    public static void guardiansIgnoreTheirKindsKnockback(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos base = helper.absolutePos(BlockPos.ZERO).offset(4096, 0, 4096);
+        for (DungeonGuardian kind : DungeonGuardian.values()) {
+            Mob guardian =
+                    kind.spawn(level, base, Rotation.NONE, 1)
+                            .orElseThrow(() -> new AssertionError("A " + kind + " must spawn"));
+            double resistance = guardian.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE);
+            helper.assertTrue(
+                    resistance == kind.knockbackResistance(),
+                    "A "
+                            + kind
+                            + " must ignore "
+                            + kind.knockbackResistance()
+                            + " of a knock, got "
+                            + resistance);
+            guardian.discard();
+        }
+        helper.assertTrue(
+                DungeonGuardian.BOSS.knockbackResistance() == 1.0
+                        && DungeonGuardian.MINIBOSS.knockbackResistance() == 0.8,
+                "The boss must ignore all knockback and the miniboss four fifths");
+        helper.succeed();
     }
 
     /**

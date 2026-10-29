@@ -26,8 +26,8 @@ import net.minecraft.world.level.block.Rotation;
  * #marker()}.
  */
 public enum DungeonGuardian {
-    BOSS("boss", EntityTypes.WITHER_SKELETON, "Dungeon Warden", 60.0, 40.0, true),
-    MINIBOSS("miniboss", EntityTypes.VINDICATOR, "Dungeon Sentinel", 30.0, 15.0, false);
+    BOSS("boss", EntityTypes.WITHER_SKELETON, "Dungeon Warden", 60.0, 40.0, true, 1.0),
+    MINIBOSS("miniboss", EntityTypes.VINDICATOR, "Dungeon Sentinel", 30.0, 15.0, false, 0.8);
 
     public static final String TAG = ProceduralDungeon.MOD_ID + ".guardian";
 
@@ -43,6 +43,7 @@ public enum DungeonGuardian {
     private final double baseHealth;
     private final double healthPerTier;
     private final boolean armored;
+    private final double knockbackResistance;
 
     DungeonGuardian(
             String name,
@@ -50,13 +51,25 @@ public enum DungeonGuardian {
             String displayName,
             double baseHealth,
             double healthPerTier,
-            boolean armored) {
+            boolean armored,
+            double knockbackResistance) {
         this.name = name;
         this.type = type;
         this.displayName = displayName;
         this.baseHealth = baseHealth;
         this.healthPerTier = healthPerTier;
         this.armored = armored;
+        this.knockbackResistance = knockbackResistance;
+    }
+
+    /**
+     * The fraction of a hit's knockback this guardian ignores, 0 to 1. Vanilla scales every knock
+     * by it for a living entity, in any combat mode, so the boss cannot be pushed anywhere and the
+     * miniboss keeps a fifth of each knock: a party can no longer pin a guardian in a corner and
+     * hit it from outside its own reach without an answer.
+     */
+    public double knockbackResistance() {
+        return knockbackResistance;
     }
 
     public String marker() {
@@ -116,6 +129,10 @@ public enum DungeonGuardian {
         AttributeInstance maxHealth = mob.getAttribute(Attributes.MAX_HEALTH);
         if (maxHealth != null) {
             maxHealth.setBaseValue(maxHealth(tier.tier));
+        }
+        AttributeInstance resistance = mob.getAttribute(Attributes.KNOCKBACK_RESISTANCE);
+        if (resistance != null) {
+            resistance.setBaseValue(knockbackResistance);
         }
         mob.setHealth(mob.getMaxHealth());
         equip(mob, EquipmentSlot.MAINHAND, tier.sword);

@@ -60,6 +60,11 @@ public final class ProceduralDungeonGameTest {
     }
 
     @GameTest
+    public void guardiansIgnoreTheirKindsKnockback(GameTestHelper helper) {
+        DungeonGameTestSuite.guardiansIgnoreTheirKindsKnockback(helper);
+    }
+
+    @GameTest
     public void bossBarNamesTheBossOnlyInsideItsRoom(GameTestHelper helper) {
         DungeonGameTestSuite.bossBarNamesTheBossOnlyInsideItsRoom(helper);
     }
