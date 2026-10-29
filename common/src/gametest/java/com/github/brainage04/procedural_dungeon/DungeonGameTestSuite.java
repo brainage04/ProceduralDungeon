@@ -27,6 +27,7 @@ import io.netty.channel.embedded.EmbeddedChannel;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.Random;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -54,6 +55,7 @@ import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.random.Weighted;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -167,6 +169,9 @@ public final class DungeonGameTestSuite {
                                         "placed_boss_room_is_guarded_locked_and_stocked",
                                         DungeonGameTestSuite
                                                 ::placedBossRoomIsGuardedLockedAndStocked),
+                                new TestCase(
+                                        "cornered_guardian_can_still_hit_back",
+                                        DungeonGameTestSuite::corneredGuardianCanStillHitBack),
                                 new TestCase(
                                         "boss_bar_names_the_boss_only_inside_its_room",
                                         DungeonGameTestSuite::bossBarNamesTheBossOnlyInsideItsRoom),
@@ -833,6 +838,247 @@ public final class DungeonGameTestSuite {
 
         boss.discard();
         helper.succeed();
+    }
+
+    /**
+     * A guardian backed into its room's corner is not a risk-free kill. A party member holds just
+     * outside the guardian's own melee reach, as the owner did on floors 4 and 5, and the guardian
+     * must answer with a hit of its own rather than stand there until it dies. The fight records
+     * the damage the guardian takes, the damage the player takes, the closest the guardian ever
+     * got and the tick it first landed a hit, so a regression reports its own numbers.
+     */
+    public static void corneredGuardianCanStillHitBack(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        // A GameTest server's simulation distance is 0, which ticks only the chunks a player stands
+        // in; a real server ticks 10, so the whole room and its guardian keep running.
+        level.getChunkSource().setSimulationDistance(10);
+        DungeonTier tier = DungeonTier.TIER_1;
+        BlockPos origin = helper.absolutePos(BlockPos.ZERO).offset(3072, 0, 3072);
+        StagedDungeonLayout layout =
+                GenerateDungeonCommand.compileLayout(
+                                level, DungeonTheme.COBBLESTONE, tier, tier.size, origin)
+                        .orElseThrow(() -> new AssertionError("Layout must compile"));
+        StagedDungeonPieceSpec bossRoom =
+                pieces(layout, DungeonProgressionRooms.BOSS_ROOM).getFirst();
+        helper.assertTrue(place(level, layout, bossRoom) == 1, "The boss room piece must place");
+        helper.runAfterDelay(1, () -> startCornerFight(helper, bossRoom.boundingBox(), 20));
+    }
+
+    /** Waits for the placed boss room's guardian, then fights it in the room's corner. */
+    private static void startCornerFight(
+            GameTestHelper helper, BoundingBox room, int ticksLeft) {
+        ServerLevel level = helper.getLevel();
+        List<Mob> guardians =
+                level.getEntitiesOfClass(
+                        Mob.class,
+                        AABB.of(room),
+                        mob -> mob.entityTags().contains(DungeonGuardian.TAG));
+        if (guardians.isEmpty()) {
+            helper.assertTrue(ticksLeft > 0, "The boss room must spawn its guardian");
+            helper.runAfterDelay(1, () -> startCornerFight(helper, room, ticksLeft - 1));
+            return;
+        }
+        Mob guardian = guardians.getFirst();
+        BlockPos corner =
+                cornerOfRoom(level, DungeonGuardian.home(guardian).orElseThrow());
+        guardian.teleportTo(corner.getX() + 0.5, corner.getY(), corner.getZ() + 0.5);
+        guardian.setDeltaMovement(Vec3.ZERO);
+        ServerPlayer player = GameTestPlayers.mockSurvivalPlayerInLevel(helper);
+        // A mob refuses to attack a player in a peaceful level or an invulnerable one, and both a
+        // GameTest level's difficulty and a mock player's abilities can be either.
+        level.getServer().setDifficulty(Difficulty.NORMAL, true);
+        player.getAbilities().invulnerable = false;
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DIAMOND_SWORD));
+        player.teleportTo(corner.getX() + 0.5 + 2.7, corner.getY(), corner.getZ() + 0.5);
+        guardian.setTarget(player);
+        level.setChunkForced(corner.getX() >> 4, corner.getZ() >> 4, true);
+        new CornerFight(guardian, player, corner).tick(helper);
+    }
+
+    /** A room's inner corner: walk west, then north, while the floor ahead is open air. */
+    private static BlockPos cornerOfRoom(ServerLevel level, BlockPos from) {
+        BlockPos corner = from;
+        for (int step = 0; step < 32 && openStandingCell(level, corner.west()); step++) {
+            corner = corner.west();
+        }
+        for (int step = 0; step < 32 && openStandingCell(level, corner.north()); step++) {
+            corner = corner.north();
+        }
+        return corner;
+    }
+
+    /** Whether a mob of ordinary height can stand in {@code feet}. */
+    private static boolean openStandingCell(ServerLevel level, BlockPos feet) {
+        return level.getBlockState(feet).isAir() && level.getBlockState(feet.above()).isAir();
+    }
+
+    /**
+     * The owner's fight: a player holds just outside the guardian's own reach and hits it while
+     * the guardian is backed into a corner, giving ground as the guardian closes.
+     */
+    private static final class CornerFight {
+        /** Ticks of fighting before the test gives up. */
+        private static final int LIMIT = 380;
+
+        /** Ticks between full-charge sword hits: a sword's 0.625 s attack cooldown, rounded up. */
+        private static final int HIT_INTERVAL = 13;
+
+        /** The player's sword reach, so a hit is always one a real player could land. */
+        private static final double REACH = 3.0;
+
+        /** Distance from the guardian at which the player gives ground. */
+        private static final double STANDING_DISTANCE = 2.7;
+
+        /** Ground given per tick once the guardian is closer than the player wants. */
+        private static final double STEP_BACK = 0.3;
+
+        /** How far from the corner the player may retreat before the room's far wall stops them. */
+        private static final double ROOM_REACH = 7.5;
+
+        /**
+         * One hit of a diamond sword: its 7 total attack damage. The mock player's own attack
+         * attributes and charge state are not part of what this test measures, so the hit is
+         * applied as the damage and knockback {@code Player.attack} produces.
+         */
+        private static final float PLAYER_DAMAGE = 7.0F;
+
+        /** The extra knock a sprinting full-charge hit adds on top of the base 0.4. */
+        private static final double SPRINT_EXTRA = 0.5;
+
+        /** Harness ticks watched before the fight, to see whether the level ticks the guardian. */
+        private static final int CALIBRATION_TICKS = 5;
+
+        private final Mob guardian;
+        private final ServerPlayer player;
+        private final BlockPos corner;
+        private final Vec3 start;
+        private final float startingPlayerHealth;
+        private final double startingGuardianHealth;
+        private int ticks;
+        private int hits;
+        private int firstPlayerHitTick = -1;
+        private int seenTickCount = -1;
+        private int levelAdvances;
+        private boolean manualTick;
+        private boolean targeted;
+        private double closest = Double.MAX_VALUE;
+        private double moved = 0.0;
+
+        CornerFight(Mob guardian, ServerPlayer player, BlockPos corner) {
+            this.guardian = guardian;
+            this.player = player;
+            this.corner = corner;
+            this.start = guardian.position();
+            this.startingPlayerHealth = player.getHealth();
+            this.startingGuardianHealth = guardian.getHealth();
+        }
+
+        void tick(GameTestHelper helper) {
+            ticks++;
+            if (ticks <= CALIBRATION_TICKS) {
+                observeLevelTick();
+                helper.runAfterDelay(1, () -> tick(helper));
+                return;
+            }
+            if (manualTick) {
+                guardian.tick();
+            }
+            targeted |= guardian.getTarget() == player;
+            moved = Math.max(moved, start.distanceTo(guardian.position()));
+            if (firstPlayerHitTick < 0 && player.getHealth() < startingPlayerHealth) {
+                firstPlayerHitTick = ticks;
+            }
+            double distance = player.distanceTo(guardian);
+            closest = Math.min(closest, distance);
+            if (firstPlayerHitTick >= 0 || !guardian.isAlive() || ticks >= LIMIT) {
+                finish(helper);
+                return;
+            }
+            if (guardian.getTarget() == null) {
+                guardian.setTarget(player);
+            }
+            if (distance <= REACH) {
+                if (ticks % HIT_INTERVAL == 0) {
+                    hit(helper);
+                } else if (distance < STANDING_DISTANCE) {
+                    giveGround();
+                }
+            }
+            helper.runAfterDelay(1, () -> tick(helper));
+        }
+
+        /**
+         * Watches whether the level ticks the guardian by itself, once, before the fight starts: a
+         * GameTest level ticks an entity only where its own chunk tickets make the position
+         * entity-ticking, and a fight driven twice as fast would not measure a server's behaviour.
+         */
+        private void observeLevelTick() {
+            if (seenTickCount >= 0 && guardian.tickCount > seenTickCount) {
+                levelAdvances++;
+            }
+            seenTickCount = guardian.tickCount;
+            if (ticks >= CALIBRATION_TICKS) {
+                manualTick = levelAdvances < CALIBRATION_TICKS - 1;
+            }
+        }
+
+        /**
+         * One sprinting, full-charge sword hit: the damage through the normal hurt path, whose own
+         * knockback is the base 0.4, then the extra half block a sprint hit adds.
+         */
+        private void hit(GameTestHelper helper) {
+            DamageSource source = helper.getLevel().damageSources().playerAttack(player);
+            double dx = player.getX() - guardian.getX();
+            double dz = player.getZ() - guardian.getZ();
+            guardian.hurtServer(helper.getLevel(), source, PLAYER_DAMAGE);
+            guardian.knockback(SPRINT_EXTRA, dx, dz, source, PLAYER_DAMAGE, true);
+            hits++;
+        }
+
+        /** Steps away from the guardian, as a player holding max reach does, up to the far wall. */
+        private void giveGround() {
+            double x = player.getX() + STEP_BACK;
+            if (x > corner.getX() + 0.5 + ROOM_REACH) {
+                return;
+            }
+            player.teleportTo(x, player.getY(), player.getZ());
+        }
+
+        private void finish(GameTestHelper helper) {
+            double damageTaken = startingGuardianHealth - guardian.getHealth();
+            String measurement =
+                    "guardian="
+                            + guardian.getType().toShortString()
+                            + " ticks="
+                            + ticks
+                            + " hits="
+                            + hits
+                            + " guardianDamageTaken="
+                            + Math.round(damageTaken)
+                            + " guardianHealthLeft="
+                            + Math.round(guardian.getHealth())
+                            + " firstPlayerHitTick="
+                            + firstPlayerHitTick
+                            + " levelTickedManually="
+                            + manualTick
+                            + " closest="
+                            + String.format(Locale.ROOT, "%.2f", closest)
+                            + " moved="
+                            + String.format(Locale.ROOT, "%.2f", moved)
+                            + " targeted="
+                            + targeted
+                            + " playerHealth="
+                            + Math.round(player.getHealth());
+            ProceduralDungeon.LOGGER.info("cornered_guardian_fight {}", measurement);
+            helper.assertTrue(
+                    firstPlayerHitTick >= 0,
+                    "A guardian driven into a corner and hit from outside its own reach must still"
+                            + " fight back, but it dealt no damage in "
+                            + ticks
+                            + " ticks: "
+                            + measurement);
+            helper.succeed();
+        }
     }
 
     /**
