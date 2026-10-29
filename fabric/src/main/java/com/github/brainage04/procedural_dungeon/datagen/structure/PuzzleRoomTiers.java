@@ -306,7 +306,10 @@ final class PuzzleRoomTiers {
             int jumps = ladder(tier);
             for (int i = 0; i < jumps; i++) {
                 int column = 4 + (i % 2 == 0 ? 2 : 0);
-                int depth = 3 + (i * 10) / jumps;
+                // From the near lip of the pit to its far lip, one landing per jump. The old
+                // stride overshot the pit from the second tier up, so stones landed in the shell
+                // and the room cost fewer jumps than its tier.
+                int depth = 3 + (i * 6) / (jumps - 1);
                 builder.block(
                         column, 1, depth, i == jumps - 1 ? "minecraft:slime_block" : SUPPORT);
             }

@@ -166,18 +166,22 @@ public final class PuzzleLadderGameTests {
 
     /**
      * The parkour room's effort is its crossing: every stone over the pit is one jump, so the room
-     * must add a stone per tier.
+     * must add a stone per tier. The pit is the room's inner floor, from the wall lip on either
+     * side, so the shell's own floor at the room's edge is not counted as a stone.
      */
     private static int stones(GameTestHelper helper, int tier) {
         ServerLevel level = helper.getLevel();
         StructureTemplate template =
                 level.getStructureTemplateManager().getOrCreate(Puzzle.PARKOUR.template(tier));
+        int width = template.getSize().getX();
         int stones = 0;
         for (StructureTemplate.Palette palette : template.palettes) {
             for (StructureTemplate.StructureBlockInfo info : palette.blocks()) {
                 if (info.pos().getY() == 1
-                        && info.pos().getZ() >= 2
-                        && info.pos().getZ() <= 10
+                        && info.pos().getX() >= 1
+                        && info.pos().getX() <= width - 2
+                        && info.pos().getZ() >= 3
+                        && info.pos().getZ() <= 9
                         && !info.state().is(net.minecraft.world.level.block.Blocks.LAVA)) {
                     stones++;
                 }
