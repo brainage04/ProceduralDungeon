@@ -66,7 +66,10 @@ Hallway end rooms, which branch into 2 hallway rooms and 1 hallway loot room:
 Spawner mobs depend on the theme, and a deeper floor rolls a wider pool of them: every tier spawns the
 theme's own mobs, tier 3 adds the theme's veteran (a husk among the cobblestone undead, a witch in the
 stronghold) at a low weight, and tier 4 adds its heavyweight (a blaze in the nether fortress, a piglin
-brute in the bastion). The pool is a weighted roll, so the theme's signature mob still dominates.
+brute in the bastion). The pool is a weighted roll, so the theme's signature mob still dominates. A deeper floor's mobs also
+carry it on their body: from tier 3 the undead wear one more armour and move 3% faster, from tier 4 two
+more armour and 6% faster, and from tier 4 about one skeleton, spider or blaze in ten spawns with
+Speed and one zombie in ten with Strength.
 
 Hallway loot rooms:
 - Small: 1 chest

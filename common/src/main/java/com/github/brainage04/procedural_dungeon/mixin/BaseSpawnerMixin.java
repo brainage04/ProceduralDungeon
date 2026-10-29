@@ -1,5 +1,6 @@
 package com.github.brainage04.procedural_dungeon.mixin;
 
+import com.github.brainage04.procedural_dungeon.dungeon.DungeonMobEffects;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonSpawnerCaps;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonSpawners;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -85,7 +86,14 @@ public class BaseSpawnerMixin {
             SpawnGroupData groupData,
             Operation<SpawnGroupData> original) {
         int tier = DungeonSpawnerCaps.dungeonTier(this.nextSpawnData);
-        return original.call(
-                mob, level, DungeonSpawners.difficultyFor(difficulty, tier), reason, groupData);
+        SpawnGroupData result =
+                original.call(
+                        mob,
+                        level,
+                        DungeonSpawners.difficultyFor(difficulty, tier),
+                        reason,
+                        groupData);
+        DungeonMobEffects.apply(mob, tier);
+        return result;
     }
 }

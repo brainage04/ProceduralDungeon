@@ -199,6 +199,10 @@ public final class DungeonGameTestSuite {
                                         "every_theme_spawns_a_wide_pool_of_mobs",
                                         DungeonGameTestSuite::everyThemeSpawnsAWidePoolOfMobs),
                                 new TestCase(
+                                        "dungeon_spawner_mobs_gain_family_traits_by_tier",
+                                        DungeonGameTestSuite
+                                                ::dungeonSpawnerMobsGainFamilyTraitsByTier),
+                                new TestCase(
                                         "dungeon_spawners_scale_their_pool_with_the_tier",
                                         DungeonGameTestSuite
                                                 ::dungeonSpawnersScaleTheirPoolWithTheTier),
@@ -1140,6 +1144,73 @@ public final class DungeonGameTestSuite {
         return tag.getCompoundOrEmpty("SpawnData")
                 .getCompoundOrEmpty("entity")
                 .getStringOr("id", "");
+    }
+
+    /**
+     * A dungeon spawner's mobs carry the floor's tier on their body: the undead wear two more
+     * armour and move six percent faster on a top-tier floor than on the first, and about one
+     * skeleton in ten spawns on a tier-4 floor with Speed while none does on a tier-2 floor.
+     */
+    public static void dungeonSpawnerMobsGainFamilyTraitsByTier(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos spawner =
+                darkSpawnerRoom(level, helper.absolutePos(BlockPos.ZERO).offset(1024, 4, 1024));
+        joinMockPlayer(helper, spawner.offset(1, 0, 0));
+        helper.runAfterDelay(3, () -> familyTraits(helper, level, spawner));
+    }
+
+    /** Measures the traits of mobs a spawner rolls at the first and the last tier. */
+    private static void familyTraits(GameTestHelper helper, ServerLevel level, BlockPos spawner) {
+        double armourFirst = Double.MAX_VALUE;
+        double armourTop = Double.MAX_VALUE;
+        double speedFirst = Double.MAX_VALUE;
+        double speedTop = Double.MAX_VALUE;
+        for (int index = 0; index < 8; index++) {
+            Mob first = spawnFromSpawner(level, spawner, "minecraft:zombie", 1);
+            armourFirst = Math.min(armourFirst, first.getAttributeValue(Attributes.ARMOR));
+            speedFirst =
+                    Math.min(speedFirst, first.getAttributeValue(Attributes.MOVEMENT_SPEED));
+            Mob top = spawnFromSpawner(level, spawner, "minecraft:zombie", 5);
+            armourTop = Math.min(armourTop, top.getAttributeValue(Attributes.ARMOR));
+            speedTop = Math.min(speedTop, top.getAttributeValue(Attributes.MOVEMENT_SPEED));
+        }
+        helper.assertTrue(
+                armourTop >= armourFirst + 2.0,
+                "A tier-5 undead must wear 2 more armour than a tier-1 one: tier 1 "
+                        + armourFirst
+                        + ", tier 5 "
+                        + armourTop);
+        helper.assertTrue(
+                speedTop >= speedFirst * 1.05,
+                "A tier-5 undead must move 6% faster than a tier-1 one: tier 1 "
+                        + speedFirst
+                        + ", tier 5 "
+                        + speedTop);
+
+        int sped = 0;
+        for (int index = 0; index < 100; index++) {
+            if (spawnFromSpawner(level, spawner, "minecraft:skeleton", 4)
+                    .hasEffect(MobEffects.SPEED)) {
+                sped++;
+            }
+        }
+        helper.assertTrue(
+                sped >= 2 && sped <= 30,
+                "About one skeleton in ten must spawn with Speed at tier 4, found "
+                        + sped
+                        + " of 100");
+
+        int spedEarly = 0;
+        for (int index = 0; index < 20; index++) {
+            if (spawnFromSpawner(level, spawner, "minecraft:skeleton", 2)
+                    .hasEffect(MobEffects.SPEED)) {
+                spedEarly++;
+            }
+        }
+        helper.assertTrue(
+                spedEarly == 0,
+                "No skeleton may spawn with Speed at tier 2, found " + spedEarly + " of 20");
+        helper.succeed();
     }
 
     /** Waits for the placed boss room's guardian, then fights it. */

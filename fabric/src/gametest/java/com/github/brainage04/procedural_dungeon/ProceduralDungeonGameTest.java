@@ -69,6 +69,11 @@ public final class ProceduralDungeonGameTest {
         DungeonGameTestSuite.enragedGuardianGainsSpeedAndDamage(helper);
     }
 
+    @GameTest(maxTicks = 400)
+    public void dungeonSpawnerMobsGainFamilyTraitsByTier(GameTestHelper helper) {
+        DungeonGameTestSuite.dungeonSpawnerMobsGainFamilyTraitsByTier(helper);
+    }
+
     @GameTest
     public void dungeonSpawnersScaleTheirPoolWithTheTier(GameTestHelper helper) {
         DungeonGameTestSuite.dungeonSpawnersScaleTheirPoolWithTheTier(helper);
