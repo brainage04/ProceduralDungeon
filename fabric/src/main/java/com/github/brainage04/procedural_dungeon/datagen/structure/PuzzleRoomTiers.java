@@ -406,9 +406,7 @@ final class PuzzleRoomTiers {
             }
         }
 
-        private static String[] lines(List<List<String>> groups, int index) {
-            if (index >= groups.size()) return new String[] {"", "", "", ""};
-            List<String> group = groups.get(index);
+        private static String[] lines(List<String> group) {
             return new String[] {
                 group.size() > 0 ? group.get(0) : "",
                 group.size() > 1 ? group.get(1) : "",
