@@ -191,11 +191,10 @@ final class PuzzleRoomTiers {
             List<Lane> lanes = new ArrayList<>();
             for (int i = 0; i < costs.length; i++) {
                 int column = 2 + 3 * i;
-                int answer = i % 2 == 0 ? 1 : 0;
-                // An upward arrow is rotation 7; a turned one points a quarter turn away, so every
-                // frame must be turned either way.
-                int target = answer == 1 ? 7 : 3;
-                int start = Math.floorMod(target - costs[i], 8);
+                int answer = 1;
+                // An upward arrow is rotation 7; every frame starts a quarter turn or two short of
+                // it, so every frame must be turned and the room never starts satisfied.
+                int start = Math.floorMod(7 - costs[i], 8);
                 builder.dataMarker(column, 3, 10, DungeonPuzzleRooms.FRAME_MARKER + start);
                 exactSignalLane(column, 7);
                 laneEnd(column, answer == 1);
@@ -209,10 +208,10 @@ final class PuzzleRoomTiers {
             shell();
             int[] answers =
                     switch (tier) {
-                        case 2 -> new int[] {1, 1, 0};
-                        case 3 -> new int[] {1, 0, 1};
-                        case 4 -> new int[] {1, 1, 0, 1};
-                        default -> new int[] {1, 1, 1, 0};
+                        case 2 -> new int[] {1, 1, 1};
+                        case 3 -> new int[] {1, 1, 1};
+                        case 4 -> new int[] {1, 1, 1, 1};
+                        default -> new int[] {1, 1, 1, 1};
                     };
             List<Integer> moving =
                     switch (tier) {
@@ -242,8 +241,8 @@ final class PuzzleRoomTiers {
             int count = tier == 5 ? 6 : Math.min(ladder(tier), lastLane() / 2);
             for (int i = 0; i < count; i++) {
                 int column = 2 + 2 * i;
-                int answer = i % 2 == 0 ? 1 : 0;
-                targetLane(column, answer == 1);
+                int answer = 1;
+                targetLane(column, true);
                 lanes.add(new Lane(column, "target", answer, 1, false, true));
             }
             if (count < ladder(tier)) {
@@ -261,9 +260,8 @@ final class PuzzleRoomTiers {
             List<Lane> lanes = new ArrayList<>();
             for (int i = 0; i < ladder(tier); i++) {
                 int column = 2 + i;
-                int answer = i % 2 == 0 ? 1 : 0;
-                winchLane(column, answer == 1);
-                lanes.add(new Lane(column, "lever", answer, 1, false, true));
+                winchLane(column, true);
+                lanes.add(new Lane(column, "lever", 1, 1, false, true));
             }
             andGate();
             return finish(lanes, Words.BELLS);
@@ -277,9 +275,8 @@ final class PuzzleRoomTiers {
             lanes.add(new Lane(2, "water", 1, 2, false, false));
             for (int i = 0; i < tier - 1; i++) {
                 int column = 6 + i;
-                int answer = i % 2 == 0 ? 1 : 0;
-                winchLane(column, answer == 1);
-                lanes.add(new Lane(column, "lever", answer, 1, false, true));
+                winchLane(column, true);
+                lanes.add(new Lane(column, "lever", 1, 1, false, true));
             }
             andGate();
             return finish(lanes, Words.WINCHES);
@@ -293,9 +290,8 @@ final class PuzzleRoomTiers {
             lanes.add(new Lane(5, "craft", 1, 10, false, false));
             for (int i = 0; i < tier - 1; i++) {
                 int column = i < 3 ? 2 + i : 4 + i;
-                int answer = i % 2 == 0 ? 1 : 0;
-                winchLane(column, answer == 1);
-                lanes.add(new Lane(column, "lever", answer, 1, false, true));
+                winchLane(column, true);
+                lanes.add(new Lane(column, "lever", 1, 1, false, true));
             }
             andGate();
             return finish(lanes, Words.WINCHES);

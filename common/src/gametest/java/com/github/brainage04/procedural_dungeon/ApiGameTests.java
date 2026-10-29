@@ -178,7 +178,7 @@ public final class ApiGameTests {
         ServerLevel level = helper.getLevel();
         Object[][] golden = {
             {1, 8, 0L, "393fd97911f874bca13f39efb80e6e1cb93aaac10235b614adb478a3a7d8ac07"},
-            {3, 20, 1L, "8faa520c5cb5cdc38993262f4abb3530356874f90a283d1e8ec1853fd4a97ce7"},
+            {3, 20, 1L, "0618b3eafc8033ce8152676ef2f75d2b661e9c29fb5927a02f69e92fa95172b4"},
             {5, 20, 0L, "9053f32386d1c3d853b0dfe2768d47bef41996a7c17ded33bb004ff0ecc32036"}
         };
         for (Object[] row : golden) {

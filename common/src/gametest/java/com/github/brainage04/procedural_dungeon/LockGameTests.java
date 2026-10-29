@@ -330,23 +330,41 @@ public final class LockGameTests {
                     RandomSource.create(0),
                     LiquidSettings.IGNORE_WATERLOGGING,
                     false);
-            BlockPos chest = chestIn(level, box);
-            helper.assertTrue(
-                    DungeonLockManager.isPuzzleLocked(level, chest),
-                    "The targets puzzle must hold its chest shut");
-            BlockPos signal = chest.below();
-            BlockState signalState = level.getBlockState(signal);
-            helper.assertTrue(
-                    !signalState.isAir(), "The targets puzzle's chest must stand on its mechanism");
-            player.gameMode.destroyBlock(signal);
-            helper.assertTrue(
-                    level.getBlockState(signal).equals(signalState),
-                    "A survival player must not mine an unsolved puzzle's mechanism");
-        } finally {
+            // Settle the room and let the chunk tick before reading it, exactly as production
+            // does and as a player arrives: a read on the placing tick can see the terrain before
+            // the piece's own blocks are there, which is what failed this test once as "read air
+            // under the targets chest on tick 0".
+            DungeonPuzzleRooms.finishPlacement(level, box);
+            helper.runAfterDelay(
+                    20,
+                    () -> {
+                        try {
+                            BlockPos chest = chestIn(level, box);
+                            helper.assertTrue(
+                                    DungeonLockManager.isPuzzleLocked(level, chest),
+                                    "The targets puzzle must hold its chest shut");
+                            BlockPos signal = chest.below();
+                            BlockState signalState = level.getBlockState(signal);
+                            helper.assertTrue(
+                                    !signalState.isAir(),
+                                    "The targets puzzle's chest must stand on its mechanism");
+                            player.gameMode.destroyBlock(signal);
+                            helper.assertTrue(
+                                    level.getBlockState(signal).equals(signalState),
+                                    "A survival player must not mine an unsolved puzzle's"
+                                            + " mechanism");
+                        } finally {
+                            remove(player);
+                            forceChunks(level, box, false);
+                        }
+                        helper.succeed();
+                    });
+            return;
+        } catch (RuntimeException | Error failed) {
             remove(player);
             forceChunks(level, box, false);
+            throw failed;
         }
-        helper.succeed();
     }
 
     /** The reward chest a placed puzzle room holds. */
