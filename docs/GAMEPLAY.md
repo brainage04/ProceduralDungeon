@@ -68,16 +68,28 @@ Hallway loot rooms:
 
 ## Puzzle rooms
 
-Puzzle rooms are optional dead ends. Each one holds a reward chest of vanilla rarities found in no other chest: one armour trim template, one or two pottery sherds, and sometimes a music disc, plus tier resources and experience. Except in the parkour and stealth rooms, the chest stands against a wall of reinforced deepslate and stays locked until the puzzle is solved. Redstone sealed behind that wall checks the answer and powers the block under the chest, so breaking in or wiring a torch next to the chest does not open it; the wall is unbroken and leaves no window onto that machine, so the only redstone a player sees is the room's own controls. A sign in each room gives the clue, and every copy of a room has the same answer. Opening a solved room's chest plays a short rising note-block fanfare to everyone standing in the room.
+Puzzle rooms are optional dead ends. Each one holds a reward chest of vanilla rarities found in no other chest: one armour trim template, one or two pottery sherds, and sometimes a music disc, plus tier resources and experience. Except in the parkour and stealth rooms, the chest stands against a wall of reinforced deepslate and stays locked until the puzzle is solved. Redstone sealed behind that wall checks the answer and powers the block under the chest, so breaking in or wiring a torch next to the chest does not open it; the wall is unbroken and leaves no window onto that machine, so the only redstone a player sees is the room's own controls. Opening a solved room's chest plays a short rising note-block fanfare to everyone standing in the room.
 
-- **Frames:** three arrows in item frames; turn every arrow to point straight up.
-- **Bookshelves:** three chiseled bookshelves, each missing its last (bottom-right) book; the last book touched on each shelf must be that one.
-- **Targets:** three targets, each toggling the copper bulb above it; light all three bulbs.
-- **Chord:** five levers, each ringing a note block; only the first, third, and fourth may be on.
-- **Sluice:** a stream behind two piston gates, with a drain beside the channel; open both gates but keep the drain shut, so the water washes away the torch at the end of the channel.
-- **Crafter:** craft Music Disc 5 from the nine fragments in the barrel and press the button; the disc drops into a jukebox and plays.
-- **Parkour:** cross a lava pit on stepping stones and a slime block to reach the chest.
-- **Stealth** (Sculk dungeons only): sculk sensors cover the floor, and the shriekers can summon the Warden. The chest is not locked; reaching it quietly is the puzzle.
+Each family is built per dungeon tier, and the deeper the dungeon, the more the room asks. The control count, the width of the room and the clue all rise with the tier:
+
+| Tier | Required interactions | Room | Clue |
+|---|---|---|---|
+| 1 | 3 | 9 wide | The sign states the answer. |
+| 2 | 4 | 9 wide | Two or three relations, on the back and side signs. |
+| 3 | 5 | 11 wide | Three relations. |
+| 4 | 6 | 13 wide | Relations plus a key sign that renames the two answers. |
+| 5 | 7 | 13 wide | Relations plus a key sign, with the tightest budget. |
+
+A relation is a statement about two or three controls ("the first and third bells must match", "exactly one of the second, third and fourth rings"); the signs never print the answer from tier 2 up. From tier 4 the back sign is a key - the sun marks the raised answer, the moon the lowered one - so a party must read the key before the relations can be used. Every control starts in the state opposite to its answer (an arrow frame may take two or three quarter turns), a wrong input always costs nothing more than putting it back, and the room supplies what its answer needs: a barrel of books beside the shelves, a barrel of arrows beside the targets, nine disc fragments in the crafter's room.
+
+- **Frames:** arrows in item frames; each must point at the sky, or away from it.
+- **Bookshelves:** chiseled bookshelves; each must, or must not, end on its last volume, meaning the last slot the party touched.
+- **Targets:** targets, each toggling the copper bulb above it; the bulb must be lit, or dark.
+- **Chord:** levers, each ringing a note block; which of them may stay raised is the answer.
+- **Sluice:** a stream behind two piston gates, with a drain beside the channel; open both gates but keep the drain shut, so the water washes away the torch at the end of the channel. Valve winches beside the channel carry the clue from the second tier up.
+- **Crafter:** craft Music Disc 5 from the nine fragments in the barrel and press the button; the disc drops into a jukebox and plays. Winches beside the machine carry the clue from the second tier up.
+- **Parkour:** cross a lava pit on stepping stones and a slime block to reach the chest; one more stone for each tier.
+- **Stealth** (Sculk dungeons only): sculk sensors cover the floor, and the shriekers can summon the Warden. The chest is not locked; reaching it quietly is the puzzle. It is not offered in ordinary pools.
 
 # Rewards
 

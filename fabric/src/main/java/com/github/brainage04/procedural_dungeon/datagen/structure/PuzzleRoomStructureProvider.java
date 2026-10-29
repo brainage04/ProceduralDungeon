@@ -65,7 +65,7 @@ public class PuzzleRoomStructureProvider implements DataProvider {
                         StructureBuilder.save(
                                 writer,
                                 room,
-                                structureResolver.file(puzzle.templatePath(tier), "nbt")));
+                                structureResolver.file(puzzle.template(tier), "nbt")));
             }
         }
         return CompletableFuture.allOf(futures.toArray(CompletableFuture[]::new));
