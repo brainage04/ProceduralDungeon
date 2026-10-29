@@ -310,8 +310,7 @@ final class PuzzleRoomTiers {
                 // stride overshot the pit from the second tier up, so stones landed in the shell
                 // and the room cost fewer jumps than its tier.
                 int depth = 3 + (i * 6) / (jumps - 1);
-                builder.block(
-                        column, 1, depth, i == jumps - 1 ? "minecraft:slime_block" : SUPPORT);
+                builder.block(column, 1, depth, i == jumps - 1 ? "minecraft:slime_block" : SUPPORT);
             }
             sign(center, 5, 10, "north", "Mind the gap.");
             return builder.build();
@@ -341,15 +340,13 @@ final class PuzzleRoomTiers {
                     1,
                     9,
                     "minecraft:sculk_shrieker",
-                    properties(
-                            "can_summon", "true", "shrieking", "false", "waterlogged", "false"));
+                    properties("can_summon", "true", "shrieking", "false", "waterlogged", "false"));
             builder.block(
                     lastLane(),
                     1,
                     9,
                     "minecraft:sculk_shrieker",
-                    properties(
-                            "can_summon", "true", "shrieking", "false", "waterlogged", "false"));
+                    properties("can_summon", "true", "shrieking", "false", "waterlogged", "false"));
             return builder.build();
         }
 
@@ -421,23 +418,51 @@ final class PuzzleRoomTiers {
             List<String> lines = new ArrayList<>();
             switch (clause.kind()) {
                 case SAME ->
-                        lines.add("The " + a + " and " + ORDINALS[clause.b()] + " " + words.nouns
-                                + " must match.");
+                        lines.add(
+                                "The "
+                                        + a
+                                        + " and "
+                                        + ORDINALS[clause.b()]
+                                        + " "
+                                        + words.nouns
+                                        + " must match.");
                 case DIFFER ->
-                        lines.add("The " + a + " and " + ORDINALS[clause.b()] + " " + words.nouns
-                                + " must differ.");
+                        lines.add(
+                                "The "
+                                        + a
+                                        + " and "
+                                        + ORDINALS[clause.b()]
+                                        + " "
+                                        + words.nouns
+                                        + " must differ.");
                 case ONE_OF3 -> {
                     lines.add("Exactly one of the " + a + ",");
-                    lines.add(ORDINALS[clause.b()] + " and " + ORDINALS[clause.c()] + " " + words.nouns);
+                    lines.add(
+                            ORDINALS[clause.b()]
+                                    + " and "
+                                    + ORDINALS[clause.c()]
+                                    + " "
+                                    + words.nouns);
                     lines.add("must " + words.yes + ".");
                 }
                 case ANCHOR -> {
                     if (keyed) {
-                        lines.add("The " + a + " " + words.noun + " wears the "
-                                + (clause.value() == 1 ? "sun." : "moon."));
+                        lines.add(
+                                "The "
+                                        + a
+                                        + " "
+                                        + words.noun
+                                        + " wears the "
+                                        + (clause.value() == 1 ? "sun." : "moon."));
                     } else {
-                        lines.add("The " + a + " " + words.noun + " must "
-                                + (clause.value() == 1 ? words.yes : words.no) + ".");
+                        lines.add(
+                                "The "
+                                        + a
+                                        + " "
+                                        + words.noun
+                                        + " must "
+                                        + (clause.value() == 1 ? words.yes : words.no)
+                                        + ".");
                     }
                 }
             }
@@ -642,7 +667,12 @@ final class PuzzleRoomTiers {
             barrel.put("Items", items);
             barrel.putString("id", "minecraft:barrel");
             builder.blockEntity(
-                    x, 2, z, "minecraft:barrel", properties("facing", "up", "open", "false"), barrel);
+                    x,
+                    2,
+                    z,
+                    "minecraft:barrel",
+                    properties("facing", "up", "open", "false"),
+                    barrel);
         }
 
         private void arrowBarrel(int x, int z) {
@@ -652,7 +682,12 @@ final class PuzzleRoomTiers {
             barrel.put("Items", items);
             barrel.putString("id", "minecraft:barrel");
             builder.blockEntity(
-                    x, 2, z, "minecraft:barrel", properties("facing", "up", "open", "false"), barrel);
+                    x,
+                    2,
+                    z,
+                    "minecraft:barrel",
+                    properties("facing", "up", "open", "false"),
+                    barrel);
         }
 
         private void sluiceChannel() {
@@ -704,7 +739,8 @@ final class PuzzleRoomTiers {
                     3,
                     11,
                     "minecraft:crafter",
-                    properties("orientation", "south_up", "crafting", "false", "triggered", "false"),
+                    properties(
+                            "orientation", "south_up", "crafting", "false", "triggered", "false"),
                     crafter);
             builder.block(
                     5,

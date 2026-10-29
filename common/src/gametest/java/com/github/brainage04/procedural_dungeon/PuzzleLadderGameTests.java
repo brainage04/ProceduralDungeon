@@ -1,7 +1,7 @@
 package com.github.brainage04.procedural_dungeon;
 
-import com.github.brainage04.procedural_dungeon.dungeon.DungeonTier;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
+import com.github.brainage04.procedural_dungeon.dungeon.DungeonTier;
 import com.github.brainage04.procedural_dungeon.util.RegistryKeyUtils;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonPuzzleRooms;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonPuzzleRooms.Puzzle;
@@ -10,13 +10,9 @@ import com.github.brainage04.procedural_dungeon.worldgen.structure.PuzzleClue.Cl
 import com.github.brainage04.procedural_dungeon.worldgen.structure.VariantSinglePoolElement;
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Optional;
-import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.locks.LockSupport;
-import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -26,14 +22,12 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.CopperBulbBlock;
 import net.minecraft.world.level.block.LeverBlock;
@@ -58,10 +52,10 @@ import net.minecraft.world.phys.Vec3;
  * own redstone.
  *
  * <p>The measurement is per lane: a lever that starts on the wrong side costs one flip, an arrow
- * frame costs its quarter turns, a shelf costs its one or two touches, a target costs one arrow, and
- * the sluice and crafter rooms cost their fixed two flips and ten interactions. The sum must equal
- * the tier's rung of the ladder and rise with every tier, so a room that keeps the first tier's
- * effort cannot ship.
+ * frame costs its quarter turns, a shelf costs its one or two touches, a target costs one arrow,
+ * and the sluice and crafter rooms cost their fixed two flips and ten interactions. The sum must
+ * equal the tier's rung of the ladder and rise with every tier, so a room that keeps the first
+ * tier's effort cannot ship.
  */
 public final class PuzzleLadderGameTests {
     private static final int SETTLE_TICKS = 40;
@@ -110,9 +104,11 @@ public final class PuzzleLadderGameTests {
                 if (nbt == null) continue;
                 String metadata = nbt.getStringOr("metadata", "");
                 if (metadata.startsWith(PuzzleClue.DOMAIN_MARKER)) {
-                    domain = Integer.parseInt(metadata.substring(PuzzleClue.DOMAIN_MARKER.length()));
+                    domain =
+                            Integer.parseInt(metadata.substring(PuzzleClue.DOMAIN_MARKER.length()));
                 } else if (metadata.startsWith(PuzzleClue.ANSWER_MARKER)) {
-                    String[] parts = metadata.substring(PuzzleClue.ANSWER_MARKER.length()).split("/");
+                    String[] parts =
+                            metadata.substring(PuzzleClue.ANSWER_MARKER.length()).split("/");
                     lanes.add(
                             new Lane(
                                     Integer.parseInt(parts[0]),
@@ -140,7 +136,10 @@ public final class PuzzleLadderGameTests {
             if (puzzle == Puzzle.STEALTH) continue;
             int previous = -1;
             for (int tier = 1; tier <= DungeonPuzzleRooms.TIERS; tier++) {
-                int steps = puzzle == Puzzle.PARKOUR ? stones(helper, tier) : measure(helper, puzzle, tier);
+                int steps =
+                        puzzle == Puzzle.PARKOUR
+                                ? stones(helper, tier)
+                                : measure(helper, puzzle, tier);
                 if (tier == 1) {
                     previous = steps;
                     continue;
@@ -203,10 +202,16 @@ public final class PuzzleLadderGameTests {
         // The first tier prints its answer on a sign instead of stating relations, so only the
         // later tiers carry a clue that has to pin one answer.
         if (answers.length >= 3 && tier > 1) {
-            List<int[]> solutions = PuzzleClue.solutions(reading.clue(), answers.length, reading.domain());
+            List<int[]> solutions =
+                    PuzzleClue.solutions(reading.clue(), answers.length, reading.domain());
             helper.assertTrue(
                     solutions.size() == 1,
-                    puzzle + " tier " + tier + " has " + solutions.size() + " answers from its clue");
+                    puzzle
+                            + " tier "
+                            + tier
+                            + " has "
+                            + solutions.size()
+                            + " answers from its clue");
             helper.assertTrue(
                     java.util.Arrays.equals(solutions.getFirst(), answers),
                     puzzle + " tier " + tier + " does not answer its own clue");
@@ -314,7 +319,8 @@ public final class PuzzleLadderGameTests {
     public static void solvesAtEveryTier(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         List<Placed> rooms = new ArrayList<>();
-        for (Puzzle puzzle : List.of(Puzzle.FRAMES, Puzzle.BOOKSHELVES, Puzzle.TARGETS, Puzzle.CHORD)) {
+        for (Puzzle puzzle :
+                List.of(Puzzle.FRAMES, Puzzle.BOOKSHELVES, Puzzle.TARGETS, Puzzle.CHORD)) {
             for (int tier = 1; tier <= DungeonPuzzleRooms.TIERS; tier++) {
                 rooms.add(place(helper, puzzle, tier));
             }
@@ -342,13 +348,15 @@ public final class PuzzleLadderGameTests {
                                             List<String> stuck = new ArrayList<>();
                                             for (Placed room : rooms) {
                                                 if (!room.solved()) {
-                                                    stuck.add(room.puzzle() + " tier " + room.tier());
+                                                    stuck.add(
+                                                            room.puzzle() + " tier " + room.tier());
                                                 }
                                             }
                                             rooms.forEach(Placed::release);
                                             helper.assertTrue(
                                                     stuck.isEmpty(),
-                                                    "A room must open for its own answer: " + stuck);
+                                                    "A room must open for its own answer: "
+                                                            + stuck);
                                             helper.succeed();
                                         });
                             });
@@ -360,7 +368,8 @@ public final class PuzzleLadderGameTests {
             BoundingBox box = room.box();
             for (int x = box.minX() >> 4; x <= box.maxX() >> 4; x++) {
                 for (int z = box.minZ() >> 4; z <= box.maxZ() >> 4; z++) {
-                    if (!room.level().shouldTickBlocksAt(net.minecraft.world.level.ChunkPos.pack(x, z))) {
+                    if (!room.level()
+                            .shouldTickBlocksAt(net.minecraft.world.level.ChunkPos.pack(x, z))) {
                         LockSupport.parkNanos(50_000_000L);
                         helper.runAfterDelay(1, () -> waitTicking(helper, rooms, then));
                         return;
@@ -385,8 +394,9 @@ public final class PuzzleLadderGameTests {
                 }
                 case "shelf" -> room.shelve(lane.column(), lane.value() == 1);
                 case "target" -> {
-                    boolean lit = level.getBlockState(room.at(lane.column(), 4, 11))
-                            .getValue(CopperBulbBlock.LIT);
+                    boolean lit =
+                            level.getBlockState(room.at(lane.column(), 4, 11))
+                                    .getValue(CopperBulbBlock.LIT);
                     if (lit != (lane.value() == 1)) room.shoot(lane.column());
                 }
                 case "craft" -> {
@@ -416,9 +426,9 @@ public final class PuzzleLadderGameTests {
 
     /**
      * Flips a wall lever the way a player does, so the room's circuit hears the flip. Writing the
-     * lever's {@code powered} state straight into the level is not the same thing: the lever's
-     * own update fires the notes and the components behind its wall, which a bare state write
-     * leaves dormant, and every lever room stayed shut until this used the block's own use path.
+     * lever's {@code powered} state straight into the level is not the same thing: the lever's own
+     * update fires the notes and the components behind its wall, which a bare state write leaves
+     * dormant, and every lever room stayed shut until this used the block's own use path.
      */
     private static void setLever(ServerLevel level, Player player, BlockPos pos, boolean powered) {
         BlockState state = level.getBlockState(pos);
@@ -451,8 +461,10 @@ public final class PuzzleLadderGameTests {
                                     room.box().maxY(),
                                     room.box().maxZ())) {
                         BlockEntity entity = level.getBlockEntity(pos);
-                        if (entity instanceof net.minecraft.world.level.block.entity.BarrelBlockEntity
-                                container) {
+                        if (entity
+                                instanceof
+                                net.minecraft.world.level.block.entity.BarrelBlockEntity
+                                        container) {
                             for (int slot = 0; slot < container.getContainerSize(); slot++) {
                                 if (container.getItem(slot).is(Items.BOOK)) {
                                     barrel = pos.immutable();
@@ -480,14 +492,20 @@ public final class PuzzleLadderGameTests {
             Player player) {
         BlockPos at(int x, int y, int z) {
             return StructureTemplate.calculateRelativePosition(
-                            new StructurePlaceSettings().setRotation(rotation), new BlockPos(x, y, z))
+                            new StructurePlaceSettings().setRotation(rotation),
+                            new BlockPos(x, y, z))
                     .offset(origin);
         }
 
         BlockPos chest() {
             for (BlockPos pos :
                     BlockPos.betweenClosed(
-                            box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
+                            box.minX(),
+                            box.minY(),
+                            box.minZ(),
+                            box.maxX(),
+                            box.maxY(),
+                            box.maxZ())) {
                 if (level.getBlockState(pos).getBlock() instanceof ChestBlock) {
                     return pos.immutable();
                 }
@@ -528,7 +546,8 @@ public final class PuzzleLadderGameTests {
         void shoot(int column) {
             Vec3 from = Vec3.atCenterOf(at(column, 3, 8));
             Vec3 to = Vec3.atCenterOf(at(column, 3, 11));
-            Arrow arrow = new Arrow(level, from.x, from.y, from.z, new ItemStack(Items.ARROW), null);
+            Arrow arrow =
+                    new Arrow(level, from.x, from.y, from.z, new ItemStack(Items.ARROW), null);
             Vec3 direction = to.subtract(from);
             arrow.shoot(direction.x, direction.y, direction.z, 2.0F, 0.0F);
             level.addFreshEntity(arrow);
@@ -548,10 +567,12 @@ public final class PuzzleLadderGameTests {
         ResourceKey<StructureTemplatePool> poolKey =
                 RegistryKeyUtils.create(
                         Registries.TEMPLATE_POOL,
-                        RegistryKeyUtils.getKeyString(DungeonTheme.SCULK, DungeonTier.values()[tier - 1])
+                        RegistryKeyUtils.getKeyString(
+                                        DungeonTheme.SCULK, DungeonTier.values()[tier - 1])
                                 + "/hallway/room");
         StructurePoolElement element =
-                level.registryAccess()
+                level
+                        .registryAccess()
                         .lookupOrThrow(Registries.TEMPLATE_POOL)
                         .getOrThrow(poolKey)
                         .value()
@@ -572,10 +593,10 @@ public final class PuzzleLadderGameTests {
                                                                 + " room pool must offer "
                                                                 + puzzle)));
         int slot = SLOTS.getAndIncrement();
-        BlockPos origin =
-                new BlockPos(RUN_X + 96 * (slot % 16), 100, 12288 + 96 * (slot / 16));
+        BlockPos origin = new BlockPos(RUN_X + 96 * (slot % 16), 100, 12288 + 96 * (slot / 16));
         Rotation rotation = Rotation.values()[slot % 4];
-        BoundingBox box = element.getBoundingBox(level.getStructureTemplateManager(), origin, rotation);
+        BoundingBox box =
+                element.getBoundingBox(level.getStructureTemplateManager(), origin, rotation);
         for (int x = box.minX() >> 4; x <= box.maxX() >> 4; x++) {
             for (int z = box.minZ() >> 4; z <= box.maxZ() >> 4; z++) {
                 level.setChunkForced(x, z, true);

@@ -14,15 +14,16 @@ import java.util.Optional;
  * room's answer is the vector of its lanes' answers.
  *
  * <p>A {@link Clause} is one statement a player reads in the room. It states a relation between
- * lanes, never a lane's own answer, except an anchor, which pins one lane's answer: a room's clue is
- * a set of clauses that together leave exactly one answer. The generator picks the clauses by
+ * lanes, never a lane's own answer, except an anchor, which pins one lane's answer: a room's clue
+ * is a set of clauses that together leave exactly one answer. The generator picks the clauses by
  * checking the whole lane domain ({@link #uniqueClues}), and the GameTest re-checks every shipped
  * room's clue the same way, so a room whose sign under-determines its answer cannot ship.
  *
  * <p>Rooms carry their clue and answer as data markers, metadata on structure blocks that the
- * placement processors drop: {@code procedural_dungeon:puzzle_answer/<lane>/<kind>/<column>/<value>/
- * <steps>}, {@code procedural_dungeon:puzzle_clue/<clause>} and {@code
- * procedural_dungeon:puzzle_domain/<size>}. Only datagen and tests read them.
+ * placement processors drop: {@code
+ * procedural_dungeon:puzzle_answer/<lane>/<kind>/<column>/<value>/ <steps>}, {@code
+ * procedural_dungeon:puzzle_clue/<clause>} and {@code procedural_dungeon:puzzle_domain/<size>}.
+ * Only datagen and tests read them.
  */
 public final class PuzzleClue {
     /** Marker prefix of one lane's answer. */
@@ -80,15 +81,7 @@ public final class PuzzleClue {
 
         /** This clause as marker text, e.g. {@code same/0/2/-1/-1}. */
         public String encode() {
-            return kind.name().toLowerCase(Locale.ROOT)
-                    + "/"
-                    + a
-                    + "/"
-                    + b
-                    + "/"
-                    + c
-                    + "/"
-                    + value;
+            return kind.name().toLowerCase(Locale.ROOT) + "/" + a + "/" + b + "/" + c + "/" + value;
         }
 
         /** The clause {@code text} states, or empty when it is not a clause marker. */
