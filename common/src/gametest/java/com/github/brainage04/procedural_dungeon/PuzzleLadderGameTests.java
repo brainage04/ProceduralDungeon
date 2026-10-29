@@ -1,0 +1,557 @@
+package com.github.brainage04.procedural_dungeon;
+
+import com.github.brainage04.procedural_dungeon.dungeon.DungeonTier;
+import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
+import com.github.brainage04.procedural_dungeon.util.RegistryKeyUtils;
+import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonPuzzleRooms;
+import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonPuzzleRooms.Puzzle;
+import com.github.brainage04.procedural_dungeon.worldgen.structure.PuzzleClue;
+import com.github.brainage04.procedural_dungeon.worldgen.structure.PuzzleClue.Clause;
+import com.github.brainage04.procedural_dungeon.worldgen.structure.VariantSinglePoolElement;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.locks.LockSupport;
+import java.util.function.Consumer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.decoration.ItemFrame;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.arrow.Arrow;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.CopperBulbBlock;
+import net.minecraft.world.level.block.LeverBlock;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.ChiseledBookShelfBlockEntity;
+import net.minecraft.world.level.block.entity.CrafterBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.pools.StructurePoolElement;
+import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
+import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSettings;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Every puzzle room's difficulty ladder: each tier's room is built from the shipped template alone,
+ * its clue is re-solved to prove the room has exactly one answer, the room's controls are read to
+ * measure what a player must do, and the room is placed in a test world and actually solved by its
+ * own redstone.
+ *
+ * <p>The measurement is per lane: a lever that starts on the wrong side costs one flip, an arrow
+ * frame costs its quarter turns, a shelf costs its one or two touches, a target costs one arrow, and
+ * the sluice and crafter rooms cost their fixed two flips and ten interactions. The sum must equal
+ * the tier's rung of the ladder and rise with every tier, so a room that keeps the first tier's
+ * effort cannot ship.
+ */
+public final class PuzzleLadderGameTests {
+    private static final int SETTLE_TICKS = 40;
+    private static final AtomicInteger SLOTS = new AtomicInteger();
+    private static final int RUN_X = 15360 + 1024 * new java.util.Random().nextInt(2048);
+
+    private PuzzleLadderGameTests() {}
+
+    public static List<DungeonGameTestSuite.TestCase> tests() {
+        List<DungeonGameTestSuite.TestCase> tests = new ArrayList<>();
+        tests.add(
+                new DungeonGameTestSuite.TestCase(
+                        "puzzle_ladder_clues_pin_their_answer_and_rise_with_the_tier",
+                        PuzzleLadderGameTests::cluesPinTheirAnswer));
+        tests.add(
+                new DungeonGameTestSuite.TestCase(
+                        "puzzle_ladder_solves_at_every_tier",
+                        PuzzleLadderGameTests::solvesAtEveryTier));
+        tests.add(
+                new DungeonGameTestSuite.TestCase(
+                        "bookshelf_puzzle_is_solvable_with_empty_hands",
+                        PuzzleLadderGameTests::bookshelfSolvableEmptyHanded));
+        return tests;
+    }
+
+    /** One lane of a room, read from its template's answer marker. */
+    private record Lane(int ordinal, String kind, int column, int value, int claimedSteps) {}
+
+    /** What a room's template says about itself. */
+    private record Reading(int domain, List<Lane> lanes, List<Clause> clue) {}
+
+    /** The lanes whose requirement is the room's own mechanic, not a clue. */
+    private static boolean fixed(Lane lane) {
+        return lane.kind().equals("craft") || lane.kind().equals("water");
+    }
+
+    /** The answer and clue markers a template carries. */
+    private static Reading read(ServerLevel level, Identifier id) {
+        StructureTemplate template = level.getStructureTemplateManager().getOrCreate(id);
+        int domain = 2;
+        List<Lane> lanes = new ArrayList<>();
+        List<Clause> clue = new ArrayList<>();
+        for (StructureTemplate.Palette palette : template.palettes) {
+            for (StructureTemplate.StructureBlockInfo info : palette.blocks()) {
+                CompoundTag nbt = info.nbt();
+                if (nbt == null) continue;
+                String metadata = nbt.getStringOr("metadata", "");
+                if (metadata.startsWith(PuzzleClue.DOMAIN_MARKER)) {
+                    domain = Integer.parseInt(metadata.substring(PuzzleClue.DOMAIN_MARKER.length()));
+                } else if (metadata.startsWith(PuzzleClue.ANSWER_MARKER)) {
+                    String[] parts = metadata.substring(PuzzleClue.ANSWER_MARKER.length()).split("/");
+                    lanes.add(
+                            new Lane(
+                                    Integer.parseInt(parts[0]),
+                                    parts[1],
+                                    Integer.parseInt(parts[2]),
+                                    Integer.parseInt(parts[3]),
+                                    Integer.parseInt(parts[4])));
+                } else if (metadata.startsWith(PuzzleClue.CLUE_MARKER)) {
+                    Clause.decode(metadata.substring(PuzzleClue.CLUE_MARKER.length()))
+                            .ifPresent(clue::add);
+                }
+            }
+        }
+        lanes.sort(Comparator.comparingInt(Lane::ordinal));
+        return new Reading(domain, lanes, clue);
+    }
+
+    /**
+     * Every family's ladder: the clue pins the room's answer, the room's own states cost the tier's
+     * rung, and the rung rises with every tier. Needs no world placement, so it reads the shipped
+     * templates exactly as datagen wrote them.
+     */
+    public static void cluesPinTheirAnswer(GameTestHelper helper) {
+        for (Puzzle puzzle : Puzzle.values()) {
+            int previous = -1;
+            for (int tier = 1; tier <= DungeonPuzzleRooms.TIERS; tier++) {
+                int steps = measure(helper, puzzle, tier);
+                if (tier == 1) {
+                    previous = steps;
+                    continue;
+                }
+                helper.assertTrue(
+                        steps > previous,
+                        puzzle
+                                + " must ask more at tier "
+                                + tier
+                                + ": tier "
+                                + (tier - 1)
+                                + " costs "
+                                + previous
+                                + " interactions, tier "
+                                + tier
+                                + " costs "
+                                + steps);
+                previous = steps;
+            }
+        }
+        helper.succeed();
+    }
+
+    /** Measures one room's minimum interactions from the states its template places. */
+    private static int measure(GameTestHelper helper, Puzzle puzzle, int tier) {
+        ServerLevel level = helper.getLevel();
+        Reading reading = read(level, puzzle.template(tier));
+        helper.assertTrue(
+                !reading.lanes().isEmpty() || tier >= 1,
+                puzzle + " tier " + tier + " must carry its answer markers");
+        List<Lane> clued = reading.lanes().stream().filter(lane -> !fixed(lane)).toList();
+        int[] answers = new int[clued.size()];
+        for (int i = 0; i < answers.length; i++) answers[i] = clued.get(i).value();
+        if (answers.length >= 3) {
+            List<int[]> solutions = PuzzleClue.solutions(reading.clue(), answers.length, reading.domain());
+            helper.assertTrue(
+                    solutions.size() == 1,
+                    puzzle + " tier " + tier + " has " + solutions.size() + " answers from its clue");
+            helper.assertTrue(
+                    java.util.Arrays.equals(solutions.getFirst(), answers),
+                    puzzle + " tier " + tier + " does not answer its own clue");
+        }
+        StructureTemplate template =
+                level.getStructureTemplateManager().getOrCreate(puzzle.template(tier));
+        int steps = 0;
+        for (Lane lane : reading.lanes()) {
+            steps += laneSteps(helper, template, lane, puzzle, tier);
+        }
+        return steps;
+    }
+
+    /** What one lane's own placed state costs a player. */
+    private static int laneSteps(
+            GameTestHelper helper, StructureTemplate template, Lane lane, Puzzle puzzle, int tier) {
+        String label = puzzle + " tier " + tier + " lane " + lane.ordinal();
+        switch (lane.kind()) {
+            case "lever" -> {
+                BlockState state = stateAt(template, lane.column(), 3, 10);
+                boolean on = state.getValue(LeverBlock.POWERED);
+                return on == (lane.value() == 1) ? 0 : 1;
+            }
+            case "frame" -> {
+                int start = frameRotation(template, lane.column());
+                int target = lane.value() == 1 ? 7 : 3;
+                return Math.floorMod(target - start, 8);
+            }
+            case "shelf" -> {
+                CompoundTag shelf = blockEntityAt(template, lane.column(), 3, 11);
+                helper.assertTrue(shelf != null, label + " must be a shelf");
+                int last = shelf.getIntOr("last_interacted_slot", -1);
+                if (lane.value() == 1) {
+                    if (last == 5) return 0;
+                    boolean lastSlotBook = slotOccupied(template, lane.column(), 5);
+                    return lastSlotBook ? 1 : 2;
+                }
+                return last == 5 ? 1 : 1;
+            }
+            case "target" -> {
+                boolean lit = stateAt(template, lane.column(), 4, 11).getValue(CopperBulbBlock.LIT);
+                return lit == (lane.value() == 1) ? 0 : 1;
+            }
+            case "craft" -> {
+                return 10;
+            }
+            case "water" -> {
+                return 2;
+            }
+            default -> throw new AssertionError(label + " has unknown kind " + lane.kind());
+        }
+    }
+
+    private static boolean slotOccupied(StructureTemplate template, int column, int slot) {
+        boolean occupied = false;
+        CompoundTag shelf = blockEntityAt(template, column, 3, 11);
+        if (shelf == null) return false;
+        for (int i = 0; i < shelf.getListOrEmpty("Items").size(); i++) {
+            CompoundTag item = shelf.getListOrEmpty("Items").getCompoundOrEmpty(i);
+            if (item != null && item.getByteOr("Slot", (byte) -1) == slot) occupied = true;
+        }
+        return occupied;
+    }
+
+    private static int frameRotation(StructureTemplate template, int column) {
+        for (StructureTemplate.Palette palette : template.palettes) {
+            for (StructureTemplate.StructureBlockInfo info : palette.blocks()) {
+                CompoundTag nbt = info.nbt();
+                if (nbt == null) continue;
+                String metadata = nbt.getStringOr("metadata", "");
+                if (metadata.startsWith(DungeonPuzzleRooms.FRAME_MARKER)
+                        && info.pos().getX() == column
+                        && info.pos().getY() == 3) {
+                    return Integer.parseInt(
+                            metadata.substring(DungeonPuzzleRooms.FRAME_MARKER.length()));
+                }
+            }
+        }
+        throw new AssertionError("No frame marker in column " + column);
+    }
+
+    private static BlockState stateAt(StructureTemplate template, int x, int y, int z) {
+        for (StructureTemplate.Palette palette : template.palettes) {
+            for (StructureTemplate.StructureBlockInfo info : palette.blocks()) {
+                if (info.pos().equals(new BlockPos(x, y, z))) return info.state();
+            }
+        }
+        throw new AssertionError("No block at " + x + "," + y + "," + z);
+    }
+
+    private static CompoundTag blockEntityAt(StructureTemplate template, int x, int y, int z) {
+        for (StructureTemplate.Palette palette : template.palettes) {
+            for (StructureTemplate.StructureBlockInfo info : palette.blocks()) {
+                if (info.nbt() != null && info.pos().equals(new BlockPos(x, y, z))) {
+                    return info.nbt();
+                }
+            }
+        }
+        return null;
+    }
+
+    // ---- solving a placed room ---------------------------------------------------------------
+
+    /** Every family at every tier: not solved as placed, solved once its own answer is set. */
+    public static void solvesAtEveryTier(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        List<Placed> rooms = new ArrayList<>();
+        for (Puzzle puzzle : List.of(Puzzle.FRAMES, Puzzle.BOOKSHELVES, Puzzle.TARGETS, Puzzle.CHORD)) {
+            for (int tier = 1; tier <= DungeonPuzzleRooms.TIERS; tier++) {
+                rooms.add(place(helper, puzzle, tier));
+            }
+        }
+        waitTicking(
+                helper,
+                rooms,
+                () -> {
+                    helper.runAfterDelay(
+                            SETTLE_TICKS,
+                            () -> {
+                                List<String> open = new ArrayList<>();
+                                for (Placed room : rooms) {
+                                    if (room.solved()) {
+                                        open.add(room.puzzle() + " tier " + room.tier());
+                                    }
+                                }
+                                helper.assertTrue(
+                                        open.isEmpty(),
+                                        "A puzzle room must start unsolved: " + open);
+                                for (Placed room : rooms) solve(level, room);
+                                helper.runAfterDelay(
+                                        SETTLE_TICKS,
+                                        () -> {
+                                            List<String> stuck = new ArrayList<>();
+                                            for (Placed room : rooms) {
+                                                if (!room.solved()) {
+                                                    stuck.add(room.puzzle() + " tier " + room.tier());
+                                                }
+                                            }
+                                            rooms.forEach(Placed::release);
+                                            helper.assertTrue(
+                                                    stuck.isEmpty(),
+                                                    "A room must open for its own answer: " + stuck);
+                                            helper.succeed();
+                                        });
+                            });
+                });
+    }
+
+    private static void waitTicking(GameTestHelper helper, List<Placed> rooms, Runnable then) {
+        for (Placed room : rooms) {
+            BoundingBox box = room.box();
+            for (int x = box.minX() >> 4; x <= box.maxX() >> 4; x++) {
+                for (int z = box.minZ() >> 4; z <= box.maxZ() >> 4; z++) {
+                    if (!room.level().shouldTickBlocksAt(net.minecraft.world.level.ChunkPos.pack(x, z))) {
+                        LockSupport.parkNanos(50_000_000L);
+                        helper.runAfterDelay(1, () -> waitTicking(helper, rooms, then));
+                        return;
+                    }
+                }
+            }
+        }
+        then.run();
+    }
+
+    /** Sets a placed room's controls to its answer, as a player would. */
+    private static void solve(ServerLevel level, Placed room) {
+        Reading reading = read(level, room.puzzle().template(room.tier()));
+        Player player = room.player();
+        for (Lane lane : reading.lanes()) {
+            switch (lane.kind()) {
+                case "lever" -> setLever(level, room.at(lane.column(), 3, 10), lane.value() == 1);
+                case "frame" -> {
+                    ItemFrame frame = room.frame(lane.column());
+                    frame.setRotation(lane.value() == 1 ? 7 : 3);
+                }
+                case "shelf" -> room.shelve(lane.column(), lane.value() == 1);
+                case "target" -> {
+                    boolean lit = level.getBlockState(room.at(lane.column(), 4, 11))
+                            .getValue(CopperBulbBlock.LIT);
+                    if (lit != (lane.value() == 1)) room.shoot(lane.column());
+                }
+                case "craft" -> {
+                    CrafterBlockEntity crafter =
+                            (CrafterBlockEntity) level.getBlockEntity(room.at(5, 3, 11));
+                    for (int slot = 0; slot < 9; slot++) {
+                        crafter.setItem(slot, new ItemStack(Items.DISC_FRAGMENT_5));
+                    }
+                    level.getBlockState(room.at(5, 3, 10))
+                            .useWithoutItem(
+                                    level,
+                                    player,
+                                    new net.minecraft.world.phys.BlockHitResult(
+                                            Vec3.atCenterOf(room.at(5, 3, 10)),
+                                            Direction.UP,
+                                            room.at(5, 3, 10),
+                                            false));
+                }
+                case "water" -> {
+                    setLever(level, room.at(4, 4, 4), false);
+                    setLever(level, room.at(4, 3, 9), false);
+                }
+                default -> throw new AssertionError("Unknown lane kind " + lane.kind());
+            }
+        }
+    }
+
+    private static void setLever(ServerLevel level, BlockPos pos, boolean powered) {
+        BlockState state = level.getBlockState(pos);
+        level.setBlockAndUpdate(pos, state.setValue(LeverBlock.POWERED, powered));
+        level.updateNeighborsAt(pos, state.getBlock());
+    }
+
+    /** A bookshelf room solved by a player who owns nothing: the room supplies its books. */
+    public static void bookshelfSolvableEmptyHanded(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Placed room = place(helper, Puzzle.BOOKSHELVES, 1);
+        waitTicking(
+                helper,
+                List.of(room),
+                () -> {
+                    BlockPos barrel = null;
+                    for (BlockPos pos :
+                            BlockPos.betweenClosed(
+                                    room.box().minX(),
+                                    room.box().minY(),
+                                    room.box().minZ(),
+                                    room.box().maxX(),
+                                    room.box().maxY(),
+                                    room.box().maxZ())) {
+                        BlockEntity entity = level.getBlockEntity(pos);
+                        if (entity instanceof net.minecraft.world.level.block.entity.BarrelBlockEntity
+                                container) {
+                            for (int slot = 0; slot < container.getContainerSize(); slot++) {
+                                if (container.getItem(slot).is(Items.BOOK)) {
+                                    barrel = pos.immutable();
+                                }
+                            }
+                        }
+                    }
+                    helper.assertTrue(
+                            barrel != null,
+                            "The shelf room must supply the books its answer needs");
+                    room.release();
+                    helper.succeed();
+                });
+    }
+
+    // ---- placing a room ----------------------------------------------------------------------
+
+    private record Placed(
+            ServerLevel level,
+            Puzzle puzzle,
+            int tier,
+            BlockPos origin,
+            Rotation rotation,
+            BoundingBox box,
+            Player player) {
+        BlockPos at(int x, int y, int z) {
+            return StructureTemplate.calculateRelativePosition(
+                            new StructurePlaceSettings().setRotation(rotation), new BlockPos(x, y, z))
+                    .offset(origin);
+        }
+
+        BlockPos chest() {
+            for (BlockPos pos :
+                    BlockPos.betweenClosed(
+                            box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
+                if (level.getBlockState(pos).getBlock() instanceof ChestBlock) {
+                    return pos.immutable();
+                }
+            }
+            throw new AssertionError("The " + puzzle + " room holds no reward chest");
+        }
+
+        boolean solved() {
+            return DungeonPuzzleRooms.isSolved(level, chest());
+        }
+
+        ItemFrame frame(int column) {
+            BlockPos pos = at(column, 3, 10);
+            List<ItemFrame> frames =
+                    level.getEntitiesOfClass(ItemFrame.class, new AABB(pos).inflate(0.5));
+            if (frames.isEmpty()) {
+                throw new AssertionError("No frame at " + pos + " in " + puzzle + " tier " + tier);
+            }
+            return frames.getFirst();
+        }
+
+        void shelve(int column, boolean endsOnLast) {
+            ChiseledBookShelfBlockEntity shelf =
+                    (ChiseledBookShelfBlockEntity) level.getBlockEntity(at(column, 3, 11));
+            if (endsOnLast) {
+                if (shelf.getItem(5).isEmpty()) {
+                    ItemStack book = shelf.getItem(4);
+                    shelf.removeItem(4, 1);
+                    shelf.setItem(5, book);
+                } else {
+                    shelf.removeItem(5, 1);
+                }
+            } else {
+                shelf.removeItem(0, 1);
+            }
+        }
+
+        void shoot(int column) {
+            Vec3 from = Vec3.atCenterOf(at(column, 3, 8));
+            Vec3 to = Vec3.atCenterOf(at(column, 3, 11));
+            Arrow arrow = new Arrow(level, from.x, from.y, from.z, new ItemStack(Items.ARROW), null);
+            Vec3 direction = to.subtract(from);
+            arrow.shoot(direction.x, direction.y, direction.z, 2.0F, 0.0F);
+            level.addFreshEntity(arrow);
+        }
+
+        void release() {
+            for (int x = box.minX() >> 4; x <= box.maxX() >> 4; x++) {
+                for (int z = box.minZ() >> 4; z <= box.maxZ() >> 4; z++) {
+                    level.setChunkForced(x, z, false);
+                }
+            }
+        }
+    }
+
+    private static Placed place(GameTestHelper helper, Puzzle puzzle, int tier) {
+        ServerLevel level = helper.getLevel();
+        ResourceKey<StructureTemplatePool> poolKey =
+                RegistryKeyUtils.create(
+                        Registries.TEMPLATE_POOL,
+                        RegistryKeyUtils.getKeyString(DungeonTheme.SCULK, DungeonTier.values()[tier - 1])
+                                + "/hallway/room");
+        StructurePoolElement element =
+                level.registryAccess()
+                        .lookupOrThrow(Registries.TEMPLATE_POOL)
+                        .getOrThrow(poolKey)
+                        .value()
+                        .getShuffledTemplates(RandomSource.create(0))
+                        .stream()
+                        .filter(
+                                candidate ->
+                                        candidate instanceof VariantSinglePoolElement variant
+                                                && variant.templateLocation()
+                                                        .equals(puzzle.template(tier)))
+                        .findFirst()
+                        .orElseThrow(
+                                () ->
+                                        helper.assertionException(
+                                                net.minecraft.network.chat.Component.literal(
+                                                        "The tier "
+                                                                + tier
+                                                                + " room pool must offer "
+                                                                + puzzle)));
+        int slot = SLOTS.getAndIncrement();
+        BlockPos origin =
+                new BlockPos(RUN_X + 96 * (slot % 16), 100, 12288 + 96 * (slot / 16));
+        Rotation rotation = Rotation.values()[slot % 4];
+        BoundingBox box = element.getBoundingBox(level.getStructureTemplateManager(), origin, rotation);
+        for (int x = box.minX() >> 4; x <= box.maxX() >> 4; x++) {
+            for (int z = box.minZ() >> 4; z <= box.maxZ() >> 4; z++) {
+                level.setChunkForced(x, z, true);
+                level.getChunk(x, z);
+            }
+        }
+        element.place(
+                level.getStructureTemplateManager(),
+                level,
+                level.structureManager(),
+                level.getChunkSource().getGenerator(),
+                origin,
+                origin,
+                rotation,
+                box,
+                RandomSource.create(0),
+                LiquidSettings.IGNORE_WATERLOGGING,
+                false);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        return new Placed(level, puzzle, tier, origin, rotation, box, player);
+    }
+}

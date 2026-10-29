@@ -1,0 +1,207 @@
+package com.github.brainage04.procedural_dungeon.worldgen.structure;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+
+/**
+ * A puzzle room's clue and answer, as machine-readable statements over its lanes.
+ *
+ * <p>A lane is one control of a puzzle room, numbered from the left of the room's puzzle wall. Its
+ * answer is a small value: {@code 0} or {@code 1} for a lever, a shelf, a target or a gate, and the
+ * same two values for an arrow frame (up or turned away). Every lane must satisfy its machine, so a
+ * room's answer is the vector of its lanes' answers.
+ *
+ * <p>A {@link Clause} is one statement a player reads in the room. It states a relation between
+ * lanes, never a lane's own answer, except an anchor, which pins one lane's answer: a room's clue is
+ * a set of clauses that together leave exactly one answer. The generator picks the clauses by
+ * checking the whole lane domain ({@link #uniqueClues}), and the GameTest re-checks every shipped
+ * room's clue the same way, so a room whose sign under-determines its answer cannot ship.
+ *
+ * <p>Rooms carry their clue and answer as data markers, metadata on structure blocks that the
+ * placement processors drop: {@code procedural_dungeon:puzzle_answer/<lane>/<kind>/<column>/<value>/
+ * <steps>}, {@code procedural_dungeon:puzzle_clue/<clause>} and {@code
+ * procedural_dungeon:puzzle_domain/<size>}. Only datagen and tests read them.
+ */
+public final class PuzzleClue {
+    /** Marker prefix of one lane's answer. */
+    public static final String ANSWER_MARKER = "procedural_dungeon:puzzle_answer/";
+
+    /** Marker prefix of one clause of a room's clue. */
+    public static final String CLUE_MARKER = "procedural_dungeon:puzzle_clue/";
+
+    /** Marker prefix of the number of distinct answers a lane takes (2, or 4 for arrows). */
+    public static final String DOMAIN_MARKER = "procedural_dungeon:puzzle_domain/";
+
+    /** What a clause states about its lanes. */
+    public enum Kind {
+        /** Its two lanes have the same answer. */
+        SAME,
+        /** Its two lanes have different answers. */
+        DIFFER,
+        /** Exactly one of its three lanes has answer 1. */
+        ONE_OF3,
+        /** Its first lane's answer is {@link Clause#value()}. */
+        ANCHOR
+    }
+
+    /**
+     * One statement of a room's clue.
+     *
+     * @param kind what it states
+     * @param a the first lane it names
+     * @param b the second lane, or -1 when unused
+     * @param c the third lane, or -1 when unused
+     * @param value the pinned answer of an {@link Kind#ANCHOR}, or -1
+     */
+    public record Clause(Kind kind, int a, int b, int c, int value) {
+        public boolean holds(int[] answers) {
+            return switch (kind) {
+                case SAME -> answers[a] == answers[b];
+                case DIFFER -> answers[a] != answers[b];
+                case ONE_OF3 ->
+                        (answers[a] == 1 ? 1 : 0)
+                                        + (answers[b] == 1 ? 1 : 0)
+                                        + (answers[c] == 1 ? 1 : 0)
+                                == 1;
+                case ANCHOR -> answers[a] == value;
+            };
+        }
+
+        /** The lane indexes this clause names, in order. */
+        public List<Integer> lanes() {
+            List<Integer> lanes = new ArrayList<>(3);
+            lanes.add(a);
+            if (b >= 0) lanes.add(b);
+            if (c >= 0) lanes.add(c);
+            return lanes;
+        }
+
+        /** This clause as marker text, e.g. {@code same/0/2/-1/-1}. */
+        public String encode() {
+            return kind.name().toLowerCase(Locale.ROOT)
+                    + "/"
+                    + a
+                    + "/"
+                    + b
+                    + "/"
+                    + c
+                    + "/"
+                    + value;
+        }
+
+        /** The clause {@code text} states, or empty when it is not a clause marker. */
+        public static Optional<Clause> decode(String text) {
+            String[] parts = text.split("/");
+            if (parts.length != 5) return Optional.empty();
+            try {
+                Kind kind = Kind.valueOf(parts[0].toUpperCase(Locale.ROOT));
+                return Optional.of(
+                        new Clause(
+                                kind,
+                                Integer.parseInt(parts[1]),
+                                Integer.parseInt(parts[2]),
+                                Integer.parseInt(parts[3]),
+                                Integer.parseInt(parts[4])));
+            } catch (IllegalArgumentException notAClause) {
+                return Optional.empty();
+            }
+        }
+
+        static Clause same(int a, int b) {
+            return new Clause(Kind.SAME, a, b, -1, -1);
+        }
+
+        static Clause differ(int a, int b) {
+            return new Clause(Kind.DIFFER, a, b, -1, -1);
+        }
+
+        static Clause oneOf3(int a, int b, int c) {
+            return new Clause(Kind.ONE_OF3, a, b, c, -1);
+        }
+
+        static Clause anchor(int a, int value) {
+            return new Clause(Kind.ANCHOR, a, -1, -1, value);
+        }
+    }
+
+    private PuzzleClue() {}
+
+    /** Every answer of {@code lanes} lanes over {@code domain} values that satisfies the clue. */
+    public static List<int[]> solutions(List<Clause> clue, int lanes, int domain) {
+        List<int[]> solutions = new ArrayList<>();
+        int[] answer = new int[lanes];
+        collect(clue, answer, 0, domain, solutions);
+        return solutions;
+    }
+
+    private static void collect(
+            List<Clause> clue, int[] answer, int index, int domain, List<int[]> solutions) {
+        if (index == answer.length) {
+            for (Clause clause : clue) {
+                if (!clause.holds(answer)) return;
+            }
+            solutions.add(answer.clone());
+            return;
+        }
+        for (int value = 0; value < domain; value++) {
+            answer[index] = value;
+            collect(clue, answer, index + 1, domain, solutions);
+        }
+    }
+
+    /**
+     * A clause set that leaves {@code answers} as the only answer of its domain, chosen greedily
+     * from the relations and anchors that can be stated about these lanes.
+     *
+     * <p>When no set within {@code fewest} clauses reaches a single answer, anchors are added until
+     * the set does, so the result is always unique.
+     */
+    public static List<Clause> uniqueClues(int[] answers, int domain, int fewest) {
+        List<Clause> candidates = new ArrayList<>();
+        for (int lane = 0; lane < answers.length; lane++) {
+            for (int value = 0; value < domain; value++) {
+                candidates.add(Clause.anchor(lane, value));
+            }
+        }
+        for (int a = 0; a < answers.length; a++) {
+            for (int b = a + 1; b < answers.length; b++) {
+                candidates.add(Clause.same(a, b));
+                if (domain == 2) candidates.add(Clause.differ(a, b));
+            }
+        }
+        if (domain == 2) {
+            for (int a = 0; a < answers.length; a++) {
+                for (int b = a + 1; b < answers.length; b++) {
+                    for (int c = b + 1; c < answers.length; c++) {
+                        candidates.add(Clause.oneOf3(a, b, c));
+                    }
+                }
+            }
+        }
+        List<Clause> chosen = new ArrayList<>();
+        while (solutions(chosen, answers.length, domain).size() > 1) {
+            Clause best = null;
+            int bestSize = Integer.MAX_VALUE;
+            for (Clause candidate : candidates) {
+                if (chosen.contains(candidate)) continue;
+                List<Clause> trial = new ArrayList<>(chosen);
+                trial.add(candidate);
+                int size = solutions(trial, answers.length, domain).size();
+                if (size == 0) continue;
+                // Stop at the first set that reaches one answer once the budget is spent.
+                if (size < bestSize) {
+                    best = candidate;
+                    bestSize = size;
+                }
+            }
+            if (best == null) {
+                throw new IllegalStateException("No clause set pins answer " + List.of(answers));
+            }
+            chosen.add(best);
+            if (chosen.size() >= fewest && bestSize == 1) break;
+        }
+        return chosen;
+    }
+}

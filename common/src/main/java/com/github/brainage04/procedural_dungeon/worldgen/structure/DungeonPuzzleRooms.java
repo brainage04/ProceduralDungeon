@@ -71,8 +71,28 @@ public final class DungeonPuzzleRooms {
             this.id = id;
         }
 
+        /** The room's template at the first tier, the one every earlier dungeon pin used. */
         public Identifier template() {
-            return ProceduralDungeon.of("dungeon/hallway/room/puzzle/" + id);
+            return template(1);
+        }
+
+        /**
+         * The room's template at {@code tier} (1-{@value #TIERS}): the first tier keeps the plain
+         * name, and every later tier has its own template under {@code <id>/tier_<tier>}. A puzzle
+         * room's controls and its clue grow with the tier, so a floor-1 room and a floor-5 room are
+         * different rooms rather than one room offered everywhere.
+         */
+        public Identifier template(int tier) {
+            if (tier < 1 || tier > TIERS) {
+                throw new IllegalArgumentException("Puzzle tier must be 1-" + TIERS + ": " + tier);
+            }
+            return ProceduralDungeon.of(templatePath(tier));
+        }
+
+        /** The path of this room's template at {@code tier}, without the namespace. */
+        public String templatePath(int tier) {
+            String family = "dungeon/hallway/room/puzzle/" + id;
+            return tier == 1 ? family : family + "/tier_" + tier;
         }
 
         /** The room name used for theme room weights. */
@@ -81,10 +101,17 @@ public final class DungeonPuzzleRooms {
         }
     }
 
+    /** How many tiers of each puzzle room exist. */
+    public static final int TIERS = 5;
+
+    /** Whether {@code template} is a puzzle room at any tier. */
     public static boolean isPuzzle(Identifier template) {
+        String path = template.getPath();
         for (Puzzle puzzle : Puzzle.values()) {
-            if (puzzle.template().equals(template)) {
-                return true;
+            for (int tier = 1; tier <= TIERS; tier++) {
+                if (puzzle.templatePath(tier).equals(path)) {
+                    return true;
+                }
             }
         }
         return false;

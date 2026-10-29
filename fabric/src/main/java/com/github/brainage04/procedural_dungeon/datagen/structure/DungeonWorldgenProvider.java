@@ -301,7 +301,12 @@ public class DungeonWorldgenProvider implements DataProvider {
             // weights get it.
             int weight = puzzle == DungeonPuzzleRooms.Puzzle.STEALTH ? 0 : 1;
             addRoomElement(
-                    roomElements, puzzle.roomName(), puzzle.template(), theme, variantId, weight);
+                    roomElements,
+                    puzzle.roomName(),
+                    puzzle.template(tier),
+                    theme,
+                    variantId,
+                    weight);
         }
         addRoomElement(
                 roomElements,
