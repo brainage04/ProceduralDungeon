@@ -5,6 +5,21 @@ import net.minecraft.gametest.framework.GameTestHelper;
 
 public final class ProceduralDungeonGameTest {
     @GameTest
+    public void puzzleLadderCluesPinTheirAnswer(GameTestHelper helper) {
+        PuzzleLadderGameTests.cluesPinTheirAnswer(helper);
+    }
+
+    @GameTest
+    public void puzzleLadderSolvesAtEveryTier(GameTestHelper helper) {
+        PuzzleLadderGameTests.solvesAtEveryTier(helper);
+    }
+
+    @GameTest
+    public void bookshelfPuzzleIsSolvableWithEmptyHands(GameTestHelper helper) {
+        PuzzleLadderGameTests.bookshelfSolvableEmptyHanded(helper);
+    }
+
+    @GameTest
     public void variantCatalogIsStableAndComplete(GameTestHelper helper) {
         DungeonGameTestSuite.variantCatalogIsStableAndComplete(helper);
     }
