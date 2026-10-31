@@ -14,6 +14,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -70,6 +71,13 @@ public final class GuardianCombat {
     /** Attack damage an enraged guardian adds. */
     public static final double ENRAGE_DAMAGE = 2.0;
 
+    /**
+     * The attack damage an enraged guardian's hit may reach: 19 on Hard, where every mob hit is
+     * multiplied by 1.5, is 12.67 of attribute, so a full-health player with no armour survives
+     * any single hit. Normal and Easy hit for less.
+     */
+    public static final double MAX_ENRAGED_ATTACK_DAMAGE = 19.0 / 1.5;
+
     /** Ticks an enraged guardian waits before it answers again. */
     public static final int ENRAGED_ANSWER_COOLDOWN_TICKS = 50;
 
@@ -122,8 +130,11 @@ public final class GuardianCombat {
     /**
      * Enrages a guardian down to {@link #ENRAGE_HEALTH_FRACTION} of its health: it moves faster and
      * hits harder, so a fight that drags on gets more dangerous instead of staying a slow, safe
-     * grind. Both modifiers are transient and re-applied idempotently, so a guardian healed back
-     * above the line loses them again.
+     * grind. Both modifiers are permanent, so they are saved with the guardian and a reload keeps
+     * it enraged, and they are re-applied idempotently, so a guardian healed back above the line
+     * loses them again. The extra damage stops short of {@link #MAX_ENRAGED_ATTACK_DAMAGE}: a
+     * tier-5 guardian already hits for 18 on Hard, so its enrage adds only what keeps one hit from
+     * killing a full-health player who wears nothing.
      */
     public static void updateEnrage(Mob guardian) {
         AttributeInstance speed = guardian.getAttribute(Attributes.MOVEMENT_SPEED);
@@ -136,14 +147,38 @@ public final class GuardianCombat {
             damage.removeModifier(ENRAGE_DAMAGE_ID);
             return;
         }
-        speed.addOrUpdateTransientModifier(
+        speed.addOrReplacePermanentModifier(
                 new AttributeModifier(
                         ENRAGE_SPEED_ID,
                         ENRAGE_SPEED,
                         AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
-        damage.addOrUpdateTransientModifier(
+        damage.removeModifier(ENRAGE_DAMAGE_ID);
+        double bonus = Math.clamp(MAX_ENRAGED_ATTACK_DAMAGE - hitDamage(guardian), 0.0, ENRAGE_DAMAGE);
+        damage.addOrReplacePermanentModifier(
                 new AttributeModifier(
-                        ENRAGE_DAMAGE_ID, ENRAGE_DAMAGE, AttributeModifier.Operation.ADD_VALUE));
+                        ENRAGE_DAMAGE_ID, bonus, AttributeModifier.Operation.ADD_VALUE));
+    }
+
+    /**
+     * The attack damage a guardian hits with before it enrages: its own attribute, and the sword in
+     * its hand whether or not it has ticked since it was armed (the sword's modifier only applies
+     * on the guardian's next tick).
+     */
+    private static double hitDamage(Mob guardian) {
+        double[] sword = {0.0};
+        guardian.getMainHandItem()
+                .forEachModifier(
+                        EquipmentSlotGroup.MAINHAND,
+                        (attribute, modifier, display) -> {
+                            if (attribute.is(Attributes.ATTACK_DAMAGE)
+                                    && modifier.operation()
+                                            == AttributeModifier.Operation.ADD_VALUE) {
+                                sword[0] += modifier.amount();
+                            }
+                        });
+        return Math.max(
+                guardian.getAttributeValue(Attributes.ATTACK_DAMAGE),
+                guardian.getAttributeBaseValue(Attributes.ATTACK_DAMAGE) + sword[0]);
     }
 
     /** Whether a guardian is enraged, read from the modifier the enrage applies. */

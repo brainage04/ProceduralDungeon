@@ -9,4 +9,9 @@ public final class GuardianAnswerGameTest {
     public void bossShockwavePushesPlayersAwayFromTheBoss(GameTestHelper helper) {
         GuardianAnswerGameTests.bossShockwavePushesPlayersAwayFromTheBoss(helper);
     }
+
+    @GameTest(maxTicks = 400)
+    public void enragedGuardiansNeverKillAFullHealthPlayerInOneHit(GameTestHelper helper) {
+        GuardianAnswerGameTests.enragedGuardiansNeverKillAFullHealthPlayerInOneHit(helper);
+    }
 }

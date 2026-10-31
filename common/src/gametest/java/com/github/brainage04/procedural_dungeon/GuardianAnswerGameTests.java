@@ -4,6 +4,7 @@ import com.github.brainage04.procedural_dungeon.guardian.DungeonGuardian;
 import com.github.brainage04.procedural_dungeon.guardian.GuardianCombat;
 import java.util.List;
 import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
@@ -28,7 +29,8 @@ public final class GuardianAnswerGameTests {
     private GuardianAnswerGameTests() {}
 
     public static List<DungeonGameTestSuite.TestCase> tests() {
-        return List.of(new DungeonGameTestSuite.TestCase("boss_shockwave_pushes_players_away_from_the_boss", GuardianAnswerGameTests::bossShockwavePushesPlayersAwayFromTheBoss));
+        return List.of(new DungeonGameTestSuite.TestCase("boss_shockwave_pushes_players_away_from_the_boss", GuardianAnswerGameTests::bossShockwavePushesPlayersAwayFromTheBoss),
+                new DungeonGameTestSuite.TestCase("enraged_guardians_never_kill_a_full_health_player_in_one_hit", GuardianAnswerGameTests::enragedGuardiansNeverKillAFullHealthPlayerInOneHit));
     }
 
     /**
@@ -67,6 +69,77 @@ public final class GuardianAnswerGameTests {
                 });
     }
 
+    /**
+     * An enraged guardian's hit stops short of killing a full-health player who wears nothing, on
+     * Hard where every mob hit is half as much again: a tier-5 miniboss hits for 18 there before
+     * it enrages, and +2 attack damage on top was 21. Each kind at each tier is enraged, ticked so
+     * its sword's modifier applies, and made to hit a player at 20 health.
+     */
+    public static void enragedGuardiansNeverKillAFullHealthPlayerInOneHit(GameTestHelper helper) {
+        withPlayer(
+                helper,
+                player -> {
+                    ServerLevel level = helper.getLevel();
+                    level.getServer().setDifficulty(Difficulty.HARD, true);
+                    for (DungeonGuardian kind : DungeonGuardian.values()) {
+                        for (int tier = 1; tier <= 5; tier++) {
+                            Mob guardian = spawn(helper, kind, tier);
+                            guardian.tick();
+                            float calm = hitDamage(level, guardian, player);
+                            guardian.setHealth(guardian.getMaxHealth() * 0.4F);
+                            GuardianCombat.updateEnrage(guardian);
+                            helper.assertTrue(
+                                    GuardianCombat.enraged(guardian),
+                                    "A " + kind + " at 40% health must be enraged");
+                            float enraged = hitDamage(level, guardian, player);
+                            helper.assertTrue(
+                                    enraged <= 19.0F,
+                                    "An enraged tier-"
+                                            + tier
+                                            + " "
+                                            + kind
+                                            + " must not kill a full-health player in one hit on"
+                                            + " Hard, but it hits for "
+                                            + enraged);
+                            helper.assertTrue(
+                                    enraged >= calm,
+                                    "An enraged tier-"
+                                            + tier
+                                            + " "
+                                            + kind
+                                            + " must hit at least as hard as it did before: "
+                                            + calm
+                                            + " then "
+                                            + enraged);
+                            if (tier == 1) {
+                                helper.assertTrue(
+                                        enraged >= calm + 3.0F,
+                                        "A tier-1 "
+                                                + kind
+                                                + " has room under the cap, so its enrage must add"
+                                                + " its full 2 attack damage (3 on Hard): "
+                                                + calm
+                                                + " then "
+                                                + enraged);
+                            }
+                            guardian.discard();
+                        }
+                    }
+                    level.getServer().setDifficulty(Difficulty.NORMAL, true);
+                    helper.succeed();
+                });
+    }
+
+    /** The health one hit from {@code guardian} takes off a full-health player standing next to it. */
+    private static float hitDamage(ServerLevel level, Mob guardian, ServerPlayer player) {
+        player.teleportTo(guardian.getX() + NEAR, guardian.getY(), guardian.getZ());
+        player.setHealth(20.0F);
+        player.invulnerableTime = 0;
+        player.removeAllEffects();
+        guardian.doHurtTarget(level, player);
+        return 20.0F - player.getHealth();
+    }
+
     /** Reports {@code hits} hits on {@code guardian} from {@code player}, who stands outside its reach. */
     private static void hitFromOutOfReach(
             GameTestHelper helper, Mob guardian, ServerPlayer player, int hits) {
@@ -96,17 +169,26 @@ public final class GuardianAnswerGameTests {
             DungeonGuardian kind,
             int tier,
             BiConsumer<Mob, ServerPlayer> body) {
-        ServerLevel level = helper.getLevel();
-        level.getServer().setDifficulty(Difficulty.NORMAL, true);
+        withPlayer(helper, player -> body.accept(spawn(helper, kind, tier), player));
+    }
+
+    /** Runs {@code body} with a vulnerable survival player, once the world is on Normal. */
+    private static void withPlayer(GameTestHelper helper, Consumer<ServerPlayer> body) {
+        helper.getLevel().getServer().setDifficulty(Difficulty.NORMAL, true);
         ServerPlayer player = GameTestPlayers.mockSurvivalPlayerInLevel(helper);
         player.getAbilities().invulnerable = false;
+        whenVulnerable(helper, player, 0, () -> body.accept(player));
+    }
+
+    /** A tier-{@code tier} guardian of {@code kind} with no AI and no gravity, where it is put. */
+    private static Mob spawn(GameTestHelper helper, DungeonGuardian kind, int tier) {
         BlockPos pos = helper.absolutePos(new BlockPos(1, 2, 1));
         Mob guardian =
-                kind.spawn(level, pos, Rotation.NONE, tier)
+                kind.spawn(helper.getLevel(), pos, Rotation.NONE, tier)
                         .orElseThrow(() -> new AssertionError("A " + kind + " must spawn"));
         guardian.setNoAi(true);
         guardian.setNoGravity(true);
-        whenVulnerable(helper, player, 0, () -> body.accept(guardian, player));
+        return guardian;
     }
 
     /**
