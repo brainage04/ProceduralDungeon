@@ -33,6 +33,7 @@ import java.util.Random;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.locks.LockSupport;
 import java.util.function.Consumer;
+import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -93,7 +94,10 @@ import net.minecraft.world.inventory.GrindstoneMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.Consumable;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.item.component.ItemLore;
+import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
@@ -198,6 +202,10 @@ public final class DungeonGameTestSuite {
                                         "boss_rewards_are_exclusive_and_relics_keep_base_stats",
                                         DungeonGameTestSuite
                                                 ::bossRewardsAreExclusiveAndRelicsKeepBaseStats),
+                                new TestCase(
+                                        "feast_lore_states_its_tier_and_buff_durations",
+                                        DungeonGameTestSuite
+                                                ::feastLoreStatesItsTierAndBuffDurations),
                                 new TestCase(
                                         "over_max_books_apply_through_anvils",
                                         DungeonGameTestSuite::overMaxBooksApplyThroughAnvils),
@@ -1244,6 +1252,113 @@ public final class DungeonGameTestSuite {
                     "64 tier %d boss chests must include a Warden's Cleaver".formatted(tier.tier));
         }
         helper.succeed();
+    }
+
+    /**
+     * A Victor's Feast's lore names the tier it came from and states every buff with the duration
+     * the consumable applies, so a feast from a deeper dungeon reads its own longer buffs.
+     */
+    public static void feastLoreStatesItsTierAndBuffDurations(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        LootParams params =
+                new LootParams.Builder(level)
+                        .withParameter(LootContextParams.ORIGIN, helper.absoluteVec(Vec3.ZERO))
+                        .create(LootContextParamSets.CHEST);
+        List<Integer> statedBuffs = new ArrayList<>();
+        for (DungeonTier tier : DungeonTier.values()) {
+            LootTable bossRoom =
+                    level.getServer()
+                            .reloadableRegistries()
+                            .getLootTable(
+                                    ResourceKey.create(
+                                            Registries.LOOT_TABLE,
+                                            ProceduralDungeon.of(
+                                                    "boss_room/tier_%d".formatted(tier.tier))));
+            ItemStack feast =
+                    bossRoom.getRandomItems(params, RandomSource.create(tier.tier)).stream()
+                            .filter(stack -> stack.is(Items.GOLDEN_CARROT))
+                            .findFirst()
+                            .orElseThrow(
+                                    () ->
+                                            new AssertionError(
+                                                    "A tier %d boss chest must hold Victor's Feast"
+                                                            .formatted(tier.tier)));
+            List<String> lore =
+                    feast.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines().stream()
+                            .map(Component::getString)
+                            .toList();
+            helper.assertTrue(
+                    lore.contains("Tier %d feast".formatted(tier.tier)),
+                    "A tier %d feast must name its tier in its lore, got %s"
+                            .formatted(tier.tier, lore));
+            Consumable consumable = feast.get(DataComponents.CONSUMABLE);
+            helper.assertTrue(consumable != null, "A Victor's Feast must be consumable");
+            List<MobEffectInstance> effects =
+                    consumable.onConsumeEffects().stream()
+                            .flatMap(
+                                    consumeEffect ->
+                                            consumeEffect
+                                                            instanceof
+                                                            ApplyStatusEffectsConsumeEffect applied
+                                                    ? applied.effects().stream()
+                                                    : Stream.<MobEffectInstance>empty())
+                            .toList();
+            helper.assertTrue(!effects.isEmpty(), "A Victor's Feast must apply effects");
+            int longest = 0;
+            for (MobEffectInstance effect : effects) {
+                String name = effectName(effect) + " " + numeral(effect.getAmplifier() + 1);
+                String stated = clock(effect.getDuration());
+                helper.assertTrue(
+                        lore.stream()
+                                .filter(line -> line.contains(name))
+                                .anyMatch(line -> line.endsWith(": " + stated)),
+                        "A tier %d feast must state %s for %s, got %s"
+                                .formatted(tier.tier, stated, name, lore));
+                longest = Math.max(longest, seconds(stated));
+            }
+            statedBuffs.add(longest);
+        }
+        for (int i = 1; i < statedBuffs.size(); i++) {
+            helper.assertTrue(
+                    statedBuffs.get(i) > statedBuffs.get(i - 1),
+                    "A deeper feast's longest stated buff must grow, got %s"
+                            .formatted(statedBuffs));
+        }
+        helper.succeed();
+    }
+
+    /** An effect's id as a name, e.g. {@code fire_resistance} is Fire Resistance. */
+    private static String effectName(MobEffectInstance effect) {
+        String path = effect.getEffect().unwrapKey().orElseThrow().identifier().getPath();
+        StringBuilder name = new StringBuilder();
+        for (String word : path.split("_")) {
+            if (!name.isEmpty()) {
+                name.append(' ');
+            }
+            name.append(Character.toUpperCase(word.charAt(0))).append(word.substring(1));
+        }
+        return name.toString();
+    }
+
+    /** The numeral a tooltip shows for an amplifier: 1 is I, 2 is II, and so on. */
+    private static String numeral(int number) {
+        String[] numerals = {"I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"};
+        return number >= 1 && number <= numerals.length
+                ? numerals[number - 1]
+                : Integer.toString(number);
+    }
+
+    /** Ticks as the {@code m:ss} clock a tooltip states. */
+    private static String clock(int ticks) {
+        int total = ticks / 20;
+        return "%d:%02d".formatted(total / 60, total % 60);
+    }
+
+    /** An {@code m:ss} clock in seconds. */
+    private static int seconds(String clock) {
+        int colon = clock.indexOf(':');
+        return Integer.parseInt(clock.substring(0, colon)) * 60
+                + Integer.parseInt(clock.substring(colon + 1));
     }
 
     /**

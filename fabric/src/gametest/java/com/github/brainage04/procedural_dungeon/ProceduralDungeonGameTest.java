@@ -85,6 +85,11 @@ public final class ProceduralDungeonGameTest {
     }
 
     @GameTest
+    public void feastLoreStatesItsTierAndBuffDurations(GameTestHelper helper) {
+        DungeonGameTestSuite.feastLoreStatesItsTierAndBuffDurations(helper);
+    }
+
+    @GameTest
     public void overMaxBooksApplyThroughAnvils(GameTestHelper helper) {
         DungeonGameTestSuite.overMaxBooksApplyThroughAnvils(helper);
     }
