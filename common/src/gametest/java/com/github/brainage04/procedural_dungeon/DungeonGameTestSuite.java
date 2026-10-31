@@ -1029,6 +1029,25 @@ public final class DungeonGameTestSuite {
                         "%s must not spawn shulkers, found %s"
                                 .formatted(theme.getSerializedName(), describeSpawnerPool(pool)));
             }
+            // The tiers add a veteran and a heavyweight: neither may be a shulker, so the count
+            // stays what the theme's own pool says at every floor.
+            for (DungeonTier tier : DungeonTier.values()) {
+                List<DungeonTheme.WeightedEntitySpec> tiered =
+                        DungeonMobTiers.pool(theme, tier.tier);
+                int shulkerWeight =
+                        tiered.stream()
+                                .filter(mob -> mob.entity().equals("minecraft:shulker"))
+                                .mapToInt(DungeonTheme.WeightedEntitySpec::weight)
+                                .sum();
+                helper.assertTrue(
+                        shulkerWeight == (theme == DungeonTheme.END_CITY ? 3 : 0),
+                        "%s at tier %d must have a shulker weight of %d, found %s"
+                                .formatted(
+                                        theme.getSerializedName(),
+                                        tier.tier,
+                                        theme == DungeonTheme.END_CITY ? 3 : 0,
+                                        describeSpawnerPool(tiered)));
+            }
         }
         helper.succeed();
     }

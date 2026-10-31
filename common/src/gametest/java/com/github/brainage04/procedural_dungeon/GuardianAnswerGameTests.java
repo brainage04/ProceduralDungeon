@@ -10,6 +10,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
@@ -36,7 +37,12 @@ public final class GuardianAnswerGameTests {
                 new DungeonGameTestSuite.TestCase("enraged_guardians_never_kill_a_full_health_player_in_one_hit", GuardianAnswerGameTests::enragedGuardiansNeverKillAFullHealthPlayerInOneHit),
                 new DungeonGameTestSuite.TestCase("guardian_records_are_freed_on_every_way_out", GuardianAnswerGameTests::guardianRecordsAreFreedOnEveryWayOut),
                 new DungeonGameTestSuite.TestCase("miniboss_keeps_its_answer_until_it_has_a_target", GuardianAnswerGameTests::minibossKeepsItsAnswerUntilItHasATarget),
-                new DungeonGameTestSuite.TestCase("enraged_guardian_stays_enraged_after_a_reload", GuardianAnswerGameTests::enragedGuardianStaysEnragedAfterAReload));
+                new DungeonGameTestSuite.TestCase("enraged_guardian_stays_enraged_after_a_reload", GuardianAnswerGameTests::enragedGuardianStaysEnragedAfterAReload),
+                new DungeonGameTestSuite.TestCase("shockwave_damage_grows_with_the_boss_tier", GuardianAnswerGameTests::shockwaveDamageGrowsWithTheBossTier),
+                new DungeonGameTestSuite.TestCase("a_hit_from_inside_its_reach_clears_the_count", GuardianAnswerGameTests::aHitFromInsideItsReachClearsTheCount),
+                new DungeonGameTestSuite.TestCase("an_enraged_guardian_answers_again_sooner", GuardianAnswerGameTests::anEnragedGuardianAnswersAgainSooner),
+                new DungeonGameTestSuite.TestCase("a_healed_guardian_is_no_longer_enraged", GuardianAnswerGameTests::aHealedGuardianIsNoLongerEnraged),
+                new DungeonGameTestSuite.TestCase("miniboss_charges_at_its_target", GuardianAnswerGameTests::minibossChargesAtItsTarget));
     }
 
     /**
@@ -246,6 +252,183 @@ public final class GuardianAnswerGameTests {
                     helper.assertTrue(
                             GuardianCombat.enraged(back),
                             "A reloaded enraged boss must still report itself enraged");
+                    helper.succeed();
+                });
+    }
+
+    /**
+     * The shockwave's damage is {@code 2 + tier} at every tier: 3 at tier 1, 7 at tier 5, through
+     * the normal hurt path on Normal, where a mob's damage is not scaled.
+     */
+    public static void shockwaveDamageGrowsWithTheBossTier(GameTestHelper helper) {
+        withPlayer(
+                helper,
+                player -> {
+                    for (int tier : new int[] {1, 5}) {
+                        Mob boss = spawn(helper, DungeonGuardian.BOSS, tier);
+                        placePlayer(boss, player, FAR);
+                        player.setHealth(20.0F);
+                        player.invulnerableTime = 0;
+                        hitFromOutOfReach(helper, boss, player, GuardianCombat.HITS_TO_ANSWER);
+                        float lost = 20.0F - player.getHealth();
+                        helper.assertTrue(
+                                lost == GuardianCombat.SHOCKWAVE_DAMAGE + tier,
+                                "A tier-"
+                                        + tier
+                                        + " shockwave must deal "
+                                        + (GuardianCombat.SHOCKWAVE_DAMAGE + tier)
+                                        + " damage, but dealt "
+                                        + lost);
+                        boss.discard();
+                    }
+                    helper.succeed();
+                });
+    }
+
+    /**
+     * A hit from inside the guardian's own reach clears the hits counted from outside it: a party
+     * that closes in is not answered with the long-range answer for hits it landed up close.
+     */
+    public static void aHitFromInsideItsReachClearsTheCount(GameTestHelper helper) {
+        withBoss(
+                helper,
+                2,
+                (boss, player) -> {
+                    int needed = GuardianCombat.HITS_TO_ANSWER;
+                    placePlayer(boss, player, FAR);
+                    hitFromOutOfReach(helper, boss, player, needed - 1);
+                    placePlayer(boss, player, NEAR);
+                    hitFromOutOfReach(helper, boss, player, 1);
+                    placePlayer(boss, player, FAR);
+                    hitFromOutOfReach(helper, boss, player, needed - 1);
+                    helper.assertTrue(
+                            player.getHealth() == 20.0F,
+                            "Hits counted before one from inside the reach must not count after"
+                                    + " it, but the shockwave fired: health "
+                                    + player.getHealth());
+                    hitFromOutOfReach(helper, boss, player, 1);
+                    helper.assertTrue(
+                            player.getHealth() < 20.0F,
+                            "The third hit from outside the reach after that must be answered");
+                    helper.succeed();
+                });
+    }
+
+    /**
+     * An enraged guardian answers again after {@link
+     * GuardianCombat#ENRAGED_ANSWER_COOLDOWN_TICKS} ticks, where a calm one waits {@link
+     * GuardianCombat#ANSWER_COOLDOWN_TICKS}: 60 ticks after its first answer the enraged boss
+     * answers a second time and the calm one does not.
+     */
+    public static void anEnragedGuardianAnswersAgainSooner(GameTestHelper helper) {
+        withBoss(
+                helper,
+                2,
+                (boss, player) -> {
+                    boss.setHealth(boss.getMaxHealth() * 0.4F);
+                    answerTwice(
+                            helper,
+                            boss,
+                            player,
+                            true,
+                            () -> {
+                                boss.discard();
+                                Mob calm = spawn(helper, DungeonGuardian.BOSS, 2);
+                                answerTwice(helper, calm, player, false, helper::succeed);
+                            });
+                });
+    }
+
+    /** Answers {@code guardian} once, 60 ticks later hits it again, and checks for a second answer. */
+    private static void answerTwice(
+            GameTestHelper helper,
+            Mob guardian,
+            ServerPlayer player,
+            boolean expectSecond,
+            Runnable then) {
+        placePlayer(guardian, player, FAR);
+        player.setHealth(20.0F);
+        player.invulnerableTime = 0;
+        hitFromOutOfReach(helper, guardian, player, GuardianCombat.HITS_TO_ANSWER);
+        helper.assertTrue(player.getHealth() < 20.0F, "The first answer must fire");
+        helper.runAfterDelay(
+                60,
+                () -> {
+                    player.setHealth(20.0F);
+                    player.invulnerableTime = 0;
+                    hitFromOutOfReach(helper, guardian, player, GuardianCombat.HITS_TO_ANSWER);
+                    helper.assertTrue(
+                            (player.getHealth() < 20.0F) == expectSecond,
+                            "60 ticks after an answer a "
+                                    + (expectSecond ? "enraged" : "calm")
+                                    + " guardian must "
+                                    + (expectSecond ? "" : "not ")
+                                    + "answer again, health "
+                                    + player.getHealth());
+                    then.run();
+                });
+    }
+
+    /** A guardian healed back above half its health loses its enrage. */
+    public static void aHealedGuardianIsNoLongerEnraged(GameTestHelper helper) {
+        withBoss(
+                helper,
+                1,
+                (boss, player) -> {
+                    double calmSpeed = boss.getAttributeValue(Attributes.MOVEMENT_SPEED);
+                    double calmDamage = boss.getAttributeValue(Attributes.ATTACK_DAMAGE);
+                    boss.setHealth(boss.getMaxHealth() * 0.4F);
+                    GuardianCombat.updateEnrage(boss);
+                    helper.assertTrue(GuardianCombat.enraged(boss), "The boss must enrage first");
+                    boss.setHealth(boss.getMaxHealth());
+                    placePlayer(boss, player, FAR);
+                    hitFromOutOfReach(helper, boss, player, 1);
+                    helper.assertTrue(
+                            !GuardianCombat.enraged(boss)
+                                    && boss.getAttributeValue(Attributes.MOVEMENT_SPEED)
+                                            == calmSpeed
+                                    && boss.getAttributeValue(Attributes.ATTACK_DAMAGE)
+                                            == calmDamage,
+                            "A guardian healed above half its health must lose its enrage: speed "
+                                    + boss.getAttributeValue(Attributes.MOVEMENT_SPEED)
+                                    + " (calm "
+                                    + calmSpeed
+                                    + "), damage "
+                                    + boss.getAttributeValue(Attributes.ATTACK_DAMAGE)
+                                    + " (calm "
+                                    + calmDamage
+                                    + ")");
+                    helper.succeed();
+                });
+    }
+
+    /**
+     * The miniboss answers with a charge: Speed II and an impulse toward its target, and no
+     * shockwave, so the party standing outside its reach takes no damage from the answer itself.
+     */
+    public static void minibossChargesAtItsTarget(GameTestHelper helper) {
+        with(
+                helper,
+                DungeonGuardian.MINIBOSS,
+                2,
+                (miniboss, player) -> {
+                    placePlayer(miniboss, player, FAR);
+                    miniboss.setTarget(player);
+                    hitFromOutOfReach(helper, miniboss, player, GuardianCombat.HITS_TO_ANSWER);
+                    MobEffectInstance speed = miniboss.getEffect(MobEffects.SPEED);
+                    helper.assertTrue(
+                            speed != null && speed.getAmplifier() == 1,
+                            "The miniboss's answer must give it Speed II");
+                    helper.assertTrue(
+                            miniboss.getDeltaMovement().x >= GuardianCombat.CHARGE_IMPULSE * 0.9
+                                    && miniboss.getDeltaMovement().y
+                                            >= GuardianCombat.CHARGE_LIFT * 0.9,
+                            "The miniboss must lunge toward its target, but moves "
+                                    + miniboss.getDeltaMovement());
+                    helper.assertTrue(
+                            player.getHealth() == 20.0F,
+                            "The miniboss's answer is a charge, not a shockwave: health "
+                                    + player.getHealth());
                     helper.succeed();
                 });
     }
