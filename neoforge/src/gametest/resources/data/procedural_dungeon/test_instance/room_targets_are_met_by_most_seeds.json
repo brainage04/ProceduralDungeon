@@ -1,0 +1,7 @@
+{
+  "environment": "minecraft:default",
+  "structure":"minecraftmodconventions:empty",
+  "max_ticks": 1200,
+  "type": "minecraft:function",
+  "function": "procedural_dungeon:room_targets_are_met_by_most_seeds"
+}

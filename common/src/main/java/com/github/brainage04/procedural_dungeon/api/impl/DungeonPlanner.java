@@ -1,5 +1,6 @@
 package com.github.brainage04.procedural_dungeon.api.impl;
 
+import com.github.brainage04.procedural_dungeon.ProceduralDungeon;
 import com.github.brainage04.procedural_dungeon.api.DungeonPlan;
 import com.github.brainage04.procedural_dungeon.api.DungeonRequest;
 import com.github.brainage04.procedural_dungeon.api.ProceduralDungeonApi;
@@ -8,6 +9,8 @@ import com.github.brainage04.procedural_dungeon.dungeon.DungeonTier;
 import com.github.brainage04.procedural_dungeon.util.RegistryKeyUtils;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonLayout;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonLayoutCompiler;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
@@ -37,6 +40,15 @@ public final class DungeonPlanner {
     private static final LevelHeightAccessor CANONICAL_HEIGHT =
             LevelHeightAccessor.create(-2048, 4096);
     private static final Identifier START_JIGSAW = Identifier.withDefaultNamespace("start");
+
+    /** Seeds an untargeted request tries before it plans nothing: its own and three derived. */
+    public static final int PLAN_ATTEMPTS = 4;
+
+    /**
+     * The distance between the seeds a request tries: the golden-ratio constant, as
+     * SplittableRandom's.
+     */
+    private static final long RETRY_SEED_STEP = 0x9E3779B97F4A7C15L;
 
     private DungeonPlanner() {}
 
@@ -116,32 +128,68 @@ public final class DungeonPlanner {
         // use; the random comes from the request's seed alone.
         ServerLevel overworld = server.overworld();
         ChunkGenerator generator = overworld.getChunkSource().getGenerator();
-        Structure.GenerationContext context =
-                new Structure.GenerationContext(
-                        server.registryAccess(),
-                        generator,
-                        generator.getBiomeSource(),
-                        overworld
-                                .getChunkSource()
-                                .randomState()
-                                .createClimateSampler(SamplerContext.EMPTY_UNCACHED),
-                        overworld.getChunkSource().randomState(),
-                        server.getStructureTemplateManager(),
-                        request.seed(),
-                        ChunkPos.containing(CANONICAL_ORIGIN),
-                        CANONICAL_HEIGHT,
-                        biome -> true);
         JigsawStructure.MaxDistance maxDistance =
                 new JigsawStructure.MaxDistance(tier.maxDistanceFromCenter);
-        return () ->
-                compile(
-                                context,
+        // A request without a room target may fail to fit its seed on a deep floor (the boss room
+        // is big), and a caller that builds it has nothing to build. So it also tries a few seeds
+        // derived from its own, in a fixed order: the plan still depends on the request alone, and
+        // a seed that fits is planned exactly as it always was. A targeted request keeps its seed:
+        // its callers already retry another seed by design.
+        int attempts = request.rooms() == 0 ? PLAN_ATTEMPTS : 1;
+        List<Structure.GenerationContext> contexts = new ArrayList<>();
+        for (int attempt = 0; attempt < attempts; attempt++) {
+            contexts.add(
+                    new Structure.GenerationContext(
+                            server.registryAccess(),
+                            generator,
+                            generator.getBiomeSource(),
+                            overworld
+                                    .getChunkSource()
+                                    .randomState()
+                                    .createClimateSampler(SamplerContext.EMPTY_UNCACHED),
+                            overworld.getChunkSource().randomState(),
+                            server.getStructureTemplateManager(),
+                            attemptSeed(request.seed(), attempt),
+                            ChunkPos.containing(CANONICAL_ORIGIN),
+                            CANONICAL_HEIGHT,
+                            biome -> true));
+        }
+        return () -> {
+            for (int attempt = 0; attempt < contexts.size(); attempt++) {
+                Optional<StagedDungeonLayout> layout =
+                        compile(
+                                contexts.get(attempt),
                                 pool,
                                 request.depth(),
                                 CANONICAL_ORIGIN,
                                 maxDistance,
-                                request.rooms())
-                        .map(compiled -> new CompiledPlan(request, compiled));
+                                request.rooms());
+                if (layout.isPresent()) {
+                    if (attempt > 0) {
+                        ProceduralDungeon.LOGGER.info(
+                                "No layout fit {} tier {} depth {} seed {}; planned it with"
+                                        + " derived seed {} (attempt {} of {})",
+                                request.theme(),
+                                request.tier(),
+                                request.depth(),
+                                request.seed(),
+                                attemptSeed(request.seed(), attempt),
+                                attempt + 1,
+                                contexts.size());
+                    }
+                    return layout.map(compiled -> new CompiledPlan(request, compiled));
+                }
+            }
+            return Optional.empty();
+        };
+    }
+
+    /**
+     * The seed of a request's {@code attempt}th try: the request's own for the first, then fixed
+     * steps from it.
+     */
+    static long attemptSeed(long seed, int attempt) {
+        return seed + attempt * RETRY_SEED_STEP;
     }
 
     /**

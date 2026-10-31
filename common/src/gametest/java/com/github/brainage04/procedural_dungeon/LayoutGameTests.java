@@ -1,5 +1,8 @@
 package com.github.brainage04.procedural_dungeon;
 
+import com.github.brainage04.procedural_dungeon.api.DungeonRequest;
+import com.github.brainage04.procedural_dungeon.api.ProceduralDungeonApi;
+import com.github.brainage04.procedural_dungeon.api.impl.DungeonPlanner;
 import com.github.brainage04.procedural_dungeon.command.GenerateDungeonCommand;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonSpecLoader;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
@@ -115,7 +118,13 @@ public final class LayoutGameTests {
                         LayoutGameTests::terrainIsBuriedAroundEveryRoom),
                 new DungeonGameTestSuite.TestCase(
                         "geometry_caches_follow_reloaded_templates",
-                        LayoutGameTests::geometryCachesFollowReloadedTemplates));
+                        LayoutGameTests::geometryCachesFollowReloadedTemplates),
+                new DungeonGameTestSuite.TestCase(
+                        "plan_failures_stay_at_the_base_rate_as_the_rooms_grow",
+                        LayoutGameTests::planFailuresStayAtTheBaseRateAsTheRoomsGrow),
+                new DungeonGameTestSuite.TestCase(
+                        "room_targets_are_met_by_most_seeds",
+                        LayoutGameTests::roomTargetsAreMetByMostSeeds));
     }
 
     /**
@@ -766,6 +775,125 @@ public final class LayoutGameTests {
         }
         helper.succeed();
     }
+
+    /**
+     * The failures of untargeted planning on BM's five floors (tier 1 to 5 at depth 4, 8, 12, 16
+     * and 20), 100 seeds for each of the 20 themes. The boss and miniboss rooms were made bigger
+     * for the guardian fights, and a bigger room leaves a deep floor less space: tier 5 at depth 20
+     * failed to plan 38 of 2,000 times before (95d181a0, 1.9%) and 112 of 2,000 (5.6%) after the
+     * growth, and Brainage Minigames ends a run whose plan is empty. A request without a room
+     * target now tries a few seeds derived from its own before it plans nothing, so the failures
+     * must not grow: none on floors 1 to 4 and no more than before the rooms grew on floor 5.
+     */
+    public static void planFailuresStayAtTheBaseRateAsTheRoomsGrow(GameTestHelper helper) {
+        planFailures(helper, DungeonTheme.values().length, 0, new int[5], System.nanoTime());
+    }
+
+    /** Plans one theme's floors, then hands the next theme to the next tick. */
+    private static void planFailures(
+            GameTestHelper helper, int themes, int theme, int[] failed, long started) {
+        if (theme >= themes) {
+            String rates =
+                    "failed plans per 2000 on floors 1-5: "
+                            + java.util.Arrays.toString(failed)
+                            + " in "
+                            + (System.nanoTime() - started) / 1_000_000
+                            + " ms";
+            ProceduralDungeon.LOGGER.info("plan_failures {}", rates);
+            for (int floor = 0; floor < 4; floor++) {
+                helper.assertTrue(
+                        failed[floor] == 0,
+                        "Floor " + (floor + 1) + " must always plan, but " + rates);
+            }
+            helper.assertTrue(
+                    failed[4] <= BASE_FAILURES_AT_TIER_5,
+                    "Floor 5 (tier 5, depth 20) must fail no more often than before the rooms grew ("
+                            + BASE_FAILURES_AT_TIER_5
+                            + " of 2000): "
+                            + rates);
+            helper.succeed();
+            return;
+        }
+        String name = DungeonTheme.values()[theme].getSerializedName();
+        for (int floor = 0; floor < 5; floor++) {
+            for (int seed = 0; seed < 100; seed++) {
+                if (DungeonPlanner.planNow(
+                                helper.getLevel().getServer(),
+                                new DungeonRequest(
+                                        name,
+                                        floor + 1,
+                                        4 + 4 * floor,
+                                        90_000L + seed * 7919L,
+                                        false))
+                        .isEmpty()) {
+                    failed[floor]++;
+                }
+            }
+        }
+        helper.runAfterDelay(1, () -> planFailures(helper, themes, theme + 1, failed, started));
+    }
+
+    /**
+     * A room target is met by most seeds, and docs/API.md says how many: 20 seeds for each of the
+     * 20 themes at each tier, at the maximum depth, asking for the tier's cap. A target that is not
+     * met has no plan, so a caller retries another seed; this fails if so few seeds meet it that
+     * retrying stops being practical.
+     */
+    public static void roomTargetsAreMetByMostSeeds(GameTestHelper helper) {
+        targetRates(helper, 0, new int[5], new int[5]);
+    }
+
+    /**
+     * Plans one theme's targeted dungeons at every tier, then hands the next theme to the next
+     * tick.
+     */
+    private static void targetRates(GameTestHelper helper, int theme, int[] met, int[] asked) {
+        if (theme >= DungeonTheme.values().length) {
+            StringBuilder rates = new StringBuilder("room targets met per tier:");
+            int allMet = 0;
+            int all = 0;
+            for (int tier = 0; tier < 5; tier++) {
+                rates.append(" tier ").append(tier + 1).append(' ').append(met[tier]);
+                rates.append('/').append(asked[tier]);
+                allMet += met[tier];
+                all += asked[tier];
+                helper.assertTrue(
+                        met[tier] * 10 >= asked[tier] * 6,
+                        "At least 60% of the seeds must meet a tier-"
+                                + (tier + 1)
+                                + " cap: "
+                                + rates);
+            }
+            ProceduralDungeon.LOGGER.info("room_target_rates {}", rates);
+            helper.assertTrue(
+                    allMet * 10 >= all * 7,
+                    "At least 70% of all seeds must meet the cap: " + rates);
+            helper.succeed();
+            return;
+        }
+        String name = DungeonTheme.values()[theme].getSerializedName();
+        for (int tier = 1; tier <= 5; tier++) {
+            for (int seed = 0; seed < 20; seed++) {
+                asked[tier - 1]++;
+                if (DungeonPlanner.planNow(
+                                helper.getLevel().getServer(),
+                                new DungeonRequest(
+                                        name,
+                                        tier,
+                                        ProceduralDungeonApi.MAX_DEPTH,
+                                        5000L + seed * 7919L,
+                                        false,
+                                        ProceduralDungeonApi.maxRooms(tier)))
+                        .isPresent()) {
+                    met[tier - 1]++;
+                }
+            }
+        }
+        helper.runAfterDelay(1, () -> targetRates(helper, theme + 1, met, asked));
+    }
+
+    /** Tier-5 depth-20 plans that found no layout before the rooms grew: 38 of 2,000 (95d181a0). */
+    private static final int BASE_FAILURES_AT_TIER_5 = 38;
 
     private static List<BlockPos> jigsawPositions(
             VariantSinglePoolElement element, StructureTemplateManager templates) {
