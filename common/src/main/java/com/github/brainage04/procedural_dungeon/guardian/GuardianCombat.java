@@ -176,8 +176,10 @@ public final class GuardianCombat {
                                 guardian.getBoundingBox().inflate(SHOCKWAVE_RADIUS),
                                 player -> player.isAlive() && !player.isSpectator()));
         for (Player player : victims) {
-            double dx = player.getX() - guardian.getX();
-            double dz = player.getZ() - guardian.getZ();
+            // Vanilla's knockback pushes its victim along the negative of the vector it is given,
+            // which is meant to point from the victim to the attacker, as an attack's own does.
+            double dx = guardian.getX() - player.getX();
+            double dz = guardian.getZ() - player.getZ();
             player.hurtServer(level, source, damage);
             player.knockback(SHOCKWAVE_KNOCKBACK, dx, dz, source, damage);
         }

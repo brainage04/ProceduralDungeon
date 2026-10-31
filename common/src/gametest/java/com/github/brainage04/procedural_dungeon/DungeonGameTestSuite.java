@@ -327,6 +327,7 @@ public final class DungeonGameTestSuite {
         tests.addAll(ApiGameTests.tests());
         tests.addAll(LayoutGameTests.tests());
         tests.addAll(GeneratorSanityGameTests.tests());
+        tests.addAll(GuardianAnswerGameTests.tests());
         return List.copyOf(tests);
     }
 
