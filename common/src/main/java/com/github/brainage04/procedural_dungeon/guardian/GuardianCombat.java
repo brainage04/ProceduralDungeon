@@ -73,8 +73,8 @@ public final class GuardianCombat {
 
     /**
      * The attack damage an enraged guardian's hit may reach: 19 on Hard, where every mob hit is
-     * multiplied by 1.5, is 12.67 of attribute, so a full-health player with no armour survives
-     * any single hit. Normal and Easy hit for less.
+     * multiplied by 1.5, is 12.67 of attribute, so a full-health player with no armour survives any
+     * single hit. Normal and Easy hit for less.
      */
     public static final double MAX_ENRAGED_ATTACK_DAMAGE = 19.0 / 1.5;
 
@@ -157,7 +157,8 @@ public final class GuardianCombat {
                         ENRAGE_SPEED,
                         AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
         damage.removeModifier(ENRAGE_DAMAGE_ID);
-        double bonus = Math.clamp(MAX_ENRAGED_ATTACK_DAMAGE - hitDamage(guardian), 0.0, ENRAGE_DAMAGE);
+        double bonus =
+                Math.clamp(MAX_ENRAGED_ATTACK_DAMAGE - hitDamage(guardian), 0.0, ENRAGE_DAMAGE);
         damage.addOrReplacePermanentModifier(
                 new AttributeModifier(
                         ENRAGE_DAMAGE_ID, bonus, AttributeModifier.Operation.ADD_VALUE));

@@ -20,8 +20,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.storage.loot.LootTable;
 
 /**
  * The entry point for other mods: plan a dungeon, build it, follow and control the build, and keep
@@ -198,8 +198,8 @@ public final class ProceduralDungeonApi {
      * twelve from tier 3; a player's kill of one pays out one roll of the table ProceduralDungeon
      * proposes ({@code procedural_dungeon:hallway_loot/<theme>/tier_<n>}) and at most {@code
      * DungeonElites.LOOT_KILLS_PER_SPAWNER} such rolls per spawner. The redirect receives the level
-     * and the proposed table and returns the table to roll; one that does not exist rolls
-     * nothing. The default rolls the proposal; the last call wins.
+     * and the proposed table and returns the table to roll; one that does not exist rolls nothing.
+     * The default rolls the proposal; the last call wins.
      */
     public static void eliteLoot(
             BiFunction<ServerLevel, ResourceKey<LootTable>, ResourceKey<LootTable>> redirect) {

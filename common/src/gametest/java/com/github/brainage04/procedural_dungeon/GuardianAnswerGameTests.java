@@ -33,16 +33,38 @@ public final class GuardianAnswerGameTests {
     private GuardianAnswerGameTests() {}
 
     public static List<DungeonGameTestSuite.TestCase> tests() {
-        return List.of(new DungeonGameTestSuite.TestCase("boss_shockwave_pushes_players_away_from_the_boss", GuardianAnswerGameTests::bossShockwavePushesPlayersAwayFromTheBoss),
-                new DungeonGameTestSuite.TestCase("enraged_guardians_never_kill_a_full_health_player_in_one_hit", GuardianAnswerGameTests::enragedGuardiansNeverKillAFullHealthPlayerInOneHit),
-                new DungeonGameTestSuite.TestCase("guardian_records_are_freed_on_every_way_out", GuardianAnswerGameTests::guardianRecordsAreFreedOnEveryWayOut),
-                new DungeonGameTestSuite.TestCase("miniboss_keeps_its_answer_until_it_has_a_target", GuardianAnswerGameTests::minibossKeepsItsAnswerUntilItHasATarget),
-                new DungeonGameTestSuite.TestCase("enraged_guardian_stays_enraged_after_a_reload", GuardianAnswerGameTests::enragedGuardianStaysEnragedAfterAReload),
-                new DungeonGameTestSuite.TestCase("shockwave_damage_grows_with_the_boss_tier", GuardianAnswerGameTests::shockwaveDamageGrowsWithTheBossTier),
-                new DungeonGameTestSuite.TestCase("a_hit_from_inside_its_reach_clears_the_count", GuardianAnswerGameTests::aHitFromInsideItsReachClearsTheCount),
-                new DungeonGameTestSuite.TestCase("an_enraged_guardian_answers_again_sooner", GuardianAnswerGameTests::anEnragedGuardianAnswersAgainSooner),
-                new DungeonGameTestSuite.TestCase("a_healed_guardian_is_no_longer_enraged", GuardianAnswerGameTests::aHealedGuardianIsNoLongerEnraged),
-                new DungeonGameTestSuite.TestCase("miniboss_charges_at_its_target", GuardianAnswerGameTests::minibossChargesAtItsTarget));
+        return List.of(
+                new DungeonGameTestSuite.TestCase(
+                        "boss_shockwave_pushes_players_away_from_the_boss",
+                        GuardianAnswerGameTests::bossShockwavePushesPlayersAwayFromTheBoss),
+                new DungeonGameTestSuite.TestCase(
+                        "enraged_guardians_never_kill_a_full_health_player_in_one_hit",
+                        GuardianAnswerGameTests
+                                ::enragedGuardiansNeverKillAFullHealthPlayerInOneHit),
+                new DungeonGameTestSuite.TestCase(
+                        "guardian_records_are_freed_on_every_way_out",
+                        GuardianAnswerGameTests::guardianRecordsAreFreedOnEveryWayOut),
+                new DungeonGameTestSuite.TestCase(
+                        "miniboss_keeps_its_answer_until_it_has_a_target",
+                        GuardianAnswerGameTests::minibossKeepsItsAnswerUntilItHasATarget),
+                new DungeonGameTestSuite.TestCase(
+                        "enraged_guardian_stays_enraged_after_a_reload",
+                        GuardianAnswerGameTests::enragedGuardianStaysEnragedAfterAReload),
+                new DungeonGameTestSuite.TestCase(
+                        "shockwave_damage_grows_with_the_boss_tier",
+                        GuardianAnswerGameTests::shockwaveDamageGrowsWithTheBossTier),
+                new DungeonGameTestSuite.TestCase(
+                        "a_hit_from_inside_its_reach_clears_the_count",
+                        GuardianAnswerGameTests::aHitFromInsideItsReachClearsTheCount),
+                new DungeonGameTestSuite.TestCase(
+                        "an_enraged_guardian_answers_again_sooner",
+                        GuardianAnswerGameTests::anEnragedGuardianAnswersAgainSooner),
+                new DungeonGameTestSuite.TestCase(
+                        "a_healed_guardian_is_no_longer_enraged",
+                        GuardianAnswerGameTests::aHealedGuardianIsNoLongerEnraged),
+                new DungeonGameTestSuite.TestCase(
+                        "miniboss_charges_at_its_target",
+                        GuardianAnswerGameTests::minibossChargesAtItsTarget));
     }
 
     /**
@@ -59,7 +81,7 @@ public final class GuardianAnswerGameTests {
                         placePlayer(boss, player, side * FAR);
                         player.setDeltaMovement(Vec3.ZERO);
                         player.setHealth(20.0F);
-                        player.invulnerableTime = 0;
+                        player.damageCooldownTime = 0;
                         hitFromOutOfReach(helper, boss, player, GuardianCombat.HITS_TO_ANSWER);
                         helper.assertTrue(
                                 player.getHealth() < 20.0F,
@@ -83,9 +105,9 @@ public final class GuardianAnswerGameTests {
 
     /**
      * An enraged guardian's hit stops short of killing a full-health player who wears nothing, on
-     * Hard where every mob hit is half as much again: a tier-5 miniboss hits for 18 there before
-     * it enrages, and +2 attack damage on top was 21. Each kind at each tier is enraged, ticked so
-     * its sword's modifier applies, and made to hit a player at 20 health.
+     * Hard where every mob hit is half as much again: a tier-5 miniboss hits for 18 there before it
+     * enrages, and +2 attack damage on top was 21. Each kind at each tier is enraged, ticked so its
+     * sword's modifier applies, and made to hit a player at 20 health.
      */
     public static void enragedGuardiansNeverKillAFullHealthPlayerInOneHit(GameTestHelper helper) {
         withPlayer(
@@ -190,9 +212,9 @@ public final class GuardianAnswerGameTests {
     }
 
     /**
-     * A miniboss with nothing to charge at does not spend its answer: the hits it took stay
-     * counted and its cooldown stays unstarted, so the party gets the charge it earned the moment
-     * the miniboss has a target, instead of a free window.
+     * A miniboss with nothing to charge at does not spend its answer: the hits it took stay counted
+     * and its cooldown stays unstarted, so the party gets the charge it earned the moment the
+     * miniboss has a target, instead of a free window.
      */
     public static void minibossKeepsItsAnswerUntilItHasATarget(GameTestHelper helper) {
         with(
@@ -268,7 +290,7 @@ public final class GuardianAnswerGameTests {
                         Mob boss = spawn(helper, DungeonGuardian.BOSS, tier);
                         placePlayer(boss, player, FAR);
                         player.setHealth(20.0F);
-                        player.invulnerableTime = 0;
+                        player.damageCooldownTime = 0;
                         hitFromOutOfReach(helper, boss, player, GuardianCombat.HITS_TO_ANSWER);
                         float lost = 20.0F - player.getHealth();
                         helper.assertTrue(
@@ -315,10 +337,9 @@ public final class GuardianAnswerGameTests {
     }
 
     /**
-     * An enraged guardian answers again after {@link
-     * GuardianCombat#ENRAGED_ANSWER_COOLDOWN_TICKS} ticks, where a calm one waits {@link
-     * GuardianCombat#ANSWER_COOLDOWN_TICKS}: 60 ticks after its first answer the enraged boss
-     * answers a second time and the calm one does not.
+     * An enraged guardian answers again after {@link GuardianCombat#ENRAGED_ANSWER_COOLDOWN_TICKS}
+     * ticks, where a calm one waits {@link GuardianCombat#ANSWER_COOLDOWN_TICKS}: 60 ticks after
+     * its first answer the enraged boss answers a second time and the calm one does not.
      */
     public static void anEnragedGuardianAnswersAgainSooner(GameTestHelper helper) {
         withBoss(
@@ -339,7 +360,9 @@ public final class GuardianAnswerGameTests {
                 });
     }
 
-    /** Answers {@code guardian} once, 60 ticks later hits it again, and checks for a second answer. */
+    /**
+     * Answers {@code guardian} once, 60 ticks later hits it again, and checks for a second answer.
+     */
     private static void answerTwice(
             GameTestHelper helper,
             Mob guardian,
@@ -348,14 +371,14 @@ public final class GuardianAnswerGameTests {
             Runnable then) {
         placePlayer(guardian, player, FAR);
         player.setHealth(20.0F);
-        player.invulnerableTime = 0;
+        player.damageCooldownTime = 0;
         hitFromOutOfReach(helper, guardian, player, GuardianCombat.HITS_TO_ANSWER);
         helper.assertTrue(player.getHealth() < 20.0F, "The first answer must fire");
         helper.runAfterDelay(
                 60,
                 () -> {
                     player.setHealth(20.0F);
-                    player.invulnerableTime = 0;
+                    player.damageCooldownTime = 0;
                     hitFromOutOfReach(helper, guardian, player, GuardianCombat.HITS_TO_ANSWER);
                     helper.assertTrue(
                             (player.getHealth() < 20.0F) == expectSecond,
@@ -433,17 +456,22 @@ public final class GuardianAnswerGameTests {
                 });
     }
 
-    /** The health one hit from {@code guardian} takes off a full-health player standing next to it. */
+    /**
+     * The health one hit from {@code guardian} takes off a full-health player standing next to it.
+     */
     private static float hitDamage(ServerLevel level, Mob guardian, ServerPlayer player) {
         player.teleportTo(guardian.getX() + NEAR, guardian.getY(), guardian.getZ());
         player.setHealth(20.0F);
-        player.invulnerableTime = 0;
+        player.damageCooldownTime = 0;
         player.removeAllEffects();
         guardian.doHurtTarget(level, player);
         return 20.0F - player.getHealth();
     }
 
-    /** Reports {@code hits} hits on {@code guardian} from {@code player}, who stands outside its reach. */
+    /**
+     * Reports {@code hits} hits on {@code guardian} from {@code player}, who stands outside its
+     * reach.
+     */
     private static void hitFromOutOfReach(
             GameTestHelper helper, Mob guardian, ServerPlayer player, int hits) {
         for (int hit = 0; hit < hits; hit++) {
@@ -451,7 +479,9 @@ public final class GuardianAnswerGameTests {
         }
     }
 
-    /** Puts {@code player} {@code eastOfGuardian} blocks east of {@code guardian}, level with it. */
+    /**
+     * Puts {@code player} {@code eastOfGuardian} blocks east of {@code guardian}, level with it.
+     */
     private static void placePlayer(Mob guardian, ServerPlayer player, double eastOfGuardian) {
         player.teleportTo(guardian.getX() + eastOfGuardian, guardian.getY(), guardian.getZ());
     }

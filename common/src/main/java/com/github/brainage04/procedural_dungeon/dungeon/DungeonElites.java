@@ -44,8 +44,8 @@ public final class DungeonElites {
     private DungeonElites() {}
 
     /**
-     * Pays out an elite's extra experience and loot, as vanilla pays a mob's own: only when a player
-     * killed it, and only while mob drops are on. Called from the death hook.
+     * Pays out an elite's extra experience and loot, as vanilla pays a mob's own: only when a
+     * player killed it, and only while mob drops are on. Called from the death hook.
      */
     public static void onDeath(ServerLevel level, Mob mob, DamageSource source) {
         String tag = DungeonMobEffects.eliteTag(mob);
@@ -67,7 +67,8 @@ public final class DungeonElites {
                 Identifier.fromNamespaceAndPath(
                         ProceduralDungeon.MOD_ID,
                         "hallway_loot/%s/tier_%d"
-                                .formatted(theme, Math.clamp(tier, 1, DungeonTier.values().length)));
+                                .formatted(
+                                        theme, Math.clamp(tier, 1, DungeonTier.values().length)));
         ResourceKey<LootTable> table =
                 DungeonSwitches.eliteLoot(level, ResourceKey.create(Registries.LOOT_TABLE, id));
         LootTable loot = level.getServer().reloadableRegistries().getLootTable(table);

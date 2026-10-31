@@ -1410,9 +1410,11 @@ public final class DungeonGameTestSuite {
                     "Elite kill "
                             + kill
                             + " of one spawner must "
-                            + (pays ? "leave its loot roll" : "leave no loot (the spawner's cap is "
-                                    + DungeonElites.LOOT_KILLS_PER_SPAWNER
-                                    + ")")
+                            + (pays
+                                    ? "leave its loot roll"
+                                    : "leave no loot (the spawner's cap is "
+                                            + DungeonElites.LOOT_KILLS_PER_SPAWNER
+                                            + ")")
                             + ", but left "
                             + stacks
                             + " item stacks");
@@ -1448,7 +1450,11 @@ public final class DungeonGameTestSuite {
         helper.succeed();
     }
 
-    /** The item stacks left by a player's kill of one elite of {@code theme} from {@code spawner}. */
+    /**
+     * The item stacks the extra loot of a player's kill of one elite of {@code theme} from {@code
+     * spawner} leaves. The elite's own drops (a zombie's rotten flesh) are not counted: the kill is
+     * reported to {@link DungeonElites} directly, as the death hook does.
+     */
     private static int itemsLeftByAKill(
             ServerLevel level, BlockPos spawner, ServerPlayer player, DungeonTheme theme) {
         Mob elite = spawnElite(level, spawner, theme, true);
@@ -1456,7 +1462,8 @@ public final class DungeonGameTestSuite {
                 level.getEntitiesOfClass(ItemEntity.class, spawnerArea(spawner))) {
             leftover.discard();
         }
-        elite.hurtServer(level, level.damageSources().playerAttack(player), 1000.0F);
+        elite.setLastHurtByPlayer(player, 100);
+        DungeonElites.onDeath(level, elite, level.damageSources().playerAttack(player));
         return level.getEntitiesOfClass(ItemEntity.class, spawnerArea(spawner)).size();
     }
 
