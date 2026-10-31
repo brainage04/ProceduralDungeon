@@ -2719,7 +2719,7 @@ public final class DungeonGameTestSuite {
 
         ServerLevel level = helper.getLevel();
         BlockPos spawner =
-                darkSpawnerRoom(level, helper.absolutePos(BlockPos.ZERO).offset(0, 4, 0));
+                darkSpawnerRoom(level, helper.absolutePos(BlockPos.ZERO).offset(512, 4, 512));
         ServerPlayer player = joinMockPlayer(helper, spawner.offset(1, 0, 0));
         helper.runAfterDelay(3, () -> armouredZombies(helper, level, spawner, player));
     }
@@ -2745,16 +2745,22 @@ public final class DungeonGameTestSuite {
         helper.succeed();
     }
 
-    /** A stone room with an unlit, air-filled 3x3x3 inside, so dungeon spawners may spawn. */
+    /**
+     * A stone room with an unlit, air-filled 3x4x3 inside, so dungeon spawners may spawn. The
+     * spawner sits in the room's lowest layer and picks a spawn position one block below, level
+     * with or one block above itself: the room is four high so a mob as tall as a wither skeleton
+     * (2.4 blocks) fits in that top position, which the room's old three-block height did not
+     * allow.
+     */
     private static BlockPos darkSpawnerRoom(ServerLevel level, BlockPos center) {
         forceChunks(
                 level,
-                BoundingBox.fromCorners(center.offset(-2, -1, -2), center.offset(2, 3, 2)),
+                BoundingBox.fromCorners(center.offset(-2, -1, -2), center.offset(2, 4, 2)),
                 true);
         for (int x = -2; x <= 2; x++) {
-            for (int y = -1; y <= 3; y++) {
+            for (int y = -1; y <= 4; y++) {
                 for (int z = -2; z <= 2; z++) {
-                    boolean shell = x == -2 || x == 2 || z == -2 || z == 2 || y == -1 || y == 3;
+                    boolean shell = x == -2 || x == 2 || z == -2 || z == 2 || y == -1 || y == 4;
                     level.setBlock(
                             center.offset(x, y, z),
                             shell
