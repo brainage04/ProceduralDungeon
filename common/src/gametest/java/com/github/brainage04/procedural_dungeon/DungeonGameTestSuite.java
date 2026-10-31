@@ -1,6 +1,7 @@
 package com.github.brainage04.procedural_dungeon;
 
 import com.github.brainage04.procedural_dungeon.command.GenerateDungeonCommand;
+import com.github.brainage04.procedural_dungeon.dungeon.DungeonSpawners;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonTier;
 import com.github.brainage04.procedural_dungeon.enchantment.DungeonEnchantments;
@@ -37,8 +38,10 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.BundlePacket;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
@@ -52,8 +55,11 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.random.Weighted;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -61,11 +67,14 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.pig.Pig;
@@ -91,6 +100,7 @@ import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
@@ -107,6 +117,7 @@ import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.entity.ChiseledBookShelfBlockEntity;
 import net.minecraft.world.level.block.entity.CrafterBlockEntity;
 import net.minecraft.world.level.block.entity.JukeboxBlockEntity;
+import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
 import net.minecraft.world.level.block.entity.TrialSpawnerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.ChestType;
@@ -120,6 +131,7 @@ import net.minecraft.world.level.levelgen.structure.structures.JigsawStructure;
 import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
@@ -259,7 +271,13 @@ public final class DungeonGameTestSuite {
                                                 ::puzzleSolvePlaysTheFanfareToTheRoomOnly),
                                 new TestCase(
                                         "lock_refusals_knock_once_per_half_second",
-                                        DungeonGameTestSuite::lockRefusalsKnockOncePerHalfSecond)));
+                                        DungeonGameTestSuite::lockRefusalsKnockOncePerHalfSecond),
+                                new TestCase(
+                                        "dungeon_spawner_mobs_carry_vanilla_gear",
+                                        DungeonGameTestSuite::dungeonSpawnerMobsCarryVanillaGear),
+                                new TestCase(
+                                        "dungeon_spawner_gear_scales_with_tier",
+                                        DungeonGameTestSuite::dungeonSpawnerGearScalesWithTier)));
         tests.addAll(MechanicsGameTests.tests());
         tests.addAll(ApiGameTests.tests());
         tests.addAll(LayoutGameTests.tests());
@@ -2348,6 +2366,304 @@ public final class DungeonGameTestSuite {
                     leaveMockPlayers(helper, player);
                     helper.succeed();
                 });
+    }
+
+    /**
+     * A dungeon spawner's mobs come out armed the way vanilla arms them: the dungeon's own tier tag
+     * is bookkeeping, not spawn configuration, so the vanilla spawner must still finalize the mob
+     * and give it its weapon. No dungeon mob carries a shield, so legacy combat has nothing to
+     * strip either.
+     */
+    public static void dungeonSpawnerMobsCarryVanillaGear(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos spawner =
+                darkSpawnerRoom(level, helper.absolutePos(BlockPos.ZERO).offset(0, 4, 0));
+        ServerPlayer player = joinMockPlayer(helper, spawner.offset(1, 0, 0));
+        // The light engine and the block entities settle over the next ticks, so the room is dark
+        // and the spawner is live before the spawn path runs.
+        helper.runAfterDelay(3, () -> gearFromSpawners(helper, level, spawner, player));
+    }
+
+    private static void gearFromSpawners(
+            GameTestHelper helper, ServerLevel level, BlockPos spawner, ServerPlayer player) {
+        int tier = DungeonTier.TIER_3.tier;
+
+        // A piglin adult rolls a weapon; one in five piglins is a baby, which vanilla arms with
+        // nothing.
+        Mob piglin = null;
+        for (int attempt = 0; attempt < 32 && (piglin == null || piglin.isBaby()); attempt++) {
+            if (piglin != null) {
+                piglin.discard();
+            }
+            piglin = spawnFromSpawner(level, spawner, "minecraft:piglin", tier);
+        }
+        helper.assertTrue(piglin != null && !piglin.isBaby(), "No adult piglin spawned");
+        assertHanded(
+                helper, "piglin", piglin, Items.CROSSBOW, Items.GOLDEN_SWORD, Items.GOLDEN_SPEAR);
+        piglin.discard();
+
+        Mob brute = spawnFromSpawner(level, spawner, "minecraft:piglin_brute", tier);
+        assertHanded(helper, "piglin_brute", brute, Items.GOLDEN_AXE);
+        brute.discard();
+
+        for (String archer : List.of("minecraft:skeleton", "minecraft:stray", "minecraft:bogged")) {
+            Mob mob = spawnFromSpawner(level, spawner, archer, tier);
+            assertHanded(helper, archer, mob, Items.BOW);
+            mob.discard();
+        }
+
+        Mob witherSkeleton = spawnFromSpawner(level, spawner, "minecraft:wither_skeleton", tier);
+        assertHanded(helper, "wither_skeleton", witherSkeleton, Items.STONE_SWORD);
+        witherSkeleton.discard();
+
+        // Vanilla rolls these weapons rarely, so an empty hand is the usual vanilla outcome.
+        List<String> shufflers = List.of("minecraft:zombie", "minecraft:husk");
+        for (String shuffler : shufflers) {
+            Mob mob = spawnFromSpawner(level, spawner, shuffler, tier);
+            assertVanillaRoll(
+                    helper, shuffler, mob, Items.IRON_SWORD, Items.IRON_SPEAR, Items.IRON_SHOVEL);
+            mob.discard();
+        }
+        Mob zombifiedPiglin = spawnFromSpawner(level, spawner, "minecraft:zombified_piglin", tier);
+        assertHanded(
+                helper,
+                "zombified_piglin",
+                zombifiedPiglin,
+                Items.GOLDEN_SWORD,
+                Items.GOLDEN_SPEAR);
+        zombifiedPiglin.discard();
+        Mob drowned = spawnFromSpawner(level, spawner, "minecraft:drowned", tier);
+        assertVanillaRoll(helper, "drowned", drowned, Items.TRIDENT, Items.FISHING_ROD);
+        drowned.discard();
+
+        Mob spider = spawnFromSpawner(level, spawner, "minecraft:spider", tier);
+        helper.assertTrue(
+                spider.getMainHandItem().isEmpty() && spider.getOffhandItem().isEmpty(),
+                "A spider has no vanilla equipment, held " + spider.getMainHandItem());
+        spider.discard();
+
+        leaveMockPlayers(helper, player);
+        helper.succeed();
+    }
+
+    /**
+     * Vanilla scales spawn gear by the difficulty it finalizes a mob with, so a dungeon tier sets a
+     * floor under that difficulty: tier 1 adds nothing to an easy world, each tier raises the
+     * multiplier by a quarter, and tier 5 reaches the hardest vanilla multiplier. A world already
+     * harder than the floor keeps its own difficulty, and a tier 5 spawner does roll armour.
+     */
+    public static void dungeonSpawnerGearScalesWithTier(GameTestHelper helper) {
+        DifficultyInstance easy = new DifficultyInstance(Difficulty.EASY, 0L, 0L, 0.0F);
+        float previous = -1.0F;
+        for (DungeonTier tier : DungeonTier.values()) {
+            float multiplier =
+                    DungeonSpawners.difficultyFor(easy, tier.tier).getSpecialMultiplier();
+            float expected = (tier.tier - 1) / 4.0F;
+            helper.assertTrue(
+                    Math.abs(multiplier - expected) < 1.0E-6F,
+                    "Tier "
+                            + tier.tier
+                            + " must scale gear by "
+                            + expected
+                            + ", got "
+                            + multiplier);
+            helper.assertTrue(
+                    multiplier >= previous,
+                    "Gear scaling must not fall from tier " + (tier.tier - 1) + " to " + tier.tier);
+            previous = multiplier;
+        }
+
+        DifficultyInstance hard =
+                new DifficultyInstance(Difficulty.HARD, 72_000_000L, 3_600_000L, 1.0F);
+        helper.assertTrue(
+                hard.getEffectiveDifficulty() > 4.0F,
+                "The test's hard difficulty must already be above every tier floor");
+        helper.assertTrue(
+                DungeonSpawners.difficultyFor(hard, DungeonTier.TIER_5.tier) == hard,
+                "A world harder than a tier's floor must keep its own difficulty");
+
+        ServerLevel level = helper.getLevel();
+        BlockPos spawner =
+                darkSpawnerRoom(level, helper.absolutePos(BlockPos.ZERO).offset(0, 4, 0));
+        ServerPlayer player = joinMockPlayer(helper, spawner.offset(1, 0, 0));
+        helper.runAfterDelay(3, () -> armouredZombies(helper, level, spawner, player));
+    }
+
+    private static void armouredZombies(
+            GameTestHelper helper, ServerLevel level, BlockPos spawner, ServerPlayer player) {
+        int armoured = 0;
+        for (int spawn = 0; spawn < 100; spawn++) {
+            Mob zombie =
+                    spawnFromSpawner(level, spawner, "minecraft:zombie", DungeonTier.TIER_5.tier);
+            if (!zombie.getItemBySlot(EquipmentSlot.HEAD).isEmpty()
+                    || !zombie.getItemBySlot(EquipmentSlot.CHEST).isEmpty()
+                    || !zombie.getItemBySlot(EquipmentSlot.LEGS).isEmpty()
+                    || !zombie.getItemBySlot(EquipmentSlot.FEET).isEmpty()) {
+                armoured++;
+            }
+            zombie.discard();
+        }
+        helper.assertTrue(
+                armoured > 0,
+                "A tier 5 spawner must scale the dungeon's armour rolls, none of 100 zombies wore any");
+        leaveMockPlayers(helper, player);
+        helper.succeed();
+    }
+
+    /** A stone room with an unlit, air-filled 3x3x3 inside, so dungeon spawners may spawn. */
+    private static BlockPos darkSpawnerRoom(ServerLevel level, BlockPos center) {
+        forceChunks(
+                level,
+                BoundingBox.fromCorners(center.offset(-2, -1, -2), center.offset(2, 3, 2)),
+                true);
+        for (int x = -2; x <= 2; x++) {
+            for (int y = -1; y <= 3; y++) {
+                for (int z = -2; z <= 2; z++) {
+                    boolean shell = x == -2 || x == 2 || z == -2 || z == 2 || y == -1 || y == 3;
+                    level.setBlock(
+                            center.offset(x, y, z),
+                            shell
+                                    ? Blocks.STONE.defaultBlockState()
+                                    : Blocks.AIR.defaultBlockState(),
+                            3);
+                }
+            }
+        }
+        return center;
+    }
+
+    /**
+     * Spawns one mob from a dungeon spawner exactly as the dungeon builds it, with its delays and
+     * range shortened so the test need not wait ticks. Leftover mobs of an earlier spawn are
+     * discarded first, so the returned mob is always the one this call spawned.
+     */
+    private static Mob spawnFromSpawner(ServerLevel level, BlockPos pos, String entity, int tier) {
+        for (Mob leftover : level.getEntitiesOfClass(Mob.class, spawnerArea(pos))) {
+            leftover.discard();
+        }
+        EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.parse(entity));
+        CompoundTag tag = DungeonSpawners.spawnerTag(Identifier.parse(entity), tier, 1);
+        tag.putInt("MinSpawnDelay", 0);
+        tag.putInt("MaxSpawnDelay", 0);
+        tag.putInt("SpawnCount", 1);
+        tag.putInt("SpawnRange", 1);
+        tag.putInt("MaxNearbyEntities", 64);
+        tag.putInt("RequiredPlayerRange", 64);
+        level.setBlock(pos, Blocks.SPAWNER.defaultBlockState(), 3);
+        if (!(level.getBlockEntity(pos) instanceof SpawnerBlockEntity spawner)) {
+            throw new AssertionError("A spawner block must have a spawner block entity");
+        }
+        spawner.loadWithComponents(
+                TagValueInput.create(new ProblemReporter.Collector(), level.registryAccess(), tag));
+        for (int attempt = 0; attempt < 64; attempt++) {
+            spawner.getSpawner().serverTick(level, pos);
+            for (Mob spawned : level.getEntitiesOfClass(Mob.class, spawnerArea(pos))) {
+                if (spawned.getType() == type) {
+                    return spawned;
+                }
+            }
+        }
+        throw new AssertionError(
+                "The dungeon spawner never spawned "
+                        + entity
+                        + ": players="
+                        + level.players().size()
+                        + ", nearPlayer="
+                        + level.hasNearbyAlivePlayer(
+                                pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 64)
+                        + ", spawnerBlocksWork="
+                        + level.isSpawnerBlockEnabled()
+                        + ", entityTicking="
+                        + level.isPositionEntityTicking(pos)
+                        + ", difficulty="
+                        + level.getDifficulty()
+                        + ", blockLight="
+                        + level.getBrightness(LightLayer.BLOCK, pos)
+                        + ", skyLight="
+                        + level.getBrightness(LightLayer.SKY, pos)
+                        + ", spawnData="
+                        + spawner.saveCustomOnly(level.registryAccess())
+                                .getCompound("SpawnData")
+                                .map(CompoundTag::size)
+                                .orElse(-1)
+                        + ", control="
+                        + control(level, pos, type));
+    }
+
+    /**
+     * Whether the level admits this mob at the spawner's position at all, and whether a plain add
+     * is visible.
+     */
+    private static <T extends Entity> String control(
+            ServerLevel level, BlockPos pos, EntityType<T> type) {
+        BlockPos spawnPos = pos.above();
+        boolean collision =
+                level.noCollision(
+                        type.getSpawnAABB(
+                                spawnPos.getX() + 0.5, spawnPos.getY(), spawnPos.getZ() + 0.5));
+        boolean rules =
+                SpawnPlacements.checkSpawnRules(
+                        type, level, EntitySpawnReason.SPAWNER, spawnPos, level.getRandom());
+        T created = type.create(level, EntitySpawnReason.SPAWNER);
+        boolean obstruction = true;
+        boolean visible = false;
+        if (created != null) {
+            obstruction = ((Mob) created).checkSpawnObstruction(level);
+            created.snapTo(pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5, 0.0F, 0.0F);
+            level.addFreshEntity(created);
+            visible = level.getEntitiesOfClass(Mob.class, spawnerArea(pos)).contains(created);
+            created.discard();
+        }
+        return "collision="
+                + collision
+                + ",rules="
+                + rules
+                + ",obstruction="
+                + obstruction
+                + ",manualVisible="
+                + visible;
+    }
+
+    private static AABB spawnerArea(BlockPos pos) {
+        return new AABB(
+                pos.getX() - 3,
+                pos.getY() - 2,
+                pos.getZ() - 3,
+                pos.getX() + 4,
+                pos.getY() + 4,
+                pos.getZ() + 4);
+    }
+
+    private static void assertHanded(
+            GameTestHelper helper, String entity, Mob mob, Item... weapons) {
+        ItemStack hand = mob.getMainHandItem();
+        helper.assertTrue(
+                !hand.isEmpty() && List.of(weapons).contains(hand.getItem()),
+                "A dungeon " + entity + " must hold one of " + List.of(weapons) + ", held " + hand);
+        assertNoShield(helper, entity, mob);
+    }
+
+    private static void assertVanillaRoll(
+            GameTestHelper helper, String entity, Mob mob, Item... weapons) {
+        ItemStack hand = mob.getMainHandItem();
+        helper.assertTrue(
+                hand.isEmpty() || List.of(weapons).contains(hand.getItem()),
+                "A dungeon "
+                        + entity
+                        + " must hold nothing or one of "
+                        + List.of(weapons)
+                        + ", held "
+                        + hand);
+        assertNoShield(helper, entity, mob);
+    }
+
+    private static void assertNoShield(GameTestHelper helper, String entity, Mob mob) {
+        helper.assertTrue(
+                !mob.getItemBySlot(EquipmentSlot.MAINHAND).is(Items.SHIELD)
+                        && !mob.getItemBySlot(EquipmentSlot.OFFHAND).is(Items.SHIELD),
+                "A dungeon "
+                        + entity
+                        + " must carry no shield, so legacy combat has none to strip");
     }
 
     /**

@@ -163,4 +163,14 @@ public final class ProceduralDungeonGameTest {
     public void lockRefusalsKnockOncePerHalfSecond(GameTestHelper helper) {
         DungeonGameTestSuite.lockRefusalsKnockOncePerHalfSecond(helper);
     }
+
+    @GameTest(maxTicks = 200)
+    public void dungeonSpawnerMobsCarryVanillaGear(GameTestHelper helper) {
+        DungeonGameTestSuite.dungeonSpawnerMobsCarryVanillaGear(helper);
+    }
+
+    @GameTest(maxTicks = 200)
+    public void dungeonSpawnerGearScalesWithTier(GameTestHelper helper) {
+        DungeonGameTestSuite.dungeonSpawnerGearScalesWithTier(helper);
+    }
 }
