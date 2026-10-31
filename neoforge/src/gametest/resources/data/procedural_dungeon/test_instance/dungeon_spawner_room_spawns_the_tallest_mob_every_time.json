@@ -1,0 +1,7 @@
+{
+  "environment": "minecraft:default",
+  "structure":"minecraftmodconventions:empty",
+  "max_ticks": 1400,
+  "type": "minecraft:function",
+  "function": "procedural_dungeon:dungeon_spawner_room_spawns_the_tallest_mob_every_time"
+}
