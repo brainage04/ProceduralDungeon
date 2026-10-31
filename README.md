@@ -2,7 +2,7 @@
 
 ProceduralDungeon is a server-side only Fabric and NeoForge mod for Minecraft 26.3 that adds procedurally generated dungeons.
 
-Every dungeon is built from jigsaw pieces in one of 20 themes and 5 difficulty tiers, with themed loot, traps, spawners, locked chests, optional miniboss rooms, and a boss room at the end of a guaranteed route. Higher tiers are rarer, larger, and more dangerous: each theme's spawner pool widens from tier 3 with a veteran mob and from tier 4 with a heavyweight, and spawner mobs carry the vanilla gear their tier's difficulty earns them.
+Every dungeon is built from jigsaw pieces in one of 20 themes and 5 difficulty tiers, with themed loot, traps, spawners, locked chests, optional miniboss rooms, and a boss room at the end of a guaranteed route. Higher tiers are rarer, larger, and more dangerous: each theme's spawner pool widens from tier 3 with a veteran mob and from tier 4 with a heavyweight, and spawner mobs carry the vanilla gear their tier's difficulty earns them. From tier 3 one spawner mob in twelve is an elite with more health and armour, an effect, and a capped extra loot roll (see [docs/GAMEPLAY.md](docs/GAMEPLAY.md)).
 
 ## Features
 
@@ -52,7 +52,7 @@ The best loot is reserved for the rooms that are hardest to reach. Ordinary ches
 - **Boss chests:** unbreakable relics, a Victor's Feast, enchanted equipment and boss-only enchantments.
 - **Salvage:** use a grindstone and a book to recover non-curse enchantments, or grind a relic alone to recover its bonuses as Relic Essence. Anvils apply the essence to another compatible item.
 
-The boss and miniboss are placeholders for now: a wither skeleton and a vindicator. A boss room's boss shows its name and health on a boss bar to the players inside that room, and no guardian carries an always-visible name tag, which would point at the boss room from 64 blocks away through walls; `/gamerule procedural_dungeon:guardian_name_tags true` brings the tags back. A guardian also answers a party that keeps outside its own short reach: three hits that land from further out, within five seconds, make the boss fire a soul shockwave that reaches five blocks for 2 plus its tier in damage, and the miniboss charge with Speed and a leap. One worn down to half its health enrages: it moves faster, hits harder and answers twice as often.
+The boss and miniboss are placeholders for now: a wither skeleton and a vindicator. A boss room's boss shows its name and health on a boss bar to the players inside that room, and no guardian carries an always-visible name tag, which would point at the boss room from 64 blocks away through walls; `/gamerule procedural_dungeon:guardian_name_tags true` brings the tags back. A guardian also answers a party that keeps outside its own short reach: three hits that land from further out, within five seconds, make the boss fire a soul shockwave that reaches five blocks for 2 plus its tier in damage, and the miniboss charge with Speed and a leap. One worn down to half its health enrages: it moves faster, hits harder (never by enough to kill a full-health player in one hit on Hard) and answers twice as often, and it stays enraged if it is saved and loaded. The shockwave pushes players away from the boss and does not reach a player further than about five and a half blocks, so a ranged attacker is not answered.
 
 ## Getting started
 

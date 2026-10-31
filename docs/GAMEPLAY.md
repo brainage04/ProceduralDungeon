@@ -30,7 +30,9 @@ The boss and miniboss are placeholders for now:
 
 A guardian's own reach is short, so a party that keeps its distance would never be in danger. Three hits that land while the attacker stands outside its reach, within five seconds, make it answer, at most once every five seconds: the boss fires a soul shockwave that reaches five blocks for 2 plus its tier in damage, and the miniboss charges with Speed and a leap.
 
-A guardian worn down to half its health enrages: it moves 30% faster, hits for two more, and answers a party outside its reach twice as often, so a fight that drags on gets more dangerous instead of turning into a grind.
+The shockwave pushes every player it hits away from the boss, and it reaches five blocks from the boss's body, so a player who hits from further than about five and a half blocks (with a bow, say) is never answered: that distance is outside what the answer is for. The miniboss keeps its answer, and the hits it has counted, while it has no target to charge at.
+
+A guardian worn down to half its health enrages: it moves 30% faster, hits for up to two more, and answers a party outside its reach twice as often, so a fight that drags on gets more dangerous instead of turning into a grind. The extra damage stops where one hit would take 19 on Hard from a player at full health with no armour (a tier-5 miniboss already hits for 18 there, so it gains under one), and the enrage is saved with the guardian: one that is saved and loaded is still enraged.
 
 A boss room's boss shows a boss bar with its name and health to the players standing in that room, so a player learns who the boss is on entering without the room being advertised from outside: the bar appears on entry and goes when the player leaves, when the boss dies, or when the dungeon's records go.
 
@@ -70,6 +72,8 @@ brute in the bastion). The pool is a weighted roll, so the theme's signature mob
 carry it on their body: from tier 3 the undead wear one more armour and move 3% faster, from tier 4 two
 more armour and 6% faster, and from tier 4 about one skeleton, spider or blaze in ten spawns with
 Speed and one zombie in ten with Strength.
+
+From tier 3, one spawner mob in twelve is an elite: a "Champion" of its theme with half again the health, two more armour and a permanent Speed, Strength or Resistance effect. It pays out twice the experience, and a player's kill also rolls one extra hallway loot table of its theme and tier, but only for the first three elites each spawner produces (a spawner never runs out, so the loot is capped; the count starts again when the server restarts). A kill by anything but a player, or with mob drops turned off, pays nothing extra. A mod that embeds the dungeon can choose the table with `ProceduralDungeonApi.eliteLoot`.
 
 Hallway loot rooms:
 - Small: 1 chest
