@@ -14,4 +14,19 @@ public final class GuardianAnswerGameTest {
     public void enragedGuardiansNeverKillAFullHealthPlayerInOneHit(GameTestHelper helper) {
         GuardianAnswerGameTests.enragedGuardiansNeverKillAFullHealthPlayerInOneHit(helper);
     }
+
+    @GameTest(maxTicks = 400)
+    public void guardianRecordsAreFreedOnEveryWayOut(GameTestHelper helper) {
+        GuardianAnswerGameTests.guardianRecordsAreFreedOnEveryWayOut(helper);
+    }
+
+    @GameTest(maxTicks = 400)
+    public void minibossKeepsItsAnswerUntilItHasATarget(GameTestHelper helper) {
+        GuardianAnswerGameTests.minibossKeepsItsAnswerUntilItHasATarget(helper);
+    }
+
+    @GameTest(maxTicks = 400)
+    public void enragedGuardianStaysEnragedAfterAReload(GameTestHelper helper) {
+        GuardianAnswerGameTests.enragedGuardianStaysEnragedAfterAReload(helper);
+    }
 }

@@ -96,7 +96,7 @@ public final class GuardianCombat {
      */
     public static void recordHit(ServerLevel level, Mob guardian, LivingEntity attacker) {
         Optional<DungeonGuardian> kind = DungeonGuardian.of(guardian);
-        if (kind.isEmpty() || guardian.isRemoved()) {
+        if (kind.isEmpty() || guardian.isRemoved() || !guardian.isAlive()) {
             return;
         }
         updateEnrage(guardian);
@@ -115,6 +115,10 @@ public final class GuardianCombat {
         }
         int cooldown = enraged(guardian) ? ENRAGED_ANSWER_COOLDOWN_TICKS : ANSWER_COOLDOWN_TICKS;
         if (state.answered && now - state.lastAnswer < cooldown) {
+            return;
+        }
+        if (kind.get() == DungeonGuardian.MINIBOSS && guardian.getTarget() == null) {
+            // Nothing to charge at: keep the count, and the answer, for when it has a target.
             return;
         }
         state.outOfReach.clear();
@@ -190,6 +194,11 @@ public final class GuardianCombat {
     /** Drops what was recorded for a guardian that is gone. */
     public static void forget(Mob guardian) {
         STATES.remove(guardian.getUUID());
+    }
+
+    /** How many guardians have a record, for tests and diagnostics. */
+    public static int tracked() {
+        return STATES.size();
     }
 
     /** Drops every record, when the server stops. */

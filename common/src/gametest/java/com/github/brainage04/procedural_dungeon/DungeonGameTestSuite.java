@@ -1383,7 +1383,7 @@ public final class DungeonGameTestSuite {
     }
 
     /** {@code mob} as it comes back from a chunk save and load: a new entity read from its data. */
-    private static Mob reloaded(ServerLevel level, Mob mob) {
+    static Mob reloaded(ServerLevel level, Mob mob) {
         TagValueOutput output =
                 TagValueOutput.createWithContext(
                         new ProblemReporter.Collector(), level.registryAccess());

@@ -1,6 +1,7 @@
 package com.github.brainage04.procedural_dungeon.mixin;
 
 import com.github.brainage04.procedural_dungeon.guardian.DungeonGuardian;
+import com.github.brainage04.procedural_dungeon.guardian.GuardianCombat;
 import com.github.brainage04.procedural_dungeon.lock.DungeonBossKeys;
 import com.github.brainage04.procedural_dungeon.lock.DungeonLockManager;
 import net.minecraft.server.level.ServerLevel;
@@ -21,6 +22,10 @@ public class EntityMixin {
     @Inject(method = "setRemoved", at = @At("HEAD"))
     private void proceduralDungeon$onRemoved(Entity.RemovalReason reason, CallbackInfo ci) {
         Entity entity = (Entity) (Object) this;
+        if (entity instanceof Mob mob && mob.entityTags().contains(DungeonGuardian.TAG)) {
+            // Every way out, an unload too: a guardian's unanswered hits are not worth keeping.
+            GuardianCombat.forget(mob);
+        }
         if (!reason.shouldDestroy()
                 || entity.isRemoved()
                 || !(entity.level() instanceof ServerLevel level)) {

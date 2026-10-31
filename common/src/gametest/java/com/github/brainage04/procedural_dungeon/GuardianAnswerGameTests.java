@@ -10,7 +10,10 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.phys.Vec3;
 
@@ -30,7 +33,10 @@ public final class GuardianAnswerGameTests {
 
     public static List<DungeonGameTestSuite.TestCase> tests() {
         return List.of(new DungeonGameTestSuite.TestCase("boss_shockwave_pushes_players_away_from_the_boss", GuardianAnswerGameTests::bossShockwavePushesPlayersAwayFromTheBoss),
-                new DungeonGameTestSuite.TestCase("enraged_guardians_never_kill_a_full_health_player_in_one_hit", GuardianAnswerGameTests::enragedGuardiansNeverKillAFullHealthPlayerInOneHit));
+                new DungeonGameTestSuite.TestCase("enraged_guardians_never_kill_a_full_health_player_in_one_hit", GuardianAnswerGameTests::enragedGuardiansNeverKillAFullHealthPlayerInOneHit),
+                new DungeonGameTestSuite.TestCase("guardian_records_are_freed_on_every_way_out", GuardianAnswerGameTests::guardianRecordsAreFreedOnEveryWayOut),
+                new DungeonGameTestSuite.TestCase("miniboss_keeps_its_answer_until_it_has_a_target", GuardianAnswerGameTests::minibossKeepsItsAnswerUntilItHasATarget),
+                new DungeonGameTestSuite.TestCase("enraged_guardian_stays_enraged_after_a_reload", GuardianAnswerGameTests::enragedGuardianStaysEnragedAfterAReload));
     }
 
     /**
@@ -126,6 +132,120 @@ public final class GuardianAnswerGameTests {
                         }
                     }
                     level.getServer().setDifficulty(Difficulty.NORMAL, true);
+                    helper.succeed();
+                });
+    }
+
+    /**
+     * A guardian's record of unanswered hits is freed when the guardian is: killed by the very hit
+     * that was being counted, discarded, or unloaded with its chunk. The record used to live until
+     * the server stopped, and the lethal hit even put a dead boss's record back.
+     */
+    public static void guardianRecordsAreFreedOnEveryWayOut(GameTestHelper helper) {
+        withPlayer(
+                helper,
+                player -> {
+                    ServerLevel level = helper.getLevel();
+                    int before = GuardianCombat.tracked();
+                    Mob killed = spawn(helper, DungeonGuardian.BOSS, 1);
+                    placePlayer(killed, player, FAR);
+                    hitFromOutOfReach(helper, killed, player, 2);
+                    helper.assertTrue(
+                            GuardianCombat.tracked() == before + 1,
+                            "A hit guardian must have a record: " + GuardianCombat.tracked());
+                    killed.hurtServer(
+                            level, level.damageSources().playerAttack(player), 100_000.0F);
+                    helper.assertTrue(!killed.isAlive(), "The lethal hit must kill the boss");
+                    helper.assertTrue(
+                            GuardianCombat.tracked() == before,
+                            "A guardian killed by a counted hit must leave no record, but "
+                                    + (GuardianCombat.tracked() - before)
+                                    + " remain");
+                    for (Entity.RemovalReason reason :
+                            List.of(
+                                    Entity.RemovalReason.DISCARDED,
+                                    Entity.RemovalReason.UNLOADED_TO_CHUNK)) {
+                        Mob gone = spawn(helper, DungeonGuardian.MINIBOSS, 1);
+                        hitFromOutOfReach(helper, gone, player, 1);
+                        helper.assertTrue(
+                                GuardianCombat.tracked() == before + 1,
+                                "A hit miniboss must have a record: " + GuardianCombat.tracked());
+                        gone.setRemoved(reason);
+                        helper.assertTrue(
+                                GuardianCombat.tracked() == before,
+                                "A guardian removed as "
+                                        + reason
+                                        + " must leave no record, but "
+                                        + (GuardianCombat.tracked() - before)
+                                        + " remain");
+                    }
+                    helper.succeed();
+                });
+    }
+
+    /**
+     * A miniboss with nothing to charge at does not spend its answer: the hits it took stay
+     * counted and its cooldown stays unstarted, so the party gets the charge it earned the moment
+     * the miniboss has a target, instead of a free window.
+     */
+    public static void minibossKeepsItsAnswerUntilItHasATarget(GameTestHelper helper) {
+        with(
+                helper,
+                DungeonGuardian.MINIBOSS,
+                2,
+                (miniboss, player) -> {
+                    placePlayer(miniboss, player, FAR);
+                    miniboss.setTarget(null);
+                    hitFromOutOfReach(helper, miniboss, player, GuardianCombat.HITS_TO_ANSWER);
+                    helper.assertTrue(
+                            !miniboss.hasEffect(MobEffects.SPEED)
+                                    && miniboss.getDeltaMovement().horizontalDistance() < 0.01,
+                            "A miniboss with no target has nothing to charge at");
+                    miniboss.setTarget(player);
+                    hitFromOutOfReach(helper, miniboss, player, 1);
+                    helper.assertTrue(
+                            miniboss.hasEffect(MobEffects.SPEED)
+                                    && miniboss.getDeltaMovement().x
+                                            >= GuardianCombat.CHARGE_IMPULSE * 0.9,
+                            "A miniboss that gains a target after the hits it counted must charge"
+                                    + " on the next one, but speed="
+                                    + miniboss.hasEffect(MobEffects.SPEED)
+                                    + ", push="
+                                    + miniboss.getDeltaMovement().x);
+                    helper.succeed();
+                });
+    }
+
+    /**
+     * An enraged guardian that is saved and loaded is still enraged: its speed and damage bonuses
+     * are saved with it, where transient ones came back calm until its next hit.
+     */
+    public static void enragedGuardianStaysEnragedAfterAReload(GameTestHelper helper) {
+        withPlayer(
+                helper,
+                player -> {
+                    ServerLevel level = helper.getLevel();
+                    Mob boss = spawn(helper, DungeonGuardian.BOSS, 1);
+                    double calmSpeed = boss.getAttributeValue(Attributes.MOVEMENT_SPEED);
+                    double calmDamage = boss.getAttributeValue(Attributes.ATTACK_DAMAGE);
+                    boss.setHealth(boss.getMaxHealth() * 0.4F);
+                    GuardianCombat.updateEnrage(boss);
+                    Mob back = DungeonGameTestSuite.reloaded(level, boss);
+                    helper.assertTrue(
+                            back.getAttributeValue(Attributes.MOVEMENT_SPEED) > calmSpeed,
+                            "A reloaded enraged boss must still be faster: calm "
+                                    + calmSpeed
+                                    + ", now "
+                                    + back.getAttributeValue(Attributes.MOVEMENT_SPEED));
+                    helper.assertTrue(
+                            back.getAttributeValue(Attributes.ATTACK_DAMAGE) >= calmDamage + 2.0,
+                            "A reloaded enraged boss must still hit harder: calm "
+                                    + calmDamage
+                                    + ", now "
+                                    + back.getAttributeValue(Attributes.ATTACK_DAMAGE));
+                    helper.assertTrue(
+                            GuardianCombat.enraged(back),
+                            "A reloaded enraged boss must still report itself enraged");
                     helper.succeed();
                 });
     }
