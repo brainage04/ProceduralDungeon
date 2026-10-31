@@ -3,6 +3,7 @@ package com.github.brainage04.procedural_dungeon.dungeon;
 import com.github.brainage04.procedural_dungeon.ProceduralDungeon;
 import java.util.Set;
 import net.minecraft.core.Holder;
+import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.effect.MobEffect;
@@ -53,7 +54,7 @@ public final class DungeonMobEffects {
     /** One mob in this many spawns is an elite, from {@link #ELITE_TIER}. */
     public static final int ELITE_ONE_IN = 12;
 
-    /** The tag an elite carries, holding its theme and tier as {@code theme|tier}. */
+    /** The tag an elite carries: its theme, tier and spawner as {@code theme|tier|spawner}. */
     public static final String ELITE_TAG_PREFIX = ProceduralDungeon.MOD_ID + ".dungeon_elite=";
 
     /** Health an elite adds, as a share of its maximum. */
@@ -106,12 +107,12 @@ public final class DungeonMobEffects {
      * names a {@code theme} also rolls elites from tier 3; one that names none (a test's, or a
      * caller's own) rolls none.
      */
-    public static void apply(Mob mob, int tier, DungeonTheme theme) {
+    public static void apply(Mob mob, int tier, DungeonTheme theme, BlockPos spawner) {
         if (tier < 1) {
             return;
         }
         if (theme != null && tier >= ELITE_TIER && eliteRoll(mob) == 0) {
-            makeElite(mob, tier, theme);
+            makeElite(mob, tier, theme, spawner);
         }
         if (UNDEAD.contains(mob.getType())) {
             addArmour(mob, armourFor(tier));
@@ -170,7 +171,7 @@ public final class DungeonMobEffects {
         return eliteTag(mob) != null;
     }
 
-    /** The {@code theme|tier} an elite carries, or null for an ordinary mob. */
+    /** The {@code theme|tier|spawner} an elite carries, or null for an ordinary mob. */
     public static String eliteTag(Mob mob) {
         for (String tag : mob.entityTags()) {
             if (tag.startsWith(ELITE_TAG_PREFIX)) {
@@ -181,8 +182,9 @@ public final class DungeonMobEffects {
     }
 
     /** Makes {@code mob} an elite of {@code theme} at {@code tier}. */
-    private static void makeElite(Mob mob, int tier, DungeonTheme theme) {
-        mob.addTag(ELITE_TAG_PREFIX + theme.getSerializedName() + "|" + tier);
+    private static void makeElite(Mob mob, int tier, DungeonTheme theme, BlockPos spawner) {
+        mob.addTag(
+                ELITE_TAG_PREFIX + theme.getSerializedName() + "|" + tier + "|" + spawner.asLong());
         mob.setCustomName(theme.getName().copy().append(" Champion"));
         AttributeInstance health = mob.getAttribute(Attributes.MAX_HEALTH);
         if (health != null) {

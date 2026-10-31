@@ -1,5 +1,6 @@
 package com.github.brainage04.procedural_dungeon;
 
+import com.github.brainage04.procedural_dungeon.api.ProceduralDungeonApi;
 import com.github.brainage04.procedural_dungeon.command.GenerateDungeonCommand;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonElites;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonMobEffects;
@@ -1398,7 +1399,65 @@ public final class DungeonGameTestSuite {
                 "An elite killed by a player must leave its theme's extra loot roll, found "
                         + itemsAfter
                         + " item stacks");
+
+        // A spawner never runs out, so it pays its loot only for so many elites.
+        DungeonElites.clear();
+        for (int kill = 1; kill <= DungeonElites.LOOT_KILLS_PER_SPAWNER + 2; kill++) {
+            int stacks = itemsLeftByAKill(level, spawner, player, theme);
+            boolean pays = kill <= DungeonElites.LOOT_KILLS_PER_SPAWNER;
+            helper.assertTrue(
+                    pays ? stacks >= 3 : stacks == 0,
+                    "Elite kill "
+                            + kill
+                            + " of one spawner must "
+                            + (pays ? "leave its loot roll" : "leave no loot (the spawner's cap is "
+                                    + DungeonElites.LOOT_KILLS_PER_SPAWNER
+                                    + ")")
+                            + ", but left "
+                            + stacks
+                            + " item stacks");
+        }
+
+        // The embedder chooses the table: BM rolls its own lean tables instead of the hallway's.
+        DungeonElites.clear();
+        List<ResourceKey<LootTable>> proposed = new ArrayList<>();
+        ProceduralDungeonApi.eliteLoot(
+                (where, table) -> {
+                    proposed.add(table);
+                    return ResourceKey.create(
+                            Registries.LOOT_TABLE, ProceduralDungeon.of("no_such_elite_table"));
+                });
+        int redirected;
+        try {
+            redirected = itemsLeftByAKill(level, spawner, player, theme);
+        } finally {
+            ProceduralDungeonApi.eliteLoot((where, table) -> table);
+        }
+        helper.assertTrue(
+                proposed.size() == 1
+                        && proposed.getFirst()
+                                .identifier()
+                                .equals(ProceduralDungeon.of("hallway_loot/cobblestone/tier_3")),
+                "The redirect must be offered the elite's hallway table once, was offered "
+                        + proposed);
+        helper.assertTrue(
+                redirected == 0,
+                "An elite must roll the table the redirect returns, but left "
+                        + redirected
+                        + " item stacks from a table that does not exist");
         helper.succeed();
+    }
+
+    /** The item stacks left by a player's kill of one elite of {@code theme} from {@code spawner}. */
+    private static int itemsLeftByAKill(
+            ServerLevel level, BlockPos spawner, ServerPlayer player, DungeonTheme theme) {
+        Mob elite = spawnElite(level, spawner, theme, true);
+        for (ItemEntity leftover :
+                level.getEntitiesOfClass(ItemEntity.class, spawnerArea(spawner))) {
+            leftover.discard();
+        }
+        elite.hurtServer(level, level.damageSources().playerAttack(player), 1000.0F);
+        return level.getEntitiesOfClass(ItemEntity.class, spawnerArea(spawner)).size();
     }
 
     /** {@code mob} as it comes back from a chunk save and load: a new entity read from its data. */

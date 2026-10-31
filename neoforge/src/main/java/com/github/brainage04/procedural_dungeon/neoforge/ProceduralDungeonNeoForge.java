@@ -5,6 +5,7 @@ import com.github.brainage04.procedural_dungeon.command.DungeonLocksCommand;
 import com.github.brainage04.procedural_dungeon.command.StructureGalleryCommand;
 import com.github.brainage04.procedural_dungeon.command.core.ModCommands;
 import com.github.brainage04.procedural_dungeon.guardian.GuardianBossBar;
+import com.github.brainage04.procedural_dungeon.dungeon.DungeonElites;
 import com.github.brainage04.procedural_dungeon.guardian.GuardianCombat;
 import com.github.brainage04.procedural_dungeon.lock.DungeonBossKeys;
 import com.github.brainage04.procedural_dungeon.lock.DungeonLockManager;
@@ -218,6 +219,7 @@ public final class ProceduralDungeonNeoForge {
         DungeonBossKeys.clear();
         GuardianBossBar.clear();
         GuardianCombat.clear();
+        DungeonElites.clear();
         PuzzleSolveFanfare.clear();
         StagedDungeonGenerationManager.serverStopping(event.getServer());
     }

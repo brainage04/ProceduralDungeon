@@ -1,6 +1,9 @@
 package com.github.brainage04.procedural_dungeon.dungeon;
 
 import com.github.brainage04.procedural_dungeon.ProceduralDungeon;
+import com.github.brainage04.procedural_dungeon.rule.DungeonSwitches;
+import java.util.HashMap;
+import java.util.Map;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -9,6 +12,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.storage.loot.LootParams;
@@ -16,19 +20,32 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 
 /**
- * What an elite leaves behind: twice the experience, and one guaranteed extra roll of its theme's
- * hallway loot at its own tier, so killing one is worth the extra health it carries.
+ * What an elite leaves behind: twice the experience, and an extra roll of its theme's hallway loot
+ * at its own tier, so killing one is worth the extra health it carries.
  *
- * <p>An elite's tag holds its theme and tier (see {@link DungeonMobEffects}), because a spawner mob
- * otherwise knows neither: the spawner is rebuilt from a processor list that names only the theme,
- * and the tier rides in the entity tag beside it.
+ * <p>An elite's tag holds its theme, its tier and the spawner it came from (see {@link
+ * DungeonMobEffects}), because a spawner mob otherwise knows none of them: the spawner is rebuilt
+ * from a processor list that names only the theme, and the tier rides in the entity tag beside it.
+ *
+ * <p>The extra loot is capped, because a spawner never runs out: at most {@link
+ * #LOOT_KILLS_PER_SPAWNER} kills pay it per spawner, and the experience is not capped. A tier-5
+ * spawner casts five mobs every 100 to 200 ticks, one in twelve of them an elite, so without the
+ * cap a party killing as fast as they spawn would collect about three rolls a minute for as long as
+ * it stayed. With it a spawner pays three rolls in all: at most three in its first minute, none
+ * after, until the server restarts. The budget is kept in memory and starts again with the server.
  */
 public final class DungeonElites {
+    /** Kills of one spawner's elites that pay the extra loot roll. */
+    public static final int LOOT_KILLS_PER_SPAWNER = 3;
+
+    /** The loot kills each spawner has paid, by the level it is in. */
+    private static final Map<ResourceKey<Level>, Map<Long, Integer>> PAID = new HashMap<>();
+
     private DungeonElites() {}
 
     /**
-     * Pays out an elite's extra experience and loot, as vanilla pays a mob's own: only when a
-     * player killed it, and only while mob drops are on. Called from the death hook.
+     * Pays out an elite's extra experience and loot, as vanilla pays a mob's own: only when a player
+     * killed it, and only while mob drops are on. Called from the death hook.
      */
     public static void onDeath(ServerLevel level, Mob mob, DamageSource source) {
         String tag = DungeonMobEffects.eliteTag(mob);
@@ -37,33 +54,66 @@ public final class DungeonElites {
                 || !level.getGameRules().get(GameRules.MOB_DROPS)) {
             return;
         }
-        int split = tag.lastIndexOf('|');
-        String theme = split < 0 ? tag : tag.substring(0, split);
-        int tier = 1;
-        if (split >= 0) {
-            try {
-                tier = Integer.parseInt(tag.substring(split + 1));
-            } catch (NumberFormatException ignored) {
-                tier = 1;
-            }
-        }
+        String[] parts = tag.split("\\|");
+        String theme = parts[0];
+        int tier = parts.length > 1 ? parseInt(parts[1], 1) : 1;
+        long spawner = parts.length > 2 ? parseLong(parts[2], Long.MIN_VALUE) : Long.MIN_VALUE;
         ExperienceOrb.award(
                 level, mob.position(), mob.getExperienceReward(level, source.getEntity()));
+        if (!takeLootKill(level, spawner)) {
+            return;
+        }
         Identifier id =
                 Identifier.fromNamespaceAndPath(
                         ProceduralDungeon.MOD_ID,
                         "hallway_loot/%s/tier_%d"
-                                .formatted(
-                                        theme, Math.clamp(tier, 1, DungeonTier.values().length)));
-        LootTable table =
-                level.getServer()
-                        .reloadableRegistries()
-                        .getLootTable(ResourceKey.create(Registries.LOOT_TABLE, id));
+                                .formatted(theme, Math.clamp(tier, 1, DungeonTier.values().length)));
+        ResourceKey<LootTable> table =
+                DungeonSwitches.eliteLoot(level, ResourceKey.create(Registries.LOOT_TABLE, id));
+        LootTable loot = level.getServer().reloadableRegistries().getLootTable(table);
         LootParams params = new LootParams.Builder(level).create(LootContextParamSets.EMPTY);
-        for (ItemStack stack : table.getRandomItems(params)) {
+        for (ItemStack stack : loot.getRandomItems(params)) {
             if (!stack.isEmpty()) {
                 Block.popResource(level, mob.blockPosition(), stack);
             }
+        }
+    }
+
+    /** Forgets what every spawner has paid, when the server stops. */
+    public static void clear() {
+        PAID.clear();
+    }
+
+    /**
+     * Counts one loot kill for {@code spawner} and answers whether it still pays. An elite whose
+     * spawner is unknown (a mark from before spawners were recorded) pays nothing extra.
+     */
+    private static boolean takeLootKill(ServerLevel level, long spawner) {
+        if (spawner == Long.MIN_VALUE) {
+            return false;
+        }
+        Map<Long, Integer> paid = PAID.computeIfAbsent(level.dimension(), key -> new HashMap<>());
+        int kills = paid.getOrDefault(spawner, 0);
+        if (kills >= LOOT_KILLS_PER_SPAWNER) {
+            return false;
+        }
+        paid.put(spawner, kills + 1);
+        return true;
+    }
+
+    private static int parseInt(String text, int fallback) {
+        try {
+            return Integer.parseInt(text);
+        } catch (NumberFormatException ignored) {
+            return fallback;
+        }
+    }
+
+    private static long parseLong(String text, long fallback) {
+        try {
+            return Long.parseLong(text);
+        } catch (NumberFormatException ignored) {
+            return fallback;
         }
     }
 }
