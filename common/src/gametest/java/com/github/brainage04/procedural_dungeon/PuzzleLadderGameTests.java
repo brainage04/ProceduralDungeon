@@ -7,6 +7,7 @@ import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonPuzzle
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonPuzzleRooms.Puzzle;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.PuzzleClue;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.PuzzleClue.Clause;
+import com.github.brainage04.procedural_dungeon.worldgen.structure.SignText;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.VariantSinglePoolElement;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -18,6 +19,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -70,6 +72,9 @@ public final class PuzzleLadderGameTests {
                 new DungeonGameTestSuite.TestCase(
                         "puzzle_ladder_clues_pin_their_answer_and_rise_with_the_tier",
                         PuzzleLadderGameTests::cluesPinTheirAnswer));
+        tests.add(
+                new DungeonGameTestSuite.TestCase(
+                        "puzzle_signs_fit_the_client", PuzzleLadderGameTests::signsFitTheClient));
         tests.add(
                 new DungeonGameTestSuite.TestCase(
                         "puzzle_ladder_solves_at_every_tier",
@@ -160,6 +165,70 @@ public final class PuzzleLadderGameTests {
                 previous = steps;
             }
         }
+        helper.succeed();
+    }
+
+    /**
+     * The client draws each sign line with {@code Font.split(line, 90)} and shows only the first
+     * piece, so a line wider than 90 pixels loses its end and a clue loses its meaning. Measures
+     * every line of every sign of every puzzle template, both faces, with the vanilla default
+     * font's glyph advances ({@link SignText}), and reads the clue the way a player sees it: each
+     * clause is whole on one sign.
+     */
+    public static void signsFitTheClient(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        List<String> faults = new ArrayList<>();
+        int measured = 0;
+        for (Puzzle puzzle : Puzzle.values()) {
+            for (int tier = 1; tier <= DungeonPuzzleRooms.TIERS; tier++) {
+                StructureTemplate template =
+                        level.getStructureTemplateManager().getOrCreate(puzzle.template(tier));
+                for (StructureTemplate.Palette palette : template.palettes) {
+                    for (StructureTemplate.StructureBlockInfo info : palette.blocks()) {
+                        CompoundTag nbt = info.nbt();
+                        if (nbt == null || !nbt.contains("front_text")) continue;
+                        for (String face : List.of("front_text", "back_text")) {
+                            ListTag messages =
+                                    nbt.getCompoundOrEmpty(face).getListOrEmpty("messages");
+                            for (int i = 0; i < messages.size(); i++) {
+                                String line = messages.getStringOr(i, "");
+                                int width = SignText.width(line);
+                                measured++;
+                                if (width > SignText.MAX_LINE_WIDTH) {
+                                    faults.add(
+                                            puzzle
+                                                    + " tier "
+                                                    + tier
+                                                    + " sign at "
+                                                    + info.pos()
+                                                    + " shows \""
+                                                    + line
+                                                    + "\" at "
+                                                    + width
+                                                    + " px");
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        helper.assertTrue(measured > 0, "No sign line was measured");
+        helper.assertTrue(
+                faults.isEmpty(),
+                faults.size()
+                        + " sign lines are wider than "
+                        + SignText.MAX_LINE_WIDTH
+                        + " px, so the client cuts them off: "
+                        + faults);
+        // The width table is the vanilla font's: a few spot checks keep it from drifting.
+        helper.assertTrue(
+                SignText.width("iii") == 6
+                        && SignText.width("lll") == 9
+                        && SignText.width("MMM") == 18
+                        && SignText.width("a b") == 16
+                        && SignText.width("f t") == 13,
+                "The glyph width table must stay the default font's");
         helper.succeed();
     }
 

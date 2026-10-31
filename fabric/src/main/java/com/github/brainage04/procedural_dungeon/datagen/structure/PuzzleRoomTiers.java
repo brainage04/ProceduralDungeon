@@ -6,6 +6,7 @@ import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonPuzzle
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonPuzzleRooms.Puzzle;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.PuzzleClue;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.PuzzleClue.Clause;
+import com.github.brainage04.procedural_dungeon.worldgen.structure.SignText;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.nbt.CompoundTag;
@@ -44,10 +45,6 @@ final class PuzzleRoomTiers {
 
     static final int Y_SIZE = 9;
     static final int Z_SIZE = 17;
-
-    private static final String[] ORDINALS = {
-        "first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth"
-    };
 
     /** Each tier's room width; the interior is {@code width - 2} wide. */
     static int width(int tier) {
@@ -134,25 +131,36 @@ final class PuzzleRoomTiers {
         }
     }
 
-    /** The wording a room uses for its lanes and their two answers. */
+    /**
+     * The wording a room uses for its controls and their two answers. {@code yes} and {@code no}
+     * are verb phrases that follow "must" ("Control 2 must be lit"); {@code sun} and {@code moon}
+     * are what the key sign of the upper tiers says the two symbols mean.
+     */
     enum Words {
-        ARROWS("arrow", "arrows", "point at the sun", "point away"),
-        SHELVES("shelf", "shelves", "end on their last book", "end on another book"),
-        TARGETS("target", "targets", "are lit", "stay dark"),
-        BELLS("bell", "bells", "ring", "stay silent"),
-        WINCHES("winch", "winches", "stand raised", "stay lowered"),
-        NONE("stone", "stones", "", "");
+        ARROWS("Arrow", "point at the sun", "point away", "aimed at the sun", "aimed away"),
+        SHELVES(
+                "Shelf",
+                "end on the last book",
+                "end on another book",
+                "ending on the last book",
+                "ending elsewhere"),
+        TARGETS("Target", "be lit", "stay dark", "lit", "dark"),
+        BELLS("Bell", "ring", "stay silent", "ringing", "silent"),
+        WINCHES("Winch", "stand raised", "stay lowered", "raised", "lowered"),
+        NONE("Stone", "", "", "", "");
 
-        private final String noun;
-        private final String nouns;
+        private final String label;
         private final String yes;
         private final String no;
+        private final String sun;
+        private final String moon;
 
-        Words(String noun, String nouns, String yes, String no) {
-            this.noun = noun;
-            this.nouns = nouns;
+        Words(String label, String yes, String no, String sun, String moon) {
+            this.label = label;
             this.yes = yes;
             this.no = no;
+            this.sun = sun;
+            this.moon = moon;
         }
     }
 
@@ -360,51 +368,106 @@ final class PuzzleRoomTiers {
             List<Clause> clue =
                     answers.length >= 3 ? PuzzleClue.uniqueClues(answers, 2) : List.of();
             Plan plan = new Plan(List.copyOf(lanes), 2, clue);
-            writeClue(clue, words);
+            writeClue(lanes, clue, words);
             markers(builder, plan);
             return builder.build();
         }
 
         /**
-         * Writes the clue as signs spread over the room's back and side walls, so reading it means
-         * walking the room. A clause is never split across signs. From the fourth tier up the back
-         * sign is a key that renames the two answers, and the clause signs talk in the key's words.
+         * Writes the clue. Every clued control wears a small sign with its number, so a clause can
+         * name "control 3" without anyone counting from a side, and the sentences of the clue are
+         * wrapped to the width a sign shows whole ({@link SignText#MAX_LINE_WIDTH}) and spread over
+         * the room's back and side walls, so reading it means walking the room. A clause is never
+         * split across signs. From the fourth tier up the first sign is a key that says what the
+         * sun and the moon mean, and the clauses talk in the key's words.
          */
-        private void writeClue(List<Clause> clue, Words words) {
+        private void writeClue(List<Lane> lanes, List<Clause> clue, Words words) {
             boolean keyed = tier >= 4;
+            int number = 0;
+            for (Lane lane : lanes) {
+                if (lane.clued()) {
+                    number++;
+                    sign(lane.column(), 4, 10, "north", laneWords(words, lane).label, "" + number);
+                }
+            }
             List<List<String>> groups = new ArrayList<>();
+            if (keyed) {
+                groups.add(key(words, lanes));
+            }
             List<String> current = new ArrayList<>();
             for (Clause clause : clue) {
-                List<String> clauseLines = clauseLines(clause, words, keyed);
+                List<String> clauseLines =
+                        SignText.wrap(sentence(clause, words, keyed), SignText.MAX_LINE_WIDTH);
+                if (clauseLines.size() > 4) {
+                    throw new IllegalStateException("A clause needs more than a sign: " + clause);
+                }
                 if (!current.isEmpty() && current.size() + clauseLines.size() > 4) {
                     groups.add(current);
                     current = new ArrayList<>();
                 }
                 current.addAll(clauseLines);
             }
-            if (!current.isEmpty()) groups.add(current);
+            if (!current.isEmpty()) {
+                groups.add(current);
+            }
             int[][] spots = {
-                {center, 5, 10}, {1, 5, 4}, {output(), 5, 4}, {1, 5, 7}, {output(), 5, 7}
+                {center, 5, 10},
+                {center - 3, 5, 10},
+                {center + 3, 5, 10},
+                {1, 5, 4},
+                {output(), 5, 4},
+                {1, 5, 7},
+                {output(), 5, 7},
+                {1, 6, 4},
+                {output(), 6, 4},
+                {1, 6, 7},
+                {output(), 6, 7}
             };
-            String[] facings = {"north", "east", "west", "east", "west"};
-            int group = 0;
-            for (int spot = 0; spot < spots.length; spot++) {
-                boolean key = keyed && spot == 0;
-                if (!key && group >= groups.size()) break;
-                String[] text =
-                        key
-                                ? new String[] {
-                                    "Sun " + words.nouns + " " + words.yes + ".",
-                                    "Moon " + words.nouns + " " + words.no + ".",
-                                    "",
-                                    ""
-                                }
-                                : lines(groups.get(group++));
-                sign(spots[spot][0], spots[spot][1], spots[spot][2], facings[spot], text);
+            String[] facings = {
+                "north", "north", "north", "east", "west", "east", "west", "east", "west", "east",
+                "west"
+            };
+            if (groups.size() > spots.length) {
+                throw new IllegalStateException(
+                        "The clue needs " + groups.size() + " signs, the room has " + spots.length);
+            }
+            for (int spot = 0; spot < groups.size(); spot++) {
+                sign(
+                        spots[spot][0],
+                        spots[spot][1],
+                        spots[spot][2],
+                        facings[spot],
+                        lines(groups.get(spot)));
             }
         }
 
+        /** The words of a control: the winch squeezed into the targets room is not a target. */
+        private static Words laneWords(Words room, Lane lane) {
+            return room == Words.TARGETS && lane.kind().equals("lever") ? Words.WINCHES : room;
+        }
+
+        /** The key sign: what the sun and the moon stand for in this room. */
+        private static List<String> key(Words words, List<Lane> lanes) {
+            String sun = words.sun;
+            String moon = words.moon;
+            for (Lane lane : lanes) {
+                Words other = laneWords(words, lane);
+                if (lane.clued() && other != words) {
+                    sun += " or " + other.sun;
+                    moon += " or " + other.moon;
+                    break;
+                }
+            }
+            List<String> lines = new ArrayList<>();
+            lines.addAll(SignText.wrap("Sun: " + sun + ".", SignText.MAX_LINE_WIDTH));
+            lines.addAll(SignText.wrap("Moon: " + moon + ".", SignText.MAX_LINE_WIDTH));
+            return lines;
+        }
+
         private static String[] lines(List<String> group) {
+            if (group.size() > 4) {
+                throw new IllegalStateException("More than four lines on a sign: " + group);
+            }
             return new String[] {
                 group.size() > 0 ? group.get(0) : "",
                 group.size() > 1 ? group.get(1) : "",
@@ -413,63 +476,41 @@ final class PuzzleRoomTiers {
             };
         }
 
-        private static List<String> clauseLines(Clause clause, Words words, boolean keyed) {
-            String a = ORDINALS[clause.a()];
-            List<String> lines = new ArrayList<>();
-            switch (clause.kind()) {
-                case SAME ->
-                        lines.add(
-                                "The "
+        /** One clause as a sentence over the control numbers. */
+        private static String sentence(Clause clause, Words words, boolean keyed) {
+            int a = clause.a() + 1;
+            return switch (clause.kind()) {
+                case SAME -> "Controls " + a + " and " + (clause.b() + 1) + " match.";
+                case DIFFER -> "Controls " + a + " and " + (clause.b() + 1) + " differ.";
+                case ONE_OF3 ->
+                        "Exactly one of controls "
+                                + a
+                                + ", "
+                                + (clause.b() + 1)
+                                + " and "
+                                + (clause.c() + 1)
+                                + (keyed ? " wears the sun." : " must " + words.yes + ".");
+                case ANCHOR ->
+                        keyed
+                                ? "Control "
                                         + a
-                                        + " and "
-                                        + ORDINALS[clause.b()]
-                                        + " "
-                                        + words.nouns
-                                        + " must match.");
-                case DIFFER ->
-                        lines.add(
-                                "The "
-                                        + a
-                                        + " and "
-                                        + ORDINALS[clause.b()]
-                                        + " "
-                                        + words.nouns
-                                        + " must differ.");
-                case ONE_OF3 -> {
-                    lines.add("Exactly one of the " + a + ",");
-                    lines.add(
-                            ORDINALS[clause.b()]
-                                    + " and "
-                                    + ORDINALS[clause.c()]
-                                    + " "
-                                    + words.nouns);
-                    lines.add("must " + words.yes + ".");
-                }
-                case ANCHOR -> {
-                    if (keyed) {
-                        lines.add(
-                                "The "
-                                        + a
-                                        + " "
-                                        + words.noun
                                         + " wears the "
-                                        + (clause.value() == 1 ? "sun." : "moon."));
-                    } else {
-                        lines.add(
-                                "The "
+                                        + (clause.value() == 1 ? "sun." : "moon.")
+                                : "Control "
                                         + a
-                                        + " "
-                                        + words.noun
                                         + " must "
                                         + (clause.value() == 1 ? words.yes : words.no)
-                                        + ".");
-                    }
-                }
-            }
-            return lines;
+                                        + ".";
+            };
         }
 
         private void sign(int x, int y, int z, String facing, String... text) {
+            for (String line : text) {
+                if (SignText.width(line) > SignText.MAX_LINE_WIDTH) {
+                    throw new IllegalStateException(
+                            "A sign line is cut off in the client: " + line);
+                }
+            }
             ListTag messages = new ListTag();
             for (int i = 0; i < 4; i++) {
                 messages.add(StringTag.valueOf(i < text.length ? text[i] : ""));

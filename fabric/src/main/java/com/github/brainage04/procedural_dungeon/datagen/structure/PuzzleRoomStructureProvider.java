@@ -4,6 +4,7 @@ import static com.github.brainage04.procedural_dungeon.datagen.structure.Structu
 
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonPuzzleRooms;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonPuzzleRooms.Puzzle;
+import com.github.brainage04.procedural_dungeon.worldgen.structure.SignText;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -550,6 +551,11 @@ public class PuzzleRoomStructureProvider implements DataProvider {
 
     /** A waxed sign on the puzzle wall, facing into the room. */
     private static void sign(StructureBuilder builder, int x, int y, String... lines) {
+        for (String line : lines) {
+            if (SignText.width(line) > SignText.MAX_LINE_WIDTH) {
+                throw new IllegalStateException("A sign line is cut off in the client: " + line);
+            }
+        }
         ListTag messages = new ListTag();
         for (int i = 0; i < 4; i++) {
             messages.add(StringTag.valueOf(i < lines.length ? lines[i] : ""));

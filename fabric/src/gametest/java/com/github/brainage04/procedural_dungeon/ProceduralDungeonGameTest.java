@@ -14,6 +14,11 @@ public final class ProceduralDungeonGameTest {
         PuzzleLadderGameTests.cluesPinTheirAnswer(helper);
     }
 
+    @GameTest
+    public void puzzleSignsFitTheClient(GameTestHelper helper) {
+        PuzzleLadderGameTests.signsFitTheClient(helper);
+    }
+
     @GameTest(maxTicks = 2400)
     public void puzzleLadderSolvesAtEveryTier(GameTestHelper helper) {
         PuzzleLadderGameTests.solvesAtEveryTier(helper);
