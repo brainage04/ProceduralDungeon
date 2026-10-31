@@ -1,6 +1,7 @@
 package com.github.brainage04.procedural_dungeon.mixin;
 
 import com.github.brainage04.procedural_dungeon.api.impl.DungeonEvents;
+import com.github.brainage04.procedural_dungeon.dungeon.DungeonElites;
 import com.github.brainage04.procedural_dungeon.enchantment.DungeonKillEffects;
 import com.github.brainage04.procedural_dungeon.guardian.DungeonGuardian;
 import com.github.brainage04.procedural_dungeon.guardian.GuardianCombat;
@@ -30,6 +31,7 @@ public class LivingEntityMixin {
         if (victim.level() instanceof ServerLevel level) {
             DungeonKillEffects.onKill(level, victim, source);
             if (victim instanceof Mob mob) {
+                DungeonElites.onDeath(level, mob, source);
                 DungeonGuardian.of(mob)
                         .ifPresent(
                                 guardian -> {

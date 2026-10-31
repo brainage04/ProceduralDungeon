@@ -1,6 +1,8 @@
 package com.github.brainage04.procedural_dungeon;
 
 import com.github.brainage04.procedural_dungeon.command.GenerateDungeonCommand;
+import com.github.brainage04.procedural_dungeon.dungeon.DungeonElites;
+import com.github.brainage04.procedural_dungeon.dungeon.DungeonMobEffects;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonMobTiers;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonSpawners;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
@@ -78,6 +80,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.SpawnPlacements;
@@ -138,6 +141,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSetting
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
@@ -198,6 +202,10 @@ public final class DungeonGameTestSuite {
                                 new TestCase(
                                         "every_theme_spawns_a_wide_pool_of_mobs",
                                         DungeonGameTestSuite::everyThemeSpawnsAWidePoolOfMobs),
+                                new TestCase(
+                                        "dungeon_spawners_roll_elites_from_the_third_tier",
+                                        DungeonGameTestSuite
+                                                ::dungeonSpawnersRollElitesFromTheThirdTier),
                                 new TestCase(
                                         "dungeon_spawner_mobs_gain_family_traits_by_tier",
                                         DungeonGameTestSuite
@@ -1024,8 +1032,8 @@ public final class DungeonGameTestSuite {
 
     /**
      * A dungeon spawner rolls a wider pool the deeper the floor is: exactly the theme's own mobs at
-     * tiers 1 and 2, its veteran added from tier 3 and its heavyweight from tier 4, with the theme's
-     * own mobs never dropped, and the tier on every entry so the caps still read it.
+     * tiers 1 and 2, its veteran added from tier 3 and its heavyweight from tier 4, with the
+     * theme's own mobs never dropped, and the tier on every entry so the caps still read it.
      */
     public static void dungeonSpawnersScaleTheirPoolWithTheTier(GameTestHelper helper) {
         RandomSource random = RandomSource.create(4242L);
@@ -1156,7 +1164,7 @@ public final class DungeonGameTestSuite {
         BlockPos spawner =
                 darkSpawnerRoom(level, helper.absolutePos(BlockPos.ZERO).offset(1024, 4, 1024));
         joinMockPlayer(helper, spawner.offset(1, 0, 0));
-        helper.runAfterDelay(3, () -> familyTraits(helper, level, spawner));
+        whenSpawnerTicks(helper, level, spawner, () -> familyTraits(helper, level, spawner));
     }
 
     /** Measures the traits of mobs a spawner rolls at the first and the last tier. */
@@ -1168,8 +1176,7 @@ public final class DungeonGameTestSuite {
         for (int index = 0; index < 8; index++) {
             Mob first = spawnFromSpawner(level, spawner, "minecraft:zombie", 1);
             armourFirst = Math.min(armourFirst, first.getAttributeValue(Attributes.ARMOR));
-            speedFirst =
-                    Math.min(speedFirst, first.getAttributeValue(Attributes.MOVEMENT_SPEED));
+            speedFirst = Math.min(speedFirst, first.getAttributeValue(Attributes.MOVEMENT_SPEED));
             Mob top = spawnFromSpawner(level, spawner, "minecraft:zombie", 5);
             armourTop = Math.min(armourTop, top.getAttributeValue(Attributes.ARMOR));
             speedTop = Math.min(speedTop, top.getAttributeValue(Attributes.MOVEMENT_SPEED));
@@ -1211,6 +1218,199 @@ public final class DungeonGameTestSuite {
                 spedEarly == 0,
                 "No skeleton may spawn with Speed at tier 2, found " + spedEarly + " of 20");
         helper.succeed();
+    }
+
+    /**
+     * One spawner mob in twelve is an elite from tier 3: half again the health, two more armour, a
+     * name and one potion effect, and it pays out twice the experience and an extra roll of its
+     * theme's hallway loot. Below tier 3 there are none.
+     */
+    public static void dungeonSpawnersRollElitesFromTheThirdTier(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos spawner =
+                darkSpawnerRoom(level, helper.absolutePos(BlockPos.ZERO).offset(1024, 4, 1024));
+        ServerPlayer player = joinMockPlayer(helper, spawner.offset(1, 0, 0));
+        whenSpawnerTicks(helper, level, spawner, () -> eliteRolls(helper, level, spawner, player));
+    }
+
+    /** Counts the elites a tier-3 spawner rolls, then kills one and looks at what it left. */
+    private static void eliteRolls(
+            GameTestHelper helper, ServerLevel level, BlockPos spawner, ServerPlayer player) {
+        DungeonTheme theme = DungeonTheme.find("cobblestone").orElseThrow();
+        double plainHealth = 0.0;
+        double plainArmour = 0.0;
+        int elites = 0;
+        String eliteProblem = null;
+        for (int index = 0; index < 120; index++) {
+            Mob zombie = spawnFromSpawner(level, spawner, "minecraft:zombie", 3, theme);
+            if (DungeonMobEffects.elite(zombie)) {
+                elites++;
+                if (eliteProblem == null) {
+                    eliteProblem = eliteProblem(zombie, plainHealth, plainArmour);
+                    if (eliteProblem.isEmpty()) {
+                        // A mob read back from its data has not ticked yet, so its worn gear has
+                        // not added its armour: only the base value and the elite's own are there.
+                        Mob back = reloaded(level, zombie);
+                        eliteProblem =
+                                eliteProblem(
+                                        back,
+                                        plainHealth,
+                                        back.getAttribute(Attributes.ARMOR).getBaseValue());
+                        if (!eliteProblem.isEmpty()) {
+                            eliteProblem = "After a reload: " + eliteProblem;
+                        }
+                    }
+                }
+            } else {
+                plainHealth = zombie.getMaxHealth();
+                plainArmour = zombie.getAttributeValue(Attributes.ARMOR);
+            }
+        }
+        helper.assertTrue(
+                elites >= 2 && elites <= 25,
+                "About one spawner mob in twelve must be an elite from tier 3, found "
+                        + elites
+                        + " of 120");
+        helper.assertTrue(eliteProblem != null, "A tier-3 spawner must roll at least one elite");
+        helper.assertTrue(eliteProblem.isEmpty(), eliteProblem);
+
+        int early = 0;
+        for (int index = 0; index < 60; index++) {
+            if (DungeonMobEffects.elite(
+                    spawnFromSpawner(level, spawner, "minecraft:zombie", 2, theme))) {
+                early++;
+            }
+        }
+        helper.assertTrue(early == 0, "No tier-2 spawner mob may be an elite, found " + early);
+        int unthemed = 0;
+        for (int index = 0; index < 60; index++) {
+            if (DungeonMobEffects.elite(spawnFromSpawner(level, spawner, "minecraft:zombie", 3))) {
+                unthemed++;
+            }
+        }
+        helper.assertTrue(
+                unthemed == 0,
+                "A spawner that names no theme must roll no elite, found " + unthemed);
+
+        int plainXp = experienceOfAKill(level, spawner, player, theme, false);
+        int eliteXp = experienceOfAKill(level, spawner, player, theme, true);
+        helper.assertTrue(
+                plainXp > 0 && eliteXp == plainXp * 2,
+                "An elite must pay twice the experience of the same mob: plain "
+                        + plainXp
+                        + ", elite "
+                        + eliteXp);
+
+        Mob elite = spawnElite(level, spawner, theme, true);
+        for (ItemEntity leftover :
+                level.getEntitiesOfClass(ItemEntity.class, spawnerArea(spawner))) {
+            leftover.discard();
+        }
+        int itemsBefore = level.getEntitiesOfClass(ItemEntity.class, spawnerArea(spawner)).size();
+        DungeonElites.onDeath(level, elite, level.damageSources().playerAttack(player));
+        int itemsAfter = level.getEntitiesOfClass(ItemEntity.class, spawnerArea(spawner)).size();
+        helper.assertTrue(
+                itemsBefore == 0 && itemsAfter == 0,
+                "An elite not killed by a player must leave no extra loot: items "
+                        + itemsBefore
+                        + " -> "
+                        + itemsAfter);
+        elite.hurtServer(level, level.damageSources().playerAttack(player), 1000.0F);
+        itemsAfter = level.getEntitiesOfClass(ItemEntity.class, spawnerArea(spawner)).size();
+        helper.assertTrue(
+                itemsAfter >= 3,
+                "An elite killed by a player must leave its theme's extra loot roll, found "
+                        + itemsAfter
+                        + " item stacks");
+        helper.succeed();
+    }
+
+    /** {@code mob} as it comes back from a chunk save and load: a new entity read from its data. */
+    private static Mob reloaded(ServerLevel level, Mob mob) {
+        TagValueOutput output =
+                TagValueOutput.createWithContext(
+                        new ProblemReporter.Collector(), level.registryAccess());
+        mob.saveWithoutId(output);
+        return (Mob)
+                EntityType.create(
+                                mob.getType(),
+                                TagValueInput.create(
+                                        new ProblemReporter.Collector(),
+                                        level.registryAccess(),
+                                        output.buildResult()),
+                                level,
+                                EntitySpawnReason.LOAD)
+                        .orElseThrow();
+    }
+
+    /** Empty when {@code elite} has every mark an elite carries, or what is missing. */
+    private static String eliteProblem(Mob elite, double plainHealth, double plainArmour) {
+        if (elite.getMaxHealth() < plainHealth * 1.5) {
+            return "An elite must have half again the health: plain "
+                    + plainHealth
+                    + ", elite "
+                    + elite.getMaxHealth();
+        }
+        if (elite.getAttributeValue(Attributes.ARMOR) < plainArmour + 2.0) {
+            return "An elite must wear 2 more armour: plain "
+                    + plainArmour
+                    + ", elite "
+                    + elite.getAttributeValue(Attributes.ARMOR);
+        }
+        if (!elite.hasCustomName()) {
+            return "An elite must carry its own name";
+        }
+        if (!elite.hasEffect(MobEffects.SPEED)
+                && !elite.hasEffect(MobEffects.STRENGTH)
+                && !elite.hasEffect(MobEffects.RESISTANCE)) {
+            return "An elite must carry one of Speed, Strength or Resistance";
+        }
+        return "";
+    }
+
+    /**
+     * Spawns zombies until one is (or is not) an elite, with no gear and grown up so its experience
+     * is the same every time.
+     */
+    private static Mob spawnElite(
+            ServerLevel level, BlockPos spawner, DungeonTheme theme, boolean elite) {
+        for (int attempt = 0; attempt < 400; attempt++) {
+            Mob zombie = spawnFromSpawner(level, spawner, "minecraft:zombie", 3, theme);
+            if (DungeonMobEffects.elite(zombie) == elite) {
+                zombie.setBaby(false);
+                for (EquipmentSlot slot : EquipmentSlot.values()) {
+                    zombie.setItemSlot(slot, ItemStack.EMPTY);
+                }
+                return zombie;
+            }
+        }
+        throw new AssertionError("No " + (elite ? "elite" : "plain") + " zombie in 400 spawns");
+    }
+
+    /** The experience a player's kill of one gearless zombie leaves, as the player collects it. */
+    private static int experienceOfAKill(
+            ServerLevel level,
+            BlockPos spawner,
+            ServerPlayer player,
+            DungeonTheme theme,
+            boolean elite) {
+        Mob zombie = spawnElite(level, spawner, theme, elite);
+        for (ExperienceOrb orb :
+                level.getEntitiesOfClass(ExperienceOrb.class, spawnerArea(spawner))) {
+            orb.discard();
+        }
+        zombie.hurtServer(level, level.damageSources().playerAttack(player), 1000.0F);
+        // Orbs of one value merge into one orb with a count, so the points are read the way the
+        // player collects them: one touch at a time until the orb is gone.
+        int before = player.totalExperience;
+        for (ExperienceOrb orb :
+                level.getEntitiesOfClass(ExperienceOrb.class, spawnerArea(spawner))) {
+            while (!orb.isRemoved()) {
+                player.takeXpDelay = 0;
+                orb.playerTouch(player);
+            }
+        }
+        return player.totalExperience - before;
     }
 
     /** Waits for the placed boss room's guardian, then fights it. */
@@ -3198,16 +3398,46 @@ public final class DungeonGameTestSuite {
     }
 
     /**
+     * Runs {@code action} once the chunk of a spawner room ticks its entities. A spawner does not
+     * spawn in a chunk that does not, and how soon that happens depends on the host's load.
+     */
+    private static void whenSpawnerTicks(
+            GameTestHelper helper, ServerLevel level, BlockPos spawner, Runnable action) {
+        helper.runAfterDelay(3, () -> awaitEntityTicking(helper, level, spawner, action, 200));
+    }
+
+    private static void awaitEntityTicking(
+            GameTestHelper helper,
+            ServerLevel level,
+            BlockPos spawner,
+            Runnable action,
+            int ticksLeft) {
+        if (level.isPositionEntityTicking(spawner)) {
+            action.run();
+            return;
+        }
+        helper.assertTrue(ticksLeft > 0, "The spawner room's chunk never began ticking entities");
+        helper.runAfterDelay(
+                1, () -> awaitEntityTicking(helper, level, spawner, action, ticksLeft - 1));
+    }
+
+    /**
      * Spawns one mob from a dungeon spawner exactly as the dungeon builds it, with its delays and
      * range shortened so the test need not wait ticks. Leftover mobs of an earlier spawn are
      * discarded first, so the returned mob is always the one this call spawned.
      */
     private static Mob spawnFromSpawner(ServerLevel level, BlockPos pos, String entity, int tier) {
+        return spawnFromSpawner(level, pos, entity, tier, null);
+    }
+
+    /** As above, for a spawner that names {@code theme}, as every dungeon spawner does. */
+    private static Mob spawnFromSpawner(
+            ServerLevel level, BlockPos pos, String entity, int tier, DungeonTheme theme) {
         for (Mob leftover : level.getEntitiesOfClass(Mob.class, spawnerArea(pos))) {
             leftover.discard();
         }
         EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.parse(entity));
-        CompoundTag tag = DungeonSpawners.spawnerTag(Identifier.parse(entity), tier, 1);
+        CompoundTag tag = DungeonSpawners.spawnerTag(Identifier.parse(entity), tier, 1, theme);
         tag.putInt("MinSpawnDelay", 0);
         tag.putInt("MaxSpawnDelay", 0);
         tag.putInt("SpawnCount", 1);

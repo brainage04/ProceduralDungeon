@@ -63,6 +63,12 @@ public class FusedDungeonProcessor implements StructureProcessor {
     public static final String SPAWNER_TIER_TAG = "procedural_dungeon_spawner_tier";
 
     /**
+     * The theme a spawner's mob belongs to, written beside the tier so an elite it rolls can name
+     * its own theme when it dies. Bookkeeping like the tier: {@code markerOnlyEntityTag} allows it.
+     */
+    public static final String SPAWNER_THEME_TAG = "procedural_dungeon_spawner_theme";
+
+    /**
      * How many spawner markers the piece has, written next to the tier by the pool element. The
      * spawners of one piece share its mob cap, so each is allowed a share of it.
      */

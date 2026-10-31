@@ -93,7 +93,7 @@ public class BaseSpawnerMixin {
                         DungeonSpawners.difficultyFor(difficulty, tier),
                         reason,
                         groupData);
-        DungeonMobEffects.apply(mob, tier);
+        DungeonMobEffects.apply(mob, tier, DungeonSpawners.spawnerTheme(this.nextSpawnData));
         return result;
     }
 }
