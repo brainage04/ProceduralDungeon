@@ -307,8 +307,9 @@ public class FusedDungeonProcessor implements StructureProcessor {
 
     /**
      * Files a block the placement writes: an obstacle, cobweb or spawner a player may clear, a
-     * free-standing workstation or container, or the dungeon's own structure. Doorways also get
-     * their two sides marked, so a player cannot seal a door with a placed block.
+     * free-standing workstation or container, a room's own decoration, or the dungeon's own
+     * structure. Doorways also get their two sides marked, so a player cannot seal a door with a
+     * placed block.
      */
     private static void recordBlock(
             DungeonBlockRecords records,
@@ -332,15 +333,20 @@ public class FusedDungeonProcessor implements StructureProcessor {
             }
             return;
         }
+        boolean functional = isFunctional(state.getBlock());
         if (state.is(Blocks.COBWEB) || state.is(Blocks.SPAWNER) || state.is(Blocks.TRIAL_SPAWNER)) {
             records.record(info.pos(), DungeonBlockRecords.BREAKABLE);
-        } else if (isFunctional(state.getBlock())
-                && !StagedPlacementContext.placingInProtectedRoom()) {
-            // Functional blocks are what a party carries out of a room: the placements are just a
-            // scattering of workstations and spare containers. In a puzzle or progression room they
-            // are part of the room and stay unbreakable.
+        } else if (!StagedPlacementContext.placingInProtectedRoom()
+                && (functional || isDecoration(state.getBlock()))) {
+            // Functional blocks and a room's own decoration are what a party carries out of a room:
+            // the placements are just a scattering of workstations, spare containers, bookshelves
+            // and the room's mineral pile. In a puzzle or progression room they are part of the
+            // room
+            // and stay unbreakable.
             records.record(info.pos(), DungeonBlockRecords.BREAKABLE);
-            StagedPlacementContext.noteFunctional(info.pos());
+            if (functional) {
+                StagedPlacementContext.noteFunctional(info.pos());
+            }
         } else {
             records.record(info.pos(), DungeonBlockRecords.STRUCTURE);
         }
@@ -383,6 +389,53 @@ public class FusedDungeonProcessor implements StructureProcessor {
                 || block instanceof ChestBlock
                 || block instanceof BedBlock
                 || block == Blocks.FLETCHING_TABLE;
+    }
+
+    /**
+     * Decoration a room is furnished with that a party carries out: its bookshelves, plain or
+     * chiseled, a loot room's mineral pile, and the lights, fire and cauldron a room or a surface
+     * entrance stands around. The theme's generic mineral rules turn a pile's block into its raw
+     * block or the ore of the same metal, so those answer as the same pile. No template builds
+     * walls, floors or ceilings out of any of them, and the two nether ores stay structural because
+     * the nether_wastes theme does build walls from them.
+     */
+    private static boolean isDecoration(Block block) {
+        return block == Blocks.BOOKSHELF
+                || block == Blocks.CHISELED_BOOKSHELF
+                || isMineralPile(block)
+                || block == Blocks.LANTERN
+                || block == Blocks.SOUL_LANTERN
+                || block == Blocks.CAMPFIRE
+                || block == Blocks.SOUL_CAMPFIRE
+                || block == Blocks.CAULDRON
+                || block == Blocks.WATER_CAULDRON
+                || block == Blocks.LAVA_CAULDRON
+                || block == Blocks.POWDER_SNOW_CAULDRON;
+    }
+
+    /**
+     * A loot room's mineral pile: its block, its raw block, or the ore a theme's generic mineral
+     * rules can leave in its place. A copper block is one of 26.3's weathering collection, so each
+     * of its states counts. The two nether ores are left out although a nether gold or the quartz
+     * of a nether pile uses them: the nether_wastes theme's own rules also turn 2.5% of its
+     * cobblestone walls and floors into them, and a wall must stay the dungeon's.
+     */
+    private static boolean isMineralPile(Block block) {
+        return block == Blocks.GOLD_BLOCK
+                || block == Blocks.RAW_GOLD_BLOCK
+                || block == Blocks.GOLD_ORE
+                || block == Blocks.DEEPSLATE_GOLD_ORE
+                || block == Blocks.IRON_BLOCK
+                || block == Blocks.RAW_IRON_BLOCK
+                || block == Blocks.IRON_ORE
+                || block == Blocks.DEEPSLATE_IRON_ORE
+                || Blocks.COPPER_BLOCK.asList().contains(block)
+                || block == Blocks.RAW_COPPER_BLOCK
+                || block == Blocks.COPPER_ORE
+                || block == Blocks.DEEPSLATE_COPPER_ORE
+                || block == Blocks.LAPIS_BLOCK
+                || block == Blocks.LAPIS_ORE
+                || block == Blocks.DEEPSLATE_LAPIS_ORE;
     }
 
     public static boolean isSpawnerMarker(BlockState state, CompoundTag nbt) {

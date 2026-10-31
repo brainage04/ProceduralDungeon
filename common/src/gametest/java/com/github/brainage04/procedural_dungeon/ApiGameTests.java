@@ -27,6 +27,7 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.EnumSet;
+import java.util.HashSet;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
@@ -51,6 +52,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.pools.StructurePoolElement;
 import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
@@ -98,6 +100,12 @@ public final class ApiGameTests {
                 new DungeonGameTestSuite.TestCase(
                         "api_block_records_separate_obstacles_from_structure",
                         ApiGameTests::apiBlockRecordsSeparateObstaclesFromStructure),
+                new DungeonGameTestSuite.TestCase(
+                        "api_room_furnishings_are_breakable",
+                        ApiGameTests::apiRoomFurnishingsAreBreakable),
+                new DungeonGameTestSuite.TestCase(
+                        "api_entrance_furnishings_are_breakable",
+                        ApiGameTests::apiEntranceFurnishingsAreBreakable),
                 new DungeonGameTestSuite.TestCase(
                         "api_room_targets_give_exactly_that_many_rooms",
                         ApiGameTests::apiRoomTargetsGiveExactlyThatManyRooms),
@@ -830,6 +838,347 @@ public final class ApiGameTests {
                             ProceduralDungeonApi.forget(level, built[0].bounds());
                         })
                 .thenSucceed();
+    }
+
+    /**
+     * The decoration a room is furnished with is a party's to break: its bookshelves, plain or
+     * chiseled, its lapis pile and its hanging lights. Every one outside a sealed puzzle or
+     * progression room answers breakable, the start room's two stacks included, while the same kind
+     * inside a puzzle room (whose chiseled shelves are the mechanism) stays the dungeon's. The
+     * structure those rooms are built from stays unbreakable; BM's
+     * dcb68_dungeon_room_furnishings_break checks a player's break of the wall beside a shelf.
+     */
+    public static void apiRoomFurnishingsAreBreakable(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        DungeonRequest request = new DungeonRequest("deepslate", 1, 12, 42L, false);
+        DungeonPlan plan = DungeonPlanner.planNow(level.getServer(), request).orElseThrow();
+        BlockPos origin = helper.absolutePos(new BlockPos(12288, 32, -12288));
+        DungeonHandle[] built = new DungeonHandle[1];
+        helper.startSequence()
+                .thenExecute(
+                        () -> {
+                            StagedJobGameTests.holdChunks(
+                                    level,
+                                    plan.bounds()
+                                            .moved(origin.getX(), origin.getY(), origin.getZ()));
+                            built[0] =
+                                    ProceduralDungeonApi.build(
+                                            level,
+                                            plan,
+                                            origin,
+                                            new BuildOptions(true, 1.0, false));
+                        })
+                .thenWaitUntil(
+                        () ->
+                                advanceUntilComplete(
+                                        helper,
+                                        level,
+                                        built[0],
+                                        "room furnishings need a complete build"))
+                .thenExecute(
+                        () -> {
+                            DungeonHandle handle = built[0];
+                            BoundingBox startRoom = handle.startRoom();
+                            List<BoundingBox> sealedRooms = sealedRoomBoxes(level, handle);
+                            List<BlockPos> furnishings = furnishingPositions(handle, level);
+                            helper.assertTrue(
+                                    furnishings.stream()
+                                            .anyMatch(
+                                                    pos ->
+                                                            isBookshelf(level.getBlockState(pos))
+                                                                    && startRoom.isInside(pos)),
+                                    "The start room must keep its own bookshelf stacks");
+                            helper.assertTrue(
+                                    furnishings.stream()
+                                            .anyMatch(pos -> isLapis(level.getBlockState(pos))),
+                                    "The test layout must furnish a room with its lapis pile");
+                            helper.assertTrue(
+                                    furnishings.stream()
+                                            .anyMatch(pos -> isLantern(level.getBlockState(pos))),
+                                    "The test layout must hang its soul lanterns");
+                            assertBreakableOutsideSealedRooms(
+                                    helper, handle, level, sealedRooms, furnishings);
+                            StagedJobGameTests.releaseChunks(level, handle.bounds());
+                            ProceduralDungeonApi.forget(level, handle.bounds());
+                        })
+                .thenSucceed();
+    }
+
+    /**
+     * A surface entrance and a loot room are furnished the same way: the entrance's campfire,
+     * cauldron and lanterns and the loot room's mineral pile break, while the same kinds in the
+     * boss room, the key vault and a puzzle room stay the dungeon's. The pile is a block the
+     * theme's generic mineral rules can turn into its raw block or an ore, so all of those answer.
+     * The nether ores are not among them: the nether_wastes theme builds walls from them.
+     */
+    public static void apiEntranceFurnishingsAreBreakable(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        // The first of 40 seeds whose 10-room tier-5 plan starts at a surface entrance and holds
+        // all
+        // three loot rooms: the entrance always has its fire, cauldron and lanterns, the loot rooms
+        // their gold, iron and copper piles.
+        DungeonPlan found = null;
+        for (long seed = 1; seed <= 40 && found == null; seed++) {
+            DungeonPlan planned =
+                    DungeonPlanner.planNow(
+                                    level.getServer(),
+                                    new DungeonRequest("deepslate", 5, 20, seed, true, 10))
+                            .orElse(null);
+            if (planned != null && hasEveryLootRoom(planned)) found = planned;
+        }
+        helper.assertTrue(
+                found != null, "A seed within 40 must plan a surface entrance with all loot rooms");
+        if (found == null) return;
+        DungeonPlan plan = found;
+        // Its own region: a tier-5 ten-room floor is far larger than the room test's, and a build
+        // that overlapped it would leave its blocks in this floor's scan.
+        BlockPos origin = helper.absolutePos(new BlockPos(16384, 32, -16384));
+        DungeonHandle[] built = new DungeonHandle[1];
+        helper.startSequence()
+                .thenExecute(
+                        () -> {
+                            StagedJobGameTests.holdChunks(
+                                    level,
+                                    plan.bounds()
+                                            .moved(origin.getX(), origin.getY(), origin.getZ()));
+                            built[0] =
+                                    ProceduralDungeonApi.build(
+                                            level,
+                                            plan,
+                                            origin,
+                                            new BuildOptions(true, 1.0, false));
+                        })
+                .thenWaitUntil(
+                        () ->
+                                advanceUntilComplete(
+                                        helper,
+                                        level,
+                                        built[0],
+                                        "entrance furnishings need a complete build"))
+                .thenExecute(
+                        () -> {
+                            DungeonHandle handle = built[0];
+                            BoundingBox box = handle.bounds();
+                            List<BoundingBox> sealedRooms = sealedRoomBoxes(level, handle);
+                            List<BlockPos> furnishings = furnishingPositions(handle, level);
+                            helper.assertTrue(
+                                    furnishings.stream()
+                                            .anyMatch(pos -> isCampfire(level.getBlockState(pos))),
+                                    "A surface entrance must stand its campfire");
+                            helper.assertTrue(
+                                    furnishings.stream()
+                                            .anyMatch(pos -> isCauldron(level.getBlockState(pos))),
+                                    "A surface entrance must stand its cauldron");
+                            helper.assertTrue(
+                                    furnishings.stream()
+                                            .anyMatch(
+                                                    pos ->
+                                                            level.getBlockState(pos)
+                                                                    .is(Blocks.LANTERN)),
+                                    "A surface entrance must hang its lanterns");
+                            helper.assertTrue(
+                                    furnishings.stream()
+                                            .anyMatch(pos -> isGoldPile(level.getBlockState(pos))),
+                                    "The large loot room must hold its gold pile");
+                            helper.assertTrue(
+                                    furnishings.stream()
+                                            .anyMatch(pos -> isIronPile(level.getBlockState(pos))),
+                                    "The medium loot room must hold its iron pile");
+                            helper.assertTrue(
+                                    furnishings.stream()
+                                            .anyMatch(
+                                                    pos -> isCopperPile(level.getBlockState(pos))),
+                                    "The small loot room must hold its copper pile");
+                            helper.assertTrue(
+                                    !sealedRooms.isEmpty(),
+                                    "The test layout must seal its boss room");
+                            assertBreakableOutsideSealedRooms(
+                                    helper, handle, level, sealedRooms, furnishings);
+                            StagedJobGameTests.releaseChunks(level, box);
+                            ProceduralDungeonApi.forget(level, box);
+                        })
+                .thenSucceed();
+    }
+
+    /**
+     * Checks every position of a furnished floor against the records: outside a sealed puzzle or
+     * progression room it must answer breakable, and inside one it must not.
+     */
+    private static void assertBreakableOutsideSealedRooms(
+            GameTestHelper helper,
+            DungeonHandle handle,
+            ServerLevel level,
+            List<BoundingBox> sealedRooms,
+            List<BlockPos> positions) {
+        StagedDungeonLayout layout =
+                StagedDungeonGenerationManager.layout(level, handle.id()).orElseThrow();
+        for (BlockPos pos : positions) {
+            String what =
+                    level.getBlockState(pos).getBlock()
+                            + " at "
+                            + pos.toShortString()
+                            + " in "
+                            + pieceTemplateAt(layout, pos);
+            boolean sealed =
+                    sealedRooms.stream().anyMatch(room -> room.isInside(pos))
+                            || DungeonLockManager.isProtectedFrom(level, pos, null);
+            if (sealed) {
+                helper.assertTrue(
+                        !handle.isBreakable(pos),
+                        "A sealed room's own " + what + " must stay the dungeon's");
+                continue;
+            }
+            helper.assertTrue(
+                    handle.isBreakable(pos),
+                    "A room's "
+                            + what
+                            + " must be breakable (protected="
+                            + DungeonLockManager.isProtectedFrom(level, pos, null)
+                            + ", sealed boxes="
+                            + sealedRooms.size()
+                            + ")");
+        }
+    }
+
+    /** The structure template of the piece whose box holds {@code pos}, for failure messages. */
+    private static String pieceTemplateAt(StagedDungeonLayout layout, BlockPos pos) {
+        for (StagedDungeonPieceSpec piece : layout.pieces()) {
+            if (piece.boundingBox().isInside(pos)) {
+                return piece.element() instanceof VariantSinglePoolElement variant
+                        ? variant.templateLocation().getPath()
+                        : piece.element().toString();
+            }
+        }
+        return "no piece";
+    }
+
+    /**
+     * The decoration blocks of a built floor, in placement order. Only cells inside one of the
+     * floor's pieces count: the test level keeps whatever an earlier test built in the same region,
+     * and a leftover block is not the floor's.
+     */
+    private static List<BlockPos> furnishingPositions(DungeonHandle handle, ServerLevel level) {
+        BoundingBox box = handle.bounds();
+        List<BoundingBox> pieces =
+                StagedDungeonGenerationManager.layout(level, handle.id())
+                        .orElseThrow()
+                        .pieces()
+                        .stream()
+                        .map(StagedDungeonPieceSpec::boundingBox)
+                        .toList();
+        List<BlockPos> positions = new ArrayList<>();
+        for (BlockPos pos :
+                BlockPos.betweenClosed(
+                        box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
+            if (pieces.stream().noneMatch(piece -> piece.isInside(pos))) {
+                continue;
+            }
+            BlockState state = level.getBlockState(pos);
+            if (isBookshelf(state)
+                    || isLapis(state)
+                    || isLantern(state)
+                    || isCampfire(state)
+                    || isCauldron(state)
+                    || isMineralPile(state)) {
+                positions.add(pos.immutable());
+            }
+        }
+        return positions;
+    }
+
+    /**
+     * Whether a plan holds all three loot rooms a party loots: the large one's gold, the medium
+     * one's iron and the small one's copper.
+     */
+    private static boolean hasEveryLootRoom(DungeonPlan plan) {
+        Set<String> kinds = new HashSet<>();
+        for (StagedDungeonPieceSpec piece : ((CompiledPlan) plan).layout().pieces()) {
+            if (piece.element() instanceof VariantSinglePoolElement variant) {
+                String path = variant.templateLocation().getPath();
+                if (path.startsWith("dungeon/hallway/loot/")) kinds.add(path);
+            }
+        }
+        return kinds.containsAll(
+                List.of(
+                        "dungeon/hallway/loot/large",
+                        "dungeon/hallway/loot/medium",
+                        "dungeon/hallway/loot/small"));
+    }
+
+    private static boolean isBookshelf(BlockState state) {
+        return state.is(Blocks.BOOKSHELF) || state.is(Blocks.CHISELED_BOOKSHELF);
+    }
+
+    /** The lapis of a pile, as the theme leaves it. */
+    private static boolean isLapis(BlockState state) {
+        return state.is(Blocks.LAPIS_BLOCK)
+                || state.is(Blocks.LAPIS_ORE)
+                || state.is(Blocks.DEEPSLATE_LAPIS_ORE);
+    }
+
+    private static boolean isLantern(BlockState state) {
+        return state.is(Blocks.LANTERN) || state.is(Blocks.SOUL_LANTERN);
+    }
+
+    private static boolean isCampfire(BlockState state) {
+        return state.is(Blocks.CAMPFIRE) || state.is(Blocks.SOUL_CAMPFIRE);
+    }
+
+    private static boolean isCauldron(BlockState state) {
+        return state.is(Blocks.CAULDRON)
+                || state.is(Blocks.WATER_CAULDRON)
+                || state.is(Blocks.LAVA_CAULDRON)
+                || state.is(Blocks.POWDER_SNOW_CAULDRON);
+    }
+
+    /**
+     * A loot room's mineral pile, as its block, its raw block or the ore a theme's generic mineral
+     * rules leave. The nether ores are not piles: the nether_wastes theme builds walls from them.
+     */
+    private static boolean isMineralPile(BlockState state) {
+        return isGoldPile(state) || isIronPile(state) || isCopperPile(state) || isLapis(state);
+    }
+
+    private static boolean isGoldPile(BlockState state) {
+        return state.is(Blocks.GOLD_BLOCK)
+                || state.is(Blocks.RAW_GOLD_BLOCK)
+                || state.is(Blocks.GOLD_ORE)
+                || state.is(Blocks.DEEPSLATE_GOLD_ORE);
+    }
+
+    private static boolean isIronPile(BlockState state) {
+        return state.is(Blocks.IRON_BLOCK)
+                || state.is(Blocks.RAW_IRON_BLOCK)
+                || state.is(Blocks.IRON_ORE)
+                || state.is(Blocks.DEEPSLATE_IRON_ORE);
+    }
+
+    private static boolean isCopperPile(BlockState state) {
+        return Blocks.COPPER_BLOCK.asList().contains(state.getBlock())
+                || state.is(Blocks.RAW_COPPER_BLOCK)
+                || state.is(Blocks.COPPER_ORE)
+                || state.is(Blocks.DEEPSLATE_COPPER_ORE);
+    }
+
+    /**
+     * The boxes of the pieces whose blocks stay the dungeon's while they hold their guardian or
+     * chest: puzzle rooms, the boss room, the boss key vault and miniboss rooms.
+     */
+    private static List<BoundingBox> sealedRoomBoxes(ServerLevel level, DungeonHandle handle) {
+        List<BoundingBox> boxes = new ArrayList<>();
+        StagedDungeonLayout layout =
+                StagedDungeonGenerationManager.layout(level, handle.id()).orElseThrow();
+        for (StagedDungeonPieceSpec piece : layout.pieces()) {
+            if (!(piece.element() instanceof VariantSinglePoolElement variant)) continue;
+            Identifier template = variant.templateLocation();
+            if (DungeonPuzzleRooms.isPuzzle(template)
+                    || template.equals(DungeonProgressionRooms.BOSS_ROOM)
+                    || template.equals(DungeonProgressionRooms.BOSS_KEY_VAULT)
+                    || template.equals(DungeonProgressionRooms.MINIBOSS_ROOM)) {
+                boxes.add(piece.boundingBox());
+            }
+        }
+        return boxes;
     }
 
     /**

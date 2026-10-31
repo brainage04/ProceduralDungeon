@@ -55,4 +55,16 @@ public final class ApiGameTest {
     public void apiEveryTierReachesItsRoomCap(GameTestHelper helper) {
         ApiGameTests.apiEveryTierReachesItsRoomCap(helper);
     }
+
+    @GameTest(maxTicks = 800, environment = "procedural_dungeon:api_room_furnishings_are_breakable")
+    public void apiRoomFurnishingsAreBreakable(GameTestHelper helper) {
+        ApiGameTests.apiRoomFurnishingsAreBreakable(helper);
+    }
+
+    @GameTest(
+            maxTicks = 800,
+            environment = "procedural_dungeon:api_entrance_furnishings_are_breakable")
+    public void apiEntranceFurnishingsAreBreakable(GameTestHelper helper) {
+        ApiGameTests.apiEntranceFurnishingsAreBreakable(helper);
+    }
 }
