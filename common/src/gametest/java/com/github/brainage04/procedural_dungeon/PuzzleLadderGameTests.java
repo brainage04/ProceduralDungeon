@@ -60,7 +60,7 @@ import net.minecraft.world.phys.Vec3;
  * tier's effort cannot ship.
  */
 public final class PuzzleLadderGameTests {
-    private static final int SETTLE_TICKS = 40;
+    static final int SETTLE_TICKS = 40;
 
     /** The families whose rooms are redstone machines with a chest behind them. */
     private static final List<Puzzle> MACHINES =
@@ -736,7 +736,7 @@ public final class PuzzleLadderGameTests {
     }
 
     /** Sets a placed room's controls to its answer, as a player would. */
-    private static void solve(ServerLevel level, Placed room) {
+    static void solve(ServerLevel level, Placed room) {
         Reading reading = read(level, room.puzzle().template(room.tier()));
         Player player = room.player();
         for (Lane lane : reading.lanes()) {
@@ -837,6 +837,7 @@ public final class PuzzleLadderGameTests {
 
     // ---- placing a room ----------------------------------------------------------------------
 
+    /** A room placed in the world, with the rotation-aware positions its tests press and read. */
     record Placed(
             ServerLevel level,
             Puzzle puzzle,
@@ -866,6 +867,11 @@ public final class PuzzleLadderGameTests {
                 }
             }
             throw new AssertionError("The " + puzzle + " room holds no reward chest");
+        }
+
+        /** Where a machine room hangs its submit button, in this room's own rotation. */
+        BlockPos submit() {
+            return at(1, 3, 9);
         }
 
         boolean solved() {

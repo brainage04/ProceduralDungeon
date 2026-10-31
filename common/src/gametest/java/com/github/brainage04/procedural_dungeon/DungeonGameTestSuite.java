@@ -266,6 +266,7 @@ public final class DungeonGameTestSuite {
         tests.addAll(LayoutGameTests.tests());
         tests.addAll(GeneratorSanityGameTests.tests());
         tests.addAll(PuzzleLadderGameTests.tests());
+        tests.addAll(PuzzleWrongAnswerGameTests.tests());
         return List.copyOf(tests);
     }
 

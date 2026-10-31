@@ -8,6 +8,7 @@ import com.github.brainage04.procedural_dungeon.guardian.DungeonGuardian;
 import com.github.brainage04.procedural_dungeon.lock.DungeonKeyType;
 import com.github.brainage04.procedural_dungeon.lock.DungeonLockManager;
 import com.github.brainage04.procedural_dungeon.lock.DungeonLockPlan;
+import com.github.brainage04.procedural_dungeon.lock.DungeonLockSaveData;
 import com.github.brainage04.procedural_dungeon.util.RegistryKeyUtils;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonChunkLedger;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonChunkTickets;
@@ -734,6 +735,7 @@ public final class StagedJobGameTests {
                                 state(level, fixture.id) == JobState.COMPLETE,
                                 "The fixture must finish" + describeJobs(level));
                         frames.set(fixture.taggedFrames(level));
+                        fixture.assertWaveRecorded(helper, level);
                         helper.assertTrue(
                                 frames.get() > 0 && fixture.guardians(level).size() == 1,
                                 "The fixture must hang frames and spawn one guardian");
@@ -1192,6 +1194,24 @@ public final class StagedJobGameTests {
                     Mob.class,
                     AABB.of(layout.boundingBox()).inflate(16.0),
                     mob -> mob.entityTags().contains(DungeonGuardian.TAG));
+        }
+
+        /**
+         * The job records its puzzle room with the tier of its template, the theme of its variant
+         * and its submit button, so the room can send a wrong-answer wave.
+         */
+        void assertWaveRecorded(GameTestHelper helper, ServerLevel level) {
+            DungeonLockSaveData data = level.getDataStorage().get(DungeonLockSaveData.TYPE);
+            long button = puzzle.position().offset(1, 3, 9).asLong();
+            helper.assertTrue(
+                    data.puzzleRooms().stream()
+                            .anyMatch(
+                                    room ->
+                                            room.tier() == 1
+                                                    && room.theme().equals("sculk")
+                                                    && room.submit().equals(Optional.of(button))),
+                    "The staged job must record the puzzle room's tier, theme and button: "
+                            + data.puzzleRooms());
         }
 
         int taggedFrames(ServerLevel level) {

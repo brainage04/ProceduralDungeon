@@ -44,6 +44,51 @@ public final class ProceduralDungeonGameTest {
         PuzzleLadderGameTests.bookshelfSolvableEmptyHanded(helper);
     }
 
+    @GameTest(maxTicks = 600)
+    public void puzzleWrongAnswerWaveGrowsWithTheTier(GameTestHelper helper) {
+        PuzzleWrongAnswerGameTests.waveGrowsWithTheTier(helper);
+    }
+
+    @GameTest(maxTicks = 2400)
+    public void puzzleWrongAnswerCoolsDownPerRoom(GameTestHelper helper) {
+        PuzzleWrongAnswerGameTests.coolsDownPerRoom(helper);
+    }
+
+    @GameTest(maxTicks = 600)
+    public void puzzleWrongAnswerCooldownIsSaved(GameTestHelper helper) {
+        PuzzleWrongAnswerGameTests.cooldownIsSaved(helper);
+    }
+
+    @GameTest(maxTicks = 600)
+    public void puzzleWrongAnswerWaveDropsNothing(GameTestHelper helper) {
+        PuzzleWrongAnswerGameTests.waveDropsNothing(helper);
+    }
+
+    @GameTest(maxTicks = 600)
+    public void puzzleWrongAnswerButtonLeavesASolvedRoom(GameTestHelper helper) {
+        PuzzleWrongAnswerGameTests.buttonLeavesASolvedRoom(helper);
+    }
+
+    @GameTest(maxTicks = 600)
+    public void puzzleWrongAnswerButtonIgnoresArrows(GameTestHelper helper) {
+        PuzzleWrongAnswerGameTests.buttonIgnoresArrows(helper);
+    }
+
+    @GameTest
+    public void puzzleWrongAnswerButtonNeverRots(GameTestHelper helper) {
+        PuzzleWrongAnswerGameTests.buttonNeverRots(helper);
+    }
+
+    @GameTest
+    public void puzzleWrongAnswerTemplatesCarryOneButton(GameTestHelper helper) {
+        PuzzleWrongAnswerGameTests.templatesCarryOneButton(helper);
+    }
+
+    @GameTest
+    public void puzzleWrongAnswerEveryThemeHasWaveMobs(GameTestHelper helper) {
+        PuzzleWrongAnswerGameTests.everyThemeHasWaveMobs(helper);
+    }
+
     @GameTest
     public void variantCatalogIsStableAndComplete(GameTestHelper helper) {
         DungeonGameTestSuite.variantCatalogIsStableAndComplete(helper);
