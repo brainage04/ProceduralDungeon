@@ -45,6 +45,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.BundlePacket;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
+import net.minecraft.network.protocol.game.ClientboundSystemChatPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerBossEvent;
@@ -277,7 +278,10 @@ public final class DungeonGameTestSuite {
                                         DungeonGameTestSuite::dungeonSpawnerMobsCarryVanillaGear),
                                 new TestCase(
                                         "dungeon_spawner_gear_scales_with_tier",
-                                        DungeonGameTestSuite::dungeonSpawnerGearScalesWithTier)));
+                                        DungeonGameTestSuite::dungeonSpawnerGearScalesWithTier),
+                                new TestCase(
+                                        "a_refused_click_says_its_message_once",
+                                        DungeonGameTestSuite::aRefusedClickSaysItsMessageOnce)));
         tests.addAll(MechanicsGameTests.tests());
         tests.addAll(ApiGameTests.tests());
         tests.addAll(LayoutGameTests.tests());
@@ -2664,6 +2668,155 @@ public final class DungeonGameTestSuite {
                 "A dungeon "
                         + entity
                         + " must carry no shield, so legacy combat has none to strip");
+    }
+
+    /**
+     * One right-click on a locked boss door says its message once. An iron door's use does not
+     * consume the click, so a client tries the main hand and then the off hand and sends the use
+     * twice; the second hand of one click must not say it again, while a second click must. The
+     * miniboss door is the same iron door. A chest's use does consume the click, so its refusal is
+     * one use per click already: the rusted and puzzle chests must stay at one message.
+     */
+    public static void aRefusedClickSaysItsMessageOnce(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos bossDoor = helper.absolutePos(new BlockPos(1, 1, 1));
+        BlockPos minibossDoor = helper.absolutePos(new BlockPos(3, 1, 1));
+        BlockPos rustedChest = helper.absolutePos(new BlockPos(1, 1, 3));
+        BlockPos puzzleChest = helper.absolutePos(new BlockPos(3, 1, 3));
+        for (BlockPos door : List.of(bossDoor, minibossDoor)) {
+            level.setBlock(
+                    door,
+                    Blocks.IRON_DOOR
+                            .defaultBlockState()
+                            .setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER),
+                    3);
+            level.setBlock(
+                    door.above(),
+                    Blocks.IRON_DOOR
+                            .defaultBlockState()
+                            .setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER),
+                    3);
+        }
+        level.setBlock(rustedChest, Blocks.CHEST.defaultBlockState(), 3);
+        level.setBlock(puzzleChest, Blocks.CHEST.defaultBlockState(), 3);
+        DungeonLockManager.applyPlanForPiece(
+                level,
+                new DungeonLockPlan(
+                        List.of(rustedChest.asLong()),
+                        List.of(),
+                        List.of(
+                                new DungeonLockPlan.Door(
+                                        bossDoor.asLong(), Optional.of(DungeonKeyType.BOSS)),
+                                new DungeonLockPlan.Door(
+                                        minibossDoor.asLong(),
+                                        Optional.of(DungeonKeyType.MINIBOSS))),
+                        List.of()),
+                BoundingBox.fromCorners(bossDoor, puzzleChest));
+        DungeonLockManager.lockPuzzleChest(level, puzzleChest);
+
+        ServerPlayer player = joinMockPlayer(helper, helper.absolutePos(new BlockPos(2, 1, 2)));
+        EmbeddedChannel channel = channelOf(player);
+
+        assertClickSaysOnce(
+                helper,
+                channel,
+                "This lock needs a Boss Key.",
+                player,
+                level,
+                bossDoor,
+                InteractionHand.MAIN_HAND,
+                InteractionHand.OFF_HAND);
+        assertClickSaysOnce(
+                helper,
+                channel,
+                "This lock needs a Miniboss Key.",
+                player,
+                level,
+                minibossDoor,
+                InteractionHand.MAIN_HAND,
+                InteractionHand.OFF_HAND);
+        assertClickSaysOnce(
+                helper,
+                channel,
+                "This lock needs a Rusted Key.",
+                player,
+                level,
+                rustedChest,
+                InteractionHand.MAIN_HAND);
+        assertClickSaysOnce(
+                helper,
+                channel,
+                "The room's mechanism holds this chest shut.",
+                player,
+                level,
+                puzzleChest,
+                InteractionHand.MAIN_HAND);
+        // A second click is a new attempt, not the other hand of the first one.
+        assertClickSaysOnce(
+                helper,
+                channel,
+                "This lock needs a Boss Key.",
+                player,
+                level,
+                bossDoor,
+                InteractionHand.MAIN_HAND,
+                InteractionHand.OFF_HAND);
+        leaveMockPlayers(helper, player);
+        helper.succeed();
+    }
+
+    /**
+     * Delivers one right-click as the client's own use packets - the {@code hands} it sends, in
+     * order - and asserts {@code message} came back exactly once.
+     */
+    private static void assertClickSaysOnce(
+            GameTestHelper helper,
+            EmbeddedChannel channel,
+            String message,
+            ServerPlayer player,
+            ServerLevel level,
+            BlockPos pos,
+            InteractionHand... hands) {
+        clear(channel);
+        for (InteractionHand hand : hands) {
+            player.gameMode.useItemOn(
+                    player,
+                    level,
+                    player.getItemInHand(hand),
+                    hand,
+                    new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false));
+        }
+        List<String> said = chatTexts(channel);
+        helper.assertTrue(
+                said.equals(List.of(message)),
+                "One click at "
+                        + pos.toShortString()
+                        + " as a client sends it ("
+                        + hands.length
+                        + " uses) must say \""
+                        + message
+                        + "\" once, said "
+                        + said);
+    }
+
+    /** Every chat line the server sent, without taking the packets out of the channel. */
+    private static List<String> chatTexts(EmbeddedChannel channel) {
+        channel.flushOutbound();
+        List<String> said = new ArrayList<>();
+        for (Object packet : channel.outboundMessages()) {
+            collectChats(packet, said);
+        }
+        return said;
+    }
+
+    private static void collectChats(Object packet, List<String> said) {
+        if (packet instanceof ClientboundSystemChatPacket chat) {
+            said.add(chat.content().getString());
+        } else if (packet instanceof BundlePacket<?> bundle) {
+            for (Object child : bundle.subPackets()) {
+                collectChats(child, said);
+            }
+        }
     }
 
     /**

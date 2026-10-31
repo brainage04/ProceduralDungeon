@@ -173,4 +173,9 @@ public final class ProceduralDungeonGameTest {
     public void dungeonSpawnerGearScalesWithTier(GameTestHelper helper) {
         DungeonGameTestSuite.dungeonSpawnerGearScalesWithTier(helper);
     }
+
+    @GameTest(maxTicks = 100)
+    public void aRefusedClickSaysItsMessageOnce(GameTestHelper helper) {
+        DungeonGameTestSuite.aRefusedClickSaysItsMessageOnce(helper);
+    }
 }
