@@ -384,6 +384,12 @@ public final class ApiGameTests {
      * {@code plan} returns before compiling and costs the calling tick under 5 ms; the same request
      * gives the same layout, another seed another one, and {@code planNow} (which the build tests
      * use) the same layout as {@code plan}.
+     *
+     * <p>The completion is waited for, not timed: the compile runs on {@link
+     * net.minecraft.util.Util#backgroundExecutor()}, which chunk generation and every other
+     * background task share, so a loaded server can delay it by seconds. The test's tick bound
+     * ({@code ApiGameTest}, and the NeoForge test instance) is a hang guard for that reason; the
+     * latency this test pins is the under-5 ms call above.
      */
     public static void apiPlansCompileOffThreadFromTheRequestAlone(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
