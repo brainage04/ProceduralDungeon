@@ -147,7 +147,7 @@ public final class DungeonMobEffects {
         if (armour <= 0.0 || instance == null) {
             return;
         }
-        instance.addOrUpdateTransientModifier(
+        instance.addOrReplacePermanentModifier(
                 new AttributeModifier(ARMOUR_ID, armour, AttributeModifier.Operation.ADD_VALUE));
     }
 
@@ -156,7 +156,7 @@ public final class DungeonMobEffects {
         if (speed <= 0.0 || instance == null) {
             return;
         }
-        instance.addOrUpdateTransientModifier(
+        instance.addOrReplacePermanentModifier(
                 new AttributeModifier(
                         SPEED_ID, speed, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
     }

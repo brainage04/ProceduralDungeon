@@ -1193,6 +1193,23 @@ public final class DungeonGameTestSuite {
                         + speedFirst
                         + ", tier 5 "
                         + speedTop);
+        // A mob read back from its saved data (a chunk reload) keeps the tier's mark. It has not
+        // ticked, so its worn gear has added nothing: only the base value and the mark are there.
+        Mob back = reloaded(level, spawnFromSpawner(level, spawner, "minecraft:zombie", 5));
+        helper.assertTrue(
+                back.getAttributeValue(Attributes.ARMOR)
+                        >= back.getAttribute(Attributes.ARMOR).getBaseValue() + 2.0,
+                "A tier-5 undead must keep its 2 more armour after a reload: base "
+                        + back.getAttribute(Attributes.ARMOR).getBaseValue()
+                        + ", now "
+                        + back.getAttributeValue(Attributes.ARMOR));
+        helper.assertTrue(
+                back.getAttributeValue(Attributes.MOVEMENT_SPEED)
+                        >= back.getAttribute(Attributes.MOVEMENT_SPEED).getBaseValue() * 1.05,
+                "A tier-5 undead must keep its 6% more speed after a reload: base "
+                        + back.getAttribute(Attributes.MOVEMENT_SPEED).getBaseValue()
+                        + ", now "
+                        + back.getAttributeValue(Attributes.MOVEMENT_SPEED));
 
         int sped = 0;
         for (int index = 0; index < 100; index++) {
