@@ -1,0 +1,233 @@
+package com.github.brainage04.procedural_dungeon.lock;
+
+import com.github.brainage04.procedural_dungeon.ProceduralDungeon;
+import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
+import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonPuzzleRooms;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ButtonBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+
+/**
+ * The price of a wrong answer: every machine room carries one submit button, and pressing it while
+ * the room's mechanism still refuses sends a short wave of the dungeon theme's spawner mobs into
+ * the room: two at the first tier, one more per tier after that. The wave drops no loot and awards
+ * no experience, so it costs time and health rather than rewarding a party for guessing.
+ *
+ * <p>The button exists only while the room is unsolved: it is placed with the room and removed once
+ * the mechanism powers the chest. A room may send at most one wave per {@link #COOLDOWN_TICKS}, and
+ * the cooldown is kept in the level's {@link DungeonLockSaveData}, so it survives a player leaving
+ * and rejoining, a chunk unloading, and a server restart.
+ *
+ * <p>The rising edge is read from the block's own {@code powered} state, one room per tick; the
+ * rooms are the ones production recorded at placement, so nothing here scans the world. Pending
+ * press states are cleared by the loaders' server stop hook ({@link #clear}).
+ */
+public final class PuzzleWrongAnswers {
+    /** The scoreboard tag every wave mob carries, so its death can be kept lootless. */
+    public static final String TAG = ProceduralDungeon.of("wrong_answer_wave").toString();
+
+    /** Ticks a room must wait between two wrong-answer waves: one minute. */
+    public static final int COOLDOWN_TICKS = 20 * 60;
+
+    /**
+     * The button's pressed state as the last tick saw it, by {@code dimension:chest}. A release and
+     * a second press is two edges; holding the state is none.
+     */
+    private static final Map<String, Boolean> PRESSED = new HashMap<>();
+
+    private PuzzleWrongAnswers() {}
+
+    /**
+     * The number of mobs a wrong answer sends at {@code tier}: two at tier 1, one more per tier.
+     */
+    public static int waveSize(int tier) {
+        return tier + 1;
+    }
+
+    /** Reads every recorded puzzle room once: removes solved buttons and answers presses. */
+    public static void tick(MinecraftServer server) {
+        for (ServerLevel level : server.getAllLevels()) {
+            DungeonLockSaveData data = DungeonLockManager.existingData(level);
+            if (data == null) {
+                continue;
+            }
+            List<DungeonLockSaveData.PuzzleRoom> rooms = data.puzzleRooms();
+            if (rooms.isEmpty()) {
+                continue;
+            }
+            String dimension = level.dimension().identifier().toString();
+            Set<String> live = new HashSet<>();
+            for (DungeonLockSaveData.PuzzleRoom room : rooms) {
+                if (room.submit().isEmpty()) {
+                    continue;
+                }
+                BlockPos submit = BlockPos.of(room.submit().orElseThrow());
+                BlockPos chest = BlockPos.of(room.chest());
+                String key = dimension + ":" + room.chest();
+                live.add(key);
+                if (!level.isLoaded(submit)) {
+                    // Reading a room in an unloaded chunk would load it from this tick; wait until
+                    // a player comes near enough for the chunk to be loaded normally.
+                    PRESSED.remove(key);
+                    continue;
+                }
+                BlockState state = level.getBlockState(submit);
+                if (!state.is(DungeonPuzzleRooms.SUBMIT_BUTTON)) {
+                    PRESSED.remove(key);
+                    continue;
+                }
+                if (DungeonPuzzleRooms.isSolved(level, chest)) {
+                    // The control is only there while the room still refuses its chest.
+                    level.setBlockAndUpdate(submit, Blocks.AIR.defaultBlockState());
+                    PRESSED.remove(key);
+                    DungeonLockManager.clearWrongAnswerWave(level, chest);
+                    continue;
+                }
+                boolean pressed = state.getValue(ButtonBlock.POWERED);
+                boolean wasPressed = PRESSED.getOrDefault(key, false);
+                PRESSED.put(key, pressed);
+                if (!pressed || wasPressed) {
+                    continue;
+                }
+                long now = level.getGameTime();
+                long last = data.waveTime(room.chest());
+                if (last != 0L && now - last < COOLDOWN_TICKS) {
+                    continue;
+                }
+                spawn(level, room, submit, state);
+                DungeonLockManager.recordWrongAnswerWave(level, chest, now);
+            }
+            PRESSED.keySet()
+                    .removeIf(key -> key.startsWith(dimension + ":") && !live.contains(key));
+        }
+    }
+
+    /** Sends the room's wave: {@link #waveSize} mobs of the room's theme, on the room's floor. */
+    private static void spawn(
+            ServerLevel level,
+            DungeonLockSaveData.PuzzleRoom room,
+            BlockPos submit,
+            BlockState button) {
+        DungeonTheme theme = DungeonTheme.find(room.theme()).orElse(null);
+        if (theme == null || room.tier() < 1) {
+            return;
+        }
+        List<DungeonTheme.WeightedEntitySpec> mobs = theme.profile.spawnerMobs();
+        List<BlockPos> spots =
+                spots(level, room.box(), submit.relative(button.getValue(ButtonBlock.FACING)));
+        RandomSource random = level.getRandom();
+        for (int i = 0; i < waveSize(room.tier()); i++) {
+            Mob mob = create(level, pick(mobs, random));
+            if (mob == null) {
+                continue;
+            }
+            BlockPos spot = spots.get(random.nextInt(spots.size()));
+            mob.snapTo(
+                    spot.getX() + 0.5,
+                    spot.getY(),
+                    spot.getZ() + 0.5,
+                    random.nextFloat() * 360.0F,
+                    0.0F);
+            mob.finalizeSpawn(
+                    level, level.getCurrentDifficultyAt(spot), EntitySpawnReason.TRIGGERED, null);
+            // A jockey's mount or rider would be a mob outside the wave, with loot of its own.
+            Entity mount = mob.getVehicle();
+            if (mount != null) {
+                mob.stopRiding();
+                mount.discard();
+            }
+            for (Entity rider : List.copyOf(mob.getPassengers())) {
+                rider.discard();
+            }
+            mob.addTag(TAG);
+            mob.setPersistenceRequired();
+            level.addFreshEntity(mob);
+        }
+    }
+
+    private static Mob create(ServerLevel level, String id) {
+        EntityType<?> type =
+                BuiltInRegistries.ENTITY_TYPE
+                        .getOptional(Identifier.parse(id))
+                        .orElseThrow(() -> new IllegalStateException("Unknown wave mob: " + id));
+        Entity entity = type.create(level, EntitySpawnReason.TRIGGERED);
+        if (entity instanceof Mob mob) {
+            return mob;
+        }
+        if (entity != null) {
+            entity.discard();
+        }
+        return null;
+    }
+
+    private static String pick(List<DungeonTheme.WeightedEntitySpec> mobs, RandomSource random) {
+        int total = 0;
+        for (DungeonTheme.WeightedEntitySpec mob : mobs) {
+            total += mob.weight();
+        }
+        int roll = random.nextInt(total);
+        for (DungeonTheme.WeightedEntitySpec mob : mobs) {
+            roll -= mob.weight();
+            if (roll < 0) {
+                return mob.entity();
+            }
+        }
+        return mobs.getLast().entity();
+    }
+
+    /**
+     * The standing spots of the room: the cells reachable through air from {@code start} (the cell
+     * in front of the submit button, which a player has to reach), inside {@code box}, with air
+     * above and a sturdy floor below. Walking the room's own air keeps the wave out of the sealed
+     * machine behind its wall and works for a room placed in any rotation.
+     */
+    private static List<BlockPos> spots(ServerLevel level, BoundingBox box, BlockPos start) {
+        List<BlockPos> spots = new ArrayList<>();
+        Set<BlockPos> seen = new HashSet<>();
+        ArrayDeque<BlockPos> open = new ArrayDeque<>();
+        open.add(start);
+        seen.add(start);
+        while (!open.isEmpty()) {
+            BlockPos pos = open.poll();
+            if (level.getBlockState(pos.above()).isAir()
+                    && level.getBlockState(pos.below())
+                            .isFaceSturdy(level, pos.below(), Direction.UP)) {
+                spots.add(pos);
+            }
+            for (Direction direction : Direction.values()) {
+                BlockPos next = pos.relative(direction);
+                if (box.isInside(next) && seen.add(next) && level.getBlockState(next).isAir()) {
+                    open.add(next);
+                }
+            }
+        }
+        if (spots.isEmpty()) {
+            spots.add(start);
+        }
+        return spots;
+    }
+
+    /** Drops every pressed-state record; a stopping server answers no more presses. */
+    public static void clear() {
+        PRESSED.clear();
+    }
+}

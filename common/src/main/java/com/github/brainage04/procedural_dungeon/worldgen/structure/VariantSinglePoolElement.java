@@ -1,6 +1,7 @@
 package com.github.brainage04.procedural_dungeon.worldgen.structure;
 
 import com.github.brainage04.procedural_dungeon.ProceduralDungeon;
+import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
 import com.github.brainage04.procedural_dungeon.guardian.DungeonGuardian;
 import com.github.brainage04.procedural_dungeon.worldgen.processor.FusedDungeonProcessor;
 import com.mojang.serialization.Codec;
@@ -362,7 +363,11 @@ public class VariantSinglePoolElement extends StructurePoolElement {
                     placedBox);
             if (world instanceof ServerLevel level
                     && DungeonPuzzleRooms.isPuzzle(delegate.getTemplateLocation())) {
-                DungeonPuzzleRooms.finishPlacement(level, placedBox);
+                DungeonPuzzleRooms.finishPlacement(
+                        level,
+                        placedBox,
+                        DungeonPuzzleRooms.tierOf(delegate.getTemplateLocation()),
+                        DungeonTheme.variantTheme(variant));
             }
         }
         if (DungeonGenerationProfiler.isActive()) {

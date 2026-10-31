@@ -3,6 +3,8 @@ package com.github.brainage04.procedural_dungeon.lock;
 import com.github.brainage04.procedural_dungeon.ProceduralDungeon;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import it.unimi.dsi.fastutil.longs.Long2LongMap;
+import it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
@@ -30,11 +32,12 @@ import net.minecraft.world.level.saveddata.SavedDataType;
  * records live only here.
  *
  * <p>Format versions: 0 (no {@code format_version} field) held only chests, doors, key sources and
- * puzzle chests; 1 adds protected rooms, encounter chests and boss-key records. Version 0 data
- * loads unchanged.
+ * puzzle chests; 1 adds protected rooms, encounter chests and boss-key records; 2 adds a puzzle
+ * room's tier, theme and submit button, and each room's wrong-answer cooldown. Older data loads
+ * unchanged.
  */
 public class DungeonLockSaveData extends SavedData {
-    public static final int FORMAT_VERSION = 1;
+    public static final int FORMAT_VERSION = 2;
     private static final String LEDGER_RUSTED = "rusted_chest";
     private static final String LEDGER_DOOR = "door";
     private static final String LEDGER_KEY_SOURCE = "key_source";
@@ -68,8 +71,28 @@ public class DungeonLockSaveData extends SavedData {
                                                     .forGetter(Room::rewardChests),
                                             Codec.BOOL
                                                     .optionalFieldOf("guardian_alive", false)
-                                                    .forGetter(Room::guardianAlive))
+                                                    .forGetter(Room::guardianAlive),
+                                            Codec.INT
+                                                    .optionalFieldOf("puzzle_tier", 1)
+                                                    .forGetter(Room::puzzleTier),
+                                            Codec.STRING
+                                                    .optionalFieldOf("puzzle_theme", "")
+                                                    .forGetter(Room::puzzleTheme),
+                                            Codec.LONG
+                                                    .optionalFieldOf("submit")
+                                                    .forGetter(Room::submit))
                                     .apply(instance, Room::new));
+
+    /** One room's wrong-answer cooldown: the chest it belongs to and the tick it was last set. */
+    private static final Codec<WaveRecord> WAVE_CODEC =
+            RecordCodecBuilder.create(
+                    instance ->
+                            instance.group(
+                                            Codec.LONG
+                                                    .fieldOf("chest")
+                                                    .forGetter(WaveRecord::chest),
+                                            Codec.LONG.fieldOf("time").forGetter(WaveRecord::time))
+                                    .apply(instance, WaveRecord::new));
 
     private static final Codec<BossKey> BOSS_KEY_CODEC =
             RecordCodecBuilder.create(
@@ -139,7 +162,12 @@ public class DungeonLockSaveData extends SavedData {
                                                             data ->
                                                                     List.copyOf(
                                                                             data.bossKeys
-                                                                                    .values())))
+                                                                                    .values())),
+                                            WAVE_CODEC
+                                                    .listOf()
+                                                    .optionalFieldOf(
+                                                            "wrong_answer_waves", List.of())
+                                                    .forGetter(DungeonLockSaveData::waveRecords))
                                     .apply(instance, DungeonLockSaveData::new));
 
     // PD's own format_version versions this data; no vanilla fixer touches command storage
@@ -159,6 +187,8 @@ public class DungeonLockSaveData extends SavedData {
     private final LongSet completedRooms = new LongOpenHashSet();
     private final LongSet encounterChests = new LongOpenHashSet();
     private final Long2ObjectMap<BossKey> bossKeys = new Long2ObjectOpenHashMap<>();
+    // When each puzzle room last sent a wrong-answer wave, by reward chest.
+    private final Long2LongMap waveCooldowns = new Long2LongOpenHashMap();
     // Derived: positions with any lock state, by chunk, for reconciling a chunk with its ledger
     // entries on load.
     private final Long2ObjectMap<LongSet> positionsByChunk = new Long2ObjectOpenHashMap<>();
@@ -178,7 +208,8 @@ public class DungeonLockSaveData extends SavedData {
             List<Room> rooms,
             List<Long> completedRooms,
             List<Long> encounterChests,
-            List<BossKey> bossKeys) {
+            List<BossKey> bossKeys,
+            List<WaveRecord> waveRecords) {
         this.lockedChests.addAll(lockedChests);
         lockedDoors.forEach(door -> this.lockedDoors.put(door.pos(), door.key()));
         this.keySourceChests.addAll(keySourceChests);
@@ -187,6 +218,7 @@ public class DungeonLockSaveData extends SavedData {
         this.completedRooms.addAll(completedRooms);
         this.encounterChests.addAll(encounterChests);
         bossKeys.forEach(record -> this.bossKeys.put(record.door(), record));
+        waveRecords.forEach(record -> this.waveCooldowns.put(record.chest(), record.time()));
         for (LongSet set :
                 List.of(
                         this.lockedChests,
@@ -442,18 +474,101 @@ public class DungeonLockSaveData extends SavedData {
         if (rooms.containsKey(key) || completedRooms.contains(key)) {
             return;
         }
-        putRoom(new Room(box, Optional.of(door), Optional.empty(), rewardChests, true));
+        putRoom(
+                new Room(
+                        box,
+                        Optional.of(door),
+                        Optional.empty(),
+                        rewardChests,
+                        true,
+                        1,
+                        "",
+                        Optional.empty()));
         setDirty();
     }
 
-    /** Records a puzzle room: protected while its reward chest is held shut. */
-    public void addPuzzleRoom(BoundingBox box, long chest) {
+    /**
+     * Records a puzzle room: protected while its reward chest is held shut. Its dungeon tier sizes
+     * the wrong-answer wave, its theme picks the wave's mobs and {@code submit} is the button that
+     * asks for the wave.
+     */
+    public void addPuzzleRoom(
+            BoundingBox box, long chest, int tier, String theme, Optional<Long> submit) {
         long key = roomKey(box);
         if (rooms.containsKey(key)) {
             return;
         }
-        putRoom(new Room(box, Optional.empty(), Optional.of(chest), List.of(), false));
+        putRoom(
+                new Room(
+                        box,
+                        Optional.empty(),
+                        Optional.of(chest),
+                        List.of(),
+                        false,
+                        tier,
+                        theme,
+                        submit));
         setDirty();
+    }
+
+    /**
+     * Every protected room that has a puzzle chest, as the wrong-answer tick sees it: its box, its
+     * reward chest, its tier, its theme and its submit button.
+     */
+    public List<PuzzleRoom> puzzleRooms() {
+        List<PuzzleRoom> found = new ArrayList<>();
+        for (Room room : rooms.values()) {
+            room.puzzleChest()
+                    .ifPresent(
+                            chest ->
+                                    found.add(
+                                            new PuzzleRoom(
+                                                    room.box(),
+                                                    chest,
+                                                    room.puzzleTier(),
+                                                    room.puzzleTheme(),
+                                                    room.submit())));
+        }
+        return found;
+    }
+
+    /**
+     * The submit button of the room whose reward chest is {@code chest}, if it has one. A room
+     * placed piece by piece can be recorded more than once, and only the record that holds the
+     * button names it.
+     */
+    public Optional<Long> submitFor(long chest) {
+        for (Room room : rooms.values()) {
+            if (room.puzzleChest().filter(candidate -> candidate == chest).isPresent()
+                    && room.submit().isPresent()) {
+                return room.submit();
+            }
+        }
+        return Optional.empty();
+    }
+
+    /** The game tick of the room's last wrong-answer wave, or 0 when it never sent one. */
+    public long waveTime(long chest) {
+        return waveCooldowns.get(chest);
+    }
+
+    /** Records that the room at {@code chest} sent a wrong-answer wave at {@code time}. */
+    public void recordWave(long chest, long time) {
+        waveCooldowns.put(chest, time);
+        setDirty();
+    }
+
+    /** Forgets the room's wrong-answer cooldown, e.g. when the room is solved. */
+    public void clearWave(long chest) {
+        if (waveCooldowns.remove(chest) != 0L) {
+            setDirty();
+        }
+    }
+
+    private List<WaveRecord> waveRecords() {
+        List<WaveRecord> records = new ArrayList<>();
+        waveCooldowns.forEach((long chest, long time) -> records.add(new WaveRecord(chest, time)));
+        return records;
     }
 
     public boolean isRoomCompleted(BoundingBox box) {
@@ -489,7 +604,10 @@ public class DungeonLockSaveData extends SavedData {
                                 room.door(),
                                 room.puzzleChest(),
                                 room.rewardChests(),
-                                false));
+                                false,
+                                room.puzzleTier(),
+                                room.puzzleTheme(),
+                                room.submit()));
                 completedRooms.add(key);
                 room.rewardChests()
                         .forEach(
@@ -578,6 +696,7 @@ public class DungeonLockSaveData extends SavedData {
 
     private void removeRoom(Room room) {
         rooms.remove(roomKey(room.box()));
+        room.puzzleChest().ifPresent(chest -> waveCooldowns.remove(chest.longValue()));
         forEachChunk(
                 room.box(),
                 chunk -> {
@@ -665,7 +784,8 @@ public class DungeonLockSaveData extends SavedData {
                         | puzzleChests.removeIf(inside)
                         | encounterChests.removeIf(inside)
                         | bossKeys.keySet().removeIf(inside)
-                        | completedRooms.removeIf(inside);
+                        | completedRooms.removeIf(inside)
+                        | waveCooldowns.keySet().removeIf(inside);
         removed.forEach((long pos) -> touched(pos));
         List<Room> dropped =
                 rooms.values().stream().filter(room -> box.intersects(room.box())).toList();
@@ -692,7 +812,20 @@ public class DungeonLockSaveData extends SavedData {
             Optional<Long> door,
             Optional<Long> puzzleChest,
             List<Long> rewardChests,
-            boolean guardianAlive) {}
+            boolean guardianAlive,
+            int puzzleTier,
+            String puzzleTheme,
+            Optional<Long> submit) {}
+
+    /** One puzzle room's wrong-answer cooldown record, as saved. */
+    private record WaveRecord(long chest, long time) {}
+
+    /**
+     * A protected puzzle room: its interior box, its reward chest, its dungeon tier, its theme and
+     * the submit button the room placed, if any.
+     */
+    public record PuzzleRoom(
+            BoundingBox box, long chest, int tier, String theme, Optional<Long> submit) {}
 
     /**
      * The boss door at {@code door} opens only for the key carrying {@code keyId}; the vault chest

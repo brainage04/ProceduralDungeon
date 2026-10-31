@@ -1,6 +1,7 @@
 package com.github.brainage04.procedural_dungeon.worldgen.structure;
 
 import com.github.brainage04.procedural_dungeon.ProceduralDungeon;
+import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
 import com.github.brainage04.procedural_dungeon.lock.DungeonLockManager;
 import com.github.brainage04.procedural_dungeon.lock.DungeonLockPlan;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonGenerationManager.JobOptions;
@@ -498,7 +499,16 @@ final class StagedDungeonJob {
                 return result;
             }
         }
-        DungeonPuzzleRooms.finishPlacement(level, box);
+        if (piece.element() instanceof VariantSinglePoolElement variant
+                && DungeonPuzzleRooms.isPuzzle(variant.templateLocation())) {
+            DungeonPuzzleRooms.finishPlacement(
+                    level,
+                    box,
+                    DungeonPuzzleRooms.tierOf(variant.templateLocation()),
+                    DungeonTheme.variantTheme(variant.variant()));
+        } else {
+            DungeonPuzzleRooms.finishPlacement(level, box);
+        }
         return StepResult.PLACED;
     }
 

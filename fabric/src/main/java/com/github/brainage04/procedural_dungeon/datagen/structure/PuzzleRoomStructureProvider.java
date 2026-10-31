@@ -89,8 +89,41 @@ public class PuzzleRoomStructureProvider implements DataProvider {
             case STEALTH -> stealth(builder);
             case PARKOUR -> parkour(builder);
         }
+        if (puzzle != Puzzle.PARKOUR && puzzle != Puzzle.STEALTH) {
+            submitControl(builder);
+        }
         PuzzleRoomTiers.markers(builder, plan(puzzle));
         return builder.build();
+    }
+
+    /**
+     * The room's submit control: a blackstone button on the room's west wall, near the back, that
+     * asks for the wave of mobs a wrong answer costs, and the sign above it that says so. The
+     * button is blackstone because arrows press wooden buttons, and an arrow shot at the targets
+     * room must never ask for a wave.
+     */
+    private static void submitControl(StructureBuilder builder) {
+        // The wall behind them is reinforced deepslate, which no theme rewrites: a cobblestone wall
+        // turns into sculk, sensors or catalysts in some themes, and a button on a sensor falls
+        // off.
+        builder.block(0, 3, 9, FACE);
+        builder.block(0, 4, 9, FACE);
+        builder.block(
+                1,
+                3,
+                9,
+                "minecraft:polished_blackstone_button",
+                properties("face", "wall", "facing", "east", "powered", "false"));
+        sign(
+                builder,
+                1,
+                4,
+                9,
+                "east",
+                "Press to submit",
+                "your answer.",
+                "A wrong answer",
+                "wakes the room.");
     }
 
     /**
@@ -551,6 +584,12 @@ public class PuzzleRoomStructureProvider implements DataProvider {
 
     /** A waxed sign on the puzzle wall, facing into the room. */
     private static void sign(StructureBuilder builder, int x, int y, String... lines) {
+        sign(builder, x, y, 10, "north", lines);
+    }
+
+    /** A waxed sign on the wall {@code facing} points away from, at {@code z}. */
+    private static void sign(
+            StructureBuilder builder, int x, int y, int z, String facing, String... lines) {
         for (String line : lines) {
             if (SignText.width(line) > SignText.MAX_LINE_WIDTH) {
                 throw new IllegalStateException("A sign line is cut off in the client: " + line);
@@ -578,9 +617,9 @@ public class PuzzleRoomStructureProvider implements DataProvider {
         builder.blockEntity(
                 x,
                 y,
-                10,
+                z,
                 "minecraft:oak_wall_sign",
-                properties("facing", "north", "waterlogged", "false"),
+                properties("facing", facing, "waterlogged", "false"),
                 nbt);
     }
 

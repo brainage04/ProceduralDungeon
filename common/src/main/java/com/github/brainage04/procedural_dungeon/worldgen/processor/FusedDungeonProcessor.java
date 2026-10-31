@@ -79,10 +79,11 @@ public class FusedDungeonProcessor implements StructureProcessor {
 
     /**
      * Blocks that never rot: guarded-room door frames, and the mechanisms, fluids, and air of
-     * puzzle rooms, whose redstone, water channels, and lava pits only work complete. Puzzle, boss,
-     * vault, and miniboss rooms use cave air so the air rules and decay of ordinary rooms leave
-     * their interiors alone; ordinary air rots on purpose and leaves some of the surrounding
-     * terrain standing in ordinary rooms and hallways.
+     * puzzle rooms, whose redstone, water channels, and lava pits only work complete, and the
+     * submit button of a machine room, which a rotted cell would leave without a way to ask for its
+     * wave. Puzzle, boss, vault, and miniboss rooms use cave air so the air rules and decay of
+     * ordinary rooms leave their interiors alone; ordinary air rots on purpose and leaves some of
+     * the surrounding terrain standing in ordinary rooms and hallways.
      */
     private static final Set<Block> PUZZLE_MECHANISM =
             Set.of(
@@ -100,6 +101,7 @@ public class FusedDungeonProcessor implements StructureProcessor {
                     Blocks.REDSTONE_WALL_TORCH,
                     Blocks.LEVER,
                     Blocks.STONE_BUTTON,
+                    Blocks.POLISHED_BLACKSTONE_BUTTON,
                     Blocks.STONE_PRESSURE_PLATE,
                     Blocks.TARGET,
                     Blocks.NOTE_BLOCK,

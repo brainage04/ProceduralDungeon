@@ -25,6 +25,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -83,6 +84,7 @@ public final class DungeonLockManager {
             }
             // The room's record goes away with the lock, so take the room before releasing it.
             Optional<BoundingBox> room = data.puzzleRoomBox(lockPos.asLong());
+            removeSubmitControl(level, data, lockPos);
             unlock(level, data, lockPos);
             flushToLedger(level, data);
             displayMessage(player, "The mechanism releases the chest.");
@@ -326,10 +328,52 @@ public final class DungeonLockManager {
 
     /**
      * Protects the puzzle room in {@code box} as a whole while its reward chest at {@code chest}
-     * stays locked.
+     * stays locked, and records what its wrong-answer control needs: its dungeon {@code tier}, its
+     * theme and the submit button at {@code submit} ({@code null} when the room has none).
      */
-    public static void protectPuzzleRoom(ServerLevel level, BoundingBox box, BlockPos chest) {
-        data(level).addPuzzleRoom(box, chest.asLong());
+    public static void protectPuzzleRoom(
+            ServerLevel level,
+            BoundingBox box,
+            BlockPos chest,
+            int tier,
+            String theme,
+            BlockPos submit) {
+        data(level)
+                .addPuzzleRoom(
+                        box,
+                        chest.asLong(),
+                        tier,
+                        theme,
+                        submit == null ? Optional.empty() : Optional.of(submit.asLong()));
+    }
+
+    /** The game tick of the room's last wrong-answer wave at {@code chest}, or 0 for none. */
+    public static long wrongAnswerWaveTime(ServerLevel level, BlockPos chest) {
+        DungeonLockSaveData data = existingData(level);
+        return data == null ? 0L : data.waveTime(chest.asLong());
+    }
+
+    /** Records that the room at {@code chest} sent a wrong-answer wave at {@code time}. */
+    public static void recordWrongAnswerWave(ServerLevel level, BlockPos chest, long time) {
+        // The cooldown lives only in the level's save data, not in a chunk ledger entry.
+        data(level).recordWave(chest.asLong(), time);
+    }
+
+    /** Forgets the room's wrong-answer cooldown, e.g. once its chest is open. */
+    public static void clearWrongAnswerWave(ServerLevel level, BlockPos chest) {
+        DungeonLockSaveData data = existingData(level);
+        if (data != null) {
+            data.clearWave(chest.asLong());
+        }
+    }
+
+    /** Removes the room's submit button: a solved room has no wrong answer left to charge for. */
+    private static void removeSubmitControl(
+            ServerLevel level, DungeonLockSaveData data, BlockPos chest) {
+        data.submitFor(chest.asLong())
+                .map(BlockPos::of)
+                .filter(pos -> level.getBlockState(pos).is(DungeonPuzzleRooms.SUBMIT_BUTTON))
+                .ifPresent(pos -> level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState()));
     }
 
     /**

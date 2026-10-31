@@ -1,6 +1,7 @@
 package com.github.brainage04.procedural_dungeon.lock;
 
 import com.github.brainage04.procedural_dungeon.ProceduralDungeon;
+import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonProgressionRooms;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonLayout;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonPieceSpec;
@@ -264,12 +265,7 @@ public final class DungeonLockPlanner {
     }
 
     private static String themeName(Identifier variant) {
-        String[] parts = variant.getPath().split("/");
-        if (parts.length < 4) {
-            throw new IllegalArgumentException(
-                    "Dungeon variant id does not include a theme path: " + variant);
-        }
-        return parts[parts.length - 2];
+        return DungeonTheme.variantTheme(variant);
     }
 
     private static Identifier keySourceLootTable(ChestTarget chest, DungeonKeyType key) {

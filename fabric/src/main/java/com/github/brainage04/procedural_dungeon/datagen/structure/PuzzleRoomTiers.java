@@ -416,7 +416,37 @@ final class PuzzleRoomTiers {
             Plan plan = new Plan(List.copyOf(lanes), 2, clue);
             writeClue(lanes, clue, words);
             markers(builder, plan);
+            submitControl();
             return builder.build();
+        }
+
+        /**
+         * The room's submit control: a blackstone button on the room's west wall, near the back,
+         * that asks for the wave of mobs a wrong answer costs, and the sign above it that says so.
+         * The button is blackstone because arrows press wooden buttons. Only the machine rooms call
+         * this; the parkour and stealth rooms have no mechanism to submit to.
+         */
+        private void submitControl() {
+            // The wall behind them is reinforced deepslate, which no theme rewrites: a cobblestone
+            // wall turns into sculk, sensors or catalysts in some themes, and a button on a sensor
+            // falls off.
+            builder.block(0, 3, 9, FACE);
+            builder.block(0, 4, 9, FACE);
+            builder.block(
+                    1,
+                    3,
+                    9,
+                    "minecraft:polished_blackstone_button",
+                    properties("face", "wall", "facing", "east", "powered", "false"));
+            sign(
+                    1,
+                    4,
+                    9,
+                    "east",
+                    "Press to submit",
+                    "your answer.",
+                    "A wrong answer",
+                    "wakes the room.");
         }
 
         /**
