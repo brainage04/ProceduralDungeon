@@ -2,6 +2,7 @@ package com.github.brainage04.procedural_dungeon;
 
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonTier;
+import com.github.brainage04.procedural_dungeon.lock.DungeonLockManager;
 import com.github.brainage04.procedural_dungeon.util.RegistryKeyUtils;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonPuzzleRooms;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonPuzzleRooms.Puzzle;
@@ -108,6 +109,10 @@ public final class PuzzleLadderGameTests {
                 new DungeonGameTestSuite.TestCase(
                         "bookshelf_puzzle_is_solvable_with_empty_hands",
                         PuzzleLadderGameTests::bookshelfSolvableEmptyHanded));
+        tests.add(
+                new DungeonGameTestSuite.TestCase(
+                        "puzzle_targets_room_does_not_burn",
+                        PuzzleLadderGameTests::targetsRoomDoesNotBurn));
         return tests;
     }
 
@@ -657,6 +662,114 @@ public final class PuzzleLadderGameTests {
     }
 
     // ---- solving a placed room ---------------------------------------------------------------
+
+    /**
+     * A blaze's fire must not burn a puzzle room's targets. A target block is flammable, a wrong
+     * answer in the nether fortress sends blazes, and their fireballs light the air beside what
+     * they hit. Fire is lit beside the targets of a protected nether fortress room, and ticked as
+     * the game ticks it hundreds of times over; the targets must be standing afterwards. The
+     * control, a target block outside any room, burns under the same treatment, so the test can see
+     * a fire burn at all.
+     */
+    public static void targetsRoomDoesNotBurn(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        // Fire only spreads and burns near a player; the mock player stands at the world origin.
+        int spreadBefore =
+                level.getGameRules()
+                        .get(
+                                net.minecraft.world.level.gamerules.GameRules
+                                        .FIRE_SPREAD_RADIUS_AROUND_PLAYER);
+        level.getGameRules()
+                .set(
+                        net.minecraft.world.level.gamerules.GameRules
+                                .FIRE_SPREAD_RADIUS_AROUND_PLAYER,
+                        -1,
+                        level.getServer());
+        Placed room = place(helper, Puzzle.TARGETS, 2, DungeonTheme.NETHER_FORTRESS);
+        BlockPos control = room.origin().offset(0, 40, 0);
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                for (int dy = -1; dy <= 2; dy++) {
+                    level.setBlockAndUpdate(
+                            control.offset(dx, dy, dz),
+                            net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+                }
+            }
+        }
+        level.setBlockAndUpdate(
+                control, net.minecraft.world.level.block.Blocks.TARGET.defaultBlockState());
+        waitTicking(
+                helper,
+                List.of(room),
+                () ->
+                        helper.runAfterDelay(
+                                SETTLE_TICKS,
+                                () -> {
+                                    BlockPos target = room.at(2, 3, 11);
+                                    BlockPos fire = room.at(2, 3, 10);
+                                    helper.assertTrue(
+                                            level.getBlockState(target)
+                                                    .is(
+                                                            net.minecraft.world.level.block.Blocks
+                                                                    .TARGET),
+                                            "The room must hold a target at "
+                                                    + target
+                                                    + ", has "
+                                                    + level.getBlockState(target));
+                                    helper.assertTrue(
+                                            DungeonLockManager.isInProtectedRoom(level, fire),
+                                            "The room must be protected at " + fire);
+                                    RandomSource random = RandomSource.create(7);
+                                    BlockPos controlFire = control.above();
+                                    for (int i = 0; i < 800; i++) {
+                                        burn(level, fire, random);
+                                        burn(level, controlFire, random);
+                                    }
+                                    boolean controlBurnt =
+                                            !level.getBlockState(control)
+                                                    .is(
+                                                            net.minecraft.world.level.block.Blocks
+                                                                    .TARGET);
+                                    if (!controlBurnt) {
+                                        level.getGameRules()
+                                                .set(
+                                                        net.minecraft.world.level.gamerules
+                                                                .GameRules
+                                                                .FIRE_SPREAD_RADIUS_AROUND_PLAYER,
+                                                        spreadBefore,
+                                                        level.getServer());
+                                    }
+                                    helper.assertTrue(
+                                            controlBurnt,
+                                            "The control target must burn, or this test sees"
+                                                    + " nothing");
+                                    boolean standing =
+                                            level.getBlockState(target)
+                                                    .is(
+                                                            net.minecraft.world.level.block.Blocks
+                                                                    .TARGET);
+                                    level.getGameRules()
+                                            .set(
+                                                    net.minecraft.world.level.gamerules.GameRules
+                                                            .FIRE_SPREAD_RADIUS_AROUND_PLAYER,
+                                                    spreadBefore,
+                                                    level.getServer());
+                                    room.release();
+                                    helper.assertTrue(
+                                            standing,
+                                            "Fire must not burn a protected room's target");
+                                    helper.succeed();
+                                }));
+    }
+
+    /** Lights {@code pos} if it is air and ticks the fire there once, as the game would. */
+    private static void burn(ServerLevel level, BlockPos pos, RandomSource random) {
+        if (level.getBlockState(pos).isAir()) {
+            level.setBlockAndUpdate(
+                    pos, net.minecraft.world.level.block.Blocks.FIRE.defaultBlockState());
+        }
+        level.getBlockState(pos).tick(level, pos, random);
+    }
 
     /** Every family at every tier: not solved as placed, solved once its own answer is set. */
     public static void solvesAtEveryTier(GameTestHelper helper) {

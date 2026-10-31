@@ -430,6 +430,15 @@ public final class DungeonLockManager {
         return data != null && data.isEncounterLocked(pos.asLong());
     }
 
+    /**
+     * Whether {@code pos} lies inside a room that is still protected (a puzzle room whose chest is
+     * shut, a guarded room): the fire of a blaze must not burn what stands there.
+     */
+    public static boolean isInProtectedRoom(ServerLevel level, BlockPos pos) {
+        DungeonLockSaveData data = existingData(level);
+        return data != null && data.hasRooms() && data.isProtectedFrom(pos, null);
+    }
+
     /** The box of the guarded room holding {@code pos} while its guardian lives, or empty. */
     public static Optional<BoundingBox> roomBoxAt(ServerLevel level, BlockPos pos) {
         DungeonLockSaveData data = existingData(level);

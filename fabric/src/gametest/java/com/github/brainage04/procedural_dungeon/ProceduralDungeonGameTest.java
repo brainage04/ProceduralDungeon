@@ -34,6 +34,11 @@ public final class ProceduralDungeonGameTest {
         PuzzleLadderGameTests.everyRoomOpensForItsOwnAnswer(helper);
     }
 
+    @GameTest(maxTicks = 1200)
+    public void puzzleTargetsRoomDoesNotBurn(GameTestHelper helper) {
+        PuzzleLadderGameTests.targetsRoomDoesNotBurn(helper);
+    }
+
     @GameTest(maxTicks = 2400)
     public void puzzleLadderSolvesAtEveryTier(GameTestHelper helper) {
         PuzzleLadderGameTests.solvesAtEveryTier(helper);
