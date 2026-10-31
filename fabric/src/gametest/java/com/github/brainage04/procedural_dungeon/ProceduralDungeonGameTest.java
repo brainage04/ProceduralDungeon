@@ -178,4 +178,9 @@ public final class ProceduralDungeonGameTest {
     public void aRefusedClickSaysItsMessageOnce(GameTestHelper helper) {
         DungeonGameTestSuite.aRefusedClickSaysItsMessageOnce(helper);
     }
+
+    @GameTest(maxTicks = 200)
+    public void lava_trap_takes_the_theme_and_keeps_its_lava(GameTestHelper helper) {
+        LavaTrapGameTests.lavaTrapTakesTheThemeAndKeepsItsLava(helper);
+    }
 }

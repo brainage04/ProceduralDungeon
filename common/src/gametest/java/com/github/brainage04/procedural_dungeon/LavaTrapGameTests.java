@@ -1,0 +1,205 @@
+package com.github.brainage04.procedural_dungeon;
+
+import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
+import com.github.brainage04.procedural_dungeon.dungeon.DungeonTier;
+import com.github.brainage04.procedural_dungeon.util.RegistryKeyUtils;
+import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonGenerationManager;
+import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonPieceSpec;
+import com.github.brainage04.procedural_dungeon.worldgen.structure.VariantSinglePoolElement;
+import com.mojang.datafixers.util.Pair;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.TreeMap;
+import java.util.concurrent.atomic.AtomicInteger;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.pools.StructurePoolElement;
+import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
+import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSettings;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+
+/**
+ * The hallway lava trap is a 7x7x3 slice with a smooth-stone slab and a lava strip; its cobblestone
+ * frame takes the floor's theme, but smooth stone is one of the blocks {@link
+ * com.github.brainage04.procedural_dungeon.worldgen.processor.FusedDungeonProcessor} never rots and
+ * the theme's frame rules never touched, so a crimson corridor showed a raw grey patch. This test
+ * places the trap of every theme that offers one and checks that its slab takes the theme (no
+ * smooth stone left, every slab cell the theme's rock), its three lava cells survive, and every
+ * slab cell is a full block a player can walk on, whatever the theme's rock is.
+ */
+public final class LavaTrapGameTests {
+    private static final Identifier LAVA_TRAP = ProceduralDungeon.of("dungeon/hallway/trap/lava");
+    private static final AtomicInteger REGIONS = new AtomicInteger();
+
+    /** The placed trap's box and the cells its smooth-stone slab occupied in the template. */
+    private record Placed(BoundingBox box, List<BlockPos> stoneCells) {}
+
+    private LavaTrapGameTests() {}
+
+    public static void lavaTrapTakesTheThemeAndKeepsItsLava(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        List<String> placed = new ArrayList<>();
+        List<String> absent = new ArrayList<>();
+        for (DungeonTheme theme : DungeonTheme.values()) {
+            Optional<VariantSinglePoolElement> trap = lavaTrap(level, theme);
+            if (trap.isEmpty()) {
+                // A theme's profile may give the lava trap no weight; only its own pool decides.
+                absent.add(theme.getSerializedName());
+                continue;
+            }
+            placed.add(theme.getSerializedName());
+            Placed trapPlaced = placeTrap(level, trap.get());
+            checkPlacedTrap(helper, level, theme, trapPlaced);
+        }
+        ProceduralDungeon.LOGGER.info("LAVATRAP themes_placed={} themes_absent={}", placed, absent);
+        helper.assertTrue(
+                placed.size() + absent.size() == DungeonTheme.values().length && !placed.isEmpty(),
+                "Every theme either places the lava trap or says so, placed " + placed);
+        helper.succeed();
+    }
+
+    private static Optional<VariantSinglePoolElement> lavaTrap(
+            ServerLevel level, DungeonTheme theme) {
+        Identifier poolId =
+                ProceduralDungeon.of(
+                        RegistryKeyUtils.getKeyString(theme, DungeonTier.TIER_1) + "/hallway/trap");
+        Optional<Holder.Reference<StructureTemplatePool>> pool =
+                level.registryAccess().lookupOrThrow(Registries.TEMPLATE_POOL).get(poolId);
+        if (pool.isEmpty()) {
+            return Optional.empty();
+        }
+        for (Pair<StructurePoolElement, Integer> entry : pool.get().value().getTemplates()) {
+            if (entry.getFirst() instanceof VariantSinglePoolElement variant
+                    && variant.templateLocation().equals(LAVA_TRAP)) {
+                return Optional.of(variant);
+            }
+        }
+        return Optional.empty();
+    }
+
+    /** Fills ground under the trap and pastes it, returning its placed box and slab cells. */
+    private static Placed placeTrap(ServerLevel level, VariantSinglePoolElement trap) {
+        int region = REGIONS.getAndIncrement();
+        BlockPos origin =
+                new BlockPos(-49152 + (region % 8) * 4096, 60, -49152 + (region / 8) * 4096);
+        BoundingBox box =
+                trap.getBoundingBox(level.getStructureTemplateManager(), origin, Rotation.NONE);
+        List<BlockPos> stoneCells = new ArrayList<>();
+        for (StructureTemplate.StructureBlockInfo stone :
+                level.getStructureTemplateManager()
+                        .getOrCreate(LAVA_TRAP)
+                        .filterBlocks(
+                                origin,
+                                new StructurePlaceSettings().setRotation(Rotation.NONE),
+                                Blocks.SMOOTH_STONE)) {
+            stoneCells.add(stone.pos());
+        }
+        for (BlockPos pos :
+                BlockPos.betweenClosed(
+                        box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
+            level.setBlock(pos, Blocks.DEEPSLATE.defaultBlockState(), Block.UPDATE_CLIENTS);
+        }
+        for (int x = (box.minX() >> 4) - 1; x <= (box.maxX() >> 4) + 1; x++) {
+            for (int z = (box.minZ() >> 4) - 1; z <= (box.maxZ() >> 4) + 1; z++) {
+                level.getChunk(x, z);
+            }
+        }
+        StagedDungeonGenerationManager.placeSynchronously(
+                level,
+                List.of(new StagedDungeonPieceSpec(trap, origin, Rotation.NONE, box, 0)),
+                LiquidSettings.IGNORE_WATERLOGGING);
+        return new Placed(box, stoneCells);
+    }
+
+    private static void checkPlacedTrap(
+            GameTestHelper helper, ServerLevel level, DungeonTheme theme, Placed placed) {
+        String label = theme.getSerializedName();
+        BoundingBox box = placed.box();
+        List<String> notThemed = new ArrayList<>();
+        List<String> notWalkable = new ArrayList<>();
+        int smoothStone = 0;
+        int lava = 0;
+        Identifier fallback = Identifier.parse(theme.shapeReplacements.fallback());
+        Block groundBlock = BuiltInRegistries.BLOCK.getValue(fallback);
+        for (BlockPos pos :
+                BlockPos.betweenClosed(
+                        box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
+            BlockState state = level.getBlockState(pos);
+            if (state.is(Blocks.SMOOTH_STONE)) {
+                smoothStone++;
+            }
+            if (state.is(Blocks.LAVA)) {
+                lava++;
+                continue;
+            }
+            if (state.isAir()) {
+                continue;
+            }
+        }
+        for (BlockPos pos : placed.stoneCells()) {
+            BlockState state = level.getBlockState(pos);
+            if (groundBlock == null || !state.is(groundBlock)) {
+                notThemed.add(
+                        "%s=%s"
+                                .formatted(
+                                        pos.immutable()
+                                                .offset(-box.minX(), -box.minY(), -box.minZ()),
+                                        BuiltInRegistries.BLOCK
+                                                .getKey(state.getBlock())
+                                                .getPath()));
+            }
+            if (!state.isCollisionShapeFullBlock(level, pos)) {
+                notWalkable.add(
+                        pos.immutable()
+                                .offset(-box.minX(), -box.minY(), -box.minZ())
+                                .toShortString());
+            }
+        }
+        TreeMap<String, Integer> counts = new TreeMap<>();
+        for (BlockPos pos :
+                BlockPos.betweenClosed(
+                        box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
+            counts.merge(
+                    BuiltInRegistries.BLOCK.getKey(level.getBlockState(pos).getBlock()).getPath(),
+                    1,
+                    Integer::sum);
+        }
+        ProceduralDungeon.LOGGER.info("LAVATRAP theme={} box={} blocks={}", label, box, counts);
+        helper.assertTrue(
+                lava == 3,
+                String.format(
+                        "The placed %s lava trap must keep its three lava cells (the jigsaw's"
+                                + " final state included), found %d: %s",
+                        label, lava, counts));
+        helper.assertTrue(
+                smoothStone == 0,
+                String.format(
+                        "The placed %s lava trap must take the floor's theme, found %d raw"
+                                + " smooth stone: %s",
+                        label, smoothStone, counts));
+        helper.assertTrue(
+                notThemed.isEmpty(),
+                String.format(
+                        "The %s lava trap's stone slab must become the theme's rock (%s), but %s:"
+                                + " %s",
+                        label, fallback, notThemed, counts));
+        helper.assertTrue(
+                notWalkable.isEmpty(),
+                String.format(
+                        "The %s lava trap's stone slab must stay walkable and full blocks at %s:"
+                                + " %s",
+                        label, notWalkable, counts));
+    }
+}
