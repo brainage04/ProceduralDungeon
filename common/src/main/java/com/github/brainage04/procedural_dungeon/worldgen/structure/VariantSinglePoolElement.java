@@ -484,6 +484,48 @@ public class VariantSinglePoolElement extends StructurePoolElement {
             RandomSource random,
             LiquidSettings liquidSettings,
             boolean keepJigsaws) {
+        if (!DungeonPuzzleRooms.isPuzzle(delegate.getTemplateLocation())) {
+            return placeBlocks(
+                    structureTemplateManager,
+                    world,
+                    structureAccessor,
+                    chunkGenerator,
+                    pos,
+                    pivot,
+                    rotation,
+                    box,
+                    random,
+                    liquidSettings,
+                    keepJigsaws);
+        }
+        return StagedPlacementContext.placingPuzzleTemplate(
+                () ->
+                        placeBlocks(
+                                structureTemplateManager,
+                                world,
+                                structureAccessor,
+                                chunkGenerator,
+                                pos,
+                                pivot,
+                                rotation,
+                                box,
+                                random,
+                                liquidSettings,
+                                keepJigsaws));
+    }
+
+    private boolean placeBlocks(
+            StructureTemplateManager structureTemplateManager,
+            WorldGenLevel world,
+            StructureManager structureAccessor,
+            ChunkGenerator chunkGenerator,
+            BlockPos pos,
+            BlockPos pivot,
+            Rotation rotation,
+            BoundingBox box,
+            RandomSource random,
+            LiquidSettings liquidSettings,
+            boolean keepJigsaws) {
         StructureTemplate template =
                 structureTemplateManager.getOrCreate(delegate.getTemplateLocation());
         StructurePlaceSettings settings =

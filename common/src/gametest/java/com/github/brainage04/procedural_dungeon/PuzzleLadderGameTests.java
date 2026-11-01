@@ -61,6 +61,16 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class PuzzleLadderGameTests {
     private static final int SETTLE_TICKS = 40;
+
+    /** The families whose rooms are redstone machines with a chest behind them. */
+    private static final List<Puzzle> MACHINES =
+            List.of(
+                    Puzzle.FRAMES,
+                    Puzzle.BOOKSHELVES,
+                    Puzzle.TARGETS,
+                    Puzzle.CHORD,
+                    Puzzle.SLUICE,
+                    Puzzle.CRAFTER);
     private static final AtomicInteger SLOTS = new AtomicInteger();
     private static final int RUN_X = 15360 + 1024 * new java.util.Random().nextInt(2048);
 
@@ -75,6 +85,9 @@ public final class PuzzleLadderGameTests {
         tests.add(
                 new DungeonGameTestSuite.TestCase(
                         "puzzle_signs_fit_the_client", PuzzleLadderGameTests::signsFitTheClient));
+        tests.add(
+                new DungeonGameTestSuite.TestCase(
+                        "puzzle_walls_hold_no_lava", PuzzleLadderGameTests::wallsHoldNoLava));
         tests.add(
                 new DungeonGameTestSuite.TestCase(
                         "puzzle_ladder_solves_at_every_tier",
@@ -166,6 +179,69 @@ public final class PuzzleLadderGameTests {
             }
         }
         helper.succeed();
+    }
+
+    /**
+     * The nether wastes rewrite one wall cell in two hundred into lava. In a puzzle room a lava
+     * wall cell beside the machine flows over its redstone and leaves the room unsolvable, so the
+     * rooms' walls must hold none: sixty machine rooms are placed in the nether wastes, and not one
+     * may hold a lava block, source or flowing, anywhere in its box.
+     */
+    public static void wallsHoldNoLava(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        List<Placed> rooms = new ArrayList<>();
+        for (int copy = 0; copy < 2; copy++) {
+            for (Puzzle puzzle : MACHINES) {
+                for (int tier = 1; tier <= DungeonPuzzleRooms.TIERS; tier++) {
+                    rooms.add(place(helper, puzzle, tier, DungeonTheme.NETHER_WASTES));
+                }
+            }
+        }
+        waitTicking(
+                helper,
+                rooms,
+                () ->
+                        helper.runAfterDelay(
+                                SETTLE_TICKS,
+                                () -> {
+                                    List<String> faults = new ArrayList<>();
+                                    for (Placed room : rooms) {
+                                        int lava = 0;
+                                        BoundingBox box = room.box();
+                                        for (BlockPos pos :
+                                                BlockPos.betweenClosed(
+                                                        box.minX(),
+                                                        box.minY(),
+                                                        box.minZ(),
+                                                        box.maxX(),
+                                                        box.maxY(),
+                                                        box.maxZ())) {
+                                            if (level.getBlockState(pos)
+                                                    .getFluidState()
+                                                    .is(net.minecraft.tags.FluidTags.LAVA)) {
+                                                lava++;
+                                            }
+                                        }
+                                        if (lava > 0) {
+                                            faults.add(
+                                                    room.puzzle()
+                                                            + " tier "
+                                                            + room.tier()
+                                                            + " holds "
+                                                            + lava
+                                                            + " lava blocks");
+                                        }
+                                        room.release();
+                                    }
+                                    helper.assertTrue(
+                                            faults.isEmpty(),
+                                            faults.size()
+                                                    + " of "
+                                                    + rooms.size()
+                                                    + " nether rooms hold lava: "
+                                                    + faults);
+                                    helper.succeed();
+                                }));
     }
 
     /**
@@ -432,7 +508,7 @@ public final class PuzzleLadderGameTests {
                 });
     }
 
-    private static void waitTicking(GameTestHelper helper, List<Placed> rooms, Runnable then) {
+    static void waitTicking(GameTestHelper helper, List<Placed> rooms, Runnable then) {
         for (Placed room : rooms) {
             BoundingBox box = room.box();
             for (int x = box.minX() >> 4; x <= box.maxX() >> 4; x++) {
@@ -551,7 +627,7 @@ public final class PuzzleLadderGameTests {
 
     // ---- placing a room ----------------------------------------------------------------------
 
-    private record Placed(
+    record Placed(
             ServerLevel level,
             Puzzle puzzle,
             int tier,
@@ -632,12 +708,16 @@ public final class PuzzleLadderGameTests {
     }
 
     private static Placed place(GameTestHelper helper, Puzzle puzzle, int tier) {
+        return place(helper, puzzle, tier, DungeonTheme.SCULK);
+    }
+
+    /** Places the room of {@code puzzle} at {@code tier} from {@code theme}'s own room pool. */
+    static Placed place(GameTestHelper helper, Puzzle puzzle, int tier, DungeonTheme theme) {
         ServerLevel level = helper.getLevel();
         ResourceKey<StructureTemplatePool> poolKey =
                 RegistryKeyUtils.create(
                         Registries.TEMPLATE_POOL,
-                        RegistryKeyUtils.getKeyString(
-                                        DungeonTheme.SCULK, DungeonTier.values()[tier - 1])
+                        RegistryKeyUtils.getKeyString(theme, DungeonTier.values()[tier - 1])
                                 + "/hallway/room");
         StructurePoolElement element =
                 level

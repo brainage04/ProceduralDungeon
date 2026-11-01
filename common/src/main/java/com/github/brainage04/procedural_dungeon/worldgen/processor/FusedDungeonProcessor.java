@@ -233,7 +233,7 @@ public class FusedDungeonProcessor implements StructureProcessor {
         }
 
         if (hasPreRules && preRuleStage.mayApply(result.state().getBlock())) {
-            result = preRuleStage.apply(result);
+            result = applyRules(preRuleStage, result);
         }
 
         StateClassification classification = classify(result.state());
@@ -290,7 +290,7 @@ public class FusedDungeonProcessor implements StructureProcessor {
             result = applyThemeShapes(result);
         }
         if (hasPostRules && postRuleStage.mayApply(result.state().getBlock())) {
-            result = postRuleStage.apply(result);
+            result = applyRules(postRuleStage, result);
         }
         if (result.nbt() == null
                 && result.state().isAir()
@@ -505,6 +505,26 @@ public class FusedDungeonProcessor implements StructureProcessor {
      * The theme's ground block, which a rotted air cell keeps standing in the room; air when the
      * theme has none.
      */
+    /**
+     * Applies a theme's rewrite rules to a block. In a puzzle room a rule never turns a dry block
+     * into a fluid: a lava rule (one wall cell in two hundred in the nether wastes) put lava in the
+     * wall beside the room's machine, which flowed over its redstone and left the room unsolvable.
+     * The wall stays the theme's own rock instead.
+     */
+    private StructureTemplate.StructureBlockInfo applyRules(
+            RuleStage stage, StructureTemplate.StructureBlockInfo info) {
+        StructureTemplate.StructureBlockInfo ruled = stage.apply(info);
+        if (info.state().getFluidState().isEmpty()
+                && !ruled.state().getFluidState().isEmpty()
+                && StagedPlacementContext.placingPuzzleTemplate()) {
+            BlockState rock = rubbleState();
+            return rock.isAir()
+                    ? info
+                    : new StructureTemplate.StructureBlockInfo(info.pos(), rock, null);
+        }
+        return ruled;
+    }
+
     private BlockState rubbleState() {
         return shapeStates == null ? Blocks.AIR.defaultBlockState() : shapeStates.fallbackState();
     }
