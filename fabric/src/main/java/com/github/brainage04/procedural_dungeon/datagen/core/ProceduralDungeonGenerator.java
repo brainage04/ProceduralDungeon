@@ -181,12 +181,14 @@ public class ProceduralDungeonGenerator extends FabricDynamicRegistryProvider {
                 generateProcessorList(
                         entries, generatedKeys, key, tier, theme, TemplateCapabilities.full());
                 for (String structure : BASE_STRUCTURES) {
+                    TemplateCapabilities capabilities = TEMPLATE_CAPABILITIES.get(structure);
+                    if (capabilities.themesSmoothStone() && !theme.profile.allowsTrap("lava")) {
+                        // A theme that gives the lava trap no weight never places it, so its
+                        // trap-only profile would be a file nothing references.
+                        continue;
+                    }
                     generateTemplateProcessorList(
-                            entries,
-                            generatedKeys,
-                            tier,
-                            theme,
-                            TEMPLATE_CAPABILITIES.get(structure));
+                            entries, generatedKeys, tier, theme, capabilities);
                 }
             }
         }
@@ -232,7 +234,10 @@ public class ProceduralDungeonGenerator extends FabricDynamicRegistryProvider {
                                         .stream()
                                         .filter(rules -> !rules.isEmpty())
                                         .toList(),
-                                List.of(fusedRules(theme.processorRules, capabilities)).stream()
+                                List.of(
+                                                fusedRules(theme.processorRules, capabilities),
+                                                smoothStoneRules(theme, capabilities))
+                                        .stream()
                                         .filter(rules -> !rules.isEmpty())
                                         .toList(),
                                 DungeonTheme.ageChance(),
@@ -246,6 +251,24 @@ public class ProceduralDungeonGenerator extends FabricDynamicRegistryProvider {
                                 capabilities.hasSpawnerMarkers()
                                         ? spawnerEntities(theme)
                                         : List.of())));
+    }
+
+    /**
+     * The hallway lava trap's smooth-stone slab takes the floor's theme like the rest of its frame,
+     * so a themed corridor no longer shows a raw grey patch in the middle. Only the trap template
+     * opts in, so the puzzle rooms' stepping stones keep the smooth stone the parkour square is
+     * built on. The lava itself is untouched.
+     */
+    private static List<FusedDungeonProcessor.FusedRule> smoothStoneRules(
+            DungeonTheme theme, TemplateCapabilities capabilities) {
+        if (!capabilities.themesSmoothStone()) {
+            return List.of();
+        }
+        return List.of(
+                new FusedDungeonProcessor.FusedRule(
+                        Identifier.parse("minecraft:smooth_stone"),
+                        1.0F,
+                        Identifier.parse(theme.shapeReplacements.fallback())));
     }
 
     private static List<FusedDungeonProcessor.FusedRule> fusedRules(
@@ -393,6 +416,9 @@ public class ProceduralDungeonGenerator extends FabricDynamicRegistryProvider {
         if (capabilities.hasThemeShapes()) {
             components.add(
                     "dungeon/component/theme/%s/shapes".formatted(theme.getSerializedName()));
+        }
+        if (capabilities.themesSmoothStone()) {
+            components.add("theme/%s/smooth_stone".formatted(theme.getSerializedName()));
         }
         addRuleComponentKey(
                 components,
@@ -556,7 +582,10 @@ public class ProceduralDungeonGenerator extends FabricDynamicRegistryProvider {
             }
 
             return new TemplateCapabilities(
-                    Set.copyOf(paletteBlocks), hasLootNbt, hasSpawnerMarkers);
+                    Set.copyOf(paletteBlocks),
+                    hasLootNbt,
+                    hasSpawnerMarkers,
+                    structure.equals("dungeon/hallway/trap/lava"));
         } catch (IOException e) {
             throw new IllegalStateException(
                     "Failed to read source structure resource: " + resource, e);
@@ -585,9 +614,12 @@ public class ProceduralDungeonGenerator extends FabricDynamicRegistryProvider {
     }
 
     private record TemplateCapabilities(
-            Set<String> paletteBlocks, boolean hasLootNbt, boolean hasSpawnerMarkers) {
+            Set<String> paletteBlocks,
+            boolean hasLootNbt,
+            boolean hasSpawnerMarkers,
+            boolean themesSmoothStone) {
         private static TemplateCapabilities full() {
-            return new TemplateCapabilities(Set.of(), true, false);
+            return new TemplateCapabilities(Set.of(), true, false, false);
         }
 
         private boolean hasBlock(String id) {

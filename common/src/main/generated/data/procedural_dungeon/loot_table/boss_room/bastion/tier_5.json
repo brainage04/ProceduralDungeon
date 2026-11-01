@@ -4366,6 +4366,26 @@
                     "color": "gray",
                     "italic": false,
                     "text": "Eaten only by those who beat the dungeon."
+                  },
+                  {
+                    "color": "dark_purple",
+                    "italic": false,
+                    "text": "Tier 5 feast"
+                  },
+                  {
+                    "color": "gray",
+                    "italic": false,
+                    "text": "Strength I, Resistance I, Fire Resistance I: 1:45"
+                  },
+                  {
+                    "color": "gray",
+                    "italic": false,
+                    "text": "Regeneration II: 0:10"
+                  },
+                  {
+                    "color": "gray",
+                    "italic": false,
+                    "text": "Effects do not stack with another feast."
                   }
                 ]
               }
@@ -4389,12 +4409,6 @@
                       "type": "minecraft:apply_effects",
                       "effects": [
                         {
-                          "amplifier": 1,
-                          "duration": 200,
-                          "id": "minecraft:regeneration",
-                          "show_icon": true
-                        },
-                        {
                           "duration": 2100,
                           "id": "minecraft:strength",
                           "show_icon": true
@@ -4407,6 +4421,12 @@
                         {
                           "duration": 2100,
                           "id": "minecraft:fire_resistance",
+                          "show_icon": true
+                        },
+                        {
+                          "amplifier": 1,
+                          "duration": 200,
+                          "id": "minecraft:regeneration",
                           "show_icon": true
                         }
                       ]

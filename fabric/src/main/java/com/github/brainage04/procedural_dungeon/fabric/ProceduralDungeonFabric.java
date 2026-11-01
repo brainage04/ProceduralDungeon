@@ -91,7 +91,7 @@ public final class ProceduralDungeonFabric implements ModInitializer {
                 (player, world, hand, hitResult) ->
                         world instanceof ServerLevel level
                                 ? DungeonLockManager.useBlock(
-                                        player, level, hitResult.getBlockPos())
+                                        player, level, hitResult.getBlockPos(), hand)
                                 : net.minecraft.world.InteractionResult.PASS);
         PlayerBlockBreakEvents.BEFORE.register(
                 (world, player, pos, state, blockEntity) ->

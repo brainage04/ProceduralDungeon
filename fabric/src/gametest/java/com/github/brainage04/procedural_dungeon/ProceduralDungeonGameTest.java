@@ -154,6 +154,11 @@ public final class ProceduralDungeonGameTest {
         DungeonGameTestSuite.placedBossRoomIsGuardedLockedAndStocked(helper);
     }
 
+    @GameTest(maxTicks = 400)
+    public void lootSeedsAreIndependentOfPlacementParts(GameTestHelper helper) {
+        LootSeedGameTests.lootSeedsAreIndependentOfPlacementParts(helper);
+    }
+
     @GameTest
     public void bossBarNamesTheBossOnlyInsideItsRoom(GameTestHelper helper) {
         DungeonGameTestSuite.bossBarNamesTheBossOnlyInsideItsRoom(helper);
@@ -177,6 +182,11 @@ public final class ProceduralDungeonGameTest {
     @GameTest
     public void bossRewardsAreExclusiveAndRelicsKeepBaseStats(GameTestHelper helper) {
         DungeonGameTestSuite.bossRewardsAreExclusiveAndRelicsKeepBaseStats(helper);
+    }
+
+    @GameTest
+    public void feastLoreStatesItsTierAndBuffDurations(GameTestHelper helper) {
+        DungeonGameTestSuite.feastLoreStatesItsTierAndBuffDurations(helper);
     }
 
     @GameTest
@@ -249,13 +259,33 @@ public final class ProceduralDungeonGameTest {
         DungeonGameTestSuite.everyPuzzleRoomHidesItsMachinery(helper);
     }
 
-    @GameTest(maxTicks = 200)
-    public void puzzleSolvePlaysTheFanfareToTheRoomOnly(GameTestHelper helper) {
-        DungeonGameTestSuite.puzzleSolvePlaysTheFanfareToTheRoomOnly(helper);
+    @GameTest(maxTicks = 400)
+    public void puzzleSolvePlaysItsFanfareWhenTheMechanismSolves(GameTestHelper helper) {
+        DungeonGameTestSuite.puzzleSolvePlaysItsFanfareWhenTheMechanismSolves(helper);
     }
 
     @GameTest(maxTicks = 100)
     public void lockRefusalsKnockOncePerHalfSecond(GameTestHelper helper) {
         DungeonGameTestSuite.lockRefusalsKnockOncePerHalfSecond(helper);
+    }
+
+    @GameTest(maxTicks = 200)
+    public void dungeonSpawnerMobsCarryVanillaGear(GameTestHelper helper) {
+        DungeonGameTestSuite.dungeonSpawnerMobsCarryVanillaGear(helper);
+    }
+
+    @GameTest(maxTicks = 200)
+    public void dungeonSpawnerGearScalesWithTier(GameTestHelper helper) {
+        DungeonGameTestSuite.dungeonSpawnerGearScalesWithTier(helper);
+    }
+
+    @GameTest(maxTicks = 100)
+    public void aRefusedClickSaysItsMessageOnce(GameTestHelper helper) {
+        DungeonGameTestSuite.aRefusedClickSaysItsMessageOnce(helper);
+    }
+
+    @GameTest(maxTicks = 200)
+    public void lava_trap_takes_the_theme_and_keeps_its_lava(GameTestHelper helper) {
+        LavaTrapGameTests.lavaTrapTakesTheThemeAndKeepsItsLava(helper);
     }
 }

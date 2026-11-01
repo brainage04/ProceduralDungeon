@@ -240,6 +240,16 @@ public class DungeonLockSaveData extends SavedData {
         return puzzleChests.contains(pos);
     }
 
+    /** Whether any puzzle reward chest is still held shut. */
+    public boolean hasPuzzleChests() {
+        return !puzzleChests.isEmpty();
+    }
+
+    /** Hands every puzzle reward chest still held shut to {@code consumer}. */
+    public void forEachPuzzleChest(LongConsumer consumer) {
+        puzzleChests.forEach(consumer);
+    }
+
     public void addPuzzleChest(long pos) {
         if (puzzleChests.add(pos)) {
             touched(pos);

@@ -1,0 +1,7 @@
+{
+  "environment": "minecraft:default",
+  "structure": "minecraftmodconventions:empty",
+  "max_ticks": 800,
+  "type": "minecraft:function",
+  "function": "procedural_dungeon:api_entrance_furnishings_are_breakable"
+}

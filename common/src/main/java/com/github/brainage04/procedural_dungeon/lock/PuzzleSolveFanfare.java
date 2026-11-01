@@ -17,50 +17,53 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The short rising chiptune a puzzle room plays to the players inside it when its mechanism
- * releases the reward chest.
+ * The short rising chiptune a puzzle room plays the moment its mechanism solves it - the tick the
+ * machine's gate powers the reward chest - to the players in the room and just outside it.
  *
- * <p>It is a sequence of vanilla note-block sounds - the {@code bit} instrument (a square-wave
- * chiptune voice) with a {@code pling} on the last note - pitched from the note-block scale, one
- * note every {@link #TICKS_PER_NOTE} ticks: C4, D4, E4, G4, A4, C5, D5, then E5 on the bell
- * (note-block indices 6, 8, 10, 13, 15, 18, 20 and 22). The whole fanfare is {@link #lengthTicks()}
- * ticks, about 1.2 seconds. It is an original phrase, not a cover of any game's.
+ * <p>It is a sequence of vanilla note-block sounds, one tick grid at 20 ticks a second: seven notes
+ * of the bit instrument (the square-wave chiptune voice) climbing C4, D4, E4, G4, A4, C5, D5, and
+ * E5 on the pling for a bell on the last note. Every note is {@link #TICKS_PER_NOTE} ticks apart,
+ * so the phrase is a short rising run of {@link #lengthTicks()} ticks, about 1.2 seconds, in the
+ * style of a "found a secret" flourish. It is an original phrase, not a cover of any game's.
  *
- * <p>It plays to the players who are in the room when the puzzle is solved: the listeners are taken
- * once, at that moment, and each note goes straight to their connections from the chest. Players
- * outside the room hear nothing at all, and a player who comes into the room after the solve hears
- * nothing either, because the fanfare has already chosen who it is for. It plays once, when the
- * chest's lock is released - a replay never happens, because an opened puzzle chest is not locked
- * again - and never on a click that the mechanism still refuses.
+ * <p>It plays to the players who can hear it at the solve: those inside the room and those within
+ * {@link #HEARING_RADIUS} blocks of it (a corridor out, as a room's own walls drown nothing). The
+ * listeners are taken once, at that moment, and each note goes straight to their connections from
+ * the chest: a player further away hears nothing, and a player who arrives after the solve hears
+ * nothing either, because the fanfare has already chosen who it is for.
  *
- * <p>The pending fanfares are ticked by the loaders' server tick hooks ({@link #tick}, {@link
- * #clear}).
+ * <p>{@link #tick} runs both halves each server tick: {@link PuzzleSolveWatcher} starts a fanfare
+ * for a chest whose mechanism just solved it, and the notes due that tick go out.
  */
 public final class PuzzleSolveFanfare {
-    /**
-     * One note of the fanfare: a vanilla note-block instrument and a note-block pitch index (0-24).
-     */
+    /** How far outside the room's own box the fanfare still reaches, in blocks. */
+    public static final int HEARING_RADIUS = 12;
+
+    /** The chip voice of the run. */
+    private static final NoteBlockInstrument CHIP = NoteBlockInstrument.BIT;
+
+    /** The bell on the last note. */
+    private static final NoteBlockInstrument BELL = NoteBlockInstrument.PLING;
+
+    /** One note of the fanfare: a note-block instrument and a note-block index (0-24). */
     private record Note(NoteBlockInstrument instrument, int note) {}
 
     /**
-     * The fanfare, in order. The last note rings on the pling instead of chirping on the bit, so
-     * the phrase ends on a bell the way a found secret does.
+     * The phrase, in order: a run up C4, D4, E4, G4, A4, C5, D5 on the bit instrument, then E5 on
+     * the bell.
      */
     private static final List<Note> NOTES =
             List.of(
-                    new Note(NoteBlockInstrument.BIT, 6),
-                    new Note(NoteBlockInstrument.BIT, 8),
-                    new Note(NoteBlockInstrument.BIT, 10),
-                    new Note(NoteBlockInstrument.BIT, 13),
-                    new Note(NoteBlockInstrument.BIT, 15),
-                    new Note(NoteBlockInstrument.BIT, 18),
-                    new Note(NoteBlockInstrument.BIT, 20),
-                    new Note(NoteBlockInstrument.PLING, 22));
+                    new Note(CHIP, 6),
+                    new Note(CHIP, 8),
+                    new Note(CHIP, 10),
+                    new Note(CHIP, 13),
+                    new Note(CHIP, 15),
+                    new Note(CHIP, 18),
+                    new Note(CHIP, 20),
+                    new Note(BELL, 22));
 
-    /**
-     * Ticks between two notes: three ticks is a sixteenth of a second's run, as a found-secret
-     * flourish goes.
-     */
+    /** Ticks between two notes: three ticks is a sixteenth of a second's run. */
     public static final int TICKS_PER_NOTE = 3;
 
     /** Fanfares still to finish, in the order they started. */
@@ -74,14 +77,15 @@ public final class PuzzleSolveFanfare {
     }
 
     /**
-     * Starts the fanfare for the players inside {@code room}, sounding from {@code origin} (the
-     * room's reward chest). Every player in the room at a note's tick hears that note; nobody
-     * outside does.
+     * Starts the fanfare for the players who can hear {@code room}: those inside it and those
+     * within {@link #HEARING_RADIUS} blocks of it. Every one of them hears every note; the sound
+     * comes from the room's reward chest at {@code origin}.
      */
-    public static void play(ServerLevel level, BoundingBox room, BlockPos origin) {
+    static void play(ServerLevel level, BoundingBox room, BlockPos origin) {
+        BoundingBox hearing = room.inflatedBy(HEARING_RADIUS);
         List<ServerPlayer> listeners = new ArrayList<>();
         for (ServerPlayer player : level.players()) {
-            if (room.isInside(player.blockPosition())) {
+            if (hearing.isInside(player.blockPosition())) {
                 listeners.add(player);
             }
         }
@@ -92,9 +96,11 @@ public final class PuzzleSolveFanfare {
     }
 
     /**
-     * Plays the notes that are due this tick. Called from the loaders' end-of-server-tick hooks.
+     * Detects the puzzle chests that just became solved ({@link PuzzleSolveWatcher}) and plays the
+     * notes that are due this tick. Called from the loaders' end-of-server-tick hooks.
      */
     public static void tick(MinecraftServer server) {
+        PuzzleSolveWatcher.tick(server);
         if (PENDING.isEmpty()) {
             return;
         }
@@ -117,13 +123,14 @@ public final class PuzzleSolveFanfare {
     /** Drops every unfinished fanfare; a stopping server sends no more notes. */
     public static void clear() {
         PENDING.clear();
+        PuzzleSolveWatcher.clear();
     }
 
     /** A fanfare being played out, note by note, over its {@link #lengthTicks()} ticks. */
     private static final class Pending {
         private final ServerLevel level;
 
-        /** The players who were in the room at the solve; the fanfare is for them alone. */
+        /** The players who could hear the room at the solve; the fanfare is for them alone. */
         private final List<ServerPlayer> listeners;
 
         private final Vec3 origin;

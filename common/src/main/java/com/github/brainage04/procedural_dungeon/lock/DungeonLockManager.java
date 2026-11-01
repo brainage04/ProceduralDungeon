@@ -19,6 +19,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.RandomizableContainer;
 import net.minecraft.world.entity.Mob;
@@ -35,11 +36,12 @@ import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.storage.loot.LootTable;
+import org.jspecify.annotations.Nullable;
 
 public final class DungeonLockManager {
     /**
      * Ticks between two refusal knocks for one player: half a second. A spammed or held click
-     * repeats the message but is one knock, not a stack of them.
+     * repeats the message once per click but is one knock, not a stack of them.
      */
     public static final int REFUSAL_SOUND_INTERVAL_TICKS = 10;
 
@@ -62,7 +64,21 @@ public final class DungeonLockManager {
         initialized = true;
     }
 
+    /**
+     * A use whose hand the caller does not track: it counts as the main-hand use of a click, which
+     * is the use that announces a refusal.
+     */
     public static InteractionResult useBlock(Player player, ServerLevel level, BlockPos pos) {
+        return useBlock(player, level, pos, InteractionHand.MAIN_HAND);
+    }
+
+    /**
+     * A player's use of the block at {@code pos}, refused unless they hold the lock's key. A client
+     * sends one use per hand for a click its first hand did not consume, so {@code hand} tells the
+     * two uses of one click apart: {@link LockRefusals} announces only the first.
+     */
+    public static InteractionResult useBlock(
+            Player player, ServerLevel level, BlockPos pos, InteractionHand hand) {
         DungeonLockSaveData data = existingData(level);
         if (data == null) {
             return InteractionResult.PASS;
@@ -79,21 +95,19 @@ public final class DungeonLockManager {
 
         if (data.isPuzzleLocked(lockPos.asLong())) {
             if (!DungeonPuzzleRooms.isSolved(level, lockPos)) {
-                refusal(player, lockPos, "The room's mechanism holds this chest shut.");
+                refusal(player, lockPos, "The room's mechanism holds this chest shut.", hand);
                 return InteractionResult.FAIL;
             }
-            // The room's record goes away with the lock, so take the room before releasing it.
-            Optional<BoundingBox> room = data.puzzleRoomBox(lockPos.asLong());
+            // The room's record goes away with the lock: its fanfare already played at the solve.
             removeSubmitControl(level, data, lockPos);
             unlock(level, data, lockPos);
             flushToLedger(level, data);
             displayMessage(player, "The mechanism releases the chest.");
             DungeonEvents.puzzleSolved(level, pos);
-            room.ifPresent(box -> PuzzleSolveFanfare.play(level, box, pos));
             return InteractionResult.PASS;
         }
         if (data.isEncounterLocked(lockPos.asLong())) {
-            refusal(player, lockPos, "The room's guardian still holds this chest shut.");
+            refusal(player, lockPos, "The room's guardian still holds this chest shut.", hand);
             return InteractionResult.FAIL;
         }
         Optional<DungeonKeyType> requiredKey = data.requiredKey(lockPos.asLong());
@@ -111,7 +125,7 @@ public final class DungeonLockManager {
         if (bossKey.isPresent()
                 ? !consumeBoundKey(player, bossKey.get().keyId())
                 : !consumeKey(player, key)) {
-            refusal(player, lockPos, "This lock needs a %s.".formatted(key.displayName()));
+            refusal(player, lockPos, "This lock needs a %s.".formatted(key.displayName()), hand);
             return InteractionResult.FAIL;
         }
 
@@ -133,11 +147,11 @@ public final class DungeonLockManager {
             return true;
         }
         if (data.isPuzzleLocked(pos.asLong())) {
-            refusal(player, pos, "The room's mechanism holds this chest shut.");
+            refusal(player, pos, "The room's mechanism holds this chest shut.", null);
             return false;
         }
         if (data.isEncounterLocked(pos.asLong())) {
-            refusal(player, pos, "The room's guardian still holds this chest shut.");
+            refusal(player, pos, "The room's guardian still holds this chest shut.", null);
             return false;
         }
         Optional<DungeonKeyType> requiredKey = data.requiredKey(pos.asLong());
@@ -145,7 +159,8 @@ public final class DungeonLockManager {
             refusal(
                     player,
                     pos,
-                    "This lock needs a %s.".formatted(requiredKey.get().displayName()));
+                    "This lock needs a %s.".formatted(requiredKey.get().displayName()),
+                    null);
             return false;
         }
         if (data.isProtectedFrom(pos, null)) {
@@ -622,11 +637,16 @@ public final class DungeonLockManager {
     }
 
     /**
-     * Tells {@code player} that the lock at {@code pos} stays shut for them, and knocks once:
-     * spamming the lock repeats the message but not the knock.
+     * Tells {@code player} that the lock at {@code pos} stays shut for them, and knocks once: a
+     * held click repeats the message once per click but not the knock, and one click, whose two
+     * hand uses both reach the server, says it once. {@code hand} is null for an action without a
+     * hand of its own, such as a break attempt.
      */
-    private static void refusal(Player player, BlockPos pos, String message) {
-        displayMessage(player, message);
+    private static void refusal(
+            Player player, BlockPos pos, String message, @Nullable InteractionHand hand) {
+        if (LockRefusals.announces(player, pos, hand)) {
+            displayMessage(player, message);
+        }
         LockSounds.denied(player, pos);
     }
 }

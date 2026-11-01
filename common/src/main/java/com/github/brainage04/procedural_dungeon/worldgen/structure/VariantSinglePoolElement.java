@@ -342,6 +342,12 @@ public class VariantSinglePoolElement extends StructurePoolElement {
                         liquidSettings,
                         keepJigsaws);
         if (placed) {
+            assignLootSeeds(
+                    world,
+                    structureTemplateManager.getOrCreate(delegate.getTemplateLocation()),
+                    rotation,
+                    pos,
+                    box);
             placeGuardians(structureTemplateManager, world, pos, rotation, box);
             BoundingBox placedBox =
                     new BoundingBox(
@@ -379,6 +385,57 @@ public class VariantSinglePoolElement extends StructurePoolElement {
                     System.nanoTime() - placementStart);
         }
         return placed;
+    }
+
+    /**
+     * Gives every container this part placed its own loot seed, derived from the level seed and the
+     * container's position.
+     *
+     * <p>Placement hands a container the next {@code nextLong()} of one RNG, but a piece is placed
+     * in parts, one part per chunk ({@link StagedDungeonJob}), and every part restarts that RNG
+     * from the piece's own seed ({@link StagedDungeonGenerationManager#placePiece}). Two chests of
+     * one room that land in different parts therefore both draw the same first value and roll the
+     * same loot, which is what an owner saw from the two chests of an enchanter room (29 Oct 2026).
+     * A seed from the position instead keeps a chest's loot its own however the piece is split, and
+     * a replay of the same dungeon rolls the same loot again.
+     */
+    private static void assignLootSeeds(
+            WorldGenLevel world,
+            StructureTemplate template,
+            Rotation rotation,
+            BlockPos pos,
+            BoundingBox box) {
+        StructurePlaceSettings settings = new StructurePlaceSettings().setRotation(rotation);
+        for (StructureTemplate.Palette palette : template.palettes) {
+            for (StructureTemplate.StructureBlockInfo block : palette.blocks()) {
+                if (block.nbt() == null || !block.nbt().contains("LootTable")) {
+                    continue;
+                }
+                BlockPos at =
+                        StructureTemplate.calculateRelativePosition(settings, block.pos())
+                                .offset(pos);
+                if (!box.isInside(at)
+                        || !(world.getBlockEntity(at) instanceof RandomizableContainer container)
+                        || container.getLootTable() == null) {
+                    continue;
+                }
+                container.setLootTable(container.getLootTable(), lootSeed(world.getSeed(), at));
+                if (container instanceof BlockEntity blockEntity) {
+                    blockEntity.setChanged();
+                }
+            }
+        }
+    }
+
+    /**
+     * The loot seed of a container at {@code pos}: a mix of the level seed and the position that is
+     * distinct for every position, so two chests never share the seed that decides their loot.
+     */
+    private static long lootSeed(long levelSeed, BlockPos pos) {
+        long mixed = levelSeed ^ (pos.asLong() * 0x9E3779B97F4A7C15L);
+        mixed = (mixed ^ (mixed >>> 30)) * 0xBF58476D1CE4E5B9L;
+        mixed = (mixed ^ (mixed >>> 27)) * 0x94D049BB133111EBL;
+        return mixed ^ (mixed >>> 31);
     }
 
     /**
@@ -747,6 +804,9 @@ public class VariantSinglePoolElement extends StructurePoolElement {
         }
         if (!SharedConstants.DEBUG_STRUCTURE_EDIT_MODE
                 && blockEntity instanceof RandomizableContainer) {
+            // Drawn anyway, so the piece's random keeps the sequence it had; place() then gives the
+            // container a seed from its own position, which a piece split across chunks keeps
+            // distinct (see assignLootSeeds).
             nbt.putLong("LootTableSeed", random.nextLong());
         }
         blockEntity.loadWithComponents(

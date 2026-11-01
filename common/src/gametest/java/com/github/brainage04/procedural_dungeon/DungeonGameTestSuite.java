@@ -1,6 +1,7 @@
 package com.github.brainage04.procedural_dungeon;
 
 import com.github.brainage04.procedural_dungeon.command.GenerateDungeonCommand;
+import com.github.brainage04.procedural_dungeon.dungeon.DungeonSpawners;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonTier;
 import com.github.brainage04.procedural_dungeon.enchantment.DungeonEnchantments;
@@ -32,16 +33,20 @@ import java.util.Random;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.locks.LockSupport;
 import java.util.function.Consumer;
+import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.BundlePacket;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
+import net.minecraft.network.protocol.game.ClientboundSystemChatPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerBossEvent;
@@ -52,8 +57,11 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.random.Weighted;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -61,11 +69,14 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.pig.Pig;
@@ -83,7 +94,10 @@ import net.minecraft.world.inventory.GrindstoneMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.Consumable;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.item.component.ItemLore;
+import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
@@ -91,6 +105,7 @@ import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
@@ -107,6 +122,7 @@ import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.entity.ChiseledBookShelfBlockEntity;
 import net.minecraft.world.level.block.entity.CrafterBlockEntity;
 import net.minecraft.world.level.block.entity.JukeboxBlockEntity;
+import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
 import net.minecraft.world.level.block.entity.TrialSpawnerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.ChestType;
@@ -121,6 +137,7 @@ import net.minecraft.world.level.levelgen.structure.structures.JigsawStructure;
 import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
@@ -186,6 +203,10 @@ public final class DungeonGameTestSuite {
                                         "boss_rewards_are_exclusive_and_relics_keep_base_stats",
                                         DungeonGameTestSuite
                                                 ::bossRewardsAreExclusiveAndRelicsKeepBaseStats),
+                                new TestCase(
+                                        "feast_lore_states_its_tier_and_buff_durations",
+                                        DungeonGameTestSuite
+                                                ::feastLoreStatesItsTierAndBuffDurations),
                                 new TestCase(
                                         "over_max_books_apply_through_anvils",
                                         DungeonGameTestSuite::overMaxBooksApplyThroughAnvils),
@@ -255,18 +276,28 @@ public final class DungeonGameTestSuite {
                                         "every_puzzle_room_hides_its_machinery",
                                         DungeonGameTestSuite::everyPuzzleRoomHidesItsMachinery),
                                 new TestCase(
-                                        "puzzle_solve_plays_the_fanfare_to_the_room_only",
+                                        "puzzle_solve_plays_its_fanfare_when_the_mechanism_solves",
                                         DungeonGameTestSuite
-                                                ::puzzleSolvePlaysTheFanfareToTheRoomOnly),
+                                                ::puzzleSolvePlaysItsFanfareWhenTheMechanismSolves),
                                 new TestCase(
                                         "lock_refusals_knock_once_per_half_second",
-                                        DungeonGameTestSuite::lockRefusalsKnockOncePerHalfSecond)));
+                                        DungeonGameTestSuite::lockRefusalsKnockOncePerHalfSecond),
+                                new TestCase(
+                                        "dungeon_spawner_mobs_carry_vanilla_gear",
+                                        DungeonGameTestSuite::dungeonSpawnerMobsCarryVanillaGear),
+                                new TestCase(
+                                        "dungeon_spawner_gear_scales_with_tier",
+                                        DungeonGameTestSuite::dungeonSpawnerGearScalesWithTier),
+                                new TestCase(
+                                        "a_refused_click_says_its_message_once",
+                                        DungeonGameTestSuite::aRefusedClickSaysItsMessageOnce)));
         tests.addAll(MechanicsGameTests.tests());
         tests.addAll(ApiGameTests.tests());
         tests.addAll(LayoutGameTests.tests());
         tests.addAll(GeneratorSanityGameTests.tests());
         tests.addAll(PuzzleLadderGameTests.tests());
         tests.addAll(PuzzleWrongAnswerGameTests.tests());
+        tests.addAll(LootSeedGameTests.tests());
         return List.copyOf(tests);
     }
 
@@ -1227,6 +1258,113 @@ public final class DungeonGameTestSuite {
     }
 
     /**
+     * A Victor's Feast's lore names the tier it came from and states every buff with the duration
+     * the consumable applies, so a feast from a deeper dungeon reads its own longer buffs.
+     */
+    public static void feastLoreStatesItsTierAndBuffDurations(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        LootParams params =
+                new LootParams.Builder(level)
+                        .withParameter(LootContextParams.ORIGIN, helper.absoluteVec(Vec3.ZERO))
+                        .create(LootContextParamSets.CHEST);
+        List<Integer> statedBuffs = new ArrayList<>();
+        for (DungeonTier tier : DungeonTier.values()) {
+            LootTable bossRoom =
+                    level.getServer()
+                            .reloadableRegistries()
+                            .getLootTable(
+                                    ResourceKey.create(
+                                            Registries.LOOT_TABLE,
+                                            ProceduralDungeon.of(
+                                                    "boss_room/tier_%d".formatted(tier.tier))));
+            ItemStack feast =
+                    bossRoom.getRandomItems(params, RandomSource.create(tier.tier)).stream()
+                            .filter(stack -> stack.is(Items.GOLDEN_CARROT))
+                            .findFirst()
+                            .orElseThrow(
+                                    () ->
+                                            new AssertionError(
+                                                    "A tier %d boss chest must hold Victor's Feast"
+                                                            .formatted(tier.tier)));
+            List<String> lore =
+                    feast.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines().stream()
+                            .map(Component::getString)
+                            .toList();
+            helper.assertTrue(
+                    lore.contains("Tier %d feast".formatted(tier.tier)),
+                    "A tier %d feast must name its tier in its lore, got %s"
+                            .formatted(tier.tier, lore));
+            Consumable consumable = feast.get(DataComponents.CONSUMABLE);
+            helper.assertTrue(consumable != null, "A Victor's Feast must be consumable");
+            List<MobEffectInstance> effects =
+                    consumable.onConsumeEffects().stream()
+                            .flatMap(
+                                    consumeEffect ->
+                                            consumeEffect
+                                                            instanceof
+                                                            ApplyStatusEffectsConsumeEffect applied
+                                                    ? applied.effects().stream()
+                                                    : Stream.<MobEffectInstance>empty())
+                            .toList();
+            helper.assertTrue(!effects.isEmpty(), "A Victor's Feast must apply effects");
+            int longest = 0;
+            for (MobEffectInstance effect : effects) {
+                String name = effectName(effect) + " " + numeral(effect.getAmplifier() + 1);
+                String stated = clock(effect.getDuration());
+                helper.assertTrue(
+                        lore.stream()
+                                .filter(line -> line.contains(name))
+                                .anyMatch(line -> line.endsWith(": " + stated)),
+                        "A tier %d feast must state %s for %s, got %s"
+                                .formatted(tier.tier, stated, name, lore));
+                longest = Math.max(longest, seconds(stated));
+            }
+            statedBuffs.add(longest);
+        }
+        for (int i = 1; i < statedBuffs.size(); i++) {
+            helper.assertTrue(
+                    statedBuffs.get(i) > statedBuffs.get(i - 1),
+                    "A deeper feast's longest stated buff must grow, got %s"
+                            .formatted(statedBuffs));
+        }
+        helper.succeed();
+    }
+
+    /** An effect's id as a name, e.g. {@code fire_resistance} is Fire Resistance. */
+    private static String effectName(MobEffectInstance effect) {
+        String path = effect.getEffect().unwrapKey().orElseThrow().identifier().getPath();
+        StringBuilder name = new StringBuilder();
+        for (String word : path.split("_")) {
+            if (!name.isEmpty()) {
+                name.append(' ');
+            }
+            name.append(Character.toUpperCase(word.charAt(0))).append(word.substring(1));
+        }
+        return name.toString();
+    }
+
+    /** The numeral a tooltip shows for an amplifier: 1 is I, 2 is II, and so on. */
+    private static String numeral(int number) {
+        String[] numerals = {"I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"};
+        return number >= 1 && number <= numerals.length
+                ? numerals[number - 1]
+                : Integer.toString(number);
+    }
+
+    /** Ticks as the {@code m:ss} clock a tooltip states. */
+    private static String clock(int ticks) {
+        int total = ticks / 20;
+        return "%d:%02d".formatted(total / 60, total % 60);
+    }
+
+    /** An {@code m:ss} clock in seconds. */
+    private static int seconds(String clock) {
+        int colon = clock.indexOf(':');
+        return Integer.parseInt(clock.substring(0, colon)) * 60
+                + Integer.parseInt(clock.substring(colon + 1));
+    }
+
+    /**
      * An over-max reward book keeps its level on an anvil, but anvils never raise a level past the
      * highest one supplied.
      */
@@ -2160,12 +2298,13 @@ public final class DungeonGameTestSuite {
     }
 
     /**
-     * Solving a puzzle room plays its fanfare to every player inside the room and to nobody else: a
-     * short rising note-block phrase on the bit instrument, pling on its last note, started once
-     * and played out note by note. A click the mechanism still refuses, and a click of the chest
-     * once it is already open, play no fanfare at all.
+     * A puzzle room plays its fanfare on the tick its mechanism powers the reward chest, not when
+     * the chest is opened: every player in the room and within a corridor's reach of it hears the
+     * rising phrase once, a player out of earshot and one who arrives after the solve hear nothing,
+     * and releasing the mechanism and solving it again plays nothing. Opening the chest afterwards
+     * plays nothing more: one solve, one fanfare.
      */
-    public static void puzzleSolvePlaysTheFanfareToTheRoomOnly(GameTestHelper helper) {
+    public static void puzzleSolvePlaysItsFanfareWhenTheMechanismSolves(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         PlacedPuzzle room =
                 placePuzzle(helper, DungeonPuzzleRooms.Puzzle.BOOKSHELVES, Rotation.NONE);
@@ -2174,12 +2313,17 @@ public final class DungeonGameTestSuite {
                 room,
                 () -> {
                     BlockPos seat = room.at(5, 2, 5);
+                    // One corridor outside the room's own box: out of the room, still in earshot.
+                    BlockPos nearSeat =
+                            new BlockPos(room.box().maxX() + 4, seat.getY(), seat.getZ());
                     ServerPlayer insider = joinMockPlayer(helper, seat);
+                    ServerPlayer near = joinMockPlayer(helper, nearSeat);
                     ServerPlayer outsider = joinMockPlayer(helper, seat.offset(0, 24, 0));
-                    // Walks into the room after the chest is opened: the fanfare has already chosen
-                    // its listeners.
+                    // Walks into the room after the solve: the fanfare has already chosen its
+                    // listeners.
                     ServerPlayer latecomer = joinMockPlayer(helper, seat.offset(0, 24, 0));
                     EmbeddedChannel inside = channelOf(insider);
+                    EmbeddedChannel nearby = channelOf(near);
                     EmbeddedChannel outside = channelOf(outsider);
                     EmbeddedChannel late = channelOf(latecomer);
                     helper.assertTrue(
@@ -2192,153 +2336,159 @@ public final class DungeonGameTestSuite {
                             10,
                             () -> {
                                 helper.assertTrue(
-                                        fanfare(inside).isEmpty(),
+                                        fanfare(inside).isEmpty() && fanfare(nearby).isEmpty(),
                                         "A refused puzzle must play no fanfare");
                                 solveBookshelves(level, room);
-                                helper.runAfterDelay(
+                                // No click on the chest: the mechanism's own solve must start the
+                                // fanfare.
+                                whenMechanism(
+                                        helper,
+                                        room,
+                                        true,
                                         SETTLE_TICKS,
-                                        () -> {
-                                            helper.assertTrue(
-                                                    room.solved(),
-                                                    "Every shelf ending on its last slot must solve the room");
-                                            helper.assertTrue(
-                                                    DungeonLockManager.useBlock(
-                                                                    insider, level, room.chest())
-                                                            != InteractionResult.FAIL,
-                                                    "A solved puzzle must release its chest");
-                                            helper.runAfterDelay(
-                                                    2,
-                                                    () -> {
-                                                        latecomer.setPos(
-                                                                seat.getX() + 0.5,
-                                                                seat.getY(),
-                                                                seat.getZ() + 0.5);
-                                                        int early = fanfare(inside).size();
-                                                        int notes =
-                                                                PuzzleSolveFanfare.lengthTicks()
-                                                                        / PuzzleSolveFanfare
-                                                                                .TICKS_PER_NOTE;
-                                                        helper.assertTrue(
-                                                                early > 0 && early < notes,
-                                                                "The fanfare must start at once and play out over time, heard "
-                                                                        + early
-                                                                        + " of "
-                                                                        + notes);
-                                                        helper.runAfterDelay(
-                                                                PuzzleSolveFanfare.lengthTicks()
-                                                                        + 5,
-                                                                () -> {
-                                                                    List<ClientboundSoundPacket>
-                                                                            heard = fanfare(inside);
-                                                                    helper.assertTrue(
-                                                                            heard.size() == notes,
-                                                                            "Every player in the room must hear all "
-                                                                                    + notes
-                                                                                    + " notes once, heard "
-                                                                                    + heard.size());
-                                                                    helper.assertTrue(
-                                                                            heard.getLast()
-                                                                                            .getSound()
-                                                                                            .value()
-                                                                                    == SoundEvents
-                                                                                            .NOTE_BLOCK_PLING
-                                                                                            .value(),
-                                                                            "The fanfare must end on the pling");
-                                                                    int previous = -1;
-                                                                    for (int i = 0;
-                                                                            i < heard.size();
-                                                                            i++) {
-                                                                        ClientboundSoundPacket
-                                                                                note = heard.get(i);
+                                        () ->
+                                                helper.runAfterDelay(
+                                                        1,
+                                                        () -> {
+                                                            int started = fanfare(inside).size();
+                                                            helper.assertTrue(
+                                                                    started > 0,
+                                                                    "Solving the room must start the fanfare, with no click on its chest");
+                                                            helper.assertTrue(
+                                                                    fanfare(nearby).size()
+                                                                            == started,
+                                                                    "A player just outside the room must hear the fanfare too, heard "
+                                                                            + fanfare(nearby).size()
+                                                                            + " of "
+                                                                            + started);
+                                                            helper.assertTrue(
+                                                                    fanfare(outside).isEmpty(),
+                                                                    "A player out of earshot must hear no fanfare");
+                                                            latecomer.setPos(
+                                                                    seat.getX() + 0.5,
+                                                                    seat.getY(),
+                                                                    seat.getZ() + 0.5);
+                                                            helper.runAfterDelay(
+                                                                    PuzzleSolveFanfare.lengthTicks()
+                                                                            + 3,
+                                                                    () -> {
+                                                                        List<ClientboundSoundPacket>
+                                                                                heard =
+                                                                                        fanfare(
+                                                                                                inside);
                                                                         helper.assertTrue(
-                                                                                note.getSource()
-                                                                                        == SoundSource
-                                                                                                .RECORDS,
-                                                                                "The fanfare must sound on the note-block channel, got "
-                                                                                        + note
-                                                                                                .getSource());
-                                                                        if (i < heard.size() - 1) {
+                                                                                heard.size() >= 6,
+                                                                                "The fanfare must be a phrase of several rising notes, heard "
+                                                                                        + heard
+                                                                                                .size());
+                                                                        helper.assertTrue(
+                                                                                fanfare(nearby)
+                                                                                                .size()
+                                                                                        == heard
+                                                                                                .size(),
+                                                                                "Every player in earshot must hear all "
+                                                                                        + heard
+                                                                                                .size()
+                                                                                        + " notes, the player just outside heard "
+                                                                                        + fanfare(
+                                                                                                        nearby)
+                                                                                                .size());
+                                                                        helper.assertTrue(
+                                                                                heard.getLast()
+                                                                                                .getSound()
+                                                                                                .value()
+                                                                                        == SoundEvents
+                                                                                                .NOTE_BLOCK_PLING
+                                                                                                .value(),
+                                                                                "The fanfare must end on the pling");
+                                                                        int previous = -1;
+                                                                        for (int i = 0;
+                                                                                i < heard.size();
+                                                                                i++) {
+                                                                            ClientboundSoundPacket
+                                                                                    note =
+                                                                                            heard
+                                                                                                    .get(
+                                                                                                            i);
                                                                             helper.assertTrue(
-                                                                                    note.getSound()
-                                                                                                    .value()
-                                                                                            == SoundEvents
-                                                                                                    .NOTE_BLOCK_BIT
-                                                                                                    .value(),
+                                                                                    note.getSource()
+                                                                                            == SoundSource
+                                                                                                    .RECORDS,
+                                                                                    "The fanfare must sound on the note-block channel, got "
+                                                                                            + note
+                                                                                                    .getSource());
+                                                                            if (i
+                                                                                    < heard.size()
+                                                                                            - 1) {
+                                                                                helper.assertTrue(
+                                                                                        note.getSound()
+                                                                                                        .value()
+                                                                                                == SoundEvents
+                                                                                                        .NOTE_BLOCK_BIT
+                                                                                                        .value(),
+                                                                                        "Note "
+                                                                                                + i
+                                                                                                + " must be on the bit instrument, got "
+                                                                                                + note
+                                                                                                        .getSound());
+                                                                            }
+                                                                            int pitch =
+                                                                                    noteOf(
+                                                                                            note
+                                                                                                    .getPitch());
+                                                                            helper.assertTrue(
+                                                                                    pitch
+                                                                                            >= previous,
+                                                                                    "The fanfare must rise, never fall: note "
+                                                                                            + pitch
+                                                                                            + " after "
+                                                                                            + previous);
+                                                                            helper.assertTrue(
+                                                                                    Math.abs(
+                                                                                                    NoteBlock
+                                                                                                                    .getPitchFromNote(
+                                                                                                                            pitch)
+                                                                                                            - note
+                                                                                                                    .getPitch())
+                                                                                            < 1e-4,
                                                                                     "Note "
                                                                                             + i
-                                                                                            + " must be on the bit instrument, got "
+                                                                                            + " must be a note-block pitch, got "
                                                                                             + note
-                                                                                                    .getSound());
+                                                                                                    .getPitch());
+                                                                            previous = pitch;
                                                                         }
-                                                                        int pitch =
-                                                                                noteOf(
-                                                                                        note
-                                                                                                .getPitch());
                                                                         helper.assertTrue(
-                                                                                pitch > previous,
-                                                                                "The fanfare must rise: note "
-                                                                                        + pitch
-                                                                                        + " after "
-                                                                                        + previous);
+                                                                                PuzzleSolveFanfare
+                                                                                                        .lengthTicks()
+                                                                                                >= 20
+                                                                                        && PuzzleSolveFanfare
+                                                                                                        .lengthTicks()
+                                                                                                <= 30,
+                                                                                "The fanfare must last about a second, lasts "
+                                                                                        + PuzzleSolveFanfare
+                                                                                                .lengthTicks()
+                                                                                        + " ticks");
                                                                         helper.assertTrue(
-                                                                                Math.abs(
-                                                                                                NoteBlock
-                                                                                                                .getPitchFromNote(
-                                                                                                                        pitch)
-                                                                                                        - note
-                                                                                                                .getPitch())
-                                                                                        < 1e-4,
-                                                                                "Note "
-                                                                                        + i
-                                                                                        + " must be a note-block pitch, got "
-                                                                                        + note
-                                                                                                .getPitch());
-                                                                        previous = pitch;
-                                                                    }
-                                                                    helper.assertTrue(
-                                                                            PuzzleSolveFanfare
-                                                                                                    .lengthTicks()
-                                                                                            >= 20
-                                                                                    && PuzzleSolveFanfare
-                                                                                                    .lengthTicks()
-                                                                                            <= 30,
-                                                                            "The fanfare must last about a second, lasts "
-                                                                                    + PuzzleSolveFanfare
-                                                                                            .lengthTicks()
-                                                                                    + " ticks");
-                                                                    helper.assertTrue(
-                                                                            fanfare(outside)
-                                                                                    .isEmpty(),
-                                                                            "A player outside the room must hear no fanfare");
-                                                                    helper.assertTrue(
-                                                                            fanfare(late).isEmpty(),
-                                                                            "A player who joins the room after the solve must hear no fanfare");
-                                                                    // The chest is open now: a
-                                                                    // further click plays nothing.
-                                                                    clear(inside);
-                                                                    DungeonLockManager.useBlock(
-                                                                            insider,
-                                                                            level,
-                                                                            room.chest());
-                                                                    helper.runAfterDelay(
-                                                                            20,
-                                                                            () -> {
-                                                                                helper.assertTrue(
-                                                                                        fanfare(
-                                                                                                        inside)
-                                                                                                .isEmpty(),
-                                                                                        "An opened chest must play no second fanfare");
-                                                                                leaveMockPlayers(
-                                                                                        helper,
-                                                                                        insider,
-                                                                                        outsider,
-                                                                                        latecomer);
-                                                                                room.release();
-                                                                                helper.succeed();
-                                                                            });
-                                                                });
-                                                    });
-                                        });
+                                                                                fanfare(outside)
+                                                                                        .isEmpty(),
+                                                                                "A player outside the room must hear no fanfare");
+                                                                        helper.assertTrue(
+                                                                                fanfare(late)
+                                                                                        .isEmpty(),
+                                                                                "A player who joins the room after the solve must hear no fanfare");
+                                                                        // Neither a second solve
+                                                                        // nor the opened chest may
+                                                                        // replay the fanfare.
+                                                                        clear(inside);
+                                                                        clear(nearby);
+                                                                        secondSolveAndChestAreSilent(
+                                                                                helper, level, room,
+                                                                                insider, near,
+                                                                                outsider, latecomer,
+                                                                                inside, nearby);
+                                                                    });
+                                                        }));
                             });
                 });
     }
@@ -2359,6 +2509,110 @@ public final class DungeonGameTestSuite {
                 shelf.removeItem(5, 1);
             }
         }
+    }
+
+    /**
+     * Touches a bookshelf's first slot last, which releases the room's mechanism in a few ticks.
+     */
+    private static void unsolveBookshelves(ServerLevel level, PlacedPuzzle room) {
+        ChiseledBookShelfBlockEntity shelf =
+                (ChiseledBookShelfBlockEntity) level.getBlockEntity(room.at(5, 3, 11));
+        shelf.removeItem(0, 1);
+    }
+
+    /**
+     * Puts each shelf's last book back and takes it out first: a slot already holding the same book
+     * is no change to the shelf, so the mechanism would never see its last slot touched again.
+     */
+    private static void resolveBookshelves(ServerLevel level, PlacedPuzzle room) {
+        for (int x : List.of(2, 5, 8)) {
+            ChiseledBookShelfBlockEntity shelf =
+                    (ChiseledBookShelfBlockEntity) level.getBlockEntity(room.at(x, 3, 11));
+            shelf.removeItem(5, 1);
+            shelf.setItem(5, new ItemStack(Items.BOOK));
+        }
+    }
+
+    /**
+     * Runs {@code then} on the first tick the room's mechanism reports {@code solved}, or its
+     * opposite, so a fanfare can be checked against the tick the mechanism changed.
+     */
+    private static void whenMechanism(
+            GameTestHelper helper,
+            PlacedPuzzle room,
+            boolean solved,
+            int ticksLeft,
+            Runnable then) {
+        if (room.solved() == solved) {
+            then.run();
+        } else if (ticksLeft <= 0) {
+            helper.fail(
+                    "The room's mechanism never went "
+                            + (solved ? "solved" : "unsolved")
+                            + " within "
+                            + SETTLE_TICKS
+                            + " ticks");
+        } else {
+            helper.runAfterDelay(1, () -> whenMechanism(helper, room, solved, ticksLeft - 1, then));
+        }
+    }
+
+    /**
+     * Releases the room's mechanism, solves the room again, then opens its chest: one solve plays
+     * one fanfare, so none of these plays another.
+     */
+    private static void secondSolveAndChestAreSilent(
+            GameTestHelper helper,
+            ServerLevel level,
+            PlacedPuzzle room,
+            ServerPlayer insider,
+            ServerPlayer near,
+            ServerPlayer outsider,
+            ServerPlayer latecomer,
+            EmbeddedChannel inside,
+            EmbeddedChannel nearby) {
+        unsolveBookshelves(level, room);
+        whenMechanism(
+                helper,
+                room,
+                false,
+                SETTLE_TICKS,
+                () -> {
+                    resolveBookshelves(level, room);
+                    whenMechanism(
+                            helper,
+                            room,
+                            true,
+                            SETTLE_TICKS,
+                            () ->
+                                    helper.runAfterDelay(
+                                            PuzzleSolveFanfare.lengthTicks() + 3,
+                                            () -> {
+                                                helper.assertTrue(
+                                                        fanfare(inside).isEmpty()
+                                                                && fanfare(nearby).isEmpty(),
+                                                        "A second solve must not replay the fanfare");
+                                                helper.assertTrue(
+                                                        DungeonLockManager.useBlock(
+                                                                        insider,
+                                                                        level,
+                                                                        room.chest())
+                                                                != InteractionResult.FAIL,
+                                                        "A solved puzzle must release its chest");
+                                                helper.runAfterDelay(
+                                                        20,
+                                                        () -> {
+                                                            helper.assertTrue(
+                                                                    fanfare(inside).isEmpty(),
+                                                                    "Opening the solved chest must not replay the fanfare");
+                                                            leaveMockPlayers(
+                                                                    helper, insider, near, outsider,
+                                                                    latecomer);
+                                                            room.release();
+                                                            helper.succeed();
+                                                        });
+                                            }));
+                });
     }
 
     /**
@@ -2415,6 +2669,459 @@ public final class DungeonGameTestSuite {
                     leaveMockPlayers(helper, player);
                     helper.succeed();
                 });
+    }
+
+    /**
+     * A dungeon spawner's mobs come out armed the way vanilla arms them: the dungeon's own tier tag
+     * is bookkeeping, not spawn configuration, so the vanilla spawner must still finalize the mob
+     * and give it its weapon. No dungeon mob carries a shield, so legacy combat has nothing to
+     * strip either.
+     */
+    public static void dungeonSpawnerMobsCarryVanillaGear(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos spawner =
+                darkSpawnerRoom(level, helper.absolutePos(BlockPos.ZERO).offset(0, 4, 0));
+        ServerPlayer player = joinMockPlayer(helper, spawner.offset(1, 0, 0));
+        // The light engine and the block entities settle over the next ticks, so the room is dark
+        // and the spawner is live before the spawn path runs.
+        helper.runAfterDelay(3, () -> gearFromSpawners(helper, level, spawner, player));
+    }
+
+    private static void gearFromSpawners(
+            GameTestHelper helper, ServerLevel level, BlockPos spawner, ServerPlayer player) {
+        int tier = DungeonTier.TIER_3.tier;
+
+        // A piglin adult rolls a weapon; one in five piglins is a baby, which vanilla arms with
+        // nothing.
+        Mob piglin = null;
+        for (int attempt = 0; attempt < 32 && (piglin == null || piglin.isBaby()); attempt++) {
+            if (piglin != null) {
+                piglin.discard();
+            }
+            piglin = spawnFromSpawner(level, spawner, "minecraft:piglin", tier);
+        }
+        helper.assertTrue(piglin != null && !piglin.isBaby(), "No adult piglin spawned");
+        assertHanded(
+                helper, "piglin", piglin, Items.CROSSBOW, Items.GOLDEN_SWORD, Items.GOLDEN_SPEAR);
+        piglin.discard();
+
+        Mob brute = spawnFromSpawner(level, spawner, "minecraft:piglin_brute", tier);
+        assertHanded(helper, "piglin_brute", brute, Items.GOLDEN_AXE);
+        brute.discard();
+
+        for (String archer : List.of("minecraft:skeleton", "minecraft:stray", "minecraft:bogged")) {
+            Mob mob = spawnFromSpawner(level, spawner, archer, tier);
+            assertHanded(helper, archer, mob, Items.BOW);
+            mob.discard();
+        }
+
+        Mob witherSkeleton = spawnFromSpawner(level, spawner, "minecraft:wither_skeleton", tier);
+        assertHanded(helper, "wither_skeleton", witherSkeleton, Items.STONE_SWORD);
+        witherSkeleton.discard();
+
+        // Vanilla rolls these weapons rarely, so an empty hand is the usual vanilla outcome.
+        List<String> shufflers = List.of("minecraft:zombie", "minecraft:husk");
+        for (String shuffler : shufflers) {
+            Mob mob = spawnFromSpawner(level, spawner, shuffler, tier);
+            assertVanillaRoll(
+                    helper, shuffler, mob, Items.IRON_SWORD, Items.IRON_SPEAR, Items.IRON_SHOVEL);
+            mob.discard();
+        }
+        Mob zombifiedPiglin = spawnFromSpawner(level, spawner, "minecraft:zombified_piglin", tier);
+        assertHanded(
+                helper,
+                "zombified_piglin",
+                zombifiedPiglin,
+                Items.GOLDEN_SWORD,
+                Items.GOLDEN_SPEAR);
+        zombifiedPiglin.discard();
+        Mob drowned = spawnFromSpawner(level, spawner, "minecraft:drowned", tier);
+        assertVanillaRoll(helper, "drowned", drowned, Items.TRIDENT, Items.FISHING_ROD);
+        drowned.discard();
+
+        Mob spider = spawnFromSpawner(level, spawner, "minecraft:spider", tier);
+        helper.assertTrue(
+                spider.getMainHandItem().isEmpty() && spider.getOffhandItem().isEmpty(),
+                "A spider has no vanilla equipment, held " + spider.getMainHandItem());
+        spider.discard();
+
+        leaveMockPlayers(helper, player);
+        helper.succeed();
+    }
+
+    /**
+     * Vanilla scales spawn gear by the difficulty it finalizes a mob with, so a dungeon tier sets a
+     * floor under that difficulty: tier 1 adds nothing to an easy world, each tier raises the
+     * multiplier by a quarter, and tier 5 reaches the hardest vanilla multiplier. A world already
+     * harder than the floor keeps its own difficulty, and a tier 5 spawner does roll armour.
+     */
+    public static void dungeonSpawnerGearScalesWithTier(GameTestHelper helper) {
+        DifficultyInstance easy = new DifficultyInstance(Difficulty.EASY, 0L, 0L, 0.0F);
+        float previous = -1.0F;
+        for (DungeonTier tier : DungeonTier.values()) {
+            float multiplier =
+                    DungeonSpawners.difficultyFor(easy, tier.tier).getSpecialMultiplier();
+            float expected = (tier.tier - 1) / 4.0F;
+            helper.assertTrue(
+                    Math.abs(multiplier - expected) < 1.0E-6F,
+                    "Tier "
+                            + tier.tier
+                            + " must scale gear by "
+                            + expected
+                            + ", got "
+                            + multiplier);
+            helper.assertTrue(
+                    multiplier >= previous,
+                    "Gear scaling must not fall from tier " + (tier.tier - 1) + " to " + tier.tier);
+            previous = multiplier;
+        }
+
+        DifficultyInstance hard =
+                new DifficultyInstance(Difficulty.HARD, 72_000_000L, 3_600_000L, 1.0F);
+        helper.assertTrue(
+                hard.getEffectiveDifficulty() > 4.0F,
+                "The test's hard difficulty must already be above every tier floor");
+        helper.assertTrue(
+                DungeonSpawners.difficultyFor(hard, DungeonTier.TIER_5.tier) == hard,
+                "A world harder than a tier's floor must keep its own difficulty");
+
+        ServerLevel level = helper.getLevel();
+        BlockPos spawner =
+                darkSpawnerRoom(level, helper.absolutePos(BlockPos.ZERO).offset(512, 4, 512));
+        ServerPlayer player = joinMockPlayer(helper, spawner.offset(1, 0, 0));
+        helper.runAfterDelay(3, () -> armouredZombies(helper, level, spawner, player));
+    }
+
+    private static void armouredZombies(
+            GameTestHelper helper, ServerLevel level, BlockPos spawner, ServerPlayer player) {
+        int armoured = 0;
+        for (int spawn = 0; spawn < 100; spawn++) {
+            Mob zombie =
+                    spawnFromSpawner(level, spawner, "minecraft:zombie", DungeonTier.TIER_5.tier);
+            if (!zombie.getItemBySlot(EquipmentSlot.HEAD).isEmpty()
+                    || !zombie.getItemBySlot(EquipmentSlot.CHEST).isEmpty()
+                    || !zombie.getItemBySlot(EquipmentSlot.LEGS).isEmpty()
+                    || !zombie.getItemBySlot(EquipmentSlot.FEET).isEmpty()) {
+                armoured++;
+            }
+            zombie.discard();
+        }
+        helper.assertTrue(
+                armoured > 0,
+                "A tier 5 spawner must scale the dungeon's armour rolls, none of 100 zombies wore any");
+        leaveMockPlayers(helper, player);
+        helper.succeed();
+    }
+
+    /**
+     * A stone room with an unlit, air-filled 3x4x3 inside, so dungeon spawners may spawn. The
+     * spawner sits in the room's lowest layer and picks a spawn position one block below, level
+     * with or one block above itself: the room is four high so a mob as tall as a wither skeleton
+     * (2.4 blocks) fits in that top position, which the room's old three-block height did not
+     * allow.
+     */
+    private static BlockPos darkSpawnerRoom(ServerLevel level, BlockPos center) {
+        forceChunks(
+                level,
+                BoundingBox.fromCorners(center.offset(-2, -1, -2), center.offset(2, 4, 2)),
+                true);
+        for (int x = -2; x <= 2; x++) {
+            for (int y = -1; y <= 4; y++) {
+                for (int z = -2; z <= 2; z++) {
+                    boolean shell = x == -2 || x == 2 || z == -2 || z == 2 || y == -1 || y == 4;
+                    level.setBlock(
+                            center.offset(x, y, z),
+                            shell
+                                    ? Blocks.STONE.defaultBlockState()
+                                    : Blocks.AIR.defaultBlockState(),
+                            3);
+                }
+            }
+        }
+        return center;
+    }
+
+    /**
+     * Spawns one mob from a dungeon spawner exactly as the dungeon builds it, with its delays and
+     * range shortened so the test need not wait ticks. Leftover mobs of an earlier spawn are
+     * discarded first, so the returned mob is always the one this call spawned.
+     */
+    private static Mob spawnFromSpawner(ServerLevel level, BlockPos pos, String entity, int tier) {
+        for (Mob leftover : level.getEntitiesOfClass(Mob.class, spawnerArea(pos))) {
+            leftover.discard();
+        }
+        EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.parse(entity));
+        CompoundTag tag = DungeonSpawners.spawnerTag(Identifier.parse(entity), tier, 1);
+        tag.putInt("MinSpawnDelay", 0);
+        tag.putInt("MaxSpawnDelay", 0);
+        tag.putInt("SpawnCount", 1);
+        tag.putInt("SpawnRange", 1);
+        tag.putInt("MaxNearbyEntities", 64);
+        tag.putInt("RequiredPlayerRange", 64);
+        level.setBlock(pos, Blocks.SPAWNER.defaultBlockState(), 3);
+        if (!(level.getBlockEntity(pos) instanceof SpawnerBlockEntity spawner)) {
+            throw new AssertionError("A spawner block must have a spawner block entity");
+        }
+        spawner.loadWithComponents(
+                TagValueInput.create(new ProblemReporter.Collector(), level.registryAccess(), tag));
+        for (int attempt = 0; attempt < 64; attempt++) {
+            spawner.getSpawner().serverTick(level, pos);
+            for (Mob spawned : level.getEntitiesOfClass(Mob.class, spawnerArea(pos))) {
+                if (spawned.getType() == type) {
+                    return spawned;
+                }
+            }
+        }
+        throw new AssertionError(
+                "The dungeon spawner never spawned "
+                        + entity
+                        + ": players="
+                        + level.players().size()
+                        + ", nearPlayer="
+                        + level.hasNearbyAlivePlayer(
+                                pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 64)
+                        + ", spawnerBlocksWork="
+                        + level.isSpawnerBlockEnabled()
+                        + ", entityTicking="
+                        + level.isPositionEntityTicking(pos)
+                        + ", difficulty="
+                        + level.getDifficulty()
+                        + ", blockLight="
+                        + level.getBrightness(LightLayer.BLOCK, pos)
+                        + ", skyLight="
+                        + level.getBrightness(LightLayer.SKY, pos)
+                        + ", spawnData="
+                        + spawner.saveCustomOnly(level.registryAccess())
+                                .getCompound("SpawnData")
+                                .map(CompoundTag::size)
+                                .orElse(-1)
+                        + ", control="
+                        + control(level, pos, type));
+    }
+
+    /**
+     * Whether the level admits this mob at the spawner's position at all, and whether a plain add
+     * is visible.
+     */
+    private static <T extends Entity> String control(
+            ServerLevel level, BlockPos pos, EntityType<T> type) {
+        BlockPos spawnPos = pos.above();
+        boolean collision =
+                level.noCollision(
+                        type.getSpawnAABB(
+                                spawnPos.getX() + 0.5, spawnPos.getY(), spawnPos.getZ() + 0.5));
+        boolean rules =
+                SpawnPlacements.checkSpawnRules(
+                        type, level, EntitySpawnReason.SPAWNER, spawnPos, level.getRandom());
+        T created = type.create(level, EntitySpawnReason.SPAWNER);
+        boolean obstruction = true;
+        boolean visible = false;
+        if (created != null) {
+            obstruction = ((Mob) created).checkSpawnObstruction(level);
+            created.snapTo(pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5, 0.0F, 0.0F);
+            level.addFreshEntity(created);
+            visible = level.getEntitiesOfClass(Mob.class, spawnerArea(pos)).contains(created);
+            created.discard();
+        }
+        return "collision="
+                + collision
+                + ",rules="
+                + rules
+                + ",obstruction="
+                + obstruction
+                + ",manualVisible="
+                + visible;
+    }
+
+    private static AABB spawnerArea(BlockPos pos) {
+        return new AABB(
+                pos.getX() - 3,
+                pos.getY() - 2,
+                pos.getZ() - 3,
+                pos.getX() + 4,
+                pos.getY() + 4,
+                pos.getZ() + 4);
+    }
+
+    private static void assertHanded(
+            GameTestHelper helper, String entity, Mob mob, Item... weapons) {
+        ItemStack hand = mob.getMainHandItem();
+        helper.assertTrue(
+                !hand.isEmpty() && List.of(weapons).contains(hand.getItem()),
+                "A dungeon " + entity + " must hold one of " + List.of(weapons) + ", held " + hand);
+        assertNoShield(helper, entity, mob);
+    }
+
+    private static void assertVanillaRoll(
+            GameTestHelper helper, String entity, Mob mob, Item... weapons) {
+        ItemStack hand = mob.getMainHandItem();
+        helper.assertTrue(
+                hand.isEmpty() || List.of(weapons).contains(hand.getItem()),
+                "A dungeon "
+                        + entity
+                        + " must hold nothing or one of "
+                        + List.of(weapons)
+                        + ", held "
+                        + hand);
+        assertNoShield(helper, entity, mob);
+    }
+
+    private static void assertNoShield(GameTestHelper helper, String entity, Mob mob) {
+        helper.assertTrue(
+                !mob.getItemBySlot(EquipmentSlot.MAINHAND).is(Items.SHIELD)
+                        && !mob.getItemBySlot(EquipmentSlot.OFFHAND).is(Items.SHIELD),
+                "A dungeon "
+                        + entity
+                        + " must carry no shield, so legacy combat has none to strip");
+    }
+
+    /**
+     * One right-click on a locked boss door says its message once. An iron door's use does not
+     * consume the click, so a client tries the main hand and then the off hand and sends the use
+     * twice; the second hand of one click must not say it again, while a second click must. The
+     * miniboss door is the same iron door. A chest's use does consume the click, so its refusal is
+     * one use per click already: the rusted and puzzle chests must stay at one message.
+     */
+    public static void aRefusedClickSaysItsMessageOnce(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos bossDoor = helper.absolutePos(new BlockPos(1, 1, 1));
+        BlockPos minibossDoor = helper.absolutePos(new BlockPos(3, 1, 1));
+        BlockPos rustedChest = helper.absolutePos(new BlockPos(1, 1, 3));
+        BlockPos puzzleChest = helper.absolutePos(new BlockPos(3, 1, 3));
+        for (BlockPos door : List.of(bossDoor, minibossDoor)) {
+            level.setBlock(
+                    door,
+                    Blocks.IRON_DOOR
+                            .defaultBlockState()
+                            .setValue(DoorBlock.HALF, DoubleBlockHalf.LOWER),
+                    3);
+            level.setBlock(
+                    door.above(),
+                    Blocks.IRON_DOOR
+                            .defaultBlockState()
+                            .setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER),
+                    3);
+        }
+        level.setBlock(rustedChest, Blocks.CHEST.defaultBlockState(), 3);
+        level.setBlock(puzzleChest, Blocks.CHEST.defaultBlockState(), 3);
+        DungeonLockManager.applyPlanForPiece(
+                level,
+                new DungeonLockPlan(
+                        List.of(rustedChest.asLong()),
+                        List.of(),
+                        List.of(
+                                new DungeonLockPlan.Door(
+                                        bossDoor.asLong(), Optional.of(DungeonKeyType.BOSS)),
+                                new DungeonLockPlan.Door(
+                                        minibossDoor.asLong(),
+                                        Optional.of(DungeonKeyType.MINIBOSS))),
+                        List.of()),
+                BoundingBox.fromCorners(bossDoor, puzzleChest));
+        DungeonLockManager.lockPuzzleChest(level, puzzleChest);
+
+        ServerPlayer player = joinMockPlayer(helper, helper.absolutePos(new BlockPos(2, 1, 2)));
+        EmbeddedChannel channel = channelOf(player);
+
+        assertClickSaysOnce(
+                helper,
+                channel,
+                "This lock needs a Boss Key.",
+                player,
+                level,
+                bossDoor,
+                InteractionHand.MAIN_HAND,
+                InteractionHand.OFF_HAND);
+        assertClickSaysOnce(
+                helper,
+                channel,
+                "This lock needs a Miniboss Key.",
+                player,
+                level,
+                minibossDoor,
+                InteractionHand.MAIN_HAND,
+                InteractionHand.OFF_HAND);
+        assertClickSaysOnce(
+                helper,
+                channel,
+                "This lock needs a Rusted Key.",
+                player,
+                level,
+                rustedChest,
+                InteractionHand.MAIN_HAND);
+        assertClickSaysOnce(
+                helper,
+                channel,
+                "The room's mechanism holds this chest shut.",
+                player,
+                level,
+                puzzleChest,
+                InteractionHand.MAIN_HAND);
+        // A second click is a new attempt, not the other hand of the first one.
+        assertClickSaysOnce(
+                helper,
+                channel,
+                "This lock needs a Boss Key.",
+                player,
+                level,
+                bossDoor,
+                InteractionHand.MAIN_HAND,
+                InteractionHand.OFF_HAND);
+        leaveMockPlayers(helper, player);
+        helper.succeed();
+    }
+
+    /**
+     * Delivers one right-click as the client's own use packets - the {@code hands} it sends, in
+     * order - and asserts {@code message} came back exactly once.
+     */
+    private static void assertClickSaysOnce(
+            GameTestHelper helper,
+            EmbeddedChannel channel,
+            String message,
+            ServerPlayer player,
+            ServerLevel level,
+            BlockPos pos,
+            InteractionHand... hands) {
+        clear(channel);
+        for (InteractionHand hand : hands) {
+            player.gameMode.useItemOn(
+                    player,
+                    level,
+                    player.getItemInHand(hand),
+                    hand,
+                    new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false));
+        }
+        List<String> said = chatTexts(channel);
+        helper.assertTrue(
+                said.equals(List.of(message)),
+                "One click at "
+                        + pos.toShortString()
+                        + " as a client sends it ("
+                        + hands.length
+                        + " uses) must say \""
+                        + message
+                        + "\" once, said "
+                        + said);
+    }
+
+    /** Every chat line the server sent, without taking the packets out of the channel. */
+    private static List<String> chatTexts(EmbeddedChannel channel) {
+        channel.flushOutbound();
+        List<String> said = new ArrayList<>();
+        for (Object packet : channel.outboundMessages()) {
+            collectChats(packet, said);
+        }
+        return said;
+    }
+
+    private static void collectChats(Object packet, List<String> said) {
+        if (packet instanceof ClientboundSystemChatPacket chat) {
+            said.add(chat.content().getString());
+        } else if (packet instanceof BundlePacket<?> bundle) {
+            for (Object child : bundle.subPackets()) {
+                collectChats(child, said);
+            }
+        }
     }
 
     /**
