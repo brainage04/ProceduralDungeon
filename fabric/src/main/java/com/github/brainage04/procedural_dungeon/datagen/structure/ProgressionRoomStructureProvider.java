@@ -45,35 +45,37 @@ public class ProgressionRoomStructureProvider implements DataProvider {
     }
 
     private static CompoundTag bossRoom() {
-        StructureBuilder builder = shell(13, 9, 15);
-        for (int x = 1; x <= 11; x++) {
-            for (int z = 1; z <= 13; z++) {
+        StructureBuilder builder = shell(17, 9, 17);
+        for (int x = 1; x <= 15; x++) {
+            for (int z = 1; z <= 15; z++) {
                 builder.block(x, 0, z, (x + z) % 2 == 0 ? "minecraft:stone_bricks" : WALL);
             }
         }
-        builder.block(6, 0, 7, "minecraft:chiseled_stone_bricks");
+        builder.block(8, 0, 8, "minecraft:chiseled_stone_bricks");
+        // Two blocks high, so a player can step over them and no pillar makes a full-height dead
+        // corner: the fight stays about the guardian, not about the room's geometry.
         for (int[] pillar :
                 List.of(
-                        new int[] {2, 3},
-                        new int[] {10, 3},
-                        new int[] {2, 10},
-                        new int[] {10, 10})) {
+                        new int[] {3, 3},
+                        new int[] {13, 3},
+                        new int[] {3, 13},
+                        new int[] {13, 13})) {
             builder.fill(
-                    pillar[0], 1, pillar[1], pillar[0], 7, pillar[1], "minecraft:stone_bricks");
+                    pillar[0], 1, pillar[1], pillar[0], 2, pillar[1], "minecraft:stone_bricks");
             builder.block(pillar[0], 1, pillar[1], "minecraft:chiseled_stone_bricks");
         }
         for (int[] lantern :
-                List.of(new int[] {6, 4}, new int[] {6, 10}, new int[] {3, 7}, new int[] {9, 7})) {
+                List.of(new int[] {8, 4}, new int[] {8, 12}, new int[] {4, 8}, new int[] {12, 8})) {
             hangingLantern(builder, lantern[0], 7, lantern[1], "minecraft:soul_lantern");
         }
 
-        builder.fill(4, 1, 12, 8, 1, 13, "minecraft:chiseled_stone_bricks");
-        chest(builder, 5, 2, 13, "boss_room");
-        builder.block(6, 2, 13, "minecraft:gold_block");
-        chest(builder, 7, 2, 13, "boss_room");
+        builder.fill(6, 1, 14, 10, 1, 15, "minecraft:chiseled_stone_bricks");
+        chest(builder, 7, 2, 15, "boss_room");
+        builder.block(8, 2, 15, "minecraft:gold_block");
+        chest(builder, 9, 2, 15, "boss_room");
 
-        builder.dataMarker(6, 1, 7, DungeonGuardian.BOSS.marker());
-        guardedEntrance(builder, 6);
+        builder.dataMarker(8, 1, 8, DungeonGuardian.BOSS.marker());
+        guardedEntrance(builder, 8);
         return builder.build();
     }
 
@@ -100,17 +102,21 @@ public class ProgressionRoomStructureProvider implements DataProvider {
     }
 
     private static CompoundTag minibossRoom() {
-        StructureBuilder builder = shell(11, 7, 13);
+        StructureBuilder builder = shell(15, 7, 15);
         for (int[] pillar :
-                List.of(new int[] {2, 3}, new int[] {8, 3}, new int[] {2, 9}, new int[] {8, 9})) {
+                List.of(
+                        new int[] {3, 3},
+                        new int[] {11, 3},
+                        new int[] {3, 11},
+                        new int[] {11, 11})) {
             builder.fill(
-                    pillar[0], 1, pillar[1], pillar[0], 5, pillar[1], "minecraft:stone_bricks");
+                    pillar[0], 1, pillar[1], pillar[0], 2, pillar[1], "minecraft:stone_bricks");
         }
-        hangingLantern(builder, 5, 5, 4, "minecraft:lantern");
-        hangingLantern(builder, 5, 5, 9, "minecraft:lantern");
-        chest(builder, 5, 1, 11, "miniboss_room");
-        builder.dataMarker(5, 1, 7, DungeonGuardian.MINIBOSS.marker());
-        guardedEntrance(builder, 5);
+        hangingLantern(builder, 7, 5, 4, "minecraft:lantern");
+        hangingLantern(builder, 7, 5, 10, "minecraft:lantern");
+        chest(builder, 7, 1, 13, "miniboss_room");
+        builder.dataMarker(7, 1, 7, DungeonGuardian.MINIBOSS.marker());
+        guardedEntrance(builder, 7);
         return builder.build();
     }
 

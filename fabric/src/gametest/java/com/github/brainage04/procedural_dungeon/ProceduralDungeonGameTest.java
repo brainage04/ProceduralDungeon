@@ -59,6 +59,51 @@ public final class ProceduralDungeonGameTest {
         LootSeedGameTests.lootSeedsAreIndependentOfPlacementParts(helper);
     }
 
+    @GameTest(maxTicks = 460)
+    public void corneredGuardianCanStillHitBack(GameTestHelper helper) {
+        DungeonGameTestSuite.corneredGuardianCanStillHitBack(helper);
+    }
+
+    @GameTest(maxTicks = 300)
+    public void bossShockwaveAnswersHitsFromOutOfReach(GameTestHelper helper) {
+        DungeonGameTestSuite.bossShockwaveAnswersHitsFromOutOfReach(helper);
+    }
+
+    @GameTest(maxTicks = 120)
+    public void enragedGuardianGainsSpeedAndDamage(GameTestHelper helper) {
+        DungeonGameTestSuite.enragedGuardianGainsSpeedAndDamage(helper);
+    }
+
+    @GameTest(maxTicks = 6000)
+    public void dungeonSpawnersRollElitesFromTheThirdTier(GameTestHelper helper) {
+        DungeonGameTestSuite.dungeonSpawnersRollElitesFromTheThirdTier(helper);
+    }
+
+    @GameTest(maxTicks = 6000)
+    public void dungeonSpawnerRoomSpawnsTheTallestMobEveryTime(GameTestHelper helper) {
+        DungeonGameTestSuite.dungeonSpawnerRoomSpawnsTheTallestMobEveryTime(helper);
+    }
+
+    @GameTest(maxTicks = 6000)
+    public void dungeonSpawnerMobsGainFamilyTraitsByTier(GameTestHelper helper) {
+        DungeonGameTestSuite.dungeonSpawnerMobsGainFamilyTraitsByTier(helper);
+    }
+
+    @GameTest
+    public void dungeonSpawnersScaleTheirPoolWithTheTier(GameTestHelper helper) {
+        DungeonGameTestSuite.dungeonSpawnersScaleTheirPoolWithTheTier(helper);
+    }
+
+    @GameTest
+    public void everyThemeSpawnsAWidePoolOfMobs(GameTestHelper helper) {
+        DungeonGameTestSuite.everyThemeSpawnsAWidePoolOfMobs(helper);
+    }
+
+    @GameTest
+    public void guardiansIgnoreTheirKindsKnockback(GameTestHelper helper) {
+        DungeonGameTestSuite.guardiansIgnoreTheirKindsKnockback(helper);
+    }
+
     @GameTest
     public void bossBarNamesTheBossOnlyInsideItsRoom(GameTestHelper helper) {
         DungeonGameTestSuite.bossBarNamesTheBossOnlyInsideItsRoom(helper);
@@ -169,12 +214,12 @@ public final class ProceduralDungeonGameTest {
         DungeonGameTestSuite.lockRefusalsKnockOncePerHalfSecond(helper);
     }
 
-    @GameTest(maxTicks = 200)
+    @GameTest(maxTicks = 6000)
     public void dungeonSpawnerMobsCarryVanillaGear(GameTestHelper helper) {
         DungeonGameTestSuite.dungeonSpawnerMobsCarryVanillaGear(helper);
     }
 
-    @GameTest(maxTicks = 200)
+    @GameTest(maxTicks = 6000)
     public void dungeonSpawnerGearScalesWithTier(GameTestHelper helper) {
         DungeonGameTestSuite.dungeonSpawnerGearScalesWithTier(helper);
     }

@@ -21,6 +21,18 @@ final class GameTestPlayers {
      * which is deprecated for removal.
      */
     static ServerPlayer mockServerPlayerInLevel(GameTestHelper helper) {
+        return joined(helper, GameType.CREATIVE);
+    }
+
+    /**
+     * A survival player joined to the test level, so a mob may see it, path to it and hurt it: a
+     * creative player is invulnerable and takes no damage.
+     */
+    static ServerPlayer mockSurvivalPlayerInLevel(GameTestHelper helper) {
+        return joined(helper, GameType.SURVIVAL);
+    }
+
+    private static ServerPlayer joined(GameTestHelper helper, GameType mode) {
         ServerLevel level = helper.getLevel();
         CommonListenerCookie cookie =
                 CommonListenerCookie.createInitial(
@@ -33,7 +45,7 @@ final class GameTestPlayers {
                         cookie.clientInformation()) {
                     @Override
                     public GameType gameMode() {
-                        return GameType.CREATIVE;
+                        return mode;
                     }
                 };
         Connection connection = new Connection(PacketFlow.SERVERBOUND);

@@ -1,11 +1,13 @@
 package com.github.brainage04.procedural_dungeon.rule;
 
 import java.util.Objects;
+import java.util.function.BiFunction;
 import java.util.function.Predicate;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.loot.LootTable;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -18,6 +20,8 @@ import org.jspecify.annotations.Nullable;
 public final class DungeonSwitches {
     private static volatile Predicate<ResourceKey<Level>> naturalGeneration = dimension -> true;
     private static volatile Predicate<ServerLevel> globalMechanics = level -> true;
+    private static volatile BiFunction<ServerLevel, ResourceKey<LootTable>, ResourceKey<LootTable>>
+            eliteLoot = (level, table) -> table;
     private static volatile @Nullable MinecraftServer server;
 
     private DungeonSwitches() {}
@@ -28,6 +32,17 @@ public final class DungeonSwitches {
 
     public static void setGlobalMechanics(Predicate<ServerLevel> enabled) {
         globalMechanics = Objects.requireNonNull(enabled);
+    }
+
+    public static void setEliteLoot(
+            BiFunction<ServerLevel, ResourceKey<LootTable>, ResourceKey<LootTable>> redirect) {
+        eliteLoot = Objects.requireNonNull(redirect);
+    }
+
+    /** The loot table an elite killed in {@code level} rolls, given the one it would roll. */
+    public static ResourceKey<LootTable> eliteLoot(
+            ServerLevel level, ResourceKey<LootTable> table) {
+        return Objects.requireNonNull(eliteLoot.apply(level, table));
     }
 
     /** Called before the server creates its levels, so worldgen can read the game rules. */

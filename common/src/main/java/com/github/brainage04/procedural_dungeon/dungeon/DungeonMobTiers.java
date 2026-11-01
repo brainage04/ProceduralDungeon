@@ -1,0 +1,132 @@
+package com.github.brainage04.procedural_dungeon.dungeon;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * The mob pool a dungeon spawner rolls from at a given tier.
+ *
+ * <p>A theme's own pool (its {@code spawner_mobs} in themes.json) is what every tier rolls from
+ * today, so a tier-5 floor and a tier-1 floor hold the same mobs and only their vanilla gear
+ * differs. Each theme adds a <em>veteran</em> from tier 3 and a <em>heavyweight</em> from tier 4,
+ * which is the cheapest way to make a deep floor read as a different fight: the base pool stays,
+ * and one or two mobs of the theme's own family join it with a low weight. A mob that is already in
+ * the pool has its weight raised instead of being listed twice.
+ */
+public final class DungeonMobTiers {
+    /** The first tier whose pool holds the theme's veteran. */
+    public static final int VETERAN_TIER = 3;
+
+    /** The weight a veteran joins its theme's pool with. */
+    public static final int VETERAN_WEIGHT = 2;
+
+    /** The first tier whose pool holds the theme's heavyweight. */
+    public static final int HEAVYWEIGHT_TIER = 4;
+
+    /** The weight a heavyweight joins its theme's pool with. */
+    public static final int HEAVYWEIGHT_WEIGHT = 1;
+
+    /** The mob each theme's pool gains from {@link #VETERAN_TIER}, without its namespace. */
+    private static final Map<DungeonTheme, String> VETERANS = new LinkedHashMap<>();
+
+    /** The mob each theme's pool gains from {@link #HEAVYWEIGHT_TIER}, without its namespace. */
+    private static final Map<DungeonTheme, String> HEAVYWEIGHTS = new LinkedHashMap<>();
+
+    static {
+        veteran(DungeonTheme.COBBLESTONE, "husk");
+        veteran(DungeonTheme.DEEPSLATE, "silverfish");
+        veteran(DungeonTheme.SCULK, "cave_spider");
+        veteran(DungeonTheme.DESERT_TOMB, "wither_skeleton");
+        veteran(DungeonTheme.LUSH, "slime");
+        veteran(DungeonTheme.DRIPSTONE, "silverfish");
+        veteran(DungeonTheme.FROZEN, "bogged");
+        veteran(DungeonTheme.OCEAN_RUIN, "drowned");
+        veteran(DungeonTheme.AMETHYST_GEODE, "cave_spider");
+        veteran(DungeonTheme.COPPER, "silverfish");
+        veteran(DungeonTheme.STRONGHOLD, "witch");
+        veteran(DungeonTheme.NETHER_WASTES, "blaze");
+        veteran(DungeonTheme.CRIMSON_FOREST, "piglin_brute");
+        veteran(DungeonTheme.WARPED_FOREST, "endermite");
+        veteran(DungeonTheme.BASALT_DELTAS, "blaze");
+        veteran(DungeonTheme.SOUL_SAND_VALLEY, "blaze");
+        veteran(DungeonTheme.NETHER_FORTRESS, "piglin_brute");
+        veteran(DungeonTheme.BASTION, "zombified_piglin");
+        veteran(DungeonTheme.END_STONE, "enderman");
+        veteran(DungeonTheme.END_CITY, "enderman");
+
+        heavyweight(DungeonTheme.COBBLESTONE, "witch");
+        heavyweight(DungeonTheme.DEEPSLATE, "witch");
+        heavyweight(DungeonTheme.SCULK, "witch");
+        heavyweight(DungeonTheme.DESERT_TOMB, "husk");
+        heavyweight(DungeonTheme.LUSH, "witch");
+        heavyweight(DungeonTheme.DRIPSTONE, "cave_spider");
+        heavyweight(DungeonTheme.FROZEN, "stray");
+        heavyweight(DungeonTheme.OCEAN_RUIN, "guardian");
+        heavyweight(DungeonTheme.AMETHYST_GEODE, "silverfish");
+        heavyweight(DungeonTheme.COPPER, "cave_spider");
+        heavyweight(DungeonTheme.STRONGHOLD, "silverfish");
+        heavyweight(DungeonTheme.NETHER_WASTES, "wither_skeleton");
+        heavyweight(DungeonTheme.CRIMSON_FOREST, "blaze");
+        heavyweight(DungeonTheme.WARPED_FOREST, "enderman");
+        heavyweight(DungeonTheme.BASALT_DELTAS, "magma_cube");
+        heavyweight(DungeonTheme.SOUL_SAND_VALLEY, "wither_skeleton");
+        heavyweight(DungeonTheme.NETHER_FORTRESS, "blaze");
+        heavyweight(DungeonTheme.BASTION, "piglin_brute");
+        heavyweight(DungeonTheme.END_STONE, "endermite");
+        heavyweight(DungeonTheme.END_CITY, "endermite");
+    }
+
+    private DungeonMobTiers() {}
+
+    /**
+     * The weighted pool a spawner of {@code theme} rolls from at {@code tier}: the theme's own
+     * pool, plus its veteran from {@link #VETERAN_TIER} and its heavyweight from {@link
+     * #HEAVYWEIGHT_TIER}.
+     */
+    public static List<DungeonTheme.WeightedEntitySpec> pool(DungeonTheme theme, int tier) {
+        List<DungeonTheme.WeightedEntitySpec> pool = new ArrayList<>(theme.profile.spawnerMobs());
+        if (tier >= VETERAN_TIER) {
+            add(pool, VETERANS.get(theme), VETERAN_WEIGHT);
+        }
+        if (tier >= HEAVYWEIGHT_TIER) {
+            add(pool, HEAVYWEIGHTS.get(theme), HEAVYWEIGHT_WEIGHT);
+        }
+        return List.copyOf(pool);
+    }
+
+    /** The theme's veteran, or null for a theme without one. */
+    public static String veteran(DungeonTheme theme) {
+        return VETERANS.get(theme);
+    }
+
+    /** The theme's heavyweight, or null for a theme without one. */
+    public static String heavyweight(DungeonTheme theme) {
+        return HEAVYWEIGHTS.get(theme);
+    }
+
+    private static void add(List<DungeonTheme.WeightedEntitySpec> pool, String mob, int weight) {
+        if (mob == null) {
+            return;
+        }
+        String entity = "minecraft:" + mob;
+        for (int index = 0; index < pool.size(); index++) {
+            DungeonTheme.WeightedEntitySpec spec = pool.get(index);
+            if (spec.entity().equals(entity)) {
+                pool.set(
+                        index, new DungeonTheme.WeightedEntitySpec(entity, spec.weight() + weight));
+                return;
+            }
+        }
+        pool.add(new DungeonTheme.WeightedEntitySpec(entity, weight));
+    }
+
+    private static void veteran(DungeonTheme theme, String mob) {
+        VETERANS.put(theme, mob);
+    }
+
+    private static void heavyweight(DungeonTheme theme, String mob) {
+        HEAVYWEIGHTS.put(theme, mob);
+    }
+}

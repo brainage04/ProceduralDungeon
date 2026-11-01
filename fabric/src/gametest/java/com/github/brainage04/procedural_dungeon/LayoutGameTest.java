@@ -54,4 +54,14 @@ public final class LayoutGameTest {
     public void geometryCachesFollowReloadedTemplates(GameTestHelper helper) {
         LayoutGameTests.geometryCachesFollowReloadedTemplates(helper);
     }
+
+    @GameTest(maxTicks = 1200)
+    public void planFailuresStayAtTheBaseRateAsTheRoomsGrow(GameTestHelper helper) {
+        LayoutGameTests.planFailuresStayAtTheBaseRateAsTheRoomsGrow(helper);
+    }
+
+    @GameTest(maxTicks = 1200)
+    public void roomTargetsAreMetByMostSeeds(GameTestHelper helper) {
+        LayoutGameTests.roomTargetsAreMetByMostSeeds(helper);
+    }
 }

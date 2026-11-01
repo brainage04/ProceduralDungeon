@@ -248,9 +248,8 @@ public class ProceduralDungeonGenerator extends FabricDynamicRegistryProvider {
                                 capabilities.hasLootNbt()
                                         ? createLootTableReplacements(theme, tier)
                                         : Map.of(),
-                                capabilities.hasSpawnerMarkers()
-                                        ? spawnerEntities(theme)
-                                        : List.of())));
+                                theme.getSerializedName(),
+                                capabilities.hasSpawnerMarkers())));
     }
 
     /**
@@ -452,28 +451,9 @@ public class ProceduralDungeonGenerator extends FabricDynamicRegistryProvider {
     }
 
     private static String spawnerComponentKey(DungeonTheme theme) {
-        return "dungeon/component/spawner/%s/%s"
-                .formatted(theme.getSerializedName(), shortHash(canonicalSpawners(theme)));
-    }
-
-    private static String canonicalSpawners(DungeonTheme theme) {
-        return theme.profile.spawnerMobs().stream()
-                .map(mob -> "%s|%d".formatted(normalizeEntityId(mob.entity()), mob.weight()))
-                .collect(Collectors.joining("\n"));
-    }
-
-    private static List<Identifier> spawnerEntities(DungeonTheme theme) {
-        ArrayList<Identifier> entities = new ArrayList<>();
-        for (DungeonTheme.WeightedEntitySpec mob : theme.profile.spawnerMobs()) {
-            Identifier entity = normalizeEntityId(mob.entity());
-            if (!BuiltInRegistries.ENTITY_TYPE.containsKey(entity)) {
-                throw new IllegalArgumentException("Unknown dungeon spawner entity: " + entity);
-            }
-            for (int i = 0; i < mob.weight(); i++) {
-                entities.add(entity);
-            }
-        }
-        return List.copyOf(entities);
+        // The pool is no longer baked: a spawner's processor list names its theme, and the tier's
+        // pool is read from themes.json and DungeonMobTiers when the spawner is placed.
+        return "dungeon/component/spawner/%s".formatted(theme.getSerializedName());
     }
 
     private static void addRuleComponentKey(
@@ -607,10 +587,6 @@ public class ProceduralDungeonGenerator extends FabricDynamicRegistryProvider {
     @Override
     public String getName() {
         return "Procedural Dungeon Generator";
-    }
-
-    private static Identifier normalizeEntityId(String id) {
-        return Identifier.parse(id.contains(":") ? id : "minecraft:" + id);
     }
 
     private record TemplateCapabilities(

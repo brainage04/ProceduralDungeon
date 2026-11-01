@@ -1,6 +1,10 @@
 package com.github.brainage04.procedural_dungeon;
 
+import com.github.brainage04.procedural_dungeon.api.ProceduralDungeonApi;
 import com.github.brainage04.procedural_dungeon.command.GenerateDungeonCommand;
+import com.github.brainage04.procedural_dungeon.dungeon.DungeonElites;
+import com.github.brainage04.procedural_dungeon.dungeon.DungeonMobEffects;
+import com.github.brainage04.procedural_dungeon.dungeon.DungeonMobTiers;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonSpawners;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonTier;
@@ -15,6 +19,7 @@ import com.github.brainage04.procedural_dungeon.lock.PuzzleSolveFanfare;
 import com.github.brainage04.procedural_dungeon.reward.RelicEssence;
 import com.github.brainage04.procedural_dungeon.test.DungeonVariantSmokeTester;
 import com.github.brainage04.procedural_dungeon.util.RegistryKeyUtils;
+import com.github.brainage04.procedural_dungeon.worldgen.processor.FusedDungeonProcessor;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonProgressionRooms;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonPuzzleRooms;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonGenerationManager;
@@ -27,7 +32,10 @@ import com.mojang.serialization.JsonOps;
 import io.netty.channel.embedded.EmbeddedChannel;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Random;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -43,12 +51,14 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.BundlePacket;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.network.protocol.game.ClientboundSystemChatPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -74,6 +84,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.SpawnPlacements;
@@ -105,6 +116,7 @@ import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -137,6 +149,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSetting
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
@@ -184,6 +197,38 @@ public final class DungeonGameTestSuite {
                                         "placed_boss_room_is_guarded_locked_and_stocked",
                                         DungeonGameTestSuite
                                                 ::placedBossRoomIsGuardedLockedAndStocked),
+                                new TestCase(
+                                        "cornered_guardian_can_still_hit_back",
+                                        DungeonGameTestSuite::corneredGuardianCanStillHitBack),
+                                new TestCase(
+                                        "boss_shockwave_answers_hits_from_out_of_reach",
+                                        DungeonGameTestSuite
+                                                ::bossShockwaveAnswersHitsFromOutOfReach),
+                                new TestCase(
+                                        "enraged_guardian_gains_speed_and_damage",
+                                        DungeonGameTestSuite::enragedGuardianGainsSpeedAndDamage),
+                                new TestCase(
+                                        "every_theme_spawns_a_wide_pool_of_mobs",
+                                        DungeonGameTestSuite::everyThemeSpawnsAWidePoolOfMobs),
+                                new TestCase(
+                                        "dungeon_spawners_roll_elites_from_the_third_tier",
+                                        DungeonGameTestSuite
+                                                ::dungeonSpawnersRollElitesFromTheThirdTier),
+                                new TestCase(
+                                        "dungeon_spawner_room_spawns_the_tallest_mob_every_time",
+                                        DungeonGameTestSuite
+                                                ::dungeonSpawnerRoomSpawnsTheTallestMobEveryTime),
+                                new TestCase(
+                                        "dungeon_spawner_mobs_gain_family_traits_by_tier",
+                                        DungeonGameTestSuite
+                                                ::dungeonSpawnerMobsGainFamilyTraitsByTier),
+                                new TestCase(
+                                        "dungeon_spawners_scale_their_pool_with_the_tier",
+                                        DungeonGameTestSuite
+                                                ::dungeonSpawnersScaleTheirPoolWithTheTier),
+                                new TestCase(
+                                        "guardians_ignore_their_kinds_knockback",
+                                        DungeonGameTestSuite::guardiansIgnoreTheirKindsKnockback),
                                 new TestCase(
                                         "boss_bar_names_the_boss_only_inside_its_room",
                                         DungeonGameTestSuite::bossBarNamesTheBossOnlyInsideItsRoom),
@@ -295,6 +340,7 @@ public final class DungeonGameTestSuite {
         tests.addAll(LayoutGameTests.tests());
         tests.addAll(GeneratorSanityGameTests.tests());
         tests.addAll(LootSeedGameTests.tests());
+        tests.addAll(GuardianAnswerGameTests.tests());
         return List.copyOf(tests);
     }
 
@@ -863,6 +909,1044 @@ public final class DungeonGameTestSuite {
                         + vaultKeys.size());
 
         boss.discard();
+        helper.succeed();
+    }
+
+    /**
+     * A guardian backed into its room's corner is not a risk-free kill. A party member holds just
+     * outside the guardian's own melee reach, as the owner did on floors 4 and 5, and the guardian
+     * must answer with a hit of its own rather than stand there until it dies. The fight records
+     * the damage the guardian takes, the damage the player takes, the closest the guardian ever got
+     * and the tick it first landed a hit, so a regression reports its own numbers.
+     */
+    public static void corneredGuardianCanStillHitBack(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        // A GameTest server's simulation distance is 0, which ticks only the chunks a player stands
+        // in; a real server ticks 10, so the whole room and its guardian keep running.
+        level.getChunkSource().setSimulationDistance(10);
+        DungeonTier tier = DungeonTier.TIER_1;
+        BlockPos origin = helper.absolutePos(BlockPos.ZERO).offset(3072, 0, 3072);
+        StagedDungeonLayout layout =
+                GenerateDungeonCommand.compileLayout(
+                                level, DungeonTheme.COBBLESTONE, tier, tier.size, origin)
+                        .orElseThrow(() -> new AssertionError("Layout must compile"));
+        StagedDungeonPieceSpec bossRoom =
+                pieces(layout, DungeonProgressionRooms.BOSS_ROOM).getFirst();
+        helper.assertTrue(place(level, layout, bossRoom) == 1, "The boss room piece must place");
+        helper.runAfterDelay(1, () -> startFight(helper, bossRoom.boundingBox(), 20, false));
+    }
+
+    /**
+     * A guardian cannot be hit for ever from a distance it cannot cover: the boss answers repeated
+     * hits from outside its reach with a soul shockwave, which reaches 5 blocks, so a party that
+     * holds 2.8 blocks from it still takes damage.
+     */
+    public static void bossShockwaveAnswersHitsFromOutOfReach(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        level.getChunkSource().setSimulationDistance(10);
+        DungeonTier tier = DungeonTier.TIER_2;
+        BlockPos origin = helper.absolutePos(BlockPos.ZERO).offset(5120, 0, 5120);
+        StagedDungeonLayout layout =
+                GenerateDungeonCommand.compileLayout(
+                                level, DungeonTheme.COBBLESTONE, tier, tier.size, origin)
+                        .orElseThrow(() -> new AssertionError("Layout must compile"));
+        StagedDungeonPieceSpec bossRoom =
+                pieces(layout, DungeonProgressionRooms.BOSS_ROOM).getFirst();
+        helper.assertTrue(place(level, layout, bossRoom) == 1, "The boss room piece must place");
+        helper.runAfterDelay(1, () -> startFight(helper, bossRoom.boundingBox(), 20, true));
+    }
+
+    /**
+     * A guardian down to half its health enrages: it moves faster and hits harder, so a fight that
+     * drags on gets more dangerous instead of staying a slow, safe grind.
+     */
+    public static void enragedGuardianGainsSpeedAndDamage(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        level.getChunkSource().setSimulationDistance(10);
+        DungeonTier tier = DungeonTier.TIER_3;
+        BlockPos origin = helper.absolutePos(BlockPos.ZERO).offset(7168, 0, 7168);
+        StagedDungeonLayout layout =
+                GenerateDungeonCommand.compileLayout(
+                                level, DungeonTheme.COBBLESTONE, tier, tier.size, origin)
+                        .orElseThrow(() -> new AssertionError("Layout must compile"));
+        StagedDungeonPieceSpec bossRoom =
+                pieces(layout, DungeonProgressionRooms.BOSS_ROOM).getFirst();
+        helper.assertTrue(place(level, layout, bossRoom) == 1, "The boss room piece must place");
+        helper.runAfterDelay(1, () -> enrageFight(helper, bossRoom.boundingBox(), 20));
+    }
+
+    /** Waits for the placed boss room's guardian, then takes it to half health and hits it once. */
+    private static void enrageFight(GameTestHelper helper, BoundingBox room, int ticksLeft) {
+        ServerLevel level = helper.getLevel();
+        List<Mob> guardians =
+                level.getEntitiesOfClass(
+                        Mob.class,
+                        AABB.of(room),
+                        mob -> mob.entityTags().contains(DungeonGuardian.TAG));
+        if (guardians.isEmpty()) {
+            helper.assertTrue(ticksLeft > 0, "The boss room must spawn its guardian");
+            helper.runAfterDelay(1, () -> enrageFight(helper, room, ticksLeft - 1));
+            return;
+        }
+        Mob guardian = guardians.getFirst();
+        ServerPlayer player = GameTestPlayers.mockSurvivalPlayerInLevel(helper);
+        level.getServer().setDifficulty(Difficulty.NORMAL, true);
+        player.getAbilities().invulnerable = false;
+        player.teleportTo(guardian.getX() + 2.0, guardian.getY(), guardian.getZ());
+        double baseSpeed = guardian.getAttributeBaseValue(Attributes.MOVEMENT_SPEED);
+        double baseDamage = guardian.getAttributeBaseValue(Attributes.ATTACK_DAMAGE);
+        guardian.setHealth(guardian.getMaxHealth() * 0.4F);
+        guardian.hurtServer(level, level.damageSources().playerAttack(player), 1.0F);
+        helper.assertTrue(
+                guardian.getAttributeValue(Attributes.MOVEMENT_SPEED) > baseSpeed,
+                "A guardian at 40% health must move faster: base "
+                        + baseSpeed
+                        + ", now "
+                        + guardian.getAttributeValue(Attributes.MOVEMENT_SPEED));
+        helper.assertTrue(
+                guardian.getAttributeValue(Attributes.ATTACK_DAMAGE) >= baseDamage + 2.0,
+                "A guardian at 40% health must hit for 2 more: base "
+                        + baseDamage
+                        + ", now "
+                        + guardian.getAttributeValue(Attributes.ATTACK_DAMAGE));
+        guardian.discard();
+        helper.succeed();
+    }
+
+    /**
+     * Every theme spawns a wide enough pool that a floor is not one mob repeated, and the owner's
+     * shulker rule holds: End City keeps the single shulker entry it has today, at its weight, and
+     * no other theme gains a shulker.
+     */
+    public static void everyThemeSpawnsAWidePoolOfMobs(GameTestHelper helper) {
+        for (DungeonTheme theme : DungeonTheme.values()) {
+            List<DungeonTheme.WeightedEntitySpec> pool = theme.profile.spawnerMobs();
+            int minimumKinds = theme == DungeonTheme.END_CITY ? 4 : 5;
+            helper.assertTrue(
+                    pool.size() >= minimumKinds,
+                    "%s must spawn at least %d kinds of mob, found %s"
+                            .formatted(
+                                    theme.getSerializedName(),
+                                    minimumKinds,
+                                    describeSpawnerPool(pool)));
+            List<DungeonTheme.WeightedEntitySpec> shulkers =
+                    pool.stream().filter(mob -> mob.entity().equals("minecraft:shulker")).toList();
+            if (theme == DungeonTheme.END_CITY) {
+                helper.assertTrue(
+                        shulkers.size() == 1 && shulkers.getFirst().weight() == 3,
+                        "End City keeps its one shulker entry at weight 3, found "
+                                + describeSpawnerPool(pool));
+            } else {
+                helper.assertTrue(
+                        shulkers.isEmpty(),
+                        "%s must not spawn shulkers, found %s"
+                                .formatted(theme.getSerializedName(), describeSpawnerPool(pool)));
+            }
+            // The tiers add a veteran and a heavyweight: neither may be a shulker, so the count
+            // stays what the theme's own pool says at every floor.
+            for (DungeonTier tier : DungeonTier.values()) {
+                List<DungeonTheme.WeightedEntitySpec> tiered =
+                        DungeonMobTiers.pool(theme, tier.tier);
+                int shulkerWeight =
+                        tiered.stream()
+                                .filter(mob -> mob.entity().equals("minecraft:shulker"))
+                                .mapToInt(DungeonTheme.WeightedEntitySpec::weight)
+                                .sum();
+                helper.assertTrue(
+                        shulkerWeight == (theme == DungeonTheme.END_CITY ? 3 : 0),
+                        "%s at tier %d must have a shulker weight of %d, found %s"
+                                .formatted(
+                                        theme.getSerializedName(),
+                                        tier.tier,
+                                        theme == DungeonTheme.END_CITY ? 3 : 0,
+                                        describeSpawnerPool(tiered)));
+            }
+        }
+        helper.succeed();
+    }
+
+    /** A spawner pool as {@code [minecraft:zombiex4, ...]}, for a failure message. */
+    private static String describeSpawnerPool(List<DungeonTheme.WeightedEntitySpec> pool) {
+        return pool.stream().map(mob -> mob.entity() + "x" + mob.weight()).toList().toString();
+    }
+
+    /**
+     * A dungeon spawner rolls a wider pool the deeper the floor is: exactly the theme's own mobs at
+     * tiers 1 and 2, its veteran added from tier 3 and its heavyweight from tier 4, with the
+     * theme's own mobs never dropped, and the tier on every entry so the caps still read it.
+     */
+    public static void dungeonSpawnersScaleTheirPoolWithTheTier(GameTestHelper helper) {
+        RandomSource random = RandomSource.create(4242L);
+        for (DungeonTheme theme : DungeonTheme.values()) {
+            Map<String, Integer> base = new LinkedHashMap<>();
+            for (DungeonTheme.WeightedEntitySpec mob : theme.profile.spawnerMobs()) {
+                base.merge(mob.entity(), mob.weight(), Integer::sum);
+            }
+            String veteran = "minecraft:" + DungeonMobTiers.veteran(theme);
+            String heavyweight = "minecraft:" + DungeonMobTiers.heavyweight(theme);
+            for (int tier = 1; tier <= 5; tier++) {
+                CompoundTag tag = DungeonSpawners.spawnerTag(theme, tier, 1, random);
+                Map<String, Integer> potentials = spawnerPotentials(tag);
+                String where = "%s tier %d".formatted(theme.getSerializedName(), tier);
+                if (tier < DungeonMobTiers.VETERAN_TIER) {
+                    helper.assertTrue(
+                            potentials.equals(base),
+                            where + " must roll exactly the theme's own pool: " + potentials);
+                }
+                for (Map.Entry<String, Integer> mob : base.entrySet()) {
+                    helper.assertTrue(
+                            potentials.getOrDefault(mob.getKey(), 0) >= mob.getValue(),
+                            where
+                                    + " must still roll "
+                                    + mob.getKey()
+                                    + " at least "
+                                    + mob.getValue()
+                                    + " wide: "
+                                    + potentials);
+                }
+                int veteranWeight = base.getOrDefault(veteran, 0) + DungeonMobTiers.VETERAN_WEIGHT;
+                int heavyweightWeight =
+                        base.getOrDefault(heavyweight, 0) + DungeonMobTiers.HEAVYWEIGHT_WEIGHT;
+                if (tier >= DungeonMobTiers.VETERAN_TIER) {
+                    helper.assertTrue(
+                            potentials.getOrDefault(veteran, 0) >= veteranWeight,
+                            where
+                                    + " must roll its veteran "
+                                    + veteran
+                                    + " at weight "
+                                    + veteranWeight
+                                    + ": "
+                                    + potentials);
+                } else {
+                    helper.assertTrue(
+                            potentials.getOrDefault(veteran, 0) < veteranWeight,
+                            where
+                                    + " must not roll its veteran "
+                                    + veteran
+                                    + " yet: "
+                                    + potentials);
+                }
+                if (tier >= DungeonMobTiers.HEAVYWEIGHT_TIER) {
+                    helper.assertTrue(
+                            potentials.getOrDefault(heavyweight, 0) >= heavyweightWeight,
+                            where
+                                    + " must roll its heavyweight "
+                                    + heavyweight
+                                    + " at weight "
+                                    + heavyweightWeight
+                                    + ": "
+                                    + potentials);
+                } else {
+                    helper.assertTrue(
+                            potentials.getOrDefault(heavyweight, 0) < heavyweightWeight,
+                            where
+                                    + " must not roll its heavyweight "
+                                    + heavyweight
+                                    + " yet: "
+                                    + potentials);
+                }
+                helper.assertTrue(
+                        potentials.containsKey(spawnDataEntity(tag)),
+                        where + " must spawn from its own pool: " + spawnDataEntity(tag));
+                helper.assertTrue(
+                        spawnerPotentialsCarryTier(tag, Math.clamp(tier, 1, 5)),
+                        where + " must keep its tier on every spawn potential");
+            }
+        }
+        helper.succeed();
+    }
+
+    /** Whether every spawn potential carries {@code tier} in its entity tag. */
+    private static boolean spawnerPotentialsCarryTier(CompoundTag tag, int tier) {
+        ListTag entries = tag.getListOrEmpty("SpawnPotentials");
+        for (int index = 0; index < entries.size(); index++) {
+            int carried =
+                    entries.getCompoundOrEmpty(index)
+                            .getCompoundOrEmpty("data")
+                            .getCompoundOrEmpty("entity")
+                            .getIntOr(FusedDungeonProcessor.SPAWNER_TIER_TAG, 0);
+            if (carried != tier) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** A spawner tag's spawn potentials as {@code id -> weight}. */
+    private static Map<String, Integer> spawnerPotentials(CompoundTag tag) {
+        Map<String, Integer> potentials = new LinkedHashMap<>();
+        ListTag entries = tag.getListOrEmpty("SpawnPotentials");
+        for (int index = 0; index < entries.size(); index++) {
+            CompoundTag entry = entries.getCompoundOrEmpty(index);
+            String entity =
+                    entry.getCompoundOrEmpty("data")
+                            .getCompoundOrEmpty("entity")
+                            .getStringOr("id", "");
+            potentials.merge(entity, entry.getIntOr("weight", 0), Integer::sum);
+        }
+        return potentials;
+    }
+
+    /** The id a spawner tag spawns next. */
+    private static String spawnDataEntity(CompoundTag tag) {
+        return tag.getCompoundOrEmpty("SpawnData")
+                .getCompoundOrEmpty("entity")
+                .getStringOr("id", "");
+    }
+
+    /**
+     * A dungeon spawner's mobs carry the floor's tier on their body: the undead wear two more
+     * armour and move six percent faster on a top-tier floor than on the first, and about one
+     * skeleton in ten spawns on a tier-4 floor with Speed while none does on a tier-2 floor.
+     */
+    public static void dungeonSpawnerMobsGainFamilyTraitsByTier(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos spawner = darkSpawnerRoom(level, helper);
+        joinMockPlayer(helper, spawner.offset(1, 0, 0));
+        whenSpawnerTicks(helper, level, spawner, () -> familyTraits(helper, level, spawner));
+    }
+
+    /** Measures the traits of mobs a spawner rolls at the first and the last tier. */
+    private static void familyTraits(GameTestHelper helper, ServerLevel level, BlockPos spawner) {
+        double armourFirst = Double.MAX_VALUE;
+        double armourTop = Double.MAX_VALUE;
+        double speedFirst = Double.MAX_VALUE;
+        double speedTop = Double.MAX_VALUE;
+        for (int index = 0; index < 8; index++) {
+            Mob first = spawnFromSpawner(level, spawner, "minecraft:zombie", 1);
+            armourFirst = Math.min(armourFirst, first.getAttributeValue(Attributes.ARMOR));
+            speedFirst = Math.min(speedFirst, first.getAttributeValue(Attributes.MOVEMENT_SPEED));
+            Mob top = spawnFromSpawner(level, spawner, "minecraft:zombie", 5);
+            armourTop = Math.min(armourTop, top.getAttributeValue(Attributes.ARMOR));
+            speedTop = Math.min(speedTop, top.getAttributeValue(Attributes.MOVEMENT_SPEED));
+        }
+        helper.assertTrue(
+                armourTop >= armourFirst + 2.0,
+                "A tier-5 undead must wear 2 more armour than a tier-1 one: tier 1 "
+                        + armourFirst
+                        + ", tier 5 "
+                        + armourTop);
+        helper.assertTrue(
+                speedTop >= speedFirst * 1.05,
+                "A tier-5 undead must move 6% faster than a tier-1 one: tier 1 "
+                        + speedFirst
+                        + ", tier 5 "
+                        + speedTop);
+        // A mob read back from its saved data (a chunk reload) keeps the tier's mark. It has not
+        // ticked, so its worn gear has added nothing: only the base value and the mark are there.
+        Mob back = reloaded(level, spawnFromSpawner(level, spawner, "minecraft:zombie", 5));
+        helper.assertTrue(
+                back.getAttributeValue(Attributes.ARMOR)
+                        >= back.getAttribute(Attributes.ARMOR).getBaseValue() + 2.0,
+                "A tier-5 undead must keep its 2 more armour after a reload: base "
+                        + back.getAttribute(Attributes.ARMOR).getBaseValue()
+                        + ", now "
+                        + back.getAttributeValue(Attributes.ARMOR));
+        helper.assertTrue(
+                back.getAttributeValue(Attributes.MOVEMENT_SPEED)
+                        >= back.getAttribute(Attributes.MOVEMENT_SPEED).getBaseValue() * 1.05,
+                "A tier-5 undead must keep its 6% more speed after a reload: base "
+                        + back.getAttribute(Attributes.MOVEMENT_SPEED).getBaseValue()
+                        + ", now "
+                        + back.getAttributeValue(Attributes.MOVEMENT_SPEED));
+
+        int sped = 0;
+        for (int index = 0; index < 100; index++) {
+            if (spawnFromSpawner(level, spawner, "minecraft:skeleton", 4)
+                    .hasEffect(MobEffects.SPEED)) {
+                sped++;
+            }
+        }
+        helper.assertTrue(
+                sped >= 2 && sped <= 30,
+                "About one skeleton in ten must spawn with Speed at tier 4, found "
+                        + sped
+                        + " of 100");
+
+        int spedEarly = 0;
+        for (int index = 0; index < 20; index++) {
+            if (spawnFromSpawner(level, spawner, "minecraft:skeleton", 2)
+                    .hasEffect(MobEffects.SPEED)) {
+                spedEarly++;
+            }
+        }
+        helper.assertTrue(
+                spedEarly == 0,
+                "No skeleton may spawn with Speed at tier 2, found " + spedEarly + " of 20");
+        helper.succeed();
+    }
+
+    /**
+     * One spawner mob in twelve is an elite from tier 3: half again the health, two more armour, a
+     * name and one potion effect, and it pays out twice the experience and an extra roll of its
+     * theme's hallway loot. Below tier 3 there are none.
+     */
+    public static void dungeonSpawnersRollElitesFromTheThirdTier(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos spawner = darkSpawnerRoom(level, helper);
+        ServerPlayer player = joinMockPlayer(helper, spawner.offset(1, 0, 0));
+        whenSpawnerTicks(helper, level, spawner, () -> eliteRolls(helper, level, spawner, player));
+    }
+
+    /**
+     * The room the spawner tests share must let the tallest and widest dungeon mob spawn, or a test
+     * that needs one fails by chance: a spawner picks its position at random around itself, and in
+     * a room whose ceiling sits just above a wither skeleton's head most of the picks collide.
+     */
+    public static void dungeonSpawnerRoomSpawnsTheTallestMobEveryTime(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos spawner = darkSpawnerRoom(level, helper);
+        joinMockPlayer(helper, spawner.offset(1, 0, 0));
+        whenSpawnerTicks(
+                helper,
+                level,
+                spawner,
+                () -> {
+                    int trials = 200;
+                    int missed = 0;
+                    for (int trial = 0; trial < trials; trial++) {
+                        try {
+                            spawnFromSpawner(level, spawner, "minecraft:wither_skeleton", 3);
+                        } catch (AssertionError neverSpawned) {
+                            missed++;
+                        }
+                    }
+                    helper.assertTrue(
+                            missed == 0,
+                            "A spawner room must spawn a wither skeleton every time, but "
+                                    + missed
+                                    + " of "
+                                    + trials
+                                    + " spawners never did");
+                    helper.succeed();
+                });
+    }
+
+    /** Counts the elites a tier-3 spawner rolls, then kills one and looks at what it left. */
+    private static void eliteRolls(
+            GameTestHelper helper, ServerLevel level, BlockPos spawner, ServerPlayer player) {
+        DungeonTheme theme = DungeonTheme.find("cobblestone").orElseThrow();
+        double plainHealth = 0.0;
+        double plainArmour = 0.0;
+        int elites = 0;
+        String eliteProblem = null;
+        for (int index = 0; index < 120; index++) {
+            Mob zombie = spawnFromSpawner(level, spawner, "minecraft:zombie", 3, theme);
+            if (DungeonMobEffects.elite(zombie)) {
+                elites++;
+                if (eliteProblem == null) {
+                    eliteProblem = eliteProblem(zombie, plainHealth, plainArmour);
+                    if (eliteProblem.isEmpty()) {
+                        // A mob read back from its data has not ticked yet, so its worn gear has
+                        // not added its armour: only the base value and the elite's own are there.
+                        Mob back = reloaded(level, zombie);
+                        eliteProblem =
+                                eliteProblem(
+                                        back,
+                                        plainHealth,
+                                        back.getAttribute(Attributes.ARMOR).getBaseValue());
+                        if (!eliteProblem.isEmpty()) {
+                            eliteProblem = "After a reload: " + eliteProblem;
+                        }
+                    }
+                }
+            } else {
+                plainHealth = zombie.getMaxHealth();
+                plainArmour = zombie.getAttributeValue(Attributes.ARMOR);
+            }
+        }
+        helper.assertTrue(
+                elites >= 2 && elites <= 25,
+                "About one spawner mob in twelve must be an elite from tier 3, found "
+                        + elites
+                        + " of 120");
+        helper.assertTrue(eliteProblem != null, "A tier-3 spawner must roll at least one elite");
+        helper.assertTrue(eliteProblem.isEmpty(), eliteProblem);
+
+        int early = 0;
+        for (int index = 0; index < 60; index++) {
+            if (DungeonMobEffects.elite(
+                    spawnFromSpawner(level, spawner, "minecraft:zombie", 2, theme))) {
+                early++;
+            }
+        }
+        helper.assertTrue(early == 0, "No tier-2 spawner mob may be an elite, found " + early);
+        int unthemed = 0;
+        for (int index = 0; index < 60; index++) {
+            if (DungeonMobEffects.elite(spawnFromSpawner(level, spawner, "minecraft:zombie", 3))) {
+                unthemed++;
+            }
+        }
+        helper.assertTrue(
+                unthemed == 0,
+                "A spawner that names no theme must roll no elite, found " + unthemed);
+
+        int plainXp = experienceOfAKill(level, spawner, player, theme, false);
+        int eliteXp = experienceOfAKill(level, spawner, player, theme, true);
+        helper.assertTrue(
+                plainXp > 0 && eliteXp == plainXp * 2,
+                "An elite must pay twice the experience of the same mob: plain "
+                        + plainXp
+                        + ", elite "
+                        + eliteXp);
+
+        Mob elite = spawnElite(level, spawner, theme, true);
+        for (ItemEntity leftover :
+                level.getEntitiesOfClass(ItemEntity.class, spawnerArea(spawner))) {
+            leftover.discard();
+        }
+        int itemsBefore = level.getEntitiesOfClass(ItemEntity.class, spawnerArea(spawner)).size();
+        DungeonElites.onDeath(level, elite, level.damageSources().playerAttack(player));
+        int itemsAfter = level.getEntitiesOfClass(ItemEntity.class, spawnerArea(spawner)).size();
+        helper.assertTrue(
+                itemsBefore == 0 && itemsAfter == 0,
+                "An elite not killed by a player must leave no extra loot: items "
+                        + itemsBefore
+                        + " -> "
+                        + itemsAfter);
+        elite.hurtServer(level, level.damageSources().playerAttack(player), 1000.0F);
+        itemsAfter = level.getEntitiesOfClass(ItemEntity.class, spawnerArea(spawner)).size();
+        helper.assertTrue(
+                itemsAfter >= 3,
+                "An elite killed by a player must leave its theme's extra loot roll, found "
+                        + itemsAfter
+                        + " item stacks");
+
+        // A spawner never runs out, so it pays its loot only for so many elites.
+        DungeonElites.clear();
+        // The cap is three kills (docs/GAMEPLAY.md), written out here so that raising the constant
+        // is a decision this test notices.
+        helper.assertTrue(
+                DungeonElites.LOOT_KILLS_PER_SPAWNER == 3,
+                "A spawner pays its elite loot for three kills, not "
+                        + DungeonElites.LOOT_KILLS_PER_SPAWNER);
+        for (int kill = 1; kill <= 5; kill++) {
+            int stacks = itemsLeftByAKill(level, spawner, player, theme);
+            boolean pays = kill <= 3;
+            helper.assertTrue(
+                    pays ? stacks >= 3 : stacks == 0,
+                    "Elite kill "
+                            + kill
+                            + " of one spawner must "
+                            + (pays
+                                    ? "leave its loot roll"
+                                    : "leave no loot (the spawner's cap is "
+                                            + DungeonElites.LOOT_KILLS_PER_SPAWNER
+                                            + ")")
+                            + ", but left "
+                            + stacks
+                            + " item stacks");
+        }
+
+        // Each spawner has its own three: a neighbour that never paid still pays, and stops at
+        // three as well, while the first spawner stays spent.
+        // (one block up, so that its mobs and loot stay inside this test's own room)
+        BlockPos neighbour = spawner.above();
+        for (int kill = 1; kill <= 4; kill++) {
+            int stacks = itemsLeftByAKill(level, neighbour, player, theme);
+            helper.assertTrue(
+                    kill <= 3 ? stacks >= 3 : stacks == 0,
+                    "Elite kill "
+                            + kill
+                            + " of a second spawner must "
+                            + (kill <= 3 ? "leave its own loot roll" : "leave no loot")
+                            + ", but left "
+                            + stacks
+                            + " item stacks");
+        }
+        // The second spawner's block fills the cell the first one spawns into: take it away.
+        level.setBlock(neighbour, Blocks.AIR.defaultBlockState(), 3);
+        int spent = itemsLeftByAKill(level, spawner, player, theme);
+        helper.assertTrue(
+                spent == 0,
+                "The first spawner's budget must stay spent after the second's kills, but left "
+                        + spent
+                        + " item stacks");
+
+        // A run that ended takes its budget with it: the next level to pay drops it, and only it.
+        // Another live level with a spent budget (a second run in progress) keeps its budget.
+        DungeonElites.clear();
+        MinecraftServer server = level.getServer();
+        ResourceKey<Level> other = null;
+        for (ResourceKey<Level> key : server.levelKeys()) {
+            if (!key.equals(level.dimension())) {
+                other = key;
+                break;
+            }
+        }
+        helper.assertTrue(other != null, "The server must have a second live level");
+        for (int kill = 1; kill <= DungeonElites.LOOT_KILLS_PER_SPAWNER; kill++) {
+            helper.assertTrue(
+                    DungeonElites.takeLootKill(server, other, 1L),
+                    "Kill " + kill + " of the other live level must pay");
+        }
+        ResourceKey<Level> ended =
+                ResourceKey.create(Registries.DIMENSION, ProceduralDungeon.of("run_that_ended"));
+        helper.assertTrue(server.getLevel(ended) == null, "The ended run's level must not exist");
+        DungeonElites.takeLootKill(server, ended, 1L);
+        DungeonElites.takeLootKill(server, level.dimension(), 1L);
+        helper.assertTrue(
+                DungeonElites.paidLevels() == 2,
+                "A level that no longer exists must lose its loot budget and a live one must"
+                        + " keep it: 2 levels (the test's and the other live one) should have one, but "
+                        + DungeonElites.paidLevels()
+                        + " do");
+        helper.assertTrue(
+                !DungeonElites.takeLootKill(server, other, 1L),
+                "A live level's spent budget must survive another level's sweep");
+
+        // A spawn that never happens fails its test; it must not end the server.
+        Throwable spawnFailure = null;
+        try {
+            spawnFromSpawner(level, spawner, "minecraft:no_such_mob", 3, theme);
+        } catch (Throwable thrown) {
+            spawnFailure = thrown;
+        }
+        helper.assertTrue(spawnFailure != null, "A mob that does not exist must not spawn");
+        helper.assertTrue(
+                spawnFailure instanceof Exception,
+                "A spawn that never happens must throw an exception the framework handles, not "
+                        + spawnFailure.getClass().getSimpleName());
+
+        // The embedder chooses the table: BM rolls its own lean tables instead of the hallway's.
+        DungeonElites.clear();
+        List<ResourceKey<LootTable>> proposed = new ArrayList<>();
+        ProceduralDungeonApi.eliteLoot(
+                (where, table) -> {
+                    proposed.add(table);
+                    return ResourceKey.create(
+                            Registries.LOOT_TABLE, ProceduralDungeon.of("no_such_elite_table"));
+                });
+        int redirected;
+        try {
+            redirected = itemsLeftByAKill(level, spawner, player, theme);
+        } finally {
+            ProceduralDungeonApi.eliteLoot((where, table) -> table);
+        }
+        helper.assertTrue(
+                proposed.size() == 1
+                        && proposed.getFirst()
+                                .identifier()
+                                .equals(ProceduralDungeon.of("hallway_loot/cobblestone/tier_3")),
+                "The redirect must be offered the elite's hallway table once, was offered "
+                        + proposed);
+        helper.assertTrue(
+                redirected == 0,
+                "An elite must roll the table the redirect returns, but left "
+                        + redirected
+                        + " item stacks from a table that does not exist");
+        helper.succeed();
+    }
+
+    /**
+     * The item stacks the extra loot of a player's kill of one elite of {@code theme} from {@code
+     * spawner} leaves. The elite's own drops (a zombie's rotten flesh) are not counted: the kill is
+     * reported to {@link DungeonElites} directly, as the death hook does.
+     */
+    private static int itemsLeftByAKill(
+            ServerLevel level, BlockPos spawner, ServerPlayer player, DungeonTheme theme) {
+        Mob elite = spawnElite(level, spawner, theme, true);
+        for (ItemEntity leftover :
+                level.getEntitiesOfClass(ItemEntity.class, spawnerArea(spawner))) {
+            leftover.discard();
+        }
+        elite.setLastHurtByPlayer(player, 100);
+        DungeonElites.onDeath(level, elite, level.damageSources().playerAttack(player));
+        return level.getEntitiesOfClass(ItemEntity.class, spawnerArea(spawner)).size();
+    }
+
+    /** {@code mob} as it comes back from a chunk save and load: a new entity read from its data. */
+    static Mob reloaded(ServerLevel level, Mob mob) {
+        TagValueOutput output =
+                TagValueOutput.createWithContext(
+                        new ProblemReporter.Collector(), level.registryAccess());
+        mob.saveWithoutId(output);
+        return (Mob)
+                EntityType.create(
+                                mob.getType(),
+                                TagValueInput.create(
+                                        new ProblemReporter.Collector(),
+                                        level.registryAccess(),
+                                        output.buildResult()),
+                                level,
+                                EntitySpawnReason.LOAD)
+                        .orElseThrow();
+    }
+
+    /** Empty when {@code elite} has every mark an elite carries, or what is missing. */
+    private static String eliteProblem(Mob elite, double plainHealth, double plainArmour) {
+        if (elite.getMaxHealth() < plainHealth * 1.5) {
+            return "An elite must have half again the health: plain "
+                    + plainHealth
+                    + ", elite "
+                    + elite.getMaxHealth();
+        }
+        if (elite.getAttributeValue(Attributes.ARMOR) < plainArmour + 2.0) {
+            return "An elite must wear 2 more armour: plain "
+                    + plainArmour
+                    + ", elite "
+                    + elite.getAttributeValue(Attributes.ARMOR);
+        }
+        if (!elite.hasCustomName()) {
+            return "An elite must carry its own name";
+        }
+        if (!elite.hasEffect(MobEffects.SPEED)
+                && !elite.hasEffect(MobEffects.STRENGTH)
+                && !elite.hasEffect(MobEffects.RESISTANCE)) {
+            return "An elite must carry one of Speed, Strength or Resistance";
+        }
+        return "";
+    }
+
+    /**
+     * Spawns zombies until one is (or is not) an elite, with no gear and grown up so its experience
+     * is the same every time.
+     */
+    private static Mob spawnElite(
+            ServerLevel level, BlockPos spawner, DungeonTheme theme, boolean elite) {
+        for (int attempt = 0; attempt < 400; attempt++) {
+            Mob zombie = spawnFromSpawner(level, spawner, "minecraft:zombie", 3, theme);
+            if (DungeonMobEffects.elite(zombie) == elite) {
+                zombie.setBaby(false);
+                for (EquipmentSlot slot : EquipmentSlot.values()) {
+                    zombie.setItemSlot(slot, ItemStack.EMPTY);
+                }
+                return zombie;
+            }
+        }
+        throw new IllegalStateException(
+                "No " + (elite ? "elite" : "plain") + " zombie in 400 spawns");
+    }
+
+    /** The experience a player's kill of one gearless zombie leaves, as the player collects it. */
+    private static int experienceOfAKill(
+            ServerLevel level,
+            BlockPos spawner,
+            ServerPlayer player,
+            DungeonTheme theme,
+            boolean elite) {
+        Mob zombie = spawnElite(level, spawner, theme, elite);
+        for (ExperienceOrb orb :
+                level.getEntitiesOfClass(ExperienceOrb.class, spawnerArea(spawner))) {
+            orb.discard();
+        }
+        zombie.hurtServer(level, level.damageSources().playerAttack(player), 1000.0F);
+        // Orbs of one value merge into one orb with a count, so the points are read the way the
+        // player collects them: one touch at a time until the orb is gone.
+        int before = player.totalExperience;
+        for (ExperienceOrb orb :
+                level.getEntitiesOfClass(ExperienceOrb.class, spawnerArea(spawner))) {
+            while (!orb.isRemoved()) {
+                player.takeXpDelay = 0;
+                orb.playerTouch(player);
+            }
+        }
+        return player.totalExperience - before;
+    }
+
+    /** Waits for the placed boss room's guardian, then fights it. */
+    private static void startFight(
+            GameTestHelper helper, BoundingBox room, int ticksLeft, boolean kiting) {
+        ServerLevel level = helper.getLevel();
+        List<Mob> guardians =
+                level.getEntitiesOfClass(
+                        Mob.class,
+                        AABB.of(room),
+                        mob -> mob.entityTags().contains(DungeonGuardian.TAG));
+        if (guardians.isEmpty()) {
+            helper.assertTrue(ticksLeft > 0, "The boss room must spawn its guardian");
+            helper.runAfterDelay(1, () -> startFight(helper, room, ticksLeft - 1, kiting));
+            return;
+        }
+        Mob guardian = guardians.getFirst();
+        BlockPos corner = cornerOfRoom(level, DungeonGuardian.home(guardian).orElseThrow());
+        guardian.teleportTo(corner.getX() + 0.5, corner.getY(), corner.getZ() + 0.5);
+        guardian.setDeltaMovement(Vec3.ZERO);
+        ServerPlayer player = GameTestPlayers.mockSurvivalPlayerInLevel(helper);
+        // A mob refuses to attack a player in a peaceful level or an invulnerable one, and both a
+        // GameTest level's difficulty and a mock player's abilities can be either.
+        level.getServer().setDifficulty(Difficulty.NORMAL, true);
+        player.getAbilities().invulnerable = false;
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DIAMOND_SWORD));
+        player.teleportTo(
+                corner.getX() + 0.5 + (kiting ? 2.8 : 2.7), corner.getY(), corner.getZ() + 0.5);
+        guardian.setTarget(player);
+        level.setChunkForced(corner.getX() >> 4, corner.getZ() >> 4, true);
+        beginFightWhenVulnerable(helper, guardian, player, corner, kiting, 0);
+    }
+
+    /**
+     * Waits out the join invulnerability a mock player carries: a player whose client never loads
+     * is invulnerable to every damage source for the 60 ticks after it joins ({@code
+     * ServerPlayer#isInvulnerableTo} refuses while {@code hasClientLoaded} is false), and a fight
+     * begun inside that window would measure a player no real fight ever faces. The guardian is not
+     * ticked while the harness waits, so it holds the corner it was put in.
+     */
+    private static void beginFightWhenVulnerable(
+            GameTestHelper helper,
+            Mob guardian,
+            ServerPlayer player,
+            BlockPos corner,
+            boolean kiting,
+            int waited) {
+        if (!player.connection.hasClientLoaded()) {
+            helper.assertTrue(waited < 100, "The mock player never became vulnerable");
+            helper.runAfterDelay(
+                    1,
+                    () ->
+                            beginFightWhenVulnerable(
+                                    helper, guardian, player, corner, kiting, waited + 1));
+            return;
+        }
+        new CornerFight(guardian, player, corner, kiting).tick(helper);
+    }
+
+    /** A room's inner corner: walk west, then north, while the floor ahead is open air. */
+    private static BlockPos cornerOfRoom(ServerLevel level, BlockPos from) {
+        BlockPos corner = from;
+        for (int step = 0; step < 32 && openStandingCell(level, corner.west()); step++) {
+            corner = corner.west();
+        }
+        for (int step = 0; step < 32 && openStandingCell(level, corner.north()); step++) {
+            corner = corner.north();
+        }
+        return corner;
+    }
+
+    /** Whether a mob of ordinary height can stand in {@code feet}. */
+    private static boolean openStandingCell(ServerLevel level, BlockPos feet) {
+        return level.getBlockState(feet).isAir() && level.getBlockState(feet.above()).isAir();
+    }
+
+    /**
+     * The owner's fight: a player holds just outside the guardian's own reach and hits it while the
+     * guardian is backed into a corner, giving ground as the guardian closes.
+     */
+    private static final class CornerFight {
+        /** Ticks of fighting before the test gives up. */
+        private static final int LIMIT = 380;
+
+        /**
+         * Ticks before a kiting fight gives up: the shockwave answers the third hit, at about tick
+         * 40, so this ends well inside the test's own deadline when nothing answers.
+         */
+        private static final int KITING_LIMIT = 120;
+
+        /** Ticks between full-charge sword hits: a sword's 0.625 s attack cooldown, rounded up. */
+        private static final int HIT_INTERVAL = 13;
+
+        /** The player's sword reach, so a hit is always one a real player could land. */
+        private static final double REACH = 3.0;
+
+        /** Distance from the guardian at which the player gives ground. */
+        private static final double STANDING_DISTANCE = 2.7;
+
+        /** Ground given per tick once the guardian is closer than the player wants. */
+        private static final double STEP_BACK = 0.3;
+
+        /** How far a pinned guardian may drift from its corner before the harness puts it back. */
+        private static final double PIN_TOLERANCE = 0.4;
+
+        /** How far from the corner the player may retreat before the room's far wall stops them. */
+        private static final double ROOM_REACH = 7.5;
+
+        /**
+         * One hit of a diamond sword: its 7 total attack damage. The mock player's own attack
+         * attributes and charge state are not part of what this test measures, so the hit is
+         * applied as the damage and knockback {@code Player.attack} produces.
+         */
+        private static final float PLAYER_DAMAGE = 7.0F;
+
+        /** The extra knock a sprinting full-charge hit adds on top of the base 0.4. */
+        private static final double SPRINT_EXTRA = 0.5;
+
+        private final Mob guardian;
+        private final ServerPlayer player;
+        private final BlockPos corner;
+        private final boolean kiting;
+        private final Vec3 start;
+        private final float startingPlayerHealth;
+        private final double startingGuardianHealth;
+        private int ticks;
+        private int hits;
+        private int firstPlayerHitTick = -1;
+        private int lastTickCount = -1;
+        private boolean manualTick;
+        private boolean targeted;
+        private double closest = Double.MAX_VALUE;
+        private double moved = 0.0;
+        private double distanceAtHit = -1.0;
+
+        CornerFight(Mob guardian, ServerPlayer player, BlockPos corner, boolean kiting) {
+            this.guardian = guardian;
+            this.player = player;
+            this.corner = corner;
+            this.kiting = kiting;
+            this.start = guardian.position();
+            this.startingPlayerHealth = player.getHealth();
+            this.startingGuardianHealth = guardian.getHealth();
+        }
+
+        void tick(GameTestHelper helper) {
+            ticks++;
+            // Tick the guardian only when the level did not. A GameTest level ticks an entity only
+            // where its own chunk tickets make the position entity-ticking, and a fight driven
+            // twice as fast -- or not at all, so the guardian's damage cooldown never runs down and
+            // its hits are refused -- would not measure a server's behaviour. Read from tickCount
+            // on every tick, because whether the level ticks it changes as chunks load.
+            manualTick = lastTickCount < 0 || guardian.tickCount <= lastTickCount;
+            lastTickCount = guardian.tickCount;
+            if (manualTick) {
+                guardian.tick();
+            }
+            targeted |= guardian.getTarget() == player;
+            moved = Math.max(moved, start.distanceTo(guardian.position()));
+            double distance = player.distanceTo(guardian);
+            closest = Math.min(closest, distance);
+            if (firstPlayerHitTick < 0 && player.getHealth() < startingPlayerHealth) {
+                firstPlayerHitTick = ticks;
+                distanceAtHit = distance;
+            }
+            if (firstPlayerHitTick >= 0 || !guardian.isAlive() || ticks >= limit()) {
+                finish(helper);
+                return;
+            }
+            if (guardian.getTarget() == null) {
+                guardian.setTarget(player);
+            }
+            if (kiting) {
+                pinGuardianToCorner();
+                if (ticks % HIT_INTERVAL == 0) {
+                    hit(helper);
+                }
+            } else if (distance <= REACH) {
+                if (ticks % HIT_INTERVAL == 0) {
+                    hit(helper);
+                } else if (distance < STANDING_DISTANCE) {
+                    giveGround();
+                }
+            }
+            helper.runAfterDelay(1, () -> tick(helper));
+        }
+
+        /**
+         * Keeps the guardian where the party pinned it, in the corner it was knocked into: the
+         * owner's exploit is a party that holds a guardian in a corner and hits it from outside its
+         * reach, so the fight must not turn into a chase the harness wins by accident. The player
+         * stands {@link #STANDING_DISTANCE} blocks out and never closes.
+         */
+        private void pinGuardianToCorner() {
+            if (guardian.position().distanceTo(Vec3.atBottomCenterOf(corner)) <= PIN_TOLERANCE) {
+                return;
+            }
+            guardian.teleportTo(corner.getX() + 0.5, corner.getY(), corner.getZ() + 0.5);
+            guardian.setDeltaMovement(Vec3.ZERO);
+        }
+
+        /** Ticks this fight runs before it gives up. */
+        private int limit() {
+            return kiting ? KITING_LIMIT : LIMIT;
+        }
+
+        /**
+         * One sprinting, full-charge sword hit: the damage through the normal hurt path, whose own
+         * knockback is the base 0.4, then the extra half block a sprint hit adds.
+         */
+        private void hit(GameTestHelper helper) {
+            DamageSource source = helper.getLevel().damageSources().playerAttack(player);
+            double dx = player.getX() - guardian.getX();
+            double dz = player.getZ() - guardian.getZ();
+            guardian.hurtServer(helper.getLevel(), source, PLAYER_DAMAGE);
+            guardian.knockback(SPRINT_EXTRA, dx, dz, source, PLAYER_DAMAGE, true);
+            hits++;
+        }
+
+        /** Steps away from the guardian, as a player holding max reach does, up to the far wall. */
+        private void giveGround() {
+            double x = player.getX() + STEP_BACK;
+            if (x > corner.getX() + 0.5 + ROOM_REACH) {
+                return;
+            }
+            player.teleportTo(x, player.getY(), player.getZ());
+        }
+
+        private void finish(GameTestHelper helper) {
+            double damageTaken = startingGuardianHealth - guardian.getHealth();
+            String measurement =
+                    "guardian="
+                            + guardian.getType().toShortString()
+                            + " ticks="
+                            + ticks
+                            + " hits="
+                            + hits
+                            + " guardianDamageTaken="
+                            + Math.round(damageTaken)
+                            + " guardianHealthLeft="
+                            + Math.round(guardian.getHealth())
+                            + " firstPlayerHitTick="
+                            + firstPlayerHitTick
+                            + " levelTickedManually="
+                            + manualTick
+                            + " closest="
+                            + String.format(Locale.ROOT, "%.2f", closest)
+                            + " moved="
+                            + String.format(Locale.ROOT, "%.2f", moved)
+                            + " targeted="
+                            + targeted
+                            + " distanceAtHit="
+                            + String.format(Locale.ROOT, "%.2f", distanceAtHit)
+                            + " playerHealth="
+                            + Math.round(player.getHealth());
+            ProceduralDungeon.LOGGER.info("cornered_guardian_fight {}", measurement);
+            if (kiting) {
+                helper.assertTrue(
+                        distanceAtHit >= 2.0,
+                        "A guardian hit from "
+                                + STANDING_DISTANCE
+                                + " blocks must answer with its shockwave, but the player took no"
+                                + " damage from outside its reach in "
+                                + ticks
+                                + " ticks: "
+                                + measurement);
+            } else {
+                helper.assertTrue(
+                        firstPlayerHitTick >= 0,
+                        "A guardian driven into a corner and hit from outside its own reach must still"
+                                + " fight back, but it dealt no damage in "
+                                + ticks
+                                + " ticks: "
+                                + measurement);
+            }
+            helper.succeed();
+        }
+    }
+
+    /**
+     * Each guardian ignores the share of a knock its kind sets: the boss all of it, so a party
+     * cannot shove it into a corner, and the miniboss four fifths.
+     */
+    public static void guardiansIgnoreTheirKindsKnockback(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos base = helper.absolutePos(BlockPos.ZERO).offset(4096, 0, 4096);
+        for (DungeonGuardian kind : DungeonGuardian.values()) {
+            Mob guardian =
+                    kind.spawn(level, base, Rotation.NONE, 1)
+                            .orElseThrow(() -> new AssertionError("A " + kind + " must spawn"));
+            double resistance = guardian.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE);
+            helper.assertTrue(
+                    resistance == kind.knockbackResistance(),
+                    "A "
+                            + kind
+                            + " must ignore "
+                            + kind.knockbackResistance()
+                            + " of a knock, got "
+                            + resistance);
+            guardian.discard();
+        }
+        helper.assertTrue(
+                DungeonGuardian.BOSS.knockbackResistance() == 1.0
+                        && DungeonGuardian.MINIBOSS.knockbackResistance() == 0.8,
+                "The boss must ignore all knockback and the miniboss four fifths");
         helper.succeed();
     }
 
@@ -2611,12 +3695,12 @@ public final class DungeonGameTestSuite {
      */
     public static void dungeonSpawnerMobsCarryVanillaGear(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        BlockPos spawner =
-                darkSpawnerRoom(level, helper.absolutePos(BlockPos.ZERO).offset(0, 4, 0));
+        BlockPos spawner = darkSpawnerRoom(level, helper);
         ServerPlayer player = joinMockPlayer(helper, spawner.offset(1, 0, 0));
         // The light engine and the block entities settle over the next ticks, so the room is dark
         // and the spawner is live before the spawn path runs.
-        helper.runAfterDelay(3, () -> gearFromSpawners(helper, level, spawner, player));
+        whenSpawnerTicks(
+                helper, level, spawner, () -> gearFromSpawners(helper, level, spawner, player));
     }
 
     private static void gearFromSpawners(
@@ -2721,7 +3805,8 @@ public final class DungeonGameTestSuite {
         BlockPos spawner =
                 darkSpawnerRoom(level, helper.absolutePos(BlockPos.ZERO).offset(512, 4, 512));
         ServerPlayer player = joinMockPlayer(helper, spawner.offset(1, 0, 0));
-        helper.runAfterDelay(3, () -> armouredZombies(helper, level, spawner, player));
+        whenSpawnerTicks(
+                helper, level, spawner, () -> armouredZombies(helper, level, spawner, player));
     }
 
     private static void armouredZombies(
@@ -2743,6 +3828,11 @@ public final class DungeonGameTestSuite {
                 "A tier 5 spawner must scale the dungeon's armour rolls, none of 100 zombies wore any");
         leaveMockPlayers(helper, player);
         helper.succeed();
+    }
+
+    /** The room at the test's own origin, one block above it. */
+    private static BlockPos darkSpawnerRoom(ServerLevel level, GameTestHelper helper) {
+        return darkSpawnerRoom(level, helper.absolutePos(BlockPos.ZERO).offset(0, 4, 0));
     }
 
     /**
@@ -2773,17 +3863,65 @@ public final class DungeonGameTestSuite {
         return center;
     }
 
+    /** How long a spawner test waits for its room's chunk to tick entities. */
+    private static final long SPAWNER_CHUNK_WAIT_NANOS = 90_000_000_000L;
+
+    /**
+     * Runs {@code action} once the chunk of a spawner room ticks its entities. A spawner does not
+     * spawn in a chunk that does not, and how soon that happens depends on the host's load. The
+     * wait is bounded in wall-clock time, not ticks: a stalled server catches up by running dozens
+     * of ticks back to back, which burns a tick budget without giving the chunk's loading any time.
+     * The test's own tick limit sits far above what the wait can use.
+     */
+    private static void whenSpawnerTicks(
+            GameTestHelper helper, ServerLevel level, BlockPos spawner, Runnable action) {
+        long deadline = System.nanoTime() + SPAWNER_CHUNK_WAIT_NANOS;
+        helper.runAfterDelay(3, () -> awaitEntityTicking(helper, level, spawner, action, deadline));
+    }
+
+    private static void awaitEntityTicking(
+            GameTestHelper helper,
+            ServerLevel level,
+            BlockPos spawner,
+            Runnable action,
+            long deadline) {
+        if (level.isPositionEntityTicking(spawner)) {
+            action.run();
+            return;
+        }
+        helper.assertTrue(
+                System.nanoTime() < deadline,
+                "The spawner room's chunk never began ticking entities: loaded="
+                        + (level.getChunkSource()
+                                        .getChunkNow(spawner.getX() >> 4, spawner.getZ() >> 4)
+                                != null)
+                        + ", forced="
+                        + level.getForceLoadedChunks()
+                                .contains(
+                                        net.minecraft.world.level.ChunkPos.pack(
+                                                spawner.getX() >> 4, spawner.getZ() >> 4)));
+        helper.runAfterDelay(1, () -> awaitEntityTicking(helper, level, spawner, action, deadline));
+    }
+
     /**
      * Spawns one mob from a dungeon spawner exactly as the dungeon builds it, with its delays and
      * range shortened so the test need not wait ticks. Leftover mobs of an earlier spawn are
-     * discarded first, so the returned mob is always the one this call spawned.
+     * discarded first, so the returned mob is always the one this call spawned. A spawn that never
+     * happens throws an exception, not an error: the game test framework fails the one test for an
+     * exception from a scheduled callback, but an error ends the whole server.
      */
     private static Mob spawnFromSpawner(ServerLevel level, BlockPos pos, String entity, int tier) {
+        return spawnFromSpawner(level, pos, entity, tier, null);
+    }
+
+    /** As above, for a spawner that names {@code theme}, as every dungeon spawner does. */
+    private static Mob spawnFromSpawner(
+            ServerLevel level, BlockPos pos, String entity, int tier, DungeonTheme theme) {
         for (Mob leftover : level.getEntitiesOfClass(Mob.class, spawnerArea(pos))) {
             leftover.discard();
         }
         EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.parse(entity));
-        CompoundTag tag = DungeonSpawners.spawnerTag(Identifier.parse(entity), tier, 1);
+        CompoundTag tag = DungeonSpawners.spawnerTag(Identifier.parse(entity), tier, 1, theme);
         tag.putInt("MinSpawnDelay", 0);
         tag.putInt("MaxSpawnDelay", 0);
         tag.putInt("SpawnCount", 1);
@@ -2792,7 +3930,7 @@ public final class DungeonGameTestSuite {
         tag.putInt("RequiredPlayerRange", 64);
         level.setBlock(pos, Blocks.SPAWNER.defaultBlockState(), 3);
         if (!(level.getBlockEntity(pos) instanceof SpawnerBlockEntity spawner)) {
-            throw new AssertionError("A spawner block must have a spawner block entity");
+            throw new IllegalStateException("A spawner block must have a spawner block entity");
         }
         spawner.loadWithComponents(
                 TagValueInput.create(new ProblemReporter.Collector(), level.registryAccess(), tag));
@@ -2804,7 +3942,7 @@ public final class DungeonGameTestSuite {
                 }
             }
         }
-        throw new AssertionError(
+        throw new IllegalStateException(
                 "The dungeon spawner never spawned "
                         + entity
                         + ": players="
