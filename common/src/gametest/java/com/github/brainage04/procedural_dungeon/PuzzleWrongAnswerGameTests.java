@@ -824,7 +824,8 @@ public final class PuzzleWrongAnswerGameTests {
                                         Optional.empty(),
                                         Optional.empty())),
                         Map.of(),
-                        List.of());
+                        "",
+                        false);
         BlockPos pos = new BlockPos(1, 3, 9);
         StructurePlaceSettings settings = new StructurePlaceSettings();
         StructureTemplate.StructureBlockInfo wall =
@@ -1151,7 +1152,7 @@ public final class PuzzleWrongAnswerGameTests {
         ServerLevel level = helper.getLevel();
         FusedDungeonProcessor everythingRots =
                 new FusedDungeonProcessor(
-                        List.of(), List.of(), 0.0F, -1.0F, Optional.empty(), Map.of(), List.of());
+                        List.of(), List.of(), 0.0F, -1.0F, Optional.empty(), Map.of(), "", false);
         BlockPos pos = new BlockPos(1, 3, 9);
         StructurePlaceSettings settings = new StructurePlaceSettings();
         List<String> faults = new ArrayList<>();
