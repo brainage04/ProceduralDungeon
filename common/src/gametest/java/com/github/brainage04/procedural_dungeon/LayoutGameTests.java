@@ -782,8 +782,9 @@ public final class LayoutGameTests {
      * for the guardian fights, and a bigger room leaves a deep floor less space: tier 5 at depth 20
      * failed to plan 38 of 2,000 times before (95d181a0, 1.9%) and 112 of 2,000 (5.6%) after the
      * growth, and Brainage Minigames ends a run whose plan is empty. A request without a room
-     * target now tries a few seeds derived from its own before it plans nothing, so the failures
-     * must not grow: none on floors 1 to 4 and no more than before the rooms grew on floor 5.
+     * target now tries up to four seeds derived from its own before it plans nothing, and that
+     * leaves none of the 10,000 plans empty (two tries leave 9 of 2,000 on floor 5), so every floor
+     * must always plan.
      */
     public static void planFailuresStayAtTheBaseRateAsTheRoomsGrow(GameTestHelper helper) {
         planFailures(helper, DungeonTheme.values().length, 0, new int[5], System.nanoTime());
@@ -800,17 +801,11 @@ public final class LayoutGameTests {
                             + (System.nanoTime() - started) / 1_000_000
                             + " ms";
             ProceduralDungeon.LOGGER.info("plan_failures {}", rates);
-            for (int floor = 0; floor < 4; floor++) {
+            for (int floor = 0; floor < 5; floor++) {
                 helper.assertTrue(
                         failed[floor] == 0,
                         "Floor " + (floor + 1) + " must always plan, but " + rates);
             }
-            helper.assertTrue(
-                    failed[4] <= BASE_FAILURES_AT_TIER_5,
-                    "Floor 5 (tier 5, depth 20) must fail no more often than before the rooms grew ("
-                            + BASE_FAILURES_AT_TIER_5
-                            + " of 2000): "
-                            + rates);
             helper.succeed();
             return;
         }
@@ -891,9 +886,6 @@ public final class LayoutGameTests {
         }
         helper.runAfterDelay(1, () -> targetRates(helper, theme + 1, met, asked));
     }
-
-    /** Tier-5 depth-20 plans that found no layout before the rooms grew: 38 of 2,000 (95d181a0). */
-    private static final int BASE_FAILURES_AT_TIER_5 = 38;
 
     private static List<BlockPos> jigsawPositions(
             VariantSinglePoolElement element, StructureTemplateManager templates) {
