@@ -1464,6 +1464,19 @@ public final class DungeonGameTestSuite {
                         + DungeonElites.paidLevels()
                         + " levels have one");
 
+        // A spawn that never happens fails its test; it must not end the server.
+        Throwable spawnFailure = null;
+        try {
+            spawnFromSpawner(level, spawner, "minecraft:no_such_mob", 3, theme);
+        } catch (Throwable thrown) {
+            spawnFailure = thrown;
+        }
+        helper.assertTrue(spawnFailure != null, "A mob that does not exist must not spawn");
+        helper.assertTrue(
+                spawnFailure instanceof Exception,
+                "A spawn that never happens must throw an exception the framework handles, not "
+                        + spawnFailure.getClass().getSimpleName());
+
         // The embedder chooses the table: BM rolls its own lean tables instead of the hallway's.
         DungeonElites.clear();
         List<ResourceKey<LootTable>> proposed = new ArrayList<>();
@@ -1570,7 +1583,8 @@ public final class DungeonGameTestSuite {
                 return zombie;
             }
         }
-        throw new AssertionError("No " + (elite ? "elite" : "plain") + " zombie in 400 spawns");
+        throw new IllegalStateException(
+                "No " + (elite ? "elite" : "plain") + " zombie in 400 spawns");
     }
 
     /** The experience a player's kill of one gearless zombie leaves, as the player collects it. */
@@ -3633,7 +3647,9 @@ public final class DungeonGameTestSuite {
     /**
      * Spawns one mob from a dungeon spawner exactly as the dungeon builds it, with its delays and
      * range shortened so the test need not wait ticks. Leftover mobs of an earlier spawn are
-     * discarded first, so the returned mob is always the one this call spawned.
+     * discarded first, so the returned mob is always the one this call spawned. A spawn that never
+     * happens throws an exception, not an error: the game test framework fails the one test for an
+     * exception from a scheduled callback, but an error ends the whole server.
      */
     private static Mob spawnFromSpawner(ServerLevel level, BlockPos pos, String entity, int tier) {
         return spawnFromSpawner(level, pos, entity, tier, null);
@@ -3655,7 +3671,7 @@ public final class DungeonGameTestSuite {
         tag.putInt("RequiredPlayerRange", 64);
         level.setBlock(pos, Blocks.SPAWNER.defaultBlockState(), 3);
         if (!(level.getBlockEntity(pos) instanceof SpawnerBlockEntity spawner)) {
-            throw new AssertionError("A spawner block must have a spawner block entity");
+            throw new IllegalStateException("A spawner block must have a spawner block entity");
         }
         spawner.loadWithComponents(
                 TagValueInput.create(new ProblemReporter.Collector(), level.registryAccess(), tag));
@@ -3667,7 +3683,7 @@ public final class DungeonGameTestSuite {
                 }
             }
         }
-        throw new AssertionError(
+        throw new IllegalStateException(
                 "The dungeon spawner never spawned "
                         + entity
                         + ": players="
