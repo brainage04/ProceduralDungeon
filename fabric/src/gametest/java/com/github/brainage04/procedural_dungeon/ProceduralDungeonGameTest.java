@@ -24,6 +24,16 @@ public final class ProceduralDungeonGameTest {
         PuzzleLadderGameTests.wallsHoldNoLava(helper);
     }
 
+    @GameTest
+    public void puzzleLadderAnswersAndCluesVary(GameTestHelper helper) {
+        PuzzleLadderGameTests.answersAndCluesVary(helper);
+    }
+
+    @GameTest(maxTicks = 30000)
+    public void puzzleEveryRoomOpensForItsOwnAnswer(GameTestHelper helper) {
+        PuzzleLadderGameTests.everyRoomOpensForItsOwnAnswer(helper);
+    }
+
     @GameTest(maxTicks = 2400)
     public void puzzleLadderSolvesAtEveryTier(GameTestHelper helper) {
         PuzzleLadderGameTests.solvesAtEveryTier(helper);

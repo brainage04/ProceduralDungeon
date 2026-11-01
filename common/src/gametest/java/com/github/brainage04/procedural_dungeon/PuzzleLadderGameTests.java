@@ -71,6 +71,10 @@ public final class PuzzleLadderGameTests {
                     Puzzle.CHORD,
                     Puzzle.SLUICE,
                     Puzzle.CRAFTER);
+
+    /** The longest a room may take to open after its last control is set. */
+    static final int OPEN_TICKS = 300;
+
     private static final AtomicInteger SLOTS = new AtomicInteger();
     private static final int RUN_X = 15360 + 1024 * new java.util.Random().nextInt(2048);
 
@@ -88,6 +92,14 @@ public final class PuzzleLadderGameTests {
         tests.add(
                 new DungeonGameTestSuite.TestCase(
                         "puzzle_walls_hold_no_lava", PuzzleLadderGameTests::wallsHoldNoLava));
+        tests.add(
+                new DungeonGameTestSuite.TestCase(
+                        "puzzle_ladder_answers_and_clues_vary",
+                        PuzzleLadderGameTests::answersAndCluesVary));
+        tests.add(
+                new DungeonGameTestSuite.TestCase(
+                        "puzzle_every_room_opens_for_its_own_answer",
+                        PuzzleLadderGameTests::everyRoomOpensForItsOwnAnswer));
         tests.add(
                 new DungeonGameTestSuite.TestCase(
                         "puzzle_ladder_solves_at_every_tier",
@@ -245,6 +257,187 @@ public final class PuzzleLadderGameTests {
     }
 
     /**
+     * Every machine room from tier 2 up has its own answer, and its clue pins exactly that answer.
+     * A room whose answer is "every control on" is solved by anyone who ignores the signs, so no
+     * room with two or more clued controls may have it (or its mirror, "every control off"), and
+     * across the shipped rooms the clue must use every kind of statement the design promises: two
+     * controls that match, two that differ, exactly one of three, and an anchor that names one
+     * control's answer.
+     */
+    public static void answersAndCluesVary(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        List<String> faults = new ArrayList<>();
+        java.util.Set<PuzzleClue.Kind> kinds = java.util.EnumSet.noneOf(PuzzleClue.Kind.class);
+        boolean anchorOn = false;
+        boolean anchorOff = false;
+        int rooms = 0;
+        for (Puzzle puzzle : MACHINES) {
+            for (int tier = 2; tier <= DungeonPuzzleRooms.TIERS; tier++) {
+                Reading reading = read(level, puzzle.template(tier));
+                List<Lane> clued = reading.lanes().stream().filter(lane -> !fixed(lane)).toList();
+                int[] answers = new int[clued.size()];
+                for (int i = 0; i < answers.length; i++) answers[i] = clued.get(i).value();
+                String label = puzzle + " tier " + tier + " " + java.util.Arrays.toString(answers);
+                rooms++;
+                int ones = java.util.Arrays.stream(answers).sum();
+                if (answers.length >= 2 && (ones == answers.length || ones == 0)) {
+                    faults.add(label + " has every control the same");
+                }
+                List<int[]> solutions =
+                        PuzzleClue.solutions(reading.clue(), answers.length, reading.domain());
+                if (solutions.size() != 1
+                        || !java.util.Arrays.equals(solutions.getFirst(), answers)) {
+                    faults.add(label + " has " + solutions.size() + " answers from its clue");
+                }
+                for (Clause clause : reading.clue()) {
+                    kinds.add(clause.kind());
+                    if (clause.kind() == PuzzleClue.Kind.ANCHOR) {
+                        anchorOn |= clause.value() == 1;
+                        anchorOff |= clause.value() == 0;
+                    }
+                }
+            }
+        }
+        helper.assertTrue(rooms == 4 * MACHINES.size(), "Every machine room must be read");
+        helper.assertTrue(faults.isEmpty(), "Rooms with a poor answer: " + faults);
+        helper.assertTrue(
+                kinds.equals(java.util.EnumSet.allOf(PuzzleClue.Kind.class)),
+                "The shipped clues must use every kind of statement, but only use " + kinds);
+        helper.assertTrue(
+                anchorOn && anchorOff, "An anchor must name both answers somewhere: " + kinds);
+        helper.succeed();
+    }
+
+    /**
+     * Every machine family at every tier in every theme, in the four rotations, from the theme's
+     * own room pool: 600 rooms, each starts unsolved and opens for the answer its template names.
+     * The rooms of one theme are placed together and the next theme follows once they settle.
+     */
+    public static void everyRoomOpensForItsOwnAnswer(GameTestHelper helper) {
+        sweep(helper, List.of(DungeonTheme.values()), 0, new ArrayList<>(), new int[1]);
+    }
+
+    private static void sweep(
+            GameTestHelper helper,
+            List<DungeonTheme> themes,
+            int index,
+            List<String> faults,
+            int[] total) {
+        if (index == themes.size()) {
+            helper.assertTrue(
+                    total[0] == themes.size() * MACHINES.size() * DungeonPuzzleRooms.TIERS,
+                    "Every room must be placed, but only " + total[0] + " were");
+            helper.assertTrue(faults.isEmpty(), faults.size() + " faults: " + faults);
+            helper.succeed();
+            return;
+        }
+        DungeonTheme theme = themes.get(index);
+        List<Placed> placed = new ArrayList<>();
+        for (Puzzle puzzle : MACHINES) {
+            for (int tier = 1; tier <= DungeonPuzzleRooms.TIERS; tier++) {
+                placed.add(place(helper, puzzle, tier, theme));
+            }
+        }
+        total[0] += placed.size();
+        waitTicking(
+                helper,
+                placed,
+                () ->
+                        helper.runAfterDelay(
+                                SETTLE_TICKS,
+                                () -> {
+                                    for (Placed room : placed) {
+                                        if (room.solved()) {
+                                            faults.add(describe(theme, room) + " starts solved");
+                                        }
+                                        try {
+                                            solve(helper.getLevel(), room);
+                                        } catch (RuntimeException | AssertionError e) {
+                                            faults.add(describe(theme, room) + " solve threw " + e);
+                                        }
+                                    }
+                                    long solvedAt = helper.getLevel().getGameTime();
+                                    pollOpen(
+                                            helper,
+                                            theme,
+                                            placed,
+                                            solvedAt,
+                                            faults,
+                                            () -> sweep(helper, themes, index + 1, faults, total));
+                                }));
+    }
+
+    /**
+     * What a room that does not open looks like: how much lava and fire stand in it, and what each
+     * control reads, so a stuck room is explained by the failure itself.
+     */
+    private static String inspect(ServerLevel level, Placed room) {
+        int lava = 0;
+        int fire = 0;
+        BoundingBox box = room.box();
+        for (BlockPos pos :
+                BlockPos.betweenClosed(
+                        box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
+            BlockState state = level.getBlockState(pos);
+            if (state.getFluidState().is(net.minecraft.tags.FluidTags.LAVA)) lava++;
+            if (state.is(net.minecraft.tags.BlockTags.FIRE)) fire++;
+        }
+        StringBuilder lanes = new StringBuilder();
+        for (Lane lane : read(level, room.puzzle().template(room.tier())).lanes()) {
+            lanes.append(lane.kind()).append("@").append(lane.column()).append("=");
+            lanes.append(lane.value()).append(":");
+            try {
+                switch (lane.kind()) {
+                    case "lever" ->
+                            lanes.append(level.getBlockState(room.at(lane.column(), 3, 10)));
+                    case "target" ->
+                            lanes.append(level.getBlockState(room.at(lane.column(), 3, 11)))
+                                    .append("/")
+                                    .append(level.getBlockState(room.at(lane.column(), 4, 11)));
+                    case "frame" -> lanes.append(room.frame(lane.column()).getRotation());
+                    default -> lanes.append("?");
+                }
+            } catch (RuntimeException | AssertionError e) {
+                lanes.append("missing");
+            }
+            lanes.append("; ");
+        }
+        return "lava " + lava + ", fire " + fire + ", controls " + lanes;
+    }
+
+    private static String describe(DungeonTheme theme, Placed room) {
+        return theme + " " + room.puzzle() + " tier " + room.tier() + " rot " + room.rotation();
+    }
+
+    private static void pollOpen(
+            GameTestHelper helper,
+            DungeonTheme theme,
+            List<Placed> placed,
+            long solvedAt,
+            List<String> faults,
+            Runnable then) {
+        long elapsed = helper.getLevel().getGameTime() - solvedAt;
+        boolean allOpen = placed.stream().allMatch(Placed::solved);
+        if (allOpen || elapsed >= OPEN_TICKS) {
+            for (Placed room : placed) {
+                if (!room.solved()) {
+                    faults.add(
+                            describe(theme, room)
+                                    + " does not open in "
+                                    + OPEN_TICKS
+                                    + " ticks ("
+                                    + inspect(helper.getLevel(), room)
+                                    + ")");
+                }
+                room.release();
+            }
+            then.run();
+            return;
+        }
+        helper.runAfterDelay(1, () -> pollOpen(helper, theme, placed, solvedAt, faults, then));
+    }
+
+    /**
      * The client draws each sign line with {@code Font.split(line, 90)} and shows only the first
      * piece, so a line wider than 90 pixels loses its end and a clue loses its meaning. Measures
      * every line of every sign of every puzzle template, both faces, with the vanilla default
@@ -345,8 +538,8 @@ public final class PuzzleLadderGameTests {
         int[] answers = new int[clued.size()];
         for (int i = 0; i < answers.length; i++) answers[i] = clued.get(i).value();
         // The first tier prints its answer on a sign instead of stating relations, so only the
-        // later tiers carry a clue that has to pin one answer.
-        if (answers.length >= 3 && tier > 1) {
+        // later tiers carry a clue that has to pin one answer, however few controls they have.
+        if (answers.length >= 1 && tier > 1) {
             List<int[]> solutions =
                     PuzzleClue.solutions(reading.clue(), answers.length, reading.domain());
             helper.assertTrue(
@@ -382,8 +575,13 @@ public final class PuzzleLadderGameTests {
             }
             case "frame" -> {
                 int start = frameRotation(template, lane.column());
-                int target = lane.value() == 1 ? 7 : 3;
-                return Math.floorMod(target - start, 8);
+                if (lane.value() == 0) {
+                    // Only the arrow aimed at the sun satisfies the machine's input, so a lane
+                    // whose answer is "away" starts there and costs one turn.
+                    helper.assertTrue(start == 7, label + " must start aimed at the sun");
+                    return 1;
+                }
+                return Math.floorMod(7 - start, 8);
             }
             case "shelf" -> {
                 CompoundTag shelf = blockEntityAt(template, lane.column(), 3, 11);
@@ -464,8 +662,7 @@ public final class PuzzleLadderGameTests {
     public static void solvesAtEveryTier(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         List<Placed> rooms = new ArrayList<>();
-        for (Puzzle puzzle :
-                List.of(Puzzle.FRAMES, Puzzle.BOOKSHELVES, Puzzle.TARGETS, Puzzle.CHORD)) {
+        for (Puzzle puzzle : MACHINES) {
             for (int tier = 1; tier <= DungeonPuzzleRooms.TIERS; tier++) {
                 rooms.add(place(helper, puzzle, tier));
             }
@@ -487,25 +684,38 @@ public final class PuzzleLadderGameTests {
                                         open.isEmpty(),
                                         "A puzzle room must start unsolved: " + open);
                                 for (Placed room : rooms) solve(level, room);
-                                helper.runAfterDelay(
-                                        SETTLE_TICKS,
-                                        () -> {
-                                            List<String> stuck = new ArrayList<>();
-                                            for (Placed room : rooms) {
-                                                if (!room.solved()) {
-                                                    stuck.add(
-                                                            room.puzzle() + " tier " + room.tier());
-                                                }
-                                            }
-                                            rooms.forEach(Placed::release);
-                                            helper.assertTrue(
-                                                    stuck.isEmpty(),
-                                                    "A room must open for its own answer: "
-                                                            + stuck);
-                                            helper.succeed();
-                                        });
+                                awaitOpen(helper, rooms, level.getGameTime());
                             });
                 });
+    }
+
+    /**
+     * Polls until every room is open or {@link #OPEN_TICKS} have passed since {@code solvedAt}: a
+     * circuit lags its last control by a dozen ticks in most families and nearly sixty in the
+     * sluice, so a fixed wait would either flake on the slow rooms or waste time on the fast ones.
+     */
+    private static void awaitOpen(GameTestHelper helper, List<Placed> rooms, long solvedAt) {
+        long elapsed = helper.getLevel().getGameTime() - solvedAt;
+        boolean allOpen = rooms.stream().allMatch(Placed::solved);
+        if (!allOpen && elapsed < OPEN_TICKS) {
+            helper.runAfterDelay(1, () -> awaitOpen(helper, rooms, solvedAt));
+            return;
+        }
+        List<String> stuck = new ArrayList<>();
+        for (Placed room : rooms) {
+            if (!room.solved()) {
+                stuck.add(
+                        room.puzzle()
+                                + " tier "
+                                + room.tier()
+                                + " ("
+                                + inspect(helper.getLevel(), room)
+                                + ")");
+            }
+        }
+        rooms.forEach(Placed::release);
+        helper.assertTrue(stuck.isEmpty(), "A room must open for its own answer: " + stuck);
+        helper.succeed();
     }
 
     static void waitTicking(GameTestHelper helper, List<Placed> rooms, Runnable then) {

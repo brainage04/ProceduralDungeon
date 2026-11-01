@@ -9,6 +9,7 @@ import com.github.brainage04.procedural_dungeon.worldgen.structure.PuzzleClue.Cl
 import com.github.brainage04.procedural_dungeon.worldgen.structure.SignText;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
@@ -26,8 +27,9 @@ import net.minecraft.nbt.StringTag;
  * the state opposite to its answer: one interaction per lane, except an arrow frame, which costs
  * the number of quarter turns it needs.
  *
- * <p>A room's answer is chosen in {@link #build}, its clue by {@link PuzzleClue#uniqueClues}, and
- * both are written into the template as data markers that the placement processors drop, so the
+ * <p>A room's answer is drawn from the room's own seed in {@link #build} ({@link
+ * PuzzleClue#drawAnswers}: never "every control on"), its clue by {@link PuzzleClue#randomClues},
+ * and both are written into the template as data markers that the placement processors drop, so the
  * {@code puzzle_ladder_*} GameTests can re-check the clue and the machine from the shipped template
  * alone. A lane that cannot be deduced from the clue (the craft of the crafter room, the water lane
  * of the sluice room) is marked as not part of the clue: its requirement is the room's own
@@ -91,15 +93,18 @@ final class PuzzleRoomTiers {
 
     /** The room of {@code puzzle} at {@code tier} (2-{@value DungeonPuzzleRooms#TIERS}). */
     static CompoundTag build(Puzzle puzzle, int tier) {
+        // A room's answer comes from a seed of its own, so every run of datagen writes the same
+        // room and rooms differ from one another.
+        Room room = new Room(width(tier), tier, new Random(1000L * puzzle.ordinal() + tier));
         return switch (puzzle) {
-            case FRAMES -> new Room(width(tier), tier).frames();
-            case BOOKSHELVES -> new Room(width(tier), tier).bookshelves();
-            case TARGETS -> new Room(width(tier), tier).targets();
-            case CHORD -> new Room(width(tier), tier).chord();
-            case SLUICE -> new Room(width(tier), tier).sluice();
-            case CRAFTER -> new Room(width(tier), tier).crafter();
-            case PARKOUR -> new Room(width(tier), tier).parkour();
-            case STEALTH -> new Room(width(tier), tier).stealth();
+            case FRAMES -> room.frames();
+            case BOOKSHELVES -> room.bookshelves();
+            case TARGETS -> room.targets();
+            case CHORD -> room.chord();
+            case SLUICE -> room.sluice();
+            case CRAFTER -> room.crafter();
+            case PARKOUR -> room.parkour();
+            case STEALTH -> room.stealth();
         };
     }
 
@@ -169,12 +174,59 @@ final class PuzzleRoomTiers {
         private final int width;
         private final int tier;
         private final int center;
+        private final Random random;
 
-        Room(int width, int tier) {
+        /** The clue drawn together with the answer the room's family asked for. */
+        private List<Clause> clue = List.of();
+
+        Room(int width, int tier, Random random) {
             this.builder = new StructureBuilder(width, Y_SIZE, Z_SIZE);
             this.width = width;
             this.tier = tier;
             this.center = width / 2;
+            this.random = random;
+        }
+
+        /**
+         * Draws the answers of {@code lanes} clued controls, with at least {@code ones} of them at
+         * answer 1, together with a clue that pins them and fits the room's signs. The clue is kept
+         * for {@link #finish}.
+         */
+        private int[] draw(int lanes, int ones) {
+            for (int attempt = 0; attempt < 500; attempt++) {
+                int[] answers = PuzzleClue.drawAnswers(random, lanes, ones);
+                List<Clause> drawn = PuzzleClue.randomClues(random, answers, 2);
+                if (drawn.size() <= lanes + 1) {
+                    clue = drawn;
+                    return answers;
+                }
+            }
+            throw new IllegalStateException("No short clue found for " + lanes + " lanes");
+        }
+
+        /** The answer-1 controls the ladder needs beyond one interaction each, by tier. */
+        private int extra(int lanes) {
+            return ladder(tier) - lanes;
+        }
+
+        /**
+         * The interactions of each control: one, and two for the first {@code extra} controls whose
+         * answer is 1 (an arrow turned twice, a shelf that needs a book moved), so the room's total
+         * is the tier's rung of the ladder. A control whose answer is 0 always costs one.
+         */
+        private static int[] costs(int[] answers, int extra) {
+            int[] costs = new int[answers.length];
+            java.util.Arrays.fill(costs, 1);
+            for (int i = 0; i < answers.length && extra > 0; i++) {
+                if (answers[i] == 1) {
+                    costs[i] = 2;
+                    extra--;
+                }
+            }
+            if (extra > 0) {
+                throw new IllegalStateException("Too few answer-1 controls for the ladder");
+            }
+            return costs;
         }
 
         private int output() {
@@ -189,20 +241,18 @@ final class PuzzleRoomTiers {
 
         CompoundTag frames() {
             shell();
-            int[] costs =
-                    switch (tier) {
-                        case 2 -> new int[] {1, 1, 2};
-                        case 3 -> new int[] {1, 2, 2};
-                        case 4 -> new int[] {1, 1, 2, 2};
-                        default -> new int[] {1, 2, 2, 2};
-                    };
+            int count = tier <= 3 ? 3 : 4;
+            int[] answers = draw(count, extra(count));
+            int[] costs = costs(answers, extra(count));
             List<Lane> lanes = new ArrayList<>();
             for (int i = 0; i < costs.length; i++) {
                 int column = 2 + 3 * i;
-                int answer = 1;
-                // An upward arrow is rotation 7; every frame starts a quarter turn or two short of
-                // it, so every frame must be turned and the room never starts satisfied.
-                int start = Math.floorMod(7 - costs[i], 8);
+                int answer = answers[i];
+                // An upward arrow is rotation 7. A frame whose answer is "up" starts a quarter turn
+                // or two short of it; a frame whose answer is "away" starts up, so one turn takes
+                // it away. Either way every frame must be turned and the room never starts
+                // satisfied.
+                int start = answer == 1 ? Math.floorMod(7 - costs[i], 8) : 7;
                 builder.dataMarker(column, 3, 10, DungeonPuzzleRooms.FRAME_MARKER + start);
                 exactSignalLane(column, 7);
                 laneEnd(column, answer == 1);
@@ -214,25 +264,14 @@ final class PuzzleRoomTiers {
 
         CompoundTag bookshelves() {
             shell();
-            int[] answers =
-                    switch (tier) {
-                        case 2 -> new int[] {1, 1, 1};
-                        case 3 -> new int[] {1, 1, 1};
-                        case 4 -> new int[] {1, 1, 1, 1};
-                        default -> new int[] {1, 1, 1, 1};
-                    };
-            List<Integer> moving =
-                    switch (tier) {
-                        case 2 -> List.of(0);
-                        case 3 -> List.of(0, 2);
-                        case 4 -> List.of(0, 1);
-                        default -> List.of(0, 1, 2);
-                    };
+            int count = tier <= 3 ? 3 : 4;
+            int[] answers = draw(count, extra(count));
+            int[] costs = costs(answers, extra(count));
             List<Lane> lanes = new ArrayList<>();
             for (int i = 0; i < answers.length; i++) {
                 int column = 2 + 3 * i;
                 boolean answer = answers[i] == 1;
-                boolean move = answer && moving.contains(i);
+                boolean move = costs[i] == 2;
                 shelf(column, answer, move);
                 exactSignalLane(column, 5);
                 laneEnd(column, answer);
@@ -247,16 +286,16 @@ final class PuzzleRoomTiers {
             shell();
             List<Lane> lanes = new ArrayList<>();
             int count = tier == 5 ? 6 : Math.min(ladder(tier), lastLane() / 2);
+            int[] answers = draw(ladder(tier), 0);
             for (int i = 0; i < count; i++) {
                 int column = 2 + 2 * i;
-                int answer = 1;
-                targetLane(column, true);
-                lanes.add(new Lane(column, "target", answer, 1, false, true));
+                targetLane(column, answers[i] == 1);
+                lanes.add(new Lane(column, "target", answers[i], 1, false, true));
             }
             if (count < ladder(tier)) {
                 // The fifth tier's seventh step is a winch squeezed between the targets.
-                winchLane(3, true);
-                lanes.add(new Lane(3, "lever", 1, 1, false, true));
+                winchLane(3, answers[count] == 1);
+                lanes.add(new Lane(3, "lever", answers[count], 1, false, true));
             }
             andGate();
             arrowBarrel(2, 8);
@@ -266,10 +305,11 @@ final class PuzzleRoomTiers {
         CompoundTag chord() {
             shell();
             List<Lane> lanes = new ArrayList<>();
-            for (int i = 0; i < ladder(tier); i++) {
+            int[] answers = draw(ladder(tier), 0);
+            for (int i = 0; i < answers.length; i++) {
                 int column = 2 + i;
-                winchLane(column, true);
-                lanes.add(new Lane(column, "lever", 1, 1, false, true));
+                winchLane(column, answers[i] == 1);
+                lanes.add(new Lane(column, "lever", answers[i], 1, false, true));
             }
             andGate();
             return finish(lanes, Words.BELLS);
@@ -281,10 +321,11 @@ final class PuzzleRoomTiers {
             List<Lane> lanes = new ArrayList<>();
             // The channel is the room's own mechanic: two gates to open, the drain to spare.
             lanes.add(new Lane(2, "water", 1, 2, false, false));
-            for (int i = 0; i < tier - 1; i++) {
+            int[] answers = draw(tier - 1, 0);
+            for (int i = 0; i < answers.length; i++) {
                 int column = 6 + i;
-                winchLane(column, true);
-                lanes.add(new Lane(column, "lever", 1, 1, false, true));
+                winchLane(column, answers[i] == 1);
+                lanes.add(new Lane(column, "lever", answers[i], 1, false, true));
             }
             andGate();
             return finish(lanes, Words.WINCHES);
@@ -296,10 +337,11 @@ final class PuzzleRoomTiers {
             List<Lane> lanes = new ArrayList<>();
             // The craft is the room's own mechanic: nine pieces into the machine, then its button.
             lanes.add(new Lane(5, "craft", 1, 10, false, false));
-            for (int i = 0; i < tier - 1; i++) {
+            int[] answers = draw(tier - 1, 0);
+            for (int i = 0; i < answers.length; i++) {
                 int column = i < 3 ? 2 + i : 4 + i;
-                winchLane(column, true);
-                lanes.add(new Lane(column, "lever", 1, 1, false, true));
+                winchLane(column, answers[i] == 1);
+                lanes.add(new Lane(column, "lever", answers[i], 1, false, true));
             }
             andGate();
             return finish(lanes, Words.WINCHES);
@@ -365,8 +407,12 @@ final class PuzzleRoomTiers {
             for (Lane lane : lanes) if (lane.clued()) clued.add(lane.value());
             int[] answers = new int[clued.size()];
             for (int i = 0; i < answers.length; i++) answers[i] = clued.get(i);
-            List<Clause> clue =
-                    answers.length >= 3 ? PuzzleClue.uniqueClues(answers, 2) : List.of();
+            List<int[]> solutions = PuzzleClue.solutions(clue, answers.length, 2);
+            if (solutions.size() != 1 || !java.util.Arrays.equals(solutions.getFirst(), answers)) {
+                throw new IllegalStateException(
+                        "The drawn clue does not pin the answer "
+                                + java.util.Arrays.toString(answers));
+            }
             Plan plan = new Plan(List.copyOf(lanes), 2, clue);
             writeClue(lanes, clue, words);
             markers(builder, plan);

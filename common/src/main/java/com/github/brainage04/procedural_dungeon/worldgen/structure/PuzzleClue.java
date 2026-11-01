@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.Random;
 
 /**
  * A puzzle room's clue and answer, as machine-readable statements over its lanes.
@@ -15,9 +16,10 @@ import java.util.Optional;
  *
  * <p>A {@link Clause} is one statement a player reads in the room. It states a relation between
  * lanes, never a lane's own answer, except an anchor, which pins one lane's answer: a room's clue
- * is a set of clauses that together leave exactly one answer. The generator picks the clauses by
- * checking the whole lane domain ({@link #uniqueClues}), and the GameTest re-checks every shipped
- * room's clue the same way, so a room whose sign under-determines its answer cannot ship.
+ * is a set of clauses that together leave exactly one answer. The room's answer is drawn at random
+ * ({@link #drawAnswers}), so rooms differ, and the generator picks the clauses by checking the
+ * whole lane domain ({@link #randomClues}), and the GameTest re-checks every shipped room's clue
+ * the same way, so a room whose sign under-determines its answer cannot ship.
  *
  * <p>Rooms carry their clue and answer as data markers, metadata on structure blocks that the
  * placement processors drop: {@code
@@ -145,12 +147,36 @@ public final class PuzzleClue {
     }
 
     /**
-     * A clause set that leaves {@code answers} as the only answer of its domain: relations are
-     * chosen first, so a room states what its controls do relative to one another, and anchors are
-     * added only when no relation can narrow the answer further. Every clause holds for {@code
-     * answers}, so the one answer the set leaves is the room's own.
+     * A random answer for {@code lanes} controls with at least {@code minOnes} of them at answer 1.
+     * A room with two or more controls never gets "every control on" or "every control off": those
+     * are the answers a player reaches without reading a sign.
      */
-    public static List<Clause> uniqueClues(int[] answers, int domain) {
+    public static int[] drawAnswers(Random random, int lanes, int minOnes) {
+        if (minOnes > lanes) {
+            throw new IllegalArgumentException(minOnes + " ones do not fit " + lanes + " lanes");
+        }
+        while (true) {
+            int[] answers = new int[lanes];
+            int ones = 0;
+            for (int lane = 0; lane < lanes; lane++) {
+                answers[lane] = random.nextBoolean() ? 1 : 0;
+                ones += answers[lane];
+            }
+            if (ones < minOnes || (lanes >= 2 && (ones == 0 || ones == lanes))) {
+                continue;
+            }
+            return answers;
+        }
+    }
+
+    /**
+     * A clause set that leaves {@code answers} as the only answer of its domain. Relations are
+     * chosen first, at random among those that narrow the answer set and hold for {@code answers},
+     * so a room states what its controls do relative to one another and its clue differs from room
+     * to room; anchors are added only when no relation can narrow the answer further. Every clause
+     * holds for {@code answers}, so the one answer the set leaves is the room's own.
+     */
+    public static List<Clause> randomClues(Random random, int[] answers, int domain) {
         List<Clause> relations = new ArrayList<>();
         for (int a = 0; a < answers.length; a++) {
             for (int b = a + 1; b < answers.length; b++) {
@@ -177,27 +203,30 @@ public final class PuzzleClue {
         }
         List<Clause> chosen = new ArrayList<>();
         while (solutions(chosen, answers.length, domain).size() > 1) {
-            Clause best = narrowing(relations, chosen, answers, domain);
-            if (best == null) {
-                best = narrowing(anchors, chosen, answers, domain);
+            Clause next = narrowing(random, relations, chosen, answers, domain);
+            if (next == null) {
+                next = narrowing(random, anchors, chosen, answers, domain);
             }
-            if (best == null) {
+            if (next == null) {
                 throw new IllegalStateException("No clause set pins answer " + List.of(answers));
             }
-            chosen.add(best);
+            chosen.add(next);
         }
         return chosen;
     }
 
     /**
-     * The candidate that narrows the clue's answer set most while still holding for the room's own
+     * A random candidate that narrows the clue's answer set while still holding for the room's own
      * answer, or {@code null} when no candidate narrows it.
      */
     private static Clause narrowing(
-            List<Clause> candidates, List<Clause> chosen, int[] answers, int domain) {
+            Random random,
+            List<Clause> candidates,
+            List<Clause> chosen,
+            int[] answers,
+            int domain) {
         int current = solutions(chosen, answers.length, domain).size();
-        Clause best = null;
-        int bestSize = current;
+        List<Clause> narrowing = new ArrayList<>();
         for (Clause candidate : candidates) {
             if (chosen.contains(candidate) || !candidate.holds(answers)) {
                 continue;
@@ -205,11 +234,10 @@ public final class PuzzleClue {
             List<Clause> trial = new ArrayList<>(chosen);
             trial.add(candidate);
             int size = solutions(trial, answers.length, domain).size();
-            if (size > 0 && size < bestSize) {
-                best = candidate;
-                bestSize = size;
+            if (size > 0 && size < current) {
+                narrowing.add(candidate);
             }
         }
-        return best;
+        return narrowing.isEmpty() ? null : narrowing.get(random.nextInt(narrowing.size()));
     }
 }
