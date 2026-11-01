@@ -54,6 +54,11 @@ public final class ProceduralDungeonGameTest {
         PuzzleWrongAnswerGameTests.waveGrowsWithTheTier(helper);
     }
 
+    @GameTest(maxTicks = 800)
+    public void puzzleWrongAnswerCorrectAnswerIsNotPunished(GameTestHelper helper) {
+        PuzzleWrongAnswerGameTests.correctAnswerIsNotPunished(helper);
+    }
+
     @GameTest(maxTicks = 2400)
     public void puzzleWrongAnswerCoolsDownPerRoom(GameTestHelper helper) {
         PuzzleWrongAnswerGameTests.coolsDownPerRoom(helper);

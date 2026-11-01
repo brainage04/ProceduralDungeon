@@ -32,11 +32,15 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
  * the room: two at the first tier, one more per tier after that. The wave drops no loot and awards
  * no experience, so it costs time and health rather than rewarding a party for guessing.
  *
+ * <p>A press is judged {@link #JUDGE_TICKS} after it, not at once. A room's circuit lags its last
+ * control (twelve ticks in most families, up to fifty-six in the sluice), so a party that sets the
+ * last control and presses submit in the same moment would otherwise be punished for a right
+ * answer. If the room opens within that time, the press costs nothing.
+ *
  * <p>The button exists only while the room is unsolved: it is placed with the room and removed once
  * the mechanism powers the chest. A room may send at most one wave per {@link #COOLDOWN_TICKS}, and
  * the cooldown is kept in the level's {@link DungeonLockSaveData}, so it survives a player leaving
  * and rejoining, a chunk unloading, and a server restart.
- *
  * <p>The rising edge is read from the block's own {@code powered} state, one room per tick; the
  * rooms are the ones production recorded at placement, so nothing here scans the world. Pending
  * press states are cleared by the loaders' server stop hook ({@link #clear}).
@@ -49,10 +53,20 @@ public final class PuzzleWrongAnswers {
     public static final int COOLDOWN_TICKS = 20 * 60;
 
     /**
+     * Ticks a press waits before it is judged: five seconds, about twice the slowest room's circuit
+     * lag (the sluice's fifty-six ticks from its last control to an open chest, measured by the
+     * {@code puzzle_wrong_answer_correct_answer_is_not_punished} test, which keeps this honest).
+     */
+    public static final int JUDGE_TICKS = 100;
+
+    /**
      * The button's pressed state as the last tick saw it, by {@code dimension:chest}. A release and
      * a second press is two edges; holding the state is none.
      */
     private static final Map<String, Boolean> PRESSED = new HashMap<>();
+
+    /** The game time a pressed room is judged at, by {@code dimension:chest}. */
+    private static final Map<String, Long> PENDING = new HashMap<>();
 
     private PuzzleWrongAnswers() {}
 
@@ -88,35 +102,46 @@ public final class PuzzleWrongAnswers {
                     // Reading a room in an unloaded chunk would load it from this tick; wait until
                     // a player comes near enough for the chunk to be loaded normally.
                     PRESSED.remove(key);
+                    PENDING.remove(key);
                     continue;
                 }
                 BlockState state = level.getBlockState(submit);
                 if (!state.is(DungeonPuzzleRooms.SUBMIT_BUTTON)) {
                     PRESSED.remove(key);
+                    PENDING.remove(key);
                     continue;
                 }
                 if (DungeonPuzzleRooms.isSolved(level, chest)) {
                     // The control is only there while the room still refuses its chest.
                     level.setBlockAndUpdate(submit, Blocks.AIR.defaultBlockState());
                     PRESSED.remove(key);
+                    PENDING.remove(key);
                     DungeonLockManager.clearWrongAnswerWave(level, chest);
                     continue;
+                }
+                long now = level.getGameTime();
+                Long due = PENDING.get(key);
+                if (due != null && now >= due) {
+                    // Judged: the room has had its time to settle and still refuses its chest.
+                    PENDING.remove(key);
+                    spawn(level, room, submit, state);
+                    DungeonLockManager.recordWrongAnswerWave(level, chest, now);
                 }
                 boolean pressed = state.getValue(ButtonBlock.POWERED);
                 boolean wasPressed = PRESSED.getOrDefault(key, false);
                 PRESSED.put(key, pressed);
-                if (!pressed || wasPressed) {
+                if (!pressed || wasPressed || PENDING.containsKey(key)) {
                     continue;
                 }
-                long now = level.getGameTime();
                 long last = data.waveTime(room.chest());
                 if (last != 0L && now - last < COOLDOWN_TICKS) {
                     continue;
                 }
-                spawn(level, room, submit, state);
-                DungeonLockManager.recordWrongAnswerWave(level, chest, now);
+                PENDING.put(key, now + JUDGE_TICKS);
             }
             PRESSED.keySet()
+                    .removeIf(key -> key.startsWith(dimension + ":") && !live.contains(key));
+            PENDING.keySet()
                     .removeIf(key -> key.startsWith(dimension + ":") && !live.contains(key));
         }
     }
@@ -229,5 +254,6 @@ public final class PuzzleWrongAnswers {
     /** Drops every pressed-state record; a stopping server answers no more presses. */
     public static void clear() {
         PRESSED.clear();
+        PENDING.clear();
     }
 }

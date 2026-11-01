@@ -62,6 +62,19 @@ public final class PuzzleWrongAnswerGameTests {
     /** The index of the nether room in the wave-size test: after the five sculk tiers. */
     private static final int NETHER_ROOM = DungeonPuzzleRooms.TIERS;
 
+    /** A press is judged this long after it; the wave is there a few ticks after that. */
+    private static final int JUDGED = PuzzleWrongAnswers.JUDGE_TICKS + 5;
+
+    /** The families whose rooms carry a submit button. */
+    private static final List<Puzzle> MACHINES =
+            List.of(
+                    Puzzle.FRAMES,
+                    Puzzle.BOOKSHELVES,
+                    Puzzle.TARGETS,
+                    Puzzle.CHORD,
+                    Puzzle.SLUICE,
+                    Puzzle.CRAFTER);
+
     private PuzzleWrongAnswerGameTests() {}
 
     public static List<DungeonGameTestSuite.TestCase> tests() {
@@ -82,6 +95,10 @@ public final class PuzzleWrongAnswerGameTests {
                 new DungeonGameTestSuite.TestCase(
                         "puzzle_wrong_answer_wave_drops_nothing",
                         PuzzleWrongAnswerGameTests::waveDropsNothing));
+        tests.add(
+                new DungeonGameTestSuite.TestCase(
+                        "puzzle_wrong_answer_correct_answer_is_not_punished",
+                        PuzzleWrongAnswerGameTests::correctAnswerIsNotPunished));
         tests.add(
                 new DungeonGameTestSuite.TestCase(
                         "puzzle_wrong_answer_button_leaves_a_solved_room",
@@ -158,7 +175,7 @@ public final class PuzzleWrongAnswerGameTests {
                                         press(helper, level, room);
                                     }
                                     helper.runAfterDelay(
-                                            5,
+                                            JUDGED,
                                             () -> {
                                                 for (Placed room : rooms) {
                                                     checkWave(helper, level, room);
@@ -254,7 +271,8 @@ public final class PuzzleWrongAnswerGameTests {
                                 () -> {
                                     press(helper, level, a);
                                     helper.runAfterDelay(
-                                            5, () -> afterFirstWave(helper, level, a, b, seen));
+                                            JUDGED,
+                                            () -> afterFirstWave(helper, level, a, b, seen));
                                 }));
     }
 
@@ -269,7 +287,7 @@ public final class PuzzleWrongAnswerGameTests {
         // The other room has its own cooldown, so it answers while A is cooling down.
         press(helper, level, b);
         helper.runAfterDelay(
-                30,
+                JUDGED + 25,
                 () -> {
                     int answered = seen.fresh(level, b);
                     helper.assertTrue(
@@ -332,32 +350,43 @@ public final class PuzzleWrongAnswerGameTests {
                             "A button held down across the end of the minute is one refused press,"
                                     + " sent "
                                     + held);
-                    press(helper, level, a);
+                    // Left alone, the held button must not send anything either: a press is
+                    // judged a few seconds after it, so a button that counted as pressed again
+                    // when the minute ended would show only now.
                     helper.runAfterDelay(
-                            5,
+                            JUDGED,
                             () -> {
-                                long second =
-                                        DungeonLockManager.wrongAnswerWaveTime(level, a.chest());
-                                int sentA = seen.fresh(level, a);
-                                int sentB = seen.fresh(level, b);
+                                int idle = seen.fresh(level, a);
                                 helper.assertTrue(
-                                        sentA == 3
-                                                && second
-                                                        >= first
-                                                                + PuzzleWrongAnswers.COOLDOWN_TICKS,
-                                        "A press after the minute must send the wave again: sent "
-                                                + sentA
-                                                + ", last wave "
-                                                + second
-                                                + " after "
-                                                + first);
-                                helper.assertTrue(
-                                        sentB == 0, "Room A's wave must not touch room B");
-                                a.release();
-                                b.release();
-                                helper.succeed();
+                                        idle == 0,
+                                        "A button held down across the end of the minute must send"
+                                                + " nothing once it has been judged, sent "
+                                                + idle);
+                                press(helper, level, a);
+                                helper.runAfterDelay(
+                                        JUDGED,
+                                        () -> afterSecondPress(helper, level, a, b, seen, first));
                             });
                 });
+    }
+
+    private static void afterSecondPress(
+            GameTestHelper helper, ServerLevel level, Placed a, Placed b, Seen seen, long first) {
+        long second = DungeonLockManager.wrongAnswerWaveTime(level, a.chest());
+        int sentA = seen.fresh(level, a);
+        int sentB = seen.fresh(level, b);
+        helper.assertTrue(
+                sentA == 3 && second >= first + PuzzleWrongAnswers.COOLDOWN_TICKS,
+                "A press after the minute must send the wave again: sent "
+                        + sentA
+                        + ", last wave "
+                        + second
+                        + " after "
+                        + first);
+        helper.assertTrue(sentB == 0, "Room A's wave must not touch room B");
+        a.release();
+        b.release();
+        helper.succeed();
     }
 
     /**
@@ -378,7 +407,7 @@ public final class PuzzleWrongAnswerGameTests {
                                 () -> {
                                     press(helper, level, room);
                                     helper.runAfterDelay(
-                                            5,
+                                            JUDGED,
                                             () -> {
                                                 savedAndLoaded(helper, level, room);
                                                 room.release();
@@ -434,6 +463,81 @@ public final class PuzzleWrongAnswerGameTests {
                         + legacyRoom);
     }
 
+    // ---- a right answer ---------------------------------------------------------------------
+
+    /**
+     * A party that sets the last control and presses submit in the same tick is not punished: a
+     * room's circuit lags its last control (twelve ticks in most families, more than fifty in the
+     * sluice), and the press is judged only after {@link PuzzleWrongAnswers#JUDGE_TICKS}, when the
+     * room has opened. Every machine family is solved and pressed in one tick; none may send a
+     * wave, and every one must open well inside the judging time, or the constant is too short.
+     */
+    public static void correctAnswerIsNotPunished(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        List<Placed> rooms = new ArrayList<>();
+        for (Puzzle puzzle : MACHINES) {
+            rooms.add(PuzzleLadderGameTests.place(helper, puzzle, 3, DungeonTheme.COBBLESTONE));
+        }
+        PuzzleLadderGameTests.waitTicking(
+                helper,
+                rooms,
+                () ->
+                        helper.runAfterDelay(
+                                PuzzleLadderGameTests.SETTLE_TICKS,
+                                () -> {
+                                    for (Placed room : rooms) {
+                                        helper.assertTrue(
+                                                !room.solved(),
+                                                "A room must start unsolved: " + room.puzzle());
+                                        PuzzleLadderGameTests.solve(level, room);
+                                        press(helper, level, room);
+                                    }
+                                    long pressedAt = level.getGameTime();
+                                    long[] openedAfter = new long[rooms.size()];
+                                    java.util.Arrays.fill(openedAfter, -1L);
+                                    awaitJudging(helper, level, rooms, pressedAt, openedAfter);
+                                }));
+    }
+
+    private static void awaitJudging(
+            GameTestHelper helper,
+            ServerLevel level,
+            List<Placed> rooms,
+            long pressedAt,
+            long[] openedAfter) {
+        long elapsed = level.getGameTime() - pressedAt;
+        for (int i = 0; i < rooms.size(); i++) {
+            if (openedAfter[i] < 0 && rooms.get(i).solved()) {
+                openedAfter[i] = elapsed;
+            }
+        }
+        if (elapsed < JUDGED + 20) {
+            helper.runAfterDelay(
+                    1, () -> awaitJudging(helper, level, rooms, pressedAt, openedAfter));
+            return;
+        }
+        List<String> faults = new ArrayList<>();
+        for (int i = 0; i < rooms.size(); i++) {
+            Placed room = rooms.get(i);
+            String label = room.puzzle() + " opened after " + openedAfter[i] + " ticks";
+            if (openedAfter[i] < 0) {
+                faults.add(room.puzzle() + " never opened");
+            } else if (openedAfter[i] > PuzzleWrongAnswers.JUDGE_TICKS - 20) {
+                faults.add(label + ", too close to the judging time");
+            }
+            if (!waves(level, room).isEmpty()
+                    || DungeonLockManager.wrongAnswerWaveTime(level, room.chest()) != 0L) {
+                faults.add(room.puzzle() + " punished a right answer (" + label + ")");
+            }
+            if (!level.getBlockState(room.submit()).isAir()) {
+                faults.add(room.puzzle() + " kept its button");
+            }
+            room.release();
+        }
+        helper.assertTrue(faults.isEmpty(), "A right answer must cost nothing: " + faults);
+        helper.succeed();
+    }
+
     // ---- loot and experience ------------------------------------------------------------------
 
     /**
@@ -455,7 +559,8 @@ public final class PuzzleWrongAnswerGameTests {
                                 PuzzleLadderGameTests.SETTLE_TICKS,
                                 () -> {
                                     press(helper, level, room);
-                                    helper.runAfterDelay(5, () -> killWave(helper, level, room));
+                                    helper.runAfterDelay(
+                                            JUDGED, () -> killWave(helper, level, room));
                                 }));
     }
 
@@ -538,7 +643,7 @@ public final class PuzzleWrongAnswerGameTests {
                                     }
                                     press(helper, level, a);
                                     helper.runAfterDelay(
-                                            5,
+                                            JUDGED,
                                             () -> {
                                                 helper.assertTrue(
                                                         DungeonLockManager.wrongAnswerWaveTime(
