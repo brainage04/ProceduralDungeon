@@ -60,6 +60,11 @@ public final class ProceduralDungeonGameTest {
     }
 
     @GameTest(maxTicks = 1200)
+    public void puzzleWrongAnswerRightAnswerOpensOnlyOnSubmit(GameTestHelper helper) {
+        PuzzleWrongAnswerGameTests.rightAnswerOpensOnlyOnSubmit(helper);
+    }
+
+    @GameTest(maxTicks = 1200)
     public void puzzleWrongAnswerLiveWaveIsCapped(GameTestHelper helper) {
         PuzzleWrongAnswerGameTests.liveWaveIsCapped(helper);
     }

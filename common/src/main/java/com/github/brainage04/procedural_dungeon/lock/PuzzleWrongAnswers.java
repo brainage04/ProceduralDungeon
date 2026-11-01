@@ -21,7 +21,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ButtonBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -38,10 +37,13 @@ import net.minecraft.world.phys.AABB;
  * last control and presses submit in the same moment would otherwise be punished for a right
  * answer. If the room opens within that time, the press costs nothing.
  *
- * <p>The button exists only while the room is unsolved: it is placed with the room and removed once
- * the mechanism powers the chest. A room may send at most one wave per {@link #COOLDOWN_TICKS}, and
- * the cooldown is kept in the level's {@link DungeonLockSaveData}, so it survives a player leaving
- * and rejoining, a chunk unloading, and a server restart.
+ * <p>The button is also what opens the room. The mechanism powering the chest is not enough: a
+ * player must press the button with the mechanism set ({@link
+ * DungeonLockManager#acceptSubmission}), and only then does the chest open and the button go. The
+ * chest refuses a right answer that nobody submitted with the words it uses for a wrong one. A room
+ * may send at most one wave per {@link #COOLDOWN_TICKS}, and the cooldown is kept in the level's
+ * {@link DungeonLockSaveData}, so it survives a player leaving and rejoining, a chunk unloading,
+ * and a server restart.
  *
  * <p>A room never holds more than {@link #maxLive} of its own wave mobs: a press when the room is
  * full sends nothing, and a press when it is half full sends the difference.
@@ -124,24 +126,22 @@ public final class PuzzleWrongAnswers {
                     continue;
                 }
                 BlockState state = level.getBlockState(submit);
-                if (!state.is(DungeonPuzzleRooms.SUBMIT_BUTTON)) {
+                if (!state.is(DungeonPuzzleRooms.SUBMIT_BUTTON) || data.isSubmitted(room.chest())) {
                     PRESSED.remove(key);
                     PENDING.remove(key);
-                    continue;
-                }
-                if (DungeonPuzzleRooms.isSolved(level, chest)) {
-                    // The control is only there while the room still refuses its chest.
-                    level.setBlockAndUpdate(submit, Blocks.AIR.defaultBlockState());
-                    PRESSED.remove(key);
-                    PENDING.remove(key);
-                    DungeonLockManager.clearWrongAnswerWave(level, chest);
                     continue;
                 }
                 long now = level.getGameTime();
+                boolean solved = DungeonPuzzleRooms.isSolved(level, chest);
                 Long due = PENDING.get(key);
-                if (due != null && now >= due) {
-                    // Judged: the room has had its time to settle and still refuses its chest.
+                if (due != null && (solved || now >= due)) {
                     PENDING.remove(key);
+                    if (solved) {
+                        // The room opened while the press was waiting: the answer was right.
+                        accept(level, key, chest);
+                        continue;
+                    }
+                    // Judged: the room has had its time to settle and still refuses its chest.
                     spawn(level, room, submit, state);
                     DungeonLockManager.recordWrongAnswerWave(level, chest, now);
                 }
@@ -149,6 +149,11 @@ public final class PuzzleWrongAnswers {
                 boolean wasPressed = PRESSED.getOrDefault(key, false);
                 PRESSED.put(key, pressed);
                 if (!pressed || wasPressed || PENDING.containsKey(key)) {
+                    continue;
+                }
+                if (solved) {
+                    // A right answer, pressed: the chest opens, whatever the cooldown says.
+                    accept(level, key, chest);
                     continue;
                 }
                 long last = data.waveTime(room.chest());
@@ -162,6 +167,13 @@ public final class PuzzleWrongAnswers {
             PENDING.keySet()
                     .removeIf(key -> key.startsWith(dimension + ":") && !live.contains(key));
         }
+    }
+
+    /** A right answer was submitted: the room's chest may open, and its button goes. */
+    private static void accept(ServerLevel level, String key, BlockPos chest) {
+        PRESSED.remove(key);
+        PENDING.remove(key);
+        DungeonLockManager.acceptSubmission(level, chest);
     }
 
     /**

@@ -62,6 +62,9 @@ public final class PuzzleWrongAnswerGameTests {
     /** The index of the nether room in the wave-size test: after the five sculk tiers. */
     private static final int NETHER_ROOM = DungeonPuzzleRooms.TIERS;
 
+    /** A press of a right answer is answered within a few ticks. */
+    private static final int SUBMITTED = 5;
+
     /** A press is judged this long after it; the wave is there a few ticks after that. */
     private static final int JUDGED = PuzzleWrongAnswers.JUDGE_TICKS + 5;
 
@@ -99,6 +102,10 @@ public final class PuzzleWrongAnswerGameTests {
                 new DungeonGameTestSuite.TestCase(
                         "puzzle_wrong_answer_correct_answer_is_not_punished",
                         PuzzleWrongAnswerGameTests::correctAnswerIsNotPunished));
+        tests.add(
+                new DungeonGameTestSuite.TestCase(
+                        "puzzle_wrong_answer_right_answer_opens_only_on_submit",
+                        PuzzleWrongAnswerGameTests::rightAnswerOpensOnlyOnSubmit));
         tests.add(
                 new DungeonGameTestSuite.TestCase(
                         "puzzle_wrong_answer_live_wave_is_capped",
@@ -425,12 +432,16 @@ public final class PuzzleWrongAnswerGameTests {
         DungeonLockSaveData data = level.getDataStorage().get(DungeonLockSaveData.TYPE);
         long last = data.waveTime(chest);
         helper.assertTrue(last > 0, "The wave must be recorded in the level's lock data");
+        // A submitted answer is part of the same save: a restart must not shut the chest again.
+        data.markSubmitted(chest);
         Tag saved = DungeonLockSaveData.CODEC.encodeStart(NbtOps.INSTANCE, data).getOrThrow();
         DungeonLockSaveData restored =
                 DungeonLockSaveData.CODEC.parse(NbtOps.INSTANCE, saved).getOrThrow();
         helper.assertTrue(
                 restored.waveTime(chest) == last,
                 "A cooldown must survive a save and a load: " + restored.waveTime(chest));
+        helper.assertTrue(
+                restored.isSubmitted(chest), "A submitted answer must survive a save and a load");
         DungeonLockSaveData.PuzzleRoom before = record(helper, level, room);
         DungeonLockSaveData.PuzzleRoom after =
                 restored.puzzleRooms().stream()
@@ -444,6 +455,7 @@ public final class PuzzleWrongAnswerGameTests {
         // Data saved before the wrong-answer control existed has none of the new fields.
         CompoundTag old = ((CompoundTag) saved).copy();
         old.remove("wrong_answer_waves");
+        old.remove("submitted_chests");
         old.remove("format_version");
         ListTag rooms = old.getListOrEmpty("rooms");
         for (int i = 0; i < rooms.size(); i++) {
@@ -462,6 +474,7 @@ public final class PuzzleWrongAnswerGameTests {
         helper.assertTrue(
                 legacy.waveTime(chest) == 0L
                         && legacyRoom.submit().isEmpty()
+                        && !legacy.isSubmitted(chest)
                         && legacy.isPuzzleLocked(chest),
                 "Older lock data must load with its chest still held shut and no button: "
                         + legacyRoom);
@@ -536,10 +549,113 @@ public final class PuzzleWrongAnswerGameTests {
             if (!level.getBlockState(room.submit()).isAir()) {
                 faults.add(room.puzzle() + " kept its button");
             }
+            if (DungeonLockManager.useBlock(room.player(), level, room.chest())
+                            != InteractionResult.PASS
+                    || DungeonLockManager.isPuzzleLocked(level, room.chest())) {
+                faults.add(room.puzzle() + " did not open for a submitted right answer");
+            }
             room.release();
         }
         helper.assertTrue(faults.isEmpty(), "A right answer must cost nothing: " + faults);
         helper.succeed();
+    }
+
+    // ---- the button opens the room -------------------------------------------------------------
+
+    /**
+     * A room whose controls are right opens only when a player presses submit. Every machine family
+     * is solved and left alone: the mechanism is set, yet the chest stays shut, the button stays,
+     * and nothing happens however long it waits. Then the button is pressed: the chest opens.
+     */
+    public static void rightAnswerOpensOnlyOnSubmit(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        List<Placed> rooms = new ArrayList<>();
+        for (Puzzle puzzle : MACHINES) {
+            rooms.add(PuzzleLadderGameTests.place(helper, puzzle, 2, DungeonTheme.COBBLESTONE));
+        }
+        PuzzleLadderGameTests.waitTicking(
+                helper,
+                rooms,
+                () ->
+                        helper.runAfterDelay(
+                                PuzzleLadderGameTests.SETTLE_TICKS,
+                                () -> {
+                                    for (Placed room : rooms) {
+                                        PuzzleLadderGameTests.solve(level, room);
+                                    }
+                                    awaitAllSolved(
+                                            helper,
+                                            level,
+                                            rooms,
+                                            level.getGameTime(),
+                                            () -> afterSetting(helper, level, rooms));
+                                }));
+    }
+
+    private static void awaitAllSolved(
+            GameTestHelper helper,
+            ServerLevel level,
+            List<Placed> rooms,
+            long since,
+            Runnable then) {
+        if (rooms.stream().allMatch(Placed::solved)) {
+            then.run();
+            return;
+        }
+        if (level.getGameTime() - since > PuzzleLadderGameTests.OPEN_TICKS) {
+            helper.fail("The rooms never opened for their answers: " + rooms);
+            return;
+        }
+        helper.runAfterDelay(1, () -> awaitAllSolved(helper, level, rooms, since, then));
+    }
+
+    private static void afterSetting(GameTestHelper helper, ServerLevel level, List<Placed> rooms) {
+        // Wait out the judging time: a mechanism that is set must not open anything on its own.
+        helper.runAfterDelay(
+                JUDGED,
+                () -> {
+                    List<String> faults = new ArrayList<>();
+                    for (Placed room : rooms) {
+                        if (DungeonLockManager.useBlock(room.player(), level, room.chest())
+                                        != InteractionResult.FAIL
+                                || !DungeonLockManager.isPuzzleLocked(level, room.chest())) {
+                            faults.add(room.puzzle() + " opened without a submission");
+                        }
+                        if (!level.getBlockState(room.submit())
+                                .is(DungeonPuzzleRooms.SUBMIT_BUTTON)) {
+                            faults.add(room.puzzle() + " lost its button before it was pressed");
+                        }
+                        if (!waves(level, room).isEmpty()) {
+                            faults.add(room.puzzle() + " sent a wave to a right answer");
+                        }
+                    }
+                    helper.assertTrue(
+                            faults.isEmpty(),
+                            "A right answer nobody submitted must change nothing: " + faults);
+                    for (Placed room : rooms) {
+                        press(helper, level, room);
+                    }
+                    helper.runAfterDelay(
+                            SUBMITTED,
+                            () -> {
+                                List<String> opened = new ArrayList<>();
+                                for (Placed room : rooms) {
+                                    if (DungeonLockManager.useBlock(
+                                                            room.player(), level, room.chest())
+                                                    != InteractionResult.PASS
+                                            || DungeonLockManager.isPuzzleLocked(
+                                                    level, room.chest())) {
+                                        opened.add(room.puzzle() + " stayed shut");
+                                    }
+                                    room.release();
+                                }
+                                helper.assertTrue(
+                                        opened.isEmpty(),
+                                        "Submitting the right answer must open the chest: "
+                                                + opened);
+                                helper.succeed();
+                            });
+                });
     }
 
     // ---- the cap ------------------------------------------------------------------------------
@@ -688,9 +804,9 @@ public final class PuzzleWrongAnswerGameTests {
     // ---- the button ---------------------------------------------------------------------------
 
     /**
-     * A room that is solved has no wrong answer left to charge for, so its button goes, and with it
-     * the room's cooldown. A player who opens the chest in the very tick the mechanism came on gets
-     * the same: the chest's own release takes the button.
+     * A room whose mechanism is set keeps its button: the button is how the answer is handed in.
+     * Pressing it submits the answer, and then the button goes, with the room's cooldown, and the
+     * chest opens. A room nobody has pressed keeps its chest shut, however right its controls are.
      */
     public static void buttonLeavesASolvedRoom(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
@@ -720,44 +836,52 @@ public final class PuzzleWrongAnswerGameTests {
                                                                         level, a.chest())
                                                                 > 0,
                                                         "Room A must have a cooldown to forget");
-                                                BlockState button = level.getBlockState(b.submit());
                                                 PuzzleLadderGameTests.solve(level, a);
                                                 PuzzleLadderGameTests.solve(level, b);
                                                 helper.runAfterDelay(
                                                         PuzzleLadderGameTests.SETTLE_TICKS,
-                                                        () ->
-                                                                afterSolving(
-                                                                        helper, level, a, b,
-                                                                        button));
+                                                        () -> afterSolving(helper, level, a, b));
                                             });
                                 }));
     }
 
-    private static void afterSolving(
-            GameTestHelper helper, ServerLevel level, Placed a, Placed b, BlockState button) {
+    private static void afterSolving(GameTestHelper helper, ServerLevel level, Placed a, Placed b) {
         helper.assertTrue(a.solved() && b.solved(), "Both rooms must be solved by now");
         helper.assertTrue(
-                level.getBlockState(a.submit()).isAir() && level.getBlockState(b.submit()).isAir(),
-                "A solved room must lose its submit button");
+                level.getBlockState(a.submit()).is(DungeonPuzzleRooms.SUBMIT_BUTTON)
+                        && level.getBlockState(b.submit()).is(DungeonPuzzleRooms.SUBMIT_BUTTON),
+                "A room whose mechanism is set must keep its submit button until it is pressed");
         helper.assertTrue(
-                DungeonLockManager.wrongAnswerWaveTime(level, a.chest()) == 0L,
-                "A solved room must forget its cooldown");
-        // The race: the chest is opened in the same tick the button is still there.
-        level.setBlockAndUpdate(b.submit(), button);
-        helper.assertTrue(
-                level.getBlockState(b.submit()).is(DungeonPuzzleRooms.SUBMIT_BUTTON),
-                "The test must put the button back");
-        InteractionResult opened = DungeonLockManager.useBlock(b.player(), level, b.chest());
-        helper.assertTrue(
-                opened == InteractionResult.PASS
-                        && !DungeonLockManager.isPuzzleLocked(level, b.chest()),
-                "A solved room's chest must open: " + opened);
-        helper.assertTrue(
-                level.getBlockState(b.submit()).isAir(),
-                "Opening the chest must take the room's submit button with it");
-        a.release();
-        b.release();
-        helper.succeed();
+                DungeonLockManager.useBlock(a.player(), level, a.chest()) == InteractionResult.FAIL
+                        && DungeonLockManager.useBlock(b.player(), level, b.chest())
+                                == InteractionResult.FAIL
+                        && DungeonLockManager.isPuzzleLocked(level, a.chest())
+                        && DungeonLockManager.isPuzzleLocked(level, b.chest()),
+                "A right answer nobody has submitted must keep the chest shut");
+        press(helper, level, a);
+        helper.runAfterDelay(
+                SUBMITTED,
+                () -> {
+                    helper.assertTrue(
+                            level.getBlockState(a.submit()).isAir(),
+                            "A submitted room must lose its submit button");
+                    helper.assertTrue(
+                            DungeonLockManager.wrongAnswerWaveTime(level, a.chest()) == 0L,
+                            "A submitted room must forget its cooldown");
+                    InteractionResult opened =
+                            DungeonLockManager.useBlock(a.player(), level, a.chest());
+                    helper.assertTrue(
+                            opened == InteractionResult.PASS
+                                    && !DungeonLockManager.isPuzzleLocked(level, a.chest()),
+                            "A submitted room's chest must open: " + opened);
+                    helper.assertTrue(
+                            level.getBlockState(b.submit()).is(DungeonPuzzleRooms.SUBMIT_BUTTON)
+                                    && DungeonLockManager.isPuzzleLocked(level, b.chest()),
+                            "Room A's submission must not open room B");
+                    a.release();
+                    b.release();
+                    helper.succeed();
+                });
     }
 
     /**

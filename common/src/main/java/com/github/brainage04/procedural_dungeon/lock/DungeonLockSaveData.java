@@ -167,7 +167,14 @@ public class DungeonLockSaveData extends SavedData {
                                                     .listOf()
                                                     .optionalFieldOf(
                                                             "wrong_answer_waves", List.of())
-                                                    .forGetter(DungeonLockSaveData::waveRecords))
+                                                    .forGetter(DungeonLockSaveData::waveRecords),
+                                            Codec.LONG
+                                                    .listOf()
+                                                    .optionalFieldOf("submitted_chests", List.of())
+                                                    .forGetter(
+                                                            data ->
+                                                                    List.copyOf(
+                                                                            data.submittedChests)))
                                     .apply(instance, DungeonLockSaveData::new));
 
     // PD's own format_version versions this data; no vanilla fixer touches command storage
@@ -189,6 +196,9 @@ public class DungeonLockSaveData extends SavedData {
     private final Long2ObjectMap<BossKey> bossKeys = new Long2ObjectOpenHashMap<>();
     // When each puzzle room last sent a wrong-answer wave, by reward chest.
     private final Long2LongMap waveCooldowns = new Long2LongOpenHashMap();
+    // The puzzle rooms whose submit button a player has pressed with the mechanism set, by reward
+    // chest: their chest opens on use.
+    private final LongSet submittedChests = new LongOpenHashSet();
     // Derived: positions with any lock state, by chunk, for reconciling a chunk with its ledger
     // entries on load.
     private final Long2ObjectMap<LongSet> positionsByChunk = new Long2ObjectOpenHashMap<>();
@@ -209,7 +219,8 @@ public class DungeonLockSaveData extends SavedData {
             List<Long> completedRooms,
             List<Long> encounterChests,
             List<BossKey> bossKeys,
-            List<WaveRecord> waveRecords) {
+            List<WaveRecord> waveRecords,
+            List<Long> submittedChests) {
         this.lockedChests.addAll(lockedChests);
         lockedDoors.forEach(door -> this.lockedDoors.put(door.pos(), door.key()));
         this.keySourceChests.addAll(keySourceChests);
@@ -219,6 +230,7 @@ public class DungeonLockSaveData extends SavedData {
         this.encounterChests.addAll(encounterChests);
         bossKeys.forEach(record -> this.bossKeys.put(record.door(), record));
         waveRecords.forEach(record -> this.waveCooldowns.put(record.chest(), record.time()));
+        this.submittedChests.addAll(submittedChests);
         for (LongSet set :
                 List.of(
                         this.lockedChests,
@@ -345,6 +357,9 @@ public class DungeonLockSaveData extends SavedData {
      * key source. A room whose last lock this was stops being protected.
      */
     public void unlock(long pos) {
+        if (submittedChests.remove(pos)) {
+            setDirty();
+        }
         boolean changed =
                 lockedChests.remove(pos)
                         | lockedDoors.remove(pos) != null
@@ -557,6 +572,26 @@ public class DungeonLockSaveData extends SavedData {
         return Optional.empty();
     }
 
+    /**
+     * Whether the room whose reward chest is {@code chest} still waits for a player to press its
+     * submit button: it has one, and nobody has pressed it with the mechanism set.
+     */
+    public boolean awaitsSubmission(long chest) {
+        return !submittedChests.contains(chest) && submitFor(chest).isPresent();
+    }
+
+    /** Records that a player submitted the right answer of the room at {@code chest}. */
+    public void markSubmitted(long chest) {
+        if (submittedChests.add(chest)) {
+            setDirty();
+        }
+    }
+
+    /** Whether a player has submitted the right answer of the room at {@code chest}. */
+    public boolean isSubmitted(long chest) {
+        return submittedChests.contains(chest);
+    }
+
     /** The game tick of the room's last wrong-answer wave, or 0 when it never sent one. */
     public long waveTime(long chest) {
         return waveCooldowns.get(chest);
@@ -706,7 +741,12 @@ public class DungeonLockSaveData extends SavedData {
 
     private void removeRoom(Room room) {
         rooms.remove(roomKey(room.box()));
-        room.puzzleChest().ifPresent(chest -> waveCooldowns.remove(chest.longValue()));
+        room.puzzleChest()
+                .ifPresent(
+                        chest -> {
+                            waveCooldowns.remove(chest.longValue());
+                            submittedChests.remove(chest.longValue());
+                        });
         forEachChunk(
                 room.box(),
                 chunk -> {
@@ -795,7 +835,8 @@ public class DungeonLockSaveData extends SavedData {
                         | encounterChests.removeIf(inside)
                         | bossKeys.keySet().removeIf(inside)
                         | completedRooms.removeIf(inside)
-                        | waveCooldowns.keySet().removeIf(inside);
+                        | waveCooldowns.keySet().removeIf(inside)
+                        | submittedChests.removeIf(inside);
         removed.forEach((long pos) -> touched(pos));
         List<Room> dropped =
                 rooms.values().stream().filter(room -> box.intersects(room.box())).toList();

@@ -1899,12 +1899,28 @@ public final class DungeonGameTestSuite {
                                 Player player = helper.makeMockPlayer(GameType.SURVIVAL);
                                 helper.assertTrue(
                                         DungeonLockManager.useBlock(player, level, room.chest())
-                                                        == InteractionResult.PASS
-                                                && !DungeonLockManager.isPuzzleLocked(
+                                                        == InteractionResult.FAIL
+                                                && DungeonLockManager.isPuzzleLocked(
                                                         level, room.chest()),
-                                        "A solved puzzle must release its chest");
-                                room.release();
-                                helper.succeed();
+                                        "A right answer nobody submitted must keep the chest"
+                                                + " shut");
+                                pressSubmit(level, room, player);
+                                helper.runAfterDelay(
+                                        SUBMIT_TICKS,
+                                        () -> {
+                                            helper.assertTrue(
+                                                    DungeonLockManager.useBlock(
+                                                                            player,
+                                                                            level,
+                                                                            room.chest())
+                                                                    == InteractionResult.PASS
+                                                            && !DungeonLockManager.isPuzzleLocked(
+                                                                    level, room.chest()),
+                                                    "A submitted right answer must release its"
+                                                            + " chest");
+                                            room.release();
+                                            helper.succeed();
+                                        });
                             });
                 });
     }
@@ -2533,6 +2549,36 @@ public final class DungeonGameTestSuite {
         }
     }
 
+    /** Ticks a press of the submit button needs to be read and answered. */
+    private static final int SUBMIT_TICKS = 5;
+
+    /** The room's submit button. */
+    private static BlockPos submitButton(PlacedPuzzle room) {
+        for (BlockPos pos :
+                BlockPos.betweenClosed(
+                        room.box().minX(),
+                        room.box().minY(),
+                        room.box().minZ(),
+                        room.box().maxX(),
+                        room.box().maxY(),
+                        room.box().maxZ())) {
+            if (room.level().getBlockState(pos).is(DungeonPuzzleRooms.SUBMIT_BUTTON)) {
+                return pos.immutable();
+            }
+        }
+        throw new AssertionError("The " + room.puzzle() + " room has no submit button");
+    }
+
+    /** Presses the room's submit button the way a player does. */
+    private static void pressSubmit(ServerLevel level, PlacedPuzzle room, Player player) {
+        BlockPos button = submitButton(room);
+        level.getBlockState(button)
+                .useWithoutItem(
+                        level,
+                        player,
+                        new BlockHitResult(Vec3.atCenterOf(button), Direction.UP, button, false));
+    }
+
     /**
      * Runs {@code then} on the first tick the room's mechanism reports {@code solved}, or its
      * opposite, so a fanfare can be checked against the tick the mechanism changed.
@@ -2592,24 +2638,36 @@ public final class DungeonGameTestSuite {
                                                         fanfare(inside).isEmpty()
                                                                 && fanfare(nearby).isEmpty(),
                                                         "A second solve must not replay the fanfare");
-                                                helper.assertTrue(
-                                                        DungeonLockManager.useBlock(
-                                                                        insider,
-                                                                        level,
-                                                                        room.chest())
-                                                                != InteractionResult.FAIL,
-                                                        "A solved puzzle must release its chest");
+                                                // The chest opens when the answer is submitted;
+                                                // neither
+                                                // the submission nor the opening replays the
+                                                // fanfare.
+                                                pressSubmit(level, room, insider);
                                                 helper.runAfterDelay(
-                                                        20,
+                                                        SUBMIT_TICKS,
                                                         () -> {
                                                             helper.assertTrue(
-                                                                    fanfare(inside).isEmpty(),
-                                                                    "Opening the solved chest must not replay the fanfare");
-                                                            leaveMockPlayers(
-                                                                    helper, insider, near, outsider,
-                                                                    latecomer);
-                                                            room.release();
-                                                            helper.succeed();
+                                                                    DungeonLockManager.useBlock(
+                                                                                    insider,
+                                                                                    level,
+                                                                                    room.chest())
+                                                                            != InteractionResult
+                                                                                    .FAIL,
+                                                                    "A submitted puzzle must release its chest");
+                                                            helper.runAfterDelay(
+                                                                    20,
+                                                                    () -> {
+                                                                        helper.assertTrue(
+                                                                                fanfare(inside)
+                                                                                        .isEmpty(),
+                                                                                "Submitting and opening the solved chest must not replay the fanfare");
+                                                                        leaveMockPlayers(
+                                                                                helper, insider,
+                                                                                near, outsider,
+                                                                                latecomer);
+                                                                        room.release();
+                                                                        helper.succeed();
+                                                                    });
                                                         });
                                             }));
                 });
