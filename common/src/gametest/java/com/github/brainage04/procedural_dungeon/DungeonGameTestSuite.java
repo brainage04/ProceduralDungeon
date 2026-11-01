@@ -1450,19 +1450,37 @@ public final class DungeonGameTestSuite {
                         + spent
                         + " item stacks");
 
-        // A run that ended takes its budget with it: the next level to pay drops it.
+        // A run that ended takes its budget with it: the next level to pay drops it, and only it.
+        // Another live level with a spent budget (a second run in progress) keeps its budget.
         DungeonElites.clear();
         MinecraftServer server = level.getServer();
+        ResourceKey<Level> other = null;
+        for (ResourceKey<Level> key : server.levelKeys()) {
+            if (!key.equals(level.dimension())) {
+                other = key;
+                break;
+            }
+        }
+        helper.assertTrue(other != null, "The server must have a second live level");
+        for (int kill = 1; kill <= DungeonElites.LOOT_KILLS_PER_SPAWNER; kill++) {
+            helper.assertTrue(
+                    DungeonElites.takeLootKill(server, other, 1L),
+                    "Kill " + kill + " of the other live level must pay");
+        }
         ResourceKey<Level> ended =
                 ResourceKey.create(Registries.DIMENSION, ProceduralDungeon.of("run_that_ended"));
         helper.assertTrue(server.getLevel(ended) == null, "The ended run's level must not exist");
         DungeonElites.takeLootKill(server, ended, 1L);
         DungeonElites.takeLootKill(server, level.dimension(), 1L);
         helper.assertTrue(
-                DungeonElites.paidLevels() == 1,
-                "A level that no longer exists must not keep its loot budget, but "
+                DungeonElites.paidLevels() == 2,
+                "A level that no longer exists must lose its loot budget and a live one must"
+                        + " keep it: 2 levels (the test's and the other live one) should have one, but "
                         + DungeonElites.paidLevels()
-                        + " levels have one");
+                        + " do");
+        helper.assertTrue(
+                !DungeonElites.takeLootKill(server, other, 1L),
+                "A live level's spent budget must survive another level's sweep");
 
         // A spawn that never happens fails its test; it must not end the server.
         Throwable spawnFailure = null;
