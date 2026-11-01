@@ -3555,9 +3555,9 @@ public final class DungeonGameTestSuite {
     /**
      * Runs {@code action} once the chunk of a spawner room ticks its entities. A spawner does not
      * spawn in a chunk that does not, and how soon that happens depends on the host's load. The
-     * wait is bounded in wall-clock time, not ticks: a stalled server catches up by running
-     * dozens of ticks back to back, which burns a tick budget without giving the chunk's loading
-     * any time. The test's own tick limit sits far above what the wait can use.
+     * wait is bounded in wall-clock time, not ticks: a stalled server catches up by running dozens
+     * of ticks back to back, which burns a tick budget without giving the chunk's loading any time.
+     * The test's own tick limit sits far above what the wait can use.
      */
     private static void whenSpawnerTicks(
             GameTestHelper helper, ServerLevel level, BlockPos spawner, Runnable action) {
@@ -3586,8 +3586,7 @@ public final class DungeonGameTestSuite {
                                 .contains(
                                         net.minecraft.world.level.ChunkPos.pack(
                                                 spawner.getX() >> 4, spawner.getZ() >> 4)));
-        helper.runAfterDelay(
-                1, () -> awaitEntityTicking(helper, level, spawner, action, deadline));
+        helper.runAfterDelay(1, () -> awaitEntityTicking(helper, level, spawner, action, deadline));
     }
 
     /**
