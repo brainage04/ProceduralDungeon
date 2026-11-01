@@ -175,7 +175,7 @@ public final class GuardianCombat {
                 .forEachModifier(
                         EquipmentSlotGroup.MAINHAND,
                         (attribute, modifier, display) -> {
-                            if (attribute.is(Attributes.ATTACK_DAMAGE)
+                            if (attribute.equals(Attributes.ATTACK_DAMAGE)
                                     && modifier.operation()
                                             == AttributeModifier.Operation.ADD_VALUE) {
                                 sword[0] += modifier.amount();

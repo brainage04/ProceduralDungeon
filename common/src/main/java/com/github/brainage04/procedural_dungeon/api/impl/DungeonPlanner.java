@@ -9,10 +9,9 @@ import com.github.brainage04.procedural_dungeon.dungeon.DungeonTier;
 import com.github.brainage04.procedural_dungeon.util.RegistryKeyUtils;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonLayout;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonLayoutCompiler;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.LongFunction;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -23,7 +22,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Util;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
+import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
@@ -136,29 +137,32 @@ public final class DungeonPlanner {
         // a seed that fits is planned exactly as it always was. A targeted request keeps its seed:
         // its callers already retry another seed by design.
         int attempts = request.rooms() == 0 ? PLAN_ATTEMPTS : 1;
-        List<Structure.GenerationContext> contexts = new ArrayList<>();
-        for (int attempt = 0; attempt < attempts; attempt++) {
-            contexts.add(
-                    new Structure.GenerationContext(
-                            server.registryAccess(),
-                            generator,
-                            generator.getBiomeSource(),
-                            overworld
-                                    .getChunkSource()
-                                    .randomState()
-                                    .createClimateSampler(SamplerContext.EMPTY_UNCACHED),
-                            overworld.getChunkSource().randomState(),
-                            server.getStructureTemplateManager(),
-                            attemptSeed(request.seed(), attempt),
-                            ChunkPos.containing(CANONICAL_ORIGIN),
-                            CANONICAL_HEIGHT,
-                            biome -> true));
-        }
+        // Everything the contexts share is gathered here, on the server thread; a context itself is
+        // only its seed's random beside them, so the retries build theirs on the worker when they
+        // are needed and a plan's cost to the calling tick does not grow.
+        RandomState randomState = overworld.getChunkSource().randomState();
+        Climate.Sampler climate = randomState.createClimateSampler(SamplerContext.EMPTY_UNCACHED);
+        LongFunction<Structure.GenerationContext> contextFor =
+                seed ->
+                        new Structure.GenerationContext(
+                                server.registryAccess(),
+                                generator,
+                                generator.getBiomeSource(),
+                                climate,
+                                randomState,
+                                server.getStructureTemplateManager(),
+                                seed,
+                                ChunkPos.containing(CANONICAL_ORIGIN),
+                                CANONICAL_HEIGHT,
+                                biome -> true);
+        Structure.GenerationContext firstContext = contextFor.apply(request.seed());
         return () -> {
-            for (int attempt = 0; attempt < contexts.size(); attempt++) {
+            for (int attempt = 0; attempt < attempts; attempt++) {
                 Optional<StagedDungeonLayout> layout =
                         compile(
-                                contexts.get(attempt),
+                                attempt == 0
+                                        ? firstContext
+                                        : contextFor.apply(attemptSeed(request.seed(), attempt)),
                                 pool,
                                 request.depth(),
                                 CANONICAL_ORIGIN,
@@ -175,7 +179,7 @@ public final class DungeonPlanner {
                                 request.seed(),
                                 attemptSeed(request.seed(), attempt),
                                 attempt + 1,
-                                contexts.size());
+                                attempts);
                     }
                     return layout.map(compiled -> new CompiledPlan(request, compiled));
                 }
