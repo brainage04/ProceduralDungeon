@@ -101,6 +101,10 @@ public final class PuzzleWrongAnswerGameTests {
                         PuzzleWrongAnswerGameTests::correctAnswerIsNotPunished));
         tests.add(
                 new DungeonGameTestSuite.TestCase(
+                        "puzzle_wrong_answer_live_wave_is_capped",
+                        PuzzleWrongAnswerGameTests::liveWaveIsCapped));
+        tests.add(
+                new DungeonGameTestSuite.TestCase(
                         "puzzle_wrong_answer_button_leaves_a_solved_room",
                         PuzzleWrongAnswerGameTests::buttonLeavesASolvedRoom));
         tests.add(
@@ -536,6 +540,72 @@ public final class PuzzleWrongAnswerGameTests {
         }
         helper.assertTrue(faults.isEmpty(), "A right answer must cost nothing: " + faults);
         helper.succeed();
+    }
+
+    // ---- the cap ------------------------------------------------------------------------------
+
+    /**
+     * A room never holds more than two waves' worth of its own wave mobs: the first wave of two, a
+     * second press (the minute forgotten) that doubles it to four, a third press that adds nothing,
+     * and, after one dies, a fourth that tops the room up by exactly the one missing.
+     */
+    public static void liveWaveIsCapped(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Placed room =
+                PuzzleLadderGameTests.place(helper, Puzzle.FRAMES, 1, DungeonTheme.COBBLESTONE);
+        helper.assertTrue(
+                PuzzleWrongAnswers.maxLive(1) == 4 && PuzzleWrongAnswers.maxLive(5) == 12,
+                "The cap must be two waves: 4 at the first tier and 12 at the fifth");
+        PuzzleLadderGameTests.waitTicking(
+                helper,
+                List.of(room),
+                () ->
+                        helper.runAfterDelay(
+                                PuzzleLadderGameTests.SETTLE_TICKS,
+                                () -> {
+                                    int[] expected = {2, 4, 4, 4};
+                                    pressAndCount(helper, level, room, expected, 0);
+                                }));
+    }
+
+    private static void pressAndCount(
+            GameTestHelper helper, ServerLevel level, Placed room, int[] expected, int step) {
+        if (step == expected.length) {
+            // One dies; the next press sends exactly the one that is missing.
+            Mob victim = waves(level, room).getFirst();
+            victim.discard();
+            press(helper, level, room);
+            DungeonLockManager.clearWrongAnswerWave(level, room.chest());
+            helper.runAfterDelay(
+                    JUDGED,
+                    () -> {
+                        helper.assertTrue(
+                                waves(level, room).size() == 4,
+                                "After one wave mob died, a press must top the room up to four,"
+                                        + " held "
+                                        + waves(level, room).size());
+                        room.release();
+                        helper.succeed();
+                    });
+            return;
+        }
+        press(helper, level, room);
+        helper.runAfterDelay(
+                JUDGED,
+                () -> {
+                    int held = waves(level, room).size();
+                    helper.assertTrue(
+                            held == expected[step],
+                            "Press "
+                                    + (step + 1)
+                                    + " must leave "
+                                    + expected[step]
+                                    + " wave mobs in the room, left "
+                                    + held);
+                    // Forget the minute so the next press is judged on the cap alone.
+                    DungeonLockManager.clearWrongAnswerWave(level, room.chest());
+                    pressAndCount(helper, level, room, expected, step + 1);
+                });
     }
 
     // ---- loot and experience ------------------------------------------------------------------

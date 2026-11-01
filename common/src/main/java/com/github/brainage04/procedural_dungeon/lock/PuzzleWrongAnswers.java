@@ -25,6 +25,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ButtonBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.phys.AABB;
 
 /**
  * The price of a wrong answer: every machine room carries one submit button, and pressing it while
@@ -41,6 +42,10 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
  * the mechanism powers the chest. A room may send at most one wave per {@link #COOLDOWN_TICKS}, and
  * the cooldown is kept in the level's {@link DungeonLockSaveData}, so it survives a player leaving
  * and rejoining, a chunk unloading, and a server restart.
+ *
+ * <p>A room never holds more than {@link #maxLive} of its own wave mobs: a press when the room is
+ * full sends nothing, and a press when it is half full sends the difference.
+ *
  * <p>The rising edge is read from the block's own {@code powered} state, one room per tick; the
  * rooms are the ones production recorded at placement, so nothing here scans the world. Pending
  * press states are cleared by the loaders' server stop hook ({@link #clear}).
@@ -60,6 +65,14 @@ public final class PuzzleWrongAnswers {
     public static final int JUDGE_TICKS = 100;
 
     /**
+     * How many waves' worth of wave mobs may stand in a room at once: two. A party that runs from a
+     * wave and presses again after the minute meets the first wave's survivors and a second wave,
+     * but no further press adds a mob until some die, so a room never fills with an unwinnable
+     * crowd or a tick-time cost of its own. The cap is {@link #maxLive} of the room's tier.
+     */
+    private static final int LIVE_WAVES = 2;
+
+    /**
      * The button's pressed state as the last tick saw it, by {@code dimension:chest}. A release and
      * a second press is two edges; holding the state is none.
      */
@@ -75,6 +88,11 @@ public final class PuzzleWrongAnswers {
      */
     public static int waveSize(int tier) {
         return tier + 1;
+    }
+
+    /** The most wave mobs a room of {@code tier} may hold at once: two waves' worth. */
+    public static int maxLive(int tier) {
+        return LIVE_WAVES * waveSize(tier);
     }
 
     /** Reads every recorded puzzle room once: removes solved buttons and answers presses. */
@@ -146,7 +164,11 @@ public final class PuzzleWrongAnswers {
         }
     }
 
-    /** Sends the room's wave: {@link #waveSize} mobs of the room's theme, on the room's floor. */
+    /**
+     * Sends the room's wave: {@link #waveSize} mobs of the room's theme, on the room's floor, or
+     * fewer when the room already holds some of its own wave mobs and {@link #maxLive} would be
+     * passed.
+     */
     private static void spawn(
             ServerLevel level,
             DungeonLockSaveData.PuzzleRoom room,
@@ -156,11 +178,15 @@ public final class PuzzleWrongAnswers {
         if (theme == null || room.tier() < 1) {
             return;
         }
+        int count =
+                Math.min(
+                        waveSize(room.tier()),
+                        maxLive(room.tier()) - liveWaveMobs(level, room.box()));
         List<DungeonTheme.WeightedEntitySpec> mobs = theme.profile.spawnerMobs();
         List<BlockPos> spots =
                 spots(level, room.box(), submit.relative(button.getValue(ButtonBlock.FACING)));
         RandomSource random = level.getRandom();
-        for (int i = 0; i < waveSize(room.tier()); i++) {
+        for (int i = 0; i < count; i++) {
             Mob mob = create(level, pick(mobs, random));
             if (mob == null) {
                 continue;
@@ -187,6 +213,24 @@ public final class PuzzleWrongAnswers {
             mob.setPersistenceRequired();
             level.addFreshEntity(mob);
         }
+    }
+
+    /**
+     * The wave mobs alive in or near the room: those of the room's box and sixteen blocks around
+     * it, since the doorway opens on the dungeon and a mob may wander out.
+     */
+    public static int liveWaveMobs(ServerLevel level, BoundingBox box) {
+        AABB area =
+                new AABB(
+                                box.minX(),
+                                box.minY(),
+                                box.minZ(),
+                                box.maxX() + 1,
+                                box.maxY() + 1,
+                                box.maxZ() + 1)
+                        .inflate(16.0);
+        return level.getEntitiesOfClass(Mob.class, area, mob -> mob.entityTags().contains(TAG))
+                .size();
     }
 
     private static Mob create(ServerLevel level, String id) {
