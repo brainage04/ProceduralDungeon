@@ -152,8 +152,11 @@ public final class PuzzleClue {
      * are the answers a player reaches without reading a sign.
      */
     public static int[] drawAnswers(Random random, int lanes, int minOnes) {
-        if (minOnes > lanes) {
-            throw new IllegalArgumentException(minOnes + " ones do not fit " + lanes + " lanes");
+        if (minOnes > lanes || (lanes >= 2 && minOnes >= lanes)) {
+            // Asking for every lane on leaves only "every control on", which is never drawn: the
+            // loop below would never end.
+            throw new IllegalArgumentException(
+                    minOnes + " ones leave no answer to draw for " + lanes + " lanes");
         }
         while (true) {
             int[] answers = new int[lanes];

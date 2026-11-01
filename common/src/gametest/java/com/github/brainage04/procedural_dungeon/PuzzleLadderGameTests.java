@@ -92,6 +92,10 @@ public final class PuzzleLadderGameTests {
                         "puzzle_signs_fit_the_client", PuzzleLadderGameTests::signsFitTheClient));
         tests.add(
                 new DungeonGameTestSuite.TestCase(
+                        "puzzle_answer_draw_refuses_an_impossible_request",
+                        PuzzleLadderGameTests::answerDrawRefusesAnImpossibleRequest));
+        tests.add(
+                new DungeonGameTestSuite.TestCase(
                         "puzzle_walls_hold_no_lava", PuzzleLadderGameTests::wallsHoldNoLava));
         tests.add(
                 new DungeonGameTestSuite.TestCase(
@@ -259,6 +263,55 @@ public final class PuzzleLadderGameTests {
                                                     + faults);
                                     helper.succeed();
                                 }));
+    }
+
+    /**
+     * A room's answer is drawn so that two or more controls are never all the same. A request that
+     * only the all-on answer satisfies (as many controls on as there are controls) has no answer to
+     * draw, so it must throw instead of looping for ever; one that fits, and a single control, must
+     * still draw. The draw runs on its own thread so that a loop fails this test instead of hanging
+     * the server.
+     */
+    public static void answerDrawRefusesAnImpossibleRequest(GameTestHelper helper) {
+        java.util.Random random = new java.util.Random(7);
+        int[] fits = PuzzleClue.drawAnswers(random, 4, 2);
+        helper.assertTrue(
+                java.util.Arrays.stream(fits).sum() >= 2 && java.util.Arrays.stream(fits).sum() < 4,
+                "A draw of 2 or more ones in 4 controls must not be all on: "
+                        + java.util.Arrays.toString(fits));
+        helper.assertTrue(
+                PuzzleClue.drawAnswers(random, 1, 1)[0] == 1,
+                "A single control that must be on is on");
+        List<String> outcome = new ArrayList<>();
+        for (int[] request : new int[][] {{3, 3}, {2, 2}, {2, 5}}) {
+            Thread draw =
+                    new Thread(
+                            () -> {
+                                try {
+                                    PuzzleClue.drawAnswers(
+                                            new java.util.Random(1), request[0], request[1]);
+                                    outcome.add("drew");
+                                } catch (IllegalArgumentException refused) {
+                                    outcome.add("refused");
+                                }
+                            },
+                            "answer-draw");
+            draw.setDaemon(true);
+            draw.start();
+            try {
+                draw.join(2000);
+            } catch (InterruptedException interrupted) {
+                Thread.currentThread().interrupt();
+            }
+            if (draw.isAlive()) {
+                outcome.add("looped for " + request[0] + " lanes, " + request[1] + " ones");
+                draw.interrupt();
+            }
+        }
+        helper.assertTrue(
+                outcome.equals(List.of("refused", "refused", "refused")),
+                "An impossible request must be refused, but: " + outcome);
+        helper.succeed();
     }
 
     /**
