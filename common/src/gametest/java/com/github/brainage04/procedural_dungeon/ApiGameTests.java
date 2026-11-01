@@ -51,6 +51,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.pools.StructurePoolElement;
 import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
@@ -611,6 +612,7 @@ public final class ApiGameTests {
         BlockPos origin = helper.absolutePos(new BlockPos(12288, 32, -12288));
         DungeonHandle[] handles = new DungeonHandle[2];
         BlockPos[] broken = new BlockPos[1];
+        BlockState[] beforeBreak = new BlockState[1];
         BoundingBox[] oldBounds = new BoundingBox[1];
         helper.startSequence()
                 .thenExecute(
@@ -642,7 +644,34 @@ public final class ApiGameTests {
                             helper.assertTrue(
                                     RECORDER.bossSpawns.contains(handles[0].id()),
                                     "Listeners must hear the boss spawn");
-                            broken[0] = handles[0].bossDoor().orElseThrow().below();
+                            // The block to break must be there to begin with: the build's rot
+                            // pass leaves a few cells of any room empty, and a cell that was
+                            // never placed cannot be placed again.
+                            BlockPos under = handles[0].bossDoor().orElseThrow().below();
+                            List<String> seen = new ArrayList<>();
+                            for (BlockPos candidate :
+                                    List.of(
+                                            under,
+                                            under.north(),
+                                            under.south(),
+                                            under.east(),
+                                            under.west())) {
+                                BlockState state = level.getBlockState(candidate);
+                                seen.add(candidate.toShortString() + "=" + state);
+                                if (broken[0] == null && !state.isAir()) {
+                                    broken[0] = candidate;
+                                    beforeBreak[0] = state;
+                                }
+                            }
+                            System.err.println(
+                                    "PZFLAKE cells under the boss door "
+                                            + seen
+                                            + " break "
+                                            + broken[0]);
+                            helper.assertTrue(
+                                    broken[0] != null,
+                                    "The build must leave a block under or beside the boss door: "
+                                            + seen);
                             level.setBlock(broken[0], Blocks.AIR.defaultBlockState(), 3);
                             oldBounds[0] = handles[0].bounds();
                             handles[1] = ProceduralDungeonApi.reset(handles[0]);
@@ -663,9 +692,20 @@ public final class ApiGameTests {
                         () -> {
                             DungeonHandle handle = handles[1];
                             BoundingBox bounds = handle.bounds();
+                            System.err.println(
+                                    "PZFLAKE after reset "
+                                            + broken[0]
+                                            + " is "
+                                            + level.getBlockState(broken[0])
+                                            + ", was "
+                                            + beforeBreak[0]);
                             helper.assertTrue(
                                     !level.getBlockState(broken[0]).isAir(),
-                                    "reset must place the broken block again");
+                                    "reset must place the broken block again: "
+                                            + broken[0]
+                                            + " held "
+                                            + beforeBreak[0]
+                                            + " before it was broken");
                             helper.assertTrue(
                                     bounds.equals(oldBounds[0]),
                                     "reset must build in the same place");
