@@ -7,6 +7,7 @@ import java.util.Map;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.ExperienceOrb;
@@ -32,7 +33,8 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
  * spawner casts five mobs every 100 to 200 ticks, one in twelve of them an elite, so without the
  * cap a party killing as fast as they spawn would collect about three rolls a minute for as long as
  * it stayed. With it a spawner pays three rolls in all: at most three in its first minute, none
- * after, until the server restarts. The budget is kept in memory and starts again with the server.
+ * after, until the server restarts. The budget is kept in memory and starts again with the server;
+ * a level that no longer exists loses its own.
  */
 public final class DungeonElites {
     /** Kills of one spawner's elites that pay the extra loot roll. */
@@ -60,7 +62,7 @@ public final class DungeonElites {
         long spawner = parts.length > 2 ? parseLong(parts[2], Long.MIN_VALUE) : Long.MIN_VALUE;
         ExperienceOrb.award(
                 level, mob.position(), mob.getExperienceReward(level, source.getEntity()));
-        if (!takeLootKill(level, spawner)) {
+        if (!takeLootKill(level.getServer(), level.dimension(), spawner)) {
             return;
         }
         Identifier id =
@@ -86,20 +88,33 @@ public final class DungeonElites {
     }
 
     /**
-     * Counts one loot kill for {@code spawner} and answers whether it still pays. An elite whose
-     * spawner is unknown (a mark from before spawners were recorded) pays nothing extra.
+     * Counts one loot kill for {@code spawner} in {@code dimension} and answers whether it still
+     * pays. An elite whose spawner is unknown (a mark from before spawners were recorded) pays
+     * nothing extra.
+     *
+     * <p>An embedder may open a fresh dimension for every run, so a level's budget is dropped as
+     * soon as another level starts one and the first no longer exists. Public for the tests.
      */
-    private static boolean takeLootKill(ServerLevel level, long spawner) {
+    public static boolean takeLootKill(
+            MinecraftServer server, ResourceKey<Level> dimension, long spawner) {
         if (spawner == Long.MIN_VALUE) {
             return false;
         }
-        Map<Long, Integer> paid = PAID.computeIfAbsent(level.dimension(), key -> new HashMap<>());
+        if (!PAID.containsKey(dimension)) {
+            PAID.keySet().removeIf(known -> server.getLevel(known) == null);
+        }
+        Map<Long, Integer> paid = PAID.computeIfAbsent(dimension, key -> new HashMap<>());
         int kills = paid.getOrDefault(spawner, 0);
         if (kills >= LOOT_KILLS_PER_SPAWNER) {
             return false;
         }
         paid.put(spawner, kills + 1);
         return true;
+    }
+
+    /** How many levels have a loot budget on record. Public for the tests. */
+    public static int paidLevels() {
+        return PAID.size();
     }
 
     private static int parseInt(String text, int fallback) {

@@ -56,6 +56,7 @@ import net.minecraft.network.protocol.BundlePacket;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -110,6 +111,7 @@ import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -1447,6 +1449,20 @@ public final class DungeonGameTestSuite {
                 "The first spawner's budget must stay spent after the second's kills, but left "
                         + spent
                         + " item stacks");
+
+        // A run that ended takes its budget with it: the next level to pay drops it.
+        DungeonElites.clear();
+        MinecraftServer server = level.getServer();
+        ResourceKey<Level> ended =
+                ResourceKey.create(Registries.DIMENSION, ProceduralDungeon.of("run_that_ended"));
+        helper.assertTrue(server.getLevel(ended) == null, "The ended run's level must not exist");
+        DungeonElites.takeLootKill(server, ended, 1L);
+        DungeonElites.takeLootKill(server, level.dimension(), 1L);
+        helper.assertTrue(
+                DungeonElites.paidLevels() == 1,
+                "A level that no longer exists must not keep its loot budget, but "
+                        + DungeonElites.paidLevels()
+                        + " levels have one");
 
         // The embedder chooses the table: BM rolls its own lean tables instead of the hallway's.
         DungeonElites.clear();
