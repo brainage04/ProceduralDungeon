@@ -10,6 +10,7 @@ import com.github.brainage04.procedural_dungeon.guardian.GuardianCombat;
 import com.github.brainage04.procedural_dungeon.lock.DungeonBossKeys;
 import com.github.brainage04.procedural_dungeon.lock.DungeonLockManager;
 import com.github.brainage04.procedural_dungeon.lock.PuzzleSolveFanfare;
+import com.github.brainage04.procedural_dungeon.lock.PuzzleWrongAnswers;
 import com.github.brainage04.procedural_dungeon.rule.DungeonGameRules;
 import com.github.brainage04.procedural_dungeon.rule.DungeonSwitches;
 import com.github.brainage04.procedural_dungeon.worldgen.processor.ModStructureProcessorTypes;
@@ -207,6 +208,7 @@ public final class ProceduralDungeonNeoForge {
         DungeonBossKeys.tick(event.getServer());
         GuardianBossBar.tick(event.getServer());
         PuzzleSolveFanfare.tick(event.getServer());
+        PuzzleWrongAnswers.tick(event.getServer());
     }
 
     @SubscribeEvent
@@ -223,6 +225,7 @@ public final class ProceduralDungeonNeoForge {
         GuardianCombat.clear();
         DungeonElites.clear();
         PuzzleSolveFanfare.clear();
+        PuzzleWrongAnswers.clear();
         StagedDungeonGenerationManager.serverStopping(event.getServer());
     }
 }

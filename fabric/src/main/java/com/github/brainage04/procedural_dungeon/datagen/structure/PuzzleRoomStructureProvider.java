@@ -4,6 +4,7 @@ import static com.github.brainage04.procedural_dungeon.datagen.structure.Structu
 
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonPuzzleRooms;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonPuzzleRooms.Puzzle;
+import com.github.brainage04.procedural_dungeon.worldgen.structure.SignText;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -59,15 +60,23 @@ public class PuzzleRoomStructureProvider implements DataProvider {
     public CompletableFuture<?> run(CachedOutput writer) {
         List<CompletableFuture<?>> futures = new ArrayList<>();
         for (Puzzle puzzle : Puzzle.values()) {
-            futures.add(
-                    StructureBuilder.save(
-                            writer,
-                            build(puzzle),
-                            structureResolver.file(puzzle.template(), "nbt")));
+            for (int tier = 1; tier <= DungeonPuzzleRooms.TIERS; tier++) {
+                CompoundTag room = tier == 1 ? build(puzzle) : PuzzleRoomTiers.build(puzzle, tier);
+                futures.add(
+                        StructureBuilder.save(
+                                writer,
+                                room,
+                                structureResolver.file(puzzle.template(tier), "nbt")));
+            }
         }
         return CompletableFuture.allOf(futures.toArray(CompletableFuture[]::new));
     }
 
+    /**
+     * The first tier's rooms, the layouts every earlier dungeon pin had. They print their answer on
+     * the room's sign instead of a clue, and they carry the same answer markers as the later tiers
+     * so the GameTests can measure them.
+     */
     static CompoundTag build(Puzzle puzzle) {
         StructureBuilder builder = shell();
         switch (puzzle) {
@@ -80,14 +89,90 @@ public class PuzzleRoomStructureProvider implements DataProvider {
             case STEALTH -> stealth(builder);
             case PARKOUR -> parkour(builder);
         }
+        if (puzzle != Puzzle.PARKOUR && puzzle != Puzzle.STEALTH) {
+            submitControl(builder);
+        }
+        PuzzleRoomTiers.markers(builder, plan(puzzle));
         return builder.build();
+    }
+
+    /**
+     * The room's submit control: a blackstone button on the room's west wall, near the back, that
+     * asks for the wave of mobs a wrong answer costs, and the sign above it that says so. The
+     * button is blackstone because arrows press wooden buttons, and an arrow shot at the targets
+     * room must never ask for a wave.
+     */
+    private static void submitControl(StructureBuilder builder) {
+        // The wall behind them is reinforced deepslate, which no theme rewrites: a cobblestone wall
+        // turns into sculk, sensors or catalysts in some themes, and a button on a sensor falls
+        // off.
+        builder.block(0, 3, 9, FACE);
+        builder.block(0, 4, 9, FACE);
+        builder.block(
+                1,
+                3,
+                9,
+                "minecraft:polished_blackstone_button",
+                properties("face", "wall", "facing", "east", "powered", "false"));
+        sign(
+                builder,
+                1,
+                4,
+                9,
+                "east",
+                "Press to submit",
+                "your answer.",
+                "A wrong answer",
+                "wakes the room.");
+    }
+
+    /**
+     * The first tier's answer, as the answer markers describe it: every lane needs one interaction
+     * except where the room already starts in the answer (the chord's three raised levers).
+     */
+    static PuzzleRoomTiers.Plan plan(Puzzle puzzle) {
+        List<PuzzleRoomTiers.Lane> lanes = new ArrayList<>();
+        switch (puzzle) {
+            case FRAMES -> {
+                for (int x : new int[] {2, 5, 8}) {
+                    lanes.add(new PuzzleRoomTiers.Lane(x, "frame", 1, 1, false, true));
+                }
+            }
+            case BOOKSHELVES -> {
+                for (int x : new int[] {2, 5, 8}) {
+                    lanes.add(new PuzzleRoomTiers.Lane(x, "shelf", 1, 1, false, true));
+                }
+            }
+            case TARGETS -> {
+                for (int x : new int[] {2, 5, 8}) {
+                    lanes.add(new PuzzleRoomTiers.Lane(x, "target", 1, 1, false, true));
+                }
+            }
+            case CHORD -> {
+                int[] answers = {1, 0, 1, 1, 0};
+                for (int i = 0; i < answers.length; i++) {
+                    lanes.add(
+                            new PuzzleRoomTiers.Lane(
+                                    3 + i,
+                                    "lever",
+                                    answers[i],
+                                    answers[i] == 1 ? 0 : 1,
+                                    false,
+                                    true));
+                }
+            }
+            case SLUICE -> lanes.add(new PuzzleRoomTiers.Lane(2, "water", 1, 2, false, false));
+            case CRAFTER -> lanes.add(new PuzzleRoomTiers.Lane(5, "craft", 1, 10, false, false));
+            case STEALTH, PARKOUR -> {}
+        }
+        return new PuzzleRoomTiers.Plan(List.copyOf(lanes), 2, List.of());
     }
 
     /**
      * Three arrows in frames; each must point straight up (rotation 7, a comparator signal of 8).
      */
     private static void frames(StructureBuilder builder) {
-        int[] start = {2, 5, 0};
+        int[] start = {6, 6, 6};
         int[] lanes = {2, 5, 8};
         for (int i = 0; i < lanes.length; i++) {
             int x = lanes[i];
@@ -107,7 +192,7 @@ public class PuzzleRoomStructureProvider implements DataProvider {
         for (int x : new int[] {2, 5, 8}) {
             CompoundTag nbt = new CompoundTag();
             ListTag items = new ListTag();
-            for (int slot = 0; slot < 5; slot++) {
+            for (int slot = 0; slot < 6; slot++) {
                 items.add(item(slot, "minecraft:book", 1));
             }
             nbt.put("Items", items);
@@ -132,13 +217,28 @@ public class PuzzleRoomStructureProvider implements DataProvider {
                             "slot_4_occupied",
                             "true",
                             "slot_5_occupied",
-                            "false"),
+                            "true"),
                     nbt);
             exactSignalLane(builder, x, 5);
             onLane(builder, x);
         }
         andGate(builder);
+        barrel(builder, 3, 2, 8, "minecraft:book", 4, 6);
         sign(builder, 5, 5, "Every shelf", "ends with its", "last volume.");
+    }
+
+    /** A barrel of {@code count} of {@code id} in each of {@code slots} slots, at a room corner. */
+    static void barrel(
+            StructureBuilder builder, int x, int y, int z, String id, int count, int slots) {
+        CompoundTag nbt = new CompoundTag();
+        ListTag items = new ListTag();
+        for (int slot = 0; slot < slots; slot++) {
+            items.add(item(slot, id, count));
+        }
+        nbt.put("Items", items);
+        nbt.putString("id", "minecraft:barrel");
+        builder.blockEntity(
+                x, y, z, "minecraft:barrel", properties("facing", "up", "open", "false"), nbt);
     }
 
     /** Three targets, each toggling the copper bulb above it; every bulb must be lit. */
@@ -484,6 +584,17 @@ public class PuzzleRoomStructureProvider implements DataProvider {
 
     /** A waxed sign on the puzzle wall, facing into the room. */
     private static void sign(StructureBuilder builder, int x, int y, String... lines) {
+        sign(builder, x, y, 10, "north", lines);
+    }
+
+    /** A waxed sign on the wall {@code facing} points away from, at {@code z}. */
+    private static void sign(
+            StructureBuilder builder, int x, int y, int z, String facing, String... lines) {
+        for (String line : lines) {
+            if (SignText.width(line) > SignText.MAX_LINE_WIDTH) {
+                throw new IllegalStateException("A sign line is cut off in the client: " + line);
+            }
+        }
         ListTag messages = new ListTag();
         for (int i = 0; i < 4; i++) {
             messages.add(StringTag.valueOf(i < lines.length ? lines[i] : ""));
@@ -506,9 +617,9 @@ public class PuzzleRoomStructureProvider implements DataProvider {
         builder.blockEntity(
                 x,
                 y,
-                10,
+                z,
                 "minecraft:oak_wall_sign",
-                properties("facing", "north", "waterlogged", "false"),
+                properties("facing", facing, "waterlogged", "false"),
                 nbt);
     }
 

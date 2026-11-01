@@ -175,6 +175,20 @@ public enum DungeonTheme implements StringRepresentable {
     }
 
     /**
+     * The theme segment of a dungeon variant id, whose path is {@code
+     * dungeon/<dimension>/<theme>/tier_<n>}: the segment before the tier. A puzzle room placed from
+     * that variant belongs to that theme, and its wrong-answer wave uses that theme's spawner mobs.
+     */
+    public static String variantTheme(Identifier variant) {
+        String[] parts = variant.getPath().split("/");
+        if (parts.length < 4) {
+            throw new IllegalArgumentException(
+                    "Dungeon variant id does not include a theme path: " + variant);
+        }
+        return parts[parts.length - 2];
+    }
+
+    /**
      * The theme {@code name} names, as {@code /generatedungeon} accepts it: its id ({@code
      * procedural_dungeon:sculk}), its serialized name ({@code sculk}) or its constant name, in any
      * case.

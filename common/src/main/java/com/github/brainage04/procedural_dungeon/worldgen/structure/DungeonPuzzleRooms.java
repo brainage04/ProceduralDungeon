@@ -71,8 +71,28 @@ public final class DungeonPuzzleRooms {
             this.id = id;
         }
 
+        /** The room's template at the first tier, the one every earlier dungeon pin used. */
         public Identifier template() {
-            return ProceduralDungeon.of("dungeon/hallway/room/puzzle/" + id);
+            return template(1);
+        }
+
+        /**
+         * The room's template at {@code tier} (1-{@value #TIERS}): the first tier keeps the plain
+         * name, and every later tier has its own template under {@code <id>/tier_<tier>}. A puzzle
+         * room's controls and its clue grow with the tier, so a floor-1 room and a floor-5 room are
+         * different rooms rather than one room offered everywhere.
+         */
+        public Identifier template(int tier) {
+            if (tier < 1 || tier > TIERS) {
+                throw new IllegalArgumentException("Puzzle tier must be 1-" + TIERS + ": " + tier);
+            }
+            return ProceduralDungeon.of(templatePath(tier));
+        }
+
+        /** The path of this room's template at {@code tier}, without the namespace. */
+        public String templatePath(int tier) {
+            String family = "dungeon/hallway/room/puzzle/" + id;
+            return tier == 1 ? family : family + "/tier_" + tier;
         }
 
         /** The room name used for theme room weights. */
@@ -81,13 +101,32 @@ public final class DungeonPuzzleRooms {
         }
     }
 
-    public static boolean isPuzzle(Identifier template) {
+    /** How many tiers of each puzzle room exist. */
+    public static final int TIERS = 5;
+
+    /**
+     * The button every machine room carries as its submit control. It is distinct from the crafter
+     * room's own stone button, so placement can find it by its block alone, and it is not a wooden
+     * button, which an arrow would press.
+     */
+    public static final Block SUBMIT_BUTTON = Blocks.POLISHED_BLACKSTONE_BUTTON;
+
+    /** The tier of {@code template}, or 0 when it is not a puzzle room. */
+    public static int tierOf(Identifier template) {
+        String path = template.getPath();
         for (Puzzle puzzle : Puzzle.values()) {
-            if (puzzle.template().equals(template)) {
-                return true;
+            for (int tier = 1; tier <= TIERS; tier++) {
+                if (puzzle.templatePath(tier).equals(path)) {
+                    return tier;
+                }
             }
         }
-        return false;
+        return 0;
+    }
+
+    /** Whether {@code template} is a puzzle room at any tier. */
+    public static boolean isPuzzle(Identifier template) {
+        return tierOf(template) > 0;
     }
 
     /**
@@ -112,8 +151,18 @@ public final class DungeonPuzzleRooms {
      * chest and protects the room until the puzzle is solved.
      */
     public static void finishPlacement(ServerLevel level, BoundingBox box) {
+        finishPlacement(level, box, 0, "");
+    }
+
+    /**
+     * Settles a freshly placed puzzle room of dungeon {@code tier} from {@code theme} (a theme id
+     * such as {@code sculk}), locks its chest and records what its wrong-answer control needs. A
+     * room recorded with tier 0 or a theme that names no dungeon theme never sends a wave.
+     */
+    public static void finishPlacement(ServerLevel level, BoundingBox box, int tier, String theme) {
         List<BlockPos> components = new ArrayList<>();
         List<BlockPos> chests = new ArrayList<>();
+        BlockPos submit = null;
         for (BlockPos pos :
                 BlockPos.betweenClosed(
                         box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
@@ -125,7 +174,14 @@ public final class DungeonPuzzleRooms {
                         state.getFluidState().getType(),
                         state.getFluidState().getType().getTickDelay(level));
             }
-            if (isRedstone(state)) {
+            if (state.is(SUBMIT_BUTTON)) {
+                // The submit button is a redstone component too, so it must be recognised before
+                // the general component scan below.
+                if (submit == null) {
+                    submit = pos.immutable();
+                }
+                components.add(pos.immutable());
+            } else if (isRedstone(state)) {
                 components.add(pos.immutable());
             } else if (state.getBlock() instanceof ChestBlock) {
                 chests.add(pos.immutable());
@@ -151,7 +207,7 @@ public final class DungeonPuzzleRooms {
             if (isPuzzleChest(level, chest) && mechanismRepeater(level, chest).isPresent()) {
                 DungeonLockManager.lockPuzzleChest(level, chest);
                 // The mechanism and its walls must not be mined while the chest is shut.
-                DungeonLockManager.protectPuzzleRoom(level, box, chest);
+                DungeonLockManager.protectPuzzleRoom(level, box, chest, tier, theme, submit);
             }
         }
     }

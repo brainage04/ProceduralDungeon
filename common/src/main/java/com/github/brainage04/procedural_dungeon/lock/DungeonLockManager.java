@@ -26,6 +26,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -93,11 +94,15 @@ public final class DungeonLockManager {
                         : pos;
 
         if (data.isPuzzleLocked(lockPos.asLong())) {
-            if (!DungeonPuzzleRooms.isSolved(level, lockPos)) {
+            // A right answer that nobody has submitted refuses with the very words a wrong one
+            // does, so the chest cannot be used to check a guess for free.
+            if (!DungeonPuzzleRooms.isSolved(level, lockPos)
+                    || awaitsSubmission(level, data, lockPos)) {
                 refusal(player, lockPos, "The room's mechanism holds this chest shut.", hand);
                 return InteractionResult.FAIL;
             }
             // The room's record goes away with the lock: its fanfare already played at the solve.
+            removeSubmitControl(level, data, lockPos);
             unlock(level, data, lockPos);
             flushToLedger(level, data);
             displayMessage(player, "The mechanism releases the chest.");
@@ -341,10 +346,86 @@ public final class DungeonLockManager {
 
     /**
      * Protects the puzzle room in {@code box} as a whole while its reward chest at {@code chest}
-     * stays locked.
+     * stays locked, and records what its wrong-answer control needs: its dungeon {@code tier}, its
+     * theme and the submit button at {@code submit} ({@code null} when the room has none).
      */
-    public static void protectPuzzleRoom(ServerLevel level, BoundingBox box, BlockPos chest) {
-        data(level).addPuzzleRoom(box, chest.asLong());
+    public static void protectPuzzleRoom(
+            ServerLevel level,
+            BoundingBox box,
+            BlockPos chest,
+            int tier,
+            String theme,
+            BlockPos submit) {
+        data(level)
+                .addPuzzleRoom(
+                        box,
+                        chest.asLong(),
+                        tier,
+                        theme,
+                        submit == null ? Optional.empty() : Optional.of(submit.asLong()));
+    }
+
+    /** The game tick of the room's last wrong-answer wave at {@code chest}, or 0 for none. */
+    public static long wrongAnswerWaveTime(ServerLevel level, BlockPos chest) {
+        DungeonLockSaveData data = existingData(level);
+        return data == null ? 0L : data.waveTime(chest.asLong());
+    }
+
+    /** Records that the room at {@code chest} sent a wrong-answer wave at {@code time}. */
+    public static void recordWrongAnswerWave(ServerLevel level, BlockPos chest, long time) {
+        // The cooldown lives only in the level's save data, not in a chunk ledger entry.
+        data(level).recordWave(chest.asLong(), time);
+    }
+
+    /** Forgets the room's wrong-answer cooldown, e.g. once its chest is open. */
+    public static void clearWrongAnswerWave(ServerLevel level, BlockPos chest) {
+        DungeonLockSaveData data = existingData(level);
+        if (data != null) {
+            data.clearWave(chest.asLong());
+        }
+    }
+
+    /**
+     * Whether the room of the puzzle chest at {@code chest} still needs its submit button pressed:
+     * it has one standing and no right answer has been submitted. A room whose button is gone (one
+     * built without it, or removed) opens on its mechanism alone.
+     */
+    private static boolean awaitsSubmission(
+            ServerLevel level, DungeonLockSaveData data, BlockPos chest) {
+        return data.awaitsSubmission(chest.asLong())
+                && data.submitFor(chest.asLong())
+                        .filter(
+                                pos ->
+                                        level.getBlockState(BlockPos.of(pos))
+                                                .is(DungeonPuzzleRooms.SUBMIT_BUTTON))
+                        .isPresent();
+    }
+
+    /**
+     * A player pressed the room's submit button with the mechanism set: the chest may now be
+     * opened. The button goes (a right answer has nothing left to charge) and the room forgets its
+     * wrong-answer cooldown. The fanfare is not this method's: it played when the mechanism solved
+     * the room.
+     */
+    public static void acceptSubmission(ServerLevel level, BlockPos chest) {
+        DungeonLockSaveData data = existingData(level);
+        if (data == null
+                || !data.isPuzzleLocked(chest.asLong())
+                || data.isSubmitted(chest.asLong())) {
+            return;
+        }
+        data.markSubmitted(chest.asLong());
+        data.clearWave(chest.asLong());
+        removeSubmitControl(level, data, chest);
+    }
+
+    /** Removes the room's submit button: a solved room has no wrong answer left to charge for. */
+    private static void removeSubmitControl(
+            ServerLevel level, DungeonLockSaveData data, BlockPos chest) {
+        data.submitFor(chest.asLong())
+                .map(BlockPos::of)
+                .filter(pos -> level.getBlockState(pos).is(DungeonPuzzleRooms.SUBMIT_BUTTON))
+                .ifPresent(pos -> level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState()));
     }
 
     /**
@@ -399,6 +480,15 @@ public final class DungeonLockManager {
     public static boolean isEncounterLocked(ServerLevel level, BlockPos pos) {
         DungeonLockSaveData data = existingData(level);
         return data != null && data.isEncounterLocked(pos.asLong());
+    }
+
+    /**
+     * Whether {@code pos} lies inside a room that is still protected (a puzzle room whose chest is
+     * shut, a guarded room): the fire of a blaze must not burn what stands there.
+     */
+    public static boolean isInProtectedRoom(ServerLevel level, BlockPos pos) {
+        DungeonLockSaveData data = existingData(level);
+        return data != null && data.hasRooms() && data.isProtectedFrom(pos, null);
     }
 
     /** The box of the guarded room holding {@code pos} while its guardian lives, or empty. */

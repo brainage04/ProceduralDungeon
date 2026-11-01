@@ -1,6 +1,7 @@
 package com.github.brainage04.procedural_dungeon.worldgen.structure;
 
 import com.github.brainage04.procedural_dungeon.ProceduralDungeon;
+import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
 import com.github.brainage04.procedural_dungeon.guardian.DungeonGuardian;
 import com.github.brainage04.procedural_dungeon.worldgen.processor.FusedDungeonProcessor;
 import com.mojang.serialization.Codec;
@@ -368,7 +369,11 @@ public class VariantSinglePoolElement extends StructurePoolElement {
                     placedBox);
             if (world instanceof ServerLevel level
                     && DungeonPuzzleRooms.isPuzzle(delegate.getTemplateLocation())) {
-                DungeonPuzzleRooms.finishPlacement(level, placedBox);
+                DungeonPuzzleRooms.finishPlacement(
+                        level,
+                        placedBox,
+                        DungeonPuzzleRooms.tierOf(delegate.getTemplateLocation()),
+                        DungeonTheme.variantTheme(variant));
             }
         }
         if (DungeonGenerationProfiler.isActive()) {
@@ -530,6 +535,48 @@ public class VariantSinglePoolElement extends StructurePoolElement {
     }
 
     private boolean placeFast(
+            StructureTemplateManager structureTemplateManager,
+            WorldGenLevel world,
+            StructureManager structureAccessor,
+            ChunkGenerator chunkGenerator,
+            BlockPos pos,
+            BlockPos pivot,
+            Rotation rotation,
+            BoundingBox box,
+            RandomSource random,
+            LiquidSettings liquidSettings,
+            boolean keepJigsaws) {
+        if (!DungeonPuzzleRooms.isPuzzle(delegate.getTemplateLocation())) {
+            return placeBlocks(
+                    structureTemplateManager,
+                    world,
+                    structureAccessor,
+                    chunkGenerator,
+                    pos,
+                    pivot,
+                    rotation,
+                    box,
+                    random,
+                    liquidSettings,
+                    keepJigsaws);
+        }
+        return StagedPlacementContext.placingPuzzleTemplate(
+                () ->
+                        placeBlocks(
+                                structureTemplateManager,
+                                world,
+                                structureAccessor,
+                                chunkGenerator,
+                                pos,
+                                pivot,
+                                rotation,
+                                box,
+                                random,
+                                liquidSettings,
+                                keepJigsaws));
+    }
+
+    private boolean placeBlocks(
             StructureTemplateManager structureTemplateManager,
             WorldGenLevel world,
             StructureManager structureAccessor,

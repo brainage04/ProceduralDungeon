@@ -178,8 +178,11 @@ public final class ApiGameTests {
      * Plans without a room target are byte for byte the layouts of the commit before room targets
      * (6ead9e9c): the digests below were taken there, over the start chunk, locator, bounds, every
      * piece (element with its baked branch limit, position, rotation, box, ground delta, start
-     * flag), the parent indices and the lock plan. They were retaken once, when the boss and
-     * miniboss rooms grew, because a piece's box is part of the digest. And a target is bounded by
+     * flag), the parent indices and the lock plan. They were retaken when the boss and miniboss
+     * rooms grew (a piece's box is part of the digest), and again when the tier pools began to
+     * offer their tier's puzzle template: tier 5 moved from seed 0 to seed 1 because seed 0 then
+     * compiled no layout (seeds 1 to 7 do). A row that compiles nothing is reported with the
+     * changed digests, so one run retakes them all. And a target is bounded by
      * the request's depth: tier 5 never meets 20 rooms at depth 1, so that plan is empty for every
      * seed.
      */
@@ -187,27 +190,27 @@ public final class ApiGameTests {
             GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         Object[][] golden = {
-            {1, 8, 0L, "98ca53656105516118cb5c6ab8605f58a477f8d417834c968a67358d57b5b6c7"},
-            {3, 20, 1L, "2a410f5a7036bdee606dcd599415d2a78d9d0d24519755c31059a5696b2db131"},
-            {5, 20, 0L, "a7f622e4dc2e03df7dd5f5c2fd19c72e89155f4c2a418c9f4868062ca66894ac"}
+            {1, 8, 0L, "393fd97911f874bca13f39efb80e6e1cb93aaac10235b614adb478a3a7d8ac07"},
+            {3, 20, 1L, "0618b3eafc8033ce8152676ef2f75d2b661e9c29fb5927a02f69e92fa95172b4"},
+            {5, 20, 1L, "bbcd695b986ce96331502da1345388dc309a357fafd3866aae13df8075ac51b0"}
         };
         List<String> changed = new ArrayList<>();
         for (Object[] row : golden) {
             int tier = (int) row[0];
             int depth = (int) row[1];
             long seed = (long) row[2];
-            CompiledPlan plan =
-                    (CompiledPlan)
-                            DungeonPlanner.planNow(
-                                            level.getServer(),
-                                            new DungeonRequest(
-                                                    "cobblestone", tier, depth, seed, false))
-                                    .orElseThrow();
-            String digest = digest(plan.layout());
+            Optional<?> plan =
+                    DungeonPlanner.planNow(
+                            level.getServer(),
+                            new DungeonRequest("cobblestone", tier, depth, seed, false));
+            String label = "cobblestone tier %d depth %d seed %d".formatted(tier, depth, seed);
+            if (plan.isEmpty()) {
+                changed.add(label + " compiled no layout");
+                continue;
+            }
+            String digest = digest(((CompiledPlan) plan.get()).layout());
             if (!digest.equals(row[3])) {
-                changed.add(
-                        "cobblestone tier %d depth %d seed %d changed layout: %s"
-                                .formatted(tier, depth, seed, digest));
+                changed.add(label + " changed layout: " + digest);
             }
         }
         helper.assertTrue(
@@ -623,6 +626,7 @@ public final class ApiGameTests {
         BlockPos origin = helper.absolutePos(new BlockPos(12288, 32, -12288));
         DungeonHandle[] handles = new DungeonHandle[2];
         BlockPos[] broken = new BlockPos[1];
+        BlockState[] beforeBreak = new BlockState[1];
         BoundingBox[] oldBounds = new BoundingBox[1];
         helper.startSequence()
                 .thenExecute(
@@ -654,7 +658,34 @@ public final class ApiGameTests {
                             helper.assertTrue(
                                     RECORDER.bossSpawns.contains(handles[0].id()),
                                     "Listeners must hear the boss spawn");
-                            broken[0] = handles[0].bossDoor().orElseThrow().below();
+                            // The block to break must be there to begin with: the build's rot
+                            // pass leaves a few cells of any room empty, and a cell that was
+                            // never placed cannot be placed again.
+                            BlockPos under = handles[0].bossDoor().orElseThrow().below();
+                            List<String> seen = new ArrayList<>();
+                            for (BlockPos candidate :
+                                    List.of(
+                                            under,
+                                            under.north(),
+                                            under.south(),
+                                            under.east(),
+                                            under.west())) {
+                                BlockState state = level.getBlockState(candidate);
+                                seen.add(candidate.toShortString() + "=" + state);
+                                if (broken[0] == null && !state.isAir()) {
+                                    broken[0] = candidate;
+                                    beforeBreak[0] = state;
+                                }
+                            }
+                            System.err.println(
+                                    "PZFLAKE cells under the boss door "
+                                            + seen
+                                            + " break "
+                                            + broken[0]);
+                            helper.assertTrue(
+                                    broken[0] != null,
+                                    "The build must leave a block under or beside the boss door: "
+                                            + seen);
                             level.setBlock(broken[0], Blocks.AIR.defaultBlockState(), 3);
                             oldBounds[0] = handles[0].bounds();
                             handles[1] = ProceduralDungeonApi.reset(handles[0]);
@@ -675,9 +706,20 @@ public final class ApiGameTests {
                         () -> {
                             DungeonHandle handle = handles[1];
                             BoundingBox bounds = handle.bounds();
+                            System.err.println(
+                                    "PZFLAKE after reset "
+                                            + broken[0]
+                                            + " is "
+                                            + level.getBlockState(broken[0])
+                                            + ", was "
+                                            + beforeBreak[0]);
                             helper.assertTrue(
                                     !level.getBlockState(broken[0]).isAir(),
-                                    "reset must place the broken block again");
+                                    "reset must place the broken block again: "
+                                            + broken[0]
+                                            + " held "
+                                            + beforeBreak[0]
+                                            + " before it was broken");
                             helper.assertTrue(
                                     bounds.equals(oldBounds[0]),
                                     "reset must build in the same place");

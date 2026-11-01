@@ -5,6 +5,131 @@ import net.minecraft.gametest.framework.GameTestHelper;
 
 public final class ProceduralDungeonGameTest {
     @GameTest
+    public void puzzleRoomsStartSettled(GameTestHelper helper) {
+        DungeonGameTestSuite.puzzleRoomsStartSettled(helper);
+    }
+
+    @GameTest(maxTicks = 2400)
+    public void puzzleLadderCluesPinTheirAnswer(GameTestHelper helper) {
+        PuzzleLadderGameTests.cluesPinTheirAnswer(helper);
+    }
+
+    @GameTest
+    public void puzzleSignsFitTheClient(GameTestHelper helper) {
+        PuzzleLadderGameTests.signsFitTheClient(helper);
+    }
+
+    @GameTest(maxTicks = 800)
+    public void puzzleWallsHoldNoLava(GameTestHelper helper) {
+        PuzzleLadderGameTests.wallsHoldNoLava(helper);
+    }
+
+    @GameTest(maxTicks = 400)
+    public void puzzleAnswerDrawRefusesAnImpossibleRequest(GameTestHelper helper) {
+        PuzzleLadderGameTests.answerDrawRefusesAnImpossibleRequest(helper);
+    }
+
+    @GameTest
+    public void puzzleLadderAnswersAndCluesVary(GameTestHelper helper) {
+        PuzzleLadderGameTests.answersAndCluesVary(helper);
+    }
+
+    @GameTest(maxTicks = 30000)
+    public void puzzleEveryRoomOpensForItsOwnAnswer(GameTestHelper helper) {
+        PuzzleLadderGameTests.everyRoomOpensForItsOwnAnswer(helper);
+    }
+
+    @GameTest(maxTicks = 1200)
+    public void puzzleTargetsRoomDoesNotBurn(GameTestHelper helper) {
+        PuzzleLadderGameTests.targetsRoomDoesNotBurn(helper);
+    }
+
+    @GameTest(maxTicks = 2400)
+    public void puzzleLadderSolvesAtEveryTier(GameTestHelper helper) {
+        PuzzleLadderGameTests.solvesAtEveryTier(helper);
+    }
+
+    @GameTest(maxTicks = 1200)
+    public void bookshelfPuzzleIsSolvableWithEmptyHands(GameTestHelper helper) {
+        PuzzleLadderGameTests.bookshelfSolvableEmptyHanded(helper);
+    }
+
+    @GameTest(maxTicks = 600)
+    public void puzzleWrongAnswerWaveGrowsWithTheTier(GameTestHelper helper) {
+        PuzzleWrongAnswerGameTests.waveGrowsWithTheTier(helper);
+    }
+
+    @GameTest(maxTicks = 800)
+    public void puzzleWrongAnswerCorrectAnswerIsNotPunished(GameTestHelper helper) {
+        PuzzleWrongAnswerGameTests.correctAnswerIsNotPunished(helper);
+    }
+
+    @GameTest(maxTicks = 1200)
+    public void puzzleWrongAnswerRightAnswerOpensOnlyOnSubmit(GameTestHelper helper) {
+        PuzzleWrongAnswerGameTests.rightAnswerOpensOnlyOnSubmit(helper);
+    }
+
+    @GameTest(maxTicks = 600)
+    public void puzzleWrongAnswerRepeatPressKeepsTheJudgingTime(GameTestHelper helper) {
+        PuzzleWrongAnswerGameTests.repeatPressKeepsTheJudgingTime(helper);
+    }
+
+    @GameTest(maxTicks = 300)
+    public void puzzleWrongAnswerLiveCountReachesSixteenBlocks(GameTestHelper helper) {
+        PuzzleWrongAnswerGameTests.liveCountReachesSixteenBlocks(helper);
+    }
+
+    @GameTest(maxTicks = 100)
+    public void puzzleWrongAnswerNoFluidRuleIsForPuzzleRoomsOnly(GameTestHelper helper) {
+        PuzzleWrongAnswerGameTests.fluidRuleIsForPuzzleRoomsOnly(helper);
+    }
+
+    @GameTest(maxTicks = 1200)
+    public void puzzleWrongAnswerLiveWaveIsCapped(GameTestHelper helper) {
+        PuzzleWrongAnswerGameTests.liveWaveIsCapped(helper);
+    }
+
+    @GameTest(maxTicks = 2400)
+    public void puzzleWrongAnswerCoolsDownPerRoom(GameTestHelper helper) {
+        PuzzleWrongAnswerGameTests.coolsDownPerRoom(helper);
+    }
+
+    @GameTest(maxTicks = 600)
+    public void puzzleWrongAnswerCooldownIsSaved(GameTestHelper helper) {
+        PuzzleWrongAnswerGameTests.cooldownIsSaved(helper);
+    }
+
+    @GameTest(maxTicks = 600)
+    public void puzzleWrongAnswerWaveDropsNothing(GameTestHelper helper) {
+        PuzzleWrongAnswerGameTests.waveDropsNothing(helper);
+    }
+
+    @GameTest(maxTicks = 600)
+    public void puzzleWrongAnswerButtonLeavesASolvedRoom(GameTestHelper helper) {
+        PuzzleWrongAnswerGameTests.buttonLeavesASolvedRoom(helper);
+    }
+
+    @GameTest(maxTicks = 600)
+    public void puzzleWrongAnswerButtonIgnoresArrows(GameTestHelper helper) {
+        PuzzleWrongAnswerGameTests.buttonIgnoresArrows(helper);
+    }
+
+    @GameTest
+    public void puzzleWrongAnswerButtonNeverRots(GameTestHelper helper) {
+        PuzzleWrongAnswerGameTests.buttonNeverRots(helper);
+    }
+
+    @GameTest
+    public void puzzleWrongAnswerTemplatesCarryOneButton(GameTestHelper helper) {
+        PuzzleWrongAnswerGameTests.templatesCarryOneButton(helper);
+    }
+
+    @GameTest
+    public void puzzleWrongAnswerEveryThemeHasWaveMobs(GameTestHelper helper) {
+        PuzzleWrongAnswerGameTests.everyThemeHasWaveMobs(helper);
+    }
+
+    @GameTest
     public void variantCatalogIsStableAndComplete(GameTestHelper helper) {
         DungeonGameTestSuite.variantCatalogIsStableAndComplete(helper);
     }

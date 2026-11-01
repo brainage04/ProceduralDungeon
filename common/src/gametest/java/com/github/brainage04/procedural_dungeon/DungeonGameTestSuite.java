@@ -139,6 +139,7 @@ import net.minecraft.world.level.block.entity.TrialSpawnerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.ChestType;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.block.state.properties.RedstoneSide;
 import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
@@ -339,6 +340,8 @@ public final class DungeonGameTestSuite {
         tests.addAll(ApiGameTests.tests());
         tests.addAll(LayoutGameTests.tests());
         tests.addAll(GeneratorSanityGameTests.tests());
+        tests.addAll(PuzzleLadderGameTests.tests());
+        tests.addAll(PuzzleWrongAnswerGameTests.tests());
         tests.addAll(LootSeedGameTests.tests());
         tests.addAll(GuardianAnswerGameTests.tests());
         return List.copyOf(tests);
@@ -2780,6 +2783,65 @@ public final class DungeonGameTestSuite {
     }
 
     /**
+     * A freshly placed puzzle room is unsolved the instant it is placed, with no tick in between,
+     * and its redstone dust is already shaped as production leaves it.
+     *
+     * <p>This pins the flake this test was added for: placement alone leaves a room's circuit
+     * dormant, and a dormant circuit reads solved for a room whose lane is satisfied at low input
+     * (the sluice's water lane is), so the sluice room could open its chest for a tick or two after
+     * placing. The helper settles the circuit exactly as production does. The dust check is the
+     * part that catches a placement which skips that step every run: templates save dust with no
+     * connections, so a room settled after placement has connected wire and an unsettled one has
+     * none.
+     */
+    public static void puzzleRoomsStartSettled(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        List<PlacedPuzzle> placed = new ArrayList<>();
+        List<String> open = new ArrayList<>();
+        List<String> unshaped = new ArrayList<>();
+        try {
+            for (DungeonPuzzleRooms.Puzzle puzzle : DungeonPuzzleRooms.Puzzle.values()) {
+                PlacedPuzzle room = placePuzzle(helper, puzzle, Rotation.NONE);
+                placed.add(room);
+                if (room.solved()) open.add(puzzle.name());
+                BoundingBox box = room.box();
+                int wires = 0;
+                int connected = 0;
+                for (BlockPos pos :
+                        BlockPos.betweenClosed(
+                                box.minX(),
+                                box.minY(),
+                                box.minZ(),
+                                box.maxX(),
+                                box.maxY(),
+                                box.maxZ())) {
+                    BlockState state = level.getBlockState(pos);
+                    if (!(state.getBlock() instanceof RedstoneWireBlock)) {
+                        continue;
+                    }
+                    wires++;
+                    if (state.getValue(RedstoneWireBlock.NORTH) != RedstoneSide.NONE
+                            || state.getValue(RedstoneWireBlock.EAST) != RedstoneSide.NONE
+                            || state.getValue(RedstoneWireBlock.SOUTH) != RedstoneSide.NONE
+                            || state.getValue(RedstoneWireBlock.WEST) != RedstoneSide.NONE) {
+                        connected++;
+                    }
+                }
+                if (wires > 0 && connected == 0) {
+                    unshaped.add(puzzle.name() + " (" + wires + " wires, none connected)");
+                }
+            }
+        } finally {
+            placed.forEach(PlacedPuzzle::release);
+        }
+        helper.assertTrue(open.isEmpty(), "A placed puzzle room must be unsolved at once: " + open);
+        helper.assertTrue(
+                unshaped.isEmpty(),
+                "A placed puzzle room must leave its dust shaped as production does: " + unshaped);
+        helper.succeed();
+    }
+
+    /**
      * Every puzzle room places whole in any rotation: machine rooms hold their chest shut and start
      * unsolved, the parkour and stealth rooms leave theirs open. Their rarities (trims, sherds,
      * discs) are found in no other chest.
@@ -2921,12 +2983,28 @@ public final class DungeonGameTestSuite {
                                 Player player = helper.makeMockPlayer(GameType.SURVIVAL);
                                 helper.assertTrue(
                                         DungeonLockManager.useBlock(player, level, room.chest())
-                                                        == InteractionResult.PASS
-                                                && !DungeonLockManager.isPuzzleLocked(
+                                                        == InteractionResult.FAIL
+                                                && DungeonLockManager.isPuzzleLocked(
                                                         level, room.chest()),
-                                        "A solved puzzle must release its chest");
-                                room.release();
-                                helper.succeed();
+                                        "A right answer nobody submitted must keep the chest"
+                                                + " shut");
+                                pressSubmit(level, room, player);
+                                helper.runAfterDelay(
+                                        SUBMIT_TICKS,
+                                        () -> {
+                                            helper.assertTrue(
+                                                    DungeonLockManager.useBlock(
+                                                                            player,
+                                                                            level,
+                                                                            room.chest())
+                                                                    == InteractionResult.PASS
+                                                            && !DungeonLockManager.isPuzzleLocked(
+                                                                    level, room.chest()),
+                                                    "A submitted right answer must release its"
+                                                            + " chest");
+                                            room.release();
+                                            helper.succeed();
+                                        });
                             });
                 });
     }
@@ -3523,7 +3601,13 @@ public final class DungeonGameTestSuite {
         for (int x : List.of(2, 5, 8)) {
             ChiseledBookShelfBlockEntity shelf =
                     (ChiseledBookShelfBlockEntity) level.getBlockEntity(room.at(x, 3, 11));
-            shelf.setItem(5, new ItemStack(Items.BOOK));
+            if (shelf.getItem(5).isEmpty()) {
+                shelf.setItem(5, new ItemStack(Items.BOOK));
+            } else {
+                // The shelf already holds its last volume; taking it out is the player's touch, and
+                // it changes the shelf's occupancy, so its comparator re-reads the slot.
+                shelf.removeItem(5, 1);
+            }
         }
     }
 
@@ -3547,6 +3631,36 @@ public final class DungeonGameTestSuite {
             shelf.removeItem(5, 1);
             shelf.setItem(5, new ItemStack(Items.BOOK));
         }
+    }
+
+    /** Ticks a press of the submit button needs to be read and answered. */
+    private static final int SUBMIT_TICKS = 5;
+
+    /** The room's submit button. */
+    private static BlockPos submitButton(PlacedPuzzle room) {
+        for (BlockPos pos :
+                BlockPos.betweenClosed(
+                        room.box().minX(),
+                        room.box().minY(),
+                        room.box().minZ(),
+                        room.box().maxX(),
+                        room.box().maxY(),
+                        room.box().maxZ())) {
+            if (room.level().getBlockState(pos).is(DungeonPuzzleRooms.SUBMIT_BUTTON)) {
+                return pos.immutable();
+            }
+        }
+        throw new AssertionError("The " + room.puzzle() + " room has no submit button");
+    }
+
+    /** Presses the room's submit button the way a player does. */
+    private static void pressSubmit(ServerLevel level, PlacedPuzzle room, Player player) {
+        BlockPos button = submitButton(room);
+        level.getBlockState(button)
+                .useWithoutItem(
+                        level,
+                        player,
+                        new BlockHitResult(Vec3.atCenterOf(button), Direction.UP, button, false));
     }
 
     /**
@@ -3608,24 +3722,36 @@ public final class DungeonGameTestSuite {
                                                         fanfare(inside).isEmpty()
                                                                 && fanfare(nearby).isEmpty(),
                                                         "A second solve must not replay the fanfare");
-                                                helper.assertTrue(
-                                                        DungeonLockManager.useBlock(
-                                                                        insider,
-                                                                        level,
-                                                                        room.chest())
-                                                                != InteractionResult.FAIL,
-                                                        "A solved puzzle must release its chest");
+                                                // The chest opens when the answer is submitted;
+                                                // neither
+                                                // the submission nor the opening replays the
+                                                // fanfare.
+                                                pressSubmit(level, room, insider);
                                                 helper.runAfterDelay(
-                                                        20,
+                                                        SUBMIT_TICKS,
                                                         () -> {
                                                             helper.assertTrue(
-                                                                    fanfare(inside).isEmpty(),
-                                                                    "Opening the solved chest must not replay the fanfare");
-                                                            leaveMockPlayers(
-                                                                    helper, insider, near, outsider,
-                                                                    latecomer);
-                                                            room.release();
-                                                            helper.succeed();
+                                                                    DungeonLockManager.useBlock(
+                                                                                    insider,
+                                                                                    level,
+                                                                                    room.chest())
+                                                                            != InteractionResult
+                                                                                    .FAIL,
+                                                                    "A submitted puzzle must release its chest");
+                                                            helper.runAfterDelay(
+                                                                    20,
+                                                                    () -> {
+                                                                        helper.assertTrue(
+                                                                                fanfare(inside)
+                                                                                        .isEmpty(),
+                                                                                "Submitting and opening the solved chest must not replay the fanfare");
+                                                                        leaveMockPlayers(
+                                                                                helper, insider,
+                                                                                near, outsider,
+                                                                                latecomer);
+                                                                        room.release();
+                                                                        helper.succeed();
+                                                                    });
                                                         });
                                             }));
                 });
@@ -4348,6 +4474,13 @@ public final class DungeonGameTestSuite {
                 RandomSource.create(0),
                 LiquidSettings.IGNORE_WATERLOGGING,
                 false);
+        // Production settles a freshly placed puzzle room (VariantSinglePoolElement and
+        // StagedDungeonJob), which shapes its dust, pokes every component and locks the chest.
+        // Placement alone leaves the circuit dormant, and a dormant circuit reads as a solved one
+        // for any room whose lane is satisfied at low input - the sluice's single lane is - so a
+        // room placed without this can open its chest for a tick or two. That was the flake in
+        // puzzle_rooms_place_whole_and_hold_their_chests. Settle here, as the game does.
+        DungeonPuzzleRooms.finishPlacement(level, box);
         return new PlacedPuzzle(level, puzzle, origin, rotation, box);
     }
 

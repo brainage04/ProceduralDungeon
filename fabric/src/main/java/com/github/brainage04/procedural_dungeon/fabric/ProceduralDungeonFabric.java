@@ -10,6 +10,7 @@ import com.github.brainage04.procedural_dungeon.guardian.GuardianCombat;
 import com.github.brainage04.procedural_dungeon.lock.DungeonBossKeys;
 import com.github.brainage04.procedural_dungeon.lock.DungeonLockManager;
 import com.github.brainage04.procedural_dungeon.lock.PuzzleSolveFanfare;
+import com.github.brainage04.procedural_dungeon.lock.PuzzleWrongAnswers;
 import com.github.brainage04.procedural_dungeon.rule.DungeonGameRules;
 import com.github.brainage04.procedural_dungeon.rule.DungeonSwitches;
 import com.github.brainage04.procedural_dungeon.worldgen.processor.ModStructureProcessorTypes;
@@ -106,6 +107,7 @@ public final class ProceduralDungeonFabric implements ModInitializer {
         ServerTickEvents.END_SERVER_TICK.register(DungeonBossKeys::tick);
         ServerTickEvents.END_SERVER_TICK.register(GuardianBossBar::tick);
         ServerTickEvents.END_SERVER_TICK.register(PuzzleSolveFanfare::tick);
+        ServerTickEvents.END_SERVER_TICK.register(PuzzleWrongAnswers::tick);
         ServerLifecycleEvents.SERVER_STOPPING.register(
                 server -> DungeonLocksCommand.clearRevealMarkers());
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> DungeonBossKeys.clear());
@@ -116,6 +118,7 @@ public final class ProceduralDungeonFabric implements ModInitializer {
                     DungeonElites.clear();
                 });
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> PuzzleSolveFanfare.clear());
+        ServerLifecycleEvents.SERVER_STOPPING.register(server -> PuzzleWrongAnswers.clear());
         ServerLifecycleEvents.SERVER_STOPPING.register(
                 StagedDungeonGenerationManager::serverStopping);
         ServerLifecycleEvents.SERVER_STARTED.register(

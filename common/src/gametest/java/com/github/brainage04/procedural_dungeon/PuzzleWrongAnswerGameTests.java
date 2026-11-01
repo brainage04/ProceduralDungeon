@@ -1,0 +1,1341 @@
+package com.github.brainage04.procedural_dungeon;
+
+import com.github.brainage04.procedural_dungeon.PuzzleLadderGameTests.Placed;
+import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
+import com.github.brainage04.procedural_dungeon.dungeon.DungeonTier;
+import com.github.brainage04.procedural_dungeon.lock.DungeonLockManager;
+import com.github.brainage04.procedural_dungeon.lock.DungeonLockSaveData;
+import com.github.brainage04.procedural_dungeon.lock.PuzzleWrongAnswers;
+import com.github.brainage04.procedural_dungeon.util.RegistryKeyUtils;
+import com.github.brainage04.procedural_dungeon.worldgen.processor.FusedDungeonProcessor;
+import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonPuzzleRooms;
+import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonPuzzleRooms.Puzzle;
+import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedPlacementContext;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.ExperienceOrb;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.projectile.arrow.Arrow;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ButtonBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.AttachFace;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * The price of a wrong answer. Every machine room carries a submit button; pressing it while the
+ * room's mechanism still refuses its chest sends a wave of the dungeon theme's spawner mobs, two at
+ * the first tier up to six at the fifth, at most one wave a minute per room. The wave drops no loot
+ * and awards no experience, and the button is gone once the room is solved.
+ */
+public final class PuzzleWrongAnswerGameTests {
+    /** The index of the nether room in the wave-size test: after the five sculk tiers. */
+    private static final int NETHER_ROOM = DungeonPuzzleRooms.TIERS;
+
+    /** A press of a right answer is answered within a few ticks. */
+    private static final int SUBMITTED = 5;
+
+    /** A press is judged this long after it; the wave is there a few ticks after that. */
+    private static final int JUDGED = PuzzleWrongAnswers.JUDGE_TICKS + 5;
+
+    /** The families whose rooms carry a submit button. */
+    private static final List<Puzzle> MACHINES =
+            List.of(
+                    Puzzle.FRAMES,
+                    Puzzle.BOOKSHELVES,
+                    Puzzle.TARGETS,
+                    Puzzle.CHORD,
+                    Puzzle.SLUICE,
+                    Puzzle.CRAFTER);
+
+    private PuzzleWrongAnswerGameTests() {}
+
+    public static List<DungeonGameTestSuite.TestCase> tests() {
+        List<DungeonGameTestSuite.TestCase> tests = new ArrayList<>();
+        tests.add(
+                new DungeonGameTestSuite.TestCase(
+                        "puzzle_wrong_answer_wave_grows_with_the_tier",
+                        PuzzleWrongAnswerGameTests::waveGrowsWithTheTier));
+        tests.add(
+                new DungeonGameTestSuite.TestCase(
+                        "puzzle_wrong_answer_cools_down_per_room",
+                        PuzzleWrongAnswerGameTests::coolsDownPerRoom));
+        tests.add(
+                new DungeonGameTestSuite.TestCase(
+                        "puzzle_wrong_answer_cooldown_is_saved",
+                        PuzzleWrongAnswerGameTests::cooldownIsSaved));
+        tests.add(
+                new DungeonGameTestSuite.TestCase(
+                        "puzzle_wrong_answer_wave_drops_nothing",
+                        PuzzleWrongAnswerGameTests::waveDropsNothing));
+        tests.add(
+                new DungeonGameTestSuite.TestCase(
+                        "puzzle_wrong_answer_correct_answer_is_not_punished",
+                        PuzzleWrongAnswerGameTests::correctAnswerIsNotPunished));
+        tests.add(
+                new DungeonGameTestSuite.TestCase(
+                        "puzzle_wrong_answer_right_answer_opens_only_on_submit",
+                        PuzzleWrongAnswerGameTests::rightAnswerOpensOnlyOnSubmit));
+        tests.add(
+                new DungeonGameTestSuite.TestCase(
+                        "puzzle_wrong_answer_repeat_press_keeps_the_judging_time",
+                        PuzzleWrongAnswerGameTests::repeatPressKeepsTheJudgingTime));
+        tests.add(
+                new DungeonGameTestSuite.TestCase(
+                        "puzzle_wrong_answer_live_count_reaches_sixteen_blocks",
+                        PuzzleWrongAnswerGameTests::liveCountReachesSixteenBlocks));
+        tests.add(
+                new DungeonGameTestSuite.TestCase(
+                        "puzzle_wrong_answer_no_fluid_rule_is_for_puzzle_rooms_only",
+                        PuzzleWrongAnswerGameTests::fluidRuleIsForPuzzleRoomsOnly));
+        tests.add(
+                new DungeonGameTestSuite.TestCase(
+                        "puzzle_wrong_answer_live_wave_is_capped",
+                        PuzzleWrongAnswerGameTests::liveWaveIsCapped));
+        tests.add(
+                new DungeonGameTestSuite.TestCase(
+                        "puzzle_wrong_answer_button_leaves_a_solved_room",
+                        PuzzleWrongAnswerGameTests::buttonLeavesASolvedRoom));
+        tests.add(
+                new DungeonGameTestSuite.TestCase(
+                        "puzzle_wrong_answer_button_ignores_arrows",
+                        PuzzleWrongAnswerGameTests::buttonIgnoresArrows));
+        tests.add(
+                new DungeonGameTestSuite.TestCase(
+                        "puzzle_wrong_answer_button_never_rots",
+                        PuzzleWrongAnswerGameTests::buttonNeverRots));
+        tests.add(
+                new DungeonGameTestSuite.TestCase(
+                        "puzzle_wrong_answer_templates_carry_one_button",
+                        PuzzleWrongAnswerGameTests::templatesCarryOneButton));
+        tests.add(
+                new DungeonGameTestSuite.TestCase(
+                        "puzzle_wrong_answer_every_theme_has_wave_mobs",
+                        PuzzleWrongAnswerGameTests::everyThemeHasWaveMobs));
+        return tests;
+    }
+
+    // ---- the wave -----------------------------------------------------------------------------
+
+    /**
+     * Each tier sends its own number of mobs: two at the first tier, one more per tier. The mobs
+     * are the room theme's own, they stand inside the room, and pressing the button never opens the
+     * chest. The room records the tier of its template and the theme of its variant, so a room
+     * placed by production sends the right wave without a test telling it which.
+     */
+    public static void waveGrowsWithTheTier(GameTestHelper helper) {
+        // The sculk rooms are tiers 1 to 5, in order; the room after them is a nether one.
+        ServerLevel level = helper.getLevel();
+        List<Placed> rooms = new ArrayList<>();
+        for (int tier = 1; tier <= DungeonPuzzleRooms.TIERS; tier++) {
+            rooms.add(PuzzleLadderGameTests.place(helper, Puzzle.FRAMES, tier, DungeonTheme.SCULK));
+        }
+        rooms.add(
+                PuzzleLadderGameTests.place(helper, Puzzle.FRAMES, 1, DungeonTheme.NETHER_WASTES));
+        PuzzleLadderGameTests.waitTicking(
+                helper,
+                rooms,
+                () ->
+                        helper.runAfterDelay(
+                                PuzzleLadderGameTests.SETTLE_TICKS,
+                                () -> {
+                                    for (int i = 0; i < rooms.size(); i++) {
+                                        Placed room = rooms.get(i);
+                                        DungeonLockSaveData.PuzzleRoom record =
+                                                record(helper, level, room);
+                                        String theme = i == NETHER_ROOM ? "nether_wastes" : "sculk";
+                                        helper.assertTrue(
+                                                record.tier() == room.tier()
+                                                        && record.theme().equals(theme)
+                                                        && record.submit().isPresent()
+                                                        && record.submit().get()
+                                                                == room.submit().asLong(),
+                                                "A placed room must record its tier, theme and"
+                                                        + " button: "
+                                                        + record
+                                                        + " for tier "
+                                                        + room.tier()
+                                                        + " "
+                                                        + theme);
+                                        helper.assertTrue(
+                                                level.getBlockState(room.submit())
+                                                        .is(DungeonPuzzleRooms.SUBMIT_BUTTON),
+                                                "An unsolved room must carry its submit button: "
+                                                        + describe(level, room));
+                                        helper.assertTrue(
+                                                waves(level, room).isEmpty(),
+                                                "A fresh room must hold no wave mobs");
+                                        press(helper, level, room);
+                                    }
+                                    helper.runAfterDelay(
+                                            JUDGED,
+                                            () -> {
+                                                for (Placed room : rooms) {
+                                                    checkWave(helper, level, room);
+                                                }
+                                                helper.runAfterDelay(
+                                                        PuzzleLadderGameTests.SETTLE_TICKS,
+                                                        () -> {
+                                                            for (Placed room : rooms) {
+                                                                helper.assertTrue(
+                                                                        !room.solved(),
+                                                                        "Pressing submit must"
+                                                                                + " never solve a"
+                                                                                + " room");
+                                                                room.release();
+                                                            }
+                                                            helper.succeed();
+                                                        });
+                                            });
+                                }));
+    }
+
+    private static void checkWave(GameTestHelper helper, ServerLevel level, Placed room) {
+        DungeonLockSaveData.PuzzleRoom record = record(helper, level, room);
+        DungeonTheme theme = DungeonTheme.find(record.theme()).orElseThrow();
+        List<String> allowed =
+                theme.profile.spawnerMobs().stream()
+                        .map(DungeonTheme.WeightedEntitySpec::entity)
+                        .toList();
+        List<Mob> wave = waves(level, room);
+        helper.assertTrue(
+                wave.size() == room.tier() + 1,
+                "Tier "
+                        + room.tier()
+                        + " "
+                        + record.theme()
+                        + " must send "
+                        + (room.tier() + 1)
+                        + " mobs, sent "
+                        + wave.size()
+                        + " (difficulty "
+                        + level.getDifficulty()
+                        + ")");
+        for (Mob mob : wave) {
+            String id = BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).toString();
+            helper.assertTrue(
+                    allowed.contains(id),
+                    "A " + record.theme() + " wave may only hold " + allowed + ", held " + id);
+            helper.assertTrue(
+                    room.box().isInside(mob.blockPosition()),
+                    "A wave mob must stand inside its room: " + mob.blockPosition());
+        }
+    }
+
+    // ---- the cooldown -------------------------------------------------------------------------
+
+    /** The wave mobs a test has counted already, so a wave is measured by its new mobs alone. */
+    private static final class Seen {
+        private final Set<UUID> counted = new HashSet<>();
+
+        /** How many wave mobs of {@code room} appeared since the last look. */
+        int fresh(ServerLevel level, Placed room) {
+            int fresh = 0;
+            for (Mob mob : waves(level, room)) {
+                if (counted.add(mob.getUUID())) {
+                    fresh++;
+                }
+            }
+            return fresh;
+        }
+    }
+
+    /**
+     * A room sends one wave a minute and no more: a second press inside the minute does nothing,
+     * and does not restart the minute either, a button still held down when the minute ends is the
+     * press already refused, a fresh press once the minute is over sends the wave again, and
+     * another room's cooldown is its own. Mobs wander out of the doorway in a minute, so a wave is
+     * counted by the mobs that appear, not by the mobs that stay.
+     */
+    public static void coolsDownPerRoom(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        helper.assertTrue(
+                PuzzleWrongAnswers.COOLDOWN_TICKS == 20 * 60,
+                "The cooldown must be one minute, was " + PuzzleWrongAnswers.COOLDOWN_TICKS);
+        Placed a = PuzzleLadderGameTests.place(helper, Puzzle.FRAMES, 2, DungeonTheme.COBBLESTONE);
+        Placed b = PuzzleLadderGameTests.place(helper, Puzzle.FRAMES, 1, DungeonTheme.COBBLESTONE);
+        Seen seen = new Seen();
+        PuzzleLadderGameTests.waitTicking(
+                helper,
+                List.of(a, b),
+                () ->
+                        helper.runAfterDelay(
+                                PuzzleLadderGameTests.SETTLE_TICKS,
+                                () -> {
+                                    press(helper, level, a);
+                                    helper.runAfterDelay(
+                                            JUDGED,
+                                            () -> afterFirstWave(helper, level, a, b, seen));
+                                }));
+    }
+
+    private static void afterFirstWave(
+            GameTestHelper helper, ServerLevel level, Placed a, Placed b, Seen seen) {
+        long first = DungeonLockManager.wrongAnswerWaveTime(level, a.chest());
+        int sentA = seen.fresh(level, a);
+        int sentB = seen.fresh(level, b);
+        helper.assertTrue(
+                sentA == 3 && sentB == 0 && first > 0 && level.getGameTime() - first <= 5,
+                "Room A must wave once, and only room A: " + sentA + "/" + sentB + " at " + first);
+        // The other room has its own cooldown, so it answers while A is cooling down.
+        press(helper, level, b);
+        helper.runAfterDelay(
+                JUDGED + 25,
+                () -> {
+                    int answered = seen.fresh(level, b);
+                    helper.assertTrue(
+                            answered == 2,
+                            "Room B must answer inside room A's minute, sent " + answered);
+                    // The button has let go by now: this is a fresh press, inside the minute.
+                    helper.assertTrue(
+                            !level.getBlockState(a.submit()).getValue(ButtonBlock.POWERED),
+                            "The button must let go before the second press");
+                    press(helper, level, a);
+                    helper.runAfterDelay(
+                            5,
+                            () -> {
+                                int again = seen.fresh(level, a);
+                                helper.assertTrue(
+                                        again == 0,
+                                        "A second press inside the minute must send nothing, sent "
+                                                + again);
+                                helper.assertTrue(
+                                        DungeonLockManager.wrongAnswerWaveTime(level, a.chest())
+                                                == first,
+                                        "A refused press must not restart the minute");
+                                long delay =
+                                        first
+                                                + PuzzleWrongAnswers.COOLDOWN_TICKS
+                                                - 10
+                                                - level.getGameTime();
+                                helper.runAfterDelay(
+                                        (int) delay,
+                                        () -> {
+                                            // Ten ticks short of the minute: still refused.
+                                            press(helper, level, a);
+                                            helper.runAfterDelay(
+                                                    5,
+                                                    () ->
+                                                            afterShortPress(
+                                                                    helper, level, a, b, seen,
+                                                                    first));
+                                        });
+                            });
+                });
+    }
+
+    private static void afterShortPress(
+            GameTestHelper helper, ServerLevel level, Placed a, Placed b, Seen seen, long first) {
+        int early = seen.fresh(level, a);
+        helper.assertTrue(
+                early == 0,
+                "A press ten ticks before the minute is over must send nothing, sent " + early);
+        // The button holds its press for twenty ticks, so it is still down when the minute ends
+        // and lets go ten ticks after. Holding it down is one press, already refused.
+        long letGo = first + PuzzleWrongAnswers.COOLDOWN_TICKS + 13 - level.getGameTime();
+        helper.runAfterDelay(
+                (int) letGo,
+                () -> {
+                    int held = seen.fresh(level, a);
+                    helper.assertTrue(
+                            !level.getBlockState(a.submit()).getValue(ButtonBlock.POWERED)
+                                    && held == 0,
+                            "A button held down across the end of the minute is one refused press,"
+                                    + " sent "
+                                    + held);
+                    // Left alone, the held button must not send anything either: a press is
+                    // judged a few seconds after it, so a button that counted as pressed again
+                    // when the minute ended would show only now.
+                    helper.runAfterDelay(
+                            JUDGED,
+                            () -> {
+                                int idle = seen.fresh(level, a);
+                                helper.assertTrue(
+                                        idle == 0,
+                                        "A button held down across the end of the minute must send"
+                                                + " nothing once it has been judged, sent "
+                                                + idle);
+                                press(helper, level, a);
+                                helper.runAfterDelay(
+                                        JUDGED,
+                                        () -> afterSecondPress(helper, level, a, b, seen, first));
+                            });
+                });
+    }
+
+    private static void afterSecondPress(
+            GameTestHelper helper, ServerLevel level, Placed a, Placed b, Seen seen, long first) {
+        long second = DungeonLockManager.wrongAnswerWaveTime(level, a.chest());
+        int sentA = seen.fresh(level, a);
+        int sentB = seen.fresh(level, b);
+        helper.assertTrue(
+                sentA == 3 && second >= first + PuzzleWrongAnswers.COOLDOWN_TICKS,
+                "A press after the minute must send the wave again: sent "
+                        + sentA
+                        + ", last wave "
+                        + second
+                        + " after "
+                        + first);
+        helper.assertTrue(sentB == 0, "Room A's wave must not touch room B");
+        a.release();
+        b.release();
+        helper.succeed();
+    }
+
+    /**
+     * The cooldown lives in the level's save data, not in the room's chunk, a player or the
+     * server's memory, so leaving and rejoining, a chunk unloading and a restart all keep it. The
+     * test saves the level's data the way the game does and loads it again, and loads older data
+     * that has no cooldown or room tier.
+     */
+    public static void cooldownIsSaved(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Placed room = PuzzleLadderGameTests.place(helper, Puzzle.FRAMES, 3, DungeonTheme.SCULK);
+        PuzzleLadderGameTests.waitTicking(
+                helper,
+                List.of(room),
+                () ->
+                        helper.runAfterDelay(
+                                PuzzleLadderGameTests.SETTLE_TICKS,
+                                () -> {
+                                    press(helper, level, room);
+                                    helper.runAfterDelay(
+                                            JUDGED,
+                                            () -> {
+                                                savedAndLoaded(helper, level, room);
+                                                room.release();
+                                                helper.succeed();
+                                            });
+                                }));
+    }
+
+    private static void savedAndLoaded(GameTestHelper helper, ServerLevel level, Placed room) {
+        long chest = room.chest().asLong();
+        DungeonLockSaveData data = level.getDataStorage().get(DungeonLockSaveData.TYPE);
+        long last = data.waveTime(chest);
+        helper.assertTrue(last > 0, "The wave must be recorded in the level's lock data");
+        // A submitted answer is part of the same save: a restart must not shut the chest again.
+        data.markSubmitted(chest);
+        Tag saved = DungeonLockSaveData.CODEC.encodeStart(NbtOps.INSTANCE, data).getOrThrow();
+        DungeonLockSaveData restored =
+                DungeonLockSaveData.CODEC.parse(NbtOps.INSTANCE, saved).getOrThrow();
+        helper.assertTrue(
+                restored.waveTime(chest) == last,
+                "A cooldown must survive a save and a load: " + restored.waveTime(chest));
+        helper.assertTrue(
+                restored.isSubmitted(chest), "A submitted answer must survive a save and a load");
+        DungeonLockSaveData.PuzzleRoom before = record(helper, level, room);
+        DungeonLockSaveData.PuzzleRoom after =
+                restored.puzzleRooms().stream()
+                        .filter(candidate -> candidate.chest() == chest)
+                        .findFirst()
+                        .orElseThrow();
+        helper.assertTrue(
+                before.equals(after) && after.tier() == 3 && after.theme().equals("sculk"),
+                "A saved room must keep its tier, theme and button: " + after);
+
+        // Data saved before the wrong-answer control existed has none of the new fields.
+        CompoundTag old = ((CompoundTag) saved).copy();
+        old.remove("wrong_answer_waves");
+        old.remove("submitted_chests");
+        old.remove("format_version");
+        ListTag rooms = old.getListOrEmpty("rooms");
+        for (int i = 0; i < rooms.size(); i++) {
+            CompoundTag entry = rooms.getCompoundOrEmpty(i);
+            entry.remove("puzzle_tier");
+            entry.remove("puzzle_theme");
+            entry.remove("submit");
+        }
+        DungeonLockSaveData legacy =
+                DungeonLockSaveData.CODEC.parse(NbtOps.INSTANCE, old).getOrThrow();
+        DungeonLockSaveData.PuzzleRoom legacyRoom =
+                legacy.puzzleRooms().stream()
+                        .filter(candidate -> candidate.chest() == chest)
+                        .findFirst()
+                        .orElseThrow();
+        helper.assertTrue(
+                legacy.waveTime(chest) == 0L
+                        && legacyRoom.submit().isEmpty()
+                        && !legacy.isSubmitted(chest)
+                        && legacy.isPuzzleLocked(chest),
+                "Older lock data must load with its chest still held shut and no button: "
+                        + legacyRoom);
+    }
+
+    // ---- a right answer ---------------------------------------------------------------------
+
+    /**
+     * A party that sets the last control and presses submit in the same tick is not punished: a
+     * room's circuit lags its last control (twelve ticks in most families, more than fifty in the
+     * sluice), and the press is judged only after {@link PuzzleWrongAnswers#JUDGE_TICKS}, when the
+     * room has opened. Every machine family is solved and pressed in one tick; none may send a
+     * wave, and every one must open well inside the judging time, or the constant is too short.
+     */
+    public static void correctAnswerIsNotPunished(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        List<Placed> rooms = new ArrayList<>();
+        for (Puzzle puzzle : MACHINES) {
+            rooms.add(PuzzleLadderGameTests.place(helper, puzzle, 3, DungeonTheme.COBBLESTONE));
+        }
+        PuzzleLadderGameTests.waitTicking(
+                helper,
+                rooms,
+                () ->
+                        helper.runAfterDelay(
+                                PuzzleLadderGameTests.SETTLE_TICKS,
+                                () -> {
+                                    for (Placed room : rooms) {
+                                        helper.assertTrue(
+                                                !room.solved(),
+                                                "A room must start unsolved: " + room.puzzle());
+                                        PuzzleLadderGameTests.solve(level, room);
+                                        press(helper, level, room);
+                                    }
+                                    long pressedAt = level.getGameTime();
+                                    long[] openedAfter = new long[rooms.size()];
+                                    java.util.Arrays.fill(openedAfter, -1L);
+                                    awaitJudging(helper, level, rooms, pressedAt, openedAfter);
+                                }));
+    }
+
+    private static void awaitJudging(
+            GameTestHelper helper,
+            ServerLevel level,
+            List<Placed> rooms,
+            long pressedAt,
+            long[] openedAfter) {
+        long elapsed = level.getGameTime() - pressedAt;
+        for (int i = 0; i < rooms.size(); i++) {
+            if (openedAfter[i] < 0 && rooms.get(i).solved()) {
+                openedAfter[i] = elapsed;
+            }
+        }
+        if (elapsed < JUDGED + 20) {
+            helper.runAfterDelay(
+                    1, () -> awaitJudging(helper, level, rooms, pressedAt, openedAfter));
+            return;
+        }
+        List<String> faults = new ArrayList<>();
+        for (int i = 0; i < rooms.size(); i++) {
+            Placed room = rooms.get(i);
+            String label = room.puzzle() + " opened after " + openedAfter[i] + " ticks";
+            if (openedAfter[i] < 0) {
+                faults.add(room.puzzle() + " never opened");
+            } else if (openedAfter[i] > PuzzleWrongAnswers.JUDGE_TICKS - 20) {
+                faults.add(label + ", too close to the judging time");
+            }
+            if (!waves(level, room).isEmpty()
+                    || DungeonLockManager.wrongAnswerWaveTime(level, room.chest()) != 0L) {
+                faults.add(room.puzzle() + " punished a right answer (" + label + ")");
+            }
+            if (!level.getBlockState(room.submit()).isAir()) {
+                faults.add(room.puzzle() + " kept its button");
+            }
+            if (DungeonLockManager.useBlock(room.player(), level, room.chest())
+                            != InteractionResult.PASS
+                    || DungeonLockManager.isPuzzleLocked(level, room.chest())) {
+                faults.add(room.puzzle() + " did not open for a submitted right answer");
+            }
+            room.release();
+        }
+        helper.assertTrue(faults.isEmpty(), "A right answer must cost nothing: " + faults);
+        helper.succeed();
+    }
+
+    // ---- the button opens the room -------------------------------------------------------------
+
+    /**
+     * A room whose controls are right opens only when a player presses submit. Every machine family
+     * is solved and left alone: the mechanism is set, yet the chest stays shut, the button stays,
+     * and nothing happens however long it waits. Then the button is pressed: the chest opens.
+     */
+    public static void rightAnswerOpensOnlyOnSubmit(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        List<Placed> rooms = new ArrayList<>();
+        for (Puzzle puzzle : MACHINES) {
+            rooms.add(PuzzleLadderGameTests.place(helper, puzzle, 2, DungeonTheme.COBBLESTONE));
+        }
+        PuzzleLadderGameTests.waitTicking(
+                helper,
+                rooms,
+                () ->
+                        helper.runAfterDelay(
+                                PuzzleLadderGameTests.SETTLE_TICKS,
+                                () -> {
+                                    for (Placed room : rooms) {
+                                        PuzzleLadderGameTests.solve(level, room);
+                                    }
+                                    awaitAllSolved(
+                                            helper,
+                                            level,
+                                            rooms,
+                                            level.getGameTime(),
+                                            () -> afterSetting(helper, level, rooms));
+                                }));
+    }
+
+    private static void awaitAllSolved(
+            GameTestHelper helper,
+            ServerLevel level,
+            List<Placed> rooms,
+            long since,
+            Runnable then) {
+        if (rooms.stream().allMatch(Placed::solved)) {
+            then.run();
+            return;
+        }
+        if (level.getGameTime() - since > PuzzleLadderGameTests.OPEN_TICKS) {
+            helper.fail("The rooms never opened for their answers: " + rooms);
+            return;
+        }
+        helper.runAfterDelay(1, () -> awaitAllSolved(helper, level, rooms, since, then));
+    }
+
+    private static void afterSetting(GameTestHelper helper, ServerLevel level, List<Placed> rooms) {
+        // Wait out the judging time: a mechanism that is set must not open anything on its own.
+        helper.runAfterDelay(
+                JUDGED,
+                () -> {
+                    List<String> faults = new ArrayList<>();
+                    for (Placed room : rooms) {
+                        if (DungeonLockManager.useBlock(room.player(), level, room.chest())
+                                        != InteractionResult.FAIL
+                                || !DungeonLockManager.isPuzzleLocked(level, room.chest())) {
+                            faults.add(room.puzzle() + " opened without a submission");
+                        }
+                        if (!level.getBlockState(room.submit())
+                                .is(DungeonPuzzleRooms.SUBMIT_BUTTON)) {
+                            faults.add(room.puzzle() + " lost its button before it was pressed");
+                        }
+                        if (!waves(level, room).isEmpty()) {
+                            faults.add(room.puzzle() + " sent a wave to a right answer");
+                        }
+                    }
+                    helper.assertTrue(
+                            faults.isEmpty(),
+                            "A right answer nobody submitted must change nothing: " + faults);
+                    for (Placed room : rooms) {
+                        press(helper, level, room);
+                    }
+                    helper.runAfterDelay(
+                            SUBMITTED,
+                            () -> {
+                                List<String> opened = new ArrayList<>();
+                                for (Placed room : rooms) {
+                                    if (DungeonLockManager.useBlock(
+                                                            room.player(), level, room.chest())
+                                                    != InteractionResult.PASS
+                                            || DungeonLockManager.isPuzzleLocked(
+                                                    level, room.chest())) {
+                                        opened.add(room.puzzle() + " stayed shut");
+                                    }
+                                    room.release();
+                                }
+                                helper.assertTrue(
+                                        opened.isEmpty(),
+                                        "Submitting the right answer must open the chest: "
+                                                + opened);
+                                helper.succeed();
+                            });
+                });
+    }
+
+    // ---- the survivors ------------------------------------------------------------------------
+
+    /**
+     * A second press while the first waits to be judged does not move the judging time: the wave of
+     * a wrong answer arrives {@link PuzzleWrongAnswers#JUDGE_TICKS} after the first press, so
+     * pressing again cannot buy time. The room's cooldown record carries the judging tick.
+     */
+    public static void repeatPressKeepsTheJudgingTime(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Placed room =
+                PuzzleLadderGameTests.place(helper, Puzzle.FRAMES, 1, DungeonTheme.COBBLESTONE);
+        PuzzleLadderGameTests.waitTicking(
+                helper,
+                List.of(room),
+                () ->
+                        helper.runAfterDelay(
+                                PuzzleLadderGameTests.SETTLE_TICKS,
+                                () -> {
+                                    long first = level.getGameTime();
+                                    press(helper, level, room);
+                                    // The button has let go by the fortieth tick: a fresh press.
+                                    helper.runAfterDelay(
+                                            40,
+                                            () -> {
+                                                press(helper, level, room);
+                                                helper.runAfterDelay(
+                                                        PuzzleWrongAnswers.JUDGE_TICKS - 40 + 5,
+                                                        () ->
+                                                                afterRepeatPress(
+                                                                        helper, level, room,
+                                                                        first));
+                                            });
+                                }));
+    }
+
+    private static void afterRepeatPress(
+            GameTestHelper helper, ServerLevel level, Placed room, long first) {
+        long judged = DungeonLockManager.wrongAnswerWaveTime(level, room.chest());
+        helper.assertTrue(
+                judged >= first + PuzzleWrongAnswers.JUDGE_TICKS
+                        && judged <= first + PuzzleWrongAnswers.JUDGE_TICKS + 5
+                        && waves(level, room).size() == 2,
+                "A second press must not move the judging time: first press at "
+                        + first
+                        + ", wave at "
+                        + judged
+                        + ", "
+                        + waves(level, room).size()
+                        + " mobs");
+        room.release();
+        helper.succeed();
+    }
+
+    /**
+     * The room's own wave mobs are counted within sixteen blocks of its box, since its doorway
+     * opens on the dungeon: a mob fifteen blocks out counts, one twenty-four blocks out does not.
+     */
+    public static void liveCountReachesSixteenBlocks(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos origin = PuzzleLadderGameTests.freshOrigin();
+        BoundingBox box =
+                new BoundingBox(
+                        origin.getX(),
+                        origin.getY(),
+                        origin.getZ(),
+                        origin.getX() + 10,
+                        origin.getY() + 8,
+                        origin.getZ() + 16);
+        for (int x = (box.minX() >> 4) - 3; x <= (box.maxX() >> 4) + 3; x++) {
+            for (int z = (box.minZ() >> 4) - 3; z <= (box.maxZ() >> 4) + 3; z++) {
+                level.setChunkForced(x, z, true);
+                level.getChunk(x, z);
+            }
+        }
+        List<Mob> mobs = new ArrayList<>();
+        for (int distance : new int[] {15, 24}) {
+            var zombie = EntityTypes.ZOMBIE.create(level, EntitySpawnReason.TRIGGERED);
+            zombie.snapTo(
+                    box.maxX() + 0.5 + distance, box.minY() + 1, box.minZ() + 4.5, 0.0F, 0.0F);
+            zombie.setNoAi(true);
+            zombie.setPersistenceRequired();
+            zombie.addTag(PuzzleWrongAnswers.TAG);
+            level.addFreshEntity(zombie);
+            mobs.add(zombie);
+        }
+        // Entities join a freshly loaded chunk a few ticks after it loads: count only once both
+        // are in the level, or the count would read zero for a reason that is not the radius.
+        awaitMobs(
+                helper,
+                level,
+                mobs,
+                100,
+                () -> {
+                    int counted = PuzzleWrongAnswers.liveWaveMobs(level, box);
+                    mobs.forEach(Mob::discard);
+                    for (int x = (box.minX() >> 4) - 3; x <= (box.maxX() >> 4) + 3; x++) {
+                        for (int z = (box.minZ() >> 4) - 3; z <= (box.maxZ() >> 4) + 3; z++) {
+                            level.setChunkForced(x, z, false);
+                        }
+                    }
+                    helper.assertTrue(
+                            counted == 1,
+                            "A wave mob fifteen blocks out must count and one twenty-four blocks"
+                                    + " out must not, counted "
+                                    + counted);
+                    helper.succeed();
+                });
+    }
+
+    private static void awaitMobs(
+            GameTestHelper helper,
+            ServerLevel level,
+            List<Mob> mobs,
+            int ticksLeft,
+            Runnable then) {
+        if (mobs.stream().allMatch(mob -> level.getEntity(mob.getUUID()) != null)) {
+            then.run();
+            return;
+        }
+        if (ticksLeft <= 0) {
+            helper.fail("The wave mobs never joined the level");
+            return;
+        }
+        helper.runAfterDelay(1, () -> awaitMobs(helper, level, mobs, ticksLeft - 1, then));
+    }
+
+    /**
+     * A theme's rewrite rules never turn a dry block into a fluid inside a puzzle room's template,
+     * and only there. The rule here turns every cobblestone cell into lava: outside a puzzle
+     * placement the processor still does it (the nether's lava pockets are the theme), inside one
+     * it leaves the theme's rock.
+     */
+    public static void fluidRuleIsForPuzzleRoomsOnly(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Identifier cobblestone = Identifier.parse("minecraft:cobblestone");
+        FusedDungeonProcessor lava =
+                new FusedDungeonProcessor(
+                        List.of(),
+                        List.of(
+                                List.of(
+                                        new FusedDungeonProcessor.FusedRule(
+                                                cobblestone,
+                                                1.0F,
+                                                Identifier.parse("minecraft:lava")))),
+                        0.0F,
+                        2.0F,
+                        Optional.of(
+                                new FusedDungeonProcessor.ShapeReplacements(
+                                        Identifier.parse("minecraft:netherrack"),
+                                        Optional.empty(),
+                                        Optional.empty(),
+                                        Optional.empty())),
+                        Map.of(),
+                        List.of());
+        BlockPos pos = new BlockPos(1, 3, 9);
+        StructurePlaceSettings settings = new StructurePlaceSettings();
+        StructureTemplate.StructureBlockInfo wall =
+                new StructureTemplate.StructureBlockInfo(
+                        pos, Blocks.COBBLESTONE.defaultBlockState(), null);
+        BlockState outside = lava.processBlock(level, pos, pos, pos, wall, settings).state();
+        BlockState inside =
+                StagedPlacementContext.placingPuzzleTemplate(
+                        () -> lava.processBlock(level, pos, pos, pos, wall, settings).state());
+        helper.assertTrue(
+                outside.is(Blocks.LAVA),
+                "Outside a puzzle room the lava rule must still apply, got " + outside);
+        helper.assertTrue(
+                inside.getFluidState().isEmpty() && !inside.isAir(),
+                "Inside a puzzle room's template the rule must leave the theme's rock, got "
+                        + inside);
+        helper.assertTrue(
+                lava.processBlock(level, pos, pos, pos, wall, settings).state().is(Blocks.LAVA),
+                "The puzzle placement's mark must end with the placement");
+        helper.succeed();
+    }
+
+    // ---- the cap ------------------------------------------------------------------------------
+
+    /**
+     * A room never holds more than two waves' worth of its own wave mobs: the first wave of two, a
+     * second press (the minute forgotten) that doubles it to four, a third press that adds nothing,
+     * and, after one dies, a fourth that tops the room up by exactly the one missing.
+     */
+    public static void liveWaveIsCapped(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Placed room =
+                PuzzleLadderGameTests.place(helper, Puzzle.FRAMES, 1, DungeonTheme.COBBLESTONE);
+        helper.assertTrue(
+                PuzzleWrongAnswers.maxLive(1) == 4 && PuzzleWrongAnswers.maxLive(5) == 12,
+                "The cap must be two waves: 4 at the first tier and 12 at the fifth");
+        PuzzleLadderGameTests.waitTicking(
+                helper,
+                List.of(room),
+                () ->
+                        helper.runAfterDelay(
+                                PuzzleLadderGameTests.SETTLE_TICKS,
+                                () -> {
+                                    int[] expected = {2, 4, 4, 4};
+                                    pressAndCount(helper, level, room, expected, 0);
+                                }));
+    }
+
+    private static void pressAndCount(
+            GameTestHelper helper, ServerLevel level, Placed room, int[] expected, int step) {
+        if (step == expected.length) {
+            // One dies; the next press sends exactly the one that is missing.
+            Mob victim = waves(level, room).getFirst();
+            victim.discard();
+            press(helper, level, room);
+            DungeonLockManager.clearWrongAnswerWave(level, room.chest());
+            helper.runAfterDelay(
+                    JUDGED,
+                    () -> {
+                        helper.assertTrue(
+                                waves(level, room).size() == 4,
+                                "After one wave mob died, a press must top the room up to four,"
+                                        + " held "
+                                        + waves(level, room).size());
+                        room.release();
+                        helper.succeed();
+                    });
+            return;
+        }
+        press(helper, level, room);
+        helper.runAfterDelay(
+                JUDGED,
+                () -> {
+                    int held = waves(level, room).size();
+                    helper.assertTrue(
+                            held == expected[step],
+                            "Press "
+                                    + (step + 1)
+                                    + " must leave "
+                                    + expected[step]
+                                    + " wave mobs in the room, left "
+                                    + held);
+                    // Forget the minute so the next press is judged on the cap alone.
+                    DungeonLockManager.clearWrongAnswerWave(level, room.chest());
+                    pressAndCount(helper, level, room, expected, step + 1);
+                });
+    }
+
+    // ---- loot and experience ------------------------------------------------------------------
+
+    /**
+     * A wave mob that dies to a player leaves nothing behind, not even the equipment it is certain
+     * to drop, and no experience. The control is an ordinary zombie given the same gear and killed
+     * the same way: it does drop and does award, so the check can see a drop at all.
+     */
+    public static void waveDropsNothing(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        // Not the sculk theme: a sculk catalyst near a death swallows the experience, and the
+        // sculk theme's walls are one catalyst in ten.
+        Placed room =
+                PuzzleLadderGameTests.place(helper, Puzzle.FRAMES, 1, DungeonTheme.COBBLESTONE);
+        PuzzleLadderGameTests.waitTicking(
+                helper,
+                List.of(room),
+                () ->
+                        helper.runAfterDelay(
+                                PuzzleLadderGameTests.SETTLE_TICKS,
+                                () -> {
+                                    press(helper, level, room);
+                                    helper.runAfterDelay(
+                                            JUDGED, () -> killWave(helper, level, room));
+                                }));
+    }
+
+    private static void killWave(GameTestHelper helper, ServerLevel level, Placed room) {
+        List<Mob> wave = waves(level, room);
+        helper.assertTrue(wave.size() == 2, "The wave must be there to kill: " + wave.size());
+        for (Mob mob : wave) {
+            carryDiamond(mob);
+            mob.hurtServer(level, level.damageSources().playerAttack(room.player()), 1000.0F);
+        }
+        helper.runAfterDelay(
+                4,
+                () -> {
+                    AABB area = area(room.box()).inflate(1.0);
+                    helper.assertTrue(
+                            level.getEntitiesOfClass(ItemEntity.class, area).isEmpty(),
+                            "A wave mob must drop no loot");
+                    helper.assertTrue(
+                            level.getEntitiesOfClass(ExperienceOrb.class, area).isEmpty(),
+                            "A wave mob must award no experience");
+                    var control = EntityTypes.ZOMBIE.create(level, EntitySpawnReason.TRIGGERED);
+                    BlockPos spot = room.submit().relative(Direction.DOWN);
+                    control.snapTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, 0.0F, 0.0F);
+                    carryDiamond(control);
+                    level.addFreshEntity(control);
+                    control.hurtServer(
+                            level, level.damageSources().playerAttack(room.player()), 1000.0F);
+                    helper.runAfterDelay(
+                            4,
+                            () -> {
+                                long diamonds =
+                                        level.getEntitiesOfClass(ItemEntity.class, area).stream()
+                                                .filter(item -> item.getItem().is(Items.DIAMOND))
+                                                .count();
+                                helper.assertTrue(
+                                        diamonds == 1
+                                                && !level.getEntitiesOfClass(
+                                                                ExperienceOrb.class, area)
+                                                        .isEmpty(),
+                                        "An ordinary zombie must drop its gear and award"
+                                                + " experience, or this test sees nothing: "
+                                                + diamonds
+                                                + " diamonds");
+                                room.release();
+                                helper.succeed();
+                            });
+                });
+    }
+
+    private static void carryDiamond(Mob mob) {
+        mob.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.DIAMOND));
+        mob.setDropChance(EquipmentSlot.MAINHAND, 1.0F);
+    }
+
+    // ---- the button ---------------------------------------------------------------------------
+
+    /**
+     * A room whose mechanism is set keeps its button: the button is how the answer is handed in.
+     * Pressing it submits the answer, and then the button goes, with the room's cooldown, and the
+     * chest opens. A room nobody has pressed keeps its chest shut, however right its controls are.
+     */
+    public static void buttonLeavesASolvedRoom(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Placed a = PuzzleLadderGameTests.place(helper, Puzzle.FRAMES, 1, DungeonTheme.SCULK);
+        Placed b = PuzzleLadderGameTests.place(helper, Puzzle.FRAMES, 1, DungeonTheme.SCULK);
+        List<Placed> rooms = List.of(a, b);
+        PuzzleLadderGameTests.waitTicking(
+                helper,
+                rooms,
+                () ->
+                        helper.runAfterDelay(
+                                PuzzleLadderGameTests.SETTLE_TICKS,
+                                () -> {
+                                    for (Placed room : rooms) {
+                                        helper.assertTrue(
+                                                level.getBlockState(room.submit())
+                                                        .is(DungeonPuzzleRooms.SUBMIT_BUTTON),
+                                                "An unsolved room must carry its submit button: "
+                                                        + describe(level, room));
+                                    }
+                                    press(helper, level, a);
+                                    helper.runAfterDelay(
+                                            JUDGED,
+                                            () -> {
+                                                helper.assertTrue(
+                                                        DungeonLockManager.wrongAnswerWaveTime(
+                                                                        level, a.chest())
+                                                                > 0,
+                                                        "Room A must have a cooldown to forget");
+                                                PuzzleLadderGameTests.solve(level, a);
+                                                PuzzleLadderGameTests.solve(level, b);
+                                                helper.runAfterDelay(
+                                                        PuzzleLadderGameTests.SETTLE_TICKS,
+                                                        () -> afterSolving(helper, level, a, b));
+                                            });
+                                }));
+    }
+
+    private static void afterSolving(GameTestHelper helper, ServerLevel level, Placed a, Placed b) {
+        helper.assertTrue(a.solved() && b.solved(), "Both rooms must be solved by now");
+        helper.assertTrue(
+                level.getBlockState(a.submit()).is(DungeonPuzzleRooms.SUBMIT_BUTTON)
+                        && level.getBlockState(b.submit()).is(DungeonPuzzleRooms.SUBMIT_BUTTON),
+                "A room whose mechanism is set must keep its submit button until it is pressed");
+        helper.assertTrue(
+                DungeonLockManager.useBlock(a.player(), level, a.chest()) == InteractionResult.FAIL
+                        && DungeonLockManager.useBlock(b.player(), level, b.chest())
+                                == InteractionResult.FAIL
+                        && DungeonLockManager.isPuzzleLocked(level, a.chest())
+                        && DungeonLockManager.isPuzzleLocked(level, b.chest()),
+                "A right answer nobody has submitted must keep the chest shut");
+        press(helper, level, a);
+        helper.runAfterDelay(
+                SUBMITTED,
+                () -> {
+                    helper.assertTrue(
+                            level.getBlockState(a.submit()).isAir(),
+                            "A submitted room must lose its submit button");
+                    helper.assertTrue(
+                            DungeonLockManager.wrongAnswerWaveTime(level, a.chest()) == 0L,
+                            "A submitted room must forget its cooldown");
+                    InteractionResult opened =
+                            DungeonLockManager.useBlock(a.player(), level, a.chest());
+                    helper.assertTrue(
+                            opened == InteractionResult.PASS
+                                    && !DungeonLockManager.isPuzzleLocked(level, a.chest()),
+                            "A submitted room's chest must open: " + opened);
+                    helper.assertTrue(
+                            level.getBlockState(b.submit()).is(DungeonPuzzleRooms.SUBMIT_BUTTON)
+                                    && DungeonLockManager.isPuzzleLocked(level, b.chest()),
+                            "Room A's submission must not open room B");
+                    a.release();
+                    b.release();
+                    helper.succeed();
+                });
+    }
+
+    /**
+     * An arrow presses a wooden button and does not press the submit button: a stray arrow in the
+     * targets room must not wake the room. The wooden control proves the arrow can press at all.
+     */
+    public static void buttonIgnoresArrows(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Placed room = PuzzleLadderGameTests.place(helper, Puzzle.FRAMES, 1, DungeonTheme.SCULK);
+        PuzzleLadderGameTests.waitTicking(
+                helper,
+                List.of(room),
+                () ->
+                        helper.runAfterDelay(
+                                PuzzleLadderGameTests.SETTLE_TICKS,
+                                () -> {
+                                    shootAt(level, room);
+                                    helper.runAfterDelay(
+                                            10,
+                                            () -> {
+                                                helper.assertTrue(
+                                                        !level.getBlockState(room.submit())
+                                                                        .getValue(
+                                                                                ButtonBlock.POWERED)
+                                                                && waves(level, room).isEmpty(),
+                                                        "An arrow must not press the submit"
+                                                                + " button");
+                                                BlockState submit =
+                                                        level.getBlockState(room.submit());
+                                                level.setBlockAndUpdate(
+                                                        room.submit(),
+                                                        Blocks.OAK_BUTTON
+                                                                .defaultBlockState()
+                                                                .setValue(
+                                                                        ButtonBlock.FACING,
+                                                                        submit.getValue(
+                                                                                ButtonBlock.FACING))
+                                                                .setValue(
+                                                                        ButtonBlock.FACE,
+                                                                        AttachFace.WALL));
+                                                shootAt(level, room);
+                                                helper.runAfterDelay(
+                                                        10,
+                                                        () -> {
+                                                            helper.assertTrue(
+                                                                    level.getBlockState(
+                                                                                    room.submit())
+                                                                            .getValue(
+                                                                                    ButtonBlock
+                                                                                            .POWERED),
+                                                                    "The control: an arrow must"
+                                                                            + " press a wooden"
+                                                                            + " button here");
+                                                            room.release();
+                                                            helper.succeed();
+                                                        });
+                                            });
+                                }));
+    }
+
+    private static void shootAt(ServerLevel level, Placed room) {
+        Vec3 from = Vec3.atCenterOf(room.at(4, 3, 9));
+        Vec3 to = Vec3.atCenterOf(room.submit());
+        Arrow arrow = new Arrow(level, from.x, from.y, from.z, new ItemStack(Items.ARROW), null);
+        Vec3 direction = to.subtract(from);
+        arrow.shoot(direction.x, direction.y, direction.z, 2.0F, 0.0F);
+        level.addFreshEntity(arrow);
+    }
+
+    /**
+     * The placement's rot pass drops two cells in a hundred, and a room's mechanism is exempt so it
+     * works complete. The submit button is part of it: without the exemption one machine room in
+     * fifty came out with no button. The processor here rots every cell that is not exempt, so the
+     * answer is the same on every run: the submit button survives, a plain wooden button does not,
+     * and the room's own stone button survives as it always did.
+     */
+    public static void buttonNeverRots(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        FusedDungeonProcessor everythingRots =
+                new FusedDungeonProcessor(
+                        List.of(), List.of(), 0.0F, -1.0F, Optional.empty(), Map.of(), List.of());
+        BlockPos pos = new BlockPos(1, 3, 9);
+        StructurePlaceSettings settings = new StructurePlaceSettings();
+        List<String> faults = new ArrayList<>();
+        for (Block block :
+                List.of(DungeonPuzzleRooms.SUBMIT_BUTTON, Blocks.STONE_BUTTON, Blocks.OAK_BUTTON)) {
+            StructureTemplate.StructureBlockInfo info =
+                    new StructureTemplate.StructureBlockInfo(pos, block.defaultBlockState(), null);
+            boolean kept =
+                    everythingRots.processBlock(level, pos, pos, pos, info, settings) != null;
+            boolean expected = block != Blocks.OAK_BUTTON;
+            if (kept != expected) {
+                faults.add(block + (kept ? " survived" : " rotted"));
+            }
+        }
+        helper.assertTrue(faults.isEmpty(), "The rot pass must spare the buttons: " + faults);
+        helper.succeed();
+    }
+
+    // ---- the shipped templates ----------------------------------------------------------------
+
+    /**
+     * Every machine room at every tier carries exactly one submit button on the cell the game looks
+     * for, with its sign, both on reinforced deepslate that no theme rewrites, and no wooden
+     * button; the parkour and stealth rooms have none, since they have no mechanism to submit to.
+     */
+    public static void templatesCarryOneButton(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        List<String> faults = new ArrayList<>();
+        for (Puzzle puzzle : Puzzle.values()) {
+            boolean machine = puzzle != Puzzle.PARKOUR && puzzle != Puzzle.STEALTH;
+            for (int tier = 1; tier <= DungeonPuzzleRooms.TIERS; tier++) {
+                StructureTemplate template =
+                        level.getStructureTemplateManager().getOrCreate(puzzle.template(tier));
+                int buttons = 0;
+                boolean placedRight = false;
+                boolean signed = false;
+                for (StructureTemplate.Palette palette : template.palettes) {
+                    for (StructureTemplate.StructureBlockInfo info : palette.blocks()) {
+                        BlockState state = info.state();
+                        if (state.is(BlockTags.WOODEN_BUTTONS)) {
+                            faults.add(puzzle + " tier " + tier + " has a wooden button");
+                        }
+                        if ((info.pos().equals(new BlockPos(0, 3, 9))
+                                        || info.pos().equals(new BlockPos(0, 4, 9)))
+                                && machine
+                                && !state.is(Blocks.REINFORCED_DEEPSLATE)) {
+                            faults.add(
+                                    puzzle
+                                            + " tier "
+                                            + tier
+                                            + " hangs its button or sign on "
+                                            + state
+                                            + ", which a theme can rewrite");
+                        }
+                        if (state.is(DungeonPuzzleRooms.SUBMIT_BUTTON)) {
+                            buttons++;
+                            placedRight =
+                                    info.pos().equals(new BlockPos(1, 3, 9))
+                                            && state.getValue(ButtonBlock.FACE) == AttachFace.WALL
+                                            && state.getValue(ButtonBlock.FACING) == Direction.EAST
+                                            && !state.getValue(ButtonBlock.POWERED);
+                        }
+                        if (info.nbt() != null
+                                && info.pos().equals(new BlockPos(1, 4, 9))
+                                && info.nbt().toString().contains("wrong answer")) {
+                            signed = true;
+                        }
+                    }
+                }
+                if (machine && !(buttons == 1 && placedRight && signed)) {
+                    faults.add(
+                            puzzle
+                                    + " tier "
+                                    + tier
+                                    + " needs one submit button at 1,3,9 with its sign: "
+                                    + buttons
+                                    + " buttons, placed right "
+                                    + placedRight
+                                    + ", signed "
+                                    + signed);
+                }
+                if (!machine && buttons != 0) {
+                    faults.add(puzzle + " tier " + tier + " must have no submit button");
+                }
+            }
+        }
+        helper.assertTrue(faults.isEmpty(), "Submit buttons: " + faults);
+        helper.succeed();
+    }
+
+    /**
+     * Every theme has a wave to send: spawner mobs that are all mobs, and a variant id of every
+     * tier whose theme segment names the theme again, which is how a placed room learns its theme.
+     */
+    public static void everyThemeHasWaveMobs(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        List<String> faults = new ArrayList<>();
+        for (DungeonTheme theme : DungeonTheme.values()) {
+            if (theme.profile.spawnerMobs().isEmpty()) {
+                faults.add(theme + " has no spawner mobs");
+            }
+            for (DungeonTheme.WeightedEntitySpec spec : theme.profile.spawnerMobs()) {
+                EntityType<?> type =
+                        BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.parse(spec.entity()));
+                if (!(type.create(level, EntitySpawnReason.TRIGGERED) instanceof Mob)) {
+                    faults.add(theme + " lists " + spec.entity() + ", which is not a mob");
+                }
+            }
+            for (DungeonTier tier : DungeonTier.values()) {
+                Identifier variant =
+                        ProceduralDungeon.of(RegistryKeyUtils.getKeyString(theme, tier));
+                String named = DungeonTheme.variantTheme(variant);
+                if (!named.equals(theme.getSerializedName())
+                        || DungeonTheme.find(named).orElse(null) != theme) {
+                    faults.add(variant + " names the theme " + named);
+                }
+            }
+        }
+        helper.assertTrue(faults.isEmpty(), "Wave themes: " + faults);
+        helper.succeed();
+    }
+
+    // ---- reading a room -----------------------------------------------------------------------
+
+    private static DungeonLockSaveData.PuzzleRoom record(
+            GameTestHelper helper, ServerLevel level, Placed room) {
+        DungeonLockSaveData data = level.getDataStorage().get(DungeonLockSaveData.TYPE);
+        long chest = room.chest().asLong();
+        return data.puzzleRooms().stream()
+                .filter(candidate -> candidate.chest() == chest)
+                .findFirst()
+                .orElseThrow(
+                        () ->
+                                helper.assertionException(
+                                        Component.literal(
+                                                "The "
+                                                        + room.puzzle()
+                                                        + " room records no puzzle chest")));
+    }
+
+    private static String describe(ServerLevel level, Placed room) {
+        return room.puzzle()
+                + " tier "
+                + room.tier()
+                + " "
+                + room.rotation()
+                + " at "
+                + room.submit()
+                + " is "
+                + level.getBlockState(room.submit())
+                + ", solved "
+                + room.solved()
+                + ", wall "
+                + level.getBlockState(room.at(0, 3, 9));
+    }
+
+    /**
+     * The room's wave mobs. The room's doorway opens on the dungeon, so a mob may wander out of the
+     * box in a minute; rooms are placed ninety-six blocks apart, so thirty-two blocks around the
+     * box still hold only this room's mobs.
+     */
+    private static List<Mob> waves(ServerLevel level, Placed room) {
+        return level.getEntitiesOfClass(
+                Mob.class,
+                area(room.box()).inflate(32.0),
+                mob -> mob.entityTags().contains(PuzzleWrongAnswers.TAG));
+    }
+
+    /** Presses the room's submit button the way a player does. */
+    private static void press(GameTestHelper helper, ServerLevel level, Placed room) {
+        BlockPos pos = room.submit();
+        InteractionResult result =
+                level.getBlockState(pos)
+                        .useWithoutItem(
+                                level,
+                                room.player(),
+                                new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false));
+        helper.assertTrue(
+                result.consumesAction(),
+                "The submit button refused the press: " + describe(level, room));
+    }
+
+    private static AABB area(BoundingBox box) {
+        return new AABB(
+                box.minX(), box.minY(), box.minZ(), box.maxX() + 1, box.maxY() + 1, box.maxZ() + 1);
+    }
+}
