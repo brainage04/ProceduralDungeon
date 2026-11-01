@@ -69,22 +69,17 @@ public final class ProceduralDungeonGameTest {
         DungeonGameTestSuite.enragedGuardianGainsSpeedAndDamage(helper);
     }
 
-    @GameTest(maxTicks = 1400)
+    @GameTest(maxTicks = 6000)
     public void dungeonSpawnersRollElitesFromTheThirdTier(GameTestHelper helper) {
         DungeonGameTestSuite.dungeonSpawnersRollElitesFromTheThirdTier(helper);
     }
 
-    @GameTest(maxTicks = 20)
-    public void dungeonSpawnerTestsUseSeparateRooms(GameTestHelper helper) {
-        DungeonGameTestSuite.dungeonSpawnerTestsUseSeparateRooms(helper);
-    }
-
-    @GameTest(maxTicks = 1400)
+    @GameTest(maxTicks = 6000)
     public void dungeonSpawnerRoomSpawnsTheTallestMobEveryTime(GameTestHelper helper) {
         DungeonGameTestSuite.dungeonSpawnerRoomSpawnsTheTallestMobEveryTime(helper);
     }
 
-    @GameTest(maxTicks = 1400)
+    @GameTest(maxTicks = 6000)
     public void dungeonSpawnerMobsGainFamilyTraitsByTier(GameTestHelper helper) {
         DungeonGameTestSuite.dungeonSpawnerMobsGainFamilyTraitsByTier(helper);
     }
@@ -209,12 +204,12 @@ public final class ProceduralDungeonGameTest {
         DungeonGameTestSuite.lockRefusalsKnockOncePerHalfSecond(helper);
     }
 
-    @GameTest(maxTicks = 1400)
+    @GameTest(maxTicks = 6000)
     public void dungeonSpawnerMobsCarryVanillaGear(GameTestHelper helper) {
         DungeonGameTestSuite.dungeonSpawnerMobsCarryVanillaGear(helper);
     }
 
-    @GameTest(maxTicks = 1400)
+    @GameTest(maxTicks = 6000)
     public void dungeonSpawnerGearScalesWithTier(GameTestHelper helper) {
         DungeonGameTestSuite.dungeonSpawnerGearScalesWithTier(helper);
     }

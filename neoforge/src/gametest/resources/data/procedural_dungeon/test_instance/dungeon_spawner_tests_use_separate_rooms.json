@@ -1,7 +1,0 @@
-{
-  "environment": "minecraft:default",
-  "structure":"minecraftmodconventions:empty",
-  "max_ticks": 20,
-  "type": "minecraft:function",
-  "function": "procedural_dungeon:dungeon_spawner_tests_use_separate_rooms"
-}

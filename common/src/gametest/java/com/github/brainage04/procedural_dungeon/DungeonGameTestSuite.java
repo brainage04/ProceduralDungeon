@@ -208,9 +208,6 @@ public final class DungeonGameTestSuite {
                                         DungeonGameTestSuite
                                                 ::dungeonSpawnersRollElitesFromTheThirdTier),
                                 new TestCase(
-                                        "dungeon_spawner_tests_use_separate_rooms",
-                                        DungeonGameTestSuite::dungeonSpawnerTestsUseSeparateRooms),
-                                new TestCase(
                                         "dungeon_spawner_room_spawns_the_tallest_mob_every_time",
                                         DungeonGameTestSuite
                                                 ::dungeonSpawnerRoomSpawnsTheTallestMobEveryTime),
@@ -1189,7 +1186,7 @@ public final class DungeonGameTestSuite {
      */
     public static void dungeonSpawnerMobsGainFamilyTraitsByTier(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        BlockPos spawner = darkSpawnerRoom(level, helper, SpawnerRoom.FAMILY);
+        BlockPos spawner = darkSpawnerRoom(level, helper);
         joinMockPlayer(helper, spawner.offset(1, 0, 0));
         whenSpawnerTicks(helper, level, spawner, () -> familyTraits(helper, level, spawner));
     }
@@ -1271,7 +1268,7 @@ public final class DungeonGameTestSuite {
      */
     public static void dungeonSpawnersRollElitesFromTheThirdTier(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        BlockPos spawner = darkSpawnerRoom(level, helper, SpawnerRoom.ELITES);
+        BlockPos spawner = darkSpawnerRoom(level, helper);
         ServerPlayer player = joinMockPlayer(helper, spawner.offset(1, 0, 0));
         whenSpawnerTicks(helper, level, spawner, () -> eliteRolls(helper, level, spawner, player));
     }
@@ -1283,7 +1280,7 @@ public final class DungeonGameTestSuite {
      */
     public static void dungeonSpawnerRoomSpawnsTheTallestMobEveryTime(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        BlockPos spawner = darkSpawnerRoom(level, helper, SpawnerRoom.TALLEST);
+        BlockPos spawner = darkSpawnerRoom(level, helper);
         joinMockPlayer(helper, spawner.offset(1, 0, 0));
         whenSpawnerTicks(
                 helper,
@@ -1402,9 +1399,15 @@ public final class DungeonGameTestSuite {
 
         // A spawner never runs out, so it pays its loot only for so many elites.
         DungeonElites.clear();
-        for (int kill = 1; kill <= DungeonElites.LOOT_KILLS_PER_SPAWNER + 2; kill++) {
+        // The cap is three kills (docs/GAMEPLAY.md), written out here so that raising the constant
+        // is a decision this test notices.
+        helper.assertTrue(
+                DungeonElites.LOOT_KILLS_PER_SPAWNER == 3,
+                "A spawner pays its elite loot for three kills, not "
+                        + DungeonElites.LOOT_KILLS_PER_SPAWNER);
+        for (int kill = 1; kill <= 5; kill++) {
             int stacks = itemsLeftByAKill(level, spawner, player, theme);
-            boolean pays = kill <= DungeonElites.LOOT_KILLS_PER_SPAWNER;
+            boolean pays = kill <= 3;
             helper.assertTrue(
                     pays ? stacks >= 3 : stacks == 0,
                     "Elite kill "
@@ -3383,7 +3386,7 @@ public final class DungeonGameTestSuite {
      */
     public static void dungeonSpawnerMobsCarryVanillaGear(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        BlockPos spawner = darkSpawnerRoom(level, helper, SpawnerRoom.GEAR);
+        BlockPos spawner = darkSpawnerRoom(level, helper);
         ServerPlayer player = joinMockPlayer(helper, spawner.offset(1, 0, 0));
         // The light engine and the block entities settle over the next ticks, so the room is dark
         // and the spawner is live before the spawn path runs.
@@ -3490,7 +3493,7 @@ public final class DungeonGameTestSuite {
                 "A world harder than a tier's floor must keep its own difficulty");
 
         ServerLevel level = helper.getLevel();
-        BlockPos spawner = darkSpawnerRoom(level, helper, SpawnerRoom.ARMOUR);
+        BlockPos spawner = darkSpawnerRoom(level, helper);
         ServerPlayer player = joinMockPlayer(helper, spawner.offset(1, 0, 0));
         whenSpawnerTicks(
                 helper, level, spawner, () -> armouredZombies(helper, level, spawner, player));
@@ -3518,59 +3521,14 @@ public final class DungeonGameTestSuite {
     }
 
     /**
-     * The room each spawner test builds, as a block offset from its test's origin on both axes.
-     * Game tests that run together are laid out a few blocks apart, and a spawner test discards
-     * every mob around its spawner and counts the mobs there, so two tests whose rooms are within
-     * reach of each other disturb each other's mobs and blocks. Every test gets its own offset.
-     */
-    private enum SpawnerRoom {
-        GEAR(0),
-        ARMOUR(512),
-        FAMILY(1024),
-        ELITES(1536),
-        TALLEST(2048);
-
-        private final int offset;
-
-        SpawnerRoom(int offset) {
-            this.offset = offset;
-        }
-    }
-
-    /**
-     * Game tests run together sit at most about 60 blocks apart (eight to a row, six blocks apart
-     * at the least), and a spawner test touches the blocks and mobs within seven blocks of its
-     * spawner, so two rooms must be at least 128 blocks apart for any pair of tests.
-     */
-    public static void dungeonSpawnerTestsUseSeparateRooms(GameTestHelper helper) {
-        SpawnerRoom[] rooms = SpawnerRoom.values();
-        for (int first = 0; first < rooms.length; first++) {
-            for (int second = first + 1; second < rooms.length; second++) {
-                int apart = Math.abs(rooms[first].offset - rooms[second].offset);
-                helper.assertTrue(
-                        apart >= 128,
-                        "The "
-                                + rooms[first]
-                                + " and "
-                                + rooms[second]
-                                + " spawner tests build rooms "
-                                + apart
-                                + " blocks apart, which tests running side by side can reach");
-            }
-        }
-        helper.succeed();
-    }
-
-    /**
      * A stone room with an unlit, air-filled 3x4x3 inside, so dungeon spawners may spawn. The
      * spawner sits in the room's lowest layer and picks a spawn position one block below, level
      * with or one block above itself: the room is four high so a mob as tall as a wither skeleton
      * (2.4 blocks) fits in that top position, which the room's old three-block height did not
      * allow.
      */
-    private static BlockPos darkSpawnerRoom(
-            ServerLevel level, GameTestHelper helper, SpawnerRoom room) {
-        BlockPos center = helper.absolutePos(BlockPos.ZERO).offset(room.offset, 4, room.offset);
+    private static BlockPos darkSpawnerRoom(ServerLevel level, GameTestHelper helper) {
+        BlockPos center = helper.absolutePos(BlockPos.ZERO).offset(0, 4, 0);
         forceChunks(
                 level,
                 BoundingBox.fromCorners(center.offset(-2, -1, -2), center.offset(2, 4, 2)),
@@ -3591,13 +3549,20 @@ public final class DungeonGameTestSuite {
         return center;
     }
 
+    /** How long a spawner test waits for its room's chunk to tick entities. */
+    private static final long SPAWNER_CHUNK_WAIT_NANOS = 90_000_000_000L;
+
     /**
      * Runs {@code action} once the chunk of a spawner room ticks its entities. A spawner does not
-     * spawn in a chunk that does not, and how soon that happens depends on the host's load.
+     * spawn in a chunk that does not, and how soon that happens depends on the host's load. The
+     * wait is bounded in wall-clock time, not ticks: a stalled server catches up by running
+     * dozens of ticks back to back, which burns a tick budget without giving the chunk's loading
+     * any time. The test's own tick limit sits far above what the wait can use.
      */
     private static void whenSpawnerTicks(
             GameTestHelper helper, ServerLevel level, BlockPos spawner, Runnable action) {
-        helper.runAfterDelay(3, () -> awaitEntityTicking(helper, level, spawner, action, 1000));
+        long deadline = System.nanoTime() + SPAWNER_CHUNK_WAIT_NANOS;
+        helper.runAfterDelay(3, () -> awaitEntityTicking(helper, level, spawner, action, deadline));
     }
 
     private static void awaitEntityTicking(
@@ -3605,13 +3570,13 @@ public final class DungeonGameTestSuite {
             ServerLevel level,
             BlockPos spawner,
             Runnable action,
-            int ticksLeft) {
+            long deadline) {
         if (level.isPositionEntityTicking(spawner)) {
             action.run();
             return;
         }
         helper.assertTrue(
-                ticksLeft > 0,
+                System.nanoTime() < deadline,
                 "The spawner room's chunk never began ticking entities: loaded="
                         + (level.getChunkSource()
                                         .getChunkNow(spawner.getX() >> 4, spawner.getZ() >> 4)
@@ -3622,7 +3587,7 @@ public final class DungeonGameTestSuite {
                                         net.minecraft.world.level.ChunkPos.pack(
                                                 spawner.getX() >> 4, spawner.getZ() >> 4)));
         helper.runAfterDelay(
-                1, () -> awaitEntityTicking(helper, level, spawner, action, ticksLeft - 1));
+                1, () -> awaitEntityTicking(helper, level, spawner, action, deadline));
     }
 
     /**

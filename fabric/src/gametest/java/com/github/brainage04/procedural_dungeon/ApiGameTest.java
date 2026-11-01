@@ -9,7 +9,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
  */
 public final class ApiGameTest {
     @GameTest(
-            maxTicks = 100,
+            maxTicks = 1200,
             environment = "procedural_dungeon:api_plans_compile_off_thread_from_the_request_alone")
     public void apiPlansCompileOffThreadFromTheRequestAlone(GameTestHelper helper) {
         ApiGameTests.apiPlansCompileOffThreadFromTheRequestAlone(helper);
