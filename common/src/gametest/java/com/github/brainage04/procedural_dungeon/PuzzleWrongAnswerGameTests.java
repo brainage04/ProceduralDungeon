@@ -10,6 +10,7 @@ import com.github.brainage04.procedural_dungeon.util.RegistryKeyUtils;
 import com.github.brainage04.procedural_dungeon.worldgen.processor.FusedDungeonProcessor;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonPuzzleRooms;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonPuzzleRooms.Puzzle;
+import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedPlacementContext;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -106,6 +107,18 @@ public final class PuzzleWrongAnswerGameTests {
                 new DungeonGameTestSuite.TestCase(
                         "puzzle_wrong_answer_right_answer_opens_only_on_submit",
                         PuzzleWrongAnswerGameTests::rightAnswerOpensOnlyOnSubmit));
+        tests.add(
+                new DungeonGameTestSuite.TestCase(
+                        "puzzle_wrong_answer_repeat_press_keeps_the_judging_time",
+                        PuzzleWrongAnswerGameTests::repeatPressKeepsTheJudgingTime));
+        tests.add(
+                new DungeonGameTestSuite.TestCase(
+                        "puzzle_wrong_answer_live_count_reaches_sixteen_blocks",
+                        PuzzleWrongAnswerGameTests::liveCountReachesSixteenBlocks));
+        tests.add(
+                new DungeonGameTestSuite.TestCase(
+                        "puzzle_wrong_answer_no_fluid_rule_is_for_puzzle_rooms_only",
+                        PuzzleWrongAnswerGameTests::fluidRuleIsForPuzzleRoomsOnly));
         tests.add(
                 new DungeonGameTestSuite.TestCase(
                         "puzzle_wrong_answer_live_wave_is_capped",
@@ -656,6 +669,182 @@ public final class PuzzleWrongAnswerGameTests {
                                 helper.succeed();
                             });
                 });
+    }
+
+    // ---- the survivors ------------------------------------------------------------------------
+
+    /**
+     * A second press while the first waits to be judged does not move the judging time: the wave of
+     * a wrong answer arrives {@link PuzzleWrongAnswers#JUDGE_TICKS} after the first press, so
+     * pressing again cannot buy time. The room's cooldown record carries the judging tick.
+     */
+    public static void repeatPressKeepsTheJudgingTime(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Placed room =
+                PuzzleLadderGameTests.place(helper, Puzzle.FRAMES, 1, DungeonTheme.COBBLESTONE);
+        PuzzleLadderGameTests.waitTicking(
+                helper,
+                List.of(room),
+                () ->
+                        helper.runAfterDelay(
+                                PuzzleLadderGameTests.SETTLE_TICKS,
+                                () -> {
+                                    long first = level.getGameTime();
+                                    press(helper, level, room);
+                                    // The button has let go by the fortieth tick: a fresh press.
+                                    helper.runAfterDelay(
+                                            40,
+                                            () -> {
+                                                press(helper, level, room);
+                                                helper.runAfterDelay(
+                                                        PuzzleWrongAnswers.JUDGE_TICKS - 40 + 5,
+                                                        () ->
+                                                                afterRepeatPress(
+                                                                        helper, level, room,
+                                                                        first));
+                                            });
+                                }));
+    }
+
+    private static void afterRepeatPress(
+            GameTestHelper helper, ServerLevel level, Placed room, long first) {
+        long judged = DungeonLockManager.wrongAnswerWaveTime(level, room.chest());
+        helper.assertTrue(
+                judged >= first + PuzzleWrongAnswers.JUDGE_TICKS
+                        && judged <= first + PuzzleWrongAnswers.JUDGE_TICKS + 5
+                        && waves(level, room).size() == 2,
+                "A second press must not move the judging time: first press at "
+                        + first
+                        + ", wave at "
+                        + judged
+                        + ", "
+                        + waves(level, room).size()
+                        + " mobs");
+        room.release();
+        helper.succeed();
+    }
+
+    /**
+     * The room's own wave mobs are counted within sixteen blocks of its box, since its doorway
+     * opens on the dungeon: a mob fifteen blocks out counts, one twenty-four blocks out does not.
+     */
+    public static void liveCountReachesSixteenBlocks(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos origin = PuzzleLadderGameTests.freshOrigin();
+        BoundingBox box =
+                new BoundingBox(
+                        origin.getX(),
+                        origin.getY(),
+                        origin.getZ(),
+                        origin.getX() + 10,
+                        origin.getY() + 8,
+                        origin.getZ() + 16);
+        for (int x = (box.minX() >> 4) - 3; x <= (box.maxX() >> 4) + 3; x++) {
+            for (int z = (box.minZ() >> 4) - 3; z <= (box.maxZ() >> 4) + 3; z++) {
+                level.setChunkForced(x, z, true);
+                level.getChunk(x, z);
+            }
+        }
+        List<Mob> mobs = new ArrayList<>();
+        for (int distance : new int[] {15, 24}) {
+            var zombie = EntityTypes.ZOMBIE.create(level, EntitySpawnReason.TRIGGERED);
+            zombie.snapTo(
+                    box.maxX() + 0.5 + distance, box.minY() + 1, box.minZ() + 4.5, 0.0F, 0.0F);
+            zombie.setNoAi(true);
+            zombie.setPersistenceRequired();
+            zombie.addTag(PuzzleWrongAnswers.TAG);
+            level.addFreshEntity(zombie);
+            mobs.add(zombie);
+        }
+        // Entities join a freshly loaded chunk a few ticks after it loads: count only once both
+        // are in the level, or the count would read zero for a reason that is not the radius.
+        awaitMobs(
+                helper,
+                level,
+                mobs,
+                100,
+                () -> {
+                    int counted = PuzzleWrongAnswers.liveWaveMobs(level, box);
+                    mobs.forEach(Mob::discard);
+                    for (int x = (box.minX() >> 4) - 3; x <= (box.maxX() >> 4) + 3; x++) {
+                        for (int z = (box.minZ() >> 4) - 3; z <= (box.maxZ() >> 4) + 3; z++) {
+                            level.setChunkForced(x, z, false);
+                        }
+                    }
+                    helper.assertTrue(
+                            counted == 1,
+                            "A wave mob fifteen blocks out must count and one twenty-four blocks"
+                                    + " out must not, counted "
+                                    + counted);
+                    helper.succeed();
+                });
+    }
+
+    private static void awaitMobs(
+            GameTestHelper helper,
+            ServerLevel level,
+            List<Mob> mobs,
+            int ticksLeft,
+            Runnable then) {
+        if (mobs.stream().allMatch(mob -> level.getEntity(mob.getUUID()) != null)) {
+            then.run();
+            return;
+        }
+        if (ticksLeft <= 0) {
+            helper.fail("The wave mobs never joined the level");
+            return;
+        }
+        helper.runAfterDelay(1, () -> awaitMobs(helper, level, mobs, ticksLeft - 1, then));
+    }
+
+    /**
+     * A theme's rewrite rules never turn a dry block into a fluid inside a puzzle room's template,
+     * and only there. The rule here turns every cobblestone cell into lava: outside a puzzle
+     * placement the processor still does it (the nether's lava pockets are the theme), inside one
+     * it leaves the theme's rock.
+     */
+    public static void fluidRuleIsForPuzzleRoomsOnly(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Identifier cobblestone = Identifier.parse("minecraft:cobblestone");
+        FusedDungeonProcessor lava =
+                new FusedDungeonProcessor(
+                        List.of(),
+                        List.of(
+                                List.of(
+                                        new FusedDungeonProcessor.FusedRule(
+                                                cobblestone,
+                                                1.0F,
+                                                Identifier.parse("minecraft:lava")))),
+                        0.0F,
+                        2.0F,
+                        Optional.of(
+                                new FusedDungeonProcessor.ShapeReplacements(
+                                        Identifier.parse("minecraft:netherrack"),
+                                        Optional.empty(),
+                                        Optional.empty(),
+                                        Optional.empty())),
+                        Map.of(),
+                        List.of());
+        BlockPos pos = new BlockPos(1, 3, 9);
+        StructurePlaceSettings settings = new StructurePlaceSettings();
+        StructureTemplate.StructureBlockInfo wall =
+                new StructureTemplate.StructureBlockInfo(
+                        pos, Blocks.COBBLESTONE.defaultBlockState(), null);
+        BlockState outside = lava.processBlock(level, pos, pos, pos, wall, settings).state();
+        BlockState inside =
+                StagedPlacementContext.placingPuzzleTemplate(
+                        () -> lava.processBlock(level, pos, pos, pos, wall, settings).state());
+        helper.assertTrue(
+                outside.is(Blocks.LAVA),
+                "Outside a puzzle room the lava rule must still apply, got " + outside);
+        helper.assertTrue(
+                inside.getFluidState().isEmpty() && !inside.isAir(),
+                "Inside a puzzle room's template the rule must leave the theme's rock, got "
+                        + inside);
+        helper.assertTrue(
+                lava.processBlock(level, pos, pos, pos, wall, settings).state().is(Blocks.LAVA),
+                "The puzzle placement's mark must end with the placement");
+        helper.succeed();
     }
 
     // ---- the cap ------------------------------------------------------------------------------

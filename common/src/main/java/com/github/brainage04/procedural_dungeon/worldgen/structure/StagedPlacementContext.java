@@ -72,7 +72,7 @@ public record StagedPlacementContext(
      * Runs {@code placement} with this thread marked as placing a puzzle room's template, whether
      * or not a staged job runs it: the room's walls must not be rewritten into anything that flows.
      */
-    static <T> T placingPuzzleTemplate(java.util.function.Supplier<T> placement) {
+    public static <T> T placingPuzzleTemplate(java.util.function.Supplier<T> placement) {
         PUZZLE_TEMPLATES.set(PUZZLE_TEMPLATES.get() + 1);
         try {
             return placement.get();

@@ -503,6 +503,11 @@ public final class PuzzleLadderGameTests {
                         && SignText.width("a b") == 16
                         && SignText.width("f t") == 13,
                 "The glyph width table must stay the default font's");
+        // The client splits every line at 90 pixels; a wider limit here would let a cut-off line
+        // ship.
+        helper.assertTrue(
+                SignText.MAX_LINE_WIDTH == 90,
+                "A sign line must fit the client's 90 pixels, not " + SignText.MAX_LINE_WIDTH);
         helper.succeed();
     }
 
@@ -1040,6 +1045,19 @@ public final class PuzzleLadderGameTests {
         return place(helper, puzzle, tier, DungeonTheme.SCULK);
     }
 
+    private static BlockPos slotOrigin(int slot) {
+        return new BlockPos(RUN_X + 96 * (slot % 16), 100, 12288 + 96 * (slot / 16));
+    }
+
+    /**
+     * A spot of the test world no placed room or other test uses: a slot's place shifted far beside
+     * the rows of rooms, so that the chunks a test forces around it are not the ones another test
+     * releases when it is done.
+     */
+    static BlockPos freshOrigin() {
+        return slotOrigin(SLOTS.getAndIncrement()).offset(0, 0, 8192);
+    }
+
     /** Places the room of {@code puzzle} at {@code tier} from {@code theme}'s own room pool. */
     static Placed place(GameTestHelper helper, Puzzle puzzle, int tier, DungeonTheme theme) {
         ServerLevel level = helper.getLevel();
@@ -1071,7 +1089,7 @@ public final class PuzzleLadderGameTests {
                                                                 + " room pool must offer "
                                                                 + puzzle)));
         int slot = SLOTS.getAndIncrement();
-        BlockPos origin = new BlockPos(RUN_X + 96 * (slot % 16), 100, 12288 + 96 * (slot / 16));
+        BlockPos origin = slotOrigin(slot);
         Rotation rotation = Rotation.values()[slot % 4];
         BoundingBox box =
                 element.getBoundingBox(level.getStructureTemplateManager(), origin, rotation);

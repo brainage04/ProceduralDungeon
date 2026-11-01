@@ -64,6 +64,21 @@ public final class ProceduralDungeonGameTest {
         PuzzleWrongAnswerGameTests.rightAnswerOpensOnlyOnSubmit(helper);
     }
 
+    @GameTest(maxTicks = 600)
+    public void puzzleWrongAnswerRepeatPressKeepsTheJudgingTime(GameTestHelper helper) {
+        PuzzleWrongAnswerGameTests.repeatPressKeepsTheJudgingTime(helper);
+    }
+
+    @GameTest(maxTicks = 300)
+    public void puzzleWrongAnswerLiveCountReachesSixteenBlocks(GameTestHelper helper) {
+        PuzzleWrongAnswerGameTests.liveCountReachesSixteenBlocks(helper);
+    }
+
+    @GameTest(maxTicks = 100)
+    public void puzzleWrongAnswerNoFluidRuleIsForPuzzleRoomsOnly(GameTestHelper helper) {
+        PuzzleWrongAnswerGameTests.fluidRuleIsForPuzzleRoomsOnly(helper);
+    }
+
     @GameTest(maxTicks = 1200)
     public void puzzleWrongAnswerLiveWaveIsCapped(GameTestHelper helper) {
         PuzzleWrongAnswerGameTests.liveWaveIsCapped(helper);
