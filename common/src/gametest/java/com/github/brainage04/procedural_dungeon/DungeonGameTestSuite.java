@@ -1423,6 +1423,31 @@ public final class DungeonGameTestSuite {
                             + " item stacks");
         }
 
+        // Each spawner has its own three: a neighbour that never paid still pays, and stops at
+        // three as well, while the first spawner stays spent.
+        // (one block up, so that its mobs and loot stay inside this test's own room)
+        BlockPos neighbour = spawner.above();
+        for (int kill = 1; kill <= 4; kill++) {
+            int stacks = itemsLeftByAKill(level, neighbour, player, theme);
+            helper.assertTrue(
+                    kill <= 3 ? stacks >= 3 : stacks == 0,
+                    "Elite kill "
+                            + kill
+                            + " of a second spawner must "
+                            + (kill <= 3 ? "leave its own loot roll" : "leave no loot")
+                            + ", but left "
+                            + stacks
+                            + " item stacks");
+        }
+        // The second spawner's block fills the cell the first one spawns into: take it away.
+        level.setBlock(neighbour, Blocks.AIR.defaultBlockState(), 3);
+        int spent = itemsLeftByAKill(level, spawner, player, theme);
+        helper.assertTrue(
+                spent == 0,
+                "The first spawner's budget must stay spent after the second's kills, but left "
+                        + spent
+                        + " item stacks");
+
         // The embedder chooses the table: BM rolls its own lean tables instead of the hallway's.
         DungeonElites.clear();
         List<ResourceKey<LootTable>> proposed = new ArrayList<>();
