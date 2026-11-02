@@ -180,10 +180,12 @@ public final class ApiGameTests {
      * piece (element with its baked branch limit, position, rotation, box, ground delta, start
      * flag), the parent indices and the lock plan. They were retaken when the boss and miniboss
      * rooms grew (a piece's box is part of the digest), and again when the tier pools began to
-     * offer their tier's puzzle template: tier 5 moved from seed 0 to seed 1 because seed 0 then
-     * compiled no layout (seeds 1 to 7 do). A row that compiles nothing is reported with the
-     * changed digests, so one run retakes them all. And a target is bounded by the request's depth:
-     * tier 5 never meets 20 rooms at depth 1, so that plan is empty for every seed.
+     * offer their tier's puzzle template: tier 5 moved from seed 0 to seed 1 because, with only
+     * those pools, seed 0 compiled no layout (seeds 1 to 7 did). With the guardian balance's larger
+     * boss rooms seed 0 compiles again; seed 1 stays pinned, as any seed that compiles would. A row
+     * that compiles nothing is reported with the changed digests, so one run retakes them all. And
+     * a target is bounded by the request's depth: tier 5 never meets 20 rooms at depth 1, so that
+     * plan is empty for every seed.
      */
     public static void apiUntargetedPlansKeepTheirLayoutAndDepthBoundsTargets(
             GameTestHelper helper) {
@@ -676,11 +678,6 @@ public final class ApiGameTests {
                                     beforeBreak[0] = state;
                                 }
                             }
-                            System.err.println(
-                                    "PZFLAKE cells under the boss door "
-                                            + seen
-                                            + " break "
-                                            + broken[0]);
                             helper.assertTrue(
                                     broken[0] != null,
                                     "The build must leave a block under or beside the boss door: "
@@ -705,13 +702,6 @@ public final class ApiGameTests {
                         () -> {
                             DungeonHandle handle = handles[1];
                             BoundingBox bounds = handle.bounds();
-                            System.err.println(
-                                    "PZFLAKE after reset "
-                                            + broken[0]
-                                            + " is "
-                                            + level.getBlockState(broken[0])
-                                            + ", was "
-                                            + beforeBreak[0]);
                             helper.assertTrue(
                                     !level.getBlockState(broken[0]).isAir(),
                                     "reset must place the broken block again: "
