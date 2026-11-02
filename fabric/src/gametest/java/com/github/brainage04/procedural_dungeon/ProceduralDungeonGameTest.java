@@ -24,6 +24,11 @@ public final class ProceduralDungeonGameTest {
         PuzzleLadderGameTests.wallsHoldNoLava(helper);
     }
 
+    @GameTest(maxTicks = 2600)
+    public void puzzleRoomsWaitForEntityTicking(GameTestHelper helper) {
+        PuzzleLadderGameTests.roomsWaitForEntityTicking(helper);
+    }
+
     @GameTest(maxTicks = 400)
     public void puzzleAnswerDrawRefusesAnImpossibleRequest(GameTestHelper helper) {
         PuzzleLadderGameTests.answerDrawRefusesAnImpossibleRequest(helper);

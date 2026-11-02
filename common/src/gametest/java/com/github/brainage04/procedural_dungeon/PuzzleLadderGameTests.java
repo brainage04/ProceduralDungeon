@@ -92,6 +92,10 @@ public final class PuzzleLadderGameTests {
                         "puzzle_signs_fit_the_client", PuzzleLadderGameTests::signsFitTheClient));
         tests.add(
                 new DungeonGameTestSuite.TestCase(
+                        "puzzle_rooms_wait_for_entity_ticking",
+                        PuzzleLadderGameTests::roomsWaitForEntityTicking));
+        tests.add(
+                new DungeonGameTestSuite.TestCase(
                         "puzzle_answer_draw_refuses_an_impossible_request",
                         PuzzleLadderGameTests::answerDrawRefusesAnImpossibleRequest));
         tests.add(
@@ -889,21 +893,117 @@ public final class PuzzleLadderGameTests {
         helper.succeed();
     }
 
-    static void waitTicking(GameTestHelper helper, List<Placed> rooms, Runnable then) {
-        for (Placed room : rooms) {
-            BoundingBox box = room.box();
-            for (int x = box.minX() >> 4; x <= box.maxX() >> 4; x++) {
-                for (int z = box.minZ() >> 4; z <= box.maxZ() >> 4; z++) {
-                    if (!room.level()
-                            .shouldTickBlocksAt(net.minecraft.world.level.ChunkPos.pack(x, z))) {
-                        LockSupport.parkNanos(50_000_000L);
-                        helper.runAfterDelay(1, () -> waitTicking(helper, rooms, then));
-                        return;
-                    }
+    /** How long a placed room may take to reach a ticking state before the test gives up. */
+    private static final int TICKING_WAIT = 2400;
+
+    /**
+     * Whether every chunk of {@code room} ticks blocks <em>and</em> entities, with its entities
+     * loaded: the server runs a scheduled block tick (a button's release, a crafter's delayed
+     * craft) only where {@code isPositionTickingWithEntitiesLoaded} holds. A chunk next to a forced
+     * chunk, but not forced itself, ticks blocks (simulation level 32) and never entities (level
+     * 31): a crafter room's items and every entity-driven part of a machine stand still there, and
+     * the room does not open. A forced chunk reaches the entity-ticking state only once the chunks
+     * two steps around it have finished generating, which on a fast server comes well after the
+     * first block tick.
+     */
+    static boolean ticking(ServerLevel level, Placed room) {
+        BoundingBox box = room.box();
+        for (int x = box.minX() >> 4; x <= box.maxX() >> 4; x++) {
+            for (int z = box.minZ() >> 4; z <= box.maxZ() >> 4; z++) {
+                long chunk = net.minecraft.world.level.ChunkPos.pack(x, z);
+                if (!level.shouldTickBlocksAt(chunk)
+                        || !level.isPositionTickingWithEntitiesLoaded(chunk)
+                        || !level.isPositionEntityTicking(
+                                new BlockPos(x << 4, box.minY(), z << 4))) {
+                    return false;
                 }
             }
         }
+        return true;
+    }
+
+    static void waitTicking(GameTestHelper helper, List<Placed> rooms, Runnable then) {
+        waitTicking(helper, rooms, then, TICKING_WAIT);
+    }
+
+    private static void waitTicking(
+            GameTestHelper helper, List<Placed> rooms, Runnable then, int ticksLeft) {
+        ServerLevel level = helper.getLevel();
+        for (Placed room : rooms) {
+            if (!ticking(level, room)) {
+                if (ticksLeft <= 0) {
+                    helper.fail(
+                            "The "
+                                    + room.puzzle()
+                                    + " tier "
+                                    + room.tier()
+                                    + " room at "
+                                    + room.origin().toShortString()
+                                    + " never reached block and entity ticking in "
+                                    + TICKING_WAIT
+                                    + " ticks");
+                    return;
+                }
+                LockSupport.parkNanos(50_000_000L);
+                helper.runAfterDelay(1, () -> waitTicking(helper, rooms, then, ticksLeft - 1));
+                return;
+            }
+        }
         then.run();
+    }
+
+    /**
+     * A room is only ready once its chunks tick entities as well as blocks. The chunks around a
+     * placed room are forced here without the room's own, so they tick blocks and never entities:
+     * the readiness check must say no, where one that read only the block ticking said yes.
+     */
+    public static void roomsWaitForEntityTicking(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Placed room = place(helper, Puzzle.FRAMES, 1, DungeonTheme.SCULK);
+        waitTicking(
+                helper,
+                List.of(room),
+                () -> {
+                    BoundingBox box = room.box();
+                    int minX = box.minX() >> 4;
+                    int maxX = box.maxX() >> 4;
+                    int minZ = box.minZ() >> 4;
+                    int maxZ = box.maxZ() >> 4;
+                    List<int[]> ring = new ArrayList<>();
+                    for (int x = minX - 1; x <= maxX + 1; x++) {
+                        for (int z = minZ - 1; z <= maxZ + 1; z++) {
+                            if (x < minX || x > maxX || z < minZ || z > maxZ) {
+                                level.setChunkForced(x, z, true);
+                                ring.add(new int[] {x, z});
+                            }
+                        }
+                    }
+                    room.release();
+                    helper.runAfterDelay(
+                            40,
+                            () -> {
+                                boolean blocks = true;
+                                for (int x = minX; x <= maxX; x++) {
+                                    for (int z = minZ; z <= maxZ; z++) {
+                                        blocks &=
+                                                level.shouldTickBlocksAt(
+                                                        net.minecraft.world.level.ChunkPos.pack(
+                                                                x, z));
+                                    }
+                                }
+                                boolean ready = ticking(level, room);
+                                ring.forEach(c -> level.setChunkForced(c[0], c[1], false));
+                                helper.assertTrue(
+                                        blocks,
+                                        "The chunks beside a forced ring must tick blocks, or the"
+                                                + " test builds nothing");
+                                helper.assertTrue(
+                                        !ready,
+                                        "A room whose chunks tick blocks but not entities must not"
+                                                + " count as ticking");
+                                helper.succeed();
+                            });
+                });
     }
 
     /** Sets a placed room's controls to its answer, as a player would. */
