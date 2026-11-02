@@ -340,8 +340,8 @@ public final class ProceduralDungeonGameTest {
     }
 
     @GameTest(maxTicks = 400)
-    public void puzzleSolvePlaysItsFanfareWhenTheMechanismSolves(GameTestHelper helper) {
-        DungeonGameTestSuite.puzzleSolvePlaysItsFanfareWhenTheMechanismSolves(helper);
+    public void puzzleSolvePlaysItsFanfareWhenTheAnswerIsSubmitted(GameTestHelper helper) {
+        DungeonGameTestSuite.puzzleSolvePlaysItsFanfareWhenTheAnswerIsSubmitted(helper);
     }
 
     @GameTest(maxTicks = 100)

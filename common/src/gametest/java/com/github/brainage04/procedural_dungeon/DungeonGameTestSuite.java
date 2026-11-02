@@ -321,9 +321,9 @@ public final class DungeonGameTestSuite {
                                         "every_puzzle_room_hides_its_machinery",
                                         DungeonGameTestSuite::everyPuzzleRoomHidesItsMachinery),
                                 new TestCase(
-                                        "puzzle_solve_plays_its_fanfare_when_the_mechanism_solves",
+                                        "puzzle_solve_plays_its_fanfare_when_the_answer_is_submitted",
                                         DungeonGameTestSuite
-                                                ::puzzleSolvePlaysItsFanfareWhenTheMechanismSolves),
+                                                ::puzzleSolvePlaysItsFanfareWhenTheAnswerIsSubmitted),
                                 new TestCase(
                                         "lock_refusals_knock_once_per_half_second",
                                         DungeonGameTestSuite::lockRefusalsKnockOncePerHalfSecond),
@@ -3398,13 +3398,15 @@ public final class DungeonGameTestSuite {
     }
 
     /**
-     * A puzzle room plays its fanfare on the tick its mechanism powers the reward chest, not when
-     * the chest is opened: every player in the room and within a corridor's reach of it hears the
-     * rising phrase once, a player out of earshot and one who arrives after the solve hear nothing,
-     * and releasing the mechanism and solving it again plays nothing. Opening the chest afterwards
-     * plays nothing more: one solve, one fanfare.
+     * A puzzle room plays its fanfare when a player submits its right answer, not when its
+     * mechanism powers the reward chest and not when the chest is opened. A mechanism that is set
+     * but not submitted is silent, and a click on its chest says to press the submit button rather
+     * than that the mechanism holds the chest shut. Every player in the room and within a
+     * corridor's reach of it hears the rising phrase once, a player out of earshot and one who
+     * arrives after the submission hear nothing, and releasing the mechanism and solving it again
+     * plays nothing. Opening the chest afterwards plays nothing more: one submission, one fanfare.
      */
-    public static void puzzleSolvePlaysItsFanfareWhenTheMechanismSolves(GameTestHelper helper) {
+    public static void puzzleSolvePlaysItsFanfareWhenTheAnswerIsSubmitted(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         PlacedPuzzle room =
                 placePuzzle(helper, DungeonPuzzleRooms.Puzzle.BOOKSHELVES, Rotation.NONE);
@@ -3439,13 +3441,14 @@ public final class DungeonGameTestSuite {
                                         fanfare(inside).isEmpty() && fanfare(nearby).isEmpty(),
                                         "A refused puzzle must play no fanfare");
                                 solveBookshelves(level, room);
-                                // No click on the chest: the mechanism's own solve must start the
-                                // fanfare.
-                                whenMechanism(
+                                // No click on the chest: the submission must start the fanfare.
+                                whenSubmitted(
                                         helper,
+                                        level,
                                         room,
-                                        true,
-                                        SETTLE_TICKS,
+                                        insider,
+                                        inside,
+                                        nearby,
                                         () ->
                                                 helper.runAfterDelay(
                                                         1,
@@ -3453,7 +3456,7 @@ public final class DungeonGameTestSuite {
                                                             int started = fanfare(inside).size();
                                                             helper.assertTrue(
                                                                     started > 0,
-                                                                    "Solving the room must start the fanfare, with no click on its chest");
+                                                                    "Submitting the right answer must start the fanfare, with no click on its chest");
                                                             helper.assertTrue(
                                                                     fanfare(nearby).size()
                                                                             == started,
@@ -3664,6 +3667,54 @@ public final class DungeonGameTestSuite {
     }
 
     /**
+     * Runs {@code then} once the room's mechanism is set and a player has submitted it. Until the
+     * submission the room is silent, and a click on its chest says what is missing.
+     */
+    private static void whenSubmitted(
+            GameTestHelper helper,
+            ServerLevel level,
+            PlacedPuzzle room,
+            ServerPlayer player,
+            EmbeddedChannel inside,
+            EmbeddedChannel nearby,
+            Runnable then) {
+        whenMechanism(
+                helper,
+                room,
+                true,
+                SETTLE_TICKS,
+                () ->
+                        helper.runAfterDelay(
+                                10,
+                                () -> {
+                                    helper.assertTrue(
+                                            fanfare(inside).isEmpty() && fanfare(nearby).isEmpty(),
+                                            "A mechanism that is set but not submitted must play"
+                                                    + " no fanfare");
+                                    clear(inside);
+                                    helper.assertTrue(
+                                            DungeonLockManager.useBlock(player, level, room.chest())
+                                                    == InteractionResult.FAIL,
+                                            "A right answer nobody submitted must keep the chest"
+                                                    + " shut");
+                                    List<String> said = chatTexts(inside);
+                                    helper.assertTrue(
+                                            said.contains("Press the submit button.")
+                                                    && !said.contains(
+                                                            "The room's mechanism holds this chest"
+                                                                    + " shut."),
+                                            "A solved room that nobody submitted must tell the"
+                                                    + " player to press the submit button, said "
+                                                    + said);
+                                    helper.assertTrue(
+                                            fanfare(inside).isEmpty(),
+                                            "The refusal must not play the fanfare");
+                                    pressSubmit(level, room, player);
+                                    helper.runAfterDelay(SUBMIT_TICKS, then);
+                                }));
+    }
+
+    /**
      * Runs {@code then} on the first tick the room's mechanism reports {@code solved}, or its
      * opposite, so a fanfare can be checked against the tick the mechanism changed.
      */
@@ -3722,36 +3773,27 @@ public final class DungeonGameTestSuite {
                                                         fanfare(inside).isEmpty()
                                                                 && fanfare(nearby).isEmpty(),
                                                         "A second solve must not replay the fanfare");
-                                                // The chest opens when the answer is submitted;
-                                                // neither
-                                                // the submission nor the opening replays the
-                                                // fanfare.
-                                                pressSubmit(level, room, insider);
+                                                // The answer was submitted before: the chest opens,
+                                                // and neither the opening nor a second solve
+                                                // replays the fanfare.
+                                                helper.assertTrue(
+                                                        DungeonLockManager.useBlock(
+                                                                        insider,
+                                                                        level,
+                                                                        room.chest())
+                                                                != InteractionResult.FAIL,
+                                                        "A submitted puzzle must release its chest");
                                                 helper.runAfterDelay(
-                                                        SUBMIT_TICKS,
+                                                        20,
                                                         () -> {
                                                             helper.assertTrue(
-                                                                    DungeonLockManager.useBlock(
-                                                                                    insider,
-                                                                                    level,
-                                                                                    room.chest())
-                                                                            != InteractionResult
-                                                                                    .FAIL,
-                                                                    "A submitted puzzle must release its chest");
-                                                            helper.runAfterDelay(
-                                                                    20,
-                                                                    () -> {
-                                                                        helper.assertTrue(
-                                                                                fanfare(inside)
-                                                                                        .isEmpty(),
-                                                                                "Submitting and opening the solved chest must not replay the fanfare");
-                                                                        leaveMockPlayers(
-                                                                                helper, insider,
-                                                                                near, outsider,
-                                                                                latecomer);
-                                                                        room.release();
-                                                                        helper.succeed();
-                                                                    });
+                                                                    fanfare(inside).isEmpty(),
+                                                                    "Opening the solved chest must not replay the fanfare");
+                                                            leaveMockPlayers(
+                                                                    helper, insider, near, outsider,
+                                                                    latecomer);
+                                                            room.release();
+                                                            helper.succeed();
                                                         });
                                             }));
                 });

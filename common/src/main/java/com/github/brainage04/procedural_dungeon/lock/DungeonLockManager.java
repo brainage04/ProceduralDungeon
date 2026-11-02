@@ -94,14 +94,18 @@ public final class DungeonLockManager {
                         : pos;
 
         if (data.isPuzzleLocked(lockPos.asLong())) {
-            // A right answer that nobody has submitted refuses with the very words a wrong one
-            // does, so the chest cannot be used to check a guess for free.
-            if (!DungeonPuzzleRooms.isSolved(level, lockPos)
-                    || awaitsSubmission(level, data, lockPos)) {
+            if (!DungeonPuzzleRooms.isSolved(level, lockPos)) {
                 refusal(player, lockPos, "The room's mechanism holds this chest shut.", hand);
                 return InteractionResult.FAIL;
             }
-            // The room's record goes away with the lock: its fanfare already played at the solve.
+            if (awaitsSubmission(level, data, lockPos)) {
+                // The answer is right but nobody has handed it in: say what is missing, not that
+                // the room refuses it.
+                refusal(player, lockPos, "Press the submit button.", hand);
+                return InteractionResult.FAIL;
+            }
+            // The room's record goes away with the lock: its fanfare already played, at the
+            // submission (or, for a room without a button, at the solve).
             removeSubmitControl(level, data, lockPos);
             unlock(level, data, lockPos);
             flushToLedger(level, data);
@@ -390,8 +394,7 @@ public final class DungeonLockManager {
      * it has one standing and no right answer has been submitted. A room whose button is gone (one
      * built without it, or removed) opens on its mechanism alone.
      */
-    private static boolean awaitsSubmission(
-            ServerLevel level, DungeonLockSaveData data, BlockPos chest) {
+    static boolean awaitsSubmission(ServerLevel level, DungeonLockSaveData data, BlockPos chest) {
         return data.awaitsSubmission(chest.asLong())
                 && data.submitFor(chest.asLong())
                         .filter(
@@ -404,8 +407,7 @@ public final class DungeonLockManager {
     /**
      * A player pressed the room's submit button with the mechanism set: the chest may now be
      * opened. The button goes (a right answer has nothing left to charge) and the room forgets its
-     * wrong-answer cooldown. The fanfare is not this method's: it played when the mechanism solved
-     * the room.
+     * wrong-answer cooldown, and the fanfare plays to everyone who can hear the room.
      */
     public static void acceptSubmission(ServerLevel level, BlockPos chest) {
         DungeonLockSaveData data = existingData(level);
@@ -414,9 +416,11 @@ public final class DungeonLockManager {
                 || data.isSubmitted(chest.asLong())) {
             return;
         }
+        Optional<BoundingBox> room = data.puzzleRoomBox(chest.asLong());
         data.markSubmitted(chest.asLong());
         data.clearWave(chest.asLong());
         removeSubmitControl(level, data, chest);
+        room.ifPresent(box -> PuzzleSolveFanfare.play(level, box, chest));
     }
 
     /** Removes the room's submit button: a solved room has no wrong answer left to charge for. */

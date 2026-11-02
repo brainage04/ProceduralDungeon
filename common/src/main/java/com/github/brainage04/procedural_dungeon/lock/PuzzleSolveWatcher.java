@@ -10,8 +10,11 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 
 /**
- * Watches every puzzle reward chest that a room's mechanism still holds shut, and starts the room's
- * fanfare the moment its mechanism powers the chest: the solve, not the opening of the chest.
+ * Watches every puzzle reward chest that a room's mechanism still holds shut, and starts the
+ * fanfare of a room that has no submit button the moment its mechanism powers the chest: the solve,
+ * not the opening of the chest. A room with a submit button plays its fanfare when its answer is
+ * submitted ({@link DungeonLockManager#acceptSubmission}), so a right answer nobody has handed in
+ * is silent.
  *
  * <p>The check is the room's own rule, {@link DungeonPuzzleRooms#isSolved}: one reading of the
  * mechanism's repeater per locked chest per tick, and only for chests in loaded chunks. Nothing is
@@ -65,7 +68,10 @@ final class PuzzleSolveWatcher {
         }
         if (solved && !watch.solved && !watch.announced) {
             watch.announced = true;
-            data.puzzleRoomBox(pos).ifPresent(room -> PuzzleSolveFanfare.play(level, room, chest));
+            if (!DungeonLockManager.awaitsSubmission(level, data, chest)) {
+                data.puzzleRoomBox(pos)
+                        .ifPresent(room -> PuzzleSolveFanfare.play(level, room, chest));
+            }
         }
         watch.solved = solved;
     }

@@ -40,10 +40,10 @@ import net.minecraft.world.phys.AABB;
  * <p>The button is also what opens the room. The mechanism powering the chest is not enough: a
  * player must press the button with the mechanism set ({@link
  * DungeonLockManager#acceptSubmission}), and only then does the chest open and the button go. The
- * chest refuses a right answer that nobody submitted with the words it uses for a wrong one. A room
- * may send at most one wave per {@link #COOLDOWN_TICKS}, and the cooldown is kept in the level's
- * {@link DungeonLockSaveData}, so it survives a player leaving and rejoining, a chunk unloading,
- * and a server restart.
+ * chest tells a player who clicks it with the right answer set but not submitted to press the
+ * button, and the room's fanfare plays with the submission. A room may send at most one wave per
+ * {@link #COOLDOWN_TICKS}, and the cooldown is kept in the level's {@link DungeonLockSaveData}, so
+ * it survives a player leaving and rejoining, a chunk unloading, and a server restart.
  *
  * <p>A room never holds more than {@link #maxLive} of its own wave mobs: a press when the room is
  * full sends nothing, and a press when it is half full sends the difference.
