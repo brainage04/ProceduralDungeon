@@ -46,6 +46,24 @@ loom {
 	}
 }
 
+// BundledStructureDataVersionTest reads every structure template of the mod, so a change to one reruns it. It guards
+// that each template is stored at the game's DataVersion (no read runs the structure datafixer), and
+// -Pstructure_upgrade=true and -Pstructure_baseline=DIR are what tools/upgrade_structures.sh uses to rewrite them
+// through the same datafixer and to prove each upgraded file holds what the game made of the old one.
+tasks.named('test', Test) {
+	inputs.files(rootProject.fileTree(rootProject.file('common/src')) {
+		include 'main/generated/data/procedural_dungeon/structure/**/*.nbt',
+				'main/resources/data/procedural_dungeon/structure/**/*.nbt'
+	}).withPathSensitivity(PathSensitivity.RELATIVE)
+	['structure_upgrade', 'structure_baseline'].each { name ->
+		def forwarded = providers.gradleProperty(name)
+		if (forwarded.isPresent()) {
+			systemProperty "procedural_dungeon.${name}", forwarded.get()
+			outputs.upToDateWhen { false }
+		}
+	}
+}
+
 // Skips the first-launch accessibility screen, so the playtest client reaches the title screen and opens its world.
 tasks.named('runPlaytest') {
 	group = 'application'

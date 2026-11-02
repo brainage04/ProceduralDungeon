@@ -6,6 +6,8 @@
 
 Run both loaders' server GameTests with `./gradlew runAllGameTests`. Client GameTests are disabled because the mod has no client fixtures.
 
+Every bundled structure template is stored at the game's own DataVersion (`common/src/main/generated` and `common/src/main/resources`), so loading one runs no structure datafixer. `BundledStructureDataVersionTest` (the `:fabric:test` lane) fails on a template that is older than the game, and `tools/upgrade_structures.sh [REV]` rewrites the old ones through the game's own datafixer and proves each upgraded file holds, tag for tag, what the game made of the old one. The datagen providers write the current form (a generated variant is datafixed from its source template), so regeneration does not need the tool; a template edited by hand does.
+
 `./gradlew :fabric:publishAllPublicationsToLocalRepository` publishes the Fabric JAR to `build/local-repo` for mods that compile against the [public API](API.md).
 
 Theme and tier specs (`themes.json`, `tiers.json`) are read from the jar. A development run started with `-Dprocedural_dungeon.source_specs=true` reads them from the nearest `common/src/main/resources/procedural_dungeon/` above its working directory instead, so spec edits apply without a rebuild.

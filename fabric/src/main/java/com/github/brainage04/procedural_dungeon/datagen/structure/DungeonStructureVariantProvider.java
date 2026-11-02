@@ -22,7 +22,10 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.datafix.DataFixTypes;
+import net.minecraft.util.datafix.DataFixers;
 import net.minecraft.world.item.Item;
 
 public class DungeonStructureVariantProvider implements DataProvider {
@@ -113,12 +116,18 @@ public class DungeonStructureVariantProvider implements DataProvider {
         return copy;
     }
 
+    /**
+     * A block state as 26.3 writes it: {@code id} and {@code properties} (the block state codec's
+     * own names). A template that carries the current data version is not run through the
+     * field-name datafixer, so the older {@code Name}/{@code Properties} spelling would load as
+     * air.
+     */
     private static CompoundTag paletteEntry(String name, Map<String, String> properties) {
         CompoundTag entry = new CompoundTag();
-        entry.putString("Name", name);
+        entry.putString("id", name);
         CompoundTag propertiesTag = new CompoundTag();
         properties.forEach(propertiesTag::putString);
-        entry.put("Properties", propertiesTag);
+        entry.put("properties", propertiesTag);
         return entry;
     }
 
@@ -156,6 +165,12 @@ public class DungeonStructureVariantProvider implements DataProvider {
         return structureResolver.file(ProceduralDungeon.of(path), "nbt");
     }
 
+    /**
+     * A source template as the game reads it: through the structure datafixer, at the current
+     * DataVersion. A copy of a template older than the game would be written with the old version
+     * (and the old {@code Name}/{@code Properties} spelling this provider does not touch), so its
+     * readers would datafix it on every read.
+     */
     private static CompoundTag readStructure(String path) {
         String resource = "data/procedural_dungeon/structure/%s.nbt".formatted(path);
         InputStream input =
@@ -167,7 +182,11 @@ public class DungeonStructureVariantProvider implements DataProvider {
         }
 
         try (input) {
-            return NbtIo.readCompressed(input, NbtAccounter.unlimitedHeap());
+            CompoundTag tag = NbtIo.readCompressed(input, NbtAccounter.unlimitedHeap());
+            CompoundTag fixed =
+                    DataFixTypes.STRUCTURE.updateToCurrentVersion(
+                            DataFixers.getDataFixer(), tag, NbtUtils.getDataVersion(tag, 500));
+            return NbtUtils.addCurrentDataVersion(fixed);
         } catch (IOException e) {
             throw new IllegalStateException("Failed to read source structure: " + resource, e);
         }
@@ -323,7 +342,7 @@ public class DungeonStructureVariantProvider implements DataProvider {
         if (state < 0 || state >= palette.size()) {
             return false;
         }
-        return palette.getCompoundOrEmpty(state).getStringOr("Name", "").equals("minecraft:jigsaw");
+        return palette.getCompoundOrEmpty(state).getStringOr("id", "").equals("minecraft:jigsaw");
     }
 
     private static void swapJigsaw(CompoundTag first, CompoundTag second) {
