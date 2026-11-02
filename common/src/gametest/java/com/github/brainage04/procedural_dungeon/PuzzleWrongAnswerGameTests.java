@@ -109,6 +109,10 @@ public final class PuzzleWrongAnswerGameTests {
                         PuzzleWrongAnswerGameTests::rightAnswerOpensOnlyOnSubmit));
         tests.add(
                 new DungeonGameTestSuite.TestCase(
+                        "puzzle_wrong_answer_room_without_a_button_opens_on_its_mechanism",
+                        PuzzleWrongAnswerGameTests::roomWithoutAButtonOpensOnItsMechanism));
+        tests.add(
+                new DungeonGameTestSuite.TestCase(
                         "puzzle_wrong_answer_repeat_press_keeps_the_judging_time",
                         PuzzleWrongAnswerGameTests::repeatPressKeepsTheJudgingTime));
         tests.add(
@@ -669,6 +673,60 @@ public final class PuzzleWrongAnswerGameTests {
                                 helper.succeed();
                             });
                 });
+    }
+
+    /**
+     * A room whose button is gone (built without one, or broken off) cannot be submitted, so it
+     * must not hold its chest shut for ever: its mechanism alone opens it. A second room that keeps
+     * its button, solved at the same time, stays shut, so the test tells the fallback from a rule
+     * that opens everything.
+     */
+    public static void roomWithoutAButtonOpensOnItsMechanism(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Placed bare = PuzzleLadderGameTests.place(helper, Puzzle.FRAMES, 1, DungeonTheme.SCULK);
+        Placed withButton =
+                PuzzleLadderGameTests.place(helper, Puzzle.FRAMES, 1, DungeonTheme.SCULK);
+        List<Placed> rooms = List.of(bare, withButton);
+        PuzzleLadderGameTests.waitTicking(
+                helper,
+                rooms,
+                () ->
+                        helper.runAfterDelay(
+                                PuzzleLadderGameTests.SETTLE_TICKS,
+                                () -> {
+                                    helper.assertTrue(
+                                            level.getBlockState(bare.submit())
+                                                    .is(DungeonPuzzleRooms.SUBMIT_BUTTON),
+                                            "The room must start with its button");
+                                    level.setBlockAndUpdate(
+                                            bare.submit(), Blocks.AIR.defaultBlockState());
+                                    for (Placed room : rooms) {
+                                        PuzzleLadderGameTests.solve(level, room);
+                                    }
+                                    awaitAllSolved(
+                                            helper,
+                                            level,
+                                            rooms,
+                                            level.getGameTime(),
+                                            () -> afterBareSolve(helper, level, bare, withButton));
+                                }));
+    }
+
+    private static void afterBareSolve(
+            GameTestHelper helper, ServerLevel level, Placed bare, Placed withButton) {
+        InteractionResult opened = DungeonLockManager.useBlock(bare.player(), level, bare.chest());
+        helper.assertTrue(
+                opened == InteractionResult.PASS
+                        && !DungeonLockManager.isPuzzleLocked(level, bare.chest()),
+                "A solved room with no button must open on its mechanism: " + opened);
+        helper.assertTrue(
+                DungeonLockManager.useBlock(withButton.player(), level, withButton.chest())
+                                == InteractionResult.FAIL
+                        && DungeonLockManager.isPuzzleLocked(level, withButton.chest()),
+                "A solved room that keeps its button must still wait for it to be pressed");
+        bare.release();
+        withButton.release();
+        helper.succeed();
     }
 
     // ---- the survivors ------------------------------------------------------------------------

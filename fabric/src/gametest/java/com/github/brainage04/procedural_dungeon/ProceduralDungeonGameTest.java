@@ -74,6 +74,11 @@ public final class ProceduralDungeonGameTest {
         PuzzleWrongAnswerGameTests.rightAnswerOpensOnlyOnSubmit(helper);
     }
 
+    @GameTest(maxTicks = 800)
+    public void puzzleWrongAnswerRoomWithoutAButtonOpensOnItsMechanism(GameTestHelper helper) {
+        PuzzleWrongAnswerGameTests.roomWithoutAButtonOpensOnItsMechanism(helper);
+    }
+
     @GameTest(maxTicks = 600)
     public void puzzleWrongAnswerRepeatPressKeepsTheJudgingTime(GameTestHelper helper) {
         PuzzleWrongAnswerGameTests.repeatPressKeepsTheJudgingTime(helper);
