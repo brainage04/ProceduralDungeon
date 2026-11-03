@@ -155,9 +155,6 @@ public final class StagedJobGameTests {
                         "levels_without_jobs_keep_no_staged_data",
                         StagedJobGameTests::levelsWithoutJobsKeepNoStagedData),
                 new TestCase(
-                        "legacy_job_records_migrate_and_release_their_tickets",
-                        StagedJobGameTests::legacyJobRecordsMigrateAndReleaseTheirTickets),
-                new TestCase(
                         "only_a_clean_stop_resumes_from_the_cursor",
                         StagedJobGameTests::onlyACleanStopResumesFromTheCursor),
                 new TestCase(
@@ -394,8 +391,7 @@ public final class StagedJobGameTests {
         helper.succeedWhen(
                 () -> {
                     for (long chunk : chunks(bounds)) {
-                        if (level.getForceLoadedChunks().contains(chunk)
-                                || hasLegacyForcedTicket(level, chunk)) {
+                        if (level.getForceLoadedChunks().contains(chunk)) {
                             forced.compareAndSet(
                                     null,
                                     "A staged job must never force-load chunk "
@@ -1007,77 +1003,6 @@ public final class StagedJobGameTests {
     }
 
     /**
-     * P09, D4: a format-1 record migrates to format 2, and the radius-1 forced tickets it leaked
-     * are released inside its bounds only.
-     */
-    public static void legacyJobRecordsMigrateAndReleaseTheirTickets(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        RegistryOps<Tag> ops = level.registryAccess().createSerializationContext(NbtOps.INSTANCE);
-        BlockPos origin = region(level, 64);
-        StagedDungeonPieceSpec piece = smallPiece(level, origin);
-
-        CompoundTag legacyJob = new CompoundTag();
-        legacyJob.putLong("start_chunk", ChunkPos.containing(origin).pack());
-        legacyJob.store(
-                "liquid_settings", LiquidSettings.CODEC, LiquidSettings.IGNORE_WATERLOGGING);
-        legacyJob.store("lock_plan", DungeonLockPlan.CODEC, DungeonLockPlan.EMPTY);
-        legacyJob.putBoolean("tracked", false);
-        legacyJob.store(
-                "pending_pieces",
-                StagedDungeonPieceSpec.CODEC.listOf(),
-                ops,
-                List.of(piece, piece));
-        CompoundTag legacy = new CompoundTag();
-        ListTag pending = new ListTag();
-        pending.add(legacyJob);
-        legacy.put("pending_jobs", pending);
-
-        StagedDungeonSaveData migrated =
-                StagedDungeonSaveData.CODEC.parse(ops, legacy).getOrThrow();
-        CompoundTag encoded =
-                (CompoundTag) StagedDungeonSaveData.CODEC.encodeStart(ops, migrated).getOrThrow();
-        helper.assertTrue(
-                encoded.getIntOr("format_version", 0) == 2 && !encoded.contains("pending_jobs"),
-                "A migrated record must be written in format 2: " + encoded.keySet());
-        ListTag jobs = encoded.getListOrEmpty("jobs");
-        helper.assertTrue(
-                jobs.size() == 1 && jobs.getCompoundOrEmpty(0).getListOrEmpty("pieces").size() == 2,
-                "The legacy job's remaining pieces must become its layout");
-        helper.assertTrue(
-                !encoded.getBooleanOr("clean_shutdown", true),
-                "A migrated job resumes like after an unclean stop");
-        CompoundTag again =
-                (CompoundTag)
-                        StagedDungeonSaveData.CODEC
-                                .encodeStart(
-                                        ops,
-                                        StagedDungeonSaveData.CODEC
-                                                .parse(ops, encoded)
-                                                .getOrThrow())
-                                .getOrThrow();
-        helper.assertTrue(
-                again.getListOrEmpty("jobs").equals(jobs), "Format 2 must round-trip: " + again);
-
-        ChunkPos inside = ChunkPos.containing(piece.position());
-        ChunkPos outside = new ChunkPos(inside.x() + 40, inside.z());
-        level.getChunkSource().addTicketWithRadius(TicketType.FORCED, inside, 1);
-        level.getChunkSource().addTicketWithRadius(TicketType.FORCED, outside, 1);
-        StagedDungeonGenerationManager.LegacyTicketReport report =
-                StagedDungeonGenerationManager.releaseLegacyForcedTickets(
-                        level, List.of(piece.boundingBox()));
-        boolean insideReleased = !hasLegacyForcedTicket(level, inside.pack());
-        boolean outsideKept = hasLegacyForcedTicket(level, outside.pack());
-        level.getChunkSource().removeTicketWithRadius(TicketType.FORCED, outside, 1);
-        helper.assertTrue(
-                insideReleased && report.released() >= 1,
-                "The leaked ticket inside the dungeon must be released");
-        helper.assertTrue(
-                outsideKept && report.unknown().contains(outside),
-                "A forced ticket outside known dungeons must only be listed");
-        helper.succeed();
-    }
-
-    /**
      * P04: the shutdown flag decides between resuming from the cursor and walking every part again.
      */
     public static void onlyACleanStopResumesFromTheCursor(GameTestHelper helper) {
@@ -1638,9 +1563,5 @@ public final class StagedJobGameTests {
 
     private static boolean hasStagedTicket(ServerLevel level, long chunk) {
         return DungeonChunkTickets.hasTicket(level, chunk);
-    }
-
-    private static boolean hasLegacyForcedTicket(ServerLevel level, long chunk) {
-        return DungeonChunkTickets.hasLegacyForcedTicket(level, chunk);
     }
 }

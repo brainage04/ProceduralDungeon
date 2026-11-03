@@ -117,14 +117,6 @@ public final class StagedJobFabricGameTest {
 
     @GameTest(
             maxTicks = 100,
-            environment =
-                    "procedural_dungeon:staged_legacy_job_records_migrate_and_release_their_tickets")
-    public void legacyJobRecordsMigrateAndReleaseTheirTickets(GameTestHelper helper) {
-        StagedJobGameTests.legacyJobRecordsMigrateAndReleaseTheirTickets(helper);
-    }
-
-    @GameTest(
-            maxTicks = 100,
             environment = "procedural_dungeon:staged_only_a_clean_stop_resumes_from_the_cursor")
     public void onlyACleanStopResumesFromTheCursor(GameTestHelper helper) {
         StagedJobGameTests.onlyACleanStopResumesFromTheCursor(helper);

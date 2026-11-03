@@ -23,7 +23,6 @@ These commands need operator permission (level 2). Use a disposable world: they 
 - `/dungeondebug jobs` - lists the staged builds of the current dimension with their state (running, failed, cancelled, complete), progress and failure reason; unreadable saved records are listed as failed.
 - `/dungeondebug retry <job>` - runs a failed build again from the piece that failed (for example after fixing a missing template).
 - `/dungeondebug cancel <job>` - stops a running build and releases its chunks; placed rooms stay.
-- `/dungeondebug releaseforced` - for worlds upgraded from PD 1.0.0: removes the forced chunk tickets old versions left behind inside current builds and built natural dungeons, and lists any other level-32 forced chunks (not released, since their owner is unknown). Vanilla `/forceload` chunks (level 31) are never touched.
 - `/dungeondebug build <theme> <tier> <depth>` - like `/generatedungeon`, but the build's record is kept after it completes, for `verify`.
 - `/dungeondebug saveprogress` / `savechunks` - write only the dimension's saved data (build records included), or only its chunks; used with `kill -9` to test crash recovery.
 - `/dungeondebug verify` - checks every kept build: every placed (piece, chunk) part has its marker, no dungeon guardian or frame exists twice, and every planned lock is on a closed, locked door. Loads chunks synchronously; development only.
