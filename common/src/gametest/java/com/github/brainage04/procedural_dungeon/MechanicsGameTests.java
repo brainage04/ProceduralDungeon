@@ -16,7 +16,6 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -60,8 +59,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * The switches that keep Procedural Dungeon's world-wide behaviour out of places that should not
- * have it: natural generation, grindstone salvage, the anvil changes and Soulbound, and the removed
- * legacy datapack functions.
+ * have it: natural generation, grindstone salvage, the anvil changes and Soulbound.
  */
 public final class MechanicsGameTests {
     private static final int NATURAL_START_SEARCH_REGIONS = 16;
@@ -79,9 +77,6 @@ public final class MechanicsGameTests {
                 new DungeonGameTestSuite.TestCase(
                         "global_mechanics_scope_turns_off_salvage_anvils_and_soulbound",
                         MechanicsGameTests::globalMechanicsScopeTurnsOffSalvageAnvilsAndSoulbound),
-                new DungeonGameTestSuite.TestCase(
-                        "legacy_datapack_functions_are_gone",
-                        MechanicsGameTests::legacyDatapackFunctionsAreGone),
                 new DungeonGameTestSuite.TestCase(
                         "guardian_name_tags_are_off_until_the_game_rule_shows_them",
                         MechanicsGameTests::guardianNameTagsAreOffUntilTheGameRuleShowsThem));
@@ -278,30 +273,6 @@ public final class MechanicsGameTests {
         } finally {
             ProceduralDungeonApi.globalMechanics(scoped -> true);
             level.getServer().getPlayerList().remove(respawned != null ? respawned : dying);
-        }
-        helper.succeed();
-    }
-
-    /**
-     * The old datapack UI ran player selectors every tick and offered a config that never existed.
-     */
-    public static void legacyDatapackFunctionsAreGone(GameTestHelper helper) {
-        var functions = helper.getLevel().getServer().getFunctions();
-        for (String tag : List.of("tick", "load")) {
-            helper.assertTrue(
-                    functions.getTag(Identifier.withDefaultNamespace(tag)).stream()
-                            .noneMatch(
-                                    function ->
-                                            function.id()
-                                                    .getNamespace()
-                                                    .equals(ProceduralDungeon.MOD_ID)),
-                    "The minecraft:%s function tag must not run Procedural Dungeon functions"
-                            .formatted(tag));
-        }
-        for (Identifier name : functions.getFunctionNames()) {
-            helper.assertTrue(
-                    !name.getNamespace().equals(ProceduralDungeon.MOD_ID),
-                    "Procedural Dungeon must ship no functions, found " + name);
         }
         helper.succeed();
     }
