@@ -61,7 +61,10 @@
       "spawner_markers": false,
       "spawner_theme": "sculk",
       "theme_shapes": {
-        "fallback": "minecraft:sculk"
+        "fallback": "minecraft:sculk",
+        "slab": "minecraft:deepslate_tile_slab",
+        "stairs": "minecraft:deepslate_tile_stairs",
+        "wall": "minecraft:deepslate_tile_wall"
       }
     }
   ]

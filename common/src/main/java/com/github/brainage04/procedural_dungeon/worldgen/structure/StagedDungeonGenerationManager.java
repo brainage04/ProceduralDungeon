@@ -21,6 +21,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSettings;
@@ -605,8 +607,18 @@ public final class StagedDungeonGenerationManager {
             ServerLevel level, List<StagedDungeonPieceSpec> pieces, LiquidSettings liquidSettings) {
         int placed = 0;
         RandomSource random = RandomSource.create(0L);
-        for (StagedDungeonPieceSpec piece : pieces) {
-            if (placePiece(level, piece, piece.boundingBox(), liquidSettings, random, null)) {
+        List<List<BlockPos>> closures =
+                DungeonDoorways.closures(pieces, level.getStructureTemplateManager());
+        for (int i = 0; i < pieces.size(); i++) {
+            StagedDungeonPieceSpec piece = pieces.get(i);
+            if (placePiece(
+                    level,
+                    piece,
+                    piece.boundingBox(),
+                    closures.get(i),
+                    liquidSettings,
+                    random,
+                    null)) {
                 placed++;
             }
         }
@@ -615,7 +627,8 @@ public final class StagedDungeonGenerationManager {
     }
 
     /**
-     * Pastes {@code piece} clipped to {@code box}.
+     * Pastes {@code piece} clipped to {@code box}, then fills the cells of {@code closure} inside
+     * {@code box} with the piece's theme rock ({@link DungeonDoorways}).
      *
      * @return the element's result: false when its template is missing or empty
      */
@@ -623,6 +636,7 @@ public final class StagedDungeonGenerationManager {
             ServerLevel level,
             StagedDungeonPieceSpec piece,
             BoundingBox box,
+            List<BlockPos> closure,
             LiquidSettings liquidSettings,
             RandomSource random,
             @Nullable StagedPlacementContext context) {
@@ -647,6 +661,17 @@ public final class StagedDungeonGenerationManager {
                                     false);
         } finally {
             StagedPlacementContext.set(null);
+        }
+        if (placed && !closure.isEmpty()) {
+            BlockState rock = DungeonDoorways.closingBlock(piece);
+            for (BlockPos cell : closure) {
+                if (box.isInside(cell)) {
+                    level.setBlock(cell, rock, Block.UPDATE_CLIENTS);
+                    if (context != null && context.records() != null) {
+                        context.records().record(cell, DungeonBlockRecords.STRUCTURE);
+                    }
+                }
+            }
         }
         long elapsed = System.nanoTime() - start;
         if (elapsed > MAX_BUDGET_NANOS) {

@@ -182,18 +182,19 @@ public final class ApiGameTests {
      * rooms grew (a piece's box is part of the digest), and again when the tier pools began to
      * offer their tier's puzzle template: tier 5 moved from seed 0 to seed 1 because, with only
      * those pools, seed 0 compiled no layout (seeds 1 to 7 did). With the guardian balance's larger
-     * boss rooms seed 0 compiles again; seed 1 stays pinned, as any seed that compiles would. A row
-     * that compiles nothing is reported with the changed digests, so one run retakes them all. And
-     * a target is bounded by the request's depth: tier 5 never meets 20 rooms at depth 1, so that
-     * plan is empty for every seed.
+     * boss rooms seed 0 compiles again; seed 1 stays pinned, as any seed that compiles would. The
+     * tier 3 and tier 5 rows were retaken when the compiler began cutting passages that lead
+     * nowhere (the tier 1 depth 8 layout has none). A row that compiles nothing is reported with
+     * the changed digests, so one run retakes them all. And a target is bounded by the request's
+     * depth: tier 5 never meets 20 rooms at depth 1, so that plan is empty for every seed.
      */
     public static void apiUntargetedPlansKeepTheirLayoutAndDepthBoundsTargets(
             GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         Object[][] golden = {
             {1, 8, 0L, "98ca53656105516118cb5c6ab8605f58a477f8d417834c968a67358d57b5b6c7"},
-            {3, 20, 1L, "38d6c011acd1ca707120ede9622cecdcb537e277090502583dd07f5c7d25e828"},
-            {5, 20, 1L, "ec66d056fbd6447579aa74e3965fc53e61a3d10605dd2c7f21b457b8d3df2d3d"}
+            {3, 20, 1L, "9cf450128563dc6e1e2a21f145b4b258459f7eab51f701f48a30baaa73e48d90"},
+            {5, 20, 1L, "de6b97b83b545450be9d80afbb95f6d146299a515f1efb81f1277b0e6772c6b1"}
         };
         List<String> changed = new ArrayList<>();
         for (Object[] row : golden) {

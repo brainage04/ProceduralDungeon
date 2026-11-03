@@ -90,8 +90,8 @@ public final class ProceduralDungeonGameTest {
     }
 
     @GameTest(maxTicks = 100)
-    public void puzzleWrongAnswerNoFluidRuleIsForPuzzleRoomsOnly(GameTestHelper helper) {
-        PuzzleWrongAnswerGameTests.fluidRuleIsForPuzzleRoomsOnly(helper);
+    public void puzzleWrongAnswerNoRuleTurnsABlockIntoAFluid(GameTestHelper helper) {
+        PuzzleWrongAnswerGameTests.noRuleTurnsABlockIntoAFluid(helper);
     }
 
     @GameTest(maxTicks = 1200)
@@ -370,17 +370,32 @@ public final class ProceduralDungeonGameTest {
     }
 
     @GameTest(maxTicks = 400)
-    public void deadEndsBranchesEndInSomethingToReach(GameTestHelper helper) {
-        DeadEndGameTests.layoutsEndEveryBranchInSomething(helper);
+    public void dead_ends_every_passage_leads_to_a_destination(GameTestHelper helper) {
+        DeadEndGameTests.everyPassageLeadsToADestination(helper);
     }
 
     @GameTest(maxTicks = 200)
-    public void deadEndsLockPlanPointsAtKeptPieces(GameTestHelper helper) {
+    public void dead_ends_lock_plan_points_at_kept_pieces(GameTestHelper helper) {
         DeadEndGameTests.lockPlanPointsAtKeptPieces(helper);
     }
 
     @GameTest(maxTicks = 400)
-    public void deadEndsPrunedSocketsCloseWithSolidBlocks(GameTestHelper helper) {
-        DeadEndGameTests.prunedSocketsCloseWithSolidBlocks(helper);
+    public void dead_ends_placed_floors_have_no_blind_doorway_or_stub(GameTestHelper helper) {
+        DeadEndGameTests.placedFloorsHaveNoBlindDoorwayOrStub(helper);
+    }
+
+    @GameTest(maxTicks = 400)
+    public void floor_liquids_only_where_templates_put_them(GameTestHelper helper) {
+        FloorLiquidGameTests.liquidsOnlyWhereTemplatesPutThem(helper);
+    }
+
+    @GameTest(maxTicks = 200)
+    public void theme_stairs_every_staircase_keeps_its_steps(GameTestHelper helper) {
+        ThemeStairsGameTests.everyStaircaseKeepsItsSteps(helper);
+    }
+
+    @GameTest(maxTicks = 400)
+    public void theme_stairs_levels_change_only_on_staircases(GameTestHelper helper) {
+        ThemeStairsGameTests.levelsChangeOnlyOnStaircases(helper);
     }
 }

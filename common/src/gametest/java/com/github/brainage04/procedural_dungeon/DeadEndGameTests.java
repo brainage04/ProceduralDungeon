@@ -5,123 +5,157 @@ import com.github.brainage04.procedural_dungeon.api.DungeonRequest;
 import com.github.brainage04.procedural_dungeon.api.ProceduralDungeonApi;
 import com.github.brainage04.procedural_dungeon.api.impl.CompiledPlan;
 import com.github.brainage04.procedural_dungeon.api.impl.DungeonPlanner;
+import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
+import com.github.brainage04.procedural_dungeon.dungeon.DungeonTier;
 import com.github.brainage04.procedural_dungeon.lock.DungeonLockPlan;
-import com.github.brainage04.procedural_dungeon.lock.DungeonLockPlanner;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonPieceKind;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonLayout;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonPieceSpec;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.VariantSinglePoolElement;
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.core.registries.Registries;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.JigsawBlock;
+import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
-import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
-import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
-import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 
 /**
- * The layout compiler cuts a branch that ends with nothing to reach ({@link
- * StagedDungeonLayout#pieces()} holds no plain corridor or staircase as a leaf) before it plans
- * locks or places anything, and every lock record it then plans names a block inside a piece the
- * layout still holds.
+ * No dungeon floor has a dead end (owner, 29 Oct and 3 Nov 2026): every corridor and staircase
+ * leads on to a room, a hallway-end nook or a spawner corridor, no doorway opens onto the rock
+ * around the dungeon, and no corridor runs on past its last way out. Rooms, nooks and spawner
+ * corridors are destinations and may have one way in.
  */
 public final class DeadEndGameTests {
-    private static final String THEME = "cobblestone";
     private static final int SEEDS = 3;
-    private static final String EMPTY_POOL = "minecraft:empty";
 
     private DeadEndGameTests() {}
 
     public static List<DungeonGameTestSuite.TestCase> tests() {
         return List.of(
                 new DungeonGameTestSuite.TestCase(
-                        "dead_ends_branches_end_in_something_to_reach",
-                        DeadEndGameTests::layoutsEndEveryBranchInSomething),
+                        "dead_ends_every_passage_leads_to_a_destination",
+                        DeadEndGameTests::everyPassageLeadsToADestination),
                 new DungeonGameTestSuite.TestCase(
                         "dead_ends_lock_plan_points_at_kept_pieces",
                         DeadEndGameTests::lockPlanPointsAtKeptPieces),
                 new DungeonGameTestSuite.TestCase(
-                        "dead_ends_pruned_sockets_close_with_solid_blocks",
-                        DeadEndGameTests::prunedSocketsCloseWithSolidBlocks));
+                        "dead_ends_placed_floors_have_no_blind_doorway_or_stub",
+                        DeadEndGameTests::placedFloorsHaveNoBlindDoorwayOrStub));
     }
 
     /**
-     * No compiled layout ends a branch in a plain corridor or a staircase: every leaf is a room or
-     * a piece worth reaching (a hallway-end nook, a spawner corridor), so a player never walks a
-     * corridor or descends a staircase to a wall. Targeted requests still hold exactly their room
-     * target; a seed with no layout for its target is skipped.
+     * Over every theme, tier and three seeds, with and without a room target: no plain corridor or
+     * staircase of a compiled layout is without a child that is not a trap, so following any
+     * passage reaches a destination; a trap sits on a corridor the layout keeps. A seed with no
+     * layout for its target is skipped.
      */
-    public static void layoutsEndEveryBranchInSomething(GameTestHelper helper) {
+    public static void everyPassageLeadsToADestination(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         int plans = 0;
-        for (int tier = ProceduralDungeonApi.MIN_TIER;
-                tier <= ProceduralDungeonApi.MAX_TIER;
-                tier++) {
-            for (int depth : new int[] {4, ProceduralDungeonApi.MAX_DEPTH}) {
-                for (int rooms : new int[] {0, Math.min(20, ProceduralDungeonApi.maxRooms(tier))}) {
+        List<String> faults = new ArrayList<>();
+        for (DungeonTheme theme : DungeonTheme.values()) {
+            for (int tier = ProceduralDungeonApi.MIN_TIER;
+                    tier <= ProceduralDungeonApi.MAX_TIER;
+                    tier++) {
+                int[][] requests = {
+                    {8, 0},
+                    {
+                        ProceduralDungeonApi.MAX_DEPTH,
+                        Math.min(20, ProceduralDungeonApi.maxRooms(tier))
+                    }
+                };
+                for (int[] request : requests) {
                     for (long seed = 0; seed < SEEDS; seed++) {
                         Optional<DungeonPlan> plan =
                                 DungeonPlanner.planNow(
                                         level.getServer(),
-                                        new DungeonRequest(THEME, tier, depth, seed, false, rooms));
+                                        new DungeonRequest(
+                                                theme.getSerializedName(),
+                                                tier,
+                                                request[0],
+                                                seed,
+                                                false,
+                                                request[1]));
                         if (plan.isEmpty()) {
                             continue;
                         }
                         plans++;
                         StagedDungeonLayout layout = ((CompiledPlan) plan.get()).layout();
                         List<StagedDungeonPieceSpec> pieces = layout.pieces();
-                        boolean[] hasChild = hasChild(layout);
-                        List<String> dangling = new ArrayList<>();
+                        List<Integer> parents = layout.parents();
+                        boolean[] leadsOn = new boolean[pieces.size()];
                         for (int piece = 0; piece < pieces.size(); piece++) {
-                            if (hasChild[piece]) {
-                                continue;
-                            }
+                            int parent = parents.get(piece);
                             DungeonPieceKind kind =
                                     DungeonPieceKind.of(pieces.get(piece).element());
-                            if (kind == DungeonPieceKind.CORRIDOR
-                                    || kind == DungeonPieceKind.STAIRS) {
-                                dangling.add(
-                                        "%s at %s"
+                            if (parent >= 0 && kind != DungeonPieceKind.TRAP) {
+                                leadsOn[parent] = true;
+                            }
+                            if (kind == DungeonPieceKind.TRAP
+                                    && (parent < 0
+                                            || DungeonPieceKind.of(pieces.get(parent).element())
+                                                    != DungeonPieceKind.CORRIDOR)) {
+                                faults.add(
+                                        "%s tier %d seed %d: trap %s is not on a corridor"
                                                 .formatted(
+                                                        theme.getSerializedName(),
+                                                        tier,
+                                                        seed,
+                                                        name(pieces.get(piece))));
+                            }
+                        }
+                        for (int piece = 0; piece < pieces.size(); piece++) {
+                            DungeonPieceKind kind =
+                                    DungeonPieceKind.of(pieces.get(piece).element());
+                            if ((kind == DungeonPieceKind.CORRIDOR
+                                            || kind == DungeonPieceKind.STAIRS)
+                                    && !leadsOn[piece]) {
+                                faults.add(
+                                        "%s tier %d depth %d rooms %d seed %d: %s at %s leads nowhere"
+                                                .formatted(
+                                                        theme.getSerializedName(),
+                                                        tier,
+                                                        request[0],
+                                                        request[1],
+                                                        seed,
                                                         name(pieces.get(piece)),
                                                         pieces.get(piece).boundingBox()));
                             }
                         }
-                        helper.assertTrue(
-                                dangling.isEmpty(),
-                                "tier %d depth %d rooms %d seed %d ends branches with nothing to"
-                                                .formatted(tier, depth, rooms, seed)
-                                        + " reach: "
-                                        + dangling);
-                        helper.assertTrue(
-                                rooms == 0 || plan.get().rooms() == rooms,
-                                "tier %d depth %d seed %d asked for %d rooms and got %d"
-                                        .formatted(tier, depth, seed, rooms, plan.get().rooms()));
+                        if (request[1] > 0 && plan.get().rooms() != request[1]) {
+                            faults.add(
+                                    "%s tier %d seed %d asked for %d rooms and got %d"
+                                            .formatted(
+                                                    theme.getSerializedName(),
+                                                    tier,
+                                                    seed,
+                                                    request[1],
+                                                    plan.get().rooms()));
+                        }
                     }
                 }
             }
         }
-        helper.assertTrue(plans > 40, "Too few plans compiled to test the invariant: " + plans);
+        helper.assertTrue(
+                faults.isEmpty(),
+                faults.size() + " dead ends: " + faults.subList(0, Math.min(10, faults.size())));
+        helper.assertTrue(plans > 400, "Too few plans compiled to test every theme: " + plans);
         helper.succeed();
     }
 
     /**
-     * Every lock record names a block inside a piece the layout still holds: the branches are cut
-     * before {@link DungeonLockPlanner#create}, so no chest, key source, door or guarded room can
-     * point at a removed piece. A plan always has its boss key vault, so the check is not empty.
+     * Every lock record names a block inside a piece the layout still holds: the passages are cut
+     * before the lock plan is made, so no chest, key source, door or guarded room can point at a
+     * removed piece. A plan always has its boss key vault, so the check is not empty.
      */
     public static void lockPlanPointsAtKeptPieces(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
@@ -134,7 +168,7 @@ public final class DeadEndGameTests {
                         DungeonPlanner.planNow(
                                 level.getServer(),
                                 new DungeonRequest(
-                                        THEME,
+                                        "cobblestone",
                                         tier,
                                         ProceduralDungeonApi.MAX_DEPTH,
                                         seed,
@@ -178,106 +212,166 @@ public final class DeadEndGameTests {
     }
 
     /**
-     * A socket that nothing attached to closes with solid stone, never with a hole: placement runs
-     * with {@code keepJigsaws=false}, so vanilla's {@code JigsawReplacementProcessor} turns each
-     * jigsaw block into its {@code final_state}. Every socket a cut can leave free is checked at
-     * that source in a sample of pruned plans: the template's jigsaw carries a solid final state,
-     * never air, structure void or another jigsaw block.
+     * One floor of every theme is carved into stone and placed, then read back block by block,
+     * without asking the generator which doorways it joined:
+     *
+     * <ol>
+     *   <li>air on a side of a piece's box is a doorway, and some cell beyond each doorway must be
+     *       air or a door (another piece's doorway, or a guarded room's door in its frame), never
+     *       only the stone around the floor;
+     *   <li>a corridor or staircase has at least two doorways, so it leads somewhere;
+     *   <li>a corridor holds no air past its outermost doorways along its length, so it does not
+     *       run on past its last way out.
+     * </ol>
+     *
+     * Traps are overlays inside their corridor and are read as part of it.
      */
-    public static void prunedSocketsCloseWithSolidBlocks(GameTestHelper helper) {
+    public static void placedFloorsHaveNoBlindDoorwayOrStub(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        StructureTemplateManager templates = level.getServer().getStructureTemplateManager();
-        HolderLookup<Block> blocks = level.holderLookup(Registries.BLOCK);
-        int checked = 0;
-        int plans = 0;
-        for (int tier = ProceduralDungeonApi.MIN_TIER;
-                tier <= ProceduralDungeonApi.MAX_TIER;
-                tier++) {
-            for (long seed = 0; seed < 2; seed++) {
-                Optional<DungeonPlan> plan =
-                        DungeonPlanner.planNow(
-                                level.getServer(),
-                                new DungeonRequest(
-                                        THEME,
-                                        tier,
-                                        ProceduralDungeonApi.MAX_DEPTH,
-                                        seed,
-                                        false,
-                                        Math.min(20, ProceduralDungeonApi.maxRooms(tier))));
-                if (plan.isEmpty()) {
+        List<String> faults = new ArrayList<>();
+        int passages = 0;
+        for (DungeonTheme theme : DungeonTheme.values()) {
+            DungeonTier tier = theme.ordinal() % 2 == 0 ? DungeonTier.TIER_1 : DungeonTier.TIER_2;
+            StagedDungeonLayout layout = PlacedFloors.placeFloor(level, theme, tier);
+            for (StagedDungeonPieceSpec piece : layout.pieces()) {
+                DungeonPieceKind kind = DungeonPieceKind.of(piece.element());
+                if (kind == DungeonPieceKind.TRAP) {
                     continue;
                 }
-                plans++;
-                StagedDungeonLayout layout = ((CompiledPlan) plan.get()).layout();
-                Set<BlockPos> jigsawBlocks = new HashSet<>();
-                for (StagedDungeonPieceSpec piece : layout.pieces()) {
-                    for (StructureTemplate.JigsawBlockInfo socket : sockets(piece, templates)) {
-                        jigsawBlocks.add(socket.pos());
+                String label =
+                        "%s %s at %s"
+                                .formatted(
+                                        theme.getSerializedName(),
+                                        name(piece),
+                                        piece.boundingBox());
+                BoundingBox box = piece.boundingBox();
+
+                // Step 1: every doorway on the box's sides opens into another piece.
+                Map<BlockPos, BlockPos> beyond = new HashMap<>();
+                for (Direction side : Direction.Plane.HORIZONTAL) {
+                    for (BlockPos cell : sideCells(box, side)) {
+                        if (level.getBlockState(cell).isAir()) {
+                            beyond.put(cell.immutable(), cell.relative(side));
+                        }
                     }
                 }
-                for (StagedDungeonPieceSpec piece : layout.pieces()) {
-                    List<BlockPos> free = new ArrayList<>();
-                    for (StructureTemplate.JigsawBlockInfo socket : sockets(piece, templates)) {
-                        if (socket.pool().identifier().toString().equals(EMPTY_POOL)) {
-                            continue;
-                        }
-                        BlockPos attach =
-                                socket.pos().relative(JigsawBlock.getFrontFacing(socket.state()));
-                        if (!jigsawBlocks.contains(attach)) {
-                            free.add(socket.pos());
+                List<BlockPos> exits = new ArrayList<>();
+                int doorways = 0;
+                for (List<BlockPos> doorway : groups(beyond.keySet())) {
+                    boolean leadsOn = false;
+                    for (BlockPos cell : doorway) {
+                        BlockState next = level.getBlockState(beyond.get(cell));
+                        if (next.isAir() || next.getBlock() instanceof DoorBlock) {
+                            leadsOn = true;
+                            break;
                         }
                     }
-                    if (free.isEmpty()) {
-                        continue;
+                    if (leadsOn) {
+                        doorways++;
+                        exits.addAll(doorway);
+                    } else {
+                        BlockPos sample = doorway.getFirst();
+                        faults.add(
+                                label
+                                        + " has a doorway onto "
+                                        + level.getBlockState(beyond.get(sample)).getBlock()
+                                        + " at "
+                                        + sample);
                     }
-                    for (StructureTemplate.StructureBlockInfo jigsaw :
-                            jigsawBlocksOf(piece, templates)) {
-                        if (!free.contains(jigsaw.pos())) {
-                            continue;
-                        }
-                        checked++;
-                        String text =
-                                jigsaw.nbt() == null
-                                        ? "minecraft:air"
-                                        : jigsaw.nbt().getStringOr("final_state", "minecraft:air");
-                        BlockState state;
-                        try {
-                            state = BlockStateParser.parseForBlock(blocks, text, true).blockState();
-                        } catch (CommandSyntaxException unreadable) {
-                            throw new AssertionError(
-                                    "Unreadable final state %s at %s".formatted(text, jigsaw.pos()),
-                                    unreadable);
-                        }
-                        helper.assertFalse(
-                                state.isAir() || state.is(Blocks.STRUCTURE_VOID),
-                                "tier %d seed %d leaves a hole at the free socket %s of %s: %s"
-                                        .formatted(tier, seed, jigsaw.pos(), name(piece), text));
-                        helper.assertFalse(
-                                state.is(Blocks.JIGSAW),
-                                "tier %d seed %d leaves a jigsaw block at the free socket %s of %s"
-                                        .formatted(tier, seed, jigsaw.pos(), name(piece)));
+                }
+                if (kind != DungeonPieceKind.CORRIDOR && kind != DungeonPieceKind.STAIRS) {
+                    continue;
+                }
+                passages++;
+
+                // Step 2: a passage has two separate doorways.
+                if (doorways < 2) {
+                    faults.add(label + " has " + doorways + " doorway(s) and leads nowhere");
+                }
+                if (kind != DungeonPieceKind.CORRIDOR || exits.isEmpty()) {
+                    continue;
+                }
+
+                // Step 3: no air past the outermost doorways along the corridor.
+                Direction.Axis axis =
+                        box.getXSpan() > box.getZSpan() ? Direction.Axis.X : Direction.Axis.Z;
+                int first = Integer.MAX_VALUE;
+                int last = Integer.MIN_VALUE;
+                for (BlockPos exit : exits) {
+                    first = Math.min(first, exit.get(axis));
+                    last = Math.max(last, exit.get(axis));
+                }
+                int stub = 0;
+                int stubFrom = Integer.MAX_VALUE;
+                int stubTo = Integer.MIN_VALUE;
+                for (BlockPos cell :
+                        BlockPos.betweenClosed(
+                                box.minX(),
+                                box.minY(),
+                                box.minZ(),
+                                box.maxX(),
+                                box.maxY(),
+                                box.maxZ())) {
+                    int along = cell.get(axis);
+                    if ((along < first || along > last) && level.getBlockState(cell).isAir()) {
+                        stub++;
+                        stubFrom = Math.min(stubFrom, along);
+                        stubTo = Math.max(stubTo, along);
                     }
+                }
+                if (stub > 0) {
+                    faults.add(
+                            "%s (%s) runs on past its last doorway: %d air cells at %s %d-%d, doorways %d-%d"
+                                    .formatted(
+                                            label,
+                                            piece.rotation(),
+                                            stub,
+                                            axis,
+                                            stubFrom,
+                                            stubTo,
+                                            first,
+                                            last));
                 }
             }
         }
-        helper.assertTrue(plans > 5, "Too few plans compiled to check sockets: " + plans);
-        helper.assertTrue(checked > 10, "Too few free sockets checked: " + checked);
+        helper.assertTrue(
+                faults.isEmpty(),
+                faults.size() + " dead ends: " + faults.subList(0, Math.min(12, faults.size())));
+        helper.assertTrue(passages > 40, "Too few corridors and staircases placed: " + passages);
         helper.succeed();
     }
 
-    /** The template's own jigsaw blocks of a placed piece, nbt included. */
-    private static List<StructureTemplate.StructureBlockInfo> jigsawBlocksOf(
-            StagedDungeonPieceSpec piece, StructureTemplateManager templates) {
-        if (!(piece.element() instanceof VariantSinglePoolElement variant)) {
-            return List.of();
+    /** The cells of the side of {@code box} that faces {@code side}. */
+    private static Iterable<BlockPos> sideCells(BoundingBox box, Direction side) {
+        int x0 = side == Direction.EAST ? box.maxX() : box.minX();
+        int x1 = side == Direction.WEST ? box.minX() : box.maxX();
+        int z0 = side == Direction.SOUTH ? box.maxZ() : box.minZ();
+        int z1 = side == Direction.NORTH ? box.minZ() : box.maxZ();
+        return BlockPos.betweenClosed(x0, box.minY(), z0, x1, box.maxY(), z1);
+    }
+
+    /** {@code cells} split into groups of face-adjacent cells. */
+    private static List<List<BlockPos>> groups(Set<BlockPos> cells) {
+        Set<BlockPos> left = new HashSet<>(cells);
+        List<List<BlockPos>> groups = new ArrayList<>();
+        while (!left.isEmpty()) {
+            BlockPos seed = left.iterator().next();
+            left.remove(seed);
+            List<BlockPos> group = new ArrayList<>(List.of(seed));
+            ArrayDeque<BlockPos> frontier = new ArrayDeque<>(group);
+            while (!frontier.isEmpty()) {
+                BlockPos cell = frontier.poll();
+                for (Direction step : Direction.values()) {
+                    BlockPos next = cell.relative(step);
+                    if (left.remove(next)) {
+                        frontier.add(next);
+                        group.add(next);
+                    }
+                }
+            }
+            groups.add(group);
         }
-        StructureTemplate template = templates.getOrCreate(variant.templateLocation());
-        StructurePlaceSettings settings =
-                new StructurePlaceSettings()
-                        .setRotation(piece.rotation())
-                        .setRotationPivot(BlockPos.ZERO)
-                        .setBoundingBox(piece.boundingBox());
-        return template.filterBlocks(piece.position(), settings, Blocks.JIGSAW);
+        return groups;
     }
 
     private static void inside(
@@ -297,26 +391,7 @@ public final class DeadEndGameTests {
                 && outer.maxZ() >= inner.maxZ();
     }
 
-    private static boolean[] hasChild(StagedDungeonLayout layout) {
-        boolean[] hasChild = new boolean[layout.pieces().size()];
-        for (int parent : layout.parents()) {
-            if (parent >= 0) {
-                hasChild[parent] = true;
-            }
-        }
-        return hasChild;
-    }
-
-    private static List<StructureTemplate.JigsawBlockInfo> sockets(
-            StagedDungeonPieceSpec piece, StructureTemplateManager templates) {
-        if (!(piece.element() instanceof VariantSinglePoolElement variant)) {
-            return List.of();
-        }
-        StructureTemplate template = templates.getOrCreate(variant.templateLocation());
-        return template.getJigsaws(piece.position(), piece.rotation());
-    }
-
-    private static String name(StagedDungeonPieceSpec piece) {
+    static String name(StagedDungeonPieceSpec piece) {
         return piece.element() instanceof VariantSinglePoolElement variant
                 ? variant.templateLocation().getPath()
                 : piece.element().toString();

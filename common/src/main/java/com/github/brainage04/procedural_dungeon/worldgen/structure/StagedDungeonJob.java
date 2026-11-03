@@ -174,6 +174,12 @@ final class StagedDungeonJob {
     private int attempts;
     private final RandomSource placementRandom = RandomSource.create(0L);
 
+    /**
+     * Each piece's closures ({@link DungeonDoorways}), worked out from the layout when the first
+     * part is placed; a job read back after a restart works them out again, to the same cells.
+     */
+    private @Nullable List<List<BlockPos>> closures;
+
     StagedDungeonJob(
             UUID id,
             ChunkPos startChunk,
@@ -477,6 +483,7 @@ final class StagedDungeonJob {
                             level,
                             piece,
                             box,
+                            closures(level).get(cursor),
                             liquidSettings,
                             placementRandom,
                             new StagedPlacementContext(
@@ -534,6 +541,13 @@ final class StagedDungeonJob {
             advance(level);
         }
         return StepResult.PLACED;
+    }
+
+    private List<List<BlockPos>> closures(ServerLevel level) {
+        if (closures == null) {
+            closures = DungeonDoorways.closures(pieces, level.getStructureTemplateManager());
+        }
+        return closures;
     }
 
     private void advance(ServerLevel level) {

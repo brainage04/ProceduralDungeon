@@ -219,10 +219,9 @@ public final class PuzzleLadderGameTests {
     }
 
     /**
-     * The nether wastes rewrite one wall cell in two hundred into lava. In a puzzle room a lava
-     * wall cell beside the machine flows over its redstone and leaves the room unsolvable, so the
-     * rooms' walls must hold none: sixty machine rooms are placed in the nether wastes, and not one
-     * may hold a lava block, source or flowing, anywhere in its box.
+     * A puzzle room's walls hold no lava: a lava cell beside the machine flows over its redstone
+     * and leaves the room unsolvable. Sixty machine rooms are placed in the nether wastes, and not
+     * one may hold a lava block, source or flowing, anywhere in its box.
      */
     public static void wallsHoldNoLava(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();

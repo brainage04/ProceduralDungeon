@@ -51,7 +51,10 @@
       "spawner_markers": true,
       "spawner_theme": "basalt_deltas",
       "theme_shapes": {
-        "fallback": "minecraft:basalt"
+        "fallback": "minecraft:basalt",
+        "slab": "minecraft:polished_blackstone_slab",
+        "stairs": "minecraft:polished_blackstone_stairs",
+        "wall": "minecraft:polished_blackstone_wall"
       }
     }
   ]

@@ -46,7 +46,10 @@
       "spawner_markers": false,
       "spawner_theme": "soul_sand_valley",
       "theme_shapes": {
-        "fallback": "minecraft:soul_soil"
+        "fallback": "minecraft:soul_soil",
+        "slab": "minecraft:polished_blackstone_brick_slab",
+        "stairs": "minecraft:polished_blackstone_brick_stairs",
+        "wall": "minecraft:polished_blackstone_brick_wall"
       }
     }
   ]

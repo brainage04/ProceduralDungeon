@@ -1,0 +1,101 @@
+package com.github.brainage04.procedural_dungeon;
+
+import com.github.brainage04.procedural_dungeon.command.GenerateDungeonCommand;
+import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
+import com.github.brainage04.procedural_dungeon.dungeon.DungeonTier;
+import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonGenerationManager;
+import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonLayout;
+import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonPieceSpec;
+import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.pools.StructurePoolElement;
+import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSettings;
+
+/**
+ * Whole floors and single pieces placed the way a dungeon is carved into rock: every piece's box
+ * and the ring of cells around it are stone first, so a doorway that leads nowhere shows that stone
+ * and a dropped cell keeps it. Each placement takes its own region of the test world, away from the
+ * regions the other placing tests use.
+ */
+final class PlacedFloors {
+    private static final AtomicInteger REGIONS = new AtomicInteger();
+
+    private PlacedFloors() {}
+
+    /** Compiles {@code theme}'s floor at {@code tier}, carves it into stone and places it. */
+    static StagedDungeonLayout placeFloor(ServerLevel level, DungeonTheme theme, DungeonTier tier) {
+        BlockPos origin = nextOrigin();
+        StagedDungeonLayout layout =
+                GenerateDungeonCommand.compileLayout(level, theme, tier, tier.size, origin)
+                        .orElseThrow(
+                                () ->
+                                        new AssertionError(
+                                                "Layout must compile: %s tier %d"
+                                                        .formatted(
+                                                                theme.getSerializedName(),
+                                                                tier.tier)));
+        for (StagedDungeonPieceSpec piece : layout.pieces()) {
+            generateChunks(level, piece.boundingBox().inflatedBy(1));
+            fillStone(level, piece.boundingBox().inflatedBy(1));
+        }
+        StagedDungeonGenerationManager.placeSynchronously(
+                level, layout.pieces(), LiquidSettings.IGNORE_WATERLOGGING);
+        return layout;
+    }
+
+    /** Carves {@code element} alone into stone at a fresh region and places it. */
+    static StagedDungeonPieceSpec placePiece(ServerLevel level, StructurePoolElement element) {
+        BlockPos origin = nextOrigin();
+        BoundingBox box =
+                element.getBoundingBox(level.getStructureTemplateManager(), origin, Rotation.NONE);
+        generateChunks(level, box.inflatedBy(1));
+        fillStone(level, box.inflatedBy(1));
+        StagedDungeonPieceSpec piece =
+                new StagedDungeonPieceSpec(element, origin, Rotation.NONE, box, 0);
+        StagedDungeonGenerationManager.placeSynchronously(
+                level, List.of(piece), LiquidSettings.IGNORE_WATERLOGGING);
+        return piece;
+    }
+
+    /**
+     * Forces or releases the chunks under {@code layout}'s pieces, so fluids in them tick; the
+     * empty chunks between the pieces stay unloaded.
+     */
+    static void forceChunks(ServerLevel level, StagedDungeonLayout layout, boolean forced) {
+        for (StagedDungeonPieceSpec piece : layout.pieces()) {
+            BoundingBox box = piece.boundingBox();
+            for (int x = box.minX() >> 4; x <= box.maxX() >> 4; x++) {
+                for (int z = box.minZ() >> 4; z <= box.maxZ() >> 4; z++) {
+                    level.setChunkForced(x, z, forced);
+                }
+            }
+        }
+    }
+
+    private static BlockPos nextOrigin() {
+        int region = REGIONS.getAndIncrement();
+        return new BlockPos(40960 + (region % 8) * 4096, 60, 40960 + (region / 8) * 4096);
+    }
+
+    private static void fillStone(ServerLevel level, BoundingBox box) {
+        for (BlockPos pos :
+                BlockPos.betweenClosed(
+                        box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
+            level.setBlock(pos, Blocks.STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
+        }
+    }
+
+    private static void generateChunks(ServerLevel level, BoundingBox box) {
+        for (int x = box.minX() >> 4; x <= box.maxX() >> 4; x++) {
+            for (int z = box.minZ() >> 4; z <= box.maxZ() >> 4; z++) {
+                level.getChunk(x, z);
+            }
+        }
+    }
+}

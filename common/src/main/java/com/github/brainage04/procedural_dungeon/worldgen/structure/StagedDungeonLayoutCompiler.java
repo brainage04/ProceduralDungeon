@@ -250,7 +250,7 @@ public final class StagedDungeonLayoutCompiler {
             return Optional.empty();
         }
 
-        pruneDanglingBranches(pieces, nodes, templateManager);
+        cutDeadEnds(pieces, nodes, templateManager);
         BoundingBox boundingBox =
                 pieces.stream()
                         .map(StagedDungeonPieceSpec::boundingBox)
@@ -272,89 +272,101 @@ public final class StagedDungeonLayoutCompiler {
     }
 
     /**
-     * Removes the branches that end with nothing to reach: a corridor or staircase on whose way
-     * down there is no room, no hallway-end nook, no spawner corridor, no trap and no chest or
-     * door. Such a branch holds nothing a player is paid for, so only the walk to a wall is lost.
+     * Cuts every passage that leads nowhere. A plain corridor or a staircase stays only when one of
+     * its children that is not a trap stays, so every kept one leads, directly or through more
+     * passages, to a room, a hallway-end nook, a spawner corridor or the start: one reverse walk
+     * settles it, since children are always added after their parent. A trap is an overlay on its
+     * corridor's floor and is never a reason to keep it; it goes with its corridor, and also when
+     * it lies in the stretch of a kept corridor beyond its outermost open doorways, which placement
+     * fills with rock ({@link DungeonDoorways}).
      *
-     * <p>Children are always added after their parent, so one reverse walk settles it: a piece
-     * stays when it is not a plain corridor or staircase (a room, a nook, a spawner corridor, a
-     * trap) or when any of its children stays, and is cut otherwise. A piece the cut leaves on the
-     * end of a kept branch closes its socket exactly as an unfilled socket already does: at
-     * placement the jigsaw becomes its {@code final_state} (solid stone in every template), so
-     * there is no hole and no jigsaw block left behind.
-     *
-     * <p>Runs before {@link DungeonLockPlanner#create}, so no lock entry can name a removed piece.
-     * Piece positions, rotations and heights never change, and a kept piece never loses a child
-     * that stays in the layout, so the parent indices of the kept pieces are still valid.
+     * <p>Runs before {@link DungeonLockPlanner#create}, so no lock entry can name a removed piece:
+     * no lock target is in a corridor, staircase or trap. Piece positions, rotations and heights
+     * never change, and a kept piece never loses a child that stays in the layout, so the parent
+     * indices of the kept pieces are still valid.
      */
-    private static void pruneDanglingBranches(
+    private static void cutDeadEnds(
             List<StagedDungeonPieceSpec> pieces,
             Map<StagedDungeonPieceSpec, PieceNode> nodes,
             StructureTemplateManager templateManager) {
         int count = pieces.size();
         Map<StagedDungeonPieceSpec, Integer> indices = new IdentityHashMap<>(count);
+        DungeonPieceKind[] kinds = new DungeonPieceKind[count];
         for (int i = 0; i < count; i++) {
             indices.put(pieces.get(i), i);
+            kinds[i] = DungeonPieceKind.of(pieces.get(i).element());
         }
+        int[] parents = new int[count];
         List<List<Integer>> children = new ArrayList<>(count);
         for (int i = 0; i < count; i++) {
             children.add(new ArrayList<>());
         }
-        for (StagedDungeonPieceSpec piece : pieces) {
-            StagedDungeonPieceSpec parent = nodes.get(piece).parent();
+        for (int i = 0; i < count; i++) {
+            StagedDungeonPieceSpec parent = nodes.get(pieces.get(i)).parent();
+            parents[i] = parent == null ? -1 : indices.get(parent);
             if (parent != null) {
-                children.get(indices.get(parent)).add(indices.get(piece));
+                children.get(parents[i]).add(i);
             }
         }
 
-        Map<StagedDungeonPieceSpec, Boolean> removable = new IdentityHashMap<>();
         boolean[] kept = new boolean[count];
-        int cut = 0;
         for (int i = count - 1; i >= 0; i--) {
-            boolean childKept = false;
+            if (kinds[i] != DungeonPieceKind.CORRIDOR && kinds[i] != DungeonPieceKind.STAIRS) {
+                kept[i] = true;
+                continue;
+            }
             for (int child : children.get(i)) {
-                if (kept[child]) {
-                    childKept = true;
+                if (kept[child] && kinds[child] != DungeonPieceKind.TRAP) {
+                    kept[i] = true;
                     break;
                 }
             }
-            kept[i] = childKept || !removable(pieces.get(i), templateManager, removable);
-            if (!kept[i]) {
-                cut++;
-            }
         }
-        if (cut == 0) {
-            return;
-        }
-        Set<StagedDungeonPieceSpec> cutPieces = Collections.newSetFromMap(new IdentityHashMap<>());
         for (int i = 0; i < count; i++) {
-            if (!kept[i]) {
-                cutPieces.add(pieces.get(i));
+            if (kinds[i] == DungeonPieceKind.TRAP && parents[i] >= 0 && !kept[parents[i]]) {
+                kept[i] = false;
             }
         }
-        pieces.removeIf(cutPieces::contains);
-        nodes.keySet().removeIf(cutPieces::contains);
+        removeCut(pieces, nodes, kept);
+
+        List<List<BlockPos>> closures = DungeonDoorways.closures(pieces, templateManager);
+        Map<StagedDungeonPieceSpec, Integer> keptIndices = new IdentityHashMap<>(pieces.size());
+        for (int i = 0; i < pieces.size(); i++) {
+            keptIndices.put(pieces.get(i), i);
+        }
+        boolean[] keptTraps = new boolean[pieces.size()];
+        for (int i = 0; i < pieces.size(); i++) {
+            StagedDungeonPieceSpec piece = pieces.get(i);
+            keptTraps[i] = true;
+            StagedDungeonPieceSpec parent = nodes.get(piece).parent();
+            if (DungeonPieceKind.of(piece.element()) != DungeonPieceKind.TRAP || parent == null) {
+                continue;
+            }
+            for (BlockPos cell : closures.get(keptIndices.get(parent))) {
+                if (piece.boundingBox().isInside(cell)) {
+                    keptTraps[i] = false;
+                    break;
+                }
+            }
+        }
+        removeCut(pieces, nodes, keptTraps);
     }
 
-    /**
-     * Whether a dangling branch may be cut at {@code piece}: a plain corridor or staircase holding
-     * no chest, barrel or door. Rooms, hallway ends (a 1-4 chest nook), spawner corridors and traps
-     * are never cut, so no content, hazard or lock target is lost.
-     */
-    private static boolean removable(
-            StagedDungeonPieceSpec piece,
-            StructureTemplateManager templateManager,
-            Map<StagedDungeonPieceSpec, Boolean> cache) {
-        Boolean known = cache.get(piece);
-        if (known != null) {
-            return known;
+    private static void removeCut(
+            List<StagedDungeonPieceSpec> pieces,
+            Map<StagedDungeonPieceSpec, PieceNode> nodes,
+            boolean[] kept) {
+        Set<StagedDungeonPieceSpec> cut = Collections.newSetFromMap(new IdentityHashMap<>());
+        for (int i = 0; i < pieces.size(); i++) {
+            if (!kept[i]) {
+                cut.add(pieces.get(i));
+            }
         }
-        DungeonPieceKind kind = DungeonPieceKind.of(piece.element());
-        boolean removable =
-                (kind == DungeonPieceKind.CORRIDOR || kind == DungeonPieceKind.STAIRS)
-                        && !DungeonLockPlanner.holdsChestOrDoor(piece, templateManager);
-        cache.put(piece, removable);
-        return removable;
+        if (cut.isEmpty()) {
+            return;
+        }
+        pieces.removeIf(cut::contains);
+        nodes.keySet().removeIf(cut::contains);
     }
 
     private static List<Integer> parentIndices(

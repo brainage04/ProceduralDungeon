@@ -120,8 +120,8 @@ public final class PuzzleWrongAnswerGameTests {
                         PuzzleWrongAnswerGameTests::liveCountReachesSixteenBlocks));
         tests.add(
                 new DungeonGameTestSuite.TestCase(
-                        "puzzle_wrong_answer_no_fluid_rule_is_for_puzzle_rooms_only",
-                        PuzzleWrongAnswerGameTests::fluidRuleIsForPuzzleRoomsOnly));
+                        "puzzle_wrong_answer_no_rule_turns_a_block_into_a_fluid",
+                        PuzzleWrongAnswerGameTests::noRuleTurnsABlockIntoAFluid));
         tests.add(
                 new DungeonGameTestSuite.TestCase(
                         "puzzle_wrong_answer_live_wave_is_capped",
@@ -828,12 +828,11 @@ public final class PuzzleWrongAnswerGameTests {
     }
 
     /**
-     * A theme's rewrite rules never turn a dry block into a fluid inside a puzzle room's template,
-     * and only there. The rule here turns every cobblestone cell into lava: outside a puzzle
-     * placement the processor still does it (the nether's lava pockets are the theme), inside one
-     * it leaves the theme's rock.
+     * A theme's rewrite rules never turn a dry block into a fluid, in a puzzle room's template or
+     * anywhere else: liquids come only from the templates' traps and features. The rule here turns
+     * every cobblestone cell into lava, and the processor leaves the theme's rock instead.
      */
-    public static void fluidRuleIsForPuzzleRoomsOnly(GameTestHelper helper) {
+    public static void noRuleTurnsABlockIntoAFluid(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         Identifier cobblestone = Identifier.parse("minecraft:cobblestone");
         FusedDungeonProcessor lava =
@@ -866,15 +865,12 @@ public final class PuzzleWrongAnswerGameTests {
                 StagedPlacementContext.placingPuzzleTemplate(
                         () -> lava.processBlock(level, pos, pos, pos, wall, settings).state());
         helper.assertTrue(
-                outside.is(Blocks.LAVA),
-                "Outside a puzzle room the lava rule must still apply, got " + outside);
+                outside.is(Blocks.NETHERRACK),
+                "Outside a puzzle room the lava rule must leave the theme's rock, got " + outside);
         helper.assertTrue(
-                inside.getFluidState().isEmpty() && !inside.isAir(),
+                inside.is(Blocks.NETHERRACK),
                 "Inside a puzzle room's template the rule must leave the theme's rock, got "
                         + inside);
-        helper.assertTrue(
-                lava.processBlock(level, pos, pos, pos, wall, settings).state().is(Blocks.LAVA),
-                "The puzzle placement's mark must end with the placement");
         helper.succeed();
     }
 

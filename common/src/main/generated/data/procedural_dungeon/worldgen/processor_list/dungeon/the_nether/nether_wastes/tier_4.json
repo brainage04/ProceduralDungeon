@@ -27,11 +27,6 @@
           },
           {
             "input": "minecraft:cobblestone",
-            "output": "minecraft:lava",
-            "probability": 0.005
-          },
-          {
-            "input": "minecraft:cobblestone",
             "output": "minecraft:nether_gold_ore",
             "probability": 0.025
           },
@@ -132,7 +127,10 @@
       "spawner_markers": false,
       "spawner_theme": "nether_wastes",
       "theme_shapes": {
-        "fallback": "minecraft:netherrack"
+        "fallback": "minecraft:netherrack",
+        "slab": "minecraft:red_nether_brick_slab",
+        "stairs": "minecraft:red_nether_brick_stairs",
+        "wall": "minecraft:red_nether_brick_wall"
       }
     }
   ]

@@ -32,7 +32,7 @@
           },
           {
             "input": "minecraft:cobblestone",
-            "output": "minecraft:ice",
+            "output": "minecraft:packed_ice",
             "probability": 0.08
           },
           {

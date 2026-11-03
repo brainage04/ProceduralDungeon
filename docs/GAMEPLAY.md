@@ -80,6 +80,10 @@ Hallway loot rooms:
 - Medium: 2 chests
 - Large: 4 chests
 
+No hallway or staircase leads nowhere. A hallway or staircase that would end without reaching a room, a hallway end or a spawner corridor is not built, a doorway with nothing behind it is walled up with the theme's rock, and a hallway stops just past its last doorway instead of running on into a wall. Rooms, hallway ends, spawner corridors and puzzle rooms are where a way ends. Every theme climbs between levels on stairs of its own stone.
+
+Liquids appear only where a piece is built around them: the lava trap's strip, the smiths' forges, the lava in the start room and its shaft, the parkour room's lava pit, the sluice room's water and the sunken courtyard's pool. Walls never turn into lava, and the frozen theme's walls use packed and blue ice, which never melt into water.
+
 ## Puzzle rooms
 
 Puzzle rooms are optional dead ends. Each one holds a reward chest of vanilla rarities found in no other chest: one armour trim template, one or two pottery sherds, and sometimes a music disc, plus tier resources and experience. Except in the parkour and stealth rooms, the chest stands against a wall of reinforced deepslate and stays locked until the puzzle is solved. Redstone sealed behind that wall checks the answer and powers the block under the chest, so breaking in or wiring a torch next to the chest does not open it; the wall is unbroken and leaves no window onto that machine, so the only redstone a player sees is the room's own controls. A sign in each room gives the clue, and every copy of a room has the same answer. Setting the right answer is not enough: the chest opens only once a player also presses the room's submit button (below). Submitting the right answer plays a short rising note-block fanfare once to everyone standing in the room or just outside it; a right answer that nobody has submitted is silent, and opening the chest afterwards plays nothing more.

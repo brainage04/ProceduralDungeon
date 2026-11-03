@@ -261,8 +261,11 @@ public class FusedDungeonProcessor implements StructureProcessor {
         }
 
         // Block entities, doors, and door frames of guarded rooms never rot, so loot, keys, and
-        // locks always generate.
-        if (result.nbt() == null && !classification.rotProtected()) {
+        // locks always generate. Nothing in a puzzle room rots: its machine only works complete,
+        // and a rotted cell under its chest left the chest standing on air.
+        if (result.nbt() == null
+                && !classification.rotProtected()
+                && !StagedPlacementContext.placingPuzzleTemplate()) {
             boolean wasAir = result.state().isAir();
             BlockPos rotPos = result.pos();
             result = applyRot(result, data.getRandom(result.pos()));
@@ -539,21 +542,15 @@ public class FusedDungeonProcessor implements StructureProcessor {
     }
 
     /**
-     * The theme's ground block, which a rotted air cell keeps standing in the room; air when the
-     * theme has none.
-     */
-    /**
-     * Applies a theme's rewrite rules to a block. In a puzzle room a rule never turns a dry block
-     * into a fluid: a lava rule (one wall cell in two hundred in the nether wastes) put lava in the
-     * wall beside the room's machine, which flowed over its redstone and left the room unsolvable.
-     * The wall stays the theme's own rock instead.
+     * Applies a theme's rewrite rules to a block. A rule never turns a dry block into a fluid: a
+     * lava rule (one wall cell in two hundred in the nether wastes) put lava in walls, which flowed
+     * down staircases and over a puzzle room's redstone (owner, 3 Nov 2026: liquids belong only to
+     * traps and the features built around them). The cell stays the theme's own rock instead.
      */
     private StructureTemplate.StructureBlockInfo applyRules(
             RuleStage stage, StructureTemplate.StructureBlockInfo info) {
         StructureTemplate.StructureBlockInfo ruled = stage.apply(info);
-        if (info.state().getFluidState().isEmpty()
-                && !ruled.state().getFluidState().isEmpty()
-                && StagedPlacementContext.placingPuzzleTemplate()) {
+        if (info.state().getFluidState().isEmpty() && !ruled.state().getFluidState().isEmpty()) {
             BlockState rock = rubbleState();
             return rock.isAir()
                     ? info
@@ -562,6 +559,10 @@ public class FusedDungeonProcessor implements StructureProcessor {
         return ruled;
     }
 
+    /**
+     * The theme's ground block, which a rotted air cell keeps standing in the room; air when the
+     * theme has none.
+     */
     private BlockState rubbleState() {
         return shapeStates == null ? Blocks.AIR.defaultBlockState() : shapeStates.fallbackState();
     }
@@ -668,10 +669,14 @@ public class FusedDungeonProcessor implements StructureProcessor {
         } else {
             ageKind = AgeKind.NONE;
         }
+        // Stairs and slabs are the steps of the staircases: a rotted one left a drop or the host
+        // world's rock in the middle of a flight.
         boolean rotProtected =
                 block instanceof DoorBlock
                         || block instanceof CopperBulbBlock
-                        || PUZZLE_MECHANISM.contains(block);
+                        || PUZZLE_MECHANISM.contains(block)
+                        || state.is(BlockTags.STAIRS)
+                        || state.is(BlockTags.SLABS);
         return new StateClassification(
                 state.isAir(), ageKind, INPUT_SHAPES.get(block), rotProtected);
     }
