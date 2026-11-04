@@ -34,7 +34,7 @@ Keys are used up when they open a lock. Locked chests and doors cannot be broken
 
 Each dungeon has exactly one valid Boss Key at a time, and a destroyed key is replaced.
 
-- **Identity.** When the boss key vault is placed, its chest is filled at once and its Boss Key gets a unique id, which is stored with the boss door's lock record. The door opens only for the key carrying the record's current id. Boss Keys from other dungeons, copies of an old key and keys from before this version (no id) do not open it. (Dungeons placed before this version keep their old rule: any Boss Key opens them.)
+- **Identity.** When the boss key vault is placed, its chest is filled at once and its Boss Key gets a unique id, which is stored with the boss door's lock record. The door opens only for the key carrying the record's current id. Boss Keys from other dungeons, copies of an old key and keys without an id do not open it. A boss door that has no key record opens for any Boss Key.
 - **What counts as destroyed.** The key is destroyed when:
   - its dropped item is removed from the world while still holding the key: burnt by lava or fire, broken by a cactus or an explosion, fallen into the void, despawned after five minutes, or `/kill`ed. A shulker box or bundle destroyed that way destroys the key inside it.
   - `/clear` removes it from a player.

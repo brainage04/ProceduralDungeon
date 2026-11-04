@@ -552,8 +552,8 @@ public final class DungeonLockManager {
      * A chunk loaded. Its ledger is the record saved together with its blocks, so it decides the
      * lock state of its positions: a door unlocked before the chunk was saved stays unlocked even
      * if the level's lock index was saved earlier, and a door whose chunk came back locked is
-     * locked again. A chunk from before the ledger held locks gets its entries copied in from the
-     * index.
+     * locked again. A chunk whose ledger is not marked as holding its locks gets its entries copied
+     * in from the index.
      */
     public static void onChunkLoad(ServerLevel level, LevelChunk chunk) {
         Map<Long, CompoundTag> entries = DungeonChunkLedger.lockEntries(chunk);

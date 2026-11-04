@@ -20,11 +20,6 @@ public final class MechanicsGameTest {
     }
 
     @GameTest
-    public void legacyDatapackFunctionsAreGone(GameTestHelper helper) {
-        MechanicsGameTests.legacyDatapackFunctionsAreGone(helper);
-    }
-
-    @GameTest
     public void guardianNameTagsAreOffUntilTheGameRuleShowsThem(GameTestHelper helper) {
         MechanicsGameTests.guardianNameTagsAreOffUntilTheGameRuleShowsThem(helper);
     }

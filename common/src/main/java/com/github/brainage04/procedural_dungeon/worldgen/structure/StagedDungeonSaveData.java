@@ -25,10 +25,6 @@ import net.minecraft.world.level.saveddata.SavedDataType;
 /**
  * Staged dungeon jobs of one level. Each job's layout is encoded once per save, through {@link
  * StagedDungeonJob#CODEC}; placing a piece only moves the job's cursor and marks this data dirty.
- *
- * <p>Format 2 (r61) replaces format 1's {@code pending_jobs} (the remaining pieces of each job,
- * re-encoded after every placement). Format 1 jobs are migrated on load and resume as after an
- * unclean shutdown.
  */
 public class StagedDungeonSaveData extends SavedData {
     static final int FORMAT_VERSION = 2;
@@ -75,42 +71,32 @@ public class StagedDungeonSaveData extends SavedData {
     /** Whether the last save was the final save of a clean stop. */
     private final boolean loadedAfterCleanShutdown;
 
-    private final int migratedLegacyJobs;
     private boolean stopping;
-    private boolean legacyTicketsReleased;
     int jobCursor;
 
     public StagedDungeonSaveData() {
         this.loadedAfterCleanShutdown = true;
-        this.migratedLegacyJobs = 0;
-        this.legacyTicketsReleased = true;
     }
 
     private StagedDungeonSaveData(
             List<Long> completedStartChunks,
             List<StagedDungeonJob> jobs,
             List<UnreadableJob> unreadableJobs,
-            boolean cleanShutdown,
-            int migratedLegacyJobs) {
+            boolean cleanShutdown) {
         this.completedStartChunks.addAll(completedStartChunks);
         for (StagedDungeonJob job : jobs) {
             this.jobs.putIfAbsent(job.id, job);
         }
         this.unreadableJobs.addAll(unreadableJobs);
         this.loadedAfterCleanShutdown = cleanShutdown;
-        this.migratedLegacyJobs = migratedLegacyJobs;
-        this.legacyTicketsReleased = migratedLegacyJobs == 0;
         if (!cleanShutdown) {
             this.jobs.values().forEach(StagedDungeonJob::rewindForUncleanShutdown);
-        }
-        if (!cleanShutdown || migratedLegacyJobs > 0) {
             // The next save must not claim a clean shutdown.
             setDirty();
         }
     }
 
     private static <T> StagedDungeonSaveData decode(Dynamic<T> input) {
-        int version = input.get("format_version").asInt(1);
         List<Long> completed =
                 input.get("completed_start_chunks").asList(chunk -> chunk.asLong(0L));
         List<StagedDungeonJob> jobs = new ArrayList<>();
@@ -130,30 +116,12 @@ public class StagedDungeonSaveData extends SavedData {
                                     .getValue(),
                             entry.get("error").asString("")));
         }
-        int migrated = 0;
-        for (Dynamic<T> entry : input.get("pending_jobs").asList(Function.identity())) {
-            DataResult<StagedDungeonJob> legacy = StagedDungeonJob.fromLegacy(entry);
-            if (legacy.isSuccess()) {
-                jobs.add(legacy.getOrThrow());
-                migrated++;
-            } else {
-                unreadable.add(UnreadableJob.of(entry, legacy.error().orElseThrow().message()));
-            }
-        }
         for (UnreadableJob job : unreadable) {
             ProceduralDungeon.LOGGER.error(
                     "Kept an unreadable staged dungeon job as failed: {}", job.error());
         }
-        if (migrated > 0) {
-            ProceduralDungeon.LOGGER.warn(
-                    "Migrated {} staged dungeon job(s) from format {} to format {}.",
-                    migrated,
-                    version,
-                    FORMAT_VERSION);
-        }
-        // Format 1 had no shutdown flag; its jobs resume like after an unclean stop.
-        boolean clean = version >= FORMAT_VERSION && input.get("clean_shutdown").asBoolean(false);
-        return new StagedDungeonSaveData(completed, jobs, unreadable, clean, migrated);
+        boolean clean = input.get("clean_shutdown").asBoolean(false);
+        return new StagedDungeonSaveData(completed, jobs, unreadable, clean);
     }
 
     private <T> DataResult<T> encode(DynamicOps<T> ops, T prefix) {
@@ -207,10 +175,6 @@ public class StagedDungeonSaveData extends SavedData {
         }
     }
 
-    LongSet completedStartChunks() {
-        return completedStartChunks;
-    }
-
     Map<UUID, StagedDungeonJob> jobs() {
         return jobs;
     }
@@ -225,19 +189,6 @@ public class StagedDungeonSaveData extends SavedData {
 
     boolean loadedAfterCleanShutdown() {
         return loadedAfterCleanShutdown;
-    }
-
-    int migratedLegacyJobs() {
-        return migratedLegacyJobs;
-    }
-
-    /** Whether the migrated jobs' leaked FORCED tickets still need releasing; true only once. */
-    boolean takeLegacyTicketRelease() {
-        if (legacyTicketsReleased) {
-            return false;
-        }
-        legacyTicketsReleased = true;
-        return true;
     }
 
     /**

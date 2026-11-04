@@ -89,8 +89,7 @@ public final class DungeonElites {
 
     /**
      * Counts one loot kill for {@code spawner} in {@code dimension} and answers whether it still
-     * pays. An elite whose spawner is unknown (a mark from before spawners were recorded) pays
-     * nothing extra.
+     * pays. An elite whose mark names no spawner pays nothing extra.
      *
      * <p>An embedder may open a fresh dimension for every run, so a level's budget is dropped as
      * soon as another level starts one and the first no longer exists. Public for the tests.

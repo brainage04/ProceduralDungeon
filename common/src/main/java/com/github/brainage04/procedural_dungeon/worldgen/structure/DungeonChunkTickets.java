@@ -2,7 +2,6 @@ package com.github.brainage04.procedural_dungeon.worldgen.structure;
 
 import com.github.brainage04.procedural_dungeon.ProceduralDungeon;
 import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
-import it.unimi.dsi.fastutil.longs.LongSet;
 import java.util.IdentityHashMap;
 import java.util.Map;
 import net.minecraft.resources.ResourceKey;
@@ -28,12 +27,6 @@ public final class DungeonChunkTickets {
             new TicketType(TicketType.NO_TIMEOUT, TicketType.FLAG_LOADING);
 
     private static final int RADIUS = 0;
-
-    /**
-     * Vanilla {@code /forceload} uses level 31; PD before r61 added radius-1 FORCED tickets, which
-     * is level 32.
-     */
-    public static final int LEGACY_FORCED_TICKET_LEVEL = 32;
 
     private static final Map<ResourceKey<Level>, Long2IntOpenHashMap> REFERENCES =
             new IdentityHashMap<>();
@@ -75,31 +68,6 @@ public final class DungeonChunkTickets {
             }
         }
         return false;
-    }
-
-    /** Whether the chunk holds a forced ticket at the level PD used to add before r61. */
-    public static boolean hasLegacyForcedTicket(ServerLevel level, long chunk) {
-        for (Ticket ticket : ticketStorage(level).getTickets(chunk)) {
-            if (ticket.getType() == TicketType.FORCED
-                    && ticket.getTicketLevel() == LEGACY_FORCED_TICKET_LEVEL) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    /** Removes the radius-1 forced ticket PD added to {@code chunk} before r61. */
-    public static boolean releaseLegacyForcedTicket(ServerLevel level, long chunk) {
-        if (!hasLegacyForcedTicket(level, chunk)) {
-            return false;
-        }
-        level.getChunkSource().removeTicketWithRadius(TicketType.FORCED, ChunkPos.unpack(chunk), 1);
-        return true;
-    }
-
-    /** Chunks with any forced ticket; filter with {@link #hasLegacyForcedTicket}. */
-    public static LongSet forcedChunks(ServerLevel level) {
-        return level.getForceLoadedChunks();
     }
 
     /**

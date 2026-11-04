@@ -8,8 +8,6 @@ import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeon
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonGenerationManager.JobState;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonGenerationManager.JobView;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.DataResult;
-import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
@@ -17,7 +15,6 @@ import it.unimi.dsi.fastutil.longs.LongIterator;
 import it.unimi.dsi.fastutil.longs.LongLinkedOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -268,54 +265,6 @@ final class StagedDungeonJob {
                 failure.orElse(null),
                 skippedParts,
                 presenceBaselines.orElseGet(Long2LongOpenHashMap::new));
-    }
-
-    /**
-     * Converts a job saved before r61 ({@code pending_pieces}: only the pieces not yet placed). It
-     * has no markers, so it starts from the first remaining piece. The id is derived from the
-     * record, so a crash before the migrated data is saved migrates to the same id again.
-     */
-    static <T> DataResult<StagedDungeonJob> fromLegacy(Dynamic<T> tag) {
-        long startChunk = tag.get("start_chunk").asLong(0L);
-        LiquidSettings liquidSettings =
-                tag.get("liquid_settings")
-                        .read(LiquidSettings.CODEC)
-                        .result()
-                        .orElse(LiquidSettings.IGNORE_WATERLOGGING);
-        DungeonLockPlan lockPlan =
-                tag.get("lock_plan")
-                        .read(DungeonLockPlan.CODEC)
-                        .result()
-                        .orElse(DungeonLockPlan.EMPTY);
-        boolean tracked = tag.get("tracked").asBoolean(false);
-        return tag.get("pending_pieces")
-                .read(StagedDungeonPieceSpec.CODEC.listOf())
-                .flatMap(
-                        pieces -> {
-                            if (pieces.isEmpty()) {
-                                return DataResult.error(
-                                        () -> "Legacy staged dungeon job has no pending pieces");
-                            }
-                            BlockPos first = pieces.getFirst().position();
-                            String name =
-                                    "legacy:%d:%d:%d:%s"
-                                            .formatted(
-                                                    startChunk,
-                                                    pieces.size(),
-                                                    first.asLong(),
-                                                    tracked);
-                            UUID id = UUID.nameUUIDFromBytes(name.getBytes(StandardCharsets.UTF_8));
-                            return DataResult.success(
-                                    new StagedDungeonJob(
-                                            id,
-                                            ChunkPos.unpack(startChunk),
-                                            pieces,
-                                            liquidSettings,
-                                            lockPlan,
-                                            tracked,
-                                            false,
-                                            JobOptions.DEFAULT));
-                        });
     }
 
     JobState state() {

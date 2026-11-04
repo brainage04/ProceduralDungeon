@@ -266,13 +266,10 @@ public class FusedDungeonProcessor implements StructureProcessor {
             BlockPos rotPos = result.pos();
             result = applyRot(result, data.getRandom(result.pos()));
             if (result == null) {
-                // A rotted air cell used to be skipped, which left whatever the host world holds
-                // standing in the room:
-                // grey deepslate in a nether floor when the arena's world is deepslate. It now
-                // places the theme's own
-                // rubble, so the room keeps its theme's rock whatever world the dungeon is carved
-                // into, and becomes air
-                // for a theme that declares no ground.
+                // A rotted air cell places the theme's own rubble, so the room keeps its theme's
+                // rock whatever world the dungeon is carved into (skipping it would leave the host
+                // world's block, such as grey deepslate in a nether floor), and becomes air for a
+                // theme that declares no ground.
                 if (!wasAir) {
                     return null;
                 }

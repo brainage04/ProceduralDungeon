@@ -493,8 +493,7 @@ public final class LockGameTests {
         DungeonLockManager.isPuzzleLocked(nether, pos);
         DungeonLockManager.canBreak(player, nether, pos);
         DungeonLockManager.useBlock(player, nether, pos);
-        // Worlds that already held Nether lock data (from an older version) cannot show the
-        // difference.
+        // A world that already holds Nether lock data cannot show the difference.
         helper.assertTrue(
                 existed || nether.getDataStorage().get(DungeonLockSaveData.TYPE) == null,
                 "Reading locks must not create lock data in a dimension without dungeons");

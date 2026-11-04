@@ -9,16 +9,13 @@ import com.github.brainage04.procedural_dungeon.dungeon.DungeonTier;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonGenerationManager;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonGenerationManager.JobOptions;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonGenerationManager.JobView;
-import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonMarkerPiece;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonSaveData;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonVerifier;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
-import it.unimi.dsi.fastutil.longs.LongIterator;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.commands.CommandSourceStack;
@@ -29,18 +26,13 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.chunk.ChunkAccess;
-import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.dimension.DimensionType;
-import net.minecraft.world.level.levelgen.structure.BoundingBox;
-import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSettings;
 import net.minecraft.world.level.storage.LevelResource;
 
 /**
  * Operator and soak-test tools for staged dungeon jobs: {@code /dungeondebug
- * jobs|retry|cancel|releaseforced} and the crash-window helpers {@code
+ * jobs|retry|cancel} and the crash-window helpers {@code
  * build|saveprogress|savechunks|verify}.
  */
 public final class DungeonDebugCommand {
@@ -69,9 +61,6 @@ public final class DungeonDebugCommand {
                                                                         cancel(
                                                                                 context.getSource(),
                                                                                 job(context)))))
-                        .then(
-                                literal("releaseforced")
-                                        .executes(context -> releaseForced(context.getSource())))
                         .then(
                                 literal("build")
                                         .then(
@@ -174,44 +163,6 @@ public final class DungeonDebugCommand {
                 () -> Component.literal("Cancelled " + id + "; its chunk tickets are released."),
                 true);
         return 1;
-    }
-
-    /**
-     * Releases the level-32 FORCED tickets PD added before r61 inside current jobs and built
-     * natural dungeons; lists the other level-32 forced chunks for the operator.
-     */
-    private static int releaseForced(CommandSourceStack source) {
-        ServerLevel level = source.getLevel();
-        List<BoundingBox> known = new ArrayList<>(StagedDungeonGenerationManager.jobBounds(level));
-        LongIterator starts = StagedDungeonGenerationManager.completedStartChunks(level).iterator();
-        while (starts.hasNext()) {
-            ChunkPos pos = ChunkPos.unpack(starts.nextLong());
-            ChunkAccess chunk = level.getChunk(pos.x(), pos.z(), ChunkStatus.STRUCTURE_STARTS);
-            for (StructureStart start : chunk.getAllStarts().values()) {
-                if (start.isValid()
-                        && start.getPieces().stream()
-                                .anyMatch(StagedDungeonMarkerPiece.class::isInstance)) {
-                    known.add(start.getBoundingBox());
-                }
-            }
-        }
-        StagedDungeonGenerationManager.LegacyTicketReport report =
-                StagedDungeonGenerationManager.releaseLegacyForcedTickets(level, known);
-        source.sendSuccess(
-                () ->
-                        Component.literal(
-                                "Released %d PD forced ticket(s) inside %d known dungeon(s)."
-                                        .formatted(report.released(), known.size())),
-                true);
-        for (ChunkPos pos : report.unknown()) {
-            source.sendSuccess(
-                    () ->
-                            Component.literal(
-                                    "Level-32 forced ticket outside known dungeons (not released): chunk %d %d"
-                                            .formatted(pos.x(), pos.z())),
-                    false);
-        }
-        return report.released();
     }
 
     /** Schedules a dungeon whose record stays after completion, so {@code verify} can check it. */

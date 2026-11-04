@@ -4,9 +4,6 @@ import com.github.brainage04.procedural_dungeon.ProceduralDungeon;
 import com.github.brainage04.procedural_dungeon.lock.DungeonLockPlan;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import it.unimi.dsi.fastutil.longs.LongIterator;
-import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
-import it.unimi.dsi.fastutil.longs.LongSet;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Iterator;
@@ -437,57 +434,6 @@ public final class StagedDungeonGenerationManager {
         return dropped.size();
     }
 
-    /**
-     * Removes the radius-1 FORCED tickets PD added before r61 inside known dungeon bounds (natural
-     * starts and current jobs) and lists the other level-32 forced chunks, whose owner PD cannot
-     * prove.
-     */
-    public static LegacyTicketReport releaseLegacyForcedTickets(
-            ServerLevel level, List<BoundingBox> knownDungeons) {
-        LongSet forced = new LongOpenHashSet(DungeonChunkTickets.forcedChunks(level));
-        int released = 0;
-        List<ChunkPos> unknown = new ArrayList<>();
-        LongIterator iterator = forced.iterator();
-        while (iterator.hasNext()) {
-            long chunk = iterator.nextLong();
-            if (!DungeonChunkTickets.hasLegacyForcedTicket(level, chunk)) {
-                continue;
-            }
-            ChunkPos pos = ChunkPos.unpack(chunk);
-            boolean known = false;
-            for (BoundingBox box : knownDungeons) {
-                if (box.intersects(
-                        pos.getMinBlockX(),
-                        pos.getMinBlockZ(),
-                        pos.getMaxBlockX(),
-                        pos.getMaxBlockZ())) {
-                    known = true;
-                    break;
-                }
-            }
-            if (known) {
-                if (DungeonChunkTickets.releaseLegacyForcedTicket(level, chunk)) {
-                    released++;
-                }
-            } else {
-                unknown.add(pos);
-            }
-        }
-        return new LegacyTicketReport(released, unknown);
-    }
-
-    /** Bounds of the jobs of {@code level}, any state. */
-    public static List<BoundingBox> jobBounds(ServerLevel level) {
-        StagedDungeonSaveData data = existingData(level);
-        return data == null ? List.of() : data.jobList().stream().map(job -> job.bounds).toList();
-    }
-
-    /** Start chunks of the natural dungeons already built in {@code level}. */
-    public static LongSet completedStartChunks(ServerLevel level) {
-        StagedDungeonSaveData data = existingData(level);
-        return data == null ? new LongOpenHashSet() : data.completedStartChunks();
-    }
-
     public static void runServerTick(MinecraftServer server) {
         long start = nanoClock.getAsLong();
         long budgetNanos = budgetNanos(server);
@@ -499,9 +445,6 @@ public final class StagedDungeonGenerationManager {
             StagedDungeonSaveData data = existingData(level);
             if (data == null) {
                 continue;
-            }
-            if (data.takeLegacyTicketRelease()) {
-                releaseMigratedTickets(level, data);
             }
             if (hasBackgroundWork(data)) {
                 ACTIVE_LEVELS.add(level);
@@ -560,21 +503,6 @@ public final class StagedDungeonGenerationManager {
             }
         }
         return false;
-    }
-
-    /**
-     * Migrated jobs held radius-1 FORCED tickets that were saved with the world; release those
-     * inside their bounds.
-     */
-    private static void releaseMigratedTickets(ServerLevel level, StagedDungeonSaveData data) {
-        LegacyTicketReport report = releaseLegacyForcedTickets(level, jobBounds(level));
-        ProceduralDungeon.LOGGER.warn(
-                "Released {} forced chunk ticket(s) left by {} migrated staged dungeon job(s) in {}; {} other level-32 forced chunk(s) remain. "
-                        + "Run /dungeondebug releaseforced to release those inside built natural dungeons.",
-                report.released(),
-                data.migratedLegacyJobs(),
-                level.dimension().identifier(),
-                report.unknown().size());
     }
 
     static void progressed(ServerLevel level, StagedDungeonJob job) {
@@ -819,8 +747,6 @@ public final class StagedDungeonGenerationManager {
     public record Status(int jobs, int pendingPieces, int failedJobs) {
         static final Status EMPTY = new Status(0, 0, 0);
     }
-
-    public record LegacyTicketReport(int released, List<ChunkPos> unknown) {}
 
     /** Job events, called on the server thread after the change. */
     public interface StagedJobListener {
