@@ -23,8 +23,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
@@ -469,33 +467,6 @@ public final class PuzzleWrongAnswerGameTests {
         helper.assertTrue(
                 before.equals(after) && after.tier() == 3 && after.theme().equals("sculk"),
                 "A saved room must keep its tier, theme and button: " + after);
-
-        // Data saved before the wrong-answer control existed has none of the new fields.
-        CompoundTag old = ((CompoundTag) saved).copy();
-        old.remove("wrong_answer_waves");
-        old.remove("submitted_chests");
-        old.remove("format_version");
-        ListTag rooms = old.getListOrEmpty("rooms");
-        for (int i = 0; i < rooms.size(); i++) {
-            CompoundTag entry = rooms.getCompoundOrEmpty(i);
-            entry.remove("puzzle_tier");
-            entry.remove("puzzle_theme");
-            entry.remove("submit");
-        }
-        DungeonLockSaveData legacy =
-                DungeonLockSaveData.CODEC.parse(NbtOps.INSTANCE, old).getOrThrow();
-        DungeonLockSaveData.PuzzleRoom legacyRoom =
-                legacy.puzzleRooms().stream()
-                        .filter(candidate -> candidate.chest() == chest)
-                        .findFirst()
-                        .orElseThrow();
-        helper.assertTrue(
-                legacy.waveTime(chest) == 0L
-                        && legacyRoom.submit().isEmpty()
-                        && !legacy.isSubmitted(chest)
-                        && legacy.isPuzzleLocked(chest),
-                "Older lock data must load with its chest still held shut and no button: "
-                        + legacyRoom);
     }
 
     // ---- a right answer ---------------------------------------------------------------------

@@ -17,7 +17,6 @@ import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeon
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonPieceSpec;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.VariantSinglePoolElement;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.serialization.JsonOps;
 import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
@@ -115,8 +114,8 @@ public final class LockGameTests {
                         "lock_reads_do_not_create_lock_data",
                         LockGameTests::lockReadsDoNotCreateLockData),
                 new DungeonGameTestSuite.TestCase(
-                        "lock_data_is_versioned_and_old_records_load",
-                        LockGameTests::lockDataIsVersionedAndOldRecordsLoad),
+                        "lock_data_is_versioned_and_round_trips",
+                        LockGameTests::lockDataIsVersionedAndRoundTrips),
                 new DungeonGameTestSuite.TestCase(
                         "lock_plans_apply_by_chunk", LockGameTests::lockPlansApplyByChunk),
                 new DungeonGameTestSuite.TestCase(
@@ -505,34 +504,30 @@ public final class LockGameTests {
     }
 
     /**
-     * P09: lock data carries PD's own format version under a neutral datafix type, and old records
-     * load.
+     * P09: lock data carries PD's own format version under a neutral datafix type, and its locks
+     * survive a save and a load.
      */
-    public static void lockDataIsVersionedAndOldRecordsLoad(GameTestHelper helper) {
+    public static void lockDataIsVersionedAndRoundTrips(GameTestHelper helper) {
         helper.assertTrue(
                 DungeonLockSaveData.TYPE.dataFixType() != DataFixTypes.SAVED_DATA_MAP_DATA,
                 "Lock data must not claim the vanilla map datafix type");
         long chest = new BlockPos(1, 2, 3).asLong();
         long door = new BlockPos(4, 5, 6).asLong();
-        JsonObject old =
-                JsonParser.parseString(
-                                "{\"locked_chests\":["
-                                        + chest
-                                        + "],\"key_doors\":[{\"pos\":"
-                                        + door
-                                        + ",\"key\":\"boss_key\"}],\"key_source_chests\":[],\"puzzle_chests\":[]}")
-                        .getAsJsonObject();
+        DungeonLockSaveData data = new DungeonLockSaveData();
+        data.addLockedChest(chest);
+        data.addLockedDoor(door, DungeonKeyType.BOSS);
         var codec = DungeonLockSaveData.CODEC;
-        DungeonLockSaveData loaded = codec.parse(JsonOps.INSTANCE, old).getOrThrow();
+        JsonObject saved = codec.encodeStart(JsonOps.INSTANCE, data).getOrThrow().getAsJsonObject();
+        helper.assertTrue(
+                saved.has("format_version")
+                        && saved.get("format_version").getAsInt()
+                                == DungeonLockSaveData.FORMAT_VERSION,
+                "Saved lock data must record its format version: " + saved);
+        DungeonLockSaveData loaded = codec.parse(JsonOps.INSTANCE, saved).getOrThrow();
         helper.assertTrue(
                 loaded.requiredKey(chest).orElseThrow() == DungeonKeyType.RUSTED
                         && loaded.requiredKey(door).orElseThrow() == DungeonKeyType.BOSS,
-                "A record without a format version must load its locks");
-        JsonObject saved =
-                codec.encodeStart(JsonOps.INSTANCE, loaded).getOrThrow().getAsJsonObject();
-        helper.assertTrue(
-                saved.has("format_version") && saved.get("format_version").getAsInt() >= 1,
-                "Saved lock data must record its format version: " + saved);
+                "Saved lock data must load its locks");
         helper.succeed();
     }
 

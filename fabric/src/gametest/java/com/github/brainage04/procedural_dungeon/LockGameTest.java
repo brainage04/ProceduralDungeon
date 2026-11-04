@@ -41,8 +41,8 @@ public final class LockGameTest {
     }
 
     @GameTest(maxTicks = 100)
-    public void lockDataIsVersionedAndOldRecordsLoad(GameTestHelper helper) {
-        LockGameTests.lockDataIsVersionedAndOldRecordsLoad(helper);
+    public void lockDataIsVersionedAndRoundTrips(GameTestHelper helper) {
+        LockGameTests.lockDataIsVersionedAndRoundTrips(helper);
     }
 
     @GameTest(maxTicks = 100)

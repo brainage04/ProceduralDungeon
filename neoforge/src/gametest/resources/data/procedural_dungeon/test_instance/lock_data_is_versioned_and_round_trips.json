@@ -3,5 +3,5 @@
   "structure":"minecraftmodconventions:empty",
   "max_ticks": 100,
   "type": "minecraft:function",
-  "function": "procedural_dungeon:lock_data_is_versioned_and_old_records_load"
+  "function": "procedural_dungeon:lock_data_is_versioned_and_round_trips"
 }

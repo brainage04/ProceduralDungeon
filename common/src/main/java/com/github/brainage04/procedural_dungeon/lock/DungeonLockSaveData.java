@@ -31,10 +31,9 @@ import net.minecraft.world.level.saveddata.SavedDataType;
  * which are saved with the blocks and win on chunk load; rooms, finished encounters and boss-key
  * records live only here.
  *
- * <p>Format versions: 0 (no {@code format_version} field) held only chests, doors, key sources and
- * puzzle chests; 1 adds protected rooms, encounter chests and boss-key records; 2 adds a puzzle
- * room's tier, theme and submit button, and each room's wrong-answer cooldown. Older data loads
- * unchanged.
+ * <p>Every save records {@link #FORMAT_VERSION} as {@code format_version} for a later change to
+ * branch on; nothing reads it yet. A save leaves out a field that holds its default value, so an
+ * absent field loads as that default.
  */
 public class DungeonLockSaveData extends SavedData {
     public static final int FORMAT_VERSION = 2;
@@ -239,9 +238,6 @@ public class DungeonLockSaveData extends SavedData {
                         this.puzzleChests,
                         this.encounterChests)) {
             set.forEach((long pos) -> index(pos));
-        }
-        if (formatVersion < FORMAT_VERSION) {
-            setDirty();
         }
     }
 
