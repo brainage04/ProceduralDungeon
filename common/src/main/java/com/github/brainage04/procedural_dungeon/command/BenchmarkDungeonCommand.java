@@ -18,6 +18,7 @@ import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Random;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.commands.CommandSourceStack;
@@ -25,6 +26,7 @@ import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -517,7 +519,7 @@ public class BenchmarkDungeonCommand {
         return StagedDungeonLayoutCompiler.compile(
                 generationContext,
                 pool,
-                Optional.of(net.minecraft.resources.Identifier.withDefaultNamespace("start")),
+                Optional.of(Identifier.withDefaultNamespace("start")),
                 sample.tier.size,
                 pos,
                 Optional.empty(),
@@ -628,7 +630,7 @@ public class BenchmarkDungeonCommand {
 
     private static List<GenerationSample> tierFiveSamples(int samples, long seed) {
         List<DungeonTheme> themes = new ArrayList<>(List.of(DungeonTheme.values()));
-        Collections.shuffle(themes, new java.util.Random(seed ^ DungeonTier.TIER_5.tier));
+        Collections.shuffle(themes, new Random(seed ^ DungeonTier.TIER_5.tier));
 
         List<GenerationSample> generationSamples = new ArrayList<>(samples);
         for (int i = 0; i < samples; i++) {

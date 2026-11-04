@@ -12,6 +12,7 @@ import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonPuzzle
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonPuzzleRooms.Puzzle;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedPlacementContext;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -528,7 +529,7 @@ public final class PuzzleWrongAnswerGameTests {
                                     }
                                     long pressedAt = level.getGameTime();
                                     long[] openedAfter = new long[rooms.size()];
-                                    java.util.Arrays.fill(openedAfter, -1L);
+                                    Arrays.fill(openedAfter, -1L);
                                     awaitJudging(helper, level, rooms, pressedAt, openedAfter);
                                 }));
     }

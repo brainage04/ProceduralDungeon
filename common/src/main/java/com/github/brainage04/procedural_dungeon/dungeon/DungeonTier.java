@@ -3,6 +3,7 @@ package com.github.brainage04.procedural_dungeon.dungeon;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import java.util.Random;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
@@ -102,7 +103,7 @@ public enum DungeonTier {
         return weightedTiers;
     }
 
-    public DungeonTier randomLootTier(java.util.Random random) {
+    public DungeonTier randomLootTier(Random random) {
         int[] weights = LOOT_TIER_WEIGHTS[ordinal()];
         int total = 0;
         for (int weight : weights) {

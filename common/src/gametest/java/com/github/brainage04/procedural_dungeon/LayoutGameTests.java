@@ -25,6 +25,7 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
@@ -796,7 +797,7 @@ public final class LayoutGameTests {
         if (theme >= themes) {
             String rates =
                     "failed plans per 2000 on floors 1-5: "
-                            + java.util.Arrays.toString(failed)
+                            + Arrays.toString(failed)
                             + " in "
                             + (System.nanoTime() - started) / 1_000_000
                             + " ms";

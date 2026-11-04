@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.LevelReader;
@@ -86,7 +87,7 @@ public class IncludeProcessorListProcessor implements StructureProcessor {
     }
 
     private static void flatten(
-            net.minecraft.core.Registry<StructureProcessorList> registry,
+            Registry<StructureProcessorList> registry,
             ResourceKey<StructureProcessorList> processorList,
             Deque<ResourceKey<StructureProcessorList>> stack,
             List<StructureProcessor> output) {

@@ -11,8 +11,12 @@ import com.github.brainage04.procedural_dungeon.worldgen.structure.PuzzleClue.Cl
 import com.github.brainage04.procedural_dungeon.worldgen.structure.SignText;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.VariantSinglePoolElement;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Random;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.locks.LockSupport;
 import net.minecraft.core.BlockPos;
@@ -21,24 +25,31 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.CopperBulbBlock;
 import net.minecraft.world.level.block.LeverBlock;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.entity.BarrelBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.ChiseledBookShelfBlockEntity;
 import net.minecraft.world.level.block.entity.CrafterBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.pools.StructurePoolElement;
 import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
@@ -46,6 +57,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSetting
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -77,7 +89,7 @@ public final class PuzzleLadderGameTests {
     static final int OPEN_TICKS = 300;
 
     private static final AtomicInteger SLOTS = new AtomicInteger();
-    private static final int RUN_X = 15360 + 1024 * new java.util.Random().nextInt(2048);
+    private static final int RUN_X = 15360 + 1024 * new Random().nextInt(2048);
 
     private PuzzleLadderGameTests() {}
 
@@ -243,7 +255,7 @@ public final class PuzzleLadderGameTests {
                                                         box.maxZ())) {
                                             if (level.getBlockState(pos)
                                                     .getFluidState()
-                                                    .is(net.minecraft.tags.FluidTags.LAVA)) {
+                                                    .is(FluidTags.LAVA)) {
                                                 lava++;
                                             }
                                         }
@@ -277,12 +289,12 @@ public final class PuzzleLadderGameTests {
      * the server.
      */
     public static void answerDrawRefusesAnImpossibleRequest(GameTestHelper helper) {
-        java.util.Random random = new java.util.Random(7);
+        Random random = new Random(7);
         int[] fits = PuzzleClue.drawAnswers(random, 4, 2);
         helper.assertTrue(
-                java.util.Arrays.stream(fits).sum() >= 2 && java.util.Arrays.stream(fits).sum() < 4,
+                Arrays.stream(fits).sum() >= 2 && Arrays.stream(fits).sum() < 4,
                 "A draw of 2 or more ones in 4 controls must not be all on: "
-                        + java.util.Arrays.toString(fits));
+                        + Arrays.toString(fits));
         helper.assertTrue(
                 PuzzleClue.drawAnswers(random, 1, 1)[0] == 1,
                 "A single control that must be on is on");
@@ -292,8 +304,7 @@ public final class PuzzleLadderGameTests {
                     new Thread(
                             () -> {
                                 try {
-                                    PuzzleClue.drawAnswers(
-                                            new java.util.Random(1), request[0], request[1]);
+                                    PuzzleClue.drawAnswers(new Random(1), request[0], request[1]);
                                     outcome.add("drew");
                                 } catch (IllegalArgumentException refused) {
                                     outcome.add("refused");
@@ -329,7 +340,7 @@ public final class PuzzleLadderGameTests {
     public static void answersAndCluesVary(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         List<String> faults = new ArrayList<>();
-        java.util.Set<PuzzleClue.Kind> kinds = java.util.EnumSet.noneOf(PuzzleClue.Kind.class);
+        Set<PuzzleClue.Kind> kinds = EnumSet.noneOf(PuzzleClue.Kind.class);
         boolean anchorOn = false;
         boolean anchorOff = false;
         int rooms = 0;
@@ -339,16 +350,15 @@ public final class PuzzleLadderGameTests {
                 List<Lane> clued = reading.lanes().stream().filter(lane -> !fixed(lane)).toList();
                 int[] answers = new int[clued.size()];
                 for (int i = 0; i < answers.length; i++) answers[i] = clued.get(i).value();
-                String label = puzzle + " tier " + tier + " " + java.util.Arrays.toString(answers);
+                String label = puzzle + " tier " + tier + " " + Arrays.toString(answers);
                 rooms++;
-                int ones = java.util.Arrays.stream(answers).sum();
+                int ones = Arrays.stream(answers).sum();
                 if (answers.length >= 2 && (ones == answers.length || ones == 0)) {
                     faults.add(label + " has every control the same");
                 }
                 List<int[]> solutions =
                         PuzzleClue.solutions(reading.clue(), answers.length, reading.domain());
-                if (solutions.size() != 1
-                        || !java.util.Arrays.equals(solutions.getFirst(), answers)) {
+                if (solutions.size() != 1 || !Arrays.equals(solutions.getFirst(), answers)) {
                     faults.add(label + " has " + solutions.size() + " answers from its clue");
                 }
                 for (Clause clause : reading.clue()) {
@@ -363,7 +373,7 @@ public final class PuzzleLadderGameTests {
         helper.assertTrue(rooms == 4 * MACHINES.size(), "Every machine room must be read");
         helper.assertTrue(faults.isEmpty(), "Rooms with a poor answer: " + faults);
         helper.assertTrue(
-                kinds.equals(java.util.EnumSet.allOf(PuzzleClue.Kind.class)),
+                kinds.equals(EnumSet.allOf(PuzzleClue.Kind.class)),
                 "The shipped clues must use every kind of statement, but only use " + kinds);
         helper.assertTrue(
                 anchorOn && anchorOff, "An anchor must name both answers somewhere: " + kinds);
@@ -441,8 +451,8 @@ public final class PuzzleLadderGameTests {
                 BlockPos.betweenClosed(
                         box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
             BlockState state = level.getBlockState(pos);
-            if (state.getFluidState().is(net.minecraft.tags.FluidTags.LAVA)) lava++;
-            if (state.is(net.minecraft.tags.BlockTags.FIRE)) fire++;
+            if (state.getFluidState().is(FluidTags.LAVA)) lava++;
+            if (state.is(BlockTags.FIRE)) fire++;
         }
         StringBuilder lanes = new StringBuilder();
         for (Lane lane : read(level, room.puzzle().template(room.tier())).lanes()) {
@@ -586,7 +596,7 @@ public final class PuzzleLadderGameTests {
                         && info.pos().getX() <= width - 2
                         && info.pos().getZ() >= 3
                         && info.pos().getZ() <= 9
-                        && !info.state().is(net.minecraft.world.level.block.Blocks.LAVA)) {
+                        && !info.state().is(Blocks.LAVA)) {
                     stones++;
                 }
             }
@@ -618,7 +628,7 @@ public final class PuzzleLadderGameTests {
                             + solutions.size()
                             + " answers from its clue");
             helper.assertTrue(
-                    java.util.Arrays.equals(solutions.getFirst(), answers),
+                    Arrays.equals(solutions.getFirst(), answers),
                     puzzle + " tier " + tier + " does not answer its own clue");
         }
         StructureTemplate template =
@@ -736,30 +746,19 @@ public final class PuzzleLadderGameTests {
     public static void targetsRoomDoesNotBurn(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         // Fire only spreads and burns near a player; the mock player stands at the world origin.
-        int spreadBefore =
-                level.getGameRules()
-                        .get(
-                                net.minecraft.world.level.gamerules.GameRules
-                                        .FIRE_SPREAD_RADIUS_AROUND_PLAYER);
-        level.getGameRules()
-                .set(
-                        net.minecraft.world.level.gamerules.GameRules
-                                .FIRE_SPREAD_RADIUS_AROUND_PLAYER,
-                        -1,
-                        level.getServer());
+        int spreadBefore = level.getGameRules().get(GameRules.FIRE_SPREAD_RADIUS_AROUND_PLAYER);
+        level.getGameRules().set(GameRules.FIRE_SPREAD_RADIUS_AROUND_PLAYER, -1, level.getServer());
         Placed room = place(helper, Puzzle.TARGETS, 2, DungeonTheme.NETHER_FORTRESS);
         BlockPos control = room.origin().offset(0, 40, 0);
         for (int dx = -1; dx <= 1; dx++) {
             for (int dz = -1; dz <= 1; dz++) {
                 for (int dy = -1; dy <= 2; dy++) {
                     level.setBlockAndUpdate(
-                            control.offset(dx, dy, dz),
-                            net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+                            control.offset(dx, dy, dz), Blocks.AIR.defaultBlockState());
                 }
             }
         }
-        level.setBlockAndUpdate(
-                control, net.minecraft.world.level.block.Blocks.TARGET.defaultBlockState());
+        level.setBlockAndUpdate(control, Blocks.TARGET.defaultBlockState());
         waitTicking(
                 helper,
                 List.of(room),
@@ -770,10 +769,7 @@ public final class PuzzleLadderGameTests {
                                     BlockPos target = room.at(2, 3, 11);
                                     BlockPos fire = room.at(2, 3, 10);
                                     helper.assertTrue(
-                                            level.getBlockState(target)
-                                                    .is(
-                                                            net.minecraft.world.level.block.Blocks
-                                                                    .TARGET),
+                                            level.getBlockState(target).is(Blocks.TARGET),
                                             "The room must hold a target at "
                                                     + target
                                                     + ", has "
@@ -788,16 +784,11 @@ public final class PuzzleLadderGameTests {
                                         burn(level, controlFire, random);
                                     }
                                     boolean controlBurnt =
-                                            !level.getBlockState(control)
-                                                    .is(
-                                                            net.minecraft.world.level.block.Blocks
-                                                                    .TARGET);
+                                            !level.getBlockState(control).is(Blocks.TARGET);
                                     if (!controlBurnt) {
                                         level.getGameRules()
                                                 .set(
-                                                        net.minecraft.world.level.gamerules
-                                                                .GameRules
-                                                                .FIRE_SPREAD_RADIUS_AROUND_PLAYER,
+                                                        GameRules.FIRE_SPREAD_RADIUS_AROUND_PLAYER,
                                                         spreadBefore,
                                                         level.getServer());
                                     }
@@ -806,14 +797,10 @@ public final class PuzzleLadderGameTests {
                                             "The control target must burn, or this test sees"
                                                     + " nothing");
                                     boolean standing =
-                                            level.getBlockState(target)
-                                                    .is(
-                                                            net.minecraft.world.level.block.Blocks
-                                                                    .TARGET);
+                                            level.getBlockState(target).is(Blocks.TARGET);
                                     level.getGameRules()
                                             .set(
-                                                    net.minecraft.world.level.gamerules.GameRules
-                                                            .FIRE_SPREAD_RADIUS_AROUND_PLAYER,
+                                                    GameRules.FIRE_SPREAD_RADIUS_AROUND_PLAYER,
                                                     spreadBefore,
                                                     level.getServer());
                                     room.release();
@@ -827,8 +814,7 @@ public final class PuzzleLadderGameTests {
     /** Lights {@code pos} if it is air and ticks the fire there once, as the game would. */
     private static void burn(ServerLevel level, BlockPos pos, RandomSource random) {
         if (level.getBlockState(pos).isAir()) {
-            level.setBlockAndUpdate(
-                    pos, net.minecraft.world.level.block.Blocks.FIRE.defaultBlockState());
+            level.setBlockAndUpdate(pos, Blocks.FIRE.defaultBlockState());
         }
         level.getBlockState(pos).tick(level, pos, random);
     }
@@ -910,7 +896,7 @@ public final class PuzzleLadderGameTests {
         BoundingBox box = room.box();
         for (int x = box.minX() >> 4; x <= box.maxX() >> 4; x++) {
             for (int z = box.minZ() >> 4; z <= box.maxZ() >> 4; z++) {
-                long chunk = net.minecraft.world.level.ChunkPos.pack(x, z);
+                long chunk = ChunkPos.pack(x, z);
                 if (!level.shouldTickBlocksAt(chunk)
                         || !level.isPositionTickingWithEntitiesLoaded(chunk)
                         || !level.isPositionEntityTicking(
@@ -985,10 +971,7 @@ public final class PuzzleLadderGameTests {
                                 boolean blocks = true;
                                 for (int x = minX; x <= maxX; x++) {
                                     for (int z = minZ; z <= maxZ; z++) {
-                                        blocks &=
-                                                level.shouldTickBlocksAt(
-                                                        net.minecraft.world.level.ChunkPos.pack(
-                                                                x, z));
+                                        blocks &= level.shouldTickBlocksAt(ChunkPos.pack(x, z));
                                     }
                                 }
                                 boolean ready = ticking(level, room);
@@ -1035,7 +1018,7 @@ public final class PuzzleLadderGameTests {
                             .useWithoutItem(
                                     level,
                                     player,
-                                    new net.minecraft.world.phys.BlockHitResult(
+                                    new BlockHitResult(
                                             Vec3.atCenterOf(room.at(5, 3, 10)),
                                             Direction.UP,
                                             room.at(5, 3, 10),
@@ -1063,10 +1046,7 @@ public final class PuzzleLadderGameTests {
             return;
         }
         state.useWithoutItem(
-                level,
-                player,
-                new net.minecraft.world.phys.BlockHitResult(
-                        Vec3.atCenterOf(pos), Direction.UP, pos, false));
+                level, player, new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false));
     }
 
     /** A bookshelf room solved by a player who owns nothing: the room supplies its books. */
@@ -1087,10 +1067,7 @@ public final class PuzzleLadderGameTests {
                                     room.box().maxY(),
                                     room.box().maxZ())) {
                         BlockEntity entity = level.getBlockEntity(pos);
-                        if (entity
-                                instanceof
-                                net.minecraft.world.level.block.entity.BarrelBlockEntity
-                                        container) {
+                        if (entity instanceof BarrelBlockEntity container) {
                             for (int slot = 0; slot < container.getContainerSize(); slot++) {
                                 if (container.getItem(slot).is(Items.BOOK)) {
                                     barrel = pos.immutable();
@@ -1236,7 +1213,7 @@ public final class PuzzleLadderGameTests {
                         .orElseThrow(
                                 () ->
                                         helper.assertionException(
-                                                net.minecraft.network.chat.Component.literal(
+                                                Component.literal(
                                                         "The tier "
                                                                 + tier
                                                                 + " room pool must offer "

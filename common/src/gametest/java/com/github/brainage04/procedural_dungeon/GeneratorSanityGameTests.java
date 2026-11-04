@@ -69,6 +69,7 @@ import net.minecraft.world.level.block.TripWireHookBlock;
 import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
 import net.minecraft.world.level.block.piston.PistonBaseBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -699,8 +700,7 @@ public final class GeneratorSanityGameTests {
                 continue;
             }
             if (state.getBlock() instanceof DoorBlock) {
-                if (state.getValue(DoorBlock.HALF)
-                        == net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER) {
+                if (state.getValue(DoorBlock.HALF) == DoubleBlockHalf.UPPER) {
                     // The upper half is the same door, and nothing stands on it.
                     continue;
                 }

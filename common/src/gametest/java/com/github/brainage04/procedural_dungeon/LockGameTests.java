@@ -18,6 +18,7 @@ import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeon
 import com.github.brainage04.procedural_dungeon.worldgen.structure.VariantSinglePoolElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.serialization.JsonOps;
 import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
 import java.util.ArrayList;
@@ -25,6 +26,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Random;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.LongConsumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -32,9 +34,11 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundSetCreativeModeSlotPacket;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.PermissionSet;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.Container;
@@ -775,7 +779,7 @@ public final class LockGameTests {
                                     level.getServer()
                                             .createCommandSourceStack()
                                             .withSuppressedOutput());
-        } catch (com.mojang.brigadier.exceptions.CommandSyntaxException exception) {
+        } catch (CommandSyntaxException exception) {
             throw helper.assertionException(
                     Component.literal("/clear must accept the player: " + exception.getMessage()));
         }
@@ -832,9 +836,7 @@ public final class LockGameTests {
                 "dungeon bosskey reissue %d %d %d"
                         .formatted(boss.door().getX(), boss.door().getY(), boss.door().getZ());
         var operator = server.createCommandSourceStack().withLevel(level).withSuppressedOutput();
-        var unprivileged =
-                operator.withPermission(
-                        net.minecraft.server.permissions.PermissionSet.NO_PERMISSIONS);
+        var unprivileged = operator.withPermission(PermissionSet.NO_PERMISSIONS);
         ServerPlayer player = survivalPlayer(helper);
         try {
             helper.assertTrue(
@@ -844,7 +846,7 @@ public final class LockGameTests {
             int result;
             try {
                 result = dispatcher.execute(command, operator);
-            } catch (com.mojang.brigadier.exceptions.CommandSyntaxException exception) {
+            } catch (CommandSyntaxException exception) {
                 throw helper.assertionException(
                         Component.literal(
                                 "The reissue command must accept a position: "
@@ -1182,9 +1184,7 @@ public final class LockGameTests {
     }
 
     private static StagedDungeonPieceSpec piece(
-            GameTestHelper helper,
-            StagedDungeonLayout layout,
-            net.minecraft.resources.Identifier template) {
+            GameTestHelper helper, StagedDungeonLayout layout, Identifier template) {
         return layout.pieces().stream()
                 .filter(
                         piece ->
@@ -1237,7 +1237,7 @@ public final class LockGameTests {
                 chunk -> level.setChunkForced(ChunkPos.getX(chunk), ChunkPos.getZ(chunk), forced));
     }
 
-    private static void forEachChunk(BoundingBox box, java.util.function.LongConsumer action) {
+    private static void forEachChunk(BoundingBox box, LongConsumer action) {
         for (int x = box.minX() >> 4; x <= box.maxX() >> 4; x++) {
             for (int z = box.minZ() >> 4; z <= box.maxZ() >> 4; z++) {
                 action.accept(ChunkPos.pack(x, z));

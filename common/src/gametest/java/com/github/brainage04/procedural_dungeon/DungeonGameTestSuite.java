@@ -62,6 +62,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.PermissionSet;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -637,9 +638,7 @@ public final class DungeonGameTestSuite {
         var server = helper.getLevel().getServer();
         var dispatcher = server.getCommands().getDispatcher();
         var unprivileged =
-                server.createCommandSourceStack()
-                        .withPermission(
-                                net.minecraft.server.permissions.PermissionSet.NO_PERMISSIONS);
+                server.createCommandSourceStack().withPermission(PermissionSet.NO_PERMISSIONS);
         for (String command :
                 List.of(
                         "generatedungeon",
@@ -4065,9 +4064,7 @@ public final class DungeonGameTestSuite {
                                 != null)
                         + ", forced="
                         + level.getForceLoadedChunks()
-                                .contains(
-                                        net.minecraft.world.level.ChunkPos.pack(
-                                                spawner.getX() >> 4, spawner.getZ() >> 4)));
+                                .contains(ChunkPos.pack(spawner.getX() >> 4, spawner.getZ() >> 4)));
         helper.runAfterDelay(1, () -> awaitEntityTicking(helper, level, spawner, action, deadline));
     }
 

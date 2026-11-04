@@ -5,3 +5,22 @@ plugins {
 multiLoaderModConventions {
 	fabricClientGameTests = false
 }
+
+// Inline fully-qualified type names. tools/fqn-imports.sh --write replaces every one that an import can
+// express; --check lists the ones left, and the strict lane fails on them.
+// See README "Inline type names" for the rebase recipe.
+def inlineFqnCheck = tasks.register('inlineFqnCheck', Exec) {
+	group = 'verification'
+	description = 'Fails on an inline fully-qualified type name that no local clash explains.'
+	commandLine 'bash', rootProject.file('tools/fqn-imports.sh').absolutePath, '--check'
+	// The tool compiles its parser with javac: use the JDK Gradle itself runs on, not whatever is on PATH.
+	environment 'FQN_JAVA', "${System.getProperty('java.home')}/bin/java"
+	environment 'FQN_JAVAC', "${System.getProperty('java.home')}/bin/javac"
+	// The check reads the whole tree, so any later change may change its answer.
+	outputs.upToDateWhen { false }
+}
+if (providers.gradleProperty('strictQuality').map(Boolean::parseBoolean).getOrElse(false)) {
+	allprojects { sub ->
+		sub.tasks.matching { it.name == 'check' }.configureEach { dependsOn inlineFqnCheck }
+	}
+}

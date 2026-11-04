@@ -18,7 +18,9 @@ import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonChunkL
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonChunkTickets;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.ModStructurePoolElementTypes;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.ModStructureTypes;
+import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonBoundsPiece;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonGenerationManager;
+import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonMarkerPiece;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonStructure;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.VariantSinglePoolElement;
 import com.mojang.serialization.MapCodec;
@@ -78,18 +80,12 @@ public final class ProceduralDungeonNeoForge {
             STAGED_DUNGEON_MARKER =
                     PIECES.register(
                             ModStructureTypes.STAGED_DUNGEON_MARKER_NAME,
-                            () ->
-                                    com.github.brainage04.procedural_dungeon.worldgen.structure
-                                                    .StagedDungeonMarkerPiece
-                                            ::new);
+                            () -> StagedDungeonMarkerPiece::new);
     private static final DeferredHolder<StructurePieceType, StructurePieceType>
             STAGED_DUNGEON_BOUNDS =
                     PIECES.register(
                             ModStructureTypes.STAGED_DUNGEON_BOUNDS_NAME,
-                            () ->
-                                    com.github.brainage04.procedural_dungeon.worldgen.structure
-                                                    .StagedDungeonBoundsPiece
-                                            ::new);
+                            () -> StagedDungeonBoundsPiece::new);
     private static final DeferredRegister<TicketType> TICKET_TYPES =
             DeferredRegister.create(Registries.TICKET_TYPE, ProceduralDungeon.MOD_ID);
     private static final DeferredRegister<AttachmentType<?>> ATTACHMENT_TYPES =

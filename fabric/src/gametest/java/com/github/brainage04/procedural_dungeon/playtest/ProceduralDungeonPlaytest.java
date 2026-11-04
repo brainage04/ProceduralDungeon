@@ -7,6 +7,7 @@ import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonTier;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.Arrays;
 import java.util.Optional;
 import net.fabricmc.api.ModInitializer;
@@ -127,7 +128,7 @@ public class ProceduralDungeonPlaytest implements ModInitializer {
 
     private static int run(
             CommandSourceStack source, Optional<String> theme, Optional<Integer> tier)
-            throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+            throws CommandSyntaxException {
         ServerPlayer player = source.getPlayerOrException();
         Optional<DungeonTheme> chosenTheme = theme.map(ProceduralDungeonPlaytest::theme);
         if (theme.isPresent() && chosenTheme.isEmpty()) {

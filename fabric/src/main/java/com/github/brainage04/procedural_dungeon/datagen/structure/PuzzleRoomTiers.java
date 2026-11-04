@@ -8,6 +8,7 @@ import com.github.brainage04.procedural_dungeon.worldgen.structure.PuzzleClue;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.PuzzleClue.Clause;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.SignText;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.nbt.CompoundTag;
@@ -216,7 +217,7 @@ final class PuzzleRoomTiers {
          */
         private static int[] costs(int[] answers, int extra) {
             int[] costs = new int[answers.length];
-            java.util.Arrays.fill(costs, 1);
+            Arrays.fill(costs, 1);
             for (int i = 0; i < answers.length && extra > 0; i++) {
                 if (answers[i] == 1) {
                     costs[i] = 2;
@@ -408,10 +409,9 @@ final class PuzzleRoomTiers {
             int[] answers = new int[clued.size()];
             for (int i = 0; i < answers.length; i++) answers[i] = clued.get(i);
             List<int[]> solutions = PuzzleClue.solutions(clue, answers.length, 2);
-            if (solutions.size() != 1 || !java.util.Arrays.equals(solutions.getFirst(), answers)) {
+            if (solutions.size() != 1 || !Arrays.equals(solutions.getFirst(), answers)) {
                 throw new IllegalStateException(
-                        "The drawn clue does not pin the answer "
-                                + java.util.Arrays.toString(answers));
+                        "The drawn clue does not pin the answer " + Arrays.toString(answers));
             }
             Plan plan = new Plan(List.copyOf(lanes), 2, clue);
             writeClue(lanes, clue, words);

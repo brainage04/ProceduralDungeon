@@ -1309,7 +1309,7 @@ public final class StagedJobGameTests {
     }
 
     private static List<StagedDungeonPieceSpec> pieces(
-            StagedDungeonLayout layout, net.minecraft.resources.Identifier template) {
+            StagedDungeonLayout layout, Identifier template) {
         return layout.pieces().stream()
                 .filter(
                         piece ->

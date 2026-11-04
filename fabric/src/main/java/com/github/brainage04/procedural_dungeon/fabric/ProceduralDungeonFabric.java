@@ -32,6 +32,7 @@ import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.level.chunk.LevelChunk;
 
 public final class ProceduralDungeonFabric implements ModInitializer {
@@ -94,7 +95,7 @@ public final class ProceduralDungeonFabric implements ModInitializer {
                         world instanceof ServerLevel level
                                 ? DungeonLockManager.useBlock(
                                         player, level, hitResult.getBlockPos(), hand)
-                                : net.minecraft.world.InteractionResult.PASS);
+                                : InteractionResult.PASS);
         PlayerBlockBreakEvents.BEFORE.register(
                 (world, player, pos, state, blockEntity) ->
                         !(world instanceof ServerLevel level)

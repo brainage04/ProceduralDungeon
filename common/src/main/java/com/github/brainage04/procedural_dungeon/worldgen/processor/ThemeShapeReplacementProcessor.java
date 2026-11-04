@@ -19,6 +19,7 @@ import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.block.state.properties.WallSide;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor;
@@ -179,9 +180,7 @@ public class ThemeShapeReplacementProcessor implements StructureProcessor {
     }
 
     private static <T extends Comparable<T>> BlockState copyProperty(
-            BlockState input,
-            BlockState output,
-            net.minecraft.world.level.block.state.properties.Property<T> property) {
+            BlockState input, BlockState output, Property<T> property) {
         if (input.hasProperty(property) && output.hasProperty(property)) {
             return output.setValue(property, input.getValue(property));
         }

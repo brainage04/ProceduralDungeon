@@ -3,6 +3,7 @@ package com.github.brainage04.procedural_dungeon.worldgen.structure;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
@@ -72,7 +73,7 @@ public record StagedPlacementContext(
      * Runs {@code placement} with this thread marked as placing a puzzle room's template, whether
      * or not a staged job runs it: the room's walls must not be rewritten into anything that flows.
      */
-    public static <T> T placingPuzzleTemplate(java.util.function.Supplier<T> placement) {
+    public static <T> T placingPuzzleTemplate(Supplier<T> placement) {
         PUZZLE_TEMPLATES.set(PUZZLE_TEMPLATES.get() + 1);
         try {
             return placement.get();

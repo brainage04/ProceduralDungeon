@@ -86,6 +86,39 @@ Other server-side mods can plan seeded dungeons, build them where they want with
 
 Dungeon items are made of vanilla items and components, so they work for unmodded clients. NeoForge installations use NeoForge without Fabric API.
 
+## Inline type names
+
+No Java source writes a type's package inline: write `ItemStack`, not
+`net.minecraft.world.item.ItemStack`. `tools/fqn-imports.sh --write` replaces every inline
+fully-qualified name that an import can express, across every source set of all three modules, and
+lists the names it keeps. `--check` does the same without writing and exits 1 if any name that an
+import could express is left. The rewrite is mechanical and idempotent: a second `--write` changes
+nothing. It parses with javac's own parser (no classpath, no type attribution), so it needs a JDK and
+nothing else.
+
+A name stays inline only where importing it would change what its simple name means in that file:
+another type already has that name there (an import, a type declared in the file, or one declared in
+the file's own package), two inline names share it, or a variable or type parameter shadows it. Both
+modes print those as `kept`/`FQN_KEPT` lines with the reason; the counts are in `FQN_SUMMARY`.
+
+`inlineFqnCheck` runs `--check`, and the strict quality lane (`-PstrictQuality=true check`) depends on
+it, so a new inline name with no clash fails the build; `:fabric:test` runs `InlineFqnCheckTest`, which
+proves the check fires on such a name, keeps a name a clash explains, and that a second `--write`
+changes nothing.
+
+After a rebase or merge brings an older branch together with this one, run the same recipe on your own
+branch first, so both sides carry identical text and the merge has nothing to resolve:
+
+```shell
+tools/fqn-imports.sh --write    # the same output on every branch that runs it
+./gradlew spotlessApply         # shorter names free horizontal space, so lines rejoin
+git commit -am 'Inline type names to imports'
+tools/fqn-imports.sh --check    # must report clashFree=0; the strict lane also checks it
+```
+
+Both steps are idempotent: a second `--write` changes nothing, and Spotless is a formatter.
+
+
 ## Documentation
 
 - [docs/GAMEPLAY.md](docs/GAMEPLAY.md) - structures, puzzle answers, rewards, enchantments, tiers and themes.

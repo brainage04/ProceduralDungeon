@@ -31,9 +31,8 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSetting
 import net.minecraft.world.level.storage.LevelResource;
 
 /**
- * Operator and soak-test tools for staged dungeon jobs: {@code /dungeondebug
- * jobs|retry|cancel} and the crash-window helpers {@code
- * build|saveprogress|savechunks|verify}.
+ * Operator and soak-test tools for staged dungeon jobs: {@code /dungeondebug jobs|retry|cancel} and
+ * the crash-window helpers {@code build|saveprogress|savechunks|verify}.
  */
 public final class DungeonDebugCommand {
     private DungeonDebugCommand() {}

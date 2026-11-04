@@ -8,6 +8,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.level.SpawnData;
 
 /**
  * The spawner block a dungeon room places: its mob cap, its delays, and the mob to spawn.
@@ -42,7 +43,7 @@ public final class DungeonSpawners {
     }
 
     /** The theme a spawner's spawn data names, or null for a spawner without one. */
-    public static DungeonTheme spawnerTheme(net.minecraft.world.level.SpawnData spawnData) {
+    public static DungeonTheme spawnerTheme(SpawnData spawnData) {
         if (spawnData == null) {
             return null;
         }

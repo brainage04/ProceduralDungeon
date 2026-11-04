@@ -28,6 +28,13 @@ publishing {
 	}
 }
 
+// InlineFqnCheckTest runs tools/fqn-imports.sh, which reads every source set: a change to either reruns it.
+tasks.named('test') {
+	systemProperty 'procedural_dungeon.repo_root', rootProject.projectDir.absolutePath
+	inputs.file(rootProject.file('tools/fqn-imports.sh')).withPathSensitivity(PathSensitivity.RELATIVE)
+	inputs.file(rootProject.file('tools/fqn/InlineFqn.java')).withPathSensitivity(PathSensitivity.RELATIVE)
+}
+
 // Playtest mode: `./gradlew :fabric:runPlaytest` launches a client that creates a fresh world and drops you into a random
 // dungeon with gear for its tier. Pass -PplaytestTheme=<theme> and/or -PplaytestTier=<1-5> to pick one. The playtest code
 // lives in the GameTest mod and only activates under this run's procedural_dungeon.playtest system property.
