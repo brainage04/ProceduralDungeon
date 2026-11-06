@@ -384,6 +384,11 @@ public final class ProceduralDungeonGameTest {
         DeadEndGameTests.placedFloorsHaveNoBlindDoorwayOrStub(helper);
     }
 
+    @GameTest(maxTicks = 2400)
+    public void dead_ends_staged_builds_have_no_blind_doorway_or_stub(GameTestHelper helper) {
+        DeadEndGameTests.stagedBuildsHaveNoBlindDoorwayOrStub(helper);
+    }
+
     @GameTest(maxTicks = 400)
     public void floor_liquids_only_where_templates_put_them(GameTestHelper helper) {
         FloorLiquidGameTests.liquidsOnlyWhereTemplatesPutThem(helper);

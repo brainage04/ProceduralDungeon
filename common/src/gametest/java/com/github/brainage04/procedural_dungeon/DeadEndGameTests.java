@@ -1,5 +1,7 @@
 package com.github.brainage04.procedural_dungeon;
 
+import com.github.brainage04.procedural_dungeon.api.BuildOptions;
+import com.github.brainage04.procedural_dungeon.api.DungeonHandle;
 import com.github.brainage04.procedural_dungeon.api.DungeonPlan;
 import com.github.brainage04.procedural_dungeon.api.DungeonRequest;
 import com.github.brainage04.procedural_dungeon.api.ProceduralDungeonApi;
@@ -24,6 +26,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -49,7 +53,10 @@ public final class DeadEndGameTests {
                         DeadEndGameTests::lockPlanPointsAtKeptPieces),
                 new DungeonGameTestSuite.TestCase(
                         "dead_ends_placed_floors_have_no_blind_doorway_or_stub",
-                        DeadEndGameTests::placedFloorsHaveNoBlindDoorwayOrStub));
+                        DeadEndGameTests::placedFloorsHaveNoBlindDoorwayOrStub),
+                new DungeonGameTestSuite.TestCase(
+                        "dead_ends_staged_builds_have_no_blind_doorway_or_stub",
+                        DeadEndGameTests::stagedBuildsHaveNoBlindDoorwayOrStub));
     }
 
     /**
@@ -212,8 +219,110 @@ public final class DeadEndGameTests {
     }
 
     /**
-     * One floor of every theme is carved into stone and placed, then read back block by block,
-     * without asking the generator which doorways it joined:
+     * One floor of every theme is carved into stone and placed, then read back by {@link
+     * #checkPieces}.
+     */
+    public static void placedFloorsHaveNoBlindDoorwayOrStub(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        List<String> faults = new ArrayList<>();
+        int passages = 0;
+        for (DungeonTheme theme : DungeonTheme.values()) {
+            DungeonTier tier = theme.ordinal() % 2 == 0 ? DungeonTier.TIER_1 : DungeonTier.TIER_2;
+            StagedDungeonLayout layout = PlacedFloors.placeFloor(level, theme, tier);
+            passages += checkPieces(level, theme, layout.pieces(), faults);
+        }
+        helper.assertTrue(
+                faults.isEmpty(),
+                faults.size() + " dead ends: " + faults.subList(0, Math.min(12, faults.size())));
+        helper.assertTrue(passages > 40, "Too few corridors and staircases placed: " + passages);
+        helper.succeed();
+    }
+
+    /**
+     * Dungeons built the way Dungeon Crawl and natural generation build them, planned through the
+     * API and placed by the staged job a part at a time, into stone carved round every piece: the
+     * job must close the same doorways and stubs as a whole-floor placement, read back by {@link
+     * #checkPieces}.
+     */
+    public static void stagedBuildsHaveNoBlindDoorwayOrStub(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        String[] themes = {"nether_wastes", "deepslate", "frozen"};
+        DungeonHandle[] built = new DungeonHandle[themes.length];
+        List<List<StagedDungeonPieceSpec>> placed = new ArrayList<>();
+        for (int i = 0; i < themes.length; i++) {
+            DungeonPlan plan =
+                    DungeonPlanner.planNow(
+                                    level.getServer(),
+                                    new DungeonRequest(themes[i], 2, 12, 7L + i, false))
+                            .orElseThrow();
+            BlockPos origin = new BlockPos(-20480 - i * 4096, 40, 20480);
+            BlockPos offset = origin.subtract(DungeonPlanner.CANONICAL_ORIGIN);
+            List<StagedDungeonPieceSpec> pieces = new ArrayList<>();
+            for (StagedDungeonPieceSpec piece : ((CompiledPlan) plan).layout().pieces()) {
+                pieces.add(piece.moved(offset.getX(), offset.getY(), offset.getZ()));
+            }
+            placed.add(pieces);
+            StagedJobGameTests.holdChunks(
+                    level,
+                    plan.bounds().moved(origin.getX(), origin.getY(), origin.getZ()).inflatedBy(2));
+            for (StagedDungeonPieceSpec piece : pieces) {
+                BoundingBox box = piece.boundingBox().inflatedBy(1);
+                for (BlockPos pos :
+                        BlockPos.betweenClosed(
+                                box.minX(),
+                                box.minY(),
+                                box.minZ(),
+                                box.maxX(),
+                                box.maxY(),
+                                box.maxZ())) {
+                    level.setBlock(pos, Blocks.STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
+                }
+            }
+            built[i] =
+                    ProceduralDungeonApi.build(
+                            level, plan, origin, new BuildOptions(true, 1.0, false));
+        }
+        helper.startSequence()
+                .thenWaitUntil(
+                        () -> {
+                            boolean complete = true;
+                            for (DungeonHandle handle : built) {
+                                if (!handle.complete()) {
+                                    handle.advance(30_000_000L);
+                                }
+                                complete &= handle.complete();
+                            }
+                            helper.assertTrue(complete, "The staged builds are still running");
+                        })
+                .thenExecute(
+                        () -> {
+                            List<String> faults = new ArrayList<>();
+                            int passages = 0;
+                            for (int i = 0; i < themes.length; i++) {
+                                passages +=
+                                        checkPieces(
+                                                level,
+                                                DungeonTheme.valueOf(themes[i].toUpperCase()),
+                                                placed.get(i),
+                                                faults);
+                                StagedJobGameTests.releaseChunks(level, built[i].bounds());
+                                ProceduralDungeonApi.forget(level, built[i].bounds());
+                            }
+                            helper.assertTrue(
+                                    faults.isEmpty(),
+                                    faults.size()
+                                            + " dead ends: "
+                                            + faults.subList(0, Math.min(12, faults.size())));
+                            helper.assertTrue(
+                                    passages > 10,
+                                    "Too few corridors and staircases built: " + passages);
+                        })
+                .thenSucceed();
+    }
+
+    /**
+     * Reads {@code pieces}, placed into stone, back block by block, without asking the generator
+     * which doorways it joined, and adds a fault for each of these that does not hold:
      *
      * <ol>
      *   <li>air on a side of a piece's box is a doorway, and some cell beyond each doorway must be
@@ -225,120 +334,108 @@ public final class DeadEndGameTests {
      * </ol>
      *
      * Traps are overlays inside their corridor and are read as part of it.
+     *
+     * @return how many corridors and staircases were read
      */
-    public static void placedFloorsHaveNoBlindDoorwayOrStub(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        List<String> faults = new ArrayList<>();
+    private static int checkPieces(
+            ServerLevel level,
+            DungeonTheme theme,
+            List<StagedDungeonPieceSpec> pieces,
+            List<String> faults) {
         int passages = 0;
-        for (DungeonTheme theme : DungeonTheme.values()) {
-            DungeonTier tier = theme.ordinal() % 2 == 0 ? DungeonTier.TIER_1 : DungeonTier.TIER_2;
-            StagedDungeonLayout layout = PlacedFloors.placeFloor(level, theme, tier);
-            for (StagedDungeonPieceSpec piece : layout.pieces()) {
-                DungeonPieceKind kind = DungeonPieceKind.of(piece.element());
-                if (kind == DungeonPieceKind.TRAP) {
-                    continue;
-                }
-                String label =
-                        "%s %s at %s"
-                                .formatted(
-                                        theme.getSerializedName(),
-                                        name(piece),
-                                        piece.boundingBox());
-                BoundingBox box = piece.boundingBox();
+        for (StagedDungeonPieceSpec piece : pieces) {
+            DungeonPieceKind kind = DungeonPieceKind.of(piece.element());
+            if (kind == DungeonPieceKind.TRAP) {
+                continue;
+            }
+            String label =
+                    "%s %s at %s"
+                            .formatted(theme.getSerializedName(), name(piece), piece.boundingBox());
+            BoundingBox box = piece.boundingBox();
 
-                // Step 1: every doorway on the box's sides opens into another piece.
-                Map<BlockPos, BlockPos> beyond = new HashMap<>();
-                for (Direction side : Direction.Plane.HORIZONTAL) {
-                    for (BlockPos cell : sideCells(box, side)) {
-                        if (level.getBlockState(cell).isAir()) {
-                            beyond.put(cell.immutable(), cell.relative(side));
-                        }
+            // Step 1: every doorway on the box's sides opens into another piece.
+            Map<BlockPos, BlockPos> beyond = new HashMap<>();
+            for (Direction side : Direction.Plane.HORIZONTAL) {
+                for (BlockPos cell : sideCells(box, side)) {
+                    if (level.getBlockState(cell).isAir()) {
+                        beyond.put(cell.immutable(), cell.relative(side));
                     }
-                }
-                List<BlockPos> exits = new ArrayList<>();
-                int doorways = 0;
-                for (List<BlockPos> doorway : groups(beyond.keySet())) {
-                    boolean leadsOn = false;
-                    for (BlockPos cell : doorway) {
-                        BlockState next = level.getBlockState(beyond.get(cell));
-                        if (next.isAir() || next.getBlock() instanceof DoorBlock) {
-                            leadsOn = true;
-                            break;
-                        }
-                    }
-                    if (leadsOn) {
-                        doorways++;
-                        exits.addAll(doorway);
-                    } else {
-                        BlockPos sample = doorway.getFirst();
-                        faults.add(
-                                label
-                                        + " has a doorway onto "
-                                        + level.getBlockState(beyond.get(sample)).getBlock()
-                                        + " at "
-                                        + sample);
-                    }
-                }
-                if (kind != DungeonPieceKind.CORRIDOR && kind != DungeonPieceKind.STAIRS) {
-                    continue;
-                }
-                passages++;
-
-                // Step 2: a passage has two separate doorways.
-                if (doorways < 2) {
-                    faults.add(label + " has " + doorways + " doorway(s) and leads nowhere");
-                }
-                if (kind != DungeonPieceKind.CORRIDOR || exits.isEmpty()) {
-                    continue;
-                }
-
-                // Step 3: no air past the outermost doorways along the corridor.
-                Direction.Axis axis =
-                        box.getXSpan() > box.getZSpan() ? Direction.Axis.X : Direction.Axis.Z;
-                int first = Integer.MAX_VALUE;
-                int last = Integer.MIN_VALUE;
-                for (BlockPos exit : exits) {
-                    first = Math.min(first, exit.get(axis));
-                    last = Math.max(last, exit.get(axis));
-                }
-                int stub = 0;
-                int stubFrom = Integer.MAX_VALUE;
-                int stubTo = Integer.MIN_VALUE;
-                for (BlockPos cell :
-                        BlockPos.betweenClosed(
-                                box.minX(),
-                                box.minY(),
-                                box.minZ(),
-                                box.maxX(),
-                                box.maxY(),
-                                box.maxZ())) {
-                    int along = cell.get(axis);
-                    if ((along < first || along > last) && level.getBlockState(cell).isAir()) {
-                        stub++;
-                        stubFrom = Math.min(stubFrom, along);
-                        stubTo = Math.max(stubTo, along);
-                    }
-                }
-                if (stub > 0) {
-                    faults.add(
-                            "%s (%s) runs on past its last doorway: %d air cells at %s %d-%d, doorways %d-%d"
-                                    .formatted(
-                                            label,
-                                            piece.rotation(),
-                                            stub,
-                                            axis,
-                                            stubFrom,
-                                            stubTo,
-                                            first,
-                                            last));
                 }
             }
+            List<BlockPos> exits = new ArrayList<>();
+            int doorways = 0;
+            for (List<BlockPos> doorway : groups(beyond.keySet())) {
+                boolean leadsOn = false;
+                for (BlockPos cell : doorway) {
+                    BlockState next = level.getBlockState(beyond.get(cell));
+                    if (next.isAir() || next.getBlock() instanceof DoorBlock) {
+                        leadsOn = true;
+                        break;
+                    }
+                }
+                if (leadsOn) {
+                    doorways++;
+                    exits.addAll(doorway);
+                } else {
+                    BlockPos sample = doorway.getFirst();
+                    faults.add(
+                            label
+                                    + " has a doorway onto "
+                                    + level.getBlockState(beyond.get(sample)).getBlock()
+                                    + " at "
+                                    + sample);
+                }
+            }
+            if (kind != DungeonPieceKind.CORRIDOR && kind != DungeonPieceKind.STAIRS) {
+                continue;
+            }
+            passages++;
+
+            // Step 2: a passage has two separate doorways.
+            if (doorways < 2) {
+                faults.add(label + " has " + doorways + " doorway(s) and leads nowhere");
+            }
+            if (kind != DungeonPieceKind.CORRIDOR || exits.isEmpty()) {
+                continue;
+            }
+
+            // Step 3: no air past the outermost doorways along the corridor.
+            Direction.Axis axis =
+                    box.getXSpan() > box.getZSpan() ? Direction.Axis.X : Direction.Axis.Z;
+            int first = Integer.MAX_VALUE;
+            int last = Integer.MIN_VALUE;
+            for (BlockPos exit : exits) {
+                first = Math.min(first, exit.get(axis));
+                last = Math.max(last, exit.get(axis));
+            }
+            int stub = 0;
+            int stubFrom = Integer.MAX_VALUE;
+            int stubTo = Integer.MIN_VALUE;
+            for (BlockPos cell :
+                    BlockPos.betweenClosed(
+                            box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
+                int along = cell.get(axis);
+                if ((along < first || along > last) && level.getBlockState(cell).isAir()) {
+                    stub++;
+                    stubFrom = Math.min(stubFrom, along);
+                    stubTo = Math.max(stubTo, along);
+                }
+            }
+            if (stub > 0) {
+                faults.add(
+                        "%s (%s) runs on past its last doorway: %d air cells at %s %d-%d, doorways %d-%d"
+                                .formatted(
+                                        label,
+                                        piece.rotation(),
+                                        stub,
+                                        axis,
+                                        stubFrom,
+                                        stubTo,
+                                        first,
+                                        last));
+            }
         }
-        helper.assertTrue(
-                faults.isEmpty(),
-                faults.size() + " dead ends: " + faults.subList(0, Math.min(12, faults.size())));
-        helper.assertTrue(passages > 40, "Too few corridors and staircases placed: " + passages);
-        helper.succeed();
+        return passages;
     }
 
     /** The cells of the side of {@code box} that faces {@code side}. */
