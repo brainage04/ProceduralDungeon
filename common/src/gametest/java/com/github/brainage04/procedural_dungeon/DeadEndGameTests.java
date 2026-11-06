@@ -219,17 +219,23 @@ public final class DeadEndGameTests {
     }
 
     /**
-     * One floor of every theme is carved into stone and placed, then read back by {@link
-     * #checkPieces}.
+     * A floor of every theme at tiers 3, 4 and 5 is carved into stone and placed, then read back by
+     * {@link #checkPieces}. Tiers 1 and 2 build from the same pieces, and the larger floors are
+     * where a rotted cell in the corner of a corridor's doorway would keep the stone and cut that
+     * corner off the opening.
      */
     public static void placedFloorsHaveNoBlindDoorwayOrStub(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         List<String> faults = new ArrayList<>();
         int passages = 0;
         for (DungeonTheme theme : DungeonTheme.values()) {
-            DungeonTier tier = theme.ordinal() % 2 == 0 ? DungeonTier.TIER_1 : DungeonTier.TIER_2;
-            StagedDungeonLayout layout = PlacedFloors.placeFloor(level, theme, tier);
-            passages += checkPieces(level, theme, layout.pieces(), faults);
+            for (DungeonTier tier :
+                    new DungeonTier[] {
+                        DungeonTier.TIER_3, DungeonTier.TIER_4, DungeonTier.TIER_5
+                    }) {
+                StagedDungeonLayout layout = PlacedFloors.placeFloor(level, theme, tier);
+                passages += checkPieces(level, theme, layout.pieces(), faults);
+            }
         }
         helper.assertTrue(
                 faults.isEmpty(),
@@ -325,15 +331,16 @@ public final class DeadEndGameTests {
      * which doorways it joined, and adds a fault for each of these that does not hold:
      *
      * <ol>
-     *   <li>air on a side of a piece's box is a doorway, and some cell beyond each doorway must be
-     *       air or a door (another piece's doorway, or a guarded room's door in its frame), never
-     *       only the stone around the floor;
+     *   <li>an open cell on a side of a piece's box is a doorway, and some cell beyond each doorway
+     *       must be open or a door (another piece's doorway, or a guarded room's door in its
+     *       frame), never only the stone around the floor;
      *   <li>a corridor or staircase has at least two doorways, so it leads somewhere;
      *   <li>a corridor holds no air past its outermost doorways along its length, so it does not
      *       run on past its last way out.
      * </ol>
      *
-     * Traps are overlays inside their corridor and are read as part of it.
+     * Traps are overlays inside their corridor and are read as part of it. A cell is open when it
+     * is air or a cobweb, which the theme rules hang in a doorway as in the rest of the passage.
      *
      * @return how many corridors and staircases were read
      */
@@ -357,7 +364,7 @@ public final class DeadEndGameTests {
             Map<BlockPos, BlockPos> beyond = new HashMap<>();
             for (Direction side : Direction.Plane.HORIZONTAL) {
                 for (BlockPos cell : sideCells(box, side)) {
-                    if (level.getBlockState(cell).isAir()) {
+                    if (open(level.getBlockState(cell))) {
                         beyond.put(cell.immutable(), cell.relative(side));
                     }
                 }
@@ -368,7 +375,7 @@ public final class DeadEndGameTests {
                 boolean leadsOn = false;
                 for (BlockPos cell : doorway) {
                     BlockState next = level.getBlockState(beyond.get(cell));
-                    if (next.isAir() || next.getBlock() instanceof DoorBlock) {
+                    if (open(next) || next.getBlock() instanceof DoorBlock) {
                         leadsOn = true;
                         break;
                     }
@@ -413,7 +420,12 @@ public final class DeadEndGameTests {
             int stubTo = Integer.MIN_VALUE;
             for (BlockPos cell :
                     BlockPos.betweenClosed(
-                            box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
+                            box.minX(),
+                            box.minY(),
+                            box.minZ(),
+                            box.maxX(),
+                            box.maxY(),
+                            box.maxZ())) {
                 int along = cell.get(axis);
                 if ((along < first || along > last) && level.getBlockState(cell).isAir()) {
                     stub++;
@@ -445,6 +457,11 @@ public final class DeadEndGameTests {
         int z0 = side == Direction.SOUTH ? box.maxZ() : box.minZ();
         int z1 = side == Direction.NORTH ? box.minZ() : box.maxZ();
         return BlockPos.betweenClosed(x0, box.minY(), z0, x1, box.maxY(), z1);
+    }
+
+    /** Whether a player can see through {@code state}: air, or a cobweb hung in the air. */
+    private static boolean open(BlockState state) {
+        return state.isAir() || state.is(Blocks.COBWEB);
     }
 
     /** {@code cells} split into groups of face-adjacent cells. */

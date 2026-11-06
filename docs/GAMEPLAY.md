@@ -82,7 +82,7 @@ Hallway loot rooms:
 
 No hallway or staircase leads nowhere. A hallway or staircase that would end without reaching a room, a hallway end or a spawner corridor is not built, a doorway with nothing behind it is walled up with the theme's rock, and a hallway stops just past its last doorway instead of running on into a wall. Rooms, hallway ends, spawner corridors and puzzle rooms are where a way ends. Every theme climbs between levels on stairs of its own stone.
 
-Liquids appear only where a piece is built around them: the lava trap's strip, the smiths' forges, the lava in the start room and its shaft, the parkour room's lava pit, the sluice room's water and the sunken courtyard's pool. Walls never turn into lava, and the frozen theme's walls use packed and blue ice, which never melt into water.
+Liquids appear only where a piece is built around them: the lava trap's strip, the smiths' forges, the lava in the start room and its shaft, the parkour room's lava pit, the sluice room's water and the sunken courtyard's pool. Walls never turn into lava, and the frozen theme's walls use packed and blue ice, which never melt into water. Corridors, staircases, traps and the start room are built whole, without the crumbled walls of the rooms, so no water or lava from the rock around a natural dungeon gets into them and no doorway of theirs is half blocked.
 
 ## Puzzle rooms
 

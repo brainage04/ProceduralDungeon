@@ -6,15 +6,21 @@ import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonPieceK
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonLayout;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonPieceSpec;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.VariantSinglePoolElement;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
@@ -44,7 +50,10 @@ public final class FloorLiquidGameTests {
         return List.of(
                 new DungeonGameTestSuite.TestCase(
                         "floor_liquids_only_where_templates_put_them",
-                        FloorLiquidGameTests::liquidsOnlyWhereTemplatesPutThem));
+                        FloorLiquidGameTests::liquidsOnlyWhereTemplatesPutThem),
+                new DungeonGameTestSuite.TestCase(
+                        "floor_liquids_passages_keep_out_the_water_around_them",
+                        FloorLiquidGameTests::passagesKeepOutTheWaterAroundThem));
     }
 
     /**
@@ -179,6 +188,92 @@ public final class FloorLiquidGameTests {
                             "Too few corridor and staircase cells read: " + walkwayCells);
                     helper.succeed();
                 });
+    }
+
+    /**
+     * A tier 2 floor of every theme is carved into water, as a natural dungeon can be carved into
+     * an aquifer, and read in the tick it is placed, before any water flows: no cell the template
+     * of the start room, a corridor, a trap or a staircase defines holds a liquid that no template
+     * puts there, so none of them kept the water it was placed into. (Cells a template leaves out
+     * lie outside its walls and keep the world's block by design.)
+     */
+    public static void passagesKeepOutTheWaterAroundThem(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        List<String> faults = new ArrayList<>();
+        int cells = 0;
+        for (DungeonTheme theme : DungeonTheme.values()) {
+            // Step 1: place the floor into water.
+            StagedDungeonLayout floor =
+                    PlacedFloors.placeFloor(level, theme, DungeonTier.TIER_2, Blocks.WATER);
+
+            // Step 2: the cells the templates fill with a liquid on purpose, and the cells the
+            // templates of the pieces built whole define.
+            Set<BlockPos> deliberate = new HashSet<>();
+            Map<BlockPos, StagedDungeonPieceSpec> whole = new HashMap<>();
+            for (StagedDungeonPieceSpec piece : floor.pieces()) {
+                if (!(piece.element() instanceof VariantSinglePoolElement variant)) {
+                    continue;
+                }
+                StructurePlaceSettings settings =
+                        new StructurePlaceSettings().setRotation(piece.rotation());
+                boolean placedWhole = DungeonPieceKind.of(piece.element()).placedWhole();
+                for (StructureTemplate.StructureBlockInfo info :
+                        level.getStructureTemplateManager()
+                                .getOrCreate(variant.templateLocation())
+                                .palettes
+                                .getFirst()
+                                .blocks()) {
+                    BlockPos cell =
+                            StructureTemplate.calculateRelativePosition(settings, info.pos())
+                                    .offset(piece.position());
+                    if (!placedState(level, info).getFluidState().isEmpty()) {
+                        deliberate.add(cell);
+                    }
+                    if (placedWhole) {
+                        whole.put(cell, piece);
+                    }
+                }
+            }
+
+            // Step 3: read those cells.
+            for (Map.Entry<BlockPos, StagedDungeonPieceSpec> entry : whole.entrySet()) {
+                BlockPos cell = entry.getKey();
+                cells++;
+                if (!level.getFluidState(cell).isEmpty() && !deliberate.contains(cell)) {
+                    faults.add(
+                            "%s %s holds %s at %s"
+                                    .formatted(
+                                            theme.getSerializedName(),
+                                            DeadEndGameTests.name(entry.getValue()),
+                                            level.getBlockState(cell).getBlock(),
+                                            cell));
+                }
+            }
+        }
+        helper.assertTrue(
+                faults.isEmpty(),
+                faults.size()
+                        + " cells kept the water: "
+                        + faults.subList(0, Math.min(8, faults.size())));
+        helper.assertTrue(cells > 10000, "Too few passage cells read: " + cells);
+        helper.succeed();
+    }
+
+    /** The block {@code info} places: a jigsaw's final state, or its own state. */
+    private static BlockState placedState(
+            ServerLevel level, StructureTemplate.StructureBlockInfo info) {
+        if (!info.state().is(Blocks.JIGSAW) || info.nbt() == null) {
+            return info.state();
+        }
+        try {
+            return BlockStateParser.parseForBlock(
+                            level.registryAccess().lookupOrThrow(Registries.BLOCK),
+                            info.nbt().getStringOr("final_state", "minecraft:air"),
+                            false)
+                    .blockState();
+        } catch (CommandSyntaxException e) {
+            throw new AssertionError("Unreadable jigsaw final state in " + info, e);
+        }
     }
 
     /** A cell of {@code cells} within {@code distance} blocks of {@code at}, or null. */

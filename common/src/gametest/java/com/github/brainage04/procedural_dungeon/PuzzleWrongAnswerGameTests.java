@@ -862,7 +862,7 @@ public final class PuzzleWrongAnswerGameTests {
                         pos, Blocks.COBBLESTONE.defaultBlockState(), null);
         BlockState outside = lava.processBlock(level, pos, pos, pos, wall, settings).state();
         BlockState inside =
-                StagedPlacementContext.placingPuzzleTemplate(
+                StagedPlacementContext.placingWholeTemplate(
                         () -> lava.processBlock(level, pos, pos, pos, wall, settings).state());
         helper.assertTrue(
                 outside.is(Blocks.NETHERRACK),

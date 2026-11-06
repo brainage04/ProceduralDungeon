@@ -63,6 +63,16 @@ public enum DungeonPieceKind {
         return branchRole.limit(tier);
     }
 
+    /**
+     * Whether nothing in this kind's template rots: the start room, corridors, traps and staircases
+     * hold the floor's way through and the start room's lava, and a rotted cell keeps whatever
+     * block the world had there, which is rock in the corner of a doorway or, underground, water or
+     * lava inside a corridor.
+     */
+    public boolean placedWhole() {
+        return this == START || this == CORRIDOR || this == TRAP || this == STAIRS;
+    }
+
     /** The kind of a pool element; {@link #OTHER} for one without a dungeon template. */
     public static DungeonPieceKind of(StructurePoolElement element) {
         return element instanceof VariantSinglePoolElement variant

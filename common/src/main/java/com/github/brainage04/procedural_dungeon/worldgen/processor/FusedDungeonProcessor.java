@@ -261,11 +261,13 @@ public class FusedDungeonProcessor implements StructureProcessor {
         }
 
         // Block entities, doors, and door frames of guarded rooms never rot, so loot, keys, and
-        // locks always generate. Nothing in a puzzle room rots: its machine only works complete,
-        // and a rotted cell under its chest left the chest standing on air.
+        // locks always generate. Nothing in a template placed whole rots: a puzzle room's machine
+        // only works complete, and a rotted cell under its chest left the chest standing on air;
+        // a passage or the start room would keep the world's block in the cell, rock in a
+        // doorway's corner or, underground, water or lava in a corridor.
         if (result.nbt() == null
                 && !classification.rotProtected()
-                && !StagedPlacementContext.placingPuzzleTemplate()) {
+                && !StagedPlacementContext.placingWholeTemplate()) {
             boolean wasAir = result.state().isAir();
             BlockPos rotPos = result.pos();
             result = applyRot(result, data.getRandom(result.pos()));

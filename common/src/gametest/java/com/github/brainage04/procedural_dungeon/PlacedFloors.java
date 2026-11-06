@@ -19,9 +19,9 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSetting
 
 /**
  * Whole floors and single pieces placed the way a dungeon is carved into rock: every piece's box
- * and the ring of cells around it are stone first, so a doorway that leads nowhere shows that stone
- * and a dropped cell keeps it. Each placement takes its own region of the test world, away from the
- * regions the other placing tests use.
+ * and the ring of cells around it are stone (or another host block) first, so a doorway that leads
+ * nowhere shows that stone and a dropped cell keeps it. Each placement takes its own region of the
+ * test world, away from the regions the other placing tests use.
  */
 final class PlacedFloors {
     private static final AtomicInteger REGIONS = new AtomicInteger();
@@ -30,6 +30,15 @@ final class PlacedFloors {
 
     /** Compiles {@code theme}'s floor at {@code tier}, carves it into stone and places it. */
     static StagedDungeonLayout placeFloor(ServerLevel level, DungeonTheme theme, DungeonTier tier) {
+        return placeFloor(level, theme, tier, Blocks.STONE);
+    }
+
+    /**
+     * Compiles {@code theme}'s floor at {@code tier}, fills every piece's box and the ring round it
+     * with {@code host}, the world the floor is carved into, and places it.
+     */
+    static StagedDungeonLayout placeFloor(
+            ServerLevel level, DungeonTheme theme, DungeonTier tier, Block host) {
         BlockPos origin = nextOrigin();
         StagedDungeonLayout layout =
                 GenerateDungeonCommand.compileLayout(level, theme, tier, tier.size, origin)
@@ -42,7 +51,7 @@ final class PlacedFloors {
                                                                 tier.tier)));
         for (StagedDungeonPieceSpec piece : layout.pieces()) {
             generateChunks(level, piece.boundingBox().inflatedBy(1));
-            fillStone(level, piece.boundingBox().inflatedBy(1));
+            fill(level, piece.boundingBox().inflatedBy(1), host);
         }
         StagedDungeonGenerationManager.placeSynchronously(
                 level, layout.pieces(), LiquidSettings.IGNORE_WATERLOGGING);
@@ -55,7 +64,7 @@ final class PlacedFloors {
         BoundingBox box =
                 element.getBoundingBox(level.getStructureTemplateManager(), origin, Rotation.NONE);
         generateChunks(level, box.inflatedBy(1));
-        fillStone(level, box.inflatedBy(1));
+        fill(level, box.inflatedBy(1), Blocks.STONE);
         StagedDungeonPieceSpec piece =
                 new StagedDungeonPieceSpec(element, origin, Rotation.NONE, box, 0);
         StagedDungeonGenerationManager.placeSynchronously(
@@ -83,11 +92,11 @@ final class PlacedFloors {
         return new BlockPos(40960 + (region % 8) * 4096, 60, 40960 + (region / 8) * 4096);
     }
 
-    private static void fillStone(ServerLevel level, BoundingBox box) {
+    private static void fill(ServerLevel level, BoundingBox box, Block host) {
         for (BlockPos pos :
                 BlockPos.betweenClosed(
                         box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
-            level.setBlock(pos, Blocks.STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
+            level.setBlock(pos, host.defaultBlockState(), Block.UPDATE_CLIENTS);
         }
     }
 

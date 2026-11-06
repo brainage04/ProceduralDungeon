@@ -42,8 +42,8 @@ public record StagedPlacementContext(
 
     private static final ThreadLocal<StagedPlacementContext> CURRENT = new ThreadLocal<>();
 
-    /** How many puzzle-room templates this thread is placing: one, or none. */
-    private static final ThreadLocal<Integer> PUZZLE_TEMPLATES = ThreadLocal.withInitial(() -> 0);
+    /** How many templates placed whole this thread is placing: one, or none. */
+    private static final ThreadLocal<Integer> WHOLE_TEMPLATES = ThreadLocal.withInitial(() -> 0);
 
     public static @Nullable StagedPlacementContext current() {
         return CURRENT.get();
@@ -70,21 +70,22 @@ public record StagedPlacementContext(
     }
 
     /**
-     * Runs {@code placement} with this thread marked as placing a puzzle room's template, whether
-     * or not a staged job runs it: the room's walls must not be rewritten into anything that flows.
+     * Runs {@code placement} with this thread marked as placing a template whole, whether or not a
+     * staged job runs it: nothing in it rots. That is a puzzle room, whose machine only works
+     * complete, and a piece {@link DungeonPieceKind#placedWhole}.
      */
-    public static <T> T placingPuzzleTemplate(Supplier<T> placement) {
-        PUZZLE_TEMPLATES.set(PUZZLE_TEMPLATES.get() + 1);
+    public static <T> T placingWholeTemplate(Supplier<T> placement) {
+        WHOLE_TEMPLATES.set(WHOLE_TEMPLATES.get() + 1);
         try {
             return placement.get();
         } finally {
-            PUZZLE_TEMPLATES.set(PUZZLE_TEMPLATES.get() - 1);
+            WHOLE_TEMPLATES.set(WHOLE_TEMPLATES.get() - 1);
         }
     }
 
-    /** Whether this thread is placing a puzzle room's template, staged or not. */
-    public static boolean placingPuzzleTemplate() {
-        return PUZZLE_TEMPLATES.get() > 0 || placingInPuzzleRoom();
+    /** Whether this thread is placing a template whole, staged or not. */
+    public static boolean placingWholeTemplate() {
+        return WHOLE_TEMPLATES.get() > 0 || placingInPuzzleRoom();
     }
 
     /** Whether the piece being placed on this thread is a puzzle or progression room. */
