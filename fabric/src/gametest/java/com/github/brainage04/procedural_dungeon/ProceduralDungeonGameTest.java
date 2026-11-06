@@ -408,4 +408,9 @@ public final class ProceduralDungeonGameTest {
     public void theme_stairs_levels_change_only_on_staircases(GameTestHelper helper) {
         ThemeStairsGameTests.levelsChangeOnlyOnStaircases(helper);
     }
+
+    @GameTest(maxTicks = 100)
+    public void theme_stairs_every_staircase_opens_out_of_both_ends(GameTestHelper helper) {
+        ThemeStairsGameTests.everyStaircaseOpensOutOfBothEnds(helper);
+    }
 }

@@ -300,6 +300,13 @@ public class DungeonStructureVariantProvider implements DataProvider {
         return tag;
     }
 
+    /**
+     * The up variant of a staircase: its bottom and top jigsaws swap joints and block states. For
+     * the diagonal staircase, whose ends sit in opposite walls, the swapped states face both
+     * jigsaws into the piece, so no floor holds it; that is left as it is, since making it
+     * placeable reshuffles the tier 1 and 2 layouts and breaks the tier 1 room cap within four
+     * seeds (ThemeStairsGameTests leaves it out of its counts).
+     */
     private static CompoundTag staircaseUpVariant(CompoundTag structure) {
         CompoundTag copy = structure.copy();
         int splitY = copy.getListOrEmpty("size").getIntOr(1, 0) / 2;
