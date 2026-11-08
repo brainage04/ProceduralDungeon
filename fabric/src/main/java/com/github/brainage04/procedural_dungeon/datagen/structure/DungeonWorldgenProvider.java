@@ -603,7 +603,8 @@ public class DungeonWorldgenProvider implements DataProvider {
      * has_structure} tags), so a data pack can move a theme without rewriting its structures.
      */
     private static Identifier biomeTagId(DungeonTheme theme) {
-        return ProceduralDungeon.of("has_structure/dungeon/%s".formatted(theme.getSerializedName()));
+        return ProceduralDungeon.of(
+                "has_structure/dungeon/%s".formatted(theme.getSerializedName()));
     }
 
     private static JsonObject createBiomeTagJson(DungeonTheme theme) {

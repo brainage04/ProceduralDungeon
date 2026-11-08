@@ -44,8 +44,8 @@ public enum DungeonTheme implements StringRepresentable {
 
     /**
      * The biomes (ids, or {@code #tags}) a natural dungeon of this theme may start in. Datagen
-     * writes them as the theme's biome tag, which its structures name, so a desert tomb only
-     * spawns in dry biomes and a soul sand valley dungeon only in a soul sand valley.
+     * writes them as the theme's biome tag, which its structures name, so a desert tomb only spawns
+     * in dry biomes and a soul sand valley dungeon only in a soul sand valley.
      */
     public List<String> biomes;
 
@@ -177,8 +177,8 @@ public enum DungeonTheme implements StringRepresentable {
     /**
      * The weathered surface blocks of the entrance ruins (mossy cobblestone, cracked bricks, the
      * dirt, mud and gravel of their courtyards) in this theme's own materials, so a desert tomb's
-     * entrance is sand and sandstone rather than mud and moss. Empty for a theme whose biomes
-     * those blocks already suit.
+     * entrance is sand and sandstone rather than mud and moss. Empty for a theme whose biomes those
+     * blocks already suit.
      */
     public List<ProcessorRuleSpec> weatheringRules() {
         return weatheringRules;
@@ -252,8 +252,7 @@ public enum DungeonTheme implements StringRepresentable {
 
     private static List<String> biomes(DungeonTheme theme, JsonArray specs) {
         if (specs == null || specs.isEmpty()) {
-            throw new IllegalStateException(
-                    "Missing biomes for dungeon theme: " + theme.name());
+            throw new IllegalStateException("Missing biomes for dungeon theme: " + theme.name());
         }
         return specs.asList().stream().map(JsonElement::getAsString).toList();
     }

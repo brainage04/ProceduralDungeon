@@ -32,7 +32,6 @@ import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.structure.templatesystem.AlwaysTrueTest;
 import net.minecraft.world.level.levelgen.structure.templatesystem.BlockAgeProcessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.BlockRotProcessor;
@@ -232,11 +231,12 @@ public class ProceduralDungeonGenerator extends FabricDynamicRegistryProvider {
                                         .toList(),
                                 DungeonTheme.ageChance(),
                                 DungeonTheme.rotChance(),
-                                // Every list names the theme's shapes, also for a template with no
-                                // stair, slab or wall: a rotted air cell places the fallback rock as
-                                // rubble, where a list without shapes kept the host world's block
-                                // (stone, dirt or terracotta lumps in a sandstone room, netherrack in
-                                // a bastion, aquifer water in a room).
+                                // Every list names the theme's shapes, also for a template
+                                // with no stair, slab or wall: a rotted air cell places the
+                                // fallback rock as rubble, where a list without shapes kept
+                                // the host world's block (stone, dirt or terracotta lumps in a
+                                // sandstone room, netherrack in a bastion, aquifer water in a
+                                // room).
                                 Optional.of(fusedShapes(theme)),
                                 capabilities.hasLootNbt()
                                         ? createLootTableReplacements(theme, tier)
@@ -320,12 +320,7 @@ public class ProceduralDungeonGenerator extends FabricDynamicRegistryProvider {
                 theme.mineralRules(),
                 capabilities);
         addRuleComponent(
-                entries,
-                generatedKeys,
-                components,
-                "generic/air",
-                theme.airRules(),
-                capabilities);
+                entries, generatedKeys, components, "generic/air", theme.airRules(), capabilities);
 
         String decayKey = "dungeon/component/generic/decay";
         addProcessorList(entries, generatedKeys, decayKey, createDecay());
