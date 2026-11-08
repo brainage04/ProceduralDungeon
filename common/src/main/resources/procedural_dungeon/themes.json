@@ -140,17 +140,13 @@
         }
       ]
     },
-    "air": {
-      "overworld": [
-        {
-          "input": "minecraft:air",
-          "probability": 0.01,
-          "output": "minecraft:cobweb"
-        }
-      ],
-      "the_nether": [],
-      "the_end": []
-    },
+    "air": [
+      {
+        "input": "minecraft:air",
+        "probability": 0.005,
+        "output": "minecraft:cobweb"
+      }
+    ],
     "decay": {
       "age": 0.4,
       "rot": 0.98

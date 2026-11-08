@@ -160,7 +160,7 @@
           {
             "input": "minecraft:air",
             "output": "minecraft:cobweb",
-            "probability": 0.01
+            "probability": 0.005
           }
         ]
       ],

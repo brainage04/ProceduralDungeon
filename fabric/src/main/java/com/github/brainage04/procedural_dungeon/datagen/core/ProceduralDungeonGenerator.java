@@ -219,7 +219,7 @@ public class ProceduralDungeonGenerator extends FabricDynamicRegistryProvider {
                                                 fusedRules(theme.frameRules(), capabilities),
                                                 fusedRules(theme.weatheringRules(), capabilities),
                                                 fusedRules(theme.mineralRules(), capabilities),
-                                                fusedRules(theme.airRules(), capabilities))
+                                                fusedRules(DungeonTheme.airRules(), capabilities))
                                         .stream()
                                         .filter(rules -> !rules.isEmpty())
                                         .toList(),
@@ -320,7 +320,12 @@ public class ProceduralDungeonGenerator extends FabricDynamicRegistryProvider {
                 theme.mineralRules(),
                 capabilities);
         addRuleComponent(
-                entries, generatedKeys, components, "generic/air", theme.airRules(), capabilities);
+                entries,
+                generatedKeys,
+                components,
+                "generic/air",
+                DungeonTheme.airRules(),
+                capabilities);
 
         String decayKey = "dungeon/component/generic/decay";
         addProcessorList(entries, generatedKeys, decayKey, createDecay());
@@ -407,7 +412,7 @@ public class ProceduralDungeonGenerator extends FabricDynamicRegistryProvider {
                 "generic/minerals/%s".formatted(theme.dimension.identifier().getPath()),
                 theme.mineralRules(),
                 capabilities);
-        addRuleComponentKey(components, "generic/air", theme.airRules(), capabilities);
+        addRuleComponentKey(components, "generic/air", DungeonTheme.airRules(), capabilities);
         components.add("dungeon/component/generic/decay");
         components.add("dungeon/component/theme/%s/shapes".formatted(theme.getSerializedName()));
         if (capabilities.themesSmoothStone()) {

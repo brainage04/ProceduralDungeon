@@ -91,11 +91,7 @@ public enum DungeonTheme implements StringRepresentable {
      */
     private static Map<String, List<ProcessorRuleSpec>> mineralRulesByDimension;
 
-    /**
-     * Rules for a template's air per dimension: cobwebs belong to Overworld ruins, and neither the
-     * Nether nor the End grows them.
-     */
-    private static Map<String, List<ProcessorRuleSpec>> airRulesByDimension;
+    private static List<ProcessorRuleSpec> airRules;
 
     private static float ageChance;
     private static float rotChance;
@@ -105,7 +101,7 @@ public enum DungeonTheme implements StringRepresentable {
         JsonObject generic = spec.getAsJsonObject("generic");
         bookshelfRules = rules(generic.getAsJsonArray("bookshelf"));
         mineralRulesByDimension = rulesByDimension(generic.getAsJsonObject("minerals"));
-        airRulesByDimension = rulesByDimension(generic.getAsJsonObject("air"));
+        airRules = rules(generic.getAsJsonArray("air"));
         ageChance = generic.getAsJsonObject("decay").get("age").getAsFloat();
         rotChance = generic.getAsJsonObject("decay").get("rot").getAsFloat();
 
@@ -184,9 +180,8 @@ public enum DungeonTheme implements StringRepresentable {
         return weatheringRules;
     }
 
-    /** The air rules of this theme's dimension. */
-    public List<ProcessorRuleSpec> airRules() {
-        return airRulesByDimension.getOrDefault(dimension.identifier().getPath(), List.of());
+    public static List<ProcessorRuleSpec> airRules() {
+        return airRules;
     }
 
     private static Map<String, List<ProcessorRuleSpec>> rulesByDimension(JsonObject spec) {
