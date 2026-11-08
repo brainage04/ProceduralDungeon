@@ -1,0 +1,42 @@
+{
+  "processors": [
+    {
+      "age_chance": 0.4,
+      "post_rule_groups": [
+        [
+          {
+            "input": "minecraft:cobblestone",
+            "output": "minecraft:red_nether_bricks",
+            "probability": 0.03
+          },
+          {
+            "input": "minecraft:cobblestone",
+            "output": "minecraft:chiseled_nether_bricks",
+            "probability": 0.03
+          },
+          {
+            "input": "minecraft:cobblestone",
+            "output": "minecraft:cracked_nether_bricks",
+            "probability": 0.08
+          },
+          {
+            "input": "minecraft:cobblestone",
+            "output": "minecraft:nether_bricks",
+            "probability": 1.0
+          }
+        ]
+      ],
+      "pre_rule_groups": [],
+      "processor_type": "procedural_dungeon:fused_dungeon_processor",
+      "rot_chance": 0.98,
+      "spawner_markers": true,
+      "spawner_theme": "nether_fortress",
+      "theme_shapes": {
+        "fallback": "minecraft:nether_bricks",
+        "slab": "minecraft:nether_brick_slab",
+        "stairs": "minecraft:nether_brick_stairs",
+        "wall": "minecraft:nether_brick_fence"
+      }
+    }
+  ]
+}

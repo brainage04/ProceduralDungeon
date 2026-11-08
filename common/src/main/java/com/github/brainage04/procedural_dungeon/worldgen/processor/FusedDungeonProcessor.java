@@ -289,11 +289,10 @@ public class FusedDungeonProcessor implements StructureProcessor {
                     }
                     return new StructureTemplate.StructureBlockInfo(rotPos, rubble, null);
                 }
-                // A processor without theme shapes (the profile processor lists carry none) has no
-                // rubble to place,
-                // so the host world's block stays where it stood: that leftover is the room's loose
-                // obstacle, and it
-                // answers breakable; an already-air cell gains no record.
+                // A processor without theme shapes (PD's own lists all carry them) has no rubble
+                // to place, so the host world's block stays where it stood: that leftover is the
+                // room's loose obstacle, and it answers breakable; an already-air cell gains no
+                // record.
                 if (records != null && !world.getBlockState(rotPos).isAir()) {
                     records.record(rotPos, DungeonBlockRecords.BREAKABLE);
                 }

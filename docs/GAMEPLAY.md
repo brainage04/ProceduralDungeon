@@ -194,8 +194,22 @@ spawners outside dungeons keep vanilla behaviour.
 
 # Themes
 
-Each theme restyles the building blocks, picks its own spawner mobs and allowed traps, and adds themed items to the loot.
+Each theme restyles the building blocks, picks its own spawner mobs and allowed traps, and adds themed items to the loot. A natural dungeon's theme follows the biome its entrance (or, in the Nether, its start) stands in:
 
-- **Overworld:** `cobblestone`, `deepslate`, `sculk`, `desert_tomb`, `lush`, `dripstone`, `frozen`, `ocean_ruin`, `amethyst_geode`, `copper`, `stronghold`
-- **Nether:** `nether_wastes`, `crimson_forest`, `warped_forest`, `basalt_deltas`, `soul_sand_valley`, `nether_fortress`, `bastion`
-- **End:** `end_stone`, `end_city`
+| Theme | Natural biomes |
+|---|---|
+| `cobblestone`, `stronghold` | plains, forests (dark forest too), cherry grove, taiga, old-growth taiga, windswept hills, stony peaks and shore, savanna, mushroom fields, river |
+| `deepslate` | the same as `cobblestone` |
+| `dripstone`, `amethyst_geode`, `copper` | the same, without dark forest, old-growth taiga and mushroom fields |
+| `sculk` | dark forest, pale garden, old-growth taiga |
+| `desert_tomb` | desert, badlands |
+| `lush` | jungle, swamp, mangrove swamp |
+| `frozen` | snowy plains and taiga, ice spikes, grove, snowy slopes, frozen peaks, jagged peaks, snowy beach, frozen river and ocean |
+| `ocean_ruin` | oceans and beaches; it stands on the sea floor |
+| `nether_wastes`, `crimson_forest`, `warped_forest`, `basalt_deltas`, `soul_sand_valley` | the biome of the same name |
+| `nether_fortress` | any Nether biome |
+| `bastion` | the biomes of vanilla bastions (not basalt deltas) |
+| `end_stone` | End highlands and midlands |
+| `end_city` | End highlands |
+
+The biomes are the tags `procedural_dungeon:has_structure/dungeon/<theme>`, so a data pack can move a theme. The entrance ruins weather in their theme's materials: a desert tomb's courtyard is sand and sandstone and an End entrance is End stone, where the shared ruins are mossy cobblestone, cracked bricks, dirt and mud. Cobwebs hang only in Overworld dungeons.

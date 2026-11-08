@@ -66,17 +66,6 @@ public class ProceduralDungeonGenerator extends FabricDynamicRegistryProvider {
                     "dungeon/hallway/trap/lava",
                     "dungeon/hallway/trap/negative_potions",
                     "dungeon/hallway/trap/spawners");
-    private static final Set<String> THEME_SHAPE_INPUTS =
-            Set.of(
-                    BuiltInRegistries.BLOCK.getKey(Blocks.COBBLESTONE_STAIRS).toString(),
-                    BuiltInRegistries.BLOCK.getKey(Blocks.STONE_BRICK_STAIRS).toString(),
-                    BuiltInRegistries.BLOCK.getKey(Blocks.MOSSY_STONE_BRICK_STAIRS).toString(),
-                    BuiltInRegistries.BLOCK.getKey(Blocks.COBBLESTONE_SLAB).toString(),
-                    BuiltInRegistries.BLOCK.getKey(Blocks.STONE_SLAB).toString(),
-                    BuiltInRegistries.BLOCK.getKey(Blocks.STONE_BRICK_SLAB).toString(),
-                    BuiltInRegistries.BLOCK.getKey(Blocks.MOSSY_STONE_BRICK_SLAB).toString(),
-                    BuiltInRegistries.BLOCK.getKey(Blocks.COBBLESTONE_WALL).toString(),
-                    BuiltInRegistries.BLOCK.getKey(Blocks.MOSSY_STONE_BRICK_WALL).toString());
     private static final Map<String, TemplateCapabilities> TEMPLATE_CAPABILITIES =
             BASE_STRUCTURES.stream()
                     .collect(
@@ -243,9 +232,12 @@ public class ProceduralDungeonGenerator extends FabricDynamicRegistryProvider {
                                         .toList(),
                                 DungeonTheme.ageChance(),
                                 DungeonTheme.rotChance(),
-                                capabilities.hasThemeShapes()
-                                        ? Optional.of(fusedShapes(theme))
-                                        : Optional.empty(),
+                                // Every list names the theme's shapes, also for a template with no
+                                // stair, slab or wall: a rotted air cell places the fallback rock as
+                                // rubble, where a list without shapes kept the host world's block
+                                // (stone, dirt or terracotta lumps in a sandstone room, netherrack in
+                                // a bastion, aquifer water in a room).
+                                Optional.of(fusedShapes(theme)),
                                 capabilities.hasLootNbt()
                                         ? createLootTableReplacements(theme, tier)
                                         : Map.of(),
@@ -339,12 +331,9 @@ public class ProceduralDungeonGenerator extends FabricDynamicRegistryProvider {
         addProcessorList(entries, generatedKeys, decayKey, createDecay());
         components.add(decayKey);
 
-        if (capabilities.hasThemeShapes()) {
-            String shapesKey =
-                    "dungeon/component/theme/%s/shapes".formatted(theme.getSerializedName());
-            addProcessorList(entries, generatedKeys, shapesKey, createThemeShapes(theme));
-            components.add(shapesKey);
-        }
+        String shapesKey = "dungeon/component/theme/%s/shapes".formatted(theme.getSerializedName());
+        addProcessorList(entries, generatedKeys, shapesKey, createThemeShapes(theme));
+        components.add(shapesKey);
 
         addRuleComponent(
                 entries,
@@ -425,10 +414,7 @@ public class ProceduralDungeonGenerator extends FabricDynamicRegistryProvider {
                 capabilities);
         addRuleComponentKey(components, "generic/air", theme.airRules(), capabilities);
         components.add("dungeon/component/generic/decay");
-        if (capabilities.hasThemeShapes()) {
-            components.add(
-                    "dungeon/component/theme/%s/shapes".formatted(theme.getSerializedName()));
-        }
+        components.add("dungeon/component/theme/%s/shapes".formatted(theme.getSerializedName()));
         if (capabilities.themesSmoothStone()) {
             components.add("theme/%s/smooth_stone".formatted(theme.getSerializedName()));
         }
@@ -613,11 +599,6 @@ public class ProceduralDungeonGenerator extends FabricDynamicRegistryProvider {
 
         private boolean hasBlock(String id) {
             return paletteBlocks.isEmpty() || paletteBlocks.contains(id);
-        }
-
-        private boolean hasThemeShapes() {
-            return paletteBlocks.isEmpty()
-                    || THEME_SHAPE_INPUTS.stream().anyMatch(paletteBlocks::contains);
         }
     }
 }
