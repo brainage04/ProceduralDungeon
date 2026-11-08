@@ -108,13 +108,6 @@
             "output": "minecraft:nether_quartz_ore",
             "probability": 0.15
           }
-        ],
-        [
-          {
-            "input": "minecraft:air",
-            "output": "minecraft:cobweb",
-            "probability": 0.01
-          }
         ]
       ],
       "processor_type": "procedural_dungeon:fused_dungeon_processor",

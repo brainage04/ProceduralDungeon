@@ -1,6 +1,6 @@
 {
   "type": "procedural_dungeon:staged_dungeon",
-  "biomes": "#minecraft:is_nether",
+  "biomes": "#procedural_dungeon:has_structure/dungeon/crimson_forest",
   "liquid_settings": "ignore_waterlogging",
   "max_distance_from_center": 48,
   "placement_height_mode": "solid_density",

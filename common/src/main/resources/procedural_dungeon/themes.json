@@ -140,13 +140,17 @@
         }
       ]
     },
-    "air": [
-      {
-        "input": "minecraft:air",
-        "probability": 0.01,
-        "output": "minecraft:cobweb"
-      }
-    ],
+    "air": {
+      "overworld": [
+        {
+          "input": "minecraft:air",
+          "probability": 0.01,
+          "output": "minecraft:cobweb"
+        }
+      ],
+      "the_nether": [],
+      "the_end": []
+    },
     "decay": {
       "age": 0.4,
       "rot": 0.98
@@ -156,6 +160,7 @@
     {
       "name": "cobblestone",
       "dimension": "minecraft:overworld",
+      "biomes": ["minecraft:plains", "minecraft:sunflower_plains", "minecraft:meadow", "minecraft:forest", "minecraft:flower_forest", "minecraft:birch_forest", "minecraft:old_growth_birch_forest", "minecraft:dark_forest", "minecraft:dappled_forest", "minecraft:cherry_grove", "minecraft:taiga", "minecraft:old_growth_pine_taiga", "minecraft:old_growth_spruce_taiga", "#minecraft:is_hill", "minecraft:stony_peaks", "minecraft:stony_shore", "#minecraft:is_savanna", "minecraft:mushroom_fields", "minecraft:river"],
       "rules": [
         {
           "input": "minecraft:cobblestone",
@@ -246,6 +251,19 @@
     {
       "name": "deepslate",
       "dimension": "minecraft:overworld",
+      "biomes": ["minecraft:plains", "minecraft:sunflower_plains", "minecraft:meadow", "minecraft:forest", "minecraft:flower_forest", "minecraft:birch_forest", "minecraft:old_growth_birch_forest", "minecraft:dark_forest", "minecraft:dappled_forest", "minecraft:cherry_grove", "minecraft:taiga", "minecraft:old_growth_pine_taiga", "minecraft:old_growth_spruce_taiga", "#minecraft:is_hill", "minecraft:stony_peaks", "minecraft:stony_shore", "#minecraft:is_savanna", "minecraft:mushroom_fields", "minecraft:river"],
+      "weathering": [
+        {
+          "input": "minecraft:mossy_cobblestone",
+          "probability": 1.0,
+          "output": "minecraft:cobbled_deepslate"
+        },
+        {
+          "input": "minecraft:cracked_stone_bricks",
+          "probability": 1.0,
+          "output": "minecraft:cracked_deepslate_bricks"
+        }
+      ],
       "rules": [
         {
           "input": "minecraft:cobblestone",
@@ -341,6 +359,24 @@
     {
       "name": "sculk",
       "dimension": "minecraft:overworld",
+      "biomes": ["minecraft:dark_forest", "minecraft:pale_garden", "minecraft:old_growth_pine_taiga", "minecraft:old_growth_spruce_taiga", "minecraft:deep_dark"],
+      "weathering": [
+        {
+          "input": "minecraft:mossy_cobblestone",
+          "probability": 1.0,
+          "output": "minecraft:cobbled_deepslate"
+        },
+        {
+          "input": "minecraft:cracked_stone_bricks",
+          "probability": 1.0,
+          "output": "minecraft:cracked_deepslate_tiles"
+        },
+        {
+          "input": "minecraft:coarse_dirt",
+          "probability": 0.3,
+          "output": "minecraft:sculk"
+        }
+      ],
       "rules": [
         {
           "input": "minecraft:cobblestone",
@@ -439,6 +475,49 @@
     {
       "name": "desert_tomb",
       "dimension": "minecraft:overworld",
+      "biomes": ["minecraft:desert", "#minecraft:is_badlands"],
+      "weathering": [
+        {
+          "input": "minecraft:mossy_cobblestone",
+          "probability": 0.3,
+          "output": "minecraft:cut_sandstone"
+        },
+        {
+          "input": "minecraft:mossy_cobblestone",
+          "probability": 1.0,
+          "output": "minecraft:sandstone"
+        },
+        {
+          "input": "minecraft:cracked_stone_bricks",
+          "probability": 0.15,
+          "output": "minecraft:chiseled_sandstone"
+        },
+        {
+          "input": "minecraft:cracked_stone_bricks",
+          "probability": 1.0,
+          "output": "minecraft:smooth_sandstone"
+        },
+        {
+          "input": "minecraft:coarse_dirt",
+          "probability": 1.0,
+          "output": "minecraft:sand"
+        },
+        {
+          "input": "minecraft:rooted_dirt",
+          "probability": 1.0,
+          "output": "minecraft:sand"
+        },
+        {
+          "input": "minecraft:mud",
+          "probability": 1.0,
+          "output": "minecraft:sandstone"
+        },
+        {
+          "input": "minecraft:gravel",
+          "probability": 1.0,
+          "output": "minecraft:sand"
+        }
+      ],
       "rules": [
         {
           "input": "minecraft:cobblestone",
@@ -544,6 +623,7 @@
     {
       "name": "lush",
       "dimension": "minecraft:overworld",
+      "biomes": ["#minecraft:is_jungle", "minecraft:swamp", "minecraft:mangrove_swamp", "minecraft:lush_caves"],
       "rules": [
         {
           "input": "minecraft:cobblestone",
@@ -645,6 +725,19 @@
     {
       "name": "dripstone",
       "dimension": "minecraft:overworld",
+      "biomes": ["minecraft:plains", "minecraft:sunflower_plains", "minecraft:meadow", "minecraft:forest", "minecraft:flower_forest", "minecraft:birch_forest", "minecraft:old_growth_birch_forest", "minecraft:dappled_forest", "minecraft:cherry_grove", "minecraft:taiga", "#minecraft:is_hill", "minecraft:stony_peaks", "minecraft:stony_shore", "#minecraft:is_savanna", "minecraft:river", "minecraft:dripstone_caves"],
+      "weathering": [
+        {
+          "input": "minecraft:mossy_cobblestone",
+          "probability": 1.0,
+          "output": "minecraft:tuff"
+        },
+        {
+          "input": "minecraft:cracked_stone_bricks",
+          "probability": 1.0,
+          "output": "minecraft:tuff_bricks"
+        }
+      ],
       "rules": [
         {
           "input": "minecraft:cobblestone",
@@ -749,6 +842,44 @@
     {
       "name": "frozen",
       "dimension": "minecraft:overworld",
+      "biomes": ["minecraft:snowy_plains", "minecraft:ice_spikes", "minecraft:snowy_taiga", "minecraft:snowy_slopes", "minecraft:grove", "minecraft:frozen_peaks", "minecraft:jagged_peaks", "minecraft:snowy_beach", "minecraft:frozen_river", "minecraft:frozen_ocean", "minecraft:deep_frozen_ocean"],
+      "weathering": [
+        {
+          "input": "minecraft:mossy_cobblestone",
+          "probability": 0.25,
+          "output": "minecraft:packed_ice"
+        },
+        {
+          "input": "minecraft:mossy_cobblestone",
+          "probability": 1.0,
+          "output": "minecraft:diorite"
+        },
+        {
+          "input": "minecraft:cracked_stone_bricks",
+          "probability": 1.0,
+          "output": "minecraft:polished_diorite"
+        },
+        {
+          "input": "minecraft:coarse_dirt",
+          "probability": 0.6,
+          "output": "minecraft:snow_block"
+        },
+        {
+          "input": "minecraft:coarse_dirt",
+          "probability": 1.0,
+          "output": "minecraft:gravel"
+        },
+        {
+          "input": "minecraft:rooted_dirt",
+          "probability": 1.0,
+          "output": "minecraft:snow_block"
+        },
+        {
+          "input": "minecraft:mud",
+          "probability": 1.0,
+          "output": "minecraft:snow_block"
+        }
+      ],
       "rules": [
         {
           "input": "minecraft:cobblestone",
@@ -850,6 +981,40 @@
     {
       "name": "ocean_ruin",
       "dimension": "minecraft:overworld",
+      "biomes": ["minecraft:ocean", "minecraft:deep_ocean", "minecraft:cold_ocean", "minecraft:deep_cold_ocean", "minecraft:lukewarm_ocean", "minecraft:deep_lukewarm_ocean", "minecraft:warm_ocean", "minecraft:beach"],
+      "start_heightmap": "OCEAN_FLOOR_WG",
+      "weathering": [
+        {
+          "input": "minecraft:mossy_cobblestone",
+          "probability": 0.4,
+          "output": "minecraft:prismarine"
+        },
+        {
+          "input": "minecraft:cracked_stone_bricks",
+          "probability": 1.0,
+          "output": "minecraft:prismarine_bricks"
+        },
+        {
+          "input": "minecraft:coarse_dirt",
+          "probability": 1.0,
+          "output": "minecraft:sand"
+        },
+        {
+          "input": "minecraft:rooted_dirt",
+          "probability": 0.5,
+          "output": "minecraft:sand"
+        },
+        {
+          "input": "minecraft:rooted_dirt",
+          "probability": 1.0,
+          "output": "minecraft:gravel"
+        },
+        {
+          "input": "minecraft:mud",
+          "probability": 1.0,
+          "output": "minecraft:clay"
+        }
+      ],
       "rules": [
         {
           "input": "minecraft:cobblestone",
@@ -942,6 +1107,24 @@
     {
       "name": "amethyst_geode",
       "dimension": "minecraft:overworld",
+      "biomes": ["minecraft:plains", "minecraft:sunflower_plains", "minecraft:meadow", "minecraft:forest", "minecraft:flower_forest", "minecraft:birch_forest", "minecraft:old_growth_birch_forest", "minecraft:dappled_forest", "minecraft:cherry_grove", "minecraft:taiga", "#minecraft:is_hill", "minecraft:stony_peaks", "minecraft:stony_shore", "#minecraft:is_savanna", "minecraft:river"],
+      "weathering": [
+        {
+          "input": "minecraft:mossy_cobblestone",
+          "probability": 0.3,
+          "output": "minecraft:smooth_basalt"
+        },
+        {
+          "input": "minecraft:mossy_cobblestone",
+          "probability": 1.0,
+          "output": "minecraft:calcite"
+        },
+        {
+          "input": "minecraft:cracked_stone_bricks",
+          "probability": 1.0,
+          "output": "minecraft:tuff_bricks"
+        }
+      ],
       "rules": [
         {
           "input": "minecraft:cobblestone",
@@ -1042,6 +1225,24 @@
     {
       "name": "copper",
       "dimension": "minecraft:overworld",
+      "biomes": ["minecraft:plains", "minecraft:sunflower_plains", "minecraft:meadow", "minecraft:forest", "minecraft:flower_forest", "minecraft:birch_forest", "minecraft:old_growth_birch_forest", "minecraft:dappled_forest", "minecraft:cherry_grove", "minecraft:taiga", "#minecraft:is_hill", "minecraft:stony_peaks", "minecraft:stony_shore", "#minecraft:is_savanna", "minecraft:river"],
+      "weathering": [
+        {
+          "input": "minecraft:mossy_cobblestone",
+          "probability": 0.2,
+          "output": "minecraft:oxidized_copper"
+        },
+        {
+          "input": "minecraft:mossy_cobblestone",
+          "probability": 1.0,
+          "output": "minecraft:tuff"
+        },
+        {
+          "input": "minecraft:cracked_stone_bricks",
+          "probability": 1.0,
+          "output": "minecraft:tuff_bricks"
+        }
+      ],
       "rules": [
         {
           "input": "minecraft:cobblestone",
@@ -1147,6 +1348,7 @@
     {
       "name": "stronghold",
       "dimension": "minecraft:overworld",
+      "biomes": ["minecraft:plains", "minecraft:sunflower_plains", "minecraft:meadow", "minecraft:forest", "minecraft:flower_forest", "minecraft:birch_forest", "minecraft:old_growth_birch_forest", "minecraft:dark_forest", "minecraft:dappled_forest", "minecraft:cherry_grove", "minecraft:taiga", "minecraft:old_growth_pine_taiga", "minecraft:old_growth_spruce_taiga", "#minecraft:is_hill", "minecraft:stony_peaks", "minecraft:stony_shore", "#minecraft:is_savanna", "minecraft:mushroom_fields", "minecraft:river"],
       "rules": [
         {
           "input": "minecraft:cobblestone",
@@ -1253,6 +1455,7 @@
     {
       "name": "nether_wastes",
       "dimension": "minecraft:the_nether",
+      "biomes": ["minecraft:nether_wastes"],
       "rules": [
         {
           "input": "minecraft:cobblestone",
@@ -1344,6 +1547,7 @@
     {
       "name": "crimson_forest",
       "dimension": "minecraft:the_nether",
+      "biomes": ["minecraft:crimson_forest"],
       "rules": [
         {
           "input": "minecraft:cobblestone",
@@ -1435,6 +1639,7 @@
     {
       "name": "warped_forest",
       "dimension": "minecraft:the_nether",
+      "biomes": ["minecraft:warped_forest"],
       "rules": [
         {
           "input": "minecraft:cobblestone",
@@ -1523,6 +1728,7 @@
     {
       "name": "basalt_deltas",
       "dimension": "minecraft:the_nether",
+      "biomes": ["minecraft:basalt_deltas"],
       "rules": [
         {
           "input": "minecraft:cobblestone",
@@ -1609,6 +1815,7 @@
     {
       "name": "soul_sand_valley",
       "dimension": "minecraft:the_nether",
+      "biomes": ["minecraft:soul_sand_valley"],
       "rules": [
         {
           "input": "minecraft:cobblestone",
@@ -1690,6 +1897,7 @@
     {
       "name": "nether_fortress",
       "dimension": "minecraft:the_nether",
+      "biomes": ["#minecraft:is_nether"],
       "rules": [
         {
           "input": "minecraft:cobblestone",
@@ -1781,6 +1989,7 @@
     {
       "name": "bastion",
       "dimension": "minecraft:the_nether",
+      "biomes": ["#minecraft:has_structure/bastion_remnant"],
       "rules": [
         {
           "input": "minecraft:cobblestone",
@@ -1878,6 +2087,39 @@
     {
       "name": "end_stone",
       "dimension": "minecraft:the_end",
+      "biomes": ["#minecraft:has_structure/end_city"],
+      "weathering": [
+        {
+          "input": "minecraft:mossy_cobblestone",
+          "probability": 1.0,
+          "output": "minecraft:end_stone"
+        },
+        {
+          "input": "minecraft:cracked_stone_bricks",
+          "probability": 1.0,
+          "output": "minecraft:end_stone_bricks"
+        },
+        {
+          "input": "minecraft:coarse_dirt",
+          "probability": 1.0,
+          "output": "minecraft:end_stone"
+        },
+        {
+          "input": "minecraft:rooted_dirt",
+          "probability": 1.0,
+          "output": "minecraft:end_stone"
+        },
+        {
+          "input": "minecraft:mud",
+          "probability": 1.0,
+          "output": "minecraft:end_stone"
+        },
+        {
+          "input": "minecraft:gravel",
+          "probability": 1.0,
+          "output": "minecraft:end_stone"
+        }
+      ],
       "rules": [
         {
           "input": "minecraft:cobblestone",
@@ -1952,6 +2194,44 @@
     {
       "name": "end_city",
       "dimension": "minecraft:the_end",
+      "biomes": ["minecraft:end_highlands"],
+      "weathering": [
+        {
+          "input": "minecraft:mossy_cobblestone",
+          "probability": 0.5,
+          "output": "minecraft:purpur_block"
+        },
+        {
+          "input": "minecraft:mossy_cobblestone",
+          "probability": 1.0,
+          "output": "minecraft:end_stone_bricks"
+        },
+        {
+          "input": "minecraft:cracked_stone_bricks",
+          "probability": 1.0,
+          "output": "minecraft:end_stone_bricks"
+        },
+        {
+          "input": "minecraft:coarse_dirt",
+          "probability": 1.0,
+          "output": "minecraft:end_stone"
+        },
+        {
+          "input": "minecraft:rooted_dirt",
+          "probability": 1.0,
+          "output": "minecraft:end_stone"
+        },
+        {
+          "input": "minecraft:mud",
+          "probability": 1.0,
+          "output": "minecraft:end_stone"
+        },
+        {
+          "input": "minecraft:gravel",
+          "probability": 1.0,
+          "output": "minecraft:end_stone"
+        }
+      ],
       "rules": [
         {
           "input": "minecraft:cobblestone",

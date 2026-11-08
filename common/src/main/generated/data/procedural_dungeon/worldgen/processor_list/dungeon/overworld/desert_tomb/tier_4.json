@@ -84,6 +84,48 @@
         ],
         [
           {
+            "input": "minecraft:mossy_cobblestone",
+            "output": "minecraft:cut_sandstone",
+            "probability": 0.3
+          },
+          {
+            "input": "minecraft:mossy_cobblestone",
+            "output": "minecraft:sandstone",
+            "probability": 1.0
+          },
+          {
+            "input": "minecraft:cracked_stone_bricks",
+            "output": "minecraft:chiseled_sandstone",
+            "probability": 0.15
+          },
+          {
+            "input": "minecraft:cracked_stone_bricks",
+            "output": "minecraft:smooth_sandstone",
+            "probability": 1.0
+          },
+          {
+            "input": "minecraft:coarse_dirt",
+            "output": "minecraft:sand",
+            "probability": 1.0
+          },
+          {
+            "input": "minecraft:rooted_dirt",
+            "output": "minecraft:sand",
+            "probability": 1.0
+          },
+          {
+            "input": "minecraft:mud",
+            "output": "minecraft:sandstone",
+            "probability": 1.0
+          },
+          {
+            "input": "minecraft:gravel",
+            "output": "minecraft:sand",
+            "probability": 1.0
+          }
+        ],
+        [
+          {
             "input": "minecraft:copper_block",
             "output": "minecraft:raw_copper_block",
             "probability": 0.1

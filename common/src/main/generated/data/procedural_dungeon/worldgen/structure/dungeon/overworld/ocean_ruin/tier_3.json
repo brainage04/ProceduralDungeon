@@ -1,9 +1,9 @@
 {
   "type": "procedural_dungeon:staged_dungeon",
-  "biomes": "#minecraft:is_overworld",
+  "biomes": "#procedural_dungeon:has_structure/dungeon/ocean_ruin",
   "liquid_settings": "ignore_waterlogging",
   "max_distance_from_center": 64,
-  "project_start_to_heightmap": "WORLD_SURFACE_WG",
+  "project_start_to_heightmap": "OCEAN_FLOOR_WG",
   "size": 13,
   "spawn_overrides": {},
   "start_height": {

@@ -69,6 +69,43 @@
         ],
         [
           {
+            "input": "minecraft:mossy_cobblestone",
+            "output": "minecraft:purpur_block",
+            "probability": 0.5
+          },
+          {
+            "input": "minecraft:mossy_cobblestone",
+            "output": "minecraft:end_stone_bricks",
+            "probability": 1.0
+          },
+          {
+            "input": "minecraft:cracked_stone_bricks",
+            "output": "minecraft:end_stone_bricks",
+            "probability": 1.0
+          },
+          {
+            "input": "minecraft:coarse_dirt",
+            "output": "minecraft:end_stone",
+            "probability": 1.0
+          },
+          {
+            "input": "minecraft:rooted_dirt",
+            "output": "minecraft:end_stone",
+            "probability": 1.0
+          },
+          {
+            "input": "minecraft:mud",
+            "output": "minecraft:end_stone",
+            "probability": 1.0
+          },
+          {
+            "input": "minecraft:gravel",
+            "output": "minecraft:end_stone",
+            "probability": 1.0
+          }
+        ],
+        [
+          {
             "input": "minecraft:copper_block",
             "output": "minecraft:raw_copper_block",
             "probability": 0.1
@@ -82,13 +119,6 @@
             "input": "minecraft:gold_block",
             "output": "minecraft:raw_gold_block",
             "probability": 0.1
-          }
-        ],
-        [
-          {
-            "input": "minecraft:air",
-            "output": "minecraft:cobweb",
-            "probability": 0.01
           }
         ]
       ],

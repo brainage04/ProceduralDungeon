@@ -84,6 +84,43 @@
         ],
         [
           {
+            "input": "minecraft:mossy_cobblestone",
+            "output": "minecraft:packed_ice",
+            "probability": 0.25
+          },
+          {
+            "input": "minecraft:mossy_cobblestone",
+            "output": "minecraft:diorite",
+            "probability": 1.0
+          },
+          {
+            "input": "minecraft:cracked_stone_bricks",
+            "output": "minecraft:polished_diorite",
+            "probability": 1.0
+          },
+          {
+            "input": "minecraft:coarse_dirt",
+            "output": "minecraft:snow_block",
+            "probability": 0.6
+          },
+          {
+            "input": "minecraft:coarse_dirt",
+            "output": "minecraft:gravel",
+            "probability": 1.0
+          },
+          {
+            "input": "minecraft:rooted_dirt",
+            "output": "minecraft:snow_block",
+            "probability": 1.0
+          },
+          {
+            "input": "minecraft:mud",
+            "output": "minecraft:snow_block",
+            "probability": 1.0
+          }
+        ],
+        [
+          {
             "input": "minecraft:copper_block",
             "output": "minecraft:raw_copper_block",
             "probability": 0.1

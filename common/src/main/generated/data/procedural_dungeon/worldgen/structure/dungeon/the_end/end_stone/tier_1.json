@@ -1,6 +1,6 @@
 {
   "type": "procedural_dungeon:staged_dungeon",
-  "biomes": "#minecraft:has_structure/end_city",
+  "biomes": "#procedural_dungeon:has_structure/dungeon/end_stone",
   "liquid_settings": "ignore_waterlogging",
   "max_distance_from_center": 48,
   "min_surface_y": 60,

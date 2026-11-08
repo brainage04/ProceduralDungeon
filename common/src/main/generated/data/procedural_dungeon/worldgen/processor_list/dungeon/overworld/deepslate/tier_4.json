@@ -74,6 +74,18 @@
         ],
         [
           {
+            "input": "minecraft:mossy_cobblestone",
+            "output": "minecraft:cobbled_deepslate",
+            "probability": 1.0
+          },
+          {
+            "input": "minecraft:cracked_stone_bricks",
+            "output": "minecraft:cracked_deepslate_bricks",
+            "probability": 1.0
+          }
+        ],
+        [
+          {
             "input": "minecraft:copper_block",
             "output": "minecraft:raw_copper_block",
             "probability": 0.1

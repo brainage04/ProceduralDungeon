@@ -41,7 +41,23 @@ public enum DungeonTheme implements StringRepresentable {
 
     public String id;
     public ResourceKey<Level> dimension;
+
+    /**
+     * The biomes (ids, or {@code #tags}) a natural dungeon of this theme may start in. Datagen
+     * writes them as the theme's biome tag, which its structures name, so a desert tomb only
+     * spawns in dry biomes and a soul sand valley dungeon only in a soul sand valley.
+     */
+    public List<String> biomes;
+
+    /**
+     * The heightmap a natural dungeon's entrance stands on: the world surface, or for a sunken
+     * theme the ocean floor, so an ocean ruin lies on the sea bed instead of on a mound of dirt
+     * that the burying raises out of the water.
+     */
+    public String startHeightmap;
+
     public List<ProcessorRuleSpec> processorRules;
+    private List<ProcessorRuleSpec> weatheringRules;
     public ShapeReplacementSpec shapeReplacements;
     public GenerationProfile profile;
 
@@ -75,7 +91,12 @@ public enum DungeonTheme implements StringRepresentable {
      */
     private static Map<String, List<ProcessorRuleSpec>> mineralRulesByDimension;
 
-    private static List<ProcessorRuleSpec> airRules;
+    /**
+     * Rules for a template's air per dimension: cobwebs belong to Overworld ruins, and neither the
+     * Nether nor the End grows them.
+     */
+    private static Map<String, List<ProcessorRuleSpec>> airRulesByDimension;
+
     private static float ageChance;
     private static float rotChance;
 
@@ -83,13 +104,8 @@ public enum DungeonTheme implements StringRepresentable {
         JsonObject spec = DungeonSpecLoader.load("themes.json");
         JsonObject generic = spec.getAsJsonObject("generic");
         bookshelfRules = rules(generic.getAsJsonArray("bookshelf"));
-        JsonObject minerals = generic.getAsJsonObject("minerals");
-        Map<String, List<ProcessorRuleSpec>> byDimension = new LinkedHashMap<>();
-        for (String dimension : minerals.keySet()) {
-            byDimension.put(dimension, rules(minerals.getAsJsonArray(dimension)));
-        }
-        mineralRulesByDimension = Map.copyOf(byDimension);
-        airRules = rules(generic.getAsJsonArray("air"));
+        mineralRulesByDimension = rulesByDimension(generic.getAsJsonObject("minerals"));
+        airRulesByDimension = rulesByDimension(generic.getAsJsonObject("air"));
         ageChance = generic.getAsJsonObject("decay").get("age").getAsFloat();
         rotChance = generic.getAsJsonObject("decay").get("rot").getAsFloat();
 
@@ -107,6 +123,15 @@ public enum DungeonTheme implements StringRepresentable {
                             Registries.DIMENSION,
                             Identifier.parse(themeSpec.get("dimension").getAsString()));
             theme.processorRules = rules(themeSpec.getAsJsonArray("rules"));
+            theme.weatheringRules =
+                    themeSpec.has("weathering")
+                            ? rules(themeSpec.getAsJsonArray("weathering"))
+                            : List.of();
+            theme.biomes = biomes(theme, themeSpec.getAsJsonArray("biomes"));
+            theme.startHeightmap =
+                    themeSpec.has("start_heightmap")
+                            ? themeSpec.get("start_heightmap").getAsString()
+                            : "WORLD_SURFACE_WG";
             theme.shapeReplacements = shapes(themeSpec.getAsJsonObject("shapes"));
             theme.profile = profile(theme, themeSpec.getAsJsonObject("profile"));
         }
@@ -149,8 +174,27 @@ public enum DungeonTheme implements StringRepresentable {
                 new ProcessorRuleSpec("minecraft:deepslate_bricks", 1.0F, rock));
     }
 
-    public static List<ProcessorRuleSpec> airRules() {
-        return airRules;
+    /**
+     * The weathered surface blocks of the entrance ruins (mossy cobblestone, cracked bricks, the
+     * dirt, mud and gravel of their courtyards) in this theme's own materials, so a desert tomb's
+     * entrance is sand and sandstone rather than mud and moss. Empty for a theme whose biomes
+     * those blocks already suit.
+     */
+    public List<ProcessorRuleSpec> weatheringRules() {
+        return weatheringRules;
+    }
+
+    /** The air rules of this theme's dimension. */
+    public List<ProcessorRuleSpec> airRules() {
+        return airRulesByDimension.getOrDefault(dimension.identifier().getPath(), List.of());
+    }
+
+    private static Map<String, List<ProcessorRuleSpec>> rulesByDimension(JsonObject spec) {
+        Map<String, List<ProcessorRuleSpec>> byDimension = new LinkedHashMap<>();
+        for (String dimension : spec.keySet()) {
+            byDimension.put(dimension, rules(spec.getAsJsonArray(dimension)));
+        }
+        return Map.copyOf(byDimension);
     }
 
     public static float ageChance() {
@@ -204,6 +248,14 @@ public enum DungeonTheme implements StringRepresentable {
             }
         }
         return Optional.empty();
+    }
+
+    private static List<String> biomes(DungeonTheme theme, JsonArray specs) {
+        if (specs == null || specs.isEmpty()) {
+            throw new IllegalStateException(
+                    "Missing biomes for dungeon theme: " + theme.name());
+        }
+        return specs.asList().stream().map(JsonElement::getAsString).toList();
     }
 
     private static List<ProcessorRuleSpec> rules(JsonArray specs) {

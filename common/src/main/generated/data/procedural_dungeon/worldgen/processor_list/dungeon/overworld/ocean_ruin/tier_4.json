@@ -79,6 +79,38 @@
         ],
         [
           {
+            "input": "minecraft:mossy_cobblestone",
+            "output": "minecraft:prismarine",
+            "probability": 0.4
+          },
+          {
+            "input": "minecraft:cracked_stone_bricks",
+            "output": "minecraft:prismarine_bricks",
+            "probability": 1.0
+          },
+          {
+            "input": "minecraft:coarse_dirt",
+            "output": "minecraft:sand",
+            "probability": 1.0
+          },
+          {
+            "input": "minecraft:rooted_dirt",
+            "output": "minecraft:sand",
+            "probability": 0.5
+          },
+          {
+            "input": "minecraft:rooted_dirt",
+            "output": "minecraft:gravel",
+            "probability": 1.0
+          },
+          {
+            "input": "minecraft:mud",
+            "output": "minecraft:clay",
+            "probability": 1.0
+          }
+        ],
+        [
+          {
             "input": "minecraft:copper_block",
             "output": "minecraft:raw_copper_block",
             "probability": 0.1

@@ -84,6 +84,23 @@
         ],
         [
           {
+            "input": "minecraft:mossy_cobblestone",
+            "output": "minecraft:oxidized_copper",
+            "probability": 0.2
+          },
+          {
+            "input": "minecraft:mossy_cobblestone",
+            "output": "minecraft:tuff",
+            "probability": 1.0
+          },
+          {
+            "input": "minecraft:cracked_stone_bricks",
+            "output": "minecraft:tuff_bricks",
+            "probability": 1.0
+          }
+        ],
+        [
+          {
             "input": "minecraft:copper_block",
             "output": "minecraft:raw_copper_block",
             "probability": 0.1

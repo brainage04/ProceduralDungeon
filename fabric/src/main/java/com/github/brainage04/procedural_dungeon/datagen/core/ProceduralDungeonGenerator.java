@@ -229,8 +229,9 @@ public class ProceduralDungeonGenerator extends FabricDynamicRegistryProvider {
                                                         DungeonTheme.bookshelfRules(),
                                                         capabilities),
                                                 fusedRules(theme.frameRules(), capabilities),
+                                                fusedRules(theme.weatheringRules(), capabilities),
                                                 fusedRules(theme.mineralRules(), capabilities),
-                                                fusedRules(DungeonTheme.airRules(), capabilities))
+                                                fusedRules(theme.airRules(), capabilities))
                                         .stream()
                                         .filter(rules -> !rules.isEmpty())
                                         .toList(),
@@ -316,6 +317,13 @@ public class ProceduralDungeonGenerator extends FabricDynamicRegistryProvider {
                 entries,
                 generatedKeys,
                 components,
+                "theme/%s/weathering".formatted(theme.getSerializedName()),
+                theme.weatheringRules(),
+                capabilities);
+        addRuleComponent(
+                entries,
+                generatedKeys,
+                components,
                 "generic/minerals/%s".formatted(theme.dimension.identifier().getPath()),
                 theme.mineralRules(),
                 capabilities);
@@ -324,7 +332,7 @@ public class ProceduralDungeonGenerator extends FabricDynamicRegistryProvider {
                 generatedKeys,
                 components,
                 "generic/air",
-                DungeonTheme.airRules(),
+                theme.airRules(),
                 capabilities);
 
         String decayKey = "dungeon/component/generic/decay";
@@ -407,10 +415,15 @@ public class ProceduralDungeonGenerator extends FabricDynamicRegistryProvider {
                 capabilities);
         addRuleComponentKey(
                 components,
+                "theme/%s/weathering".formatted(theme.getSerializedName()),
+                theme.weatheringRules(),
+                capabilities);
+        addRuleComponentKey(
+                components,
                 "generic/minerals/%s".formatted(theme.dimension.identifier().getPath()),
                 theme.mineralRules(),
                 capabilities);
-        addRuleComponentKey(components, "generic/air", DungeonTheme.airRules(), capabilities);
+        addRuleComponentKey(components, "generic/air", theme.airRules(), capabilities);
         components.add("dungeon/component/generic/decay");
         if (capabilities.hasThemeShapes()) {
             components.add(

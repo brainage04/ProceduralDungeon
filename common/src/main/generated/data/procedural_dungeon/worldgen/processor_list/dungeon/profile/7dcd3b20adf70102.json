@@ -1,0 +1,33 @@
+{
+  "processors": [
+    {
+      "age_chance": 0.4,
+      "post_rule_groups": [
+        [
+          {
+            "input": "minecraft:cobblestone",
+            "output": "minecraft:soul_sand",
+            "probability": 0.1
+          },
+          {
+            "input": "minecraft:cobblestone",
+            "output": "minecraft:soul_soil",
+            "probability": 1.0
+          }
+        ],
+        [
+          {
+            "input": "minecraft:smooth_stone",
+            "output": "minecraft:soul_soil",
+            "probability": 1.0
+          }
+        ]
+      ],
+      "pre_rule_groups": [],
+      "processor_type": "procedural_dungeon:fused_dungeon_processor",
+      "rot_chance": 0.98,
+      "spawner_markers": false,
+      "spawner_theme": "soul_sand_valley"
+    }
+  ]
+}

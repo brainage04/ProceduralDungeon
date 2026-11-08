@@ -30,6 +30,7 @@ public class DungeonWorldgenProvider implements DataProvider {
     private final PackOutput.PathProvider templatePoolResolver;
     private final PackOutput.PathProvider structureResolver;
     private final PackOutput.PathProvider structureSetResolver;
+    private final PackOutput.PathProvider biomeTagResolver;
 
     public DungeonWorldgenProvider(FabricPackOutput output) {
         this.output = output;
@@ -39,6 +40,8 @@ public class DungeonWorldgenProvider implements DataProvider {
                 output.createPathProvider(PackOutput.Target.DATA_PACK, "worldgen/structure");
         this.structureSetResolver =
                 output.createPathProvider(PackOutput.Target.DATA_PACK, "worldgen/structure_set");
+        this.biomeTagResolver =
+                output.createPathProvider(PackOutput.Target.DATA_PACK, "tags/worldgen/biome");
     }
 
     @Override
@@ -47,6 +50,11 @@ public class DungeonWorldgenProvider implements DataProvider {
         Map<Identifier, List<WeightedStructure>> structureSets = new LinkedHashMap<>();
 
         for (DungeonTheme theme : DungeonTheme.values()) {
+            futures.add(
+                    DataProvider.saveStable(
+                            writer,
+                            createBiomeTagJson(theme),
+                            biomeTagResolver.json(biomeTagId(theme))));
             for (DungeonTier tier : DungeonTier.values()) {
                 String key = RegistryKeyUtils.getKeyString(theme, tier);
                 Identifier id = ProceduralDungeon.of(key);
@@ -573,7 +581,7 @@ public class DungeonWorldgenProvider implements DataProvider {
             structure.addProperty("solid_density_horizontal_radius", 16);
         } else {
             structure.add("start_height", absoluteHeight(0));
-            structure.addProperty("project_start_to_heightmap", "WORLD_SURFACE_WG");
+            structure.addProperty("project_start_to_heightmap", theme.startHeightmap);
             if (theme.dimension.equals(Level.END)) {
                 // Same floor End cities use, so the entrance sits on island ground rather than over
                 // the void.
@@ -587,17 +595,23 @@ public class DungeonWorldgenProvider implements DataProvider {
     }
 
     private static String getBiomeTag(DungeonTheme theme) {
-        if (theme.dimension.equals(Level.NETHER)) {
-            return "#minecraft:is_nether";
-        }
+        return "#" + biomeTagId(theme);
+    }
 
-        if (theme.dimension.equals(Level.END)) {
-            // The outer-island land biomes End cities use; excludes the central island
-            // (minecraft:the_end).
-            return "#minecraft:has_structure/end_city";
-        }
+    /**
+     * The biomes a theme's natural dungeons start in, as a tag of their own (like vanilla's {@code
+     * has_structure} tags), so a data pack can move a theme without rewriting its structures.
+     */
+    private static Identifier biomeTagId(DungeonTheme theme) {
+        return ProceduralDungeon.of("has_structure/dungeon/%s".formatted(theme.getSerializedName()));
+    }
 
-        return "#minecraft:is_overworld";
+    private static JsonObject createBiomeTagJson(DungeonTheme theme) {
+        JsonArray values = new JsonArray();
+        theme.biomes.forEach(values::add);
+        JsonObject tag = new JsonObject();
+        tag.add("values", values);
+        return tag;
     }
 
     private static JsonObject createStructureSetJson(
