@@ -23,22 +23,17 @@
           {
             "input": "minecraft:cobblestone",
             "output": "minecraft:gilded_blackstone",
-            "probability": 0.01
+            "probability": 0.005
           },
           {
             "input": "minecraft:cobblestone",
-            "output": "minecraft:polished_blackstone",
-            "probability": 0.1
-          },
-          {
-            "input": "minecraft:cobblestone",
-            "output": "minecraft:chiseled_polished_blackstone",
-            "probability": 0.1
+            "output": "minecraft:polished_blackstone_bricks",
+            "probability": 0.06
           },
           {
             "input": "minecraft:cobblestone",
             "output": "minecraft:cracked_polished_blackstone_bricks",
-            "probability": 0.1
+            "probability": 0.06
           },
           {
             "input": "minecraft:cobblestone",

@@ -23,22 +23,22 @@
           {
             "input": "minecraft:cobblestone",
             "output": "minecraft:prismarine_bricks",
-            "probability": 0.12
+            "probability": 0.1
           },
           {
             "input": "minecraft:cobblestone",
             "output": "minecraft:dark_prismarine",
-            "probability": 0.08
+            "probability": 0.05
           },
           {
             "input": "minecraft:cobblestone",
             "output": "minecraft:sea_lantern",
-            "probability": 0.04
+            "probability": 0.01
           },
           {
             "input": "minecraft:cobblestone",
             "output": "minecraft:mossy_cobblestone",
-            "probability": 0.08
+            "probability": 0.04
           },
           {
             "input": "minecraft:cobblestone",

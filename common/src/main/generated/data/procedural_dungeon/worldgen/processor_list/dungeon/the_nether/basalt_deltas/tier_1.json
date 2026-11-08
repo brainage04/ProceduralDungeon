@@ -23,12 +23,12 @@
           {
             "input": "minecraft:cobblestone",
             "output": "minecraft:polished_basalt",
-            "probability": 0.1
+            "probability": 0.06
           },
           {
             "input": "minecraft:cobblestone",
             "output": "minecraft:smooth_basalt",
-            "probability": 0.1
+            "probability": 0.06
           },
           {
             "input": "minecraft:cobblestone",

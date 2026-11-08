@@ -23,17 +23,17 @@
           {
             "input": "minecraft:cobblestone",
             "output": "minecraft:stone_bricks",
-            "probability": 0.1
+            "probability": 0.06
           },
           {
             "input": "minecraft:cobblestone",
             "output": "minecraft:cracked_stone_bricks",
-            "probability": 0.1
+            "probability": 0.06
           },
           {
             "input": "minecraft:cobblestone",
-            "output": "minecraft:chiseled_stone_bricks",
-            "probability": 0.1
+            "output": "minecraft:mossy_cobblestone",
+            "probability": 0.06
           }
         ]
       ],

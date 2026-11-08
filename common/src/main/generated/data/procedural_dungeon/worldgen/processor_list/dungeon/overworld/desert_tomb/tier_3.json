@@ -23,27 +23,17 @@
           {
             "input": "minecraft:cobblestone",
             "output": "minecraft:chiseled_sandstone",
-            "probability": 0.05
+            "probability": 0.03
           },
           {
             "input": "minecraft:cobblestone",
             "output": "minecraft:cut_sandstone",
-            "probability": 0.08
+            "probability": 0.06
           },
           {
             "input": "minecraft:cobblestone",
             "output": "minecraft:smooth_sandstone",
-            "probability": 0.08
-          },
-          {
-            "input": "minecraft:cobblestone",
-            "output": "minecraft:terracotta",
-            "probability": 0.04
-          },
-          {
-            "input": "minecraft:cobblestone",
-            "output": "minecraft:red_sandstone",
-            "probability": 0.02
+            "probability": 0.06
           },
           {
             "input": "minecraft:cobblestone",

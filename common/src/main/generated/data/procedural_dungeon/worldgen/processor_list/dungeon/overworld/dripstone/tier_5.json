@@ -23,22 +23,12 @@
           {
             "input": "minecraft:cobblestone",
             "output": "minecraft:dripstone_block",
-            "probability": 0.12
-          },
-          {
-            "input": "minecraft:cobblestone",
-            "output": "minecraft:tuff",
             "probability": 0.1
           },
           {
             "input": "minecraft:cobblestone",
-            "output": "minecraft:calcite",
-            "probability": 0.08
-          },
-          {
-            "input": "minecraft:cobblestone",
-            "output": "minecraft:cobbled_deepslate",
-            "probability": 0.08
+            "output": "minecraft:tuff",
+            "probability": 0.06
           },
           {
             "input": "minecraft:cobblestone",

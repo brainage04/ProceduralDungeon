@@ -164,18 +164,18 @@
       "rules": [
         {
           "input": "minecraft:cobblestone",
-          "probability": 0.1,
+          "probability": 0.06,
           "output": "minecraft:stone_bricks"
         },
         {
           "input": "minecraft:cobblestone",
-          "probability": 0.1,
+          "probability": 0.06,
           "output": "minecraft:cracked_stone_bricks"
         },
         {
           "input": "minecraft:cobblestone",
-          "probability": 0.1,
-          "output": "minecraft:chiseled_stone_bricks"
+          "probability": 0.06,
+          "output": "minecraft:mossy_cobblestone"
         }
       ],
       "shapes": {
@@ -267,17 +267,17 @@
       "rules": [
         {
           "input": "minecraft:cobblestone",
-          "probability": 0.1,
+          "probability": 0.06,
           "output": "minecraft:polished_deepslate"
         },
         {
           "input": "minecraft:cobblestone",
-          "probability": 0.1,
+          "probability": 0.06,
           "output": "minecraft:cracked_deepslate_bricks"
         },
         {
           "input": "minecraft:cobblestone",
-          "probability": 0.1,
+          "probability": 0.06,
           "output": "minecraft:deepslate_bricks"
         },
         {
@@ -380,23 +380,23 @@
       "rules": [
         {
           "input": "minecraft:cobblestone",
-          "probability": 0.001,
-          "output": "minecraft:sculk_shrieker"
+          "probability": 0.08,
+          "output": "minecraft:cobbled_deepslate"
         },
         {
           "input": "minecraft:cobblestone",
-          "probability": 0.001,
-          "output": "minecraft:reinforced_deepslate"
+          "probability": 0.05,
+          "output": "minecraft:deepslate_tiles"
         },
         {
           "input": "minecraft:cobblestone",
-          "probability": 0.1,
-          "output": "minecraft:sculk_sensor"
-        },
-        {
-          "input": "minecraft:cobblestone",
-          "probability": 0.1,
+          "probability": 0.01,
           "output": "minecraft:sculk_catalyst"
+        },
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 0.01,
+          "output": "minecraft:sculk_sensor"
         },
         {
           "input": "minecraft:cobblestone",
@@ -521,28 +521,18 @@
       "rules": [
         {
           "input": "minecraft:cobblestone",
-          "probability": 0.05,
+          "probability": 0.03,
           "output": "minecraft:chiseled_sandstone"
         },
         {
           "input": "minecraft:cobblestone",
-          "probability": 0.08,
+          "probability": 0.06,
           "output": "minecraft:cut_sandstone"
         },
         {
           "input": "minecraft:cobblestone",
-          "probability": 0.08,
+          "probability": 0.06,
           "output": "minecraft:smooth_sandstone"
-        },
-        {
-          "input": "minecraft:cobblestone",
-          "probability": 0.04,
-          "output": "minecraft:terracotta"
-        },
-        {
-          "input": "minecraft:cobblestone",
-          "probability": 0.02,
-          "output": "minecraft:red_sandstone"
         },
         {
           "input": "minecraft:cobblestone",
@@ -627,23 +617,18 @@
       "rules": [
         {
           "input": "minecraft:cobblestone",
-          "probability": 0.14,
+          "probability": 0.1,
           "output": "minecraft:moss_block"
         },
         {
           "input": "minecraft:cobblestone",
-          "probability": 0.1,
-          "output": "minecraft:rooted_dirt"
-        },
-        {
-          "input": "minecraft:cobblestone",
-          "probability": 0.08,
-          "output": "minecraft:mud"
-        },
-        {
-          "input": "minecraft:cobblestone",
-          "probability": 0.12,
+          "probability": 0.06,
           "output": "minecraft:mossy_stone_bricks"
+        },
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 0.05,
+          "output": "minecraft:cobblestone"
         },
         {
           "input": "minecraft:cobblestone",
@@ -741,23 +726,13 @@
       "rules": [
         {
           "input": "minecraft:cobblestone",
-          "probability": 0.12,
+          "probability": 0.1,
           "output": "minecraft:dripstone_block"
         },
         {
           "input": "minecraft:cobblestone",
-          "probability": 0.1,
+          "probability": 0.06,
           "output": "minecraft:tuff"
-        },
-        {
-          "input": "minecraft:cobblestone",
-          "probability": 0.08,
-          "output": "minecraft:calcite"
-        },
-        {
-          "input": "minecraft:cobblestone",
-          "probability": 0.08,
-          "output": "minecraft:cobbled_deepslate"
         },
         {
           "input": "minecraft:cobblestone",
@@ -883,28 +858,18 @@
       "rules": [
         {
           "input": "minecraft:cobblestone",
-          "probability": 0.08,
+          "probability": 0.1,
+          "output": "minecraft:packed_ice"
+        },
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 0.03,
           "output": "minecraft:blue_ice"
         },
         {
           "input": "minecraft:cobblestone",
-          "probability": 0.16,
-          "output": "minecraft:packed_ice"
-        },
-        {
-          "input": "minecraft:cobblestone",
-          "probability": 0.08,
-          "output": "minecraft:packed_ice"
-        },
-        {
-          "input": "minecraft:cobblestone",
-          "probability": 0.1,
+          "probability": 0.04,
           "output": "minecraft:snow_block"
-        },
-        {
-          "input": "minecraft:cobblestone",
-          "probability": 0.08,
-          "output": "minecraft:light_blue_stained_glass"
         },
         {
           "input": "minecraft:cobblestone",
@@ -1018,22 +983,22 @@
       "rules": [
         {
           "input": "minecraft:cobblestone",
-          "probability": 0.12,
+          "probability": 0.1,
           "output": "minecraft:prismarine_bricks"
         },
         {
           "input": "minecraft:cobblestone",
-          "probability": 0.08,
+          "probability": 0.05,
           "output": "minecraft:dark_prismarine"
         },
         {
           "input": "minecraft:cobblestone",
-          "probability": 0.04,
+          "probability": 0.01,
           "output": "minecraft:sea_lantern"
         },
         {
           "input": "minecraft:cobblestone",
-          "probability": 0.08,
+          "probability": 0.04,
           "output": "minecraft:mossy_cobblestone"
         },
         {
@@ -1128,23 +1093,18 @@
       "rules": [
         {
           "input": "minecraft:cobblestone",
-          "probability": 0.08,
+          "probability": 0.05,
           "output": "minecraft:amethyst_block"
         },
         {
           "input": "minecraft:cobblestone",
-          "probability": 0.03,
+          "probability": 0.01,
           "output": "minecraft:budding_amethyst"
         },
         {
           "input": "minecraft:cobblestone",
-          "probability": 0.08,
-          "output": "minecraft:smooth_basalt"
-        },
-        {
-          "input": "minecraft:cobblestone",
           "probability": 0.06,
-          "output": "minecraft:tinted_glass"
+          "output": "minecraft:smooth_basalt"
         },
         {
           "input": "minecraft:cobblestone",
@@ -1246,28 +1206,23 @@
       "rules": [
         {
           "input": "minecraft:cobblestone",
-          "probability": 0.08,
-          "output": "minecraft:copper_grate"
+          "probability": 0.05,
+          "output": "minecraft:exposed_copper"
         },
         {
           "input": "minecraft:cobblestone",
-          "probability": 0.08,
-          "output": "minecraft:chiseled_copper"
-        },
-        {
-          "input": "minecraft:cobblestone",
-          "probability": 0.08,
-          "output": "minecraft:copper_bulb"
-        },
-        {
-          "input": "minecraft:cobblestone",
-          "probability": 0.08,
+          "probability": 0.04,
           "output": "minecraft:oxidized_copper"
         },
         {
           "input": "minecraft:cobblestone",
-          "probability": 0.08,
-          "output": "minecraft:exposed_copper"
+          "probability": 0.03,
+          "output": "minecraft:copper_grate"
+        },
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 0.03,
+          "output": "minecraft:chiseled_copper"
         },
         {
           "input": "minecraft:cobblestone",
@@ -1352,13 +1307,8 @@
       "rules": [
         {
           "input": "minecraft:cobblestone",
-          "probability": 0.03,
-          "output": "minecraft:infested_stone_bricks"
-        },
-        {
-          "input": "minecraft:cobblestone",
           "probability": 0.02,
-          "output": "minecraft:infested_cracked_stone_bricks"
+          "output": "minecraft:infested_stone_bricks"
         },
         {
           "input": "minecraft:cobblestone",
@@ -1372,7 +1322,7 @@
         },
         {
           "input": "minecraft:cobblestone",
-          "probability": 0.04,
+          "probability": 0.02,
           "output": "minecraft:chiseled_stone_bricks"
         },
         {
@@ -1459,17 +1409,12 @@
       "rules": [
         {
           "input": "minecraft:cobblestone",
-          "probability": 0.001,
-          "output": "minecraft:ancient_debris"
-        },
-        {
-          "input": "minecraft:cobblestone",
-          "probability": 0.025,
+          "probability": 0.02,
           "output": "minecraft:nether_gold_ore"
         },
         {
           "input": "minecraft:cobblestone",
-          "probability": 0.025,
+          "probability": 0.02,
           "output": "minecraft:nether_quartz_ore"
         },
         {
@@ -1551,18 +1496,18 @@
       "rules": [
         {
           "input": "minecraft:cobblestone",
-          "probability": 0.1,
+          "probability": 0.05,
           "output": "minecraft:crimson_planks"
         },
         {
           "input": "minecraft:cobblestone",
-          "probability": 0.1,
-          "output": "minecraft:crimson_nylium"
+          "probability": 0.05,
+          "output": "minecraft:crimson_hyphae"
         },
         {
           "input": "minecraft:cobblestone",
-          "probability": 0.1,
-          "output": "minecraft:crimson_hyphae"
+          "probability": 0.01,
+          "output": "minecraft:shroomlight"
         },
         {
           "input": "minecraft:cobblestone",
@@ -1643,18 +1588,18 @@
       "rules": [
         {
           "input": "minecraft:cobblestone",
-          "probability": 0.1,
+          "probability": 0.05,
           "output": "minecraft:warped_planks"
         },
         {
           "input": "minecraft:cobblestone",
-          "probability": 0.1,
-          "output": "minecraft:warped_nylium"
+          "probability": 0.05,
+          "output": "minecraft:warped_hyphae"
         },
         {
           "input": "minecraft:cobblestone",
-          "probability": 0.1,
-          "output": "minecraft:warped_hyphae"
+          "probability": 0.01,
+          "output": "minecraft:shroomlight"
         },
         {
           "input": "minecraft:cobblestone",
@@ -1732,12 +1677,12 @@
       "rules": [
         {
           "input": "minecraft:cobblestone",
-          "probability": 0.1,
+          "probability": 0.06,
           "output": "minecraft:polished_basalt"
         },
         {
           "input": "minecraft:cobblestone",
-          "probability": 0.1,
+          "probability": 0.06,
           "output": "minecraft:smooth_basalt"
         },
         {
@@ -1901,17 +1846,17 @@
       "rules": [
         {
           "input": "minecraft:cobblestone",
-          "probability": 0.1,
+          "probability": 0.03,
           "output": "minecraft:red_nether_bricks"
         },
         {
           "input": "minecraft:cobblestone",
-          "probability": 0.1,
+          "probability": 0.03,
           "output": "minecraft:chiseled_nether_bricks"
         },
         {
           "input": "minecraft:cobblestone",
-          "probability": 0.1,
+          "probability": 0.08,
           "output": "minecraft:cracked_nether_bricks"
         },
         {
@@ -1993,22 +1938,17 @@
       "rules": [
         {
           "input": "minecraft:cobblestone",
-          "probability": 0.01,
+          "probability": 0.005,
           "output": "minecraft:gilded_blackstone"
         },
         {
           "input": "minecraft:cobblestone",
-          "probability": 0.1,
-          "output": "minecraft:polished_blackstone"
+          "probability": 0.06,
+          "output": "minecraft:polished_blackstone_bricks"
         },
         {
           "input": "minecraft:cobblestone",
-          "probability": 0.1,
-          "output": "minecraft:chiseled_polished_blackstone"
-        },
-        {
-          "input": "minecraft:cobblestone",
-          "probability": 0.1,
+          "probability": 0.06,
           "output": "minecraft:cracked_polished_blackstone_bricks"
         },
         {

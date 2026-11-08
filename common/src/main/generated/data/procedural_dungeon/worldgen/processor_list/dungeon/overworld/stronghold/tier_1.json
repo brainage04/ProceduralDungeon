@@ -23,11 +23,6 @@
           {
             "input": "minecraft:cobblestone",
             "output": "minecraft:infested_stone_bricks",
-            "probability": 0.03
-          },
-          {
-            "input": "minecraft:cobblestone",
-            "output": "minecraft:infested_cracked_stone_bricks",
             "probability": 0.02
           },
           {
@@ -43,7 +38,7 @@
           {
             "input": "minecraft:cobblestone",
             "output": "minecraft:chiseled_stone_bricks",
-            "probability": 0.04
+            "probability": 0.02
           },
           {
             "input": "minecraft:cobblestone",

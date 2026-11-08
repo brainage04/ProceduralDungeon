@@ -526,6 +526,9 @@ public final class GeneratorSanityGameTests {
         for (DungeonTheme.ProcessorRuleSpec rule : theme.frameRules()) {
             allowed.add(Identifier.parse(rule.output()));
         }
+        for (DungeonTheme.ProcessorRuleSpec rule : theme.weatheringRules()) {
+            allowed.add(Identifier.parse(rule.output()));
+        }
         allowed.add(Identifier.withDefaultNamespace("cobweb"));
         return allowed;
     }

@@ -22,28 +22,23 @@
         [
           {
             "input": "minecraft:cobblestone",
-            "output": "minecraft:copper_grate",
-            "probability": 0.08
-          },
-          {
-            "input": "minecraft:cobblestone",
-            "output": "minecraft:chiseled_copper",
-            "probability": 0.08
-          },
-          {
-            "input": "minecraft:cobblestone",
-            "output": "minecraft:copper_bulb",
-            "probability": 0.08
+            "output": "minecraft:exposed_copper",
+            "probability": 0.05
           },
           {
             "input": "minecraft:cobblestone",
             "output": "minecraft:oxidized_copper",
-            "probability": 0.08
+            "probability": 0.04
           },
           {
             "input": "minecraft:cobblestone",
-            "output": "minecraft:exposed_copper",
-            "probability": 0.08
+            "output": "minecraft:copper_grate",
+            "probability": 0.03
+          },
+          {
+            "input": "minecraft:cobblestone",
+            "output": "minecraft:chiseled_copper",
+            "probability": 0.03
           },
           {
             "input": "minecraft:cobblestone",

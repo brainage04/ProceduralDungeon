@@ -22,18 +22,13 @@
         [
           {
             "input": "minecraft:cobblestone",
-            "output": "minecraft:ancient_debris",
-            "probability": 0.001
-          },
-          {
-            "input": "minecraft:cobblestone",
             "output": "minecraft:nether_gold_ore",
-            "probability": 0.025
+            "probability": 0.02
           },
           {
             "input": "minecraft:cobblestone",
             "output": "minecraft:nether_quartz_ore",
-            "probability": 0.025
+            "probability": 0.02
           },
           {
             "input": "minecraft:cobblestone",

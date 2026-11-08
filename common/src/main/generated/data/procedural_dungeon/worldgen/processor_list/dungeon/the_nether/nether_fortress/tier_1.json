@@ -23,17 +23,17 @@
           {
             "input": "minecraft:cobblestone",
             "output": "minecraft:red_nether_bricks",
-            "probability": 0.1
+            "probability": 0.03
           },
           {
             "input": "minecraft:cobblestone",
             "output": "minecraft:chiseled_nether_bricks",
-            "probability": 0.1
+            "probability": 0.03
           },
           {
             "input": "minecraft:cobblestone",
             "output": "minecraft:cracked_nether_bricks",
-            "probability": 0.1
+            "probability": 0.08
           },
           {
             "input": "minecraft:cobblestone",

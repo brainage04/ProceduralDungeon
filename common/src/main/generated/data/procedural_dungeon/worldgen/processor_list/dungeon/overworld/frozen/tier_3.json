@@ -22,28 +22,18 @@
         [
           {
             "input": "minecraft:cobblestone",
-            "output": "minecraft:blue_ice",
-            "probability": 0.08
-          },
-          {
-            "input": "minecraft:cobblestone",
             "output": "minecraft:packed_ice",
-            "probability": 0.16
-          },
-          {
-            "input": "minecraft:cobblestone",
-            "output": "minecraft:packed_ice",
-            "probability": 0.08
-          },
-          {
-            "input": "minecraft:cobblestone",
-            "output": "minecraft:snow_block",
             "probability": 0.1
           },
           {
             "input": "minecraft:cobblestone",
-            "output": "minecraft:light_blue_stained_glass",
-            "probability": 0.08
+            "output": "minecraft:blue_ice",
+            "probability": 0.03
+          },
+          {
+            "input": "minecraft:cobblestone",
+            "output": "minecraft:snow_block",
+            "probability": 0.04
           },
           {
             "input": "minecraft:cobblestone",

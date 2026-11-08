@@ -1,0 +1,31 @@
+{
+  "processors": [
+    {
+      "age_chance": 0.4,
+      "post_rule_groups": [
+        [
+          {
+            "input": "minecraft:cobblestone",
+            "output": "minecraft:polished_basalt",
+            "probability": 0.06
+          },
+          {
+            "input": "minecraft:cobblestone",
+            "output": "minecraft:smooth_basalt",
+            "probability": 0.06
+          },
+          {
+            "input": "minecraft:cobblestone",
+            "output": "minecraft:basalt",
+            "probability": 1.0
+          }
+        ]
+      ],
+      "pre_rule_groups": [],
+      "processor_type": "procedural_dungeon:fused_dungeon_processor",
+      "rot_chance": 0.98,
+      "spawner_markers": true,
+      "spawner_theme": "basalt_deltas"
+    }
+  ]
+}

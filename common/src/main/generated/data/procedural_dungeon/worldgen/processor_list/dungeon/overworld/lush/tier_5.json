@@ -23,22 +23,17 @@
           {
             "input": "minecraft:cobblestone",
             "output": "minecraft:moss_block",
-            "probability": 0.14
-          },
-          {
-            "input": "minecraft:cobblestone",
-            "output": "minecraft:rooted_dirt",
             "probability": 0.1
           },
           {
             "input": "minecraft:cobblestone",
-            "output": "minecraft:mud",
-            "probability": 0.08
+            "output": "minecraft:mossy_stone_bricks",
+            "probability": 0.06
           },
           {
             "input": "minecraft:cobblestone",
-            "output": "minecraft:mossy_stone_bricks",
-            "probability": 0.12
+            "output": "minecraft:cobblestone",
+            "probability": 0.05
           },
           {
             "input": "minecraft:cobblestone",
