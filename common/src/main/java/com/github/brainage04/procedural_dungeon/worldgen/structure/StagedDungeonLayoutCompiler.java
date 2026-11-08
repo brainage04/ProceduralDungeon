@@ -94,44 +94,56 @@ public final class StagedDungeonLayoutCompiler {
             JigsawStructure.MaxDistance maxDistanceFromCenter,
             LiquidSettings liquidSettings,
             int rooms) {
+        return chooseStart(context, startPool, startJigsawName, startPos)
+                .flatMap(
+                        start ->
+                                compile(
+                                        context,
+                                        start,
+                                        startCentre(
+                                                context, start, startPos, projectStartToHeightmap),
+                                        maxDepth,
+                                        startPos,
+                                        maxDistanceFromCenter,
+                                        rooms));
+    }
+
+    /**
+     * Grows the layout from a start piece {@link #chooseStart} picked with the same {@code
+     * context}, whose random it continues, standing at {@code centre} from {@link #startCentre}.
+     */
+    public static Optional<StagedDungeonLayout> compile(
+            Structure.GenerationContext context,
+            StartChoice start,
+            BlockPos centre,
+            int maxDepth,
+            BlockPos startPos,
+            JigsawStructure.MaxDistance maxDistanceFromCenter,
+            int rooms) {
         long compileStart = DungeonGenerationProfiler.start();
         Optional<StagedDungeonLayout> layout =
                 compileWithBoundingBoxes(
-                        context,
-                        startPool,
-                        startJigsawName,
-                        maxDepth,
-                        startPos,
-                        projectStartToHeightmap,
-                        maxDistanceFromCenter,
-                        rooms);
+                        context, start, centre, maxDepth, startPos, maxDistanceFromCenter, rooms);
         if (compileStart != 0L) {
             DungeonGenerationProfiler.recordGraphExpansion(System.nanoTime() - compileStart);
         }
         return layout;
     }
 
-    /** The {@linkplain DungeonPieceKind#isRoom() rooms} among {@code pieces}. */
-    public static int countRooms(List<StagedDungeonPieceSpec> pieces) {
-        int rooms = 0;
-        for (StagedDungeonPieceSpec piece : pieces) {
-            if (DungeonPieceKind.of(piece.element()).isRoom()) rooms++;
-        }
-        return rooms;
-    }
+    /**
+     * The start piece of a layout: its element, rotation and the offset of its start jigsaw from
+     * {@code startPos}. Picked before the layout is grown, as vanilla's {@code JigsawPlacement}
+     * picks its start piece before it returns a generation stub, so the structure can name the
+     * start piece's position for the biome check without compiling the whole layout.
+     */
+    public record StartChoice(StructurePoolElement element, Rotation rotation, BlockPos offset) {}
 
-    private static Optional<StagedDungeonLayout> compileWithBoundingBoxes(
+    /** Picks the start piece for a layout whose start jigsaw sits at {@code startPos}. */
+    public static Optional<StartChoice> chooseStart(
             Structure.GenerationContext context,
             Holder<StructureTemplatePool> startPool,
             Optional<Identifier> startJigsawName,
-            int maxDepth,
-            BlockPos startPos,
-            Optional<Heightmap.Types> projectStartToHeightmap,
-            JigsawStructure.MaxDistance maxDistanceFromCenter,
-            int rooms) {
-        Registry<StructureTemplatePool> pools =
-                context.registryAccess().lookupOrThrow(Registries.TEMPLATE_POOL);
-        StructureTemplateManager templateManager = context.structureTemplateManager();
+            BlockPos startPos) {
         RandomSource random = context.random();
         Rotation startRotation = Rotation.getRandom(random);
         StructurePoolElement startElement = startPool.value().getRandomTemplate(random);
@@ -147,32 +159,86 @@ public final class StagedDungeonLayoutCompiler {
                                         name,
                                         startPos,
                                         startRotation,
-                                        templateManager,
+                                        context.structureTemplateManager(),
                                         random));
         if (startJigsawName.isPresent() && namedStartJigsawPos.isEmpty()) {
             return Optional.empty();
         }
-
         BlockPos startJigsawPos = namedStartJigsawPos.orElse(startPos);
-        BlockPos startOffset = startJigsawPos.subtract(startPos);
-        BlockPos piecePos = startPos.subtract(startOffset);
-        BoundingBox startBox =
-                startElement.getBoundingBox(templateManager, piecePos, startRotation);
-        int locatorX = (startBox.maxX() + startBox.minX()) / 2;
-        int locatorZ = (startBox.maxZ() + startBox.minZ()) / 2;
-        int locatorY =
+        return Optional.of(
+                new StartChoice(startElement, startRotation, startJigsawPos.subtract(startPos)));
+    }
+
+    /**
+     * The start piece's box before it is moved to the ground, with its start jigsaw at {@code
+     * startPos}.
+     */
+    public static BoundingBox startBox(
+            Structure.GenerationContext context, StartChoice start, BlockPos startPos) {
+        return start.element()
+                .getBoundingBox(
+                        context.structureTemplateManager(),
+                        startPos.subtract(start.offset()),
+                        start.rotation());
+    }
+
+    /**
+     * Where the start piece stands: the centre of its box, at the ground it is projected to (or at
+     * its own floor without a heightmap), as in vanilla's {@code JigsawPlacement.addPieces}.
+     */
+    public static BlockPos startCentre(
+            Structure.GenerationContext context,
+            StartChoice start,
+            BlockPos startPos,
+            Optional<Heightmap.Types> projectStartToHeightmap) {
+        BoundingBox startBox = startBox(context, start, startPos);
+        int centreX = (startBox.maxX() + startBox.minX()) / 2;
+        int centreZ = (startBox.maxZ() + startBox.minZ()) / 2;
+        int groundY =
                 projectStartToHeightmap
                         .map(
                                 type ->
                                         startPos.getY()
                                                 + context.chunkGenerator()
                                                         .getFirstFreeHeight(
-                                                                locatorX,
-                                                                locatorZ,
+                                                                centreX,
+                                                                centreZ,
                                                                 type,
                                                                 context.heightAccessor(),
                                                                 context.randomState()))
-                        .orElse(piecePos.getY());
+                        .orElse(startPos.getY() - start.offset().getY());
+        return new BlockPos(centreX, groundY, centreZ);
+    }
+
+    /** The {@linkplain DungeonPieceKind#isRoom() rooms} among {@code pieces}. */
+    public static int countRooms(List<StagedDungeonPieceSpec> pieces) {
+        int rooms = 0;
+        for (StagedDungeonPieceSpec piece : pieces) {
+            if (DungeonPieceKind.of(piece.element()).isRoom()) rooms++;
+        }
+        return rooms;
+    }
+
+    private static Optional<StagedDungeonLayout> compileWithBoundingBoxes(
+            Structure.GenerationContext context,
+            StartChoice start,
+            BlockPos centre,
+            int maxDepth,
+            BlockPos startPos,
+            JigsawStructure.MaxDistance maxDistanceFromCenter,
+            int rooms) {
+        Registry<StructureTemplatePool> pools =
+                context.registryAccess().lookupOrThrow(Registries.TEMPLATE_POOL);
+        StructureTemplateManager templateManager = context.structureTemplateManager();
+        RandomSource random = context.random();
+        StructurePoolElement startElement = start.element();
+        Rotation startRotation = start.rotation();
+        BlockPos startOffset = start.offset();
+        BlockPos piecePos = startPos.subtract(startOffset);
+        BoundingBox startBox = startBox(context, start, startPos);
+        int locatorX = centre.getX();
+        int locatorZ = centre.getZ();
+        int locatorY = centre.getY();
         int startGroundY = startBox.minY() + startElement.getGroundLevelDelta();
         int startMoveY = locatorY - startGroundY;
         if (startMoveY != 0) {

@@ -115,6 +115,9 @@ public final class LayoutGameTests {
                         "natural_starts_build_in_the_end",
                         helper -> naturalStartsBuild(helper, Level.END)),
                 new DungeonGameTestSuite.TestCase(
+                        "biome_is_read_at_the_start_piece",
+                        LayoutGameTests::biomeIsReadAtTheStartPiece),
+                new DungeonGameTestSuite.TestCase(
                         "terrain_is_buried_around_every_room",
                         LayoutGameTests::terrainIsBuriedAroundEveryRoom),
                 new DungeonGameTestSuite.TestCase(
@@ -561,6 +564,41 @@ public final class LayoutGameTests {
     }
 
     /**
+     * A natural start's biome is read where its start piece stands, as for vanilla's jigsaw
+     * structures: the generation point, which {@code Structure.GenerationContext#isValidBiome}
+     * tests, is the centre of the start piece and inside its box.
+     */
+    public static void biomeIsReadAtTheStartPiece(GameTestHelper helper) {
+        for (ResourceKey<Level> dimension : List.of(Level.OVERWORLD, Level.NETHER, Level.END)) {
+            ServerLevel level = helper.getLevel().getServer().getLevel(dimension);
+            helper.assertTrue(level != null, "The test server must have " + dimension.identifier());
+            NaturalStart natural =
+                    naturalStart(level, dimension, NATURAL_RUNS.getAndIncrement(), pieces -> true);
+            NaturalWorld world = naturalWorld(level, dimension);
+            ChunkPos chunk = natural.start().getChunkPos();
+            BlockPos point =
+                    world.structure()
+                            .value()
+                            .findValidGenerationPoint(world.context(level, chunk))
+                            .orElseThrow(
+                                    () ->
+                                            new AssertionError(
+                                                    "The start at %s must have a generation point"
+                                                            .formatted(chunk)))
+                            .position();
+            BoundingBox startBox = natural.pieces().getFirst().boundingBox();
+            helper.assertTrue(
+                    point.getX() == (startBox.minX() + startBox.maxX()) / 2
+                            && point.getZ() == (startBox.minZ() + startBox.maxZ()) / 2
+                            && point.getY() >= startBox.minY()
+                            && point.getY() <= startBox.maxY(),
+                    "%s: the biome must be read at the start piece's centre %s, read at %s"
+                            .formatted(dimension.identifier(), startBox, point.toShortString()));
+        }
+        helper.succeed();
+    }
+
+    /**
      * Terrain adaptation must bury every room of a natural start, not only the layout's lowest
      * level: the ground density inside a room well above the lowest floor gets a burying
      * contribution.
@@ -613,15 +651,30 @@ public final class LayoutGameTests {
 
     private record NaturalStart(StructureStart start, List<StagedDungeonPieceSpec> pieces) {}
 
-    /**
-     * The first valid start of the dimension's tier 2 dungeon in a fresh area whose layout {@code
-     * accept} takes, generated as by a default world.
-     */
-    private static NaturalStart naturalStart(
-            ServerLevel level,
-            ResourceKey<Level> dimension,
-            int run,
-            Predicate<List<StagedDungeonPieceSpec>> accept) {
+    /** A dimension's default world generator, as a default world with a fixed seed builds it. */
+    private record NaturalWorld(
+            Holder<Structure> structure,
+            NoiseBasedChunkGenerator generator,
+            BiomeSource biomeSource,
+            RandomState randomState,
+            long seed) {
+        Structure.GenerationContext context(ServerLevel level, ChunkPos chunk) {
+            return new Structure.GenerationContext(
+                    level.registryAccess(),
+                    generator,
+                    biomeSource,
+                    randomState.createClimateSampler(SamplerContext.EMPTY_UNCACHED),
+                    randomState,
+                    level.getStructureTemplateManager(),
+                    seed,
+                    chunk,
+                    level,
+                    biome -> true);
+        }
+    }
+
+    /** The dimension's tier 2 dungeon and default world generator. */
+    private static NaturalWorld naturalWorld(ServerLevel level, ResourceKey<Level> dimension) {
         Identifier structureId;
         ResourceKey<NoiseGeneratorSettings> settings;
         if (dimension == Level.NETHER) {
@@ -665,6 +718,19 @@ public final class LayoutGameTests {
                                 .lookupOrThrow(Registries.NOISE_SETTINGS)
                                 .getOrThrow(settings)
                                 .value());
+        return new NaturalWorld(structure, generator, biomeSource, randomState, seed);
+    }
+
+    /**
+     * The first valid start of the dimension's tier 2 dungeon in a fresh area whose layout {@code
+     * accept} takes, generated as by a default world.
+     */
+    private static NaturalStart naturalStart(
+            ServerLevel level,
+            ResourceKey<Level> dimension,
+            int run,
+            Predicate<List<StagedDungeonPieceSpec>> accept) {
+        NaturalWorld world = naturalWorld(level, dimension);
         StructurePieceSerializationContext serialization =
                 StructurePieceSerializationContext.fromLevel(level);
 
@@ -675,18 +741,19 @@ public final class LayoutGameTests {
             ChunkPos chunk =
                     new ChunkPos(baseChunk + attempt % 16 * 3, baseChunk + attempt / 16 * 3);
             StructureStart start =
-                    structure
+                    world.structure()
                             .value()
                             .generate(
-                                    structure,
+                                    world.structure(),
                                     dimension,
-                                    registries,
-                                    generator,
-                                    biomeSource,
-                                    randomState.createClimateSampler(SamplerContext.EMPTY_UNCACHED),
-                                    randomState,
+                                    level.registryAccess(),
+                                    world.generator(),
+                                    world.biomeSource(),
+                                    world.randomState()
+                                            .createClimateSampler(SamplerContext.EMPTY_UNCACHED),
+                                    world.randomState(),
                                     level.getStructureTemplateManager(),
-                                    seed,
+                                    world.seed(),
                                     chunk,
                                     0,
                                     level,
@@ -699,7 +766,8 @@ public final class LayoutGameTests {
             }
         }
         throw new AssertionError(
-                "No valid %s start near chunk %d, %d".formatted(structureId, baseChunk, baseChunk));
+                "No valid %s start near chunk %d, %d"
+                        .formatted(world.structure().getRegisteredName(), baseChunk, baseChunk));
     }
 
     /** The layout the start's marker queues, read back from the marker's saved form. */

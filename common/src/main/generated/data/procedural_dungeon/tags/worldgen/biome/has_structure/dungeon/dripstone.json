@@ -14,7 +14,6 @@
     "minecraft:stony_peaks",
     "minecraft:stony_shore",
     "#minecraft:is_savanna",
-    "minecraft:river",
-    "minecraft:dripstone_caves"
+    "minecraft:river"
   ]
 }

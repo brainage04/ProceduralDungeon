@@ -45,6 +45,11 @@ public final class LayoutGameTest {
         LayoutGameTests.naturalStartsBuild(helper, Level.END);
     }
 
+    @GameTest(maxTicks = 1200)
+    public void biomeIsReadAtTheStartPiece(GameTestHelper helper) {
+        LayoutGameTests.biomeIsReadAtTheStartPiece(helper);
+    }
+
     @GameTest
     public void terrainIsBuriedAroundEveryRoom(GameTestHelper helper) {
         LayoutGameTests.terrainIsBuriedAroundEveryRoom(helper);

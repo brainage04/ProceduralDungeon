@@ -212,4 +212,4 @@ Each theme restyles the building blocks, picks its own spawner mobs and allowed 
 | `end_stone` | End highlands and midlands |
 | `end_city` | End highlands |
 
-The biomes are the tags `procedural_dungeon:has_structure/dungeon/<theme>`, so a data pack can move a theme. The entrance ruins weather in their theme's materials: a desert tomb's courtyard is sand and sandstone and an End entrance is End stone, where the shared ruins are mossy cobblestone, cracked bricks, dirt and mud. Cobwebs hang only in Overworld dungeons.
+The biomes are the tags `procedural_dungeon:has_structure/dungeon/<theme>`, so a data pack can move a theme. The biome is read where the start piece stands, as vanilla reads it for its own jigsaw structures. The entrance ruins weather in their theme's materials: a desert tomb's courtyard is sand and sandstone and an End entrance is End stone, where the shared ruins are mossy cobblestone, cracked bricks, dirt and mud. Cobwebs hang in 0.5 % of a dungeon's air in every dimension.

@@ -15,6 +15,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.WorldGenerationContext;
 import net.minecraft.world.level.levelgen.heightproviders.HeightProvider;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilder;
@@ -149,10 +150,12 @@ public class StagedDungeonStructure extends Structure {
     }
 
     /**
-     * Only picks the start position here; the layout is compiled when the start is actually
-     * generated. Structure checks such as {@code /locate} call this for every candidate region and
-     * only need the position for the biome test, so compiling the whole dungeon here made them
-     * compile thousands of layouts.
+     * Picks the start piece and where it stands, which vanilla's biome check tests ({@code
+     * Structure.GenerationContext#isValidBiome}), as {@code JigsawPlacement.addPieces} does: the
+     * centre of the start piece at its ground. The layout is compiled only when the start is
+     * actually generated; structure checks such as {@code /locate} call this for every candidate
+     * region and only need the position, so compiling the whole dungeon here made them compile
+     * thousands of layouts.
      */
     @Override
     protected Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
@@ -167,53 +170,70 @@ public class StagedDungeonStructure extends Structure {
             return Optional.empty();
         }
 
-        BlockPos biomePos =
-                new BlockPos(chunkPos.getMiddleBlockX(), sampledY, chunkPos.getMiddleBlockZ());
+        BlockPos sampledStart =
+                new BlockPos(chunkPos.getMinBlockX(), sampledY, chunkPos.getMinBlockZ());
+        Optional<StagedDungeonLayoutCompiler.StartChoice> chosen =
+                StagedDungeonLayoutCompiler.chooseStart(
+                        context, startPool, startJigsawName, sampledStart);
+        if (chosen.isEmpty()) {
+            return Optional.empty();
+        }
+        StagedDungeonLayoutCompiler.StartChoice start = chosen.get();
+        // Skips the height search where no valid biome can be, as JigsawPlacement.addPieces does.
+        BoundingBox startBox = StagedDungeonLayoutCompiler.startBox(context, start, sampledStart);
+        LevelHeightAccessor heightAccessor = context.heightAccessor();
+        if (!context.couldStructureExistInColumn(
+                (startBox.minX() + startBox.maxX()) / 2,
+                (startBox.minZ() + startBox.maxZ()) / 2,
+                heightAccessor.getMinY(),
+                heightAccessor.getMaxY())) {
+            return Optional.empty();
+        }
+
+        BlockPos startPos =
+                placementHeightMode == PlacementHeightMode.SOLID_DENSITY
+                        ? sampledStart.atY(solidDensityY(context, chunkPos, sampledY))
+                        : sampledStart;
+        BlockPos centre =
+                StagedDungeonLayoutCompiler.startCentre(
+                        context, start, startPos, projectStartToHeightmap);
+        // A layout that does not compile adds no pieces, which leaves the start invalid and lets
+        // the structure set try its next candidate, as an empty generation point did.
         return Optional.of(
                 new GenerationStub(
-                        biomePos, builder -> generatePieces(context, chunkPos, sampledY, builder)));
+                        centre.above(start.offset().getY()),
+                        builder ->
+                                StagedDungeonLayoutCompiler.compile(
+                                                context,
+                                                start,
+                                                centre,
+                                                maxDepth,
+                                                startPos,
+                                                maxDistanceFromCenter,
+                                                0)
+                                        .ifPresent(
+                                                layout -> addPieces(builder, chunkPos, layout))));
     }
 
-    private void generatePieces(
-            GenerationContext context,
-            ChunkPos chunkPos,
-            int sampledY,
-            StructurePiecesBuilder builder) {
-        int y = sampledY;
-        if (placementHeightMode == PlacementHeightMode.SOLID_DENSITY) {
-            long solidDensityStart = DungeonGenerationProfiler.start();
-            y =
-                    selectSolidDensityY(
-                            context.heightAccessor(),
-                            (x, z) ->
-                                    context.chunkGenerator()
-                                            .getBaseColumn(
-                                                    x,
-                                                    z,
-                                                    context.heightAccessor(),
-                                                    context.randomState()),
-                            chunkPos.getMiddleBlockX(),
-                            chunkPos.getMiddleBlockZ(),
-                            y);
-            if (solidDensityStart != 0L) {
-                DungeonGenerationProfiler.recordSolidDensity(System.nanoTime() - solidDensityStart);
-            }
+    private int solidDensityY(GenerationContext context, ChunkPos chunkPos, int sampledY) {
+        long solidDensityStart = DungeonGenerationProfiler.start();
+        int y =
+                selectSolidDensityY(
+                        context.heightAccessor(),
+                        (x, z) ->
+                                context.chunkGenerator()
+                                        .getBaseColumn(
+                                                x,
+                                                z,
+                                                context.heightAccessor(),
+                                                context.randomState()),
+                        chunkPos.getMiddleBlockX(),
+                        chunkPos.getMiddleBlockZ(),
+                        sampledY);
+        if (solidDensityStart != 0L) {
+            DungeonGenerationProfiler.recordSolidDensity(System.nanoTime() - solidDensityStart);
         }
-        BlockPos startPos = new BlockPos(chunkPos.getMinBlockX(), y, chunkPos.getMinBlockZ());
-
-        // A layout that does not compile adds no pieces, which leaves the start invalid and lets
-        // the structure set
-        // try its next candidate, as an empty generation point did.
-        StagedDungeonLayoutCompiler.compile(
-                        context,
-                        startPool,
-                        startJigsawName,
-                        maxDepth,
-                        startPos,
-                        projectStartToHeightmap,
-                        maxDistanceFromCenter,
-                        liquidSettings)
-                .ifPresent(layout -> addPieces(builder, chunkPos, layout));
+        return y;
     }
 
     /**

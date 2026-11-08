@@ -355,7 +355,7 @@
     {
       "name": "sculk",
       "dimension": "minecraft:overworld",
-      "biomes": ["minecraft:dark_forest", "minecraft:pale_garden", "minecraft:old_growth_pine_taiga", "minecraft:old_growth_spruce_taiga", "minecraft:deep_dark"],
+      "biomes": ["minecraft:dark_forest", "minecraft:pale_garden", "minecraft:old_growth_pine_taiga", "minecraft:old_growth_spruce_taiga"],
       "weathering": [
         {
           "input": "minecraft:mossy_cobblestone",
@@ -609,7 +609,7 @@
     {
       "name": "lush",
       "dimension": "minecraft:overworld",
-      "biomes": ["#minecraft:is_jungle", "minecraft:swamp", "minecraft:mangrove_swamp", "minecraft:lush_caves"],
+      "biomes": ["#minecraft:is_jungle", "minecraft:swamp", "minecraft:mangrove_swamp"],
       "rules": [
         {
           "input": "minecraft:cobblestone",
@@ -706,7 +706,7 @@
     {
       "name": "dripstone",
       "dimension": "minecraft:overworld",
-      "biomes": ["minecraft:plains", "minecraft:sunflower_plains", "minecraft:meadow", "minecraft:forest", "minecraft:flower_forest", "minecraft:birch_forest", "minecraft:old_growth_birch_forest", "minecraft:dappled_forest", "minecraft:cherry_grove", "minecraft:taiga", "#minecraft:is_hill", "minecraft:stony_peaks", "minecraft:stony_shore", "#minecraft:is_savanna", "minecraft:river", "minecraft:dripstone_caves"],
+      "biomes": ["minecraft:plains", "minecraft:sunflower_plains", "minecraft:meadow", "minecraft:forest", "minecraft:flower_forest", "minecraft:birch_forest", "minecraft:old_growth_birch_forest", "minecraft:dappled_forest", "minecraft:cherry_grove", "minecraft:taiga", "#minecraft:is_hill", "minecraft:stony_peaks", "minecraft:stony_shore", "#minecraft:is_savanna", "minecraft:river"],
       "weathering": [
         {
           "input": "minecraft:mossy_cobblestone",
