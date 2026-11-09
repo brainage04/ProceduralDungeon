@@ -755,7 +755,9 @@ public final class ApiGameTests {
         }
         helper.assertTrue(plan != null, "64 deepslate tier 3 seeds must hold a puzzle room");
         DungeonPlan chosen = plan;
-        BlockPos origin = helper.absolutePos(new BlockPos(12288, 32, -12288));
+        // Its own origin: forget() drops every build in its bounds, and the reset and furnishing
+        // tests build at (12288, 32, -12288), which crashed the NeoForge run when they overlapped.
+        BlockPos origin = helper.absolutePos(new BlockPos(-12288, 32, -12288));
         DungeonHandle[] built = new DungeonHandle[1];
         helper.startSequence()
                 .thenExecute(
