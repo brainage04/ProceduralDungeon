@@ -1,10 +1,17 @@
-# Build and GameTest checks for every change.
+# Build and GameTest checks for pull requests and for pushes to master and the pd/next-* branches. Unit branches are
+# covered by the integrator's own gates, so a push to one starts no run.
 name: build
 
 on:
   pull_request:
   push:
+    branches: [master, "pd/next-*"]
   workflow_dispatch:
+
+# A newer push to the same branch cancels the older queued or running run.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
