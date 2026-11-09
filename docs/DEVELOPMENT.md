@@ -21,7 +21,7 @@ Theme and tier specs (`themes.json`, `tiers.json`) are read from the jar. A deve
 | T2 batch full | nightly, and once before a batch is pushed | `./gradlew :fabric:runGameTest` |
 | T3 release | release candidate | `./gradlew runAllGameTests` (Fabric development and production, NeoForge) |
 
-The gate tier runs the tests listed in `fabric/src/gametest/resources/procedural_dungeon_gametest/gate-tests.txt` (every test that takes 3 s or less on its own) and fails when a listed test is not registered. Every test runs in T2 and T3.
+The gate tier runs the tests listed in `fabric/src/gametest/resources/procedural_dungeon_gametest/gate-tests.txt` (every test that takes 3 s or less on its own, and every test with a red history) and fails when a listed test is not registered. Every test runs in T2 and T3.
 
 The Fabric GameTest mod changes how its server runs the tests, never what a test checks (`GameTestBatching` and the mixins in `mixin/gametest`):
 
