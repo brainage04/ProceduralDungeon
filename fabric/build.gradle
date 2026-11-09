@@ -9,10 +9,12 @@ fabricApi {
 // by gametest_batch_size and the tier set by gametest_tier in gradle.properties (docs/DEVELOPMENT.md, "Test tiers");
 // -P<name>=<value> overrides one for a run. Without -Xmx a JVM sizes its heap from the memory it can see: a quarter of
 // a 7.8 GiB CI runner, 1.9 GiB, on which the GameTest server ran out of heap. Each run writes its per-test JUnit
-// report to build/gametest-reports/.
+// report to build/gametest-reports/. A JVM that runs out of heap exits at once with a non-zero code: otherwise the
+// server swallowed the OutOfMemoryErrors of its worker threads and kept collecting a full heap until the job was killed.
 List<String> gameTestJvmArgs(String run) {
 	[
 		"-Xmx${providers.gradleProperty('gametest_heap').get()}",
+		'-XX:+ExitOnOutOfMemoryError',
 		"-Dprocedural_dungeon.gametest.batch_size=${providers.gradleProperty('gametest_batch_size').get()}",
 		"-Dprocedural_dungeon.gametest.tier=${providers.gradleProperty('gametest_tier').get()}",
 		"-Dfabric-api.gametest.report-file=${layout.buildDirectory.file("gametest-reports/${run}.xml").get().asFile.absolutePath}",
@@ -23,6 +25,13 @@ loom.runs.matching { it.name == 'gameTest' }.configureEach { run ->
 }
 tasks.withType(net.fabricmc.loom.task.prod.AbstractProductionRunTask).configureEach { task ->
 	task.jvmArgs.addAll(gameTestJvmArgs(task.name))
+}
+// The report is written only once every test has run (GameTestServer.java:258); a run without one stopped early.
+tasks.named('runGameTest') { task ->
+	rootProject.ext.requireGameTestReport(task, layout.buildDirectory.file('gametest-reports/gameTest.xml'))
+}
+tasks.withType(io.github.brainage04.minecraftmodconventions.gradle.production.ServerGameTestProductionRunTask).configureEach { task ->
+	rootProject.ext.requireGameTestReport(task, layout.buildDirectory.file("gametest-reports/${task.name}.xml"))
 }
 
 // Other mods compile against the public API (com.github.brainage04.procedural_dungeon.api) in the Fabric JAR.

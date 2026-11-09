@@ -1,7 +1,14 @@
-// NeoForge server GameTest JVMs (development and production) get the heap set by gametest_heap in gradle.properties,
-// as Fabric's do (fabric/build.gradle).
-String gameTestHeap = "-Xmx${providers.gradleProperty('gametest_heap').get()}"
-loom.runs.matching { it.name == 'gameTest' }.configureEach { it.vmArg gameTestHeap }
-tasks.withType(io.github.brainage04.minecraftmodconventions.gradle.multiloader.NeoForgeServerGameTestProductionRunTask).configureEach {
-	jvmArgs.add(gameTestHeap)
+// NeoForge server GameTest JVMs (development and production) get the heap set by gametest_heap in gradle.properties
+// and exit at once on running out of heap, as Fabric's do (fabric/build.gradle). Every run writes a JUnit report and
+// fails without one: the report is written only once every test has run (GameTestServer.java:258).
+List<String> gameTestJvmArgs = ["-Xmx${providers.gradleProperty('gametest_heap').get()}".toString(), '-XX:+ExitOnOutOfMemoryError']
+Provider<RegularFile> gameTestReport = layout.buildDirectory.file('gametest-reports/gameTest.xml')
+loom.runs.matching { it.name == 'gameTest' }.configureEach { run ->
+	gameTestJvmArgs.each { run.vmArg it }
+	run.programArgs('--report', gameTestReport.get().asFile.absolutePath)
+}
+tasks.named('runGameTest') { task -> rootProject.ext.requireGameTestReport(task, gameTestReport) }
+tasks.withType(io.github.brainage04.minecraftmodconventions.gradle.multiloader.NeoForgeServerGameTestProductionRunTask).configureEach { task ->
+	task.jvmArgs.addAll(gameTestJvmArgs)
+	rootProject.ext.requireGameTestReport(task, task.reportFile)
 }

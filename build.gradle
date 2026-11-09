@@ -19,6 +19,24 @@ def inlineFqnCheck = tasks.register('inlineFqnCheck', Exec) {
 	// The check reads the whole tree, so any later change may change its answer.
 	outputs.upToDateWhen { false }
 }
+// Fails a GameTest run task that ends without its JUnit report. GameTestServer.onServerExit exits with the number of
+// failed required tests so far (GameTestServer.java:309-312), so a server that stops before its last test without
+// passing through onServerCrash's exit 1 still exits 0.
+ext.requireGameTestReport = { Task task, Provider<RegularFile> report ->
+	// Vanilla's JUnitLikeTestReporter does not create the report's directory and crashes the server without it.
+	task.doFirst {
+		File file = report.get().asFile
+		file.delete()
+		file.parentFile.mkdirs()
+	}
+	task.doLast {
+		File file = report.get().asFile
+		if (!file.isFile()) {
+			throw new GradleException("${task.path} wrote no GameTest report ${file}: the server stopped before its last test, see its log.")
+		}
+	}
+}
+
 if (providers.gradleProperty('strictQuality').map(Boolean::parseBoolean).getOrElse(false)) {
 	allprojects { sub ->
 		sub.tasks.matching { it.name == 'check' }.configureEach { dependsOn inlineFqnCheck }
