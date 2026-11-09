@@ -123,6 +123,9 @@ public final class LayoutGameTests {
                         "saved_elements_of_0f433eff_still_decode",
                         LayoutGameTests::savedElementsOf0f433effStillDecode),
                 new DungeonGameTestSuite.TestCase(
+                        "saved_elements_of_older_releases_still_decode",
+                        LayoutGameTests::savedElementsOfOlderReleasesStillDecode),
+                new DungeonGameTestSuite.TestCase(
                         "terrain_is_buried_around_every_room",
                         LayoutGameTests::terrainIsBuriedAroundEveryRoom),
                 new DungeonGameTestSuite.TestCase(
@@ -611,6 +614,54 @@ public final class LayoutGameTests {
         helper.assertTrue(
                 missing.isEmpty(),
                 "Every legacy processor list id must resolve, missing " + missing);
+        helper.succeed();
+    }
+
+    /**
+     * Pool elements saved under releases before 0f433eff still decode: a world keeps the dungeons
+     * of every release it ran, and their elements name the hashed lists of their own release. The
+     * first four are copied from d71c751b's (p20, p21) nether wastes tier 1 pools and are the ids
+     * live's saved starts named and 0f433eff lacked; the last two come from the p16 and p11 jars.
+     */
+    public static void savedElementsOfOlderReleasesStillDecode(GameTestHelper helper) {
+        var ops = helper.getLevel().registryAccess().createSerializationContext(JsonOps.INSTANCE);
+        String[][] saved = {
+            {"hallway/small", "f0f089debd8938fa", "the_nether/nether_wastes/tier_1", "1", "1"},
+            {
+                "hallway/room/staircase_diagonal_down",
+                "179afee447b850c8",
+                "the_nether/nether_wastes/tier_1",
+                "1",
+                "1"
+            },
+            {
+                "hallway/trap/spawners",
+                "c271f72185036fc9",
+                "the_nether/nether_wastes/tier_1",
+                "1",
+                "1"
+            },
+            {"start", "629d31d8fcc09044", "the_nether/nether_wastes/tier_1", "1", "1"},
+            {"hallway/end/medium", "0032661daaa0638f", "overworld/stronghold/tier_1", "1", "1"},
+            {"hallway/loot/small", "00278bb96ee872c2", "the_end/end_city/tier_3", "2", "3"}
+        };
+        List<String> failures = new ArrayList<>();
+        for (String[] element : saved) {
+            JsonObject json = new JsonObject();
+            json.addProperty("branch_limit", Integer.parseInt(element[3]));
+            json.addProperty("element_type", "procedural_dungeon:variant_single_pool_element");
+            json.addProperty("location", "procedural_dungeon:dungeon/" + element[0]);
+            json.addProperty("override_liquid_settings", "ignore_waterlogging");
+            json.addProperty("processors", "procedural_dungeon:dungeon/profile/" + element[1]);
+            json.addProperty("projection", "rigid");
+            json.addProperty("spawner_tier", Integer.parseInt(element[4]));
+            json.addProperty("variant", "procedural_dungeon:dungeon/" + element[2]);
+            StructurePoolElement.CODEC
+                    .parse(ops, json)
+                    .ifError(error -> failures.add(element[1] + ": " + error.message()));
+        }
+        helper.assertTrue(
+                failures.isEmpty(), "Elements saved before 0f433eff must decode: " + failures);
         helper.succeed();
     }
 

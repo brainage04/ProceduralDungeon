@@ -1,11 +1,17 @@
 {
-  "release": "0f433eff",
+  "releases": "the PD jars that ran live from p11 to p23 (0f433eff); see tools/legacy-processor-lists.py",
   "ids": {
     "dungeon/profile/00100c1613f4cc4a": [
       "dungeon/profile/deepslate/tier_5/hallway/loot/large"
     ],
+    "dungeon/profile/00278bb96ee872c2": [
+      "dungeon/profile/end_city/tier_3/hallway/loot/small"
+    ],
     "dungeon/profile/0031a580cb835375": [
       "dungeon/profile/ocean_ruin/tier_2/start"
+    ],
+    "dungeon/profile/0032661daaa0638f": [
+      "dungeon/profile/stronghold/tier_1/hallway/end/medium"
     ],
     "dungeon/profile/005c30e90d9a2c6d": [
       "dungeon/profile/soul_sand_valley/tier_5/start"
@@ -19,6 +25,9 @@
     "dungeon/profile/00c21e6636dbf074": [
       "dungeon/profile/warped_forest/tier_2/start"
     ],
+    "dungeon/profile/00fa7344a6fa6647": [
+      "dungeon/profile/deepslate/tier_1/hallway/loot/medium"
+    ],
     "dungeon/profile/010abfe75c4be308": [
       "dungeon/profile/ocean_ruin/hallway/large",
       "dungeon/profile/ocean_ruin/hallway/medium",
@@ -27,8 +36,29 @@
     "dungeon/profile/0126b8a6f67b78b6": [
       "dungeon/profile/lush/tier_5/hallway/end/medium"
     ],
+    "dungeon/profile/01765cb5612c595c": [
+      "dungeon/profile/frozen/tier_1/hallway/end/medium"
+    ],
+    "dungeon/profile/01936fdcad8f959a": [
+      "dungeon/profile/copper/tier_2/hallway/loot/large"
+    ],
+    "dungeon/profile/019eaadd6ce2c9b0": [
+      "dungeon/profile/soul_sand_valley/tier_4/hallway/end/medium"
+    ],
+    "dungeon/profile/01a1786fb7eb4d9c": [
+      "dungeon/profile/amethyst_geode/tier_1/hallway/loot/small"
+    ],
     "dungeon/profile/01a49795704fca43": [
       "dungeon/profile/sculk/tier_4/hallway/end/medium"
+    ],
+    "dungeon/profile/01b7269920881dcb": [
+      "dungeon/profile/soul_sand_valley/tier_5/hallway/end/medium"
+    ],
+    "dungeon/profile/01bab9acf6880bfe": [
+      "dungeon/profile/soul_sand_valley/tier_2/hallway/room/enchanter"
+    ],
+    "dungeon/profile/01d837824c0fef86": [
+      "dungeon/profile/end_stone/tier_1/hallway/end/medium"
     ],
     "dungeon/profile/01e8e804f4ae126a": [
       "dungeon/profile/cobblestone/tier_4/hallway/room/armorsmith",
@@ -49,15 +79,27 @@
     "dungeon/profile/02403e4ae5d2a127": [
       "dungeon/profile/warped_forest/tier_2/hallway/loot/large"
     ],
+    "dungeon/profile/024cebbeb50da571": [
+      "dungeon/profile/crimson_forest/tier_2/hallway/loot/large"
+    ],
     "dungeon/profile/0261bc79185f74a7": [
       "dungeon/profile/sculk/tier_5/start"
+    ],
+    "dungeon/profile/02c1ab187b3b4fce": [
+      "dungeon/profile/dripstone/tier_5/hallway/loot/small"
     ],
     "dungeon/profile/02e166fd34b04e17": [
       "dungeon/profile/lush/tier_4/hallway/room/enchanter"
     ],
+    "dungeon/profile/031f427bc4d6c3e8": [
+      "dungeon/profile/frozen/tier_3/hallway/loot/medium"
+    ],
     "dungeon/profile/0360c90d7fa5e66c": [
       "dungeon/profile/desert_tomb/tier_1/hallway/end/large",
       "dungeon/profile/desert_tomb/tier_1/hallway/end/small"
+    ],
+    "dungeon/profile/0378eb1e6db8459b": [
+      "dungeon/profile/nether_fortress/tier_1/hallway/end/medium"
     ],
     "dungeon/profile/039250b872904212": [
       "dungeon/profile/sculk/tier_5/hallway/loot/medium"
@@ -69,8 +111,15 @@
     "dungeon/profile/03c12ed29511eab8": [
       "dungeon/profile/ocean_ruin/tier_4/hallway/loot/medium"
     ],
+    "dungeon/profile/040fc552f28bc04b": [
+      "dungeon/profile/nether_wastes/tier_1/hallway/end/large",
+      "dungeon/profile/nether_wastes/tier_1/hallway/end/small"
+    ],
     "dungeon/profile/041cc7d2443dc02f": [
       "dungeon/profile/basalt_deltas/tier_1/hallway/loot/large"
+    ],
+    "dungeon/profile/0422486adffb7a0f": [
+      "dungeon/profile/copper/tier_3/hallway/loot/large"
     ],
     "dungeon/profile/0439ac86861e8e75": [
       "dungeon/profile/end_stone/tier_1/hallway/end/large",
@@ -88,11 +137,17 @@
       "dungeon/profile/end_stone/tier_3/hallway/room/toolsmith",
       "dungeon/profile/end_stone/tier_3/hallway/room/weaponsmith"
     ],
+    "dungeon/profile/04f591fa3473806d": [
+      "dungeon/profile/stronghold/tier_4/hallway/loot/large"
+    ],
     "dungeon/profile/053b00af0e0d0ccc": [
       "dungeon/profile/stronghold/tier_4/hallway/room/armorsmith",
       "dungeon/profile/stronghold/tier_4/hallway/room/spawner_corridor",
       "dungeon/profile/stronghold/tier_4/hallway/room/toolsmith",
       "dungeon/profile/stronghold/tier_4/hallway/room/weaponsmith"
+    ],
+    "dungeon/profile/0542ddb639969c8e": [
+      "dungeon/profile/nether_fortress/tier_4/hallway/loot/large"
     ],
     "dungeon/profile/0596ebeac8bd02b0": [
       "dungeon/profile/cobblestone/hallway/trap/spawners"
@@ -119,8 +174,17 @@
       "dungeon/profile/copper/tier_2/hallway/room/toolsmith",
       "dungeon/profile/copper/tier_2/hallway/room/weaponsmith"
     ],
+    "dungeon/profile/06c6467722a916f7": [
+      "dungeon/profile/warped_forest/tier_2/hallway/loot/small"
+    ],
+    "dungeon/profile/0707e22fb0a9922b": [
+      "dungeon/profile/basalt_deltas/tier_3/hallway/loot/large"
+    ],
     "dungeon/profile/071ef9940ab2ffbd": [
       "dungeon/profile/soul_sand_valley/tier_3/hallway/loot/medium"
+    ],
+    "dungeon/profile/072a4fd8c3daf96e": [
+      "dungeon/profile/lush/tier_1/hallway/end/medium"
     ],
     "dungeon/profile/076f17d4d3ebd1f5": [
       "dungeon/profile/end_city/tier_2/hallway/loot/small"
@@ -128,14 +192,36 @@
     "dungeon/profile/07959077c4192b0e": [
       "dungeon/profile/end_stone/tier_4/hallway/trap/negative_potions"
     ],
+    "dungeon/profile/07e94f536fc2bf92": [
+      "dungeon/profile/nether_wastes/tier_2/hallway/loot/medium"
+    ],
     "dungeon/profile/07ffb1c61a94427f": [
       "dungeon/profile/frozen/tier_5/hallway/trap/negative_potions"
+    ],
+    "dungeon/profile/084efd8c5f36852b": [
+      "dungeon/profile/lush/tier_2/hallway/end/medium"
     ],
     "dungeon/profile/0855ccaed3ff17cf": [
       "dungeon/profile/deepslate/tier_4/hallway/loot/medium"
     ],
+    "dungeon/profile/085e2ec6a361417b": [
+      "dungeon/profile/sculk/tier_2/hallway/loot/medium"
+    ],
+    "dungeon/profile/08736aa8c537d1eb": [
+      "dungeon/profile/nether_wastes/tier_2/hallway/end/large",
+      "dungeon/profile/nether_wastes/tier_2/hallway/end/small"
+    ],
+    "dungeon/profile/08c67c34948e1745": [
+      "dungeon/profile/nether_wastes/tier_1/hallway/end/medium"
+    ],
+    "dungeon/profile/08ca9a0a4212a931": [
+      "dungeon/profile/crimson_forest/tier_5/hallway/loot/small"
+    ],
     "dungeon/profile/08d6c564c1ad2c09": [
       "dungeon/profile/deepslate/tier_4/start"
+    ],
+    "dungeon/profile/08ffd05aec6eedc9": [
+      "dungeon/profile/nether_wastes/tier_1/hallway/loot/large"
     ],
     "dungeon/profile/092b2ad550d463ce": [
       "dungeon/profile/crimson_forest/tier_2/hallway/loot/medium"
@@ -156,6 +242,10 @@
     "dungeon/profile/0a251f7f27c5b108": [
       "dungeon/profile/nether_fortress/tier_4/hallway/end/medium"
     ],
+    "dungeon/profile/0a2ee4615927b659": [
+      "dungeon/profile/ocean_ruin/tier_4/hallway/end/large",
+      "dungeon/profile/ocean_ruin/tier_4/hallway/end/small"
+    ],
     "dungeon/profile/0a96b1c2bf393e6f": [
       "dungeon/profile/stronghold/tier_2/hallway/end/medium"
     ],
@@ -165,12 +255,19 @@
     "dungeon/profile/0acdc69252f19cda": [
       "dungeon/profile/end_stone/tier_1/hallway/room/enchanter"
     ],
+    "dungeon/profile/0b74ae54a280a2c6": [
+      "dungeon/profile/frozen/tier_5/hallway/end/large",
+      "dungeon/profile/frozen/tier_5/hallway/end/small"
+    ],
     "dungeon/profile/0b758db8e3091e7a": [
       "dungeon/profile/copper/tier_2/hallway/loot/large"
     ],
     "dungeon/profile/0b9c246438897ecd": [
       "dungeon/profile/copper/tier_3/hallway/end/large",
       "dungeon/profile/copper/tier_3/hallway/end/small"
+    ],
+    "dungeon/profile/0bed53cbca74ab90": [
+      "dungeon/profile/crimson_forest/tier_4/hallway/room/enchanter"
     ],
     "dungeon/profile/0c16b140763fa15c": [
       "dungeon/profile/copper/tier_5/start"
@@ -181,14 +278,30 @@
       "dungeon/profile/end_city/tier_2/hallway/room/toolsmith",
       "dungeon/profile/end_city/tier_2/hallway/room/weaponsmith"
     ],
+    "dungeon/profile/0c49c3a3d4e5c1fb": [
+      "dungeon/profile/amethyst_geode/tier_5/hallway/loot/small"
+    ],
+    "dungeon/profile/0c5b2b4726553efb": [
+      "dungeon/profile/dripstone/tier_5/hallway/room/enchanter"
+    ],
+    "dungeon/profile/0c5fcea1b85082ef": [
+      "dungeon/profile/deepslate/tier_5/hallway/loot/large"
+    ],
     "dungeon/profile/0c6d25a7983b60e1": [
       "dungeon/profile/amethyst_geode/tier_4/hallway/room/armorsmith",
       "dungeon/profile/amethyst_geode/tier_4/hallway/room/spawner_corridor",
       "dungeon/profile/amethyst_geode/tier_4/hallway/room/toolsmith",
       "dungeon/profile/amethyst_geode/tier_4/hallway/room/weaponsmith"
     ],
+    "dungeon/profile/0cd1e9a86372274e": [
+      "dungeon/profile/warped_forest/tier_3/hallway/loot/small"
+    ],
     "dungeon/profile/0cdb83c6e1c010be": [
       "dungeon/profile/stronghold/tier_2/start"
+    ],
+    "dungeon/profile/0d13a5fe354da23d": [
+      "dungeon/profile/frozen/hallway/room/staircase_diagonal_down",
+      "dungeon/profile/frozen/hallway/room/staircase_spiral_down"
     ],
     "dungeon/profile/0d9b3997f3eba345": [
       "dungeon/profile/lush/tier_1/hallway/trap/negative_potions"
@@ -202,11 +315,45 @@
     "dungeon/profile/0ddcb66075767045": [
       "dungeon/profile/nether_wastes/tier_4/hallway/loot/small"
     ],
+    "dungeon/profile/0de83763f6374bd3": [
+      "dungeon/profile/soul_sand_valley/tier_4/hallway/loot/large"
+    ],
+    "dungeon/profile/0e165d75337e7094": [
+      "dungeon/profile/copper/tier_5/hallway/room/enchanter"
+    ],
+    "dungeon/profile/0e51732682976ce5": [
+      "dungeon/profile/soul_sand_valley/tier_1/hallway/room/enchanter"
+    ],
+    "dungeon/profile/0e5abf995c9ad7e8": [
+      "dungeon/profile/desert_tomb/tier_1/hallway/loot/large"
+    ],
+    "dungeon/profile/0eb1300f3db01c00": [
+      "dungeon/profile/deepslate/tier_2/hallway/end/large",
+      "dungeon/profile/deepslate/tier_2/hallway/end/small"
+    ],
     "dungeon/profile/0ede5a3c9a7f841a": [
       "dungeon/profile/lush/tier_2/hallway/trap/negative_potions"
     ],
+    "dungeon/profile/0f1a9d3c7868a154": [
+      "dungeon/profile/nether_wastes/tier_5/start"
+    ],
     "dungeon/profile/0f20090c40c09a38": [
       "dungeon/profile/end_stone/tier_3/hallway/room/enchanter"
+    ],
+    "dungeon/profile/0f225b3a49bdcfaf": [
+      "dungeon/profile/copper/tier_1/hallway/loot/large"
+    ],
+    "dungeon/profile/0f36849cb4a4d27f": [
+      "dungeon/profile/end_stone/tier_3/hallway/end/medium"
+    ],
+    "dungeon/profile/0f3dd759e9c80eb3": [
+      "dungeon/profile/frozen/tier_2/hallway/loot/small"
+    ],
+    "dungeon/profile/0f4b3e420c3bf26f": [
+      "dungeon/profile/lush/tier_2/hallway/loot/medium"
+    ],
+    "dungeon/profile/0f6a7c29fbf24774": [
+      "dungeon/profile/lush/tier_5/hallway/loot/large"
     ],
     "dungeon/profile/0f75c84acacca918": [
       "dungeon/profile/bastion/tier_4/hallway/trap/negative_potions"
@@ -229,8 +376,17 @@
     "dungeon/profile/1116972c384622ea": [
       "dungeon/profile/crimson_forest/tier_3/hallway/loot/medium"
     ],
+    "dungeon/profile/111e4c1d321fba1c": [
+      "dungeon/profile/lush/tier_4/hallway/loot/small"
+    ],
     "dungeon/profile/11277a32f9a2223e": [
       "dungeon/profile/bastion/tier_2/hallway/end/medium"
+    ],
+    "dungeon/profile/1135b3745fd11910": [
+      "dungeon/profile/sculk/tier_2/hallway/end/medium"
+    ],
+    "dungeon/profile/113e17714ca554f8": [
+      "dungeon/profile/nether_fortress/tier_1/hallway/room/enchanter"
     ],
     "dungeon/profile/114c5913975d3a15": [
       "dungeon/profile/sculk/tier_3/hallway/end/large",
@@ -252,12 +408,18 @@
     "dungeon/profile/1271e3ec0c88ed6a": [
       "dungeon/profile/stronghold/tier_3/hallway/loot/large"
     ],
+    "dungeon/profile/12bfa568e8698a12": [
+      "dungeon/profile/basalt_deltas/tier_5/hallway/loot/small"
+    ],
     "dungeon/profile/12c36137a682fb0c": [
       "dungeon/profile/end_stone/tier_2/hallway/end/large",
       "dungeon/profile/end_stone/tier_2/hallway/end/small"
     ],
     "dungeon/profile/12c7bdb3f928da81": [
       "dungeon/profile/amethyst_geode/tier_1/hallway/loot/large"
+    ],
+    "dungeon/profile/12ca3e1eb2387bb4": [
+      "dungeon/profile/amethyst_geode/tier_4/hallway/loot/small"
     ],
     "dungeon/profile/130cb613e77e68ad": [
       "dungeon/profile/end_city/tier_3/hallway/trap/negative_potions"
@@ -280,8 +442,15 @@
     "dungeon/profile/13ae2ef234a83139": [
       "dungeon/profile/copper/tier_4/hallway/loot/medium"
     ],
+    "dungeon/profile/13d4065e0f81f1b9": [
+      "dungeon/profile/crimson_forest/tier_1/hallway/end/large",
+      "dungeon/profile/crimson_forest/tier_1/hallway/end/small"
+    ],
     "dungeon/profile/1402076ff1682b0e": [
       "dungeon/profile/end_stone/tier_5/start"
+    ],
+    "dungeon/profile/142073dac02860ee": [
+      "dungeon/profile/cobblestone/tier_2/hallway/room/enchanter"
     ],
     "dungeon/profile/14378609515db649": [
       "dungeon/profile/end_stone/tier_2/hallway/loot/medium"
@@ -304,6 +473,9 @@
     "dungeon/profile/157f347c0749b0d4": [
       "dungeon/profile/ocean_ruin/tier_3/hallway/loot/large"
     ],
+    "dungeon/profile/15a764d58e939a3c": [
+      "dungeon/profile/deepslate/tier_5/hallway/room/enchanter"
+    ],
     "dungeon/profile/15b1bd8a6d41b62b": [
       "dungeon/profile/bastion/tier_2/hallway/loot/medium"
     ],
@@ -316,8 +488,17 @@
     "dungeon/profile/163329bc5d6c76c5": [
       "dungeon/profile/ocean_ruin/tier_1/hallway/loot/medium"
     ],
+    "dungeon/profile/167d2fe82b47cf47": [
+      "dungeon/profile/soul_sand_valley/tier_2/hallway/loot/medium"
+    ],
+    "dungeon/profile/168f5f7fddcb8d1c": [
+      "dungeon/profile/amethyst_geode/tier_1/hallway/loot/medium"
+    ],
     "dungeon/profile/16a0270d5ecfa422": [
       "dungeon/profile/frozen/tier_4/hallway/trap/negative_potions"
+    ],
+    "dungeon/profile/16b91c1e14723143": [
+      "dungeon/profile/amethyst_geode/hallway/trap/spawners"
     ],
     "dungeon/profile/16fc77b1108c1d32": [
       "dungeon/profile/cobblestone/tier_5/hallway/end/medium"
@@ -325,15 +506,32 @@
     "dungeon/profile/170283ada36fa2e7": [
       "dungeon/profile/end_stone/tier_4/hallway/loot/medium"
     ],
+    "dungeon/profile/171dea74aadc4433": [
+      "dungeon/profile/end_city/tier_1/hallway/loot/small"
+    ],
     "dungeon/profile/173322e94b5d0ce5": [
       "dungeon/profile/dripstone/tier_3/hallway/loot/large"
     ],
     "dungeon/profile/174ff64d39620689": [
       "dungeon/profile/bastion/tier_5/hallway/room/enchanter"
     ],
+    "dungeon/profile/1760e2ff97525f76": [
+      "dungeon/profile/deepslate/tier_5/hallway/end/large",
+      "dungeon/profile/deepslate/tier_5/hallway/end/small"
+    ],
+    "dungeon/profile/179afee447b850c8": [
+      "dungeon/profile/nether_wastes/hallway/room/staircase_diagonal_down",
+      "dungeon/profile/nether_wastes/hallway/room/staircase_spiral_down"
+    ],
     "dungeon/profile/17a0e0ff8bc17236": [
       "dungeon/profile/nether_wastes/tier_2/hallway/end/large",
       "dungeon/profile/nether_wastes/tier_2/hallway/end/small"
+    ],
+    "dungeon/profile/1841e60d2ddbde3c": [
+      "dungeon/profile/stronghold/tier_3/hallway/loot/small"
+    ],
+    "dungeon/profile/1849b7192bffc464": [
+      "dungeon/profile/frozen/tier_5/hallway/room/enchanter"
     ],
     "dungeon/profile/1853773b34698f81": [
       "dungeon/profile/warped_forest/hallway/large",
@@ -358,8 +556,15 @@
     "dungeon/profile/18e01b171f4c363d": [
       "dungeon/profile/end_stone/tier_5/hallway/end/medium"
     ],
+    "dungeon/profile/190ad685134e9dd2": [
+      "dungeon/profile/ocean_ruin/tier_3/hallway/end/large",
+      "dungeon/profile/ocean_ruin/tier_3/hallway/end/small"
+    ],
     "dungeon/profile/197503d07cc17e21": [
       "dungeon/profile/warped_forest/tier_1/hallway/loot/small"
+    ],
+    "dungeon/profile/1978fa81fe5e8e9d": [
+      "dungeon/profile/frozen/tier_5/hallway/loot/small"
     ],
     "dungeon/profile/19792335deb7df6e": [
       "dungeon/profile/deepslate/tier_1/hallway/end/medium"
@@ -380,6 +585,9 @@
       "dungeon/profile/desert_tomb/tier_2/hallway/room/toolsmith",
       "dungeon/profile/desert_tomb/tier_2/hallway/room/weaponsmith"
     ],
+    "dungeon/profile/19ede53a9372641a": [
+      "dungeon/profile/cobblestone/tier_1/hallway/loot/large"
+    ],
     "dungeon/profile/1a21ad191362f10c": [
       "dungeon/profile/soul_sand_valley/tier_1/hallway/loot/small"
     ],
@@ -389,14 +597,35 @@
     "dungeon/profile/1a725b101ad07966": [
       "dungeon/profile/lush/tier_3/hallway/trap/negative_potions"
     ],
+    "dungeon/profile/1a901df81ba3c583": [
+      "dungeon/profile/copper/tier_3/hallway/loot/small"
+    ],
+    "dungeon/profile/1aa9fd4c2fd1ebf9": [
+      "dungeon/profile/warped_forest/tier_5/hallway/loot/medium"
+    ],
+    "dungeon/profile/1ae29c5c63b77dcf": [
+      "dungeon/profile/nether_wastes/tier_3/hallway/end/large",
+      "dungeon/profile/nether_wastes/tier_3/hallway/end/small"
+    ],
     "dungeon/profile/1b363c8d32723e65": [
       "dungeon/profile/warped_forest/tier_2/hallway/room/armorsmith",
       "dungeon/profile/warped_forest/tier_2/hallway/room/spawner_corridor",
       "dungeon/profile/warped_forest/tier_2/hallway/room/toolsmith",
       "dungeon/profile/warped_forest/tier_2/hallway/room/weaponsmith"
     ],
+    "dungeon/profile/1b598a833abedb20": [
+      "dungeon/profile/bastion/tier_2/hallway/end/large",
+      "dungeon/profile/bastion/tier_2/hallway/end/small"
+    ],
     "dungeon/profile/1b869e04e2bf60e9": [
       "dungeon/profile/desert_tomb/tier_5/hallway/loot/medium"
+    ],
+    "dungeon/profile/1b90cb6f8f4750e4": [
+      "dungeon/profile/bastion/tier_3/hallway/loot/small"
+    ],
+    "dungeon/profile/1b9ae87861a0faef": [
+      "dungeon/profile/frozen/tier_1/hallway/end/large",
+      "dungeon/profile/frozen/tier_1/hallway/end/small"
     ],
     "dungeon/profile/1bdcd222cc054828": [
       "dungeon/profile/soul_sand_valley/hallway/trap/spawners"
@@ -404,6 +633,10 @@
     "dungeon/profile/1c1078463ee5dd05": [
       "dungeon/profile/desert_tomb/tier_2/hallway/end/large",
       "dungeon/profile/desert_tomb/tier_2/hallway/end/small"
+    ],
+    "dungeon/profile/1c38420786f60809": [
+      "dungeon/profile/nether_wastes/tier_5/hallway/end/large",
+      "dungeon/profile/nether_wastes/tier_5/hallway/end/small"
     ],
     "dungeon/profile/1c4c4914f75e1b89": [
       "dungeon/profile/warped_forest/tier_4/hallway/end/medium"
@@ -422,8 +655,27 @@
     "dungeon/profile/1cf2db48ffbcc56d": [
       "dungeon/profile/stronghold/hallway/trap/lava"
     ],
+    "dungeon/profile/1d29fe7e499f1aac": [
+      "dungeon/profile/lush/tier_4/hallway/loot/large"
+    ],
+    "dungeon/profile/1d66ad635cd9a573": [
+      "dungeon/profile/frozen/tier_1/hallway/trap/negative_potions"
+    ],
     "dungeon/profile/1d68183193b8de07": [
       "dungeon/profile/nether_wastes/tier_4/hallway/end/medium"
+    ],
+    "dungeon/profile/1daddfd67dbaa95d": [
+      "dungeon/profile/frozen/tier_2/hallway/trap/negative_potions"
+    ],
+    "dungeon/profile/1dd47cd3599c4a20": [
+      "dungeon/profile/deepslate/tier_4/hallway/room/enchanter"
+    ],
+    "dungeon/profile/1ddce8fbf396df45": [
+      "dungeon/profile/amethyst_geode/tier_2/hallway/end/large",
+      "dungeon/profile/amethyst_geode/tier_2/hallway/end/small"
+    ],
+    "dungeon/profile/1ddeaebd8a8b67ff": [
+      "dungeon/profile/end_city/tier_4/hallway/room/enchanter"
     ],
     "dungeon/profile/1e2b05efecb1dac8": [
       "dungeon/profile/bastion/tier_3/hallway/loot/large"
@@ -447,17 +699,37 @@
     "dungeon/profile/1ebd65c79eefce88": [
       "dungeon/profile/bastion/tier_5/hallway/loot/large"
     ],
+    "dungeon/profile/1f5b20c4d239ab27": [
+      "dungeon/profile/frozen/tier_5/start"
+    ],
+    "dungeon/profile/1f5f7ef2d6dd23c7": [
+      "dungeon/profile/soul_sand_valley/tier_1/hallway/end/large",
+      "dungeon/profile/soul_sand_valley/tier_1/hallway/end/small"
+    ],
+    "dungeon/profile/1f6adbe91eaaad65": [
+      "dungeon/profile/soul_sand_valley/tier_4/hallway/loot/small"
+    ],
+    "dungeon/profile/1fcf4d7cbe109354": [
+      "dungeon/profile/sculk/tier_4/hallway/room/enchanter"
+    ],
     "dungeon/profile/1ff6fac167c7fb82": [
       "dungeon/profile/crimson_forest/tier_2/hallway/loot/small"
     ],
     "dungeon/profile/200405edf866557c": [
       "dungeon/profile/end_city/tier_3/hallway/end/medium"
     ],
+    "dungeon/profile/204c1cd24a6cbe28": [
+      "dungeon/profile/ocean_ruin/tier_2/hallway/end/medium"
+    ],
     "dungeon/profile/205596913dc60d7e": [
       "dungeon/profile/amethyst_geode/tier_1/hallway/end/medium"
     ],
     "dungeon/profile/20566ff6c9fd523c": [
       "dungeon/profile/copper/tier_1/hallway/trap/negative_potions"
+    ],
+    "dungeon/profile/208946cc24307e94": [
+      "dungeon/profile/amethyst_geode/tier_1/hallway/end/large",
+      "dungeon/profile/amethyst_geode/tier_1/hallway/end/small"
     ],
     "dungeon/profile/20b01b058d143fc1": [
       "dungeon/profile/copper/tier_5/hallway/loot/medium"
@@ -477,14 +749,23 @@
     "dungeon/profile/22025d972d3151a3": [
       "dungeon/profile/bastion/tier_4/hallway/loot/small"
     ],
+    "dungeon/profile/2215fb1e0358eb68": [
+      "dungeon/profile/nether_wastes/tier_4/hallway/loot/large"
+    ],
     "dungeon/profile/22236a6a44f275f7": [
       "dungeon/profile/desert_tomb/tier_5/hallway/room/armorsmith",
       "dungeon/profile/desert_tomb/tier_5/hallway/room/spawner_corridor",
       "dungeon/profile/desert_tomb/tier_5/hallway/room/toolsmith",
       "dungeon/profile/desert_tomb/tier_5/hallway/room/weaponsmith"
     ],
+    "dungeon/profile/223215b80e1c8f9c": [
+      "dungeon/profile/stronghold/tier_4/hallway/loot/medium"
+    ],
     "dungeon/profile/224d320b7e2a8adb": [
       "dungeon/profile/soul_sand_valley/tier_2/hallway/end/medium"
+    ],
+    "dungeon/profile/225343112a10eda9": [
+      "dungeon/profile/nether_wastes/tier_4/hallway/trap/negative_potions"
     ],
     "dungeon/profile/2262e95bbec15498": [
       "dungeon/profile/bastion/tier_5/hallway/end/large",
@@ -496,11 +777,20 @@
     "dungeon/profile/2292f633a4678d7b": [
       "dungeon/profile/sculk/tier_5/hallway/end/medium"
     ],
+    "dungeon/profile/22b8ac81644c2b89": [
+      "dungeon/profile/basalt_deltas/tier_3/hallway/loot/small"
+    ],
     "dungeon/profile/22df4b7287f9949d": [
       "dungeon/profile/sculk/tier_2/hallway/room/armorsmith",
       "dungeon/profile/sculk/tier_2/hallway/room/spawner_corridor",
       "dungeon/profile/sculk/tier_2/hallway/room/toolsmith",
       "dungeon/profile/sculk/tier_2/hallway/room/weaponsmith"
+    ],
+    "dungeon/profile/2316e5973b75c744": [
+      "dungeon/profile/amethyst_geode/tier_2/hallway/loot/medium"
+    ],
+    "dungeon/profile/233c8e2c22068d4e": [
+      "dungeon/profile/desert_tomb/tier_2/hallway/room/enchanter"
     ],
     "dungeon/profile/2376844ec7b64eb2": [
       "dungeon/profile/stronghold/tier_5/hallway/loot/large"
@@ -515,8 +805,20 @@
       "dungeon/profile/end_stone/tier_4/hallway/end/large",
       "dungeon/profile/end_stone/tier_4/hallway/end/small"
     ],
+    "dungeon/profile/24051000614b201b": [
+      "dungeon/profile/warped_forest/tier_1/hallway/loot/small"
+    ],
     "dungeon/profile/243a354e34572817": [
       "dungeon/profile/cobblestone/tier_2/hallway/end/medium"
+    ],
+    "dungeon/profile/24bd615cd7c45fcc": [
+      "dungeon/profile/dripstone/tier_4/hallway/loot/medium"
+    ],
+    "dungeon/profile/24df3321ea60627a": [
+      "dungeon/profile/stronghold/tier_1/hallway/loot/medium"
+    ],
+    "dungeon/profile/24e406a0f27e117b": [
+      "dungeon/profile/soul_sand_valley/tier_1/hallway/end/medium"
     ],
     "dungeon/profile/24f8c6bac264a2b7": [
       "dungeon/profile/nether_wastes/tier_3/hallway/room/armorsmith",
@@ -536,17 +838,29 @@
     "dungeon/profile/251556dc161a0417": [
       "dungeon/profile/basalt_deltas/tier_3/hallway/loot/large"
     ],
+    "dungeon/profile/25390d874576ac54": [
+      "dungeon/profile/end_stone/tier_4/hallway/loot/large"
+    ],
     "dungeon/profile/253a24f2df1ffcb1": [
       "dungeon/profile/frozen/tier_1/hallway/room/enchanter"
     ],
+    "dungeon/profile/25923ef23c5075d0": [
+      "dungeon/profile/desert_tomb/tier_1/hallway/room/enchanter"
+    ],
     "dungeon/profile/25aae80907c85882": [
       "dungeon/profile/copper/tier_3/hallway/loot/small"
+    ],
+    "dungeon/profile/25e4a0a8816f01b1": [
+      "dungeon/profile/end_city/tier_2/hallway/loot/medium"
     ],
     "dungeon/profile/25eb29c2ca569c5e": [
       "dungeon/profile/bastion/tier_1/start"
     ],
     "dungeon/profile/25f04cec0ef89fdb": [
       "dungeon/profile/desert_tomb/tier_3/hallway/loot/large"
+    ],
+    "dungeon/profile/2619009cb160b9b5": [
+      "dungeon/profile/soul_sand_valley/tier_1/hallway/loot/small"
     ],
     "dungeon/profile/263fcda11d03f83a": [
       "dungeon/profile/warped_forest/tier_1/hallway/loot/medium"
@@ -555,14 +869,26 @@
       "dungeon/profile/amethyst_geode/hallway/room/staircase_diagonal_down",
       "dungeon/profile/amethyst_geode/hallway/room/staircase_spiral_down"
     ],
+    "dungeon/profile/2676a04069eafb48": [
+      "dungeon/profile/copper/tier_4/hallway/room/enchanter"
+    ],
     "dungeon/profile/2681738042b705d8": [
       "dungeon/profile/amethyst_geode/tier_1/hallway/room/enchanter"
+    ],
+    "dungeon/profile/26bd47dc18e70413": [
+      "dungeon/profile/end_city/tier_2/hallway/loot/small"
+    ],
+    "dungeon/profile/26f8722b708830b7": [
+      "dungeon/profile/amethyst_geode/tier_2/hallway/loot/large"
     ],
     "dungeon/profile/2710a1899bbee73d": [
       "dungeon/profile/frozen/tier_1/hallway/room/armorsmith",
       "dungeon/profile/frozen/tier_1/hallway/room/spawner_corridor",
       "dungeon/profile/frozen/tier_1/hallway/room/toolsmith",
       "dungeon/profile/frozen/tier_1/hallway/room/weaponsmith"
+    ],
+    "dungeon/profile/273409de7bbcc119": [
+      "dungeon/profile/bastion/tier_4/hallway/room/enchanter"
     ],
     "dungeon/profile/27851322d8cf9148": [
       "dungeon/profile/warped_forest/tier_5/hallway/end/medium"
@@ -573,14 +899,26 @@
     "dungeon/profile/27e7ff6e2c3cccfc": [
       "dungeon/profile/warped_forest/tier_5/hallway/loot/small"
     ],
+    "dungeon/profile/280821d4f0606d04": [
+      "dungeon/profile/end_city/tier_4/hallway/end/medium"
+    ],
+    "dungeon/profile/2811f36ad97e510c": [
+      "dungeon/profile/frozen/tier_3/hallway/room/enchanter"
+    ],
     "dungeon/profile/2838916482f3c929": [
       "dungeon/profile/amethyst_geode/tier_3/hallway/loot/small"
+    ],
+    "dungeon/profile/2844fd1d49ab4268": [
+      "dungeon/profile/ocean_ruin/tier_2/hallway/loot/small"
     ],
     "dungeon/profile/285e525a20bae6b9": [
       "dungeon/profile/bastion/tier_4/hallway/room/armorsmith",
       "dungeon/profile/bastion/tier_4/hallway/room/spawner_corridor",
       "dungeon/profile/bastion/tier_4/hallway/room/toolsmith",
       "dungeon/profile/bastion/tier_4/hallway/room/weaponsmith"
+    ],
+    "dungeon/profile/290563312dc75ac6": [
+      "dungeon/profile/ocean_ruin/tier_3/hallway/loot/small"
     ],
     "dungeon/profile/290d07f0622035ca": [
       "dungeon/profile/ocean_ruin/tier_1/hallway/trap/negative_potions"
@@ -597,6 +935,9 @@
     "dungeon/profile/292af68a80241939": [
       "dungeon/profile/dripstone/tier_3/hallway/trap/negative_potions"
     ],
+    "dungeon/profile/29377269d1356f9a": [
+      "dungeon/profile/stronghold/tier_4/hallway/end/medium"
+    ],
     "dungeon/profile/29665c74574860ca": [
       "dungeon/profile/amethyst_geode/tier_3/hallway/loot/medium"
     ],
@@ -610,20 +951,32 @@
     "dungeon/profile/29b018a0f617a82f": [
       "dungeon/profile/end_city/tier_1/start"
     ],
+    "dungeon/profile/29cce88f6743643d": [
+      "dungeon/profile/basalt_deltas/hallway/trap/spawners"
+    ],
     "dungeon/profile/29cec71cd8d77357": [
       "dungeon/profile/ocean_ruin/tier_3/hallway/loot/small"
     ],
     "dungeon/profile/2a43d88d17d22132": [
       "dungeon/profile/amethyst_geode/tier_3/hallway/trap/negative_potions"
     ],
+    "dungeon/profile/2a726865e43cd0cf": [
+      "dungeon/profile/stronghold/tier_3/hallway/end/medium"
+    ],
     "dungeon/profile/2a8403e67b3eba63": [
       "dungeon/profile/ocean_ruin/tier_4/hallway/end/medium"
+    ],
+    "dungeon/profile/2a9106c9639a1f4f": [
+      "dungeon/profile/basalt_deltas/tier_2/hallway/loot/large"
     ],
     "dungeon/profile/2aa61aade55a770a": [
       "dungeon/profile/stronghold/tier_1/hallway/room/enchanter"
     ],
     "dungeon/profile/2aa98bf1754d2e0c": [
       "dungeon/profile/deepslate/tier_2/hallway/loot/medium"
+    ],
+    "dungeon/profile/2aad6e9bdb16664a": [
+      "dungeon/profile/basalt_deltas/tier_5/hallway/loot/large"
     ],
     "dungeon/profile/2b4147eaf34aacf1": [
       "dungeon/profile/bastion/hallway/large",
@@ -642,14 +995,40 @@
     "dungeon/profile/2c484aa0a494ea4e": [
       "dungeon/profile/end_city/tier_2/hallway/end/medium"
     ],
+    "dungeon/profile/2c58965ecbb77c3e": [
+      "dungeon/profile/soul_sand_valley/tier_4/hallway/loot/medium"
+    ],
+    "dungeon/profile/2c6a8d2efd95eca6": [
+      "dungeon/profile/cobblestone/tier_3/hallway/end/large",
+      "dungeon/profile/cobblestone/tier_3/hallway/end/small"
+    ],
+    "dungeon/profile/2c71ab0d90b408df": [
+      "dungeon/profile/bastion/tier_4/hallway/end/medium"
+    ],
+    "dungeon/profile/2ca66c1aa7106968": [
+      "dungeon/profile/bastion/tier_5/hallway/loot/large"
+    ],
     "dungeon/profile/2ccd3df1210f3e3f": [
       "dungeon/profile/lush/tier_1/hallway/room/enchanter"
+    ],
+    "dungeon/profile/2cd2809adb56c450": [
+      "dungeon/profile/end_stone/tier_5/hallway/loot/small"
     ],
     "dungeon/profile/2ce7ffa7bd42b99e": [
       "dungeon/profile/cobblestone/tier_4/hallway/loot/small"
     ],
+    "dungeon/profile/2d28b85eed3da42f": [
+      "dungeon/profile/deepslate/tier_3/hallway/end/large",
+      "dungeon/profile/deepslate/tier_3/hallway/end/small"
+    ],
+    "dungeon/profile/2d5fe0335220d9a8": [
+      "dungeon/profile/cobblestone/tier_3/hallway/room/enchanter"
+    ],
     "dungeon/profile/2d792a74fd4b55e8": [
       "dungeon/profile/deepslate/tier_2/hallway/trap/negative_potions"
+    ],
+    "dungeon/profile/2d999d5053e211a8": [
+      "dungeon/profile/end_stone/tier_2/hallway/loot/small"
     ],
     "dungeon/profile/2d9d300376781977": [
       "dungeon/profile/frozen/tier_1/hallway/loot/large"
@@ -657,11 +1036,20 @@
     "dungeon/profile/2dbfb2288cf75a06": [
       "dungeon/profile/lush/tier_1/hallway/loot/medium"
     ],
+    "dungeon/profile/2df89d88c4668c91": [
+      "dungeon/profile/crimson_forest/tier_1/hallway/end/medium"
+    ],
     "dungeon/profile/2e40ea97ef432c15": [
       "dungeon/profile/end_stone/tier_5/hallway/loot/large"
     ],
+    "dungeon/profile/2e5aeee98255b0c7": [
+      "dungeon/profile/nether_wastes/tier_3/hallway/loot/large"
+    ],
     "dungeon/profile/2e7469a56bcad0e5": [
       "dungeon/profile/amethyst_geode/hallway/trap/lava"
+    ],
+    "dungeon/profile/2eceb19a2cda03a6": [
+      "dungeon/profile/cobblestone/tier_5/hallway/loot/small"
     ],
     "dungeon/profile/2ee5dcf6b610673d": [
       "dungeon/profile/nether_wastes/tier_5/hallway/loot/medium"
@@ -669,12 +1057,23 @@
     "dungeon/profile/2f177384fd9eaf58": [
       "dungeon/profile/dripstone/tier_4/hallway/loot/large"
     ],
+    "dungeon/profile/2f27e7f728cfdb37": [
+      "dungeon/profile/copper/tier_1/hallway/end/large",
+      "dungeon/profile/copper/tier_1/hallway/end/small"
+    ],
+    "dungeon/profile/2f2ea147979b9df9": [
+      "dungeon/profile/frozen/tier_4/hallway/end/large",
+      "dungeon/profile/frozen/tier_4/hallway/end/small"
+    ],
     "dungeon/profile/2f3cd23c9adc5f74": [
       "dungeon/profile/nether_fortress/tier_1/hallway/room/enchanter"
     ],
     "dungeon/profile/2f8447ea4bcb5be7": [
       "dungeon/profile/stronghold/tier_2/hallway/end/large",
       "dungeon/profile/stronghold/tier_2/hallway/end/small"
+    ],
+    "dungeon/profile/2f86d16628ed4241": [
+      "dungeon/profile/frozen/tier_2/start"
     ],
     "dungeon/profile/2f9567eb2f3cfcbb": [
       "dungeon/profile/cobblestone/tier_3/hallway/end/large",
@@ -688,6 +1087,9 @@
       "dungeon/profile/desert_tomb/tier_3/hallway/room/spawner_corridor",
       "dungeon/profile/desert_tomb/tier_3/hallway/room/toolsmith",
       "dungeon/profile/desert_tomb/tier_3/hallway/room/weaponsmith"
+    ],
+    "dungeon/profile/2fafee66080cabbc": [
+      "dungeon/profile/amethyst_geode/tier_1/hallway/end/medium"
     ],
     "dungeon/profile/2ff36372cd569574": [
       "dungeon/profile/crimson_forest/hallway/large",
@@ -710,6 +1112,13 @@
       "dungeon/profile/cobblestone/tier_4/hallway/end/large",
       "dungeon/profile/cobblestone/tier_4/hallway/end/small"
     ],
+    "dungeon/profile/3084d3508e48b5b2": [
+      "dungeon/profile/nether_wastes/tier_1/hallway/end/large",
+      "dungeon/profile/nether_wastes/tier_1/hallway/end/small"
+    ],
+    "dungeon/profile/3086ab8a4d91af12": [
+      "dungeon/profile/nether_wastes/tier_1/hallway/loot/medium"
+    ],
     "dungeon/profile/309df5e1467fa971": [
       "dungeon/profile/cobblestone/hallway/room/staircase_diagonal_down",
       "dungeon/profile/cobblestone/hallway/room/staircase_spiral_down"
@@ -717,11 +1126,20 @@
     "dungeon/profile/30b6d2022a413ee1": [
       "dungeon/profile/ocean_ruin/tier_3/hallway/loot/medium"
     ],
+    "dungeon/profile/30ba499dd026f572": [
+      "dungeon/profile/nether_wastes/tier_1/hallway/loot/small"
+    ],
     "dungeon/profile/30ce91e3879cec9c": [
       "dungeon/profile/crimson_forest/hallway/trap/lava"
     ],
     "dungeon/profile/317a855a0c001742": [
       "dungeon/profile/amethyst_geode/tier_1/start"
+    ],
+    "dungeon/profile/31970ba112a2f82b": [
+      "dungeon/profile/sculk/tier_3/hallway/loot/large"
+    ],
+    "dungeon/profile/31d41cfab16c5acb": [
+      "dungeon/profile/warped_forest/tier_3/hallway/loot/large"
     ],
     "dungeon/profile/31fb1405e58a54dc": [
       "dungeon/profile/cobblestone/tier_2/hallway/loot/large"
@@ -750,6 +1168,9 @@
     "dungeon/profile/33374ea87f095010": [
       "dungeon/profile/nether_wastes/tier_5/hallway/end/medium"
     ],
+    "dungeon/profile/337255eace151c3a": [
+      "dungeon/profile/desert_tomb/tier_3/hallway/loot/small"
+    ],
     "dungeon/profile/337f6eae3c9318f7": [
       "dungeon/profile/soul_sand_valley/tier_3/hallway/loot/large"
     ],
@@ -761,8 +1182,17 @@
       "dungeon/profile/end_city/hallway/medium",
       "dungeon/profile/end_city/hallway/small"
     ],
+    "dungeon/profile/33c83d6377cf2fc8": [
+      "dungeon/profile/nether_wastes/tier_5/hallway/end/medium"
+    ],
     "dungeon/profile/33d60e5e306cc1f0": [
       "dungeon/profile/nether_fortress/tier_2/hallway/loot/medium"
+    ],
+    "dungeon/profile/33d892c62997a60f": [
+      "dungeon/profile/copper/tier_2/hallway/loot/medium"
+    ],
+    "dungeon/profile/34340cbdda374bfb": [
+      "dungeon/profile/dripstone/tier_5/hallway/end/medium"
     ],
     "dungeon/profile/344c6000eb08ea77": [
       "dungeon/profile/amethyst_geode/tier_4/hallway/room/enchanter"
@@ -771,12 +1201,38 @@
       "dungeon/profile/end_city/tier_1/hallway/end/large",
       "dungeon/profile/end_city/tier_1/hallway/end/small"
     ],
+    "dungeon/profile/34afa7cb4a8509ee": [
+      "dungeon/profile/nether_wastes/tier_2/hallway/loot/large"
+    ],
+    "dungeon/profile/34c503b9bf99b746": [
+      "dungeon/profile/frozen/tier_4/hallway/room/armorsmith",
+      "dungeon/profile/frozen/tier_4/hallway/room/spawner_corridor",
+      "dungeon/profile/frozen/tier_4/hallway/room/toolsmith",
+      "dungeon/profile/frozen/tier_4/hallway/room/weaponsmith"
+    ],
+    "dungeon/profile/34c68a50fb844ac8": [
+      "dungeon/profile/basalt_deltas/tier_1/hallway/loot/medium"
+    ],
+    "dungeon/profile/34db82200c44ad56": [
+      "dungeon/profile/ocean_ruin/tier_1/hallway/end/large",
+      "dungeon/profile/ocean_ruin/tier_1/hallway/end/small"
+    ],
+    "dungeon/profile/350f24086b8603ea": [
+      "dungeon/profile/crimson_forest/tier_1/hallway/loot/medium"
+    ],
+    "dungeon/profile/3520a7dba07c0f56": [
+      "dungeon/profile/frozen/tier_3/start"
+    ],
     "dungeon/profile/356bb28300f65751": [
       "dungeon/profile/basalt_deltas/hallway/room/staircase_diagonal_down",
       "dungeon/profile/basalt_deltas/hallway/room/staircase_spiral_down"
     ],
     "dungeon/profile/35803463b55381c0": [
       "dungeon/profile/bastion/hallway/trap/spawners"
+    ],
+    "dungeon/profile/35cab8afa4a5784b": [
+      "dungeon/profile/stronghold/tier_1/hallway/end/large",
+      "dungeon/profile/stronghold/tier_1/hallway/end/small"
     ],
     "dungeon/profile/35cf6eaa442874e3": [
       "dungeon/profile/desert_tomb/tier_2/start"
@@ -787,6 +1243,9 @@
     "dungeon/profile/366b86519f9c4d27": [
       "dungeon/profile/nether_fortress/tier_4/hallway/loot/large"
     ],
+    "dungeon/profile/3688ad82272d921d": [
+      "dungeon/profile/lush/tier_2/hallway/room/enchanter"
+    ],
     "dungeon/profile/368e051406d7960e": [
       "dungeon/profile/deepslate/tier_3/hallway/room/enchanter"
     ],
@@ -795,11 +1254,39 @@
       "dungeon/profile/end_stone/hallway/medium",
       "dungeon/profile/end_stone/hallway/small"
     ],
+    "dungeon/profile/36a96225ad77d9a3": [
+      "dungeon/profile/copper/tier_3/hallway/room/enchanter"
+    ],
+    "dungeon/profile/36dc927bd0b0563e": [
+      "dungeon/profile/frozen/tier_4/hallway/loot/small"
+    ],
+    "dungeon/profile/36e3770ad32c0979": [
+      "dungeon/profile/frozen/tier_1/hallway/loot/medium"
+    ],
+    "dungeon/profile/3710244c50385198": [
+      "dungeon/profile/amethyst_geode/tier_5/hallway/end/medium"
+    ],
+    "dungeon/profile/371c13bb2c2fb167": [
+      "dungeon/profile/frozen/tier_5/hallway/loot/large"
+    ],
+    "dungeon/profile/37264b8f88a17579": [
+      "dungeon/profile/end_city/tier_4/hallway/loot/medium"
+    ],
     "dungeon/profile/3728316a90967b06": [
       "dungeon/profile/frozen/tier_3/hallway/end/medium"
     ],
     "dungeon/profile/372a7d5718f1dcde": [
       "dungeon/profile/end_stone/tier_3/start"
+    ],
+    "dungeon/profile/3755feb9dbb808f8": [
+      "dungeon/profile/end_city/tier_3/hallway/room/enchanter"
+    ],
+    "dungeon/profile/376ec5c398150048": [
+      "dungeon/profile/frozen/tier_1/hallway/end/large",
+      "dungeon/profile/frozen/tier_1/hallway/end/small"
+    ],
+    "dungeon/profile/377d923969aa1003": [
+      "dungeon/profile/lush/tier_5/hallway/loot/medium"
     ],
     "dungeon/profile/3792d28e2ab93a0d": [
       "dungeon/profile/end_stone/tier_2/hallway/room/armorsmith",
@@ -807,12 +1294,37 @@
       "dungeon/profile/end_stone/tier_2/hallway/room/toolsmith",
       "dungeon/profile/end_stone/tier_2/hallway/room/weaponsmith"
     ],
+    "dungeon/profile/37f12e2790dcf436": [
+      "dungeon/profile/sculk/tier_5/hallway/end/large",
+      "dungeon/profile/sculk/tier_5/hallway/end/small"
+    ],
+    "dungeon/profile/38619db9d710623c": [
+      "dungeon/profile/end_city/tier_2/hallway/end/medium"
+    ],
     "dungeon/profile/3865fd64a6004819": [
       "dungeon/profile/copper/tier_1/hallway/end/large",
       "dungeon/profile/copper/tier_1/hallway/end/small"
     ],
+    "dungeon/profile/38761a86bc2db2cd": [
+      "dungeon/profile/nether_wastes/tier_5/hallway/loot/medium"
+    ],
     "dungeon/profile/387803752c8217d0": [
       "dungeon/profile/stronghold/tier_2/hallway/room/enchanter"
+    ],
+    "dungeon/profile/38a5899bd24d7bd6": [
+      "dungeon/profile/warped_forest/tier_2/hallway/end/medium"
+    ],
+    "dungeon/profile/38b6b7bf9508807e": [
+      "dungeon/profile/nether_wastes/tier_3/hallway/room/armorsmith",
+      "dungeon/profile/nether_wastes/tier_3/hallway/room/spawner_corridor",
+      "dungeon/profile/nether_wastes/tier_3/hallway/room/toolsmith",
+      "dungeon/profile/nether_wastes/tier_3/hallway/room/weaponsmith"
+    ],
+    "dungeon/profile/38da6714ad843262": [
+      "dungeon/profile/stronghold/tier_2/hallway/loot/small"
+    ],
+    "dungeon/profile/390c1f48f9f94e3d": [
+      "dungeon/profile/amethyst_geode/tier_4/hallway/loot/large"
     ],
     "dungeon/profile/390c5efd067154a5": [
       "dungeon/profile/amethyst_geode/tier_4/hallway/end/medium"
@@ -826,6 +1338,9 @@
       "dungeon/profile/soul_sand_valley/tier_3/hallway/room/toolsmith",
       "dungeon/profile/soul_sand_valley/tier_3/hallway/room/weaponsmith"
     ],
+    "dungeon/profile/397d421fd3817618": [
+      "dungeon/profile/lush/tier_2/hallway/loot/large"
+    ],
     "dungeon/profile/397fcccde3ca6931": [
       "dungeon/profile/sculk/tier_3/hallway/loot/large"
     ],
@@ -835,14 +1350,36 @@
     "dungeon/profile/39bbd3f020679409": [
       "dungeon/profile/deepslate/tier_2/hallway/loot/large"
     ],
+    "dungeon/profile/39c46d1543bda088": [
+      "dungeon/profile/dripstone/tier_3/hallway/loot/large"
+    ],
+    "dungeon/profile/39e15ee01093f461": [
+      "dungeon/profile/ocean_ruin/tier_2/hallway/loot/medium"
+    ],
+    "dungeon/profile/39eb49148659b51c": [
+      "dungeon/profile/nether_wastes/tier_4/hallway/loot/medium"
+    ],
     "dungeon/profile/3a04abf0a7bfec71": [
       "dungeon/profile/sculk/tier_5/hallway/room/armorsmith",
       "dungeon/profile/sculk/tier_5/hallway/room/spawner_corridor",
       "dungeon/profile/sculk/tier_5/hallway/room/toolsmith",
       "dungeon/profile/sculk/tier_5/hallway/room/weaponsmith"
     ],
+    "dungeon/profile/3a08fc5447f21e29": [
+      "dungeon/profile/end_stone/tier_1/hallway/loot/small"
+    ],
+    "dungeon/profile/3a0c13e0286dbea8": [
+      "dungeon/profile/frozen/tier_3/hallway/end/medium"
+    ],
+    "dungeon/profile/3a1570b75c66b56e": [
+      "dungeon/profile/crimson_forest/tier_4/hallway/end/large",
+      "dungeon/profile/crimson_forest/tier_4/hallway/end/small"
+    ],
     "dungeon/profile/3a8328fbb3c514af": [
       "dungeon/profile/cobblestone/tier_2/hallway/trap/negative_potions"
+    ],
+    "dungeon/profile/3add615ee4644e2d": [
+      "dungeon/profile/soul_sand_valley/tier_2/hallway/loot/large"
     ],
     "dungeon/profile/3af1bcb555cb8ba0": [
       "dungeon/profile/frozen/tier_1/start"
@@ -850,8 +1387,18 @@
     "dungeon/profile/3afe735ba77777a6": [
       "dungeon/profile/nether_wastes/tier_1/hallway/end/medium"
     ],
+    "dungeon/profile/3b6c3787a81173c1": [
+      "dungeon/profile/nether_wastes/tier_4/hallway/end/large",
+      "dungeon/profile/nether_wastes/tier_4/hallway/end/small"
+    ],
+    "dungeon/profile/3b6e0fc72302aa51": [
+      "dungeon/profile/basalt_deltas/tier_1/hallway/end/medium"
+    ],
     "dungeon/profile/3bb206192da3e26e": [
       "dungeon/profile/crimson_forest/tier_1/hallway/end/medium"
+    ],
+    "dungeon/profile/3bbea3600d9cf237": [
+      "dungeon/profile/desert_tomb/tier_4/hallway/end/medium"
     ],
     "dungeon/profile/3bc93be1f45e077f": [
       "dungeon/profile/basalt_deltas/tier_5/hallway/loot/large"
@@ -859,11 +1406,20 @@
     "dungeon/profile/3be63e631707a48f": [
       "dungeon/profile/end_stone/tier_5/hallway/trap/negative_potions"
     ],
+    "dungeon/profile/3bf751c020975d51": [
+      "dungeon/profile/nether_fortress/tier_3/hallway/end/medium"
+    ],
     "dungeon/profile/3c0d3138187cc159": [
       "dungeon/profile/copper/tier_5/hallway/room/enchanter"
     ],
     "dungeon/profile/3c2251e35d639b95": [
       "dungeon/profile/nether_fortress/tier_3/hallway/end/medium"
+    ],
+    "dungeon/profile/3c32aca5e21699a6": [
+      "dungeon/profile/deepslate/tier_4/hallway/loot/large"
+    ],
+    "dungeon/profile/3c62e58befba506d": [
+      "dungeon/profile/end_stone/tier_1/hallway/loot/medium"
     ],
     "dungeon/profile/3c682339a71068c4": [
       "dungeon/profile/basalt_deltas/hallway/trap/lava"
@@ -877,12 +1433,27 @@
     "dungeon/profile/3cd2e6d0bdcf6a8f": [
       "dungeon/profile/frozen/tier_2/hallway/room/enchanter"
     ],
+    "dungeon/profile/3cde01b27b53a33b": [
+      "dungeon/profile/nether_wastes/tier_3/hallway/trap/negative_potions"
+    ],
     "dungeon/profile/3d88f7cb88bb171d": [
       "dungeon/profile/lush/tier_1/hallway/end/large",
       "dungeon/profile/lush/tier_1/hallway/end/small"
     ],
     "dungeon/profile/3d8b165c08673c9a": [
       "dungeon/profile/dripstone/tier_4/hallway/room/enchanter"
+    ],
+    "dungeon/profile/3d98b1800e1e537d": [
+      "dungeon/profile/sculk/tier_4/hallway/loot/small"
+    ],
+    "dungeon/profile/3dc378640723fdb8": [
+      "dungeon/profile/stronghold/tier_2/hallway/room/enchanter"
+    ],
+    "dungeon/profile/3ddcc9028be56278": [
+      "dungeon/profile/frozen/tier_3/hallway/room/armorsmith",
+      "dungeon/profile/frozen/tier_3/hallway/room/spawner_corridor",
+      "dungeon/profile/frozen/tier_3/hallway/room/toolsmith",
+      "dungeon/profile/frozen/tier_3/hallway/room/weaponsmith"
     ],
     "dungeon/profile/3df98af632b81ee4": [
       "dungeon/profile/basalt_deltas/tier_2/start"
@@ -896,6 +1467,9 @@
     "dungeon/profile/3e491e9c1063f112": [
       "dungeon/profile/nether_wastes/hallway/trap/spawners"
     ],
+    "dungeon/profile/3e7ef6f97a6a9dce": [
+      "dungeon/profile/nether_wastes/tier_1/hallway/room/enchanter"
+    ],
     "dungeon/profile/3ea599c562e3c04b": [
       "dungeon/profile/crimson_forest/tier_5/hallway/trap/negative_potions"
     ],
@@ -905,6 +1479,16 @@
     "dungeon/profile/3ef67cffc6378525": [
       "dungeon/profile/basalt_deltas/tier_2/hallway/end/large",
       "dungeon/profile/basalt_deltas/tier_2/hallway/end/small"
+    ],
+    "dungeon/profile/3f35807964c4385f": [
+      "dungeon/profile/warped_forest/tier_4/hallway/end/large",
+      "dungeon/profile/warped_forest/tier_4/hallway/end/small"
+    ],
+    "dungeon/profile/3f40066eb03ecc60": [
+      "dungeon/profile/stronghold/tier_3/hallway/loot/medium"
+    ],
+    "dungeon/profile/3f85a239213dc8a9": [
+      "dungeon/profile/ocean_ruin/tier_4/hallway/loot/large"
     ],
     "dungeon/profile/3fbc43ceb774ce6c": [
       "dungeon/profile/sculk/tier_2/hallway/room/enchanter"
@@ -921,6 +1505,9 @@
     "dungeon/profile/40081d33a5f374cd": [
       "dungeon/profile/dripstone/tier_4/hallway/trap/negative_potions"
     ],
+    "dungeon/profile/408649c208d122dc": [
+      "dungeon/profile/stronghold/tier_3/hallway/loot/large"
+    ],
     "dungeon/profile/40de08119fbb5739": [
       "dungeon/profile/end_city/tier_2/hallway/room/enchanter"
     ],
@@ -936,11 +1523,20 @@
       "dungeon/profile/end_city/tier_4/hallway/room/toolsmith",
       "dungeon/profile/end_city/tier_4/hallway/room/weaponsmith"
     ],
+    "dungeon/profile/41b61dc0539ecbde": [
+      "dungeon/profile/crimson_forest/hallway/trap/spawners"
+    ],
     "dungeon/profile/41d3449bbdb353a9": [
       "dungeon/profile/bastion/tier_5/hallway/loot/small"
     ],
+    "dungeon/profile/41fb690c87ad150c": [
+      "dungeon/profile/ocean_ruin/tier_3/hallway/end/medium"
+    ],
     "dungeon/profile/42058273f1653518": [
       "dungeon/profile/frozen/tier_5/start"
+    ],
+    "dungeon/profile/4206934891d5d8b7": [
+      "dungeon/profile/nether_fortress/tier_1/hallway/loot/medium"
     ],
     "dungeon/profile/420a69b9c8048363": [
       "dungeon/profile/warped_forest/tier_1/hallway/room/enchanter"
@@ -972,11 +1568,36 @@
       "dungeon/profile/basalt_deltas/tier_4/hallway/room/toolsmith",
       "dungeon/profile/basalt_deltas/tier_4/hallway/room/weaponsmith"
     ],
+    "dungeon/profile/434d5fdd9a5a6bf3": [
+      "dungeon/profile/end_city/tier_5/hallway/room/enchanter"
+    ],
     "dungeon/profile/43956bbf45e13fa7": [
       "dungeon/profile/ocean_ruin/hallway/trap/spawners"
     ],
+    "dungeon/profile/43baf2c479e5cc4f": [
+      "dungeon/profile/stronghold/tier_1/hallway/room/enchanter"
+    ],
+    "dungeon/profile/43d297d93c65928c": [
+      "dungeon/profile/warped_forest/tier_1/hallway/loot/medium"
+    ],
+    "dungeon/profile/43f7fcd8b02854e9": [
+      "dungeon/profile/frozen/tier_1/hallway/loot/medium"
+    ],
+    "dungeon/profile/4404e57f776d03b7": [
+      "dungeon/profile/desert_tomb/tier_5/hallway/loot/medium"
+    ],
+    "dungeon/profile/4415aa50d941d445": [
+      "dungeon/profile/desert_tomb/tier_5/hallway/loot/large"
+    ],
+    "dungeon/profile/4491acf370d1bda1": [
+      "dungeon/profile/copper/tier_2/hallway/room/enchanter"
+    ],
     "dungeon/profile/4493c3721aef2e5b": [
       "dungeon/profile/desert_tomb/tier_4/start"
+    ],
+    "dungeon/profile/44b5045e0d3f9dee": [
+      "dungeon/profile/dripstone/tier_4/hallway/end/large",
+      "dungeon/profile/dripstone/tier_4/hallway/end/small"
     ],
     "dungeon/profile/44d84cd1038a1cd4": [
       "dungeon/profile/bastion/tier_3/hallway/loot/medium"
@@ -994,15 +1615,28 @@
     "dungeon/profile/453d0d2b99239bf0": [
       "dungeon/profile/bastion/tier_5/hallway/trap/negative_potions"
     ],
+    "dungeon/profile/456c22337526e078": [
+      "dungeon/profile/basalt_deltas/tier_5/hallway/end/large",
+      "dungeon/profile/basalt_deltas/tier_5/hallway/end/small"
+    ],
     "dungeon/profile/4584688b3ee8805a": [
       "dungeon/profile/sculk/tier_4/hallway/loot/medium"
+    ],
+    "dungeon/profile/459acf1dbacd5097": [
+      "dungeon/profile/soul_sand_valley/tier_3/hallway/end/medium"
     ],
     "dungeon/profile/460dbc016d097c1c": [
       "dungeon/profile/deepslate/tier_5/hallway/end/large",
       "dungeon/profile/deepslate/tier_5/hallway/end/small"
     ],
+    "dungeon/profile/46210fb2f5828e83": [
+      "dungeon/profile/frozen/tier_2/hallway/loot/medium"
+    ],
     "dungeon/profile/463002123366b22d": [
       "dungeon/profile/desert_tomb/tier_5/hallway/room/enchanter"
+    ],
+    "dungeon/profile/46563bbbd97f0914": [
+      "dungeon/profile/frozen/tier_3/hallway/loot/small"
     ],
     "dungeon/profile/46572335dd200557": [
       "dungeon/profile/soul_sand_valley/tier_2/hallway/loot/medium"
@@ -1017,6 +1651,9 @@
     "dungeon/profile/469b28711f16b4ce": [
       "dungeon/profile/deepslate/tier_5/hallway/room/enchanter"
     ],
+    "dungeon/profile/46bc7173ddd205b1": [
+      "dungeon/profile/amethyst_geode/tier_4/hallway/room/enchanter"
+    ],
     "dungeon/profile/46f530c8932f3f15": [
       "dungeon/profile/nether_fortress/tier_4/hallway/trap/negative_potions"
     ],
@@ -1029,11 +1666,23 @@
       "dungeon/profile/stronghold/tier_2/hallway/room/toolsmith",
       "dungeon/profile/stronghold/tier_2/hallway/room/weaponsmith"
     ],
+    "dungeon/profile/47e58fd3e7755dc4": [
+      "dungeon/profile/soul_sand_valley/tier_3/hallway/room/enchanter"
+    ],
     "dungeon/profile/4826e23ead03c51f": [
       "dungeon/profile/stronghold/tier_4/hallway/room/enchanter"
     ],
+    "dungeon/profile/483c9223ffab0d73": [
+      "dungeon/profile/end_stone/tier_5/hallway/end/medium"
+    ],
     "dungeon/profile/489cde446ae497db": [
       "dungeon/profile/end_city/tier_4/start"
+    ],
+    "dungeon/profile/4901a58c66abda3b": [
+      "dungeon/profile/crimson_forest/tier_2/hallway/loot/small"
+    ],
+    "dungeon/profile/49239c80cefd332b": [
+      "dungeon/profile/soul_sand_valley/tier_3/hallway/loot/small"
     ],
     "dungeon/profile/494b600a5f12b318": [
       "dungeon/profile/cobblestone/tier_1/hallway/room/armorsmith",
@@ -1041,8 +1690,20 @@
       "dungeon/profile/cobblestone/tier_1/hallway/room/toolsmith",
       "dungeon/profile/cobblestone/tier_1/hallway/room/weaponsmith"
     ],
+    "dungeon/profile/496466f658ff04ed": [
+      "dungeon/profile/sculk/tier_4/hallway/end/medium"
+    ],
+    "dungeon/profile/496e7a76b3482e39": [
+      "dungeon/profile/crimson_forest/tier_4/hallway/loot/small"
+    ],
     "dungeon/profile/498418d4a416bbdc": [
       "dungeon/profile/soul_sand_valley/tier_4/start"
+    ],
+    "dungeon/profile/4985605e1e1c8df3": [
+      "dungeon/profile/bastion/tier_3/hallway/loot/large"
+    ],
+    "dungeon/profile/49cfb9cf26f02305": [
+      "dungeon/profile/lush/tier_3/hallway/room/enchanter"
     ],
     "dungeon/profile/49dff007e151866a": [
       "dungeon/profile/cobblestone/tier_4/hallway/end/medium"
@@ -1059,15 +1720,57 @@
     "dungeon/profile/4a958c317f30a155": [
       "dungeon/profile/deepslate/tier_3/hallway/loot/large"
     ],
+    "dungeon/profile/4aa8947303e4b142": [
+      "dungeon/profile/cobblestone/tier_2/hallway/loot/large"
+    ],
+    "dungeon/profile/4adb4b3e01fc758a": [
+      "dungeon/profile/lush/tier_3/hallway/end/medium"
+    ],
+    "dungeon/profile/4aee1a1bbead7311": [
+      "dungeon/profile/frozen/hallway/trap/spawners"
+    ],
     "dungeon/profile/4b0446caac58c157": [
       "dungeon/profile/lush/tier_5/hallway/trap/negative_potions"
+    ],
+    "dungeon/profile/4b1675e18a926321": [
+      "dungeon/profile/end_city/tier_5/hallway/end/medium"
+    ],
+    "dungeon/profile/4b20cfb46aa9a7ef": [
+      "dungeon/profile/lush/tier_3/hallway/loot/large"
+    ],
+    "dungeon/profile/4b3d67286d50b15e": [
+      "dungeon/profile/sculk/tier_4/hallway/loot/medium"
     ],
     "dungeon/profile/4b4e87d34ea6c5eb": [
       "dungeon/profile/stronghold/tier_5/start"
     ],
+    "dungeon/profile/4b541acce02abaed": [
+      "dungeon/profile/bastion/tier_1/hallway/end/large",
+      "dungeon/profile/bastion/tier_1/hallway/end/small"
+    ],
+    "dungeon/profile/4b56f643ec79e9d9": [
+      "dungeon/profile/ocean_ruin/tier_1/hallway/room/enchanter"
+    ],
     "dungeon/profile/4b70d3201b2818a5": [
       "dungeon/profile/frozen/hallway/room/staircase_diagonal_down",
       "dungeon/profile/frozen/hallway/room/staircase_spiral_down"
+    ],
+    "dungeon/profile/4b7b41617944a892": [
+      "dungeon/profile/dripstone/tier_1/hallway/end/large",
+      "dungeon/profile/dripstone/tier_1/hallway/end/small"
+    ],
+    "dungeon/profile/4ba7b65b6832fbcc": [
+      "dungeon/profile/bastion/hallway/trap/spawners"
+    ],
+    "dungeon/profile/4c11f44b8a9783be": [
+      "dungeon/profile/frozen/tier_5/hallway/loot/small"
+    ],
+    "dungeon/profile/4c21960fd470c5aa": [
+      "dungeon/profile/desert_tomb/tier_4/hallway/end/large",
+      "dungeon/profile/desert_tomb/tier_4/hallway/end/small"
+    ],
+    "dungeon/profile/4c242415195b6eea": [
+      "dungeon/profile/dripstone/tier_3/hallway/loot/medium"
     ],
     "dungeon/profile/4c3c48921f5d437b": [
       "dungeon/profile/bastion/tier_2/hallway/trap/negative_potions"
@@ -1084,8 +1787,20 @@
     "dungeon/profile/4c937590dc6ca5ba": [
       "dungeon/profile/end_city/tier_5/hallway/room/enchanter"
     ],
+    "dungeon/profile/4c939f137889ff9f": [
+      "dungeon/profile/bastion/tier_1/hallway/loot/small"
+    ],
+    "dungeon/profile/4c9c8d14cea1cb6d": [
+      "dungeon/profile/nether_fortress/tier_5/hallway/loot/large"
+    ],
     "dungeon/profile/4cbc47485b3d8e8c": [
       "dungeon/profile/stronghold/hallway/trap/spawners"
+    ],
+    "dungeon/profile/4cdac04a3ccb34e6": [
+      "dungeon/profile/nether_wastes/tier_5/hallway/room/armorsmith",
+      "dungeon/profile/nether_wastes/tier_5/hallway/room/spawner_corridor",
+      "dungeon/profile/nether_wastes/tier_5/hallway/room/toolsmith",
+      "dungeon/profile/nether_wastes/tier_5/hallway/room/weaponsmith"
     ],
     "dungeon/profile/4d41022bb7fab7f0": [
       "dungeon/profile/cobblestone/tier_5/hallway/room/enchanter"
@@ -1098,8 +1813,14 @@
       "dungeon/profile/amethyst_geode/tier_3/hallway/end/large",
       "dungeon/profile/amethyst_geode/tier_3/hallway/end/small"
     ],
+    "dungeon/profile/4d8949a62ecc22e4": [
+      "dungeon/profile/dripstone/tier_2/hallway/room/enchanter"
+    ],
     "dungeon/profile/4dc0c8897450a9df": [
       "dungeon/profile/dripstone/tier_4/start"
+    ],
+    "dungeon/profile/4dc4e18054d9b8bc": [
+      "dungeon/profile/desert_tomb/tier_5/hallway/room/enchanter"
     ],
     "dungeon/profile/4dd562e3bd035b56": [
       "dungeon/profile/copper/tier_5/hallway/loot/small"
@@ -1109,6 +1830,21 @@
     ],
     "dungeon/profile/4e8130b8b92b80d7": [
       "dungeon/profile/stronghold/tier_2/hallway/trap/negative_potions"
+    ],
+    "dungeon/profile/4e913ac8b94c3413": [
+      "dungeon/profile/desert_tomb/tier_3/hallway/room/enchanter"
+    ],
+    "dungeon/profile/4ec907c2a0304834": [
+      "dungeon/profile/warped_forest/tier_5/hallway/room/enchanter"
+    ],
+    "dungeon/profile/4ee5ff22364697ca": [
+      "dungeon/profile/crimson_forest/tier_4/hallway/end/medium"
+    ],
+    "dungeon/profile/4f08885e8ca4d0ae": [
+      "dungeon/profile/nether_wastes/tier_3/hallway/end/medium"
+    ],
+    "dungeon/profile/4f3dc1a329dd6700": [
+      "dungeon/profile/amethyst_geode/tier_2/hallway/room/enchanter"
     ],
     "dungeon/profile/4f8e43f9a2255f0a": [
       "dungeon/profile/warped_forest/hallway/room/staircase_diagonal_down",
@@ -1123,6 +1859,9 @@
     "dungeon/profile/4ff4c984f8c80922": [
       "dungeon/profile/copper/tier_2/hallway/loot/medium"
     ],
+    "dungeon/profile/5037403bf7f4210c": [
+      "dungeon/profile/nether_wastes/tier_4/hallway/loot/medium"
+    ],
     "dungeon/profile/50679606cac8314e": [
       "dungeon/profile/nether_wastes/tier_3/hallway/end/large",
       "dungeon/profile/nether_wastes/tier_3/hallway/end/small"
@@ -1134,11 +1873,36 @@
       "dungeon/profile/sculk/tier_1/hallway/end/large",
       "dungeon/profile/sculk/tier_1/hallway/end/small"
     ],
+    "dungeon/profile/50d7fa5802f4591e": [
+      "dungeon/profile/nether_wastes/tier_3/hallway/end/medium"
+    ],
     "dungeon/profile/50df82ff8f63e4ad": [
       "dungeon/profile/bastion/tier_3/start"
     ],
+    "dungeon/profile/50e29f279aa82bd3": [
+      "dungeon/profile/dripstone/tier_2/hallway/loot/medium"
+    ],
+    "dungeon/profile/50e82aff2463b7bb": [
+      "dungeon/profile/basalt_deltas/tier_4/hallway/end/large",
+      "dungeon/profile/basalt_deltas/tier_4/hallway/end/small"
+    ],
+    "dungeon/profile/512c29ca48cccd40": [
+      "dungeon/profile/frozen/tier_5/hallway/loot/medium"
+    ],
+    "dungeon/profile/51328d93188a8350": [
+      "dungeon/profile/frozen/tier_1/hallway/room/enchanter"
+    ],
+    "dungeon/profile/514668c510ae21eb": [
+      "dungeon/profile/crimson_forest/tier_3/hallway/room/enchanter"
+    ],
+    "dungeon/profile/51467fcab8986bd7": [
+      "dungeon/profile/desert_tomb/tier_3/hallway/loot/medium"
+    ],
     "dungeon/profile/514b38cf4e23054b": [
       "dungeon/profile/desert_tomb/tier_3/start"
+    ],
+    "dungeon/profile/51c16fca0f85decc": [
+      "dungeon/profile/deepslate/tier_3/hallway/loot/small"
     ],
     "dungeon/profile/51cc29a71dd857bc": [
       "dungeon/profile/sculk/tier_4/hallway/trap/negative_potions"
@@ -1151,6 +1915,30 @@
     ],
     "dungeon/profile/51f9b92acd863d46": [
       "dungeon/profile/stronghold/tier_4/hallway/loot/small"
+    ],
+    "dungeon/profile/51fc085d290fe08f": [
+      "dungeon/profile/bastion/tier_1/hallway/loot/large"
+    ],
+    "dungeon/profile/5226035a3200928c": [
+      "dungeon/profile/dripstone/tier_2/hallway/loot/large"
+    ],
+    "dungeon/profile/526bd68aa858fcdc": [
+      "dungeon/profile/warped_forest/tier_4/hallway/loot/large"
+    ],
+    "dungeon/profile/52b93e53e679be82": [
+      "dungeon/profile/warped_forest/tier_5/hallway/end/medium"
+    ],
+    "dungeon/profile/52ec1dbda1860d89": [
+      "dungeon/profile/end_stone/tier_2/hallway/loot/medium"
+    ],
+    "dungeon/profile/530e5e081590aeb1": [
+      "dungeon/profile/soul_sand_valley/tier_2/hallway/loot/small"
+    ],
+    "dungeon/profile/5313762ef01d2197": [
+      "dungeon/profile/frozen/tier_1/start"
+    ],
+    "dungeon/profile/53202cdc2bb6ba6d": [
+      "dungeon/profile/nether_fortress/tier_3/hallway/room/enchanter"
     ],
     "dungeon/profile/5326528bc06ffef3": [
       "dungeon/profile/nether_wastes/tier_1/hallway/loot/large"
@@ -1173,9 +1961,17 @@
       "dungeon/profile/nether_wastes/hallway/medium",
       "dungeon/profile/nether_wastes/hallway/small"
     ],
+    "dungeon/profile/53c1d0667d4724d8": [
+      "dungeon/profile/frozen/tier_5/hallway/end/large",
+      "dungeon/profile/frozen/tier_5/hallway/end/small"
+    ],
     "dungeon/profile/53c5f1e4478e83df": [
       "dungeon/profile/nether_fortress/tier_5/hallway/end/large",
       "dungeon/profile/nether_fortress/tier_5/hallway/end/small"
+    ],
+    "dungeon/profile/53d13b1b56b0baca": [
+      "dungeon/profile/frozen/tier_3/hallway/end/large",
+      "dungeon/profile/frozen/tier_3/hallway/end/small"
     ],
     "dungeon/profile/54308033298c4e14": [
       "dungeon/profile/nether_fortress/tier_5/start"
@@ -1185,6 +1981,12 @@
     ],
     "dungeon/profile/544755ddc4d6bba9": [
       "dungeon/profile/frozen/tier_5/hallway/loot/medium"
+    ],
+    "dungeon/profile/54922d00c61ddf8d": [
+      "dungeon/profile/cobblestone/tier_3/hallway/loot/large"
+    ],
+    "dungeon/profile/5495d0fa7164e763": [
+      "dungeon/profile/lush/tier_2/hallway/loot/small"
     ],
     "dungeon/profile/550d221b0f5e3ab8": [
       "dungeon/profile/soul_sand_valley/tier_2/hallway/loot/large"
@@ -1198,17 +2000,30 @@
     "dungeon/profile/5661044170689c9f": [
       "dungeon/profile/soul_sand_valley/tier_2/hallway/room/enchanter"
     ],
+    "dungeon/profile/5678a12707af7b88": [
+      "dungeon/profile/amethyst_geode/tier_4/hallway/end/large",
+      "dungeon/profile/amethyst_geode/tier_4/hallway/end/small"
+    ],
     "dungeon/profile/568b5060951566e2": [
       "dungeon/profile/basalt_deltas/tier_2/hallway/end/medium"
     ],
+    "dungeon/profile/56a1ff7e9adad6b0": [
+      "dungeon/profile/bastion/tier_1/hallway/room/enchanter"
+    ],
     "dungeon/profile/56a82953036e1420": [
       "dungeon/profile/end_city/tier_3/hallway/loot/large"
+    ],
+    "dungeon/profile/56af33dd3570d8af": [
+      "dungeon/profile/cobblestone/tier_3/hallway/loot/small"
     ],
     "dungeon/profile/571c69c2c1cc1d6c": [
       "dungeon/profile/frozen/tier_2/hallway/loot/medium"
     ],
     "dungeon/profile/57293a5d4df422b8": [
       "dungeon/profile/deepslate/tier_3/hallway/loot/medium"
+    ],
+    "dungeon/profile/574dc27f1ed0738b": [
+      "dungeon/profile/copper/tier_1/hallway/room/enchanter"
     ],
     "dungeon/profile/575625a653194c52": [
       "dungeon/profile/desert_tomb/tier_2/hallway/room/enchanter"
@@ -1249,11 +2064,23 @@
     "dungeon/profile/589e0ede4ba1eab5": [
       "dungeon/profile/stronghold/tier_4/hallway/end/medium"
     ],
+    "dungeon/profile/58a226ecf1c7d9c2": [
+      "dungeon/profile/stronghold/tier_5/hallway/loot/medium"
+    ],
+    "dungeon/profile/58a5a1cb52d724ab": [
+      "dungeon/profile/nether_fortress/tier_2/hallway/loot/medium"
+    ],
     "dungeon/profile/58b1a3f47d00d341": [
       "dungeon/profile/copper/tier_2/start"
     ],
+    "dungeon/profile/58dd9d9313dc48d9": [
+      "dungeon/profile/stronghold/tier_2/hallway/loot/medium"
+    ],
     "dungeon/profile/58f59075f246c802": [
       "dungeon/profile/nether_fortress/tier_5/hallway/loot/medium"
+    ],
+    "dungeon/profile/59070ab8dfb3315e": [
+      "dungeon/profile/warped_forest/tier_4/hallway/end/medium"
     ],
     "dungeon/profile/5926d1c08b20f31b": [
       "dungeon/profile/desert_tomb/tier_4/hallway/loot/large"
@@ -1267,11 +2094,24 @@
     "dungeon/profile/5a066b246f03569a": [
       "dungeon/profile/stronghold/tier_1/hallway/end/medium"
     ],
+    "dungeon/profile/5a660c8bd80e05c2": [
+      "dungeon/profile/deepslate/tier_2/hallway/loot/medium"
+    ],
     "dungeon/profile/5a8b0410d0c5c2c9": [
       "dungeon/profile/deepslate/tier_4/hallway/room/enchanter"
     ],
     "dungeon/profile/5aa127d6adfc4188": [
       "dungeon/profile/amethyst_geode/tier_2/hallway/room/enchanter"
+    ],
+    "dungeon/profile/5aafd916db72b6ba": [
+      "dungeon/profile/lush/tier_5/hallway/end/large",
+      "dungeon/profile/lush/tier_5/hallway/end/small"
+    ],
+    "dungeon/profile/5ab51bcdc5d48c53": [
+      "dungeon/profile/basalt_deltas/tier_4/hallway/end/medium"
+    ],
+    "dungeon/profile/5ab889f70b9e8b95": [
+      "dungeon/profile/basalt_deltas/tier_4/hallway/loot/large"
     ],
     "dungeon/profile/5b0e43a9db8a28f7": [
       "dungeon/profile/end_city/tier_4/hallway/loot/medium"
@@ -1280,11 +2120,20 @@
       "dungeon/profile/desert_tomb/hallway/room/staircase_diagonal_down",
       "dungeon/profile/desert_tomb/hallway/room/staircase_spiral_down"
     ],
+    "dungeon/profile/5b1f0214f6acf050": [
+      "dungeon/profile/soul_sand_valley/tier_5/hallway/room/enchanter"
+    ],
+    "dungeon/profile/5b3ebb89e401944f": [
+      "dungeon/profile/bastion/tier_4/hallway/loot/small"
+    ],
     "dungeon/profile/5bd37e7f925dcf98": [
       "dungeon/profile/sculk/tier_5/hallway/loot/large"
     ],
     "dungeon/profile/5bdc663cb74dcfe2": [
       "dungeon/profile/sculk/tier_1/hallway/end/medium"
+    ],
+    "dungeon/profile/5bed955929afa3e6": [
+      "dungeon/profile/nether_wastes/tier_4/hallway/end/medium"
     ],
     "dungeon/profile/5bf3259c3ab44058": [
       "dungeon/profile/dripstone/hallway/trap/lava"
@@ -1294,6 +2143,15 @@
     ],
     "dungeon/profile/5c630d7701bb056f": [
       "dungeon/profile/soul_sand_valley/hallway/trap/lava"
+    ],
+    "dungeon/profile/5c8150f4b423ddfa": [
+      "dungeon/profile/crimson_forest/tier_5/hallway/loot/medium"
+    ],
+    "dungeon/profile/5ca8e4ec5c414582": [
+      "dungeon/profile/dripstone/tier_1/hallway/loot/medium"
+    ],
+    "dungeon/profile/5cb2c5323b630e4e": [
+      "dungeon/profile/nether_wastes/tier_5/hallway/end/medium"
     ],
     "dungeon/profile/5cc9046a9284bf11": [
       "dungeon/profile/bastion/tier_1/hallway/loot/small"
@@ -1319,6 +2177,9 @@
       "dungeon/profile/stronghold/tier_1/hallway/room/toolsmith",
       "dungeon/profile/stronghold/tier_1/hallway/room/weaponsmith"
     ],
+    "dungeon/profile/5dfd6e1bcd48a252": [
+      "dungeon/profile/basalt_deltas/tier_1/hallway/loot/small"
+    ],
     "dungeon/profile/5e93a3696051de64": [
       "dungeon/profile/copper/tier_2/hallway/trap/negative_potions"
     ],
@@ -1329,11 +2190,28 @@
       "dungeon/profile/crimson_forest/tier_2/hallway/end/large",
       "dungeon/profile/crimson_forest/tier_2/hallway/end/small"
     ],
+    "dungeon/profile/5f8094fe12bfc771": [
+      "dungeon/profile/warped_forest/tier_3/hallway/end/large",
+      "dungeon/profile/warped_forest/tier_3/hallway/end/small"
+    ],
     "dungeon/profile/5f8975ee2c2fa36c": [
       "dungeon/profile/nether_fortress/tier_3/hallway/loot/small"
     ],
+    "dungeon/profile/5f947dc7dc3318d6": [
+      "dungeon/profile/sculk/tier_4/hallway/end/large",
+      "dungeon/profile/sculk/tier_4/hallway/end/small"
+    ],
     "dungeon/profile/5fc598ac34e24bbe": [
       "dungeon/profile/basalt_deltas/tier_5/start"
+    ],
+    "dungeon/profile/5fd4dc17562a9816": [
+      "dungeon/profile/soul_sand_valley/tier_1/hallway/loot/large"
+    ],
+    "dungeon/profile/5fd573540aef3e50": [
+      "dungeon/profile/bastion/tier_5/hallway/loot/small"
+    ],
+    "dungeon/profile/6020d86900fc1b7c": [
+      "dungeon/profile/stronghold/tier_5/hallway/room/enchanter"
     ],
     "dungeon/profile/6030055f705c26c2": [
       "dungeon/profile/lush/tier_2/hallway/room/enchanter"
@@ -1347,8 +2225,17 @@
     "dungeon/profile/6089aa3eb8fa3f1b": [
       "dungeon/profile/desert_tomb/tier_2/hallway/loot/medium"
     ],
+    "dungeon/profile/60a995b662183968": [
+      "dungeon/profile/ocean_ruin/tier_1/hallway/loot/large"
+    ],
     "dungeon/profile/60c25d3ea6afa98e": [
       "dungeon/profile/crimson_forest/tier_4/hallway/end/medium"
+    ],
+    "dungeon/profile/60cb7e834cc03432": [
+      "dungeon/profile/sculk/tier_5/hallway/room/enchanter"
+    ],
+    "dungeon/profile/60da9b99e438702d": [
+      "dungeon/profile/nether_fortress/tier_1/hallway/loot/small"
     ],
     "dungeon/profile/60e724936ab69045": [
       "dungeon/profile/warped_forest/tier_3/hallway/room/armorsmith",
@@ -1363,6 +2250,10 @@
     "dungeon/profile/61175f7b654936e5": [
       "dungeon/profile/amethyst_geode/tier_2/hallway/loot/small"
     ],
+    "dungeon/profile/613c32c137e71be7": [
+      "dungeon/profile/frozen/tier_3/hallway/end/large",
+      "dungeon/profile/frozen/tier_3/hallway/end/small"
+    ],
     "dungeon/profile/614d009bf26968f5": [
       "dungeon/profile/end_city/tier_1/hallway/end/medium"
     ],
@@ -1373,17 +2264,33 @@
     "dungeon/profile/61e04b3ed104510b": [
       "dungeon/profile/amethyst_geode/hallway/trap/spawners"
     ],
+    "dungeon/profile/61e382b7c09baf93": [
+      "dungeon/profile/nether_wastes/tier_5/hallway/loot/small"
+    ],
     "dungeon/profile/61e42a604b9ada68": [
       "dungeon/profile/crimson_forest/tier_1/hallway/loot/large"
     ],
+    "dungeon/profile/62021bf931b76440": [
+      "dungeon/profile/deepslate/tier_5/hallway/loot/small"
+    ],
+    "dungeon/profile/62046d5426d11769": [
+      "dungeon/profile/ocean_ruin/tier_3/hallway/loot/large"
+    ],
     "dungeon/profile/624e4e7f95debc03": [
       "dungeon/profile/warped_forest/tier_1/start"
+    ],
+    "dungeon/profile/629d31d8fcc09044": [
+      "dungeon/profile/nether_wastes/tier_1/start"
     ],
     "dungeon/profile/62a781682d9281db": [
       "dungeon/profile/nether_wastes/hallway/trap/lava"
     ],
     "dungeon/profile/62e9d7eb61423f65": [
       "dungeon/profile/warped_forest/tier_2/hallway/room/enchanter"
+    ],
+    "dungeon/profile/631176913f714c31": [
+      "dungeon/profile/nether_wastes/tier_4/hallway/end/large",
+      "dungeon/profile/nether_wastes/tier_4/hallway/end/small"
     ],
     "dungeon/profile/632102f8eb0263f8": [
       "dungeon/profile/amethyst_geode/tier_1/hallway/end/large",
@@ -1415,11 +2322,23 @@
     "dungeon/profile/6471b4c06f29492d": [
       "dungeon/profile/frozen/tier_4/hallway/loot/large"
     ],
+    "dungeon/profile/6493076ad8eacd1d": [
+      "dungeon/profile/nether_wastes/tier_4/hallway/room/enchanter"
+    ],
+    "dungeon/profile/64eafeaac9433e32": [
+      "dungeon/profile/amethyst_geode/tier_5/hallway/loot/large"
+    ],
     "dungeon/profile/6533d54d17e67c0b": [
       "dungeon/profile/sculk/tier_1/hallway/room/armorsmith",
       "dungeon/profile/sculk/tier_1/hallway/room/spawner_corridor",
       "dungeon/profile/sculk/tier_1/hallway/room/toolsmith",
       "dungeon/profile/sculk/tier_1/hallway/room/weaponsmith"
+    ],
+    "dungeon/profile/6549cca7899a08e1": [
+      "dungeon/profile/soul_sand_valley/tier_5/hallway/loot/medium"
+    ],
+    "dungeon/profile/655ad975f414cadc": [
+      "dungeon/profile/warped_forest/tier_1/hallway/end/medium"
     ],
     "dungeon/profile/65db0915b9b502d9": [
       "dungeon/profile/lush/tier_5/hallway/end/large",
@@ -1431,15 +2350,37 @@
     "dungeon/profile/65f4227ff9787ea4": [
       "dungeon/profile/copper/tier_4/hallway/trap/negative_potions"
     ],
+    "dungeon/profile/661d404108aece14": [
+      "dungeon/profile/amethyst_geode/tier_5/hallway/loot/medium"
+    ],
+    "dungeon/profile/66201cf064117017": [
+      "dungeon/profile/nether_wastes/tier_3/hallway/loot/medium"
+    ],
     "dungeon/profile/66388835e5776b7e": [
       "dungeon/profile/frozen/tier_1/hallway/loot/medium"
+    ],
+    "dungeon/profile/66900bdaa8424752": [
+      "dungeon/profile/nether_fortress/tier_3/hallway/loot/large"
+    ],
+    "dungeon/profile/66b207aaee67cd36": [
+      "dungeon/profile/basalt_deltas/tier_4/hallway/room/enchanter"
     ],
     "dungeon/profile/66df4e92b561be23": [
       "dungeon/profile/stronghold/tier_5/hallway/end/large",
       "dungeon/profile/stronghold/tier_5/hallway/end/small"
     ],
+    "dungeon/profile/671c1badf9c261bd": [
+      "dungeon/profile/nether_wastes/tier_2/hallway/end/large",
+      "dungeon/profile/nether_wastes/tier_2/hallway/end/small"
+    ],
     "dungeon/profile/67270167a5cf1fb9": [
       "dungeon/profile/warped_forest/tier_5/hallway/trap/negative_potions"
+    ],
+    "dungeon/profile/675086cc81156f0d": [
+      "dungeon/profile/stronghold/tier_2/hallway/end/medium"
+    ],
+    "dungeon/profile/6750dd18d0ad3e7c": [
+      "dungeon/profile/end_city/tier_1/hallway/room/enchanter"
     ],
     "dungeon/profile/681d90a4a5afb5ee": [
       "dungeon/profile/nether_fortress/tier_4/start"
@@ -1447,14 +2388,25 @@
     "dungeon/profile/686d3f2114d30192": [
       "dungeon/profile/copper/tier_3/hallway/trap/negative_potions"
     ],
+    "dungeon/profile/688bc4c705b78e4a": [
+      "dungeon/profile/deepslate/tier_2/hallway/loot/large"
+    ],
     "dungeon/profile/68aef410a756c423": [
       "dungeon/profile/copper/tier_2/hallway/loot/small"
     ],
     "dungeon/profile/6963b4c99f3d0a0c": [
       "dungeon/profile/frozen/tier_4/hallway/end/medium"
     ],
+    "dungeon/profile/699072a8af3489fb": [
+      "dungeon/profile/frozen/tier_2/hallway/end/large",
+      "dungeon/profile/frozen/tier_2/hallway/end/small"
+    ],
     "dungeon/profile/69bb1b2d1688c626": [
       "dungeon/profile/frozen/tier_2/hallway/end/medium"
+    ],
+    "dungeon/profile/69eda1d06654ef31": [
+      "dungeon/profile/copper/tier_4/hallway/end/large",
+      "dungeon/profile/copper/tier_4/hallway/end/small"
     ],
     "dungeon/profile/6a1c9bfc7535d31d": [
       "dungeon/profile/end_city/tier_3/hallway/loot/medium"
@@ -1462,9 +2414,21 @@
     "dungeon/profile/6b25275723c48077": [
       "dungeon/profile/end_city/hallway/trap/spawners"
     ],
+    "dungeon/profile/6b4a9e7d52ee91c4": [
+      "dungeon/profile/sculk/tier_5/hallway/loot/medium"
+    ],
+    "dungeon/profile/6b51c4f592609b62": [
+      "dungeon/profile/dripstone/tier_3/hallway/loot/small"
+    ],
     "dungeon/profile/6b7ce8898f4ee56c": [
       "dungeon/profile/sculk/hallway/room/staircase_diagonal_down",
       "dungeon/profile/sculk/hallway/room/staircase_spiral_down"
+    ],
+    "dungeon/profile/6b7d88f7ebc5ad27": [
+      "dungeon/profile/nether_wastes/tier_4/hallway/room/armorsmith",
+      "dungeon/profile/nether_wastes/tier_4/hallway/room/spawner_corridor",
+      "dungeon/profile/nether_wastes/tier_4/hallway/room/toolsmith",
+      "dungeon/profile/nether_wastes/tier_4/hallway/room/weaponsmith"
     ],
     "dungeon/profile/6b8e7f00e478e674": [
       "dungeon/profile/soul_sand_valley/tier_1/hallway/room/armorsmith",
@@ -1472,11 +2436,35 @@
       "dungeon/profile/soul_sand_valley/tier_1/hallway/room/toolsmith",
       "dungeon/profile/soul_sand_valley/tier_1/hallway/room/weaponsmith"
     ],
+    "dungeon/profile/6bf08b59357e8fe4": [
+      "dungeon/profile/frozen/tier_4/hallway/loot/medium"
+    ],
+    "dungeon/profile/6c0439f82d323a18": [
+      "dungeon/profile/frozen/tier_4/start"
+    ],
+    "dungeon/profile/6c054bc92a5f90a2": [
+      "dungeon/profile/amethyst_geode/tier_3/hallway/loot/small"
+    ],
+    "dungeon/profile/6c05ba2c0bd3fd69": [
+      "dungeon/profile/basalt_deltas/tier_2/hallway/room/enchanter"
+    ],
     "dungeon/profile/6c153d33ad31f049": [
       "dungeon/profile/ocean_ruin/tier_1/hallway/loot/large"
     ],
+    "dungeon/profile/6c25849197971df4": [
+      "dungeon/profile/warped_forest/tier_5/hallway/loot/large"
+    ],
+    "dungeon/profile/6c53ad8436a9fb7d": [
+      "dungeon/profile/bastion/tier_2/hallway/loot/small"
+    ],
+    "dungeon/profile/6c67d54368f8f6de": [
+      "dungeon/profile/crimson_forest/tier_1/hallway/loot/small"
+    ],
     "dungeon/profile/6cbcdd4ad2ce8e78": [
       "dungeon/profile/amethyst_geode/tier_5/start"
+    ],
+    "dungeon/profile/6cce9aa47ee5d763": [
+      "dungeon/profile/dripstone/tier_4/hallway/loot/large"
     ],
     "dungeon/profile/6d1ace1d6970c76e": [
       "dungeon/profile/end_city/tier_3/hallway/room/enchanter"
@@ -1495,6 +2483,13 @@
     ],
     "dungeon/profile/6da3a34252178707": [
       "dungeon/profile/nether_wastes/tier_3/start"
+    ],
+    "dungeon/profile/6ddafb4f4b7366d8": [
+      "dungeon/profile/crimson_forest/tier_3/hallway/loot/medium"
+    ],
+    "dungeon/profile/6de0cb6bd0a24baa": [
+      "dungeon/profile/desert_tomb/tier_5/hallway/end/large",
+      "dungeon/profile/desert_tomb/tier_5/hallway/end/small"
     ],
     "dungeon/profile/6e2a95612c7bdfb8": [
       "dungeon/profile/lush/tier_1/hallway/room/armorsmith",
@@ -1524,17 +2519,26 @@
     "dungeon/profile/6f6574f37729fd38": [
       "dungeon/profile/sculk/hallway/trap/spawners"
     ],
+    "dungeon/profile/6fbfba41944fe5db": [
+      "dungeon/profile/nether_wastes/tier_3/hallway/room/enchanter"
+    ],
     "dungeon/profile/6fd02d27a354db3e": [
       "dungeon/profile/cobblestone/tier_4/hallway/loot/large"
     ],
     "dungeon/profile/6fe72ea6ccd5e5eb": [
       "dungeon/profile/deepslate/tier_1/hallway/trap/negative_potions"
     ],
+    "dungeon/profile/701e078677454b0d": [
+      "dungeon/profile/warped_forest/hallway/trap/spawners"
+    ],
     "dungeon/profile/7080adb4b7eb2369": [
       "dungeon/profile/deepslate/hallway/large",
       "dungeon/profile/deepslate/hallway/medium",
       "dungeon/profile/deepslate/hallway/small",
       "dungeon/profile/deepslate/hallway/trap/dripstone"
+    ],
+    "dungeon/profile/708ad8f001170ff1": [
+      "dungeon/profile/nether_wastes/tier_2/hallway/loot/large"
     ],
     "dungeon/profile/70d6d68ea5279b40": [
       "dungeon/profile/lush/tier_3/hallway/end/medium"
@@ -1545,11 +2549,26 @@
     "dungeon/profile/71305040a69d5c99": [
       "dungeon/profile/crimson_forest/tier_4/hallway/loot/large"
     ],
+    "dungeon/profile/717c0774bba693e1": [
+      "dungeon/profile/frozen/tier_2/hallway/loot/large"
+    ],
     "dungeon/profile/7189f8e821fba620": [
       "dungeon/profile/end_stone/tier_2/hallway/room/enchanter"
     ],
+    "dungeon/profile/719bab700347bcea": [
+      "dungeon/profile/frozen/tier_3/hallway/loot/large"
+    ],
+    "dungeon/profile/71a1416ba3fb33ea": [
+      "dungeon/profile/end_city/hallway/trap/spawners"
+    ],
+    "dungeon/profile/71dcdfc00d6e2096": [
+      "dungeon/profile/nether_fortress/tier_5/hallway/loot/small"
+    ],
     "dungeon/profile/71f0296d4ceddf74": [
       "dungeon/profile/sculk/tier_1/hallway/loot/medium"
+    ],
+    "dungeon/profile/723640f7af67137f": [
+      "dungeon/profile/desert_tomb/tier_4/hallway/loot/medium"
     ],
     "dungeon/profile/723fa57ec7af390b": [
       "dungeon/profile/soul_sand_valley/tier_5/hallway/trap/negative_potions"
@@ -1560,6 +2579,10 @@
     ],
     "dungeon/profile/724e48ff580d6f34": [
       "dungeon/profile/nether_wastes/tier_4/hallway/loot/large"
+    ],
+    "dungeon/profile/7260915e537c0318": [
+      "dungeon/profile/dripstone/tier_2/hallway/end/large",
+      "dungeon/profile/dripstone/tier_2/hallway/end/small"
     ],
     "dungeon/profile/726ca0627f002775": [
       "dungeon/profile/crimson_forest/tier_5/hallway/end/medium"
@@ -1574,6 +2597,9 @@
     "dungeon/profile/729328b5f86b8e8e": [
       "dungeon/profile/ocean_ruin/tier_2/hallway/trap/negative_potions"
     ],
+    "dungeon/profile/72bb437d9271066e": [
+      "dungeon/profile/frozen/tier_3/hallway/end/medium"
+    ],
     "dungeon/profile/72de2981a2945043": [
       "dungeon/profile/dripstone/tier_2/hallway/trap/negative_potions"
     ],
@@ -1587,11 +2613,23 @@
       "dungeon/profile/nether_wastes/tier_5/hallway/end/large",
       "dungeon/profile/nether_wastes/tier_5/hallway/end/small"
     ],
+    "dungeon/profile/733ffcbeafcca11c": [
+      "dungeon/profile/nether_wastes/tier_5/hallway/loot/medium"
+    ],
     "dungeon/profile/736149e85b49a37e": [
       "dungeon/profile/end_stone/tier_1/start"
     ],
+    "dungeon/profile/73738c46088a7921": [
+      "dungeon/profile/stronghold/tier_5/hallway/loot/large"
+    ],
+    "dungeon/profile/73bd2c0c300ddd28": [
+      "dungeon/profile/frozen/tier_1/hallway/loot/small"
+    ],
     "dungeon/profile/74960899a2153d12": [
       "dungeon/profile/stronghold/tier_5/hallway/loot/medium"
+    ],
+    "dungeon/profile/74ecf97f88ed60d6": [
+      "dungeon/profile/warped_forest/tier_1/hallway/room/enchanter"
     ],
     "dungeon/profile/7598eb779bd8ef5f": [
       "dungeon/profile/copper/tier_3/hallway/end/medium"
@@ -1599,6 +2637,15 @@
     "dungeon/profile/75d8af6deaf6f8bf": [
       "dungeon/profile/copper/hallway/room/staircase_diagonal_down",
       "dungeon/profile/copper/hallway/room/staircase_spiral_down"
+    ],
+    "dungeon/profile/75fb6e4155caaa18": [
+      "dungeon/profile/nether_wastes/tier_4/hallway/room/enchanter"
+    ],
+    "dungeon/profile/760f46dbbe567447": [
+      "dungeon/profile/stronghold/tier_1/hallway/loot/small"
+    ],
+    "dungeon/profile/7615cdcc1f9d3def": [
+      "dungeon/profile/amethyst_geode/tier_2/hallway/loot/small"
     ],
     "dungeon/profile/761aace1cc5a2777": [
       "dungeon/profile/lush/tier_3/hallway/room/enchanter"
@@ -1609,14 +2656,36 @@
       "dungeon/profile/end_stone/tier_1/hallway/room/toolsmith",
       "dungeon/profile/end_stone/tier_1/hallway/room/weaponsmith"
     ],
+    "dungeon/profile/764130acc4f015cc": [
+      "dungeon/profile/nether_wastes/tier_5/hallway/room/enchanter"
+    ],
     "dungeon/profile/76513afedcb46582": [
       "dungeon/profile/cobblestone/tier_2/hallway/loot/medium"
+    ],
+    "dungeon/profile/7651e4fc6bf28e61": [
+      "dungeon/profile/nether_wastes/hallway/trap/lava"
     ],
     "dungeon/profile/766191ddd2d8b642": [
       "dungeon/profile/frozen/tier_2/hallway/room/armorsmith",
       "dungeon/profile/frozen/tier_2/hallway/room/spawner_corridor",
       "dungeon/profile/frozen/tier_2/hallway/room/toolsmith",
       "dungeon/profile/frozen/tier_2/hallway/room/weaponsmith"
+    ],
+    "dungeon/profile/766eb7fc1940e46e": [
+      "dungeon/profile/lush/hallway/trap/spawners"
+    ],
+    "dungeon/profile/767780b2944028b0": [
+      "dungeon/profile/end_city/tier_1/hallway/loot/medium"
+    ],
+    "dungeon/profile/76b8037f6cd686b9": [
+      "dungeon/profile/nether_wastes/tier_2/start"
+    ],
+    "dungeon/profile/76df5b67d6fec5f2": [
+      "dungeon/profile/frozen/tier_5/hallway/trap/negative_potions"
+    ],
+    "dungeon/profile/7707fd4b7770f87a": [
+      "dungeon/profile/dripstone/tier_5/hallway/end/large",
+      "dungeon/profile/dripstone/tier_5/hallway/end/small"
     ],
     "dungeon/profile/771e11db86b15a6b": [
       "dungeon/profile/cobblestone/tier_3/hallway/room/armorsmith",
@@ -1636,23 +2705,49 @@
     "dungeon/profile/777f797fea523e5a": [
       "dungeon/profile/dripstone/tier_5/hallway/loot/small"
     ],
+    "dungeon/profile/7786e2fe14310b70": [
+      "dungeon/profile/stronghold/tier_5/hallway/end/medium"
+    ],
+    "dungeon/profile/77e68c259da8747e": [
+      "dungeon/profile/ocean_ruin/tier_4/hallway/room/enchanter"
+    ],
     "dungeon/profile/784be46209b5ebcb": [
       "dungeon/profile/desert_tomb/tier_1/start"
+    ],
+    "dungeon/profile/788159266d5d738c": [
+      "dungeon/profile/soul_sand_valley/tier_3/hallway/loot/medium"
     ],
     "dungeon/profile/78c24cc06b006ed5": [
       "dungeon/profile/end_stone/tier_1/hallway/end/medium"
     ],
+    "dungeon/profile/78da191b7fdc2bf5": [
+      "dungeon/profile/deepslate/tier_4/hallway/loot/medium"
+    ],
+    "dungeon/profile/78db1d3adf4291dc": [
+      "dungeon/profile/nether_wastes/tier_5/hallway/loot/large"
+    ],
     "dungeon/profile/78dfbac7618c0ca2": [
       "dungeon/profile/desert_tomb/tier_1/hallway/end/medium"
     ],
+    "dungeon/profile/78e1be0fa68692c2": [
+      "dungeon/profile/cobblestone/tier_5/hallway/end/large",
+      "dungeon/profile/cobblestone/tier_5/hallway/end/small"
+    ],
     "dungeon/profile/7904955506d41616": [
       "dungeon/profile/desert_tomb/tier_2/hallway/trap/negative_potions"
+    ],
+    "dungeon/profile/794f30c0d11baddb": [
+      "dungeon/profile/warped_forest/tier_2/hallway/loot/medium"
     ],
     "dungeon/profile/7964db44d4afb6e4": [
       "dungeon/profile/basalt_deltas/tier_4/hallway/room/enchanter"
     ],
     "dungeon/profile/79881ab0f86b472e": [
       "dungeon/profile/deepslate/tier_2/start"
+    ],
+    "dungeon/profile/79a5fbf648e871e3": [
+      "dungeon/profile/nether_fortress/tier_2/hallway/end/large",
+      "dungeon/profile/nether_fortress/tier_2/hallway/end/small"
     ],
     "dungeon/profile/79a601fd4e608fc7": [
       "dungeon/profile/soul_sand_valley/tier_1/hallway/end/large",
@@ -1668,6 +2763,10 @@
     "dungeon/profile/79e7ad1fd5258cd4": [
       "dungeon/profile/amethyst_geode/tier_3/hallway/room/enchanter"
     ],
+    "dungeon/profile/79eb5c33a6e4e50f": [
+      "dungeon/profile/crimson_forest/tier_2/hallway/end/large",
+      "dungeon/profile/crimson_forest/tier_2/hallway/end/small"
+    ],
     "dungeon/profile/79f7397e2da00f6c": [
       "dungeon/profile/frozen/tier_2/hallway/trap/negative_potions"
     ],
@@ -1677,14 +2776,42 @@
     "dungeon/profile/7a5bce052e26fea1": [
       "dungeon/profile/end_city/tier_5/hallway/loot/small"
     ],
+    "dungeon/profile/7a8fcda4fbfba9ef": [
+      "dungeon/profile/nether_wastes/tier_2/hallway/loot/medium"
+    ],
     "dungeon/profile/7aca685b73fc3a2c": [
       "dungeon/profile/amethyst_geode/tier_2/hallway/loot/medium"
+    ],
+    "dungeon/profile/7b0bdc5b6301a7f1": [
+      "dungeon/profile/ocean_ruin/tier_5/hallway/end/large",
+      "dungeon/profile/ocean_ruin/tier_5/hallway/end/small"
     ],
     "dungeon/profile/7b43695f1872c5f6": [
       "dungeon/profile/nether_fortress/tier_5/hallway/loot/small"
     ],
+    "dungeon/profile/7b792b873c3c6aa3": [
+      "dungeon/profile/basalt_deltas/tier_3/hallway/end/large",
+      "dungeon/profile/basalt_deltas/tier_3/hallway/end/small"
+    ],
+    "dungeon/profile/7b7fc71dc033d0df": [
+      "dungeon/profile/end_city/tier_1/hallway/end/large",
+      "dungeon/profile/end_city/tier_1/hallway/end/small"
+    ],
+    "dungeon/profile/7b99aa2258106f97": [
+      "dungeon/profile/copper/tier_1/hallway/end/medium"
+    ],
+    "dungeon/profile/7bf9cb52922fa56b": [
+      "dungeon/profile/nether_wastes/tier_2/hallway/room/armorsmith",
+      "dungeon/profile/nether_wastes/tier_2/hallway/room/spawner_corridor",
+      "dungeon/profile/nether_wastes/tier_2/hallway/room/toolsmith",
+      "dungeon/profile/nether_wastes/tier_2/hallway/room/weaponsmith"
+    ],
     "dungeon/profile/7c01a6d2709d0d9c": [
       "dungeon/profile/desert_tomb/tier_3/hallway/loot/medium"
+    ],
+    "dungeon/profile/7c1f0f3a8f41d470": [
+      "dungeon/profile/copper/tier_2/hallway/end/large",
+      "dungeon/profile/copper/tier_2/hallway/end/small"
     ],
     "dungeon/profile/7c34f4d3a5fe074d": [
       "dungeon/profile/basalt_deltas/tier_5/hallway/loot/small"
@@ -1695,8 +2822,21 @@
       "dungeon/profile/nether_fortress/tier_5/hallway/room/toolsmith",
       "dungeon/profile/nether_fortress/tier_5/hallway/room/weaponsmith"
     ],
+    "dungeon/profile/7c6dd3af54cf92cf": [
+      "dungeon/profile/nether_wastes/tier_3/hallway/loot/large"
+    ],
+    "dungeon/profile/7cf35fdcb7e7f3b6": [
+      "dungeon/profile/end_city/tier_3/hallway/end/large",
+      "dungeon/profile/end_city/tier_3/hallway/end/small"
+    ],
     "dungeon/profile/7d3bb2f85808ed55": [
       "dungeon/profile/crimson_forest/tier_1/hallway/room/enchanter"
+    ],
+    "dungeon/profile/7d4300f44263e59b": [
+      "dungeon/profile/desert_tomb/tier_1/hallway/end/medium"
+    ],
+    "dungeon/profile/7d7b63fa10ed0623": [
+      "dungeon/profile/deepslate/tier_5/hallway/end/medium"
     ],
     "dungeon/profile/7d9ab028a4a29546": [
       "dungeon/profile/nether_fortress/hallway/trap/spawners"
@@ -1706,11 +2846,36 @@
       "dungeon/profile/basalt_deltas/hallway/medium",
       "dungeon/profile/basalt_deltas/hallway/small"
     ],
+    "dungeon/profile/7e211d46c3709987": [
+      "dungeon/profile/soul_sand_valley/tier_3/hallway/loot/large"
+    ],
+    "dungeon/profile/7e2ba00d2dc057ac": [
+      "dungeon/profile/end_stone/tier_3/hallway/loot/large"
+    ],
+    "dungeon/profile/7e4948266b29e525": [
+      "dungeon/profile/end_city/tier_5/hallway/loot/large"
+    ],
+    "dungeon/profile/7e5585f27077d4ab": [
+      "dungeon/profile/desert_tomb/hallway/trap/spawners"
+    ],
+    "dungeon/profile/7f009a62917e5f45": [
+      "dungeon/profile/amethyst_geode/tier_4/hallway/loot/medium"
+    ],
     "dungeon/profile/7f0bfc22c6c4d5c5": [
       "dungeon/profile/soul_sand_valley/tier_5/hallway/end/medium"
     ],
     "dungeon/profile/7f0cb6c700deb826": [
       "dungeon/profile/desert_tomb/tier_4/hallway/trap/negative_potions"
+    ],
+    "dungeon/profile/7f10b827ab98d734": [
+      "dungeon/profile/sculk/tier_2/hallway/end/large",
+      "dungeon/profile/sculk/tier_2/hallway/end/small"
+    ],
+    "dungeon/profile/7f683e50938e3484": [
+      "dungeon/profile/desert_tomb/tier_5/hallway/loot/small"
+    ],
+    "dungeon/profile/7f8cd533bf8bf78f": [
+      "dungeon/profile/deepslate/tier_2/hallway/loot/small"
     ],
     "dungeon/profile/7fc53fa8752446a7": [
       "dungeon/profile/copper/hallway/trap/lava"
@@ -1734,8 +2899,32 @@
       "dungeon/profile/basalt_deltas/tier_5/hallway/room/toolsmith",
       "dungeon/profile/basalt_deltas/tier_5/hallway/room/weaponsmith"
     ],
+    "dungeon/profile/8046607554b435d0": [
+      "dungeon/profile/nether_wastes/tier_1/hallway/loot/medium"
+    ],
+    "dungeon/profile/804d035c9964064d": [
+      "dungeon/profile/end_stone/tier_4/hallway/loot/small"
+    ],
+    "dungeon/profile/8061f5e351ce08f0": [
+      "dungeon/profile/frozen/tier_4/hallway/end/medium"
+    ],
+    "dungeon/profile/806b8a9556da1430": [
+      "dungeon/profile/amethyst_geode/tier_3/hallway/loot/large"
+    ],
+    "dungeon/profile/8083a644d45471a8": [
+      "dungeon/profile/cobblestone/tier_1/hallway/loot/medium"
+    ],
     "dungeon/profile/808c3dc97bd92dd7": [
       "dungeon/profile/basalt_deltas/tier_5/hallway/end/medium"
+    ],
+    "dungeon/profile/808e2a700b633a0c": [
+      "dungeon/profile/end_city/tier_3/hallway/loot/medium"
+    ],
+    "dungeon/profile/8095f3634b11f204": [
+      "dungeon/profile/sculk/tier_3/hallway/room/enchanter"
+    ],
+    "dungeon/profile/80968ce2cd03a0d7": [
+      "dungeon/profile/deepslate/tier_3/hallway/loot/medium"
     ],
     "dungeon/profile/80b6bd05600c3337": [
       "dungeon/profile/amethyst_geode/hallway/large",
@@ -1745,6 +2934,9 @@
     ],
     "dungeon/profile/80cf8d25f8992012": [
       "dungeon/profile/deepslate/hallway/trap/lava"
+    ],
+    "dungeon/profile/80d6b9ebf90bf06d": [
+      "dungeon/profile/frozen/tier_2/hallway/room/enchanter"
     ],
     "dungeon/profile/80df6b2135aac8b9": [
       "dungeon/profile/frozen/tier_5/hallway/loot/large"
@@ -1758,6 +2950,12 @@
     "dungeon/profile/8125fcb4368ac6cc": [
       "dungeon/profile/bastion/tier_3/hallway/end/medium"
     ],
+    "dungeon/profile/8172d91e3c73d853": [
+      "dungeon/profile/copper/hallway/trap/spawners"
+    ],
+    "dungeon/profile/81857ba3e41501d2": [
+      "dungeon/profile/bastion/tier_4/hallway/loot/medium"
+    ],
     "dungeon/profile/81b4846759c9ef65": [
       "dungeon/profile/dripstone/tier_4/hallway/loot/small"
     ],
@@ -1766,6 +2964,9 @@
     ],
     "dungeon/profile/81ec3153d1d78b25": [
       "dungeon/profile/warped_forest/tier_4/hallway/trap/negative_potions"
+    ],
+    "dungeon/profile/823fae0444d10b21": [
+      "dungeon/profile/nether_fortress/tier_5/hallway/end/medium"
     ],
     "dungeon/profile/8252c3ec14635c8b": [
       "dungeon/profile/copper/tier_3/hallway/loot/medium"
@@ -1790,6 +2991,12 @@
     "dungeon/profile/82a7fa057a6366e7": [
       "dungeon/profile/sculk/tier_5/hallway/room/enchanter"
     ],
+    "dungeon/profile/82adc206f2b9d609": [
+      "dungeon/profile/lush/tier_3/hallway/loot/small"
+    ],
+    "dungeon/profile/833680621ddeae3a": [
+      "dungeon/profile/nether_wastes/tier_1/hallway/room/enchanter"
+    ],
     "dungeon/profile/8359b2d796680fad": [
       "dungeon/profile/cobblestone/tier_2/hallway/end/large",
       "dungeon/profile/cobblestone/tier_2/hallway/end/small"
@@ -1797,8 +3004,14 @@
     "dungeon/profile/83611d47e3f92df0": [
       "dungeon/profile/desert_tomb/tier_5/hallway/trap/negative_potions"
     ],
+    "dungeon/profile/83ca37b25d3e7d76": [
+      "dungeon/profile/frozen/tier_5/hallway/end/medium"
+    ],
     "dungeon/profile/83d4016ba99ff871": [
       "dungeon/profile/ocean_ruin/tier_1/start"
+    ],
+    "dungeon/profile/84010a1196e92143": [
+      "dungeon/profile/stronghold/tier_5/hallway/loot/small"
     ],
     "dungeon/profile/84225c625620c2a1": [
       "dungeon/profile/basalt_deltas/tier_3/hallway/room/enchanter"
@@ -1806,14 +3019,33 @@
     "dungeon/profile/842898fd17c3c8bc": [
       "dungeon/profile/deepslate/tier_2/hallway/room/enchanter"
     ],
+    "dungeon/profile/842b088fe1e5abf4": [
+      "dungeon/profile/cobblestone/tier_1/hallway/room/enchanter"
+    ],
+    "dungeon/profile/8446c30355a24124": [
+      "dungeon/profile/desert_tomb/tier_2/hallway/end/medium"
+    ],
     "dungeon/profile/8452ae47260d35cf": [
       "dungeon/profile/lush/tier_4/hallway/trap/negative_potions"
+    ],
+    "dungeon/profile/8491d397719a7acd": [
+      "dungeon/profile/crimson_forest/tier_5/hallway/end/medium"
     ],
     "dungeon/profile/849ca03c2513ec40": [
       "dungeon/profile/sculk/tier_2/hallway/loot/large"
     ],
+    "dungeon/profile/84d1a60645ab6211": [
+      "dungeon/profile/nether_wastes/tier_1/hallway/room/armorsmith",
+      "dungeon/profile/nether_wastes/tier_1/hallway/room/spawner_corridor",
+      "dungeon/profile/nether_wastes/tier_1/hallway/room/toolsmith",
+      "dungeon/profile/nether_wastes/tier_1/hallway/room/weaponsmith"
+    ],
     "dungeon/profile/84d4217459ced993": [
       "dungeon/profile/nether_fortress/tier_4/hallway/room/enchanter"
+    ],
+    "dungeon/profile/84f2c8c37091a55f": [
+      "dungeon/profile/end_stone/tier_5/hallway/end/large",
+      "dungeon/profile/end_stone/tier_5/hallway/end/small"
     ],
     "dungeon/profile/850239522ee9d935": [
       "dungeon/profile/cobblestone/tier_4/hallway/trap/negative_potions"
@@ -1821,14 +3053,42 @@
     "dungeon/profile/8525cbcd79e9aa8c": [
       "dungeon/profile/lush/tier_4/hallway/loot/medium"
     ],
+    "dungeon/profile/853fc3b7469036e4": [
+      "dungeon/profile/frozen/tier_1/hallway/loot/large"
+    ],
     "dungeon/profile/859de511b6abc56e": [
       "dungeon/profile/ocean_ruin/tier_3/hallway/trap/negative_potions"
+    ],
+    "dungeon/profile/85b1a1dc7ddd4df0": [
+      "dungeon/profile/soul_sand_valley/tier_5/hallway/loot/small"
+    ],
+    "dungeon/profile/85b5f2347ff40618": [
+      "dungeon/profile/nether_wastes/tier_5/hallway/end/large",
+      "dungeon/profile/nether_wastes/tier_5/hallway/end/small"
     ],
     "dungeon/profile/85cb5518edf0c333": [
       "dungeon/profile/nether_wastes/tier_2/hallway/room/enchanter"
     ],
+    "dungeon/profile/85d3b9583d71c245": [
+      "dungeon/profile/frozen/tier_4/hallway/room/enchanter"
+    ],
+    "dungeon/profile/8607b1915ef35d0d": [
+      "dungeon/profile/copper/tier_5/hallway/loot/large"
+    ],
     "dungeon/profile/860b4e69dac263e5": [
       "dungeon/profile/frozen/tier_3/hallway/room/enchanter"
+    ],
+    "dungeon/profile/866d664aa79b127b": [
+      "dungeon/profile/soul_sand_valley/tier_5/hallway/loot/large"
+    ],
+    "dungeon/profile/867884322e302a0a": [
+      "dungeon/profile/nether_wastes/tier_5/hallway/room/enchanter"
+    ],
+    "dungeon/profile/86827755aeb7ce73": [
+      "dungeon/profile/stronghold/tier_2/hallway/loot/large"
+    ],
+    "dungeon/profile/868b1abffe902723": [
+      "dungeon/profile/bastion/tier_4/hallway/loot/large"
     ],
     "dungeon/profile/86a0f14aa067d122": [
       "dungeon/profile/nether_fortress/tier_2/hallway/room/armorsmith",
@@ -1836,15 +3096,28 @@
       "dungeon/profile/nether_fortress/tier_2/hallway/room/toolsmith",
       "dungeon/profile/nether_fortress/tier_2/hallway/room/weaponsmith"
     ],
+    "dungeon/profile/86aa3a80b947e83d": [
+      "dungeon/profile/amethyst_geode/tier_5/hallway/end/large",
+      "dungeon/profile/amethyst_geode/tier_5/hallway/end/small"
+    ],
     "dungeon/profile/86d802113da446bf": [
       "dungeon/profile/copper/tier_1/hallway/room/enchanter"
     ],
     "dungeon/profile/86d83828042492e7": [
       "dungeon/profile/lush/tier_3/hallway/loot/medium"
     ],
+    "dungeon/profile/86d93449550c8815": [
+      "dungeon/profile/ocean_ruin/tier_3/hallway/loot/medium"
+    ],
     "dungeon/profile/86dc9a8aa2f26ac0": [
       "dungeon/profile/warped_forest/tier_5/hallway/end/large",
       "dungeon/profile/warped_forest/tier_5/hallway/end/small"
+    ],
+    "dungeon/profile/870dc6748ba9afd0": [
+      "dungeon/profile/deepslate/tier_2/hallway/end/medium"
+    ],
+    "dungeon/profile/87249f360b74655d": [
+      "dungeon/profile/ocean_ruin/tier_5/hallway/loot/small"
     ],
     "dungeon/profile/872d223ef16b09fd": [
       "dungeon/profile/deepslate/tier_3/hallway/loot/small"
@@ -1852,14 +3125,29 @@
     "dungeon/profile/876ac55693f0bddc": [
       "dungeon/profile/warped_forest/tier_3/hallway/room/enchanter"
     ],
+    "dungeon/profile/8792fcdbc7e1a10f": [
+      "dungeon/profile/nether_wastes/tier_3/hallway/loot/medium"
+    ],
     "dungeon/profile/884f6d3da9fd31d0": [
       "dungeon/profile/warped_forest/tier_3/hallway/trap/negative_potions"
+    ],
+    "dungeon/profile/88a165609ae8472c": [
+      "dungeon/profile/cobblestone/tier_1/hallway/end/medium"
     ],
     "dungeon/profile/88dd7a429ab6e027": [
       "dungeon/profile/deepslate/tier_1/hallway/loot/small"
     ],
+    "dungeon/profile/8919cebfb121f9a7": [
+      "dungeon/profile/desert_tomb/tier_2/hallway/loot/medium"
+    ],
     "dungeon/profile/892738a893a65b63": [
       "dungeon/profile/cobblestone/tier_1/hallway/end/medium"
+    ],
+    "dungeon/profile/8968ae433576ddd8": [
+      "dungeon/profile/ocean_ruin/tier_3/hallway/room/enchanter"
+    ],
+    "dungeon/profile/89a2d1629cabca7e": [
+      "dungeon/profile/copper/tier_4/hallway/loot/medium"
     ],
     "dungeon/profile/89b1656c8790cc5b": [
       "dungeon/profile/stronghold/tier_5/hallway/trap/negative_potions"
@@ -1867,8 +3155,20 @@
     "dungeon/profile/89c7753d2122660f": [
       "dungeon/profile/warped_forest/tier_3/start"
     ],
+    "dungeon/profile/89e86d8328686593": [
+      "dungeon/profile/lush/tier_4/hallway/loot/medium"
+    ],
+    "dungeon/profile/8a1d670aa5a595a5": [
+      "dungeon/profile/nether_fortress/tier_3/hallway/loot/small"
+    ],
+    "dungeon/profile/8a221074d84c7c17": [
+      "dungeon/profile/cobblestone/tier_3/hallway/loot/medium"
+    ],
     "dungeon/profile/8a3a719d21d75295": [
       "dungeon/profile/crimson_forest/tier_3/hallway/loot/large"
+    ],
+    "dungeon/profile/8a3eb69c5a34c5b8": [
+      "dungeon/profile/cobblestone/tier_4/hallway/room/enchanter"
     ],
     "dungeon/profile/8a7121435a0c15c4": [
       "dungeon/profile/end_city/tier_3/hallway/room/armorsmith",
@@ -1879,14 +3179,36 @@
     "dungeon/profile/8aa8a01fdd994900": [
       "dungeon/profile/basalt_deltas/tier_4/start"
     ],
+    "dungeon/profile/8aab24f9d981dfad": [
+      "dungeon/profile/lush/tier_1/hallway/room/enchanter"
+    ],
     "dungeon/profile/8ab48a34be096d7c": [
       "dungeon/profile/bastion/tier_3/hallway/room/enchanter"
     ],
     "dungeon/profile/8b06641c8b594f95": [
       "dungeon/profile/basalt_deltas/tier_4/hallway/end/medium"
     ],
+    "dungeon/profile/8b14afa40eb72e44": [
+      "dungeon/profile/end_city/tier_1/hallway/loot/large"
+    ],
+    "dungeon/profile/8bf7252ff27c53dd": [
+      "dungeon/profile/amethyst_geode/tier_1/hallway/room/enchanter"
+    ],
+    "dungeon/profile/8cad6718604d95f6": [
+      "dungeon/profile/nether_fortress/tier_4/hallway/room/enchanter"
+    ],
+    "dungeon/profile/8cd2e3e0d5e8e571": [
+      "dungeon/profile/end_stone/tier_5/hallway/room/enchanter"
+    ],
     "dungeon/profile/8cdd485286905a6e": [
       "dungeon/profile/nether_fortress/tier_1/start"
+    ],
+    "dungeon/profile/8d1f35e8663fe73f": [
+      "dungeon/profile/nether_fortress/tier_2/hallway/loot/small"
+    ],
+    "dungeon/profile/8d30dfebbe3ed2e3": [
+      "dungeon/profile/cobblestone/tier_2/hallway/end/large",
+      "dungeon/profile/cobblestone/tier_2/hallway/end/small"
     ],
     "dungeon/profile/8d339548c0c63e1e": [
       "dungeon/profile/ocean_ruin/tier_5/start"
@@ -1913,15 +3235,25 @@
     "dungeon/profile/8e7af31141a569cb": [
       "dungeon/profile/frozen/tier_5/hallway/room/enchanter"
     ],
+    "dungeon/profile/8e885c78d5f6a03e": [
+      "dungeon/profile/nether_wastes/tier_5/hallway/loot/large"
+    ],
     "dungeon/profile/8e9d6f43e9587ac7": [
       "dungeon/profile/end_city/tier_4/hallway/end/large",
       "dungeon/profile/end_city/tier_4/hallway/end/small"
+    ],
+    "dungeon/profile/8eb85cb37e6a5eda": [
+      "dungeon/profile/end_city/tier_5/hallway/end/large",
+      "dungeon/profile/end_city/tier_5/hallway/end/small"
     ],
     "dungeon/profile/8ec73c5cb9079fc5": [
       "dungeon/profile/sculk/tier_3/hallway/room/armorsmith",
       "dungeon/profile/sculk/tier_3/hallway/room/spawner_corridor",
       "dungeon/profile/sculk/tier_3/hallway/room/toolsmith",
       "dungeon/profile/sculk/tier_3/hallway/room/weaponsmith"
+    ],
+    "dungeon/profile/8ed68ef2c961c0cb": [
+      "dungeon/profile/bastion/tier_3/hallway/loot/medium"
     ],
     "dungeon/profile/8ed8c64e7faebd76": [
       "dungeon/profile/end_city/tier_1/hallway/loot/large"
@@ -1941,6 +3273,9 @@
     "dungeon/profile/8f2ceff64900d927": [
       "dungeon/profile/end_city/tier_5/hallway/loot/medium"
     ],
+    "dungeon/profile/8f72fa570f3bbb7e": [
+      "dungeon/profile/dripstone/tier_3/hallway/room/enchanter"
+    ],
     "dungeon/profile/8f890cc51c61add3": [
       "dungeon/profile/sculk/tier_1/hallway/loot/large"
     ],
@@ -1949,6 +3284,22 @@
     ],
     "dungeon/profile/9038ff601989b003": [
       "dungeon/profile/copper/tier_5/hallway/trap/negative_potions"
+    ],
+    "dungeon/profile/904f4fa8ac189c28": [
+      "dungeon/profile/crimson_forest/tier_5/hallway/end/large",
+      "dungeon/profile/crimson_forest/tier_5/hallway/end/small"
+    ],
+    "dungeon/profile/90594423aa312cc8": [
+      "dungeon/profile/warped_forest/tier_1/hallway/loot/large"
+    ],
+    "dungeon/profile/90a8c000f1c5c297": [
+      "dungeon/profile/soul_sand_valley/tier_1/hallway/loot/medium"
+    ],
+    "dungeon/profile/90aad30bef13c8c7": [
+      "dungeon/profile/lush/tier_3/hallway/loot/medium"
+    ],
+    "dungeon/profile/90fd527a7c42ed62": [
+      "dungeon/profile/nether_fortress/tier_4/hallway/loot/small"
     ],
     "dungeon/profile/9123010335a17f8a": [
       "dungeon/profile/desert_tomb/tier_2/hallway/loot/small"
@@ -1959,8 +3310,24 @@
       "dungeon/profile/warped_forest/tier_1/hallway/room/toolsmith",
       "dungeon/profile/warped_forest/tier_1/hallway/room/weaponsmith"
     ],
+    "dungeon/profile/913d9cf7683db011": [
+      "dungeon/profile/warped_forest/tier_4/hallway/loot/medium"
+    ],
+    "dungeon/profile/914d55a56039ddaf": [
+      "dungeon/profile/nether_fortress/tier_5/hallway/loot/medium"
+    ],
+    "dungeon/profile/91a23c3b12ea3d89": [
+      "dungeon/profile/basalt_deltas/tier_2/hallway/loot/small"
+    ],
+    "dungeon/profile/91f35141d0ad9f02": [
+      "dungeon/profile/sculk/tier_5/hallway/loot/large"
+    ],
     "dungeon/profile/924c60243bc6c7f4": [
       "dungeon/profile/deepslate/tier_1/start"
+    ],
+    "dungeon/profile/9299304ff9e8ff1f": [
+      "dungeon/profile/deepslate/tier_1/hallway/end/large",
+      "dungeon/profile/deepslate/tier_1/hallway/end/small"
     ],
     "dungeon/profile/92a9f0554a5a2b32": [
       "dungeon/profile/basalt_deltas/tier_2/hallway/loot/small"
@@ -1989,9 +3356,15 @@
     "dungeon/profile/932365ac5c71e492": [
       "dungeon/profile/end_stone/tier_2/hallway/loot/small"
     ],
+    "dungeon/profile/932526a449f0e271": [
+      "dungeon/profile/dripstone/hallway/trap/spawners"
+    ],
     "dungeon/profile/9348e42292ba0f89": [
       "dungeon/profile/bastion/tier_4/hallway/end/large",
       "dungeon/profile/bastion/tier_4/hallway/end/small"
+    ],
+    "dungeon/profile/934e16fa9a84f7e3": [
+      "dungeon/profile/amethyst_geode/tier_4/hallway/end/medium"
     ],
     "dungeon/profile/9367676fe1668f4e": [
       "dungeon/profile/crimson_forest/tier_2/hallway/loot/large"
@@ -2005,6 +3378,9 @@
     "dungeon/profile/93d8cc59900ee57e": [
       "dungeon/profile/amethyst_geode/tier_5/hallway/end/medium"
     ],
+    "dungeon/profile/93e33f871671e173": [
+      "dungeon/profile/lush/tier_5/hallway/room/enchanter"
+    ],
     "dungeon/profile/93e5e18a8987ea9d": [
       "dungeon/profile/ocean_ruin/tier_5/hallway/loot/small"
     ],
@@ -2013,6 +3389,9 @@
     ],
     "dungeon/profile/94978ed6e2ae02af": [
       "dungeon/profile/dripstone/tier_5/hallway/loot/large"
+    ],
+    "dungeon/profile/94c129ef0f0ab512": [
+      "dungeon/profile/stronghold/tier_1/hallway/loot/large"
     ],
     "dungeon/profile/95055db143d5b2de": [
       "dungeon/profile/crimson_forest/tier_5/hallway/room/enchanter"
@@ -2023,11 +3402,23 @@
     "dungeon/profile/954c8c0ee83b1d92": [
       "dungeon/profile/end_city/tier_5/hallway/loot/large"
     ],
+    "dungeon/profile/9571da6e875879ee": [
+      "dungeon/profile/soul_sand_valley/hallway/trap/spawners"
+    ],
     "dungeon/profile/95c7bd1b3f572923": [
       "dungeon/profile/amethyst_geode/tier_5/hallway/room/armorsmith",
       "dungeon/profile/amethyst_geode/tier_5/hallway/room/spawner_corridor",
       "dungeon/profile/amethyst_geode/tier_5/hallway/room/toolsmith",
       "dungeon/profile/amethyst_geode/tier_5/hallway/room/weaponsmith"
+    ],
+    "dungeon/profile/95caf9b2a4fa2f18": [
+      "dungeon/profile/nether_wastes/tier_4/hallway/loot/small"
+    ],
+    "dungeon/profile/95dd8d091ce53693": [
+      "dungeon/profile/basalt_deltas/tier_5/hallway/loot/medium"
+    ],
+    "dungeon/profile/95efacd9b4e93bc8": [
+      "dungeon/profile/desert_tomb/tier_2/hallway/loot/small"
     ],
     "dungeon/profile/960d18d154e5fa8a": [
       "dungeon/profile/dripstone/hallway/large",
@@ -2048,14 +3439,29 @@
     "dungeon/profile/96f58601ec9648bb": [
       "dungeon/profile/cobblestone/tier_5/hallway/loot/medium"
     ],
+    "dungeon/profile/970b97472edfe046": [
+      "dungeon/profile/lush/tier_4/hallway/room/enchanter"
+    ],
+    "dungeon/profile/972df5e51f986e36": [
+      "dungeon/profile/ocean_ruin/tier_1/hallway/loot/medium"
+    ],
     "dungeon/profile/97333d56c9578541": [
       "dungeon/profile/crimson_forest/tier_2/hallway/end/medium"
     ],
     "dungeon/profile/977d03f50e4e6c6a": [
       "dungeon/profile/sculk/tier_3/hallway/loot/small"
     ],
+    "dungeon/profile/9788fb57cbd40233": [
+      "dungeon/profile/bastion/tier_2/hallway/loot/large"
+    ],
     "dungeon/profile/978fa66a7fc0f09e": [
       "dungeon/profile/cobblestone/tier_1/hallway/loot/medium"
+    ],
+    "dungeon/profile/979d84b22706352f": [
+      "dungeon/profile/desert_tomb/tier_1/hallway/loot/medium"
+    ],
+    "dungeon/profile/97bbaea05e8a3f2b": [
+      "dungeon/profile/frozen/tier_2/hallway/end/medium"
     ],
     "dungeon/profile/97f4f817709606f6": [
       "dungeon/profile/crimson_forest/tier_5/hallway/loot/small"
@@ -2067,8 +3473,17 @@
     "dungeon/profile/98e80a4ff363fcf5": [
       "dungeon/profile/dripstone/tier_1/hallway/loot/medium"
     ],
+    "dungeon/profile/9947d3883b293de1": [
+      "dungeon/profile/lush/tier_1/hallway/loot/large"
+    ],
+    "dungeon/profile/9956af73852cc131": [
+      "dungeon/profile/nether_wastes/tier_1/hallway/loot/large"
+    ],
     "dungeon/profile/9a15ca8b01f19e59": [
       "dungeon/profile/warped_forest/hallway/trap/spawners"
+    ],
+    "dungeon/profile/9a2f213361bde6b1": [
+      "dungeon/profile/frozen/tier_3/hallway/trap/negative_potions"
     ],
     "dungeon/profile/9a39c93be1561095": [
       "dungeon/profile/frozen/tier_3/hallway/loot/medium"
@@ -2085,6 +3500,9 @@
     "dungeon/profile/9ab7a89051f2bc41": [
       "dungeon/profile/stronghold/tier_2/hallway/loot/medium"
     ],
+    "dungeon/profile/9b2a85d9d85fab1a": [
+      "dungeon/profile/crimson_forest/tier_4/hallway/loot/medium"
+    ],
     "dungeon/profile/9b57f2622095a1b9": [
       "dungeon/profile/lush/tier_2/hallway/room/armorsmith",
       "dungeon/profile/lush/tier_2/hallway/room/spawner_corridor",
@@ -2094,11 +3512,29 @@
     "dungeon/profile/9b5b4cdc2f9cb1cc": [
       "dungeon/profile/dripstone/tier_2/hallway/loot/small"
     ],
+    "dungeon/profile/9b6f16663c579fc4": [
+      "dungeon/profile/frozen/tier_5/hallway/room/enchanter"
+    ],
+    "dungeon/profile/9b8b1a0df24f6a03": [
+      "dungeon/profile/basalt_deltas/tier_1/hallway/loot/large"
+    ],
+    "dungeon/profile/9b90e031771a573b": [
+      "dungeon/profile/deepslate/tier_1/hallway/room/enchanter"
+    ],
+    "dungeon/profile/9b964dc57f100c65": [
+      "dungeon/profile/dripstone/tier_2/hallway/end/medium"
+    ],
     "dungeon/profile/9bb0057d89020aaf": [
       "dungeon/profile/amethyst_geode/tier_4/hallway/trap/negative_potions"
     ],
+    "dungeon/profile/9bb74ad5694d92cb": [
+      "dungeon/profile/nether_wastes/tier_4/hallway/loot/large"
+    ],
     "dungeon/profile/9bbd404867f1737b": [
       "dungeon/profile/stronghold/tier_5/hallway/loot/small"
+    ],
+    "dungeon/profile/9c45bf835d05ae06": [
+      "dungeon/profile/dripstone/tier_4/hallway/room/enchanter"
     ],
     "dungeon/profile/9c5391aa67589338": [
       "dungeon/profile/nether_fortress/tier_2/hallway/end/large",
@@ -2113,9 +3549,16 @@
     "dungeon/profile/9d633731fa4afffb": [
       "dungeon/profile/soul_sand_valley/tier_5/hallway/loot/large"
     ],
+    "dungeon/profile/9d815fbb1d1a9909": [
+      "dungeon/profile/frozen/tier_4/hallway/loot/medium"
+    ],
     "dungeon/profile/9dc7118a38ae284c": [
       "dungeon/profile/desert_tomb/tier_5/hallway/end/large",
       "dungeon/profile/desert_tomb/tier_5/hallway/end/small"
+    ],
+    "dungeon/profile/9dd49da33ec2d5de": [
+      "dungeon/profile/nether_fortress/tier_3/hallway/end/large",
+      "dungeon/profile/nether_fortress/tier_3/hallway/end/small"
     ],
     "dungeon/profile/9df33dd12215d23a": [
       "dungeon/profile/copper/tier_5/hallway/loot/large"
@@ -2124,8 +3567,15 @@
       "dungeon/profile/nether_fortress/hallway/room/staircase_diagonal_down",
       "dungeon/profile/nether_fortress/hallway/room/staircase_spiral_down"
     ],
+    "dungeon/profile/9e985043ad8f37ad": [
+      "dungeon/profile/warped_forest/tier_2/hallway/end/large",
+      "dungeon/profile/warped_forest/tier_2/hallway/end/small"
+    ],
     "dungeon/profile/9eb21ab01ef5c4f1": [
       "dungeon/profile/bastion/tier_5/hallway/loot/medium"
+    ],
+    "dungeon/profile/9eb3e282b5614a6b": [
+      "dungeon/profile/ocean_ruin/tier_5/hallway/end/medium"
     ],
     "dungeon/profile/9efbe2049e6d070b": [
       "dungeon/profile/dripstone/tier_1/hallway/trap/negative_potions"
@@ -2145,8 +3595,17 @@
       "dungeon/profile/warped_forest/tier_4/hallway/room/toolsmith",
       "dungeon/profile/warped_forest/tier_4/hallway/room/weaponsmith"
     ],
+    "dungeon/profile/9f686671bc3158f1": [
+      "dungeon/profile/soul_sand_valley/tier_4/hallway/room/enchanter"
+    ],
     "dungeon/profile/9f6e838ab4000965": [
       "dungeon/profile/bastion/tier_1/hallway/loot/medium"
+    ],
+    "dungeon/profile/9fa0608ca3dc1082": [
+      "dungeon/profile/warped_forest/tier_3/hallway/loot/medium"
+    ],
+    "dungeon/profile/9fdb3248b0df0481": [
+      "dungeon/profile/bastion/tier_2/hallway/loot/medium"
     ],
     "dungeon/profile/a00f577f95873afe": [
       "dungeon/profile/end_city/tier_5/hallway/room/armorsmith",
@@ -2154,9 +3613,18 @@
       "dungeon/profile/end_city/tier_5/hallway/room/toolsmith",
       "dungeon/profile/end_city/tier_5/hallway/room/weaponsmith"
     ],
+    "dungeon/profile/a027f83826c52bcd": [
+      "dungeon/profile/dripstone/tier_4/hallway/end/medium"
+    ],
+    "dungeon/profile/a0698e3b024516aa": [
+      "dungeon/profile/basalt_deltas/tier_1/hallway/room/enchanter"
+    ],
     "dungeon/profile/a0873faa51aabc91": [
       "dungeon/profile/frozen/tier_3/hallway/end/large",
       "dungeon/profile/frozen/tier_3/hallway/end/small"
+    ],
+    "dungeon/profile/a11446be7ce5cb7e": [
+      "dungeon/profile/desert_tomb/tier_4/hallway/room/enchanter"
     ],
     "dungeon/profile/a159d51494cd3916": [
       "dungeon/profile/nether_wastes/tier_5/hallway/loot/small"
@@ -2167,13 +3635,28 @@
     "dungeon/profile/a1730b7dfec3aca8": [
       "dungeon/profile/crimson_forest/tier_4/hallway/loot/medium"
     ],
+    "dungeon/profile/a193c3f9e02e42a7": [
+      "dungeon/profile/frozen/tier_2/hallway/loot/large"
+    ],
     "dungeon/profile/a1cbf01ebf478b28": [
       "dungeon/profile/ocean_ruin/tier_4/hallway/end/large",
       "dungeon/profile/ocean_ruin/tier_4/hallway/end/small"
     ],
+    "dungeon/profile/a202fbac03e98772": [
+      "dungeon/profile/warped_forest/tier_3/hallway/room/enchanter"
+    ],
     "dungeon/profile/a21eeb54c4a0cd2b": [
       "dungeon/profile/amethyst_geode/tier_2/hallway/end/large",
       "dungeon/profile/amethyst_geode/tier_2/hallway/end/small"
+    ],
+    "dungeon/profile/a271635f2af1b026": [
+      "dungeon/profile/frozen/tier_2/hallway/loot/medium"
+    ],
+    "dungeon/profile/a274b4fff256655b": [
+      "dungeon/profile/sculk/hallway/trap/spawners"
+    ],
+    "dungeon/profile/a283f55564e6f814": [
+      "dungeon/profile/sculk/tier_2/hallway/loot/small"
     ],
     "dungeon/profile/a296d5fa2774a917": [
       "dungeon/profile/cobblestone/tier_5/hallway/room/armorsmith",
@@ -2181,17 +3664,33 @@
       "dungeon/profile/cobblestone/tier_5/hallway/room/toolsmith",
       "dungeon/profile/cobblestone/tier_5/hallway/room/weaponsmith"
     ],
+    "dungeon/profile/a29e09da90c066a7": [
+      "dungeon/profile/frozen/tier_1/hallway/room/enchanter"
+    ],
     "dungeon/profile/a2ae5e7f8643749f": [
       "dungeon/profile/sculk/tier_1/hallway/room/enchanter"
     ],
+    "dungeon/profile/a2c068de0c8ca334": [
+      "dungeon/profile/end_city/tier_5/hallway/loot/medium"
+    ],
     "dungeon/profile/a316be91c003f548": [
       "dungeon/profile/stronghold/tier_2/hallway/loot/small"
+    ],
+    "dungeon/profile/a33073bef26b5aab": [
+      "dungeon/profile/deepslate/tier_4/hallway/end/large",
+      "dungeon/profile/deepslate/tier_4/hallway/end/small"
     ],
     "dungeon/profile/a368071d8c3a1259": [
       "dungeon/profile/copper/tier_1/hallway/loot/small"
     ],
     "dungeon/profile/a37bf69f06431616": [
       "dungeon/profile/amethyst_geode/tier_5/hallway/loot/medium"
+    ],
+    "dungeon/profile/a38dad85b0ba71df": [
+      "dungeon/profile/copper/tier_3/hallway/loot/medium"
+    ],
+    "dungeon/profile/a3b35a068d91d1e2": [
+      "dungeon/profile/dripstone/tier_2/hallway/loot/small"
     ],
     "dungeon/profile/a4b73732e5b5efbc": [
       "dungeon/profile/stronghold/tier_3/hallway/loot/small"
@@ -2205,16 +3704,29 @@
       "dungeon/profile/sculk/hallway/small",
       "dungeon/profile/sculk/hallway/trap/dripstone"
     ],
+    "dungeon/profile/a4f531e9d4785510": [
+      "dungeon/profile/cobblestone/tier_4/hallway/loot/small"
+    ],
     "dungeon/profile/a4f83f9e72b22746": [
       "dungeon/profile/dripstone/tier_3/hallway/loot/medium"
     ],
+    "dungeon/profile/a51ed0b31fb87d77": [
+      "dungeon/profile/cobblestone/tier_4/hallway/loot/medium"
+    ],
     "dungeon/profile/a53410d6a5576786": [
       "dungeon/profile/end_city/tier_1/hallway/loot/medium"
+    ],
+    "dungeon/profile/a53ac40cbc6f0dbb": [
+      "dungeon/profile/nether_fortress/tier_4/hallway/end/medium"
     ],
     "dungeon/profile/a555ad60d445bb9e": [
       "dungeon/profile/soul_sand_valley/hallway/large",
       "dungeon/profile/soul_sand_valley/hallway/medium",
       "dungeon/profile/soul_sand_valley/hallway/small"
+    ],
+    "dungeon/profile/a59084296a91fe22": [
+      "dungeon/profile/desert_tomb/tier_3/hallway/end/large",
+      "dungeon/profile/desert_tomb/tier_3/hallway/end/small"
     ],
     "dungeon/profile/a5b4aa16b041b00c": [
       "dungeon/profile/soul_sand_valley/tier_3/hallway/loot/small"
@@ -2231,6 +3743,13 @@
       "dungeon/profile/nether_fortress/tier_4/hallway/room/toolsmith",
       "dungeon/profile/nether_fortress/tier_4/hallway/room/weaponsmith"
     ],
+    "dungeon/profile/a64a0c9119438664": [
+      "dungeon/profile/warped_forest/tier_5/hallway/end/large",
+      "dungeon/profile/warped_forest/tier_5/hallway/end/small"
+    ],
+    "dungeon/profile/a66706a19ea1637a": [
+      "dungeon/profile/basalt_deltas/tier_2/hallway/loot/medium"
+    ],
     "dungeon/profile/a6aee95777a0600f": [
       "dungeon/profile/soul_sand_valley/tier_4/hallway/trap/negative_potions"
     ],
@@ -2243,8 +3762,36 @@
     "dungeon/profile/a715a5f7979e789b": [
       "dungeon/profile/bastion/tier_2/start"
     ],
+    "dungeon/profile/a7224e2f43dc3137": [
+      "dungeon/profile/dripstone/tier_1/hallway/loot/small"
+    ],
+    "dungeon/profile/a730c1c8681b9888": [
+      "dungeon/profile/dripstone/tier_5/hallway/loot/large"
+    ],
+    "dungeon/profile/a75819c1cadb6be3": [
+      "dungeon/profile/cobblestone/tier_4/hallway/end/medium"
+    ],
+    "dungeon/profile/a77072ab4a7d26b5": [
+      "dungeon/profile/nether_wastes/tier_3/hallway/loot/small"
+    ],
+    "dungeon/profile/a777d6488795f3ae": [
+      "dungeon/profile/ocean_ruin/tier_2/hallway/end/large",
+      "dungeon/profile/ocean_ruin/tier_2/hallway/end/small"
+    ],
+    "dungeon/profile/a803e144490fd1d9": [
+      "dungeon/profile/desert_tomb/tier_4/hallway/loot/small"
+    ],
+    "dungeon/profile/a8343021ba697c53": [
+      "dungeon/profile/frozen/tier_5/hallway/room/armorsmith",
+      "dungeon/profile/frozen/tier_5/hallway/room/spawner_corridor",
+      "dungeon/profile/frozen/tier_5/hallway/room/toolsmith",
+      "dungeon/profile/frozen/tier_5/hallway/room/weaponsmith"
+    ],
     "dungeon/profile/a880eb48eb9a4593": [
       "dungeon/profile/nether_wastes/tier_4/start"
+    ],
+    "dungeon/profile/a918843a02af023f": [
+      "dungeon/profile/stronghold/tier_4/hallway/loot/small"
     ],
     "dungeon/profile/a9533c53003b20f5": [
       "dungeon/profile/soul_sand_valley/tier_3/hallway/end/large",
@@ -2252,6 +3799,9 @@
     ],
     "dungeon/profile/a95eeb7aae079814": [
       "dungeon/profile/deepslate/tier_2/hallway/loot/small"
+    ],
+    "dungeon/profile/a9617a94cced80ad": [
+      "dungeon/profile/bastion/tier_5/hallway/room/enchanter"
     ],
     "dungeon/profile/a9bf3fa7401f8777": [
       "dungeon/profile/sculk/tier_5/hallway/loot/small"
@@ -2261,6 +3811,12 @@
       "dungeon/profile/sculk/tier_4/hallway/room/spawner_corridor",
       "dungeon/profile/sculk/tier_4/hallway/room/toolsmith",
       "dungeon/profile/sculk/tier_4/hallway/room/weaponsmith"
+    ],
+    "dungeon/profile/a9bf8508c2b72c73": [
+      "dungeon/profile/bastion/tier_5/hallway/loot/medium"
+    ],
+    "dungeon/profile/a9d8bb5057c2aa12": [
+      "dungeon/profile/end_stone/tier_5/hallway/loot/medium"
     ],
     "dungeon/profile/aa1c94842eea6304": [
       "dungeon/profile/nether_fortress/tier_3/hallway/loot/medium"
@@ -2280,6 +3836,15 @@
     "dungeon/profile/ab3a0b1c39228625": [
       "dungeon/profile/end_city/tier_4/hallway/loot/large"
     ],
+    "dungeon/profile/ab94497633bede53": [
+      "dungeon/profile/sculk/tier_3/hallway/loot/small"
+    ],
+    "dungeon/profile/abaf1eebe8505707": [
+      "dungeon/profile/frozen/tier_3/hallway/loot/large"
+    ],
+    "dungeon/profile/abb5d0dcce05bbbe": [
+      "dungeon/profile/end_city/tier_1/hallway/end/medium"
+    ],
     "dungeon/profile/abbde371d997fa53": [
       "dungeon/profile/stronghold/tier_4/hallway/loot/medium"
     ],
@@ -2298,15 +3863,32 @@
     "dungeon/profile/ac64686feb34250e": [
       "dungeon/profile/warped_forest/tier_4/hallway/room/enchanter"
     ],
+    "dungeon/profile/ac65739d668ba985": [
+      "dungeon/profile/soul_sand_valley/tier_4/hallway/end/large",
+      "dungeon/profile/soul_sand_valley/tier_4/hallway/end/small"
+    ],
     "dungeon/profile/aca5a0dd5c0d2008": [
       "dungeon/profile/basalt_deltas/tier_1/hallway/end/large",
       "dungeon/profile/basalt_deltas/tier_1/hallway/end/small"
+    ],
+    "dungeon/profile/acca82167e128b03": [
+      "dungeon/profile/copper/tier_5/hallway/end/large",
+      "dungeon/profile/copper/tier_5/hallway/end/small"
     ],
     "dungeon/profile/ace2750500304a97": [
       "dungeon/profile/copper/tier_2/hallway/end/medium"
     ],
     "dungeon/profile/acec2f749fa90c1d": [
       "dungeon/profile/nether_fortress/tier_1/hallway/loot/medium"
+    ],
+    "dungeon/profile/acfb09fe35d3d51f": [
+      "dungeon/profile/crimson_forest/tier_1/hallway/loot/large"
+    ],
+    "dungeon/profile/ad0efa305c07b37f": [
+      "dungeon/profile/ocean_ruin/tier_5/hallway/loot/medium"
+    ],
+    "dungeon/profile/ad10b706614d9aa1": [
+      "dungeon/profile/desert_tomb/tier_3/hallway/loot/large"
     ],
     "dungeon/profile/ad2ad930683af379": [
       "dungeon/profile/crimson_forest/tier_1/hallway/trap/negative_potions"
@@ -2321,12 +3903,36 @@
     "dungeon/profile/ad5123d4a873e1e8": [
       "dungeon/profile/nether_fortress/tier_5/hallway/end/medium"
     ],
+    "dungeon/profile/ad5f37e296dceb6a": [
+      "dungeon/profile/amethyst_geode/tier_3/hallway/loot/medium"
+    ],
+    "dungeon/profile/ad661cc9a7205f22": [
+      "dungeon/profile/frozen/tier_2/hallway/end/medium"
+    ],
+    "dungeon/profile/ada620486613a8f8": [
+      "dungeon/profile/deepslate/tier_1/hallway/loot/small"
+    ],
     "dungeon/profile/add3c142756f39b0": [
       "dungeon/profile/soul_sand_valley/tier_3/hallway/trap/negative_potions"
     ],
     "dungeon/profile/adf6eaddb9ac0003": [
       "dungeon/profile/soul_sand_valley/tier_4/hallway/end/large",
       "dungeon/profile/soul_sand_valley/tier_4/hallway/end/small"
+    ],
+    "dungeon/profile/ae1e8474be4da113": [
+      "dungeon/profile/nether_fortress/tier_2/hallway/room/enchanter"
+    ],
+    "dungeon/profile/ae6b571d5c3d380c": [
+      "dungeon/profile/deepslate/tier_4/hallway/end/medium"
+    ],
+    "dungeon/profile/aea2be831c0b5b17": [
+      "dungeon/profile/copper/tier_4/hallway/loot/small"
+    ],
+    "dungeon/profile/aed9cd88401ebe96": [
+      "dungeon/profile/nether_fortress/tier_4/hallway/loot/medium"
+    ],
+    "dungeon/profile/af006f42ec405034": [
+      "dungeon/profile/cobblestone/tier_5/hallway/room/enchanter"
     ],
     "dungeon/profile/af237faca8f75436": [
       "dungeon/profile/deepslate/tier_1/hallway/end/large",
@@ -2349,6 +3955,9 @@
       "dungeon/profile/crimson_forest/tier_4/hallway/end/large",
       "dungeon/profile/crimson_forest/tier_4/hallway/end/small"
     ],
+    "dungeon/profile/b01cef3436b19d8d": [
+      "dungeon/profile/deepslate/tier_3/hallway/room/enchanter"
+    ],
     "dungeon/profile/b025b166d85fc307": [
       "dungeon/profile/nether_wastes/tier_4/hallway/room/armorsmith",
       "dungeon/profile/nether_wastes/tier_4/hallway/room/spawner_corridor",
@@ -2357,6 +3966,9 @@
     ],
     "dungeon/profile/b036768bdd2ee09d": [
       "dungeon/profile/amethyst_geode/tier_3/hallway/loot/large"
+    ],
+    "dungeon/profile/b08b6f0931f45378": [
+      "dungeon/profile/crimson_forest/tier_3/hallway/loot/large"
     ],
     "dungeon/profile/b1085bfad204b5de": [
       "dungeon/profile/warped_forest/tier_1/hallway/loot/large"
@@ -2370,11 +3982,30 @@
     "dungeon/profile/b13613e9c5cd8549": [
       "dungeon/profile/sculk/tier_2/hallway/loot/small"
     ],
+    "dungeon/profile/b167b89ff1472b26": [
+      "dungeon/profile/deepslate/tier_4/hallway/loot/small"
+    ],
     "dungeon/profile/b1790525633f6280": [
       "dungeon/profile/lush/tier_4/start"
     ],
+    "dungeon/profile/b184c7f4f98f7599": [
+      "dungeon/profile/end_city/tier_2/hallway/loot/large"
+    ],
     "dungeon/profile/b19bc160d8d0de4f": [
       "dungeon/profile/warped_forest/tier_2/hallway/end/medium"
+    ],
+    "dungeon/profile/b1e4e6a8fa61d5cc": [
+      "dungeon/profile/soul_sand_valley/tier_2/hallway/end/large",
+      "dungeon/profile/soul_sand_valley/tier_2/hallway/end/small"
+    ],
+    "dungeon/profile/b1fa1f9cc532c16e": [
+      "dungeon/profile/end_city/tier_3/hallway/loot/large"
+    ],
+    "dungeon/profile/b224f2483858f1d3": [
+      "dungeon/profile/nether_wastes/tier_3/start"
+    ],
+    "dungeon/profile/b24d63ea5c43115b": [
+      "dungeon/profile/frozen/tier_5/hallway/loot/large"
     ],
     "dungeon/profile/b24ee73398482070": [
       "dungeon/profile/desert_tomb/tier_3/hallway/room/enchanter"
@@ -2386,6 +4017,25 @@
       "dungeon/profile/crimson_forest/tier_1/hallway/end/large",
       "dungeon/profile/crimson_forest/tier_1/hallway/end/small"
     ],
+    "dungeon/profile/b2b10231438c2e44": [
+      "dungeon/profile/basalt_deltas/tier_3/hallway/loot/medium"
+    ],
+    "dungeon/profile/b2f98dae14312eac": [
+      "dungeon/profile/frozen/tier_4/hallway/room/enchanter"
+    ],
+    "dungeon/profile/b3049e9ae8d86d7a": [
+      "dungeon/profile/nether_wastes/tier_2/hallway/end/medium"
+    ],
+    "dungeon/profile/b32a984e3c4be224": [
+      "dungeon/profile/basalt_deltas/tier_4/hallway/loot/medium"
+    ],
+    "dungeon/profile/b34a6c73757c5c86": [
+      "dungeon/profile/copper/tier_3/hallway/end/large",
+      "dungeon/profile/copper/tier_3/hallway/end/small"
+    ],
+    "dungeon/profile/b34ab3bfaf6cd359": [
+      "dungeon/profile/amethyst_geode/tier_3/hallway/room/enchanter"
+    ],
     "dungeon/profile/b37b2d3409456c1f": [
       "dungeon/profile/lush/tier_2/hallway/loot/medium"
     ],
@@ -2394,6 +4044,9 @@
     ],
     "dungeon/profile/b3a332e92c3e0046": [
       "dungeon/profile/crimson_forest/tier_2/hallway/trap/negative_potions"
+    ],
+    "dungeon/profile/b3d7a1dc1b08745d": [
+      "dungeon/profile/nether_wastes/tier_2/hallway/room/enchanter"
     ],
     "dungeon/profile/b40fb81e968e6b5f": [
       "dungeon/profile/deepslate/tier_2/hallway/room/armorsmith",
@@ -2413,6 +4066,9 @@
     "dungeon/profile/b4ba5a3495957988": [
       "dungeon/profile/nether_fortress/tier_3/hallway/trap/negative_potions"
     ],
+    "dungeon/profile/b4bcc47e20ca8056": [
+      "dungeon/profile/frozen/tier_4/hallway/loot/small"
+    ],
     "dungeon/profile/b4de033b10749309": [
       "dungeon/profile/cobblestone/tier_3/hallway/loot/small"
     ],
@@ -2422,12 +4078,27 @@
     "dungeon/profile/b566e8f29fc29584": [
       "dungeon/profile/stronghold/tier_4/hallway/trap/negative_potions"
     ],
+    "dungeon/profile/b580b993b1398d3d": [
+      "dungeon/profile/nether_fortress/tier_1/hallway/loot/large"
+    ],
+    "dungeon/profile/b58bff608f409796": [
+      "dungeon/profile/sculk/tier_4/hallway/loot/large"
+    ],
     "dungeon/profile/b5a8f22d6fd9b16a": [
       "dungeon/profile/end_stone/tier_1/hallway/loot/medium"
+    ],
+    "dungeon/profile/b5b4aa5e1d99ff6c": [
+      "dungeon/profile/frozen/tier_1/hallway/loot/large"
+    ],
+    "dungeon/profile/b6016e44f681f2a9": [
+      "dungeon/profile/dripstone/tier_5/hallway/loot/medium"
     ],
     "dungeon/profile/b6187ef40e52b19f": [
       "dungeon/profile/nether_fortress/tier_1/hallway/end/large",
       "dungeon/profile/nether_fortress/tier_1/hallway/end/small"
+    ],
+    "dungeon/profile/b65f10a4000e4292": [
+      "dungeon/profile/copper/tier_5/hallway/loot/medium"
     ],
     "dungeon/profile/b68028bcf5c3b9b5": [
       "dungeon/profile/nether_fortress/tier_1/hallway/loot/large"
@@ -2438,6 +4109,18 @@
     "dungeon/profile/b6c245e618dbd5ae": [
       "dungeon/profile/soul_sand_valley/tier_1/start"
     ],
+    "dungeon/profile/b72282814f537d4a": [
+      "dungeon/profile/crimson_forest/tier_2/hallway/loot/medium"
+    ],
+    "dungeon/profile/b79ccf50fb20c166": [
+      "dungeon/profile/end_city/tier_3/hallway/end/medium"
+    ],
+    "dungeon/profile/b7f31f4ff168b6a4": [
+      "dungeon/profile/crimson_forest/tier_5/hallway/room/enchanter"
+    ],
+    "dungeon/profile/b80bd181c6cad613": [
+      "dungeon/profile/frozen/tier_4/hallway/loot/large"
+    ],
     "dungeon/profile/b85e06b86e0853ea": [
       "dungeon/profile/cobblestone/tier_2/hallway/room/enchanter"
     ],
@@ -2446,6 +4129,15 @@
       "dungeon/profile/stronghold/tier_5/hallway/room/spawner_corridor",
       "dungeon/profile/stronghold/tier_5/hallway/room/toolsmith",
       "dungeon/profile/stronghold/tier_5/hallway/room/weaponsmith"
+    ],
+    "dungeon/profile/b8a792d38f7f6f21": [
+      "dungeon/profile/frozen/tier_1/hallway/loot/small"
+    ],
+    "dungeon/profile/b8ee80a813402a24": [
+      "dungeon/profile/cobblestone/tier_2/hallway/loot/medium"
+    ],
+    "dungeon/profile/b9037592fc25d047": [
+      "dungeon/profile/end_stone/tier_4/hallway/room/enchanter"
     ],
     "dungeon/profile/b90542567e1c31b1": [
       "dungeon/profile/lush/tier_4/hallway/room/armorsmith",
@@ -2460,15 +4152,39 @@
       "dungeon/profile/dripstone/tier_4/hallway/end/large",
       "dungeon/profile/dripstone/tier_4/hallway/end/small"
     ],
+    "dungeon/profile/b9e4835561b17973": [
+      "dungeon/profile/lush/tier_2/hallway/end/large",
+      "dungeon/profile/lush/tier_2/hallway/end/small"
+    ],
+    "dungeon/profile/b9f35a96084472cb": [
+      "dungeon/profile/crimson_forest/tier_3/hallway/loot/small"
+    ],
+    "dungeon/profile/ba1afc65762a72dd": [
+      "dungeon/profile/copper/tier_5/hallway/loot/small"
+    ],
     "dungeon/profile/ba277586b4481be7": [
       "dungeon/profile/dripstone/tier_2/hallway/room/enchanter"
+    ],
+    "dungeon/profile/ba27b1ea69302c47": [
+      "dungeon/profile/end_stone/tier_3/hallway/end/large",
+      "dungeon/profile/end_stone/tier_3/hallway/end/small"
     ],
     "dungeon/profile/ba9d66e109420024": [
       "dungeon/profile/desert_tomb/tier_3/hallway/end/large",
       "dungeon/profile/desert_tomb/tier_3/hallway/end/small"
     ],
+    "dungeon/profile/baadda254d99d1de": [
+      "dungeon/profile/amethyst_geode/tier_1/hallway/loot/large"
+    ],
+    "dungeon/profile/baf4700f406cc54d": [
+      "dungeon/profile/copper/tier_4/hallway/loot/large"
+    ],
     "dungeon/profile/bb1e9bae856e7e67": [
       "dungeon/profile/warped_forest/tier_1/hallway/end/medium"
+    ],
+    "dungeon/profile/bb364983ffed95fd": [
+      "dungeon/profile/warped_forest/tier_1/hallway/end/large",
+      "dungeon/profile/warped_forest/tier_1/hallway/end/small"
     ],
     "dungeon/profile/bb508d77cac718f3": [
       "dungeon/profile/sculk/tier_5/hallway/end/large",
@@ -2490,6 +4206,13 @@
     ],
     "dungeon/profile/bc258a9386b72731": [
       "dungeon/profile/end_stone/tier_1/hallway/trap/negative_potions"
+    ],
+    "dungeon/profile/bc2a7b2af4bd2805": [
+      "dungeon/profile/nether_wastes/tier_2/hallway/loot/small"
+    ],
+    "dungeon/profile/bce40ab52a622cfd": [
+      "dungeon/profile/stronghold/tier_4/hallway/end/large",
+      "dungeon/profile/stronghold/tier_4/hallway/end/small"
     ],
     "dungeon/profile/bd31c762cb5554af": [
       "dungeon/profile/end_stone/tier_5/hallway/end/large",
@@ -2516,8 +4239,27 @@
     "dungeon/profile/be71987de9bd2188": [
       "dungeon/profile/basalt_deltas/tier_5/hallway/trap/negative_potions"
     ],
+    "dungeon/profile/be776f3a5acfe5cc": [
+      "dungeon/profile/dripstone/tier_3/hallway/end/medium"
+    ],
+    "dungeon/profile/be85ae4de08b8cf6": [
+      "dungeon/profile/end_city/tier_4/hallway/loot/small"
+    ],
+    "dungeon/profile/be895e1487ae8062": [
+      "dungeon/profile/lush/tier_3/hallway/end/large",
+      "dungeon/profile/lush/tier_3/hallway/end/small"
+    ],
+    "dungeon/profile/bed5c23f8f8f3d5f": [
+      "dungeon/profile/nether_wastes/tier_1/hallway/loot/small"
+    ],
+    "dungeon/profile/beed202dd6c41bba": [
+      "dungeon/profile/copper/tier_1/hallway/loot/small"
+    ],
     "dungeon/profile/bef9726f45597e8e": [
       "dungeon/profile/lush/tier_3/start"
+    ],
+    "dungeon/profile/bf07bc7492bff4e7": [
+      "dungeon/profile/frozen/hallway/trap/spawners"
     ],
     "dungeon/profile/bf0c57f290e181c4": [
       "dungeon/profile/ocean_ruin/tier_5/hallway/end/large",
@@ -2538,6 +4280,18 @@
     "dungeon/profile/bffd2440784101a2": [
       "dungeon/profile/end_stone/tier_4/hallway/loot/small"
     ],
+    "dungeon/profile/c00d303487463542": [
+      "dungeon/profile/cobblestone/tier_3/hallway/end/medium"
+    ],
+    "dungeon/profile/c0a9a6e50cad529d": [
+      "dungeon/profile/cobblestone/tier_2/hallway/loot/small"
+    ],
+    "dungeon/profile/c0d4afa640f507c5": [
+      "dungeon/profile/ocean_ruin/tier_2/hallway/loot/large"
+    ],
+    "dungeon/profile/c15d6da63343d9e8": [
+      "dungeon/profile/cobblestone/tier_1/hallway/loot/small"
+    ],
     "dungeon/profile/c18258df97e2a0b7": [
       "dungeon/profile/desert_tomb/hallway/large",
       "dungeon/profile/desert_tomb/hallway/medium",
@@ -2552,8 +4306,17 @@
     "dungeon/profile/c1cbb6f93367fb30": [
       "dungeon/profile/ocean_ruin/tier_4/start"
     ],
+    "dungeon/profile/c1e6833261edd7c9": [
+      "dungeon/profile/lush/tier_5/hallway/end/medium"
+    ],
     "dungeon/profile/c1e8eda39030b1a0": [
       "dungeon/profile/nether_wastes/tier_3/hallway/loot/large"
+    ],
+    "dungeon/profile/c2037865223a672e": [
+      "dungeon/profile/frozen/tier_2/hallway/room/armorsmith",
+      "dungeon/profile/frozen/tier_2/hallway/room/spawner_corridor",
+      "dungeon/profile/frozen/tier_2/hallway/room/toolsmith",
+      "dungeon/profile/frozen/tier_2/hallway/room/weaponsmith"
     ],
     "dungeon/profile/c20d40b913a24250": [
       "dungeon/profile/crimson_forest/tier_1/start"
@@ -2561,9 +4324,15 @@
     "dungeon/profile/c22963a1fad22fd0": [
       "dungeon/profile/end_city/tier_3/start"
     ],
+    "dungeon/profile/c271f72185036fc9": [
+      "dungeon/profile/nether_wastes/hallway/trap/spawners"
+    ],
     "dungeon/profile/c2b26a0ad12ddf7c": [
       "dungeon/profile/nether_wastes/tier_1/hallway/end/large",
       "dungeon/profile/nether_wastes/tier_1/hallway/end/small"
+    ],
+    "dungeon/profile/c2b7b0c0b73c0cd8": [
+      "dungeon/profile/ocean_ruin/tier_1/hallway/end/medium"
     ],
     "dungeon/profile/c2bbce3c46faa901": [
       "dungeon/profile/end_stone/tier_3/hallway/end/large",
@@ -2597,15 +4366,39 @@
       "dungeon/profile/frozen/tier_4/hallway/end/large",
       "dungeon/profile/frozen/tier_4/hallway/end/small"
     ],
+    "dungeon/profile/c41e0072fcb3e3bc": [
+      "dungeon/profile/deepslate/tier_1/hallway/end/medium"
+    ],
+    "dungeon/profile/c434bf78fd63018e": [
+      "dungeon/profile/crimson_forest/tier_1/hallway/room/enchanter"
+    ],
+    "dungeon/profile/c43fb237da6d1c0f": [
+      "dungeon/profile/nether_wastes/tier_3/hallway/loot/small"
+    ],
     "dungeon/profile/c4572219b80610f2": [
       "dungeon/profile/frozen/tier_2/hallway/end/large",
       "dungeon/profile/frozen/tier_2/hallway/end/small"
+    ],
+    "dungeon/profile/c46ee87e09d94712": [
+      "dungeon/profile/nether_wastes/tier_2/hallway/trap/negative_potions"
+    ],
+    "dungeon/profile/c47f94d494b2e531": [
+      "dungeon/profile/ocean_ruin/tier_4/hallway/loot/medium"
+    ],
+    "dungeon/profile/c4c5ccc0400815f3": [
+      "dungeon/profile/deepslate/tier_3/hallway/end/medium"
     ],
     "dungeon/profile/c4e30e6aac70fbdf": [
       "dungeon/profile/copper/tier_3/hallway/room/armorsmith",
       "dungeon/profile/copper/tier_3/hallway/room/spawner_corridor",
       "dungeon/profile/copper/tier_3/hallway/room/toolsmith",
       "dungeon/profile/copper/tier_3/hallway/room/weaponsmith"
+    ],
+    "dungeon/profile/c5022c21b3bbda5e": [
+      "dungeon/profile/bastion/tier_5/hallway/end/medium"
+    ],
+    "dungeon/profile/c519a12c140d45a5": [
+      "dungeon/profile/sculk/tier_3/hallway/end/medium"
     ],
     "dungeon/profile/c51bce5eeaee33aa": [
       "dungeon/profile/copper/tier_4/start"
@@ -2625,17 +4418,33 @@
     "dungeon/profile/c5ea99ea419d6081": [
       "dungeon/profile/copper/tier_3/start"
     ],
+    "dungeon/profile/c5ecc09337b98c83": [
+      "dungeon/profile/bastion/tier_1/hallway/end/medium"
+    ],
     "dungeon/profile/c5edcb90dcb4353a": [
       "dungeon/profile/desert_tomb/tier_4/hallway/room/enchanter"
     ],
+    "dungeon/profile/c62a69d0f14c6bfc": [
+      "dungeon/profile/end_stone/tier_1/hallway/room/enchanter"
+    ],
+    "dungeon/profile/c635fb17206f3ac3": [
+      "dungeon/profile/nether_fortress/hallway/trap/spawners"
+    ],
     "dungeon/profile/c696bb9f161889b7": [
       "dungeon/profile/bastion/tier_1/hallway/loot/large"
+    ],
+    "dungeon/profile/c6f018f1e63c522f": [
+      "dungeon/profile/crimson_forest/tier_5/hallway/loot/large"
     ],
     "dungeon/profile/c6f13b6701c3c3fa": [
       "dungeon/profile/cobblestone/tier_2/hallway/room/armorsmith",
       "dungeon/profile/cobblestone/tier_2/hallway/room/spawner_corridor",
       "dungeon/profile/cobblestone/tier_2/hallway/room/toolsmith",
       "dungeon/profile/cobblestone/tier_2/hallway/room/weaponsmith"
+    ],
+    "dungeon/profile/c72f9e34faf58d94": [
+      "dungeon/profile/amethyst_geode/tier_3/hallway/end/large",
+      "dungeon/profile/amethyst_geode/tier_3/hallway/end/small"
     ],
     "dungeon/profile/c75a62b0cb260192": [
       "dungeon/profile/ocean_ruin/tier_1/hallway/room/enchanter"
@@ -2649,14 +4458,30 @@
     "dungeon/profile/c7876aa89f960a04": [
       "dungeon/profile/copper/tier_1/hallway/end/medium"
     ],
+    "dungeon/profile/c79ec38cc1782f87": [
+      "dungeon/profile/copper/tier_4/hallway/end/medium"
+    ],
+    "dungeon/profile/c7db45ebafb06db3": [
+      "dungeon/profile/bastion/tier_4/hallway/end/large",
+      "dungeon/profile/bastion/tier_4/hallway/end/small"
+    ],
     "dungeon/profile/c80c24e63a59c4a4": [
       "dungeon/profile/crimson_forest/tier_1/hallway/loot/medium"
+    ],
+    "dungeon/profile/c829f1a6141fcdca": [
+      "dungeon/profile/basalt_deltas/tier_3/hallway/end/medium"
+    ],
+    "dungeon/profile/c8535478677af943": [
+      "dungeon/profile/end_stone/tier_1/hallway/loot/large"
     ],
     "dungeon/profile/c85657d6c4d3e794": [
       "dungeon/profile/nether_wastes/tier_1/hallway/room/armorsmith",
       "dungeon/profile/nether_wastes/tier_1/hallway/room/spawner_corridor",
       "dungeon/profile/nether_wastes/tier_1/hallway/room/toolsmith",
       "dungeon/profile/nether_wastes/tier_1/hallway/room/weaponsmith"
+    ],
+    "dungeon/profile/c8c04e55c77dce98": [
+      "dungeon/profile/deepslate/tier_5/hallway/loot/medium"
     ],
     "dungeon/profile/c94b6e380efb6050": [
       "dungeon/profile/dripstone/tier_3/hallway/room/armorsmith",
@@ -2674,11 +4499,27 @@
       "dungeon/profile/crimson_forest/tier_2/hallway/room/toolsmith",
       "dungeon/profile/crimson_forest/tier_2/hallway/room/weaponsmith"
     ],
+    "dungeon/profile/c99728c4e883f731": [
+      "dungeon/profile/stronghold/tier_5/hallway/end/large",
+      "dungeon/profile/stronghold/tier_5/hallway/end/small"
+    ],
+    "dungeon/profile/c9a4198ae16456d8": [
+      "dungeon/profile/end_city/tier_5/hallway/loot/small"
+    ],
     "dungeon/profile/c9b8f6ee22d157c3": [
       "dungeon/profile/deepslate/tier_4/hallway/loot/large"
     ],
+    "dungeon/profile/c9ccf548f7a77a39": [
+      "dungeon/profile/ocean_ruin/hallway/trap/spawners"
+    ],
     "dungeon/profile/c9d1b23cfac69702": [
       "dungeon/profile/cobblestone/tier_5/hallway/trap/negative_potions"
+    ],
+    "dungeon/profile/c9de81ae1c9dc251": [
+      "dungeon/profile/copper/tier_5/hallway/end/medium"
+    ],
+    "dungeon/profile/c9f626416ade8cc8": [
+      "dungeon/profile/frozen/tier_5/hallway/loot/medium"
     ],
     "dungeon/profile/ca29db5ea014df99": [
       "dungeon/profile/frozen/tier_3/start"
@@ -2686,14 +4527,25 @@
     "dungeon/profile/ca9732939aa6a36d": [
       "dungeon/profile/bastion/tier_1/hallway/trap/negative_potions"
     ],
+    "dungeon/profile/ca983bfa2b321ce7": [
+      "dungeon/profile/end_stone/tier_4/hallway/end/large",
+      "dungeon/profile/end_stone/tier_4/hallway/end/small"
+    ],
     "dungeon/profile/caa964cf0f59aefd": [
       "dungeon/profile/nether_wastes/tier_5/hallway/room/armorsmith",
       "dungeon/profile/nether_wastes/tier_5/hallway/room/spawner_corridor",
       "dungeon/profile/nether_wastes/tier_5/hallway/room/toolsmith",
       "dungeon/profile/nether_wastes/tier_5/hallway/room/weaponsmith"
     ],
+    "dungeon/profile/cab95e9fad75f025": [
+      "dungeon/profile/end_city/tier_4/hallway/end/large",
+      "dungeon/profile/end_city/tier_4/hallway/end/small"
+    ],
     "dungeon/profile/cae208b968273013": [
       "dungeon/profile/soul_sand_valley/tier_1/hallway/end/medium"
+    ],
+    "dungeon/profile/cb12422e701a9637": [
+      "dungeon/profile/nether_wastes/tier_4/hallway/loot/small"
     ],
     "dungeon/profile/cb3a581b6e5ec51d": [
       "dungeon/profile/soul_sand_valley/tier_2/hallway/loot/small"
@@ -2704,6 +4556,13 @@
     ],
     "dungeon/profile/cb7fde813fe22e87": [
       "dungeon/profile/amethyst_geode/tier_4/hallway/loot/small"
+    ],
+    "dungeon/profile/cba1fff233d366d0": [
+      "dungeon/profile/frozen/tier_2/hallway/end/large",
+      "dungeon/profile/frozen/tier_2/hallway/end/small"
+    ],
+    "dungeon/profile/cbaa5b098a1d87fb": [
+      "dungeon/profile/frozen/tier_4/hallway/end/medium"
     ],
     "dungeon/profile/cbc6767a9120867c": [
       "dungeon/profile/end_stone/tier_2/start"
@@ -2718,6 +4577,16 @@
     "dungeon/profile/cc21beaaf32c07f7": [
       "dungeon/profile/basalt_deltas/tier_1/hallway/trap/negative_potions"
     ],
+    "dungeon/profile/cc69fe1a3618ad08": [
+      "dungeon/profile/end_city/tier_2/hallway/end/large",
+      "dungeon/profile/end_city/tier_2/hallway/end/small"
+    ],
+    "dungeon/profile/cc77c3520b333f30": [
+      "dungeon/profile/ocean_ruin/tier_4/hallway/end/medium"
+    ],
+    "dungeon/profile/cc8f8fa6c76ac20d": [
+      "dungeon/profile/ocean_ruin/tier_1/hallway/loot/small"
+    ],
     "dungeon/profile/ccbd18918adabc6e": [
       "dungeon/profile/lush/tier_4/hallway/loot/small"
     ],
@@ -2725,8 +4594,21 @@
       "dungeon/profile/deepslate/hallway/room/staircase_diagonal_down",
       "dungeon/profile/deepslate/hallway/room/staircase_spiral_down"
     ],
+    "dungeon/profile/ccebbcfb25006e61": [
+      "dungeon/profile/basalt_deltas/tier_3/hallway/room/enchanter"
+    ],
+    "dungeon/profile/cd2249e0e653dfb3": [
+      "dungeon/profile/nether_fortress/tier_5/hallway/end/large",
+      "dungeon/profile/nether_fortress/tier_5/hallway/end/small"
+    ],
+    "dungeon/profile/cd417960e776c123": [
+      "dungeon/profile/sculk/tier_1/hallway/end/medium"
+    ],
     "dungeon/profile/cd60e962ee4da3ad": [
       "dungeon/profile/lush/tier_3/hallway/loot/large"
+    ],
+    "dungeon/profile/cd97567c6ea693da": [
+      "dungeon/profile/copper/tier_3/hallway/end/medium"
     ],
     "dungeon/profile/cda69be412fef86a": [
       "dungeon/profile/end_stone/tier_3/hallway/loot/small"
@@ -2735,11 +4617,30 @@
       "dungeon/profile/bastion/hallway/room/staircase_diagonal_down",
       "dungeon/profile/bastion/hallway/room/staircase_spiral_down"
     ],
+    "dungeon/profile/ce3b48af77ee3de5": [
+      "dungeon/profile/lush/tier_5/hallway/loot/small"
+    ],
+    "dungeon/profile/ce5efbf2b1ce6637": [
+      "dungeon/profile/nether_wastes/tier_2/hallway/loot/small"
+    ],
+    "dungeon/profile/ce7c7bebe223ecce": [
+      "dungeon/profile/basalt_deltas/tier_4/hallway/loot/small"
+    ],
+    "dungeon/profile/cf70ee26d8337012": [
+      "dungeon/profile/sculk/tier_1/hallway/loot/large"
+    ],
+    "dungeon/profile/cfbedffdf89acd4f": [
+      "dungeon/profile/crimson_forest/tier_2/hallway/end/medium"
+    ],
     "dungeon/profile/cfd012c5b26eebb4": [
       "dungeon/profile/nether_fortress/tier_3/hallway/room/armorsmith",
       "dungeon/profile/nether_fortress/tier_3/hallway/room/spawner_corridor",
       "dungeon/profile/nether_fortress/tier_3/hallway/room/toolsmith",
       "dungeon/profile/nether_fortress/tier_3/hallway/room/weaponsmith"
+    ],
+    "dungeon/profile/cfd13cce23a9337c": [
+      "dungeon/profile/frozen/tier_4/hallway/end/large",
+      "dungeon/profile/frozen/tier_4/hallway/end/small"
     ],
     "dungeon/profile/cfdcae09c954f2d6": [
       "dungeon/profile/basalt_deltas/tier_5/hallway/end/large",
@@ -2748,6 +4649,9 @@
     "dungeon/profile/d0262062d04082e7": [
       "dungeon/profile/deepslate/tier_2/hallway/end/large",
       "dungeon/profile/deepslate/tier_2/hallway/end/small"
+    ],
+    "dungeon/profile/d0272c1044479bfb": [
+      "dungeon/profile/lush/tier_1/hallway/loot/medium"
     ],
     "dungeon/profile/d02997c89c29349e": [
       "dungeon/profile/crimson_forest/tier_3/hallway/room/armorsmith",
@@ -2762,8 +4666,21 @@
       "dungeon/profile/crimson_forest/tier_5/hallway/end/large",
       "dungeon/profile/crimson_forest/tier_5/hallway/end/small"
     ],
+    "dungeon/profile/d0c3c242a52bea2a": [
+      "dungeon/profile/warped_forest/tier_3/hallway/end/medium"
+    ],
+    "dungeon/profile/d0ec0b4b4b8a0b52": [
+      "dungeon/profile/frozen/tier_2/hallway/loot/small"
+    ],
+    "dungeon/profile/d15915fd31127579": [
+      "dungeon/profile/nether_wastes/tier_2/hallway/end/medium"
+    ],
     "dungeon/profile/d17906d88c74c601": [
       "dungeon/profile/frozen/tier_1/hallway/trap/negative_potions"
+    ],
+    "dungeon/profile/d18c8bce5dc94197": [
+      "dungeon/profile/nether_fortress/tier_1/hallway/end/large",
+      "dungeon/profile/nether_fortress/tier_1/hallway/end/small"
     ],
     "dungeon/profile/d1b8568bd4e2d216": [
       "dungeon/profile/desert_tomb/tier_3/hallway/loot/small"
@@ -2783,21 +4700,54 @@
     "dungeon/profile/d2ae45b6a075894f": [
       "dungeon/profile/amethyst_geode/tier_4/hallway/loot/medium"
     ],
+    "dungeon/profile/d2aeffdfc24334a7": [
+      "dungeon/profile/cobblestone/tier_5/hallway/loot/large"
+    ],
     "dungeon/profile/d2f35f9d4d2381ce": [
       "dungeon/profile/basalt_deltas/tier_2/hallway/loot/medium"
+    ],
+    "dungeon/profile/d30312ba2752bd8e": [
+      "dungeon/profile/copper/tier_2/hallway/loot/small"
+    ],
+    "dungeon/profile/d3237043880cb1fb": [
+      "dungeon/profile/frozen/tier_1/hallway/room/armorsmith",
+      "dungeon/profile/frozen/tier_1/hallway/room/spawner_corridor",
+      "dungeon/profile/frozen/tier_1/hallway/room/toolsmith",
+      "dungeon/profile/frozen/tier_1/hallway/room/weaponsmith"
     ],
     "dungeon/profile/d32717ba9e3ea30b": [
       "dungeon/profile/lush/tier_2/hallway/end/large",
       "dungeon/profile/lush/tier_2/hallway/end/small"
     ],
+    "dungeon/profile/d33f55bb43d06ffd": [
+      "dungeon/profile/cobblestone/tier_4/hallway/loot/large"
+    ],
     "dungeon/profile/d35c9e459d2b157c": [
       "dungeon/profile/ocean_ruin/tier_5/hallway/room/enchanter"
+    ],
+    "dungeon/profile/d360342724e8e7ec": [
+      "dungeon/profile/amethyst_geode/tier_3/hallway/end/medium"
+    ],
+    "dungeon/profile/d36aba3ec0d788aa": [
+      "dungeon/profile/desert_tomb/tier_3/hallway/end/medium"
+    ],
+    "dungeon/profile/d3715546b03d97eb": [
+      "dungeon/profile/warped_forest/tier_4/hallway/loot/small"
     ],
     "dungeon/profile/d3828dbd902e94c8": [
       "dungeon/profile/bastion/tier_2/hallway/loot/large"
     ],
     "dungeon/profile/d3c0a3201a914dc3": [
       "dungeon/profile/sculk/tier_3/start"
+    ],
+    "dungeon/profile/d3edb09d328b889e": [
+      "dungeon/profile/end_stone/tier_4/hallway/end/medium"
+    ],
+    "dungeon/profile/d40dd7ee04a65655": [
+      "dungeon/profile/dripstone/tier_1/hallway/loot/large"
+    ],
+    "dungeon/profile/d44d80a70bdad681": [
+      "dungeon/profile/nether_wastes/tier_3/hallway/room/enchanter"
     ],
     "dungeon/profile/d457ceba535cbfd1": [
       "dungeon/profile/amethyst_geode/tier_3/hallway/room/armorsmith",
@@ -2818,6 +4768,25 @@
     "dungeon/profile/d53615f8d07c2a98": [
       "dungeon/profile/dripstone/tier_5/start"
     ],
+    "dungeon/profile/d5486bc14a4ebf01": [
+      "dungeon/profile/frozen/hallway/large",
+      "dungeon/profile/frozen/hallway/medium",
+      "dungeon/profile/frozen/hallway/small",
+      "dungeon/profile/frozen/hallway/trap/dripstone"
+    ],
+    "dungeon/profile/d54dc77b9eeb2620": [
+      "dungeon/profile/amethyst_geode/tier_2/hallway/end/medium"
+    ],
+    "dungeon/profile/d55932ecfc6d91df": [
+      "dungeon/profile/amethyst_geode/tier_5/hallway/room/enchanter"
+    ],
+    "dungeon/profile/d574542b5e7763e1": [
+      "dungeon/profile/stronghold/tier_3/hallway/end/large",
+      "dungeon/profile/stronghold/tier_3/hallway/end/small"
+    ],
+    "dungeon/profile/d5bb93bb4a7e186d": [
+      "dungeon/profile/nether_wastes/tier_4/hallway/end/medium"
+    ],
     "dungeon/profile/d5c3ef927173c052": [
       "dungeon/profile/end_city/tier_5/start"
     ],
@@ -2826,6 +4795,12 @@
     ],
     "dungeon/profile/d62d62b34c3b48e5": [
       "dungeon/profile/dripstone/tier_5/hallway/room/enchanter"
+    ],
+    "dungeon/profile/d64675e3a659f558": [
+      "dungeon/profile/end_stone/tier_4/hallway/loot/medium"
+    ],
+    "dungeon/profile/d6625058c173b976": [
+      "dungeon/profile/crimson_forest/tier_2/hallway/room/enchanter"
     ],
     "dungeon/profile/d6772f94e30a7788": [
       "dungeon/profile/amethyst_geode/tier_1/hallway/loot/small"
@@ -2837,6 +4812,9 @@
       "dungeon/profile/soul_sand_valley/hallway/room/staircase_diagonal_down",
       "dungeon/profile/soul_sand_valley/hallway/room/staircase_spiral_down"
     ],
+    "dungeon/profile/d71359ae66c331c8": [
+      "dungeon/profile/bastion/tier_3/hallway/room/enchanter"
+    ],
     "dungeon/profile/d76247acfb5e2e9f": [
       "dungeon/profile/frozen/tier_5/hallway/end/medium"
     ],
@@ -2845,6 +4823,9 @@
     ],
     "dungeon/profile/d7a14c7f28b70d40": [
       "dungeon/profile/nether_wastes/tier_5/hallway/trap/negative_potions"
+    ],
+    "dungeon/profile/d7aca8135a1d449e": [
+      "dungeon/profile/sculk/tier_1/hallway/loot/small"
     ],
     "dungeon/profile/d7e738524d831593": [
       "dungeon/profile/nether_fortress/tier_1/hallway/room/armorsmith",
@@ -2859,6 +4840,9 @@
     "dungeon/profile/d8475e59bd886693": [
       "dungeon/profile/soul_sand_valley/tier_5/hallway/end/large",
       "dungeon/profile/soul_sand_valley/tier_5/hallway/end/small"
+    ],
+    "dungeon/profile/d86faff24f78963d": [
+      "dungeon/profile/nether_wastes/tier_5/hallway/loot/small"
     ],
     "dungeon/profile/d88e2650da054564": [
       "dungeon/profile/warped_forest/tier_3/hallway/loot/small"
@@ -2875,6 +4859,9 @@
     "dungeon/profile/d91793f61a70ba89": [
       "dungeon/profile/desert_tomb/tier_1/hallway/loot/large"
     ],
+    "dungeon/profile/d91826ebc6be232e": [
+      "dungeon/profile/bastion/tier_1/hallway/loot/medium"
+    ],
     "dungeon/profile/d91ae7754137bee9": [
       "dungeon/profile/end_city/tier_4/hallway/loot/small"
     ],
@@ -2884,8 +4871,14 @@
     "dungeon/profile/d974635dbc4b2d6c": [
       "dungeon/profile/nether_fortress/tier_3/start"
     ],
+    "dungeon/profile/d97b3b63fd0016b3": [
+      "dungeon/profile/nether_wastes/tier_2/hallway/room/enchanter"
+    ],
     "dungeon/profile/d9b802fd20412e7c": [
       "dungeon/profile/warped_forest/tier_5/hallway/loot/medium"
+    ],
+    "dungeon/profile/d9bec0514f5a2294": [
+      "dungeon/profile/end_stone/tier_3/hallway/loot/small"
     ],
     "dungeon/profile/d9d6114bcdf6e39b": [
       "dungeon/profile/desert_tomb/tier_5/hallway/loot/large"
@@ -2894,14 +4887,33 @@
       "dungeon/profile/warped_forest/tier_3/hallway/end/large",
       "dungeon/profile/warped_forest/tier_3/hallway/end/small"
     ],
+    "dungeon/profile/da812cdd455754bb": [
+      "dungeon/profile/deepslate/tier_1/hallway/loot/large"
+    ],
     "dungeon/profile/daa5386f9ad392b0": [
       "dungeon/profile/crimson_forest/tier_3/hallway/room/enchanter"
+    ],
+    "dungeon/profile/dac19dc00f12e78f": [
+      "dungeon/profile/frozen/tier_5/hallway/end/medium"
     ],
     "dungeon/profile/dae0794385139f84": [
       "dungeon/profile/ocean_ruin/tier_4/hallway/trap/negative_potions"
     ],
     "dungeon/profile/db3bf93a791094ba": [
       "dungeon/profile/cobblestone/tier_4/hallway/loot/medium"
+    ],
+    "dungeon/profile/db49d3f9b2023463": [
+      "dungeon/profile/desert_tomb/tier_4/hallway/loot/large"
+    ],
+    "dungeon/profile/db7f836491e86672": [
+      "dungeon/profile/desert_tomb/tier_2/hallway/end/large",
+      "dungeon/profile/desert_tomb/tier_2/hallway/end/small"
+    ],
+    "dungeon/profile/dbb860f390622f91": [
+      "dungeon/profile/nether_wastes/tier_5/hallway/trap/negative_potions"
+    ],
+    "dungeon/profile/dbc601a341823495": [
+      "dungeon/profile/sculk/tier_5/hallway/end/medium"
     ],
     "dungeon/profile/dbca4fecbf7dc1ff": [
       "dungeon/profile/dripstone/tier_2/hallway/loot/medium"
@@ -2912,6 +4924,17 @@
     "dungeon/profile/dc0ba79381a064f7": [
       "dungeon/profile/end_stone/tier_4/hallway/end/medium"
     ],
+    "dungeon/profile/dc19c4aa9c2de0bc": [
+      "dungeon/profile/end_stone/tier_2/hallway/end/large",
+      "dungeon/profile/end_stone/tier_2/hallway/end/small"
+    ],
+    "dungeon/profile/dc8074421070ebcf": [
+      "dungeon/profile/nether_wastes/tier_4/start"
+    ],
+    "dungeon/profile/dc940d51addf8561": [
+      "dungeon/profile/crimson_forest/tier_3/hallway/end/large",
+      "dungeon/profile/crimson_forest/tier_3/hallway/end/small"
+    ],
     "dungeon/profile/dcb5867b73efd583": [
       "dungeon/profile/bastion/tier_2/hallway/room/enchanter"
     ],
@@ -2919,11 +4942,21 @@
       "dungeon/profile/stronghold/tier_3/hallway/end/large",
       "dungeon/profile/stronghold/tier_3/hallway/end/small"
     ],
+    "dungeon/profile/dd1824a0769d57e2": [
+      "dungeon/profile/lush/tier_1/hallway/end/large",
+      "dungeon/profile/lush/tier_1/hallway/end/small"
+    ],
     "dungeon/profile/dd19cee86750bc51": [
       "dungeon/profile/soul_sand_valley/tier_1/hallway/trap/negative_potions"
     ],
+    "dungeon/profile/dd292b7002f06d52": [
+      "dungeon/profile/ocean_ruin/tier_5/hallway/room/enchanter"
+    ],
     "dungeon/profile/dd2ccd2430d63616": [
       "dungeon/profile/nether_wastes/tier_3/hallway/loot/small"
+    ],
+    "dungeon/profile/dd47b7b458080094": [
+      "dungeon/profile/end_stone/hallway/trap/spawners"
     ],
     "dungeon/profile/dd487ae5d2e5293b": [
       "dungeon/profile/warped_forest/tier_3/hallway/loot/large"
@@ -2934,6 +4967,21 @@
     ],
     "dungeon/profile/dd619f909c99c785": [
       "dungeon/profile/sculk/tier_4/hallway/loot/large"
+    ],
+    "dungeon/profile/dd8788a26f345f80": [
+      "dungeon/profile/sculk/tier_2/hallway/room/enchanter"
+    ],
+    "dungeon/profile/dd8aa1a2a5ef71da": [
+      "dungeon/profile/warped_forest/tier_5/hallway/loot/small"
+    ],
+    "dungeon/profile/dd97cb47f10697a7": [
+      "dungeon/profile/lush/tier_1/hallway/loot/small"
+    ],
+    "dungeon/profile/dd9fd346111ddf90": [
+      "dungeon/profile/crimson_forest/tier_4/hallway/loot/large"
+    ],
+    "dungeon/profile/de16be6a62aad470": [
+      "dungeon/profile/lush/tier_4/hallway/end/medium"
     ],
     "dungeon/profile/de8b73ea8557539f": [
       "dungeon/profile/stronghold/tier_3/hallway/room/enchanter"
@@ -2969,6 +5017,12 @@
     "dungeon/profile/dfe5c8f03020079d": [
       "dungeon/profile/amethyst_geode/tier_5/hallway/loot/small"
     ],
+    "dungeon/profile/dfe96e3494cbe34f": [
+      "dungeon/profile/stronghold/hallway/trap/spawners"
+    ],
+    "dungeon/profile/dfe9d3a676992c37": [
+      "dungeon/profile/copper/tier_1/hallway/loot/medium"
+    ],
     "dungeon/profile/e0175855459f1d01": [
       "dungeon/profile/ocean_ruin/tier_2/hallway/room/enchanter"
     ],
@@ -2990,6 +5044,9 @@
       "dungeon/profile/bastion/tier_1/hallway/room/toolsmith",
       "dungeon/profile/bastion/tier_1/hallway/room/weaponsmith"
     ],
+    "dungeon/profile/e07aecd7708a5693": [
+      "dungeon/profile/soul_sand_valley/tier_2/hallway/end/medium"
+    ],
     "dungeon/profile/e0aec678772da401": [
       "dungeon/profile/deepslate/tier_4/hallway/end/large",
       "dungeon/profile/deepslate/tier_4/hallway/end/small"
@@ -2999,6 +5056,9 @@
     ],
     "dungeon/profile/e0f5fcf39bddc725": [
       "dungeon/profile/basalt_deltas/tier_4/hallway/loot/large"
+    ],
+    "dungeon/profile/e10afa67446168ba": [
+      "dungeon/profile/nether_wastes/tier_1/hallway/end/medium"
     ],
     "dungeon/profile/e13018dcc05abc15": [
       "dungeon/profile/end_stone/tier_4/hallway/loot/large"
@@ -3012,8 +5072,15 @@
     "dungeon/profile/e222e1592e74611d": [
       "dungeon/profile/basalt_deltas/tier_1/hallway/loot/small"
     ],
+    "dungeon/profile/e2749af5a6050ed8": [
+      "dungeon/profile/end_stone/tier_2/hallway/end/medium"
+    ],
     "dungeon/profile/e278a87f8abcb3d9": [
       "dungeon/profile/basalt_deltas/tier_5/hallway/room/enchanter"
+    ],
+    "dungeon/profile/e2838fb2de3a7415": [
+      "dungeon/profile/lush/tier_4/hallway/end/large",
+      "dungeon/profile/lush/tier_4/hallway/end/small"
     ],
     "dungeon/profile/e29beb97948b496f": [
       "dungeon/profile/basalt_deltas/hallway/trap/spawners"
@@ -3045,17 +5112,36 @@
     "dungeon/profile/e3ee762513900a3d": [
       "dungeon/profile/basalt_deltas/tier_3/hallway/loot/small"
     ],
+    "dungeon/profile/e46840456a0da465": [
+      "dungeon/profile/nether_fortress/tier_5/hallway/room/enchanter"
+    ],
     "dungeon/profile/e4737a55fbcfe22e": [
       "dungeon/profile/ocean_ruin/tier_4/hallway/room/armorsmith",
       "dungeon/profile/ocean_ruin/tier_4/hallway/room/spawner_corridor",
       "dungeon/profile/ocean_ruin/tier_4/hallway/room/toolsmith",
       "dungeon/profile/ocean_ruin/tier_4/hallway/room/weaponsmith"
     ],
+    "dungeon/profile/e4a07da2eeb6f446": [
+      "dungeon/profile/bastion/tier_3/hallway/end/large",
+      "dungeon/profile/bastion/tier_3/hallway/end/small"
+    ],
     "dungeon/profile/e4ac0fa6a6402f5e": [
       "dungeon/profile/nether_wastes/tier_1/hallway/loot/small"
     ],
     "dungeon/profile/e4bbc27deb857733": [
       "dungeon/profile/deepslate/tier_1/hallway/loot/medium"
+    ],
+    "dungeon/profile/e4c4543d6d46511f": [
+      "dungeon/profile/nether_fortress/tier_2/hallway/loot/large"
+    ],
+    "dungeon/profile/e4cf6dff6ba73a5a": [
+      "dungeon/profile/bastion/tier_2/hallway/room/enchanter"
+    ],
+    "dungeon/profile/e4d5a076a442a6f0": [
+      "dungeon/profile/dripstone/tier_4/hallway/loot/small"
+    ],
+    "dungeon/profile/e5121d3ff9ce1ce5": [
+      "dungeon/profile/nether_wastes/tier_1/hallway/trap/negative_potions"
     ],
     "dungeon/profile/e51f080c7cd1d987": [
       "dungeon/profile/copper/tier_4/hallway/loot/large"
@@ -3073,8 +5159,15 @@
     "dungeon/profile/e59c57987c42dea0": [
       "dungeon/profile/end_city/tier_1/hallway/trap/negative_potions"
     ],
+    "dungeon/profile/e5b3697162a1a23c": [
+      "dungeon/profile/ocean_ruin/tier_5/hallway/loot/large"
+    ],
     "dungeon/profile/e5be309efd5b12b5": [
       "dungeon/profile/frozen/tier_2/start"
+    ],
+    "dungeon/profile/e6216854617d66ba": [
+      "dungeon/profile/nether_wastes/tier_3/hallway/end/large",
+      "dungeon/profile/nether_wastes/tier_3/hallway/end/small"
     ],
     "dungeon/profile/e65cd72a2767fc42": [
       "dungeon/profile/frozen/tier_3/hallway/loot/small"
@@ -3085,6 +5178,12 @@
       "dungeon/profile/deepslate/tier_1/hallway/room/toolsmith",
       "dungeon/profile/deepslate/tier_1/hallway/room/weaponsmith"
     ],
+    "dungeon/profile/e6c4604e1f8a82f3": [
+      "dungeon/profile/bastion/tier_2/hallway/end/medium"
+    ],
+    "dungeon/profile/e6e6481897995428": [
+      "dungeon/profile/nether_fortress/tier_3/hallway/loot/medium"
+    ],
     "dungeon/profile/e70972dc8eb18703": [
       "dungeon/profile/end_stone/hallway/trap/spawners"
     ],
@@ -3092,8 +5191,14 @@
       "dungeon/profile/ocean_ruin/tier_1/hallway/end/large",
       "dungeon/profile/ocean_ruin/tier_1/hallway/end/small"
     ],
+    "dungeon/profile/e7655baf0f7fdb35": [
+      "dungeon/profile/deepslate/tier_3/hallway/loot/large"
+    ],
     "dungeon/profile/e77c41e21006c085": [
       "dungeon/profile/nether_fortress/tier_1/hallway/end/medium"
+    ],
+    "dungeon/profile/e84aab057fa405a4": [
+      "dungeon/profile/warped_forest/tier_2/hallway/loot/large"
     ],
     "dungeon/profile/e880d2833e5463af": [
       "dungeon/profile/nether_fortress/tier_2/hallway/end/medium"
@@ -3101,11 +5206,28 @@
     "dungeon/profile/e8911dd15c915612": [
       "dungeon/profile/sculk/tier_3/hallway/end/medium"
     ],
+    "dungeon/profile/e8eb77e2b7f73942": [
+      "dungeon/profile/end_city/tier_4/hallway/loot/large"
+    ],
+    "dungeon/profile/e932dcdbbdbaf65c": [
+      "dungeon/profile/cobblestone/tier_1/hallway/end/large",
+      "dungeon/profile/cobblestone/tier_1/hallway/end/small"
+    ],
+    "dungeon/profile/e9d7c37195f9d056": [
+      "dungeon/profile/frozen/tier_4/hallway/trap/negative_potions"
+    ],
     "dungeon/profile/e9fa278594c0b63f": [
       "dungeon/profile/crimson_forest/tier_5/hallway/room/armorsmith",
       "dungeon/profile/crimson_forest/tier_5/hallway/room/spawner_corridor",
       "dungeon/profile/crimson_forest/tier_5/hallway/room/toolsmith",
       "dungeon/profile/crimson_forest/tier_5/hallway/room/weaponsmith"
+    ],
+    "dungeon/profile/ea063e368ce72a79": [
+      "dungeon/profile/cobblestone/tier_4/hallway/end/large",
+      "dungeon/profile/cobblestone/tier_4/hallway/end/small"
+    ],
+    "dungeon/profile/ea2bddbbea35d0e8": [
+      "dungeon/profile/dripstone/tier_1/hallway/room/enchanter"
     ],
     "dungeon/profile/ea924cc466d17e0b": [
       "dungeon/profile/end_stone/tier_5/hallway/room/enchanter"
@@ -3117,6 +5239,15 @@
     "dungeon/profile/eacb820f2a9483db": [
       "dungeon/profile/nether_wastes/tier_2/hallway/trap/negative_potions"
     ],
+    "dungeon/profile/eb02695fdbfb6507": [
+      "dungeon/profile/copper/tier_2/hallway/end/medium"
+    ],
+    "dungeon/profile/eb07bffc9b058f72": [
+      "dungeon/profile/warped_forest/tier_4/hallway/room/enchanter"
+    ],
+    "dungeon/profile/eb1d9ddc095b7de0": [
+      "dungeon/profile/cobblestone/hallway/trap/spawners"
+    ],
     "dungeon/profile/eb28fb86e6b82396": [
       "dungeon/profile/ocean_ruin/tier_2/hallway/end/medium"
     ],
@@ -3126,8 +5257,15 @@
       "dungeon/profile/deepslate/tier_4/hallway/room/toolsmith",
       "dungeon/profile/deepslate/tier_4/hallway/room/weaponsmith"
     ],
+    "dungeon/profile/eb5b4c491a39c1cf": [
+      "dungeon/profile/bastion/tier_5/hallway/end/large",
+      "dungeon/profile/bastion/tier_5/hallway/end/small"
+    ],
     "dungeon/profile/eb8c6da56d622f7e": [
       "dungeon/profile/lush/tier_4/hallway/end/medium"
+    ],
+    "dungeon/profile/eb93e18bdc2f7d06": [
+      "dungeon/profile/stronghold/tier_4/hallway/room/enchanter"
     ],
     "dungeon/profile/ebd60b3e71acf39f": [
       "dungeon/profile/nether_fortress/tier_4/hallway/end/large",
@@ -3139,14 +5277,46 @@
       "dungeon/profile/frozen/hallway/small",
       "dungeon/profile/frozen/hallway/trap/dripstone"
     ],
+    "dungeon/profile/ec1e9dc165142f88": [
+      "dungeon/profile/end_stone/tier_2/hallway/room/enchanter"
+    ],
+    "dungeon/profile/ec96dcfdcb1635d9": [
+      "dungeon/profile/nether_fortress/tier_4/hallway/end/large",
+      "dungeon/profile/nether_fortress/tier_4/hallway/end/small"
+    ],
+    "dungeon/profile/eca9656275c916ae": [
+      "dungeon/profile/cobblestone/tier_5/hallway/loot/medium"
+    ],
     "dungeon/profile/ed270d8c3705162b": [
       "dungeon/profile/amethyst_geode/tier_1/hallway/loot/medium"
+    ],
+    "dungeon/profile/ed5b868a90d53c94": [
+      "dungeon/profile/ocean_ruin/tier_2/hallway/room/enchanter"
+    ],
+    "dungeon/profile/ed67b38a33e5b10b": [
+      "dungeon/profile/warped_forest/tier_2/hallway/room/enchanter"
     ],
     "dungeon/profile/ee008af791cf6081": [
       "dungeon/profile/sculk/tier_4/hallway/loot/small"
     ],
     "dungeon/profile/ee05a425be5cedc8": [
       "dungeon/profile/soul_sand_valley/tier_1/hallway/room/enchanter"
+    ],
+    "dungeon/profile/ee08e023324a8d14": [
+      "dungeon/profile/sculk/tier_3/hallway/loot/medium"
+    ],
+    "dungeon/profile/ee0e578046649240": [
+      "dungeon/profile/deepslate/hallway/trap/spawners"
+    ],
+    "dungeon/profile/ee1c602807e9d1c5": [
+      "dungeon/profile/frozen/tier_3/hallway/room/enchanter"
+    ],
+    "dungeon/profile/ee22e31deb579711": [
+      "dungeon/profile/sculk/tier_3/hallway/end/large",
+      "dungeon/profile/sculk/tier_3/hallway/end/small"
+    ],
+    "dungeon/profile/ee2322afebb592ab": [
+      "dungeon/profile/dripstone/tier_1/hallway/end/medium"
     ],
     "dungeon/profile/ee251a9e039ecc06": [
       "dungeon/profile/ocean_ruin/tier_2/hallway/loot/small"
@@ -3157,8 +5327,17 @@
       "dungeon/profile/deepslate/tier_5/hallway/room/toolsmith",
       "dungeon/profile/deepslate/tier_5/hallway/room/weaponsmith"
     ],
+    "dungeon/profile/ee6248becc09bb57": [
+      "dungeon/profile/nether_wastes/hallway/trap/spawners"
+    ],
+    "dungeon/profile/ee816e0578587b91": [
+      "dungeon/profile/end_stone/tier_5/hallway/loot/large"
+    ],
     "dungeon/profile/eeb8d6fcfbc49f5e": [
       "dungeon/profile/stronghold/tier_1/hallway/trap/negative_potions"
+    ],
+    "dungeon/profile/eecd9c5235a7ced7": [
+      "dungeon/profile/sculk/tier_1/hallway/room/enchanter"
     ],
     "dungeon/profile/eed0db2dd4c0dfe4": [
       "dungeon/profile/soul_sand_valley/tier_3/hallway/end/medium"
@@ -3166,8 +5345,25 @@
     "dungeon/profile/ef0b518a279d1a8b": [
       "dungeon/profile/amethyst_geode/tier_2/start"
     ],
+    "dungeon/profile/ef2901051c569b77": [
+      "dungeon/profile/sculk/tier_1/hallway/loot/medium"
+    ],
     "dungeon/profile/ef3f245579895265": [
       "dungeon/profile/crimson_forest/tier_5/hallway/loot/medium"
+    ],
+    "dungeon/profile/ef766a8e5f1e192e": [
+      "dungeon/profile/ocean_ruin/tier_4/hallway/loot/small"
+    ],
+    "dungeon/profile/ef8e85fe8404d553": [
+      "dungeon/profile/soul_sand_valley/tier_3/hallway/end/large",
+      "dungeon/profile/soul_sand_valley/tier_3/hallway/end/small"
+    ],
+    "dungeon/profile/efc806a901ac1e16": [
+      "dungeon/profile/end_stone/tier_3/hallway/loot/medium"
+    ],
+    "dungeon/profile/eff2786d5b18a743": [
+      "dungeon/profile/dripstone/tier_3/hallway/end/large",
+      "dungeon/profile/dripstone/tier_3/hallway/end/small"
     ],
     "dungeon/profile/f04a8dbaaeaa3d38": [
       "dungeon/profile/copper/tier_3/hallway/loot/large"
@@ -3181,14 +5377,29 @@
     "dungeon/profile/f0ea979f52b53c58": [
       "dungeon/profile/nether_wastes/tier_4/hallway/trap/negative_potions"
     ],
+    "dungeon/profile/f0f089debd8938fa": [
+      "dungeon/profile/nether_wastes/hallway/large",
+      "dungeon/profile/nether_wastes/hallway/medium",
+      "dungeon/profile/nether_wastes/hallway/small",
+      "dungeon/profile/nether_wastes/hallway/trap/lava"
+    ],
     "dungeon/profile/f10bf8d496f66fff": [
       "dungeon/profile/dripstone/tier_4/hallway/end/medium"
     ],
     "dungeon/profile/f1804a268f9deeeb": [
       "dungeon/profile/end_stone/tier_2/hallway/loot/large"
     ],
+    "dungeon/profile/f19d3df721a02fc2": [
+      "dungeon/profile/nether_fortress/tier_2/hallway/end/medium"
+    ],
+    "dungeon/profile/f1a4964aefc6f75e": [
+      "dungeon/profile/end_city/tier_2/hallway/room/enchanter"
+    ],
     "dungeon/profile/f28a8719f70a0789": [
       "dungeon/profile/warped_forest/tier_4/hallway/loot/medium"
+    ],
+    "dungeon/profile/f2a47484501756f1": [
+      "dungeon/profile/desert_tomb/tier_5/hallway/end/medium"
     ],
     "dungeon/profile/f2baa82883591314": [
       "dungeon/profile/desert_tomb/tier_1/hallway/trap/negative_potions"
@@ -3196,14 +5407,24 @@
     "dungeon/profile/f31c723ee1d84c11": [
       "dungeon/profile/end_city/tier_5/hallway/end/medium"
     ],
+    "dungeon/profile/f36cc673c4a166ee": [
+      "dungeon/profile/basalt_deltas/tier_2/hallway/end/medium"
+    ],
     "dungeon/profile/f3a3cf8401ffe624": [
       "dungeon/profile/crimson_forest/tier_1/hallway/room/armorsmith",
       "dungeon/profile/crimson_forest/tier_1/hallway/room/spawner_corridor",
       "dungeon/profile/crimson_forest/tier_1/hallway/room/toolsmith",
       "dungeon/profile/crimson_forest/tier_1/hallway/room/weaponsmith"
     ],
+    "dungeon/profile/f3c1e39513a532fb": [
+      "dungeon/profile/desert_tomb/tier_1/hallway/end/large",
+      "dungeon/profile/desert_tomb/tier_1/hallway/end/small"
+    ],
     "dungeon/profile/f3c7ed3436d3b4ae": [
       "dungeon/profile/ocean_ruin/tier_1/hallway/loot/small"
+    ],
+    "dungeon/profile/f3d4294d31a75261": [
+      "dungeon/profile/frozen/tier_3/hallway/loot/medium"
     ],
     "dungeon/profile/f3ec82a947d1c3fb": [
       "dungeon/profile/end_stone/hallway/room/staircase_diagonal_down",
@@ -3212,8 +5433,18 @@
     "dungeon/profile/f3f1b494f1bc5503": [
       "dungeon/profile/amethyst_geode/tier_3/hallway/end/medium"
     ],
+    "dungeon/profile/f437c654d2e2bbfa": [
+      "dungeon/profile/crimson_forest/tier_3/hallway/end/medium"
+    ],
+    "dungeon/profile/f43d51d5bf1cba60": [
+      "dungeon/profile/soul_sand_valley/tier_5/hallway/end/large",
+      "dungeon/profile/soul_sand_valley/tier_5/hallway/end/small"
+    ],
     "dungeon/profile/f459ad4de5f564bd": [
       "dungeon/profile/end_city/tier_4/hallway/room/enchanter"
+    ],
+    "dungeon/profile/f4c8e12f55f9f952": [
+      "dungeon/profile/end_stone/tier_2/hallway/loot/large"
     ],
     "dungeon/profile/f4cd1bb1bdc0fe91": [
       "dungeon/profile/nether_wastes/tier_5/hallway/loot/large"
@@ -3223,6 +5454,9 @@
     ],
     "dungeon/profile/f4e843b1a56f4e59": [
       "dungeon/profile/deepslate/tier_3/hallway/trap/negative_potions"
+    ],
+    "dungeon/profile/f4ff4f45f9275b75": [
+      "dungeon/profile/desert_tomb/tier_1/hallway/loot/small"
     ],
     "dungeon/profile/f506a4761bd12541": [
       "dungeon/profile/dripstone/tier_3/start"
@@ -3236,6 +5470,9 @@
     "dungeon/profile/f606ce5b6132597d": [
       "dungeon/profile/nether_fortress/tier_4/hallway/loot/small"
     ],
+    "dungeon/profile/f631e392d9d16d68": [
+      "dungeon/profile/basalt_deltas/tier_5/hallway/room/enchanter"
+    ],
     "dungeon/profile/f653470e39568b0d": [
       "dungeon/profile/dripstone/tier_5/hallway/trap/negative_potions"
     ],
@@ -3246,14 +5483,27 @@
       "dungeon/profile/soul_sand_valley/tier_2/hallway/end/large",
       "dungeon/profile/soul_sand_valley/tier_2/hallway/end/small"
     ],
+    "dungeon/profile/f6d0c282b373880f": [
+      "dungeon/profile/frozen/tier_2/hallway/room/enchanter"
+    ],
+    "dungeon/profile/f7113a4f41c0b60f": [
+      "dungeon/profile/stronghold/tier_3/hallway/room/enchanter"
+    ],
     "dungeon/profile/f74a69cc2b8d5b39": [
       "dungeon/profile/nether_wastes/tier_3/hallway/trap/negative_potions"
     ],
     "dungeon/profile/f75a10da91d339c7": [
       "dungeon/profile/cobblestone/tier_2/hallway/loot/small"
     ],
+    "dungeon/profile/f77353cebd921dd4": [
+      "dungeon/profile/sculk/tier_1/hallway/end/large",
+      "dungeon/profile/sculk/tier_1/hallway/end/small"
+    ],
     "dungeon/profile/f7980225473f7bcc": [
       "dungeon/profile/lush/tier_5/hallway/loot/medium"
+    ],
+    "dungeon/profile/f7e10b5ee4566aed": [
+      "dungeon/profile/cobblestone/tier_2/hallway/end/medium"
     ],
     "dungeon/profile/f7ec87d86790062c": [
       "dungeon/profile/soul_sand_valley/tier_5/hallway/room/enchanter"
@@ -3267,6 +5517,14 @@
     ],
     "dungeon/profile/f8cbe51577bec9f4": [
       "dungeon/profile/dripstone/tier_3/hallway/loot/small"
+    ],
+    "dungeon/profile/f900b1dc185be752": [
+      "dungeon/profile/basalt_deltas/tier_2/hallway/end/large",
+      "dungeon/profile/basalt_deltas/tier_2/hallway/end/small"
+    ],
+    "dungeon/profile/f939e1772b09f1d5": [
+      "dungeon/profile/end_stone/tier_1/hallway/end/large",
+      "dungeon/profile/end_stone/tier_1/hallway/end/small"
     ],
     "dungeon/profile/f93da95a553e41b4": [
       "dungeon/profile/desert_tomb/tier_1/hallway/room/enchanter"
@@ -3289,8 +5547,14 @@
     "dungeon/profile/f9becaee6ffd2d81": [
       "dungeon/profile/nether_fortress/tier_1/hallway/loot/small"
     ],
+    "dungeon/profile/f9fc721fc3ad3b59": [
+      "dungeon/profile/sculk/tier_2/hallway/loot/large"
+    ],
     "dungeon/profile/fa4c906eaa61ff36": [
       "dungeon/profile/amethyst_geode/tier_5/hallway/room/enchanter"
+    ],
+    "dungeon/profile/fa4e3d880af4cab3": [
+      "dungeon/profile/frozen/tier_4/hallway/loot/large"
     ],
     "dungeon/profile/fa88954fdf4f8975": [
       "dungeon/profile/nether_wastes/tier_4/hallway/loot/medium"
@@ -3317,6 +5581,12 @@
       "dungeon/profile/dripstone/tier_1/hallway/room/toolsmith",
       "dungeon/profile/dripstone/tier_1/hallway/room/weaponsmith"
     ],
+    "dungeon/profile/fbf1cc19b5ae4610": [
+      "dungeon/profile/deepslate/tier_2/hallway/room/enchanter"
+    ],
+    "dungeon/profile/fc0abc69b412a5b4": [
+      "dungeon/profile/frozen/tier_3/hallway/loot/small"
+    ],
     "dungeon/profile/fc13dad07ef16373": [
       "dungeon/profile/bastion/tier_2/hallway/room/armorsmith",
       "dungeon/profile/bastion/tier_2/hallway/room/spawner_corridor",
@@ -3329,12 +5599,25 @@
       "dungeon/profile/copper/hallway/small",
       "dungeon/profile/copper/hallway/trap/dripstone"
     ],
+    "dungeon/profile/fc2b26ae40eed923": [
+      "dungeon/profile/frozen/tier_1/hallway/end/medium"
+    ],
+    "dungeon/profile/fc551f9d9a23d482": [
+      "dungeon/profile/bastion/tier_3/hallway/end/medium"
+    ],
+    "dungeon/profile/fc5ea98b20874c87": [
+      "dungeon/profile/basalt_deltas/tier_1/hallway/end/large",
+      "dungeon/profile/basalt_deltas/tier_1/hallway/end/small"
+    ],
     "dungeon/profile/fc8bea36ab45fc8c": [
       "dungeon/profile/bastion/tier_3/hallway/end/large",
       "dungeon/profile/bastion/tier_3/hallway/end/small"
     ],
     "dungeon/profile/fc8ca6f294491c3f": [
       "dungeon/profile/end_city/tier_5/hallway/trap/negative_potions"
+    ],
+    "dungeon/profile/fc9d44cb392c1776": [
+      "dungeon/profile/desert_tomb/tier_2/hallway/loot/large"
     ],
     "dungeon/profile/fcf3af069fffbcb8": [
       "dungeon/profile/amethyst_geode/tier_1/hallway/trap/negative_potions"
@@ -3351,6 +5634,9 @@
     "dungeon/profile/fdeeac456b99d5d6": [
       "dungeon/profile/nether_wastes/tier_2/hallway/loot/large"
     ],
+    "dungeon/profile/fe0259dc34f2f447": [
+      "dungeon/profile/end_stone/tier_3/hallway/room/enchanter"
+    ],
     "dungeon/profile/fe07dfd3ceab794d": [
       "dungeon/profile/crimson_forest/tier_4/start"
     ],
@@ -3363,9 +5649,16 @@
     "dungeon/profile/fe3040225d454f24": [
       "dungeon/profile/nether_fortress/tier_5/hallway/trap/negative_potions"
     ],
+    "dungeon/profile/fe3831476cf409be": [
+      "dungeon/profile/stronghold/tier_2/hallway/end/large",
+      "dungeon/profile/stronghold/tier_2/hallway/end/small"
+    ],
     "dungeon/profile/fe48727397819c8c": [
       "dungeon/profile/warped_forest/tier_2/hallway/end/large",
       "dungeon/profile/warped_forest/tier_2/hallway/end/small"
+    ],
+    "dungeon/profile/fe52eb124d071603": [
+      "dungeon/profile/basalt_deltas/tier_5/hallway/end/medium"
     ],
     "dungeon/profile/fea7a1964993cb0d": [
       "dungeon/profile/dripstone/tier_3/hallway/end/medium"
@@ -3376,6 +5669,9 @@
     "dungeon/profile/fee0d224f37965ba": [
       "dungeon/profile/amethyst_geode/tier_5/hallway/end/large",
       "dungeon/profile/amethyst_geode/tier_5/hallway/end/small"
+    ],
+    "dungeon/profile/ff52bae9f0d2d7b6": [
+      "dungeon/profile/sculk/tier_5/hallway/loot/small"
     ],
     "dungeon/profile/ff9d0a4535751e21": [
       "dungeon/profile/soul_sand_valley/tier_5/hallway/loot/medium"
@@ -3388,6 +5684,9 @@
     ],
     "dungeon/profile/ffc5f5617aa30f6b": [
       "dungeon/profile/amethyst_geode/tier_2/hallway/loot/large"
+    ],
+    "dungeon/profile/ffcdf5cb69a9f354": [
+      "dungeon/profile/cobblestone/tier_5/hallway/end/medium"
     ]
   }
 }

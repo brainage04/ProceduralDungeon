@@ -147,9 +147,12 @@ public class ProceduralDungeonGenerator extends FabricDynamicRegistryProvider {
      * list is missing ({@code PoolElementStructurePiece}, {@code PiecesContainer}), so a dungeon
      * generated before an id changed would lose every piece not yet placed. Up to 0f433eff the
      * template lists were named by a hash of their contents, which changed with every rule change;
-     * {@code legacy_processor_lists.json} maps each such id to the template lists that used it, and
-     * each old id gets the current list for those templates. Templates that shared an old id had
-     * the same rules, so the old id gets the rules of all their blocks.
+     * {@code legacy_processor_lists.json} maps each such id of every release that ran live to the
+     * template lists that used it ({@code tools/legacy-processor-lists.py} builds it from the
+     * releases' jars), and each old id gets the current list for those templates. Templates that
+     * shared an old id had the same rules, so the old id gets the rules of all their blocks and
+     * markers (before 0f433eff a hallway and the lava trap shared one list); only a theme or, for
+     * loot, a tier the users disagree on stops datagen.
      */
     private static void addLegacyProcessorLists(
             Entries entries, Set<String> generatedKeys, Map<String, TemplateList> templateLists) {
@@ -166,34 +169,44 @@ public class ProceduralDungeonGenerator extends FabricDynamicRegistryProvider {
                 }
                 users.add(user);
             }
+            if (users.isEmpty()) {
+                throw new IllegalStateException(
+                        "Legacy processor list %s maps to no template list"
+                                .formatted(entry.getKey()));
+            }
             TemplateList first = users.getFirst();
             Set<String> blocks = new HashSet<>();
+            boolean lootNbt = false;
+            boolean spawnerMarkers = false;
+            boolean smoothStone = false;
+            DungeonTier lootTier = null;
             for (TemplateList user : users) {
+                TemplateCapabilities capabilities = user.capabilities();
                 if (user.theme() != first.theme()
-                        || user.capabilities().hasLootNbt() != first.capabilities().hasLootNbt()
-                        || (first.capabilities().hasLootNbt() && user.tier() != first.tier())
-                        || user.capabilities().hasSpawnerMarkers()
-                                != first.capabilities().hasSpawnerMarkers()
-                        || user.capabilities().themesSmoothStone()
-                                != first.capabilities().themesSmoothStone()) {
+                        || (capabilities.hasLootNbt()
+                                && lootTier != null
+                                && user.tier() != lootTier)) {
                     throw new IllegalStateException(
-                            "Legacy processor list %s was shared by templates that differ in more than their blocks"
+                            "Legacy processor list %s was shared by templates of different themes or loot tiers"
                                     .formatted(entry.getKey()));
                 }
-                blocks.addAll(user.capabilities().paletteBlocks());
+                if (capabilities.hasLootNbt()) {
+                    lootTier = user.tier();
+                }
+                blocks.addAll(capabilities.paletteBlocks());
+                lootNbt |= capabilities.hasLootNbt();
+                spawnerMarkers |= capabilities.hasSpawnerMarkers();
+                smoothStone |= capabilities.themesSmoothStone();
             }
             addProcessorList(
                     entries,
                     generatedKeys,
                     entry.getKey(),
                     createFusedProcessorList(
-                            first.tier(),
+                            lootTier != null ? lootTier : first.tier(),
                             first.theme(),
                             new TemplateCapabilities(
-                                    Set.copyOf(blocks),
-                                    first.capabilities().hasLootNbt(),
-                                    first.capabilities().hasSpawnerMarkers(),
-                                    first.capabilities().themesSmoothStone())));
+                                    Set.copyOf(blocks), lootNbt, spawnerMarkers, smoothStone)));
         }
     }
 
