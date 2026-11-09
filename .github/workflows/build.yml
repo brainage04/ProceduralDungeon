@@ -1,24 +1,61 @@
-# Build and GameTest checks for pull requests and for pushes to master and the pd/next-* branches. Unit branches are
-# covered by the integrator's own gates, so a push to one starts no run.
+# A push to master or a pd/next-* branch, and a pull request, builds and runs the JUnit unit tests. The GameTests run
+# nightly on master, on release tags and on demand. Unit branches are covered by the integrator's own gates, so a push
+# to one starts no run.
 name: build
 
 on:
   pull_request:
   push:
     branches: [master, "pd/next-*"]
+    tags: ["v*"]
+  schedule:
+    # 16:17 UTC, night in Australia. Scheduled runs use master's workflow and test master's head.
+    - cron: "17 16 * * *"
   workflow_dispatch:
 
-# A newer push to the same branch cancels the older queued or running run.
+# A newer run of the same event on the same ref cancels the older queued or running one; a push does not cancel an
+# on-demand GameTest run of its branch.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
   contents: read
 
 jobs:
+  # Master moves only when a release lands, so a night whose master commit already passed a scheduled run runs nothing.
+  nightly:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+    outputs:
+      due: ${{ steps.check.outputs.due }}
+    steps:
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          passed="$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/build.yml/runs?event=schedule&status=success&head_sha=${GITHUB_SHA}" --jq '.total_count')"
+          if [ "${passed}" -gt 0 ]; then
+            echo "::notice::${GITHUB_SHA} already passed a scheduled run; nothing to test"
+            echo 'due=false' >> "${GITHUB_OUTPUT}"
+          else
+            echo 'due=true' >> "${GITHUB_OUTPUT}"
+          fi
+
   build:
+    needs: nightly
+    if: ${{ !cancelled() && (github.event_name != 'schedule' || needs.nightly.outputs.due == 'true') }}
     uses: brainage04/MinecraftModConventions/.github/workflows/reusable-mod-build.yml@v3.1.0
+    with:
+      # :fabric:runGameTest belongs to production-gametests (runAllGameTests runs it), not to a push.
+      # build still runs :fabric:test, the JUnit unit tests of fabric/src/test.
+      gradle_task: build -x :fabric:runGameTest
 
   production-gametests:
+    needs: nightly
+    if: >-
+      ${{ !cancelled() && (startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
+      || (github.event_name == 'schedule' && needs.nightly.outputs.due == 'true')) }}
     uses: brainage04/MinecraftModConventions/.github/workflows/reusable-production-gametests.yml@v3.1.0
