@@ -1,0 +1,7 @@
+{
+  "environment": "minecraft:default",
+  "structure":"minecraftmodconventions:empty",
+  "max_ticks": 30000,
+  "type": "minecraft:function",
+  "function": "procedural_dungeon:puzzle_every_room_opens_for_its_own_answer"
+}

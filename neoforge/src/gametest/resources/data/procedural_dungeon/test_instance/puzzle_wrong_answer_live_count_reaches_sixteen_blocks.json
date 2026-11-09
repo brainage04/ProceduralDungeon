@@ -1,0 +1,7 @@
+{
+  "environment": "minecraft:default",
+  "structure":"minecraftmodconventions:empty",
+  "max_ticks": 300,
+  "type": "minecraft:function",
+  "function": "procedural_dungeon:puzzle_wrong_answer_live_count_reaches_sixteen_blocks"
+}

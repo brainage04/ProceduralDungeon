@@ -1,7 +1,7 @@
 {
   "environment": "minecraft:default",
   "structure":"minecraftmodconventions:empty",
-  "max_ticks": 200,
+  "max_ticks": 20,
   "type": "minecraft:function",
-  "function": "procedural_dungeon:puzzle_solve_plays_the_fanfare_to_the_room_only"
+  "function": "procedural_dungeon:puzzle_wrong_answer_templates_carry_one_button"
 }
