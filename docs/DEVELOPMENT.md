@@ -26,9 +26,9 @@ The gate tier runs the tests listed in `fabric/src/gametest/resources/procedural
 The Fabric GameTest mod changes how its server runs the tests, never what a test checks (`GameTestBatching` and the mixins in `mixin/gametest`):
 
 - Vanilla runs up to 50 tests of one test environment side by side; batches hold at most `gametest_batch_size` (8) tests instead, so a batch of dungeon builds no longer holds every other test minutes behind.
-- The GameTest server writes region files without `DSYNC` (vanilla syncs every chunk write on it). The test world is deleted before every run, and the synced writes kept the server saving for 11 to 18 minutes after the last test.
+- The GameTest server writes region files without `DSYNC` (vanilla syncs every chunk write on it). The test world is deleted before every run, and the synced writes kept the server saving for 11 to 18 minutes after the last test. NeoForge's GameTest code does the same (`NeoForgeGameTestChunkWrites`): there the queued synced writes filled a 6 GiB heap.
 
-`gametest_heap` sets the heap of every server GameTest JVM of both loaders. Each Fabric run writes a JUnit report with every test's time to `fabric/build/gametest-reports/<run>.xml`; `-Pgametest_batch_size=1` runs one test at a time, which is how a single test's cost is measured. All of these are Gradle properties in `gradle.properties`.
+`gametest_heap` sets the heap of every server GameTest JVM of both loaders, and each of them exits non-zero at once if it runs out of heap (`-XX:+ExitOnOutOfMemoryError`) instead of collecting a full heap until the job is killed. Every run writes a JUnit report with every test's time to `<loader>/build/gametest-reports/<run>.xml`, and a run that ends without its report fails: the server writes it only once every test has run, and a server that stops early can still exit 0. `-Pgametest_batch_size=1` runs one test at a time, which is how a single test's cost is measured. All of these are Gradle properties in `gradle.properties`.
 
 ## Diagnostic commands
 
