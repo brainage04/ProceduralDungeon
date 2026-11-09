@@ -738,25 +738,38 @@ public final class ApiGameTests {
      * The build's block records tell a player's break and build rules what a block is: loose
      * terrain left standing, cobwebs, spawners and free-standing workstations are breakable, walls
      * and floors are structure, a door's two sides and a puzzle room's air refuse building, and a
-     * breakable block is never also a no-build cell.
+     * breakable block is never also a no-build cell. The plan is the first seed from 0xB10C0000
+     * whose layout holds a puzzle room, so a pool change that moves the puzzle room out of one seed
+     * does not drop the puzzle-room checks.
      */
     public static void apiBlockRecordsSeparateObstaclesFromStructure(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        DungeonRequest request = new DungeonRequest("deepslate", 3, 5, 0xB10C_0000L, false);
-        DungeonPlan plan = DungeonPlanner.planNow(level.getServer(), request).orElseThrow();
-        BlockPos origin = helper.absolutePos(new BlockPos(12288, 32, -12288));
+        DungeonPlan plan = null;
+        for (long seed = 0xB10C_0000L; plan == null && seed < 0xB10C_0040L; seed++) {
+            plan =
+                    DungeonPlanner.planNow(
+                                    level.getServer(),
+                                    new DungeonRequest("deepslate", 3, 5, seed, false))
+                            .filter(ApiGameTests::holdsAPuzzleRoom)
+                            .orElse(null);
+        }
+        helper.assertTrue(plan != null, "64 deepslate tier 3 seeds must hold a puzzle room");
+        DungeonPlan chosen = plan;
+        // Its own origin: forget() drops every build in its bounds, and the reset and furnishing
+        // tests build at (12288, 32, -12288), which crashed the NeoForge run when they overlapped.
+        BlockPos origin = helper.absolutePos(new BlockPos(-12288, 32, -12288));
         DungeonHandle[] built = new DungeonHandle[1];
         helper.startSequence()
                 .thenExecute(
                         () -> {
                             StagedJobGameTests.holdChunks(
                                     level,
-                                    plan.bounds()
+                                    chosen.bounds()
                                             .moved(origin.getX(), origin.getY(), origin.getZ()));
                             built[0] =
                                     ProceduralDungeonApi.build(
                                             level,
-                                            plan,
+                                            chosen,
                                             origin,
                                             new BuildOptions(true, 1.0, false));
                         })
@@ -1280,6 +1293,16 @@ public final class ApiGameTests {
                 .stream()
                 .findFirst()
                 .orElse(null);
+    }
+
+    private static boolean holdsAPuzzleRoom(DungeonPlan plan) {
+        return ((CompiledPlan) plan)
+                .layout().pieces().stream()
+                        .anyMatch(
+                                piece ->
+                                        piece.element() instanceof VariantSinglePoolElement variant
+                                                && DungeonPuzzleRooms.isPuzzle(
+                                                        variant.templateLocation()));
     }
 
     private static List<String> describe(DungeonPlan plan) {
