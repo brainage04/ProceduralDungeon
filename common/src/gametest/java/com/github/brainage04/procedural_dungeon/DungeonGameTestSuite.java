@@ -89,6 +89,7 @@ import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.SpawnPlacements;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.pig.Pig;
@@ -174,6 +175,10 @@ public final class DungeonGameTestSuite {
                     new BlockPos(0, 64, 0),
                     new BlockPos(1024, 40, -2048),
                     new BlockPos(-4096, 90, 3072));
+
+    /** Vanilla's id for a zombie leader's health bonus ({@code Zombie.handleAttributes}). */
+    private static final Identifier LEADER_ZOMBIE_BONUS =
+            Identifier.withDefaultNamespace("leader_zombie_bonus");
 
     private DungeonGameTestSuite() {}
 
@@ -1330,13 +1335,15 @@ public final class DungeonGameTestSuite {
         DungeonTheme theme = DungeonTheme.find("cobblestone").orElseThrow();
         double plainHealth = 0.0;
         double plainArmour = 0.0;
+        boolean plainSeen = false;
         int elites = 0;
         String eliteProblem = null;
         for (int index = 0; index < 120; index++) {
             Mob zombie = spawnFromSpawner(level, spawner, "minecraft:zombie", 3, theme);
             if (DungeonMobEffects.elite(zombie)) {
                 elites++;
-                if (eliteProblem == null) {
+                // An elite before any plain mob has nothing to be compared with.
+                if (eliteProblem == null && plainSeen) {
                     eliteProblem = eliteProblem(zombie, plainHealth, plainArmour);
                     if (eliteProblem.isEmpty()) {
                         // A mob read back from its data has not ticked yet, so its worn gear has
@@ -1353,8 +1360,9 @@ public final class DungeonGameTestSuite {
                     }
                 }
             } else {
-                plainHealth = zombie.getMaxHealth();
-                plainArmour = zombie.getAttributeValue(Attributes.ARMOR);
+                plainHealth = plainHealthOf(zombie);
+                plainArmour = plainArmourOf(zombie);
+                plainSeen = true;
             }
         }
         helper.assertTrue(
@@ -1362,8 +1370,11 @@ public final class DungeonGameTestSuite {
                 "About one spawner mob in twelve must be an elite from tier 3, found "
                         + elites
                         + " of 120");
-        helper.assertTrue(eliteProblem != null, "A tier-3 spawner must roll at least one elite");
+        helper.assertTrue(
+                eliteProblem != null,
+                "A tier-3 spawner must roll a plain mob and then an elite to judge them by");
         helper.assertTrue(eliteProblem.isEmpty(), eliteProblem);
+        leaderBonusLeavesTheEliteElite(helper, level, spawner, theme);
 
         int early = 0;
         for (int index = 0; index < 60; index++) {
@@ -1573,6 +1584,56 @@ public final class DungeonGameTestSuite {
                                 level,
                                 EntitySpawnReason.LOAD)
                         .orElseThrow();
+    }
+
+    /**
+     * The health of a plain spawner mob of {@code mob}'s kind, to judge an elite against: its own
+     * base, never its max health. Vanilla gives a zombie a leader's bonus on a 5% roll scaled by
+     * the difficulty it is finalized at ({@code Zombie.handleAttributes}), which multiplies its
+     * MAX_HEALTH by one to four; a tier-3 dungeon spawner is finalized at a special multiplier of
+     * 0.5 ({@link DungeonSpawners#difficultyFor}), so 2.5% of its plain zombies carry 40 to 100
+     * health and none of that kind's elites (base times 1.5, so 30) can be half again them: this
+     * test read plain 41.63535690307617 against an elite's 30.0 when its reference happened to be a
+     * leader.
+     */
+    private static double plainHealthOf(Mob mob) {
+        return mob.getAttribute(Attributes.MAX_HEALTH).getBaseValue();
+    }
+
+    /** As {@link #plainHealthOf}, for armour: a plain mob's own base, not what it wears. */
+    private static double plainArmourOf(Mob mob) {
+        return mob.getAttribute(Attributes.ARMOR).getBaseValue();
+    }
+
+    /**
+     * Makes the elite check face the mob a plain reference may not be: a zombie that rolled
+     * vanilla's leader health bonus, and so is stronger than the elite itself. The check must still
+     * hold, because it judges the elite by the plain mob's base.
+     */
+    private static void leaderBonusLeavesTheEliteElite(
+            GameTestHelper helper, ServerLevel level, BlockPos spawner, DungeonTheme theme) {
+        Mob leader = null;
+        for (int index = 0; index < 400 && leader == null; index++) {
+            Mob plain = spawnFromSpawner(level, spawner, "minecraft:zombie", 3, theme);
+            AttributeInstance health = plain.getAttribute(Attributes.MAX_HEALTH);
+            if (!DungeonMobEffects.elite(plain)
+                    && health != null
+                    && health.hasModifier(LEADER_ZOMBIE_BONUS)) {
+                leader = plain;
+            }
+        }
+        helper.assertTrue(
+                leader != null,
+                "A plain spawner zombie must roll vanilla's leader health bonus within 400 spawns");
+        Mob champion = spawnElite(level, spawner, theme, true);
+        String problem = eliteProblem(champion, plainHealthOf(leader), plainArmourOf(leader));
+        helper.assertTrue(
+                problem.isEmpty(),
+                "An elite must be half again as strong as a plain zombie even when that zombie"
+                        + " rolled the leader bonus (leader "
+                        + leader.getMaxHealth()
+                        + "): "
+                        + problem);
     }
 
     /** Empty when {@code elite} has every mark an elite carries, or what is missing. */
