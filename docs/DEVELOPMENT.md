@@ -4,13 +4,31 @@
 
 `./gradlew :fabric:runPlaytest` starts a Fabric development client for playtesting. It replaces the world `procedural_dungeon_playtest` with a fresh one, builds a dungeon of a random theme and tier, puts you in its start room in survival, and gives you gear for the tier: enchanted armour, sword, bow, pickaxe and axe, a shield, food, golden apples, torches, blocks, and a grindstone, anvil, books, and 30 levels for trying the salvage. `-PplaytestTheme=<theme>` and `-PplaytestTier=<1-5>` pick them instead, and `/playtest [theme] [tier]` builds another dungeon in the same world.
 
-Run both loaders' server GameTests with `./gradlew runAllGameTests`. Client GameTests are disabled because the mod has no client fixtures.
+Run both loaders' server GameTests with `./gradlew runAllGameTests`. Client GameTests are disabled because the mod has no client fixtures. `./gradlew build` also runs the Fabric development GameTests, because Loom makes `check` depend on `:fabric:runGameTest`; `./gradlew build -x :fabric:runGameTest` builds and runs only the unit tests.
 
 Every bundled structure template is stored at the game's own DataVersion (`common/src/main/generated` and `common/src/main/resources`), so loading one runs no structure datafixer. `BundledStructureDataVersionTest` (the `:fabric:test` lane) fails on a template that is older than the game, and `tools/upgrade_structures.sh [REV]` rewrites the old ones through the game's own datafixer and proves each upgraded file holds, tag for tag, what the game made of the old one. The datagen providers write the current form (a generated variant is datafixed from its source template), so regeneration does not need the tool; a template edited by hand does.
 
 `./gradlew :fabric:publishAllPublicationsToLocalRepository` publishes the Fabric JAR to `build/local-repo` for mods that compile against the [public API](API.md).
 
 Theme and tier specs (`themes.json`, `tiers.json`) are read from the jar. A development run started with `-Dprocedural_dungeon.source_specs=true` reads them from the nearest `common/src/main/resources/procedural_dungeon/` above its working directory instead, so spec edits apply without a rebuild.
+
+## Test tiers
+
+| Tier | When | Command |
+|---|---|---|
+| T0 unit | every build and push | `./gradlew build -x :fabric:runGameTest` |
+| T1 merge gate | every merge into a next branch | T0, the strict check, and `./gradlew :fabric:runGameTest -Pgametest_tier=gate` |
+| T2 batch full | nightly, and once before a batch is pushed | `./gradlew :fabric:runGameTest` |
+| T3 release | release candidate | `./gradlew runAllGameTests` (Fabric development and production, NeoForge) |
+
+The gate tier runs the tests listed in `fabric/src/gametest/resources/procedural_dungeon_gametest/gate-tests.txt` (every test that takes 3 s or less on its own) and fails when a listed test is not registered. Every test runs in T2 and T3.
+
+The Fabric GameTest mod changes how its server runs the tests, never what a test checks (`GameTestBatching` and the mixins in `mixin/gametest`):
+
+- Vanilla runs up to 50 tests of one test environment side by side; batches hold at most `gametest_batch_size` (8) tests instead, so a batch of dungeon builds no longer holds every other test minutes behind.
+- The GameTest server writes region files without `DSYNC` (vanilla syncs every chunk write on it). The test world is deleted before every run, and the synced writes kept the server saving for 11 to 18 minutes after the last test.
+
+`gametest_heap` sets the heap of every server GameTest JVM of both loaders. Each Fabric run writes a JUnit report with every test's time to `fabric/build/gametest-reports/<run>.xml`; `-Pgametest_batch_size=1` runs one test at a time, which is how a single test's cost is measured. All of these are Gradle properties in `gradle.properties`.
 
 ## Diagnostic commands
 

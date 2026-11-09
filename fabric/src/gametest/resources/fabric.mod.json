@@ -22,5 +22,8 @@
 		"client": [
 			"com.github.brainage04.procedural_dungeon.playtest.ProceduralDungeonPlaytestClient"
 		]
-	}
+	},
+	"mixins": [
+		"procedural_dungeon-gametest.mixins.json"
+	]
 }
