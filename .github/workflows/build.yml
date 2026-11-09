@@ -59,3 +59,7 @@ jobs:
       ${{ !cancelled() && (startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
       || (github.event_name == 'schedule' && needs.nightly.outputs.due == 'true')) }}
     uses: brainage04/MinecraftModConventions/.github/workflows/reusable-production-gametests.yml@v3.1.0
+    with:
+      # The hosted runner has 2 CPUs and each Gradle step 20 minutes; the full Fabric tier (~32 min of tests on 8
+      # threads, measured by DietPd) cannot finish there and runs on our own hosts. The gate tier (96 tests) fits.
+      gradle_task: runAllGameTests -Pgametest_tier=gate -Pgametest_heap=2G
