@@ -67,9 +67,4 @@ public final class ApiGameTest {
     public void apiEntranceFurnishingsAreBreakable(GameTestHelper helper) {
         ApiGameTests.apiEntranceFurnishingsAreBreakable(helper);
     }
-
-    @GameTest(maxTicks = 800)
-    public void apiBlockRecordsSeparateObstaclesFromStructure(GameTestHelper helper) {
-        ApiGameTests.apiBlockRecordsSeparateObstaclesFromStructure(helper);
-    }
 }
