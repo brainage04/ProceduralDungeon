@@ -181,7 +181,8 @@ final class DungeonInteractionClearance {
     /**
      * Clears the leftover ground in the template's clearance cells of one placed part. {@code clip}
      * is the box the part was placed into: cells outside it belong to another part, which clears
-     * its own.
+     * its own. A cleared cell drops its block record too, since what the placement recorded there
+     * (a cobweb the air rule hung over the walkway, or rubble) is gone.
      */
     static void clear(
             WorldGenLevel world,
@@ -194,6 +195,7 @@ final class DungeonInteractionClearance {
         }
         StructurePlaceSettings settings = new StructurePlaceSettings().setRotation(rotation);
         BlockState air = Blocks.AIR.defaultBlockState();
+        DungeonBlockRecords records = StagedPlacementContext.currentRecords();
         for (BlockPos cell : templateCells) {
             BlockPos worldPos =
                     StructureTemplate.calculateRelativePosition(settings, cell).offset(pos);
@@ -207,6 +209,9 @@ final class DungeonInteractionClearance {
                 continue;
             }
             world.setBlock(worldPos, air, Block.UPDATE_CLIENTS);
+            if (records != null) {
+                records.forget(worldPos);
+            }
         }
     }
 
