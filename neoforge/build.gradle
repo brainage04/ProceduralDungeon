@@ -1,0 +1,7 @@
+// NeoForge server GameTest JVMs (development and production) get the heap set by gametest_heap in gradle.properties,
+// as Fabric's do (fabric/build.gradle).
+String gameTestHeap = "-Xmx${providers.gradleProperty('gametest_heap').get()}"
+loom.runs.matching { it.name == 'gameTest' }.configureEach { it.vmArg gameTestHeap }
+tasks.withType(io.github.brainage04.minecraftmodconventions.gradle.multiloader.NeoForgeServerGameTestProductionRunTask).configureEach {
+	jvmArgs.add(gameTestHeap)
+}
