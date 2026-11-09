@@ -6,7 +6,7 @@
         "element_type": "procedural_dungeon:variant_single_pool_element",
         "location": "procedural_dungeon:dungeon/hallway/room/armorsmith/tier_4",
         "override_liquid_settings": "ignore_waterlogging",
-        "processors": "procedural_dungeon:dungeon/profile/2eb2e15bc1d8f67d",
+        "processors": "procedural_dungeon:dungeon/profile/soul_sand_valley/tier_4/hallway/room/armorsmith",
         "projection": "rigid",
         "spawner_tier": 4,
         "variant": "procedural_dungeon:dungeon/the_nether/soul_sand_valley/tier_4"
@@ -19,7 +19,7 @@
         "element_type": "procedural_dungeon:variant_single_pool_element",
         "location": "procedural_dungeon:dungeon/hallway/room/enchanter",
         "override_liquid_settings": "ignore_waterlogging",
-        "processors": "procedural_dungeon:dungeon/profile/f70d12dc38d4813d",
+        "processors": "procedural_dungeon:dungeon/profile/soul_sand_valley/tier_4/hallway/room/enchanter",
         "projection": "rigid",
         "spawner_tier": 4,
         "variant": "procedural_dungeon:dungeon/the_nether/soul_sand_valley/tier_4"
@@ -32,7 +32,7 @@
         "element_type": "procedural_dungeon:variant_single_pool_element",
         "location": "procedural_dungeon:dungeon/hallway/room/spawner_corridor",
         "override_liquid_settings": "ignore_waterlogging",
-        "processors": "procedural_dungeon:dungeon/profile/2eb2e15bc1d8f67d",
+        "processors": "procedural_dungeon:dungeon/profile/soul_sand_valley/tier_4/hallway/room/spawner_corridor",
         "projection": "rigid",
         "spawner_tier": 4,
         "variant": "procedural_dungeon:dungeon/the_nether/soul_sand_valley/tier_4"
@@ -45,7 +45,7 @@
         "element_type": "procedural_dungeon:variant_single_pool_element",
         "location": "procedural_dungeon:dungeon/hallway/room/staircase_diagonal_down",
         "override_liquid_settings": "ignore_waterlogging",
-        "processors": "procedural_dungeon:dungeon/profile/15fbb6840b6b174f",
+        "processors": "procedural_dungeon:dungeon/profile/soul_sand_valley/hallway/room/staircase_diagonal_down",
         "projection": "rigid",
         "spawner_tier": 4,
         "variant": "procedural_dungeon:dungeon/the_nether/soul_sand_valley/tier_4"
@@ -58,7 +58,7 @@
         "element_type": "procedural_dungeon:variant_single_pool_element",
         "location": "procedural_dungeon:dungeon/hallway/room/staircase_diagonal_up",
         "override_liquid_settings": "ignore_waterlogging",
-        "processors": "procedural_dungeon:dungeon/profile/15fbb6840b6b174f",
+        "processors": "procedural_dungeon:dungeon/profile/soul_sand_valley/hallway/room/staircase_diagonal_down",
         "projection": "rigid",
         "spawner_tier": 4,
         "variant": "procedural_dungeon:dungeon/the_nether/soul_sand_valley/tier_4"
@@ -71,7 +71,7 @@
         "element_type": "procedural_dungeon:variant_single_pool_element",
         "location": "procedural_dungeon:dungeon/hallway/room/staircase_spiral_down",
         "override_liquid_settings": "ignore_waterlogging",
-        "processors": "procedural_dungeon:dungeon/profile/15fbb6840b6b174f",
+        "processors": "procedural_dungeon:dungeon/profile/soul_sand_valley/hallway/room/staircase_spiral_down",
         "projection": "rigid",
         "spawner_tier": 4,
         "variant": "procedural_dungeon:dungeon/the_nether/soul_sand_valley/tier_4"
@@ -84,7 +84,7 @@
         "element_type": "procedural_dungeon:variant_single_pool_element",
         "location": "procedural_dungeon:dungeon/hallway/room/staircase_spiral_up",
         "override_liquid_settings": "ignore_waterlogging",
-        "processors": "procedural_dungeon:dungeon/profile/15fbb6840b6b174f",
+        "processors": "procedural_dungeon:dungeon/profile/soul_sand_valley/hallway/room/staircase_spiral_down",
         "projection": "rigid",
         "spawner_tier": 4,
         "variant": "procedural_dungeon:dungeon/the_nether/soul_sand_valley/tier_4"
@@ -201,7 +201,7 @@
         "element_type": "procedural_dungeon:variant_single_pool_element",
         "location": "procedural_dungeon:dungeon/hallway/room/toolsmith/tier_4",
         "override_liquid_settings": "ignore_waterlogging",
-        "processors": "procedural_dungeon:dungeon/profile/2eb2e15bc1d8f67d",
+        "processors": "procedural_dungeon:dungeon/profile/soul_sand_valley/tier_4/hallway/room/toolsmith",
         "projection": "rigid",
         "spawner_tier": 4,
         "variant": "procedural_dungeon:dungeon/the_nether/soul_sand_valley/tier_4"
@@ -214,7 +214,7 @@
         "element_type": "procedural_dungeon:variant_single_pool_element",
         "location": "procedural_dungeon:dungeon/hallway/room/weaponsmith/tier_4",
         "override_liquid_settings": "ignore_waterlogging",
-        "processors": "procedural_dungeon:dungeon/profile/2eb2e15bc1d8f67d",
+        "processors": "procedural_dungeon:dungeon/profile/soul_sand_valley/tier_4/hallway/room/weaponsmith",
         "projection": "rigid",
         "spawner_tier": 4,
         "variant": "procedural_dungeon:dungeon/the_nether/soul_sand_valley/tier_4"
