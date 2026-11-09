@@ -51,6 +51,11 @@ public final class LayoutGameTest {
     }
 
     @GameTest
+    public void savedElementsOf0f433effStillDecode(GameTestHelper helper) {
+        LayoutGameTests.savedElementsOf0f433effStillDecode(helper);
+    }
+
+    @GameTest
     public void terrainIsBuriedAroundEveryRoom(GameTestHelper helper) {
         LayoutGameTests.terrainIsBuriedAroundEveryRoom(helper);
     }

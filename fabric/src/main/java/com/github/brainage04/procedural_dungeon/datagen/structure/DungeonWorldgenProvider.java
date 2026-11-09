@@ -116,7 +116,6 @@ public class DungeonWorldgenProvider implements DataProvider {
                     "%s/shaft_start".formatted(key),
                     List.of(
                             templatePoolElement(
-                                    key,
                                     "dungeon/start",
                                     "dungeon/start_shaft",
                                     theme,
@@ -132,7 +131,6 @@ public class DungeonWorldgenProvider implements DataProvider {
                 "%s/start".formatted(key),
                 List.of(
                         templatePoolElement(
-                                key,
                                 "dungeon/start",
                                 theme,
                                 tier,
@@ -146,7 +144,6 @@ public class DungeonWorldgenProvider implements DataProvider {
                 "%s/hallway".formatted(key),
                 List.of(
                         templatePoolElement(
-                                key,
                                 "dungeon/hallway/small",
                                 theme,
                                 tier,
@@ -154,7 +151,6 @@ public class DungeonWorldgenProvider implements DataProvider {
                                 6,
                                 primaryBranchLimit(variantId)),
                         templatePoolElement(
-                                key,
                                 "dungeon/hallway/medium",
                                 theme,
                                 tier,
@@ -162,7 +158,6 @@ public class DungeonWorldgenProvider implements DataProvider {
                                 3,
                                 primaryBranchLimit(variantId)),
                         templatePoolElement(
-                                key,
                                 "dungeon/hallway/large",
                                 theme,
                                 tier,
@@ -176,7 +171,6 @@ public class DungeonWorldgenProvider implements DataProvider {
                 "%s/hallway/end".formatted(key),
                 List.of(
                         templatePoolElement(
-                                key,
                                 "dungeon/hallway/end/small",
                                 theme,
                                 tier,
@@ -184,7 +178,6 @@ public class DungeonWorldgenProvider implements DataProvider {
                                 3,
                                 secondaryBranchLimit(variantId)),
                         templatePoolElement(
-                                key,
                                 "dungeon/hallway/end/medium",
                                 theme,
                                 tier,
@@ -192,7 +185,6 @@ public class DungeonWorldgenProvider implements DataProvider {
                                 2,
                                 secondaryBranchLimit(variantId)),
                         templatePoolElement(
-                                key,
                                 "dungeon/hallway/end/large",
                                 theme,
                                 tier,
@@ -206,7 +198,6 @@ public class DungeonWorldgenProvider implements DataProvider {
                 "%s/hallway/loot".formatted(key),
                 List.of(
                         templatePoolElement(
-                                key,
                                 "dungeon/hallway/loot/small",
                                 theme,
                                 tier,
@@ -214,7 +205,6 @@ public class DungeonWorldgenProvider implements DataProvider {
                                 3,
                                 secondaryBranchLimit(variantId)),
                         templatePoolElement(
-                                key,
                                 "dungeon/hallway/loot/medium",
                                 theme,
                                 tier,
@@ -222,7 +212,6 @@ public class DungeonWorldgenProvider implements DataProvider {
                                 2,
                                 secondaryBranchLimit(variantId)),
                         templatePoolElement(
-                                key,
                                 "dungeon/hallway/loot/large",
                                 theme,
                                 tier,
@@ -233,7 +222,6 @@ public class DungeonWorldgenProvider implements DataProvider {
         List<JsonObject> roomElements = new ArrayList<>();
         addRoomElement(
                 roomElements,
-                key,
                 "armorsmith",
                 "dungeon/hallway/room/armorsmith",
                 "dungeon/hallway/room/armorsmith/tier_%d".formatted(tier),
@@ -243,7 +231,6 @@ public class DungeonWorldgenProvider implements DataProvider {
                 2);
         addRoomElement(
                 roomElements,
-                key,
                 "enchanter",
                 "dungeon/hallway/room/enchanter",
                 theme,
@@ -252,7 +239,6 @@ public class DungeonWorldgenProvider implements DataProvider {
                 2);
         addRoomElement(
                 roomElements,
-                key,
                 "spawner_corridor",
                 "dungeon/hallway/room/spawner_corridor",
                 theme,
@@ -261,7 +247,6 @@ public class DungeonWorldgenProvider implements DataProvider {
                 2);
         addRoomElement(
                 roomElements,
-                key,
                 "staircase_diagonal_down",
                 "dungeon/hallway/room/staircase_diagonal_down",
                 theme,
@@ -270,7 +255,6 @@ public class DungeonWorldgenProvider implements DataProvider {
                 16);
         addRoomElement(
                 roomElements,
-                key,
                 "staircase_diagonal_up",
                 "dungeon/hallway/room/staircase_diagonal_down",
                 "dungeon/hallway/room/staircase_diagonal_up",
@@ -280,7 +264,6 @@ public class DungeonWorldgenProvider implements DataProvider {
                 1);
         addRoomElement(
                 roomElements,
-                key,
                 "staircase_spiral_down",
                 "dungeon/hallway/room/staircase_spiral_down",
                 theme,
@@ -289,7 +272,6 @@ public class DungeonWorldgenProvider implements DataProvider {
                 16);
         addRoomElement(
                 roomElements,
-                key,
                 "staircase_spiral_up",
                 "dungeon/hallway/room/staircase_spiral_down",
                 "dungeon/hallway/room/staircase_spiral_up",
@@ -318,7 +300,6 @@ public class DungeonWorldgenProvider implements DataProvider {
         }
         addRoomElement(
                 roomElements,
-                key,
                 "toolsmith",
                 "dungeon/hallway/room/toolsmith",
                 "dungeon/hallway/room/toolsmith/tier_%d".formatted(tier),
@@ -328,7 +309,6 @@ public class DungeonWorldgenProvider implements DataProvider {
                 2);
         addRoomElement(
                 roomElements,
-                key,
                 "weaponsmith",
                 "dungeon/hallway/room/weaponsmith",
                 "dungeon/hallway/room/weaponsmith/tier_%d".formatted(tier),
@@ -339,10 +319,10 @@ public class DungeonWorldgenProvider implements DataProvider {
         addTemplatePool(writer, futures, "%s/hallway/room".formatted(key), roomElements);
 
         List<JsonObject> trapElements = new ArrayList<>();
-        addTrapElement(trapElements, key, "dripstone", theme, tier, variantId);
-        addTrapElement(trapElements, key, "lava", theme, tier, variantId);
-        addTrapElement(trapElements, key, "negative_potions", theme, tier, variantId);
-        addTrapElement(trapElements, key, "spawners", theme, tier, variantId);
+        addTrapElement(trapElements, "dripstone", theme, tier, variantId);
+        addTrapElement(trapElements, "lava", theme, tier, variantId);
+        addTrapElement(trapElements, "negative_potions", theme, tier, variantId);
+        addTrapElement(trapElements, "spawners", theme, tier, variantId);
         addTemplatePool(writer, futures, "%s/hallway/trap".formatted(key), trapElements);
 
         addTemplatePool(
@@ -391,20 +371,17 @@ public class DungeonWorldgenProvider implements DataProvider {
 
     private static void addRoomElement(
             List<JsonObject> elements,
-            String key,
             String room,
             String structure,
             DungeonTheme theme,
             int tier,
             Identifier variantId,
             int defaultWeight) {
-        addRoomElement(
-                elements, key, room, structure, structure, theme, tier, variantId, defaultWeight);
+        addRoomElement(elements, room, structure, structure, theme, tier, variantId, defaultWeight);
     }
 
     private static void addRoomElement(
             List<JsonObject> elements,
-            String key,
             String room,
             String processorStructure,
             String locationStructure,
@@ -416,7 +393,6 @@ public class DungeonWorldgenProvider implements DataProvider {
         if (weight > 0) {
             elements.add(
                     templatePoolElement(
-                            key,
                             processorStructure,
                             locationStructure,
                             theme,
@@ -429,7 +405,6 @@ public class DungeonWorldgenProvider implements DataProvider {
 
     private static void addTrapElement(
             List<JsonObject> elements,
-            String key,
             String trap,
             DungeonTheme theme,
             int tier,
@@ -438,7 +413,6 @@ public class DungeonWorldgenProvider implements DataProvider {
         if (weight > 0) {
             elements.add(
                     templatePoolElement(
-                            key,
                             "dungeon/hallway/trap/%s".formatted(trap),
                             theme,
                             tier,
@@ -473,25 +447,17 @@ public class DungeonWorldgenProvider implements DataProvider {
     }
 
     private static JsonObject templatePoolElement(
-            String key,
             String structure,
             DungeonTheme theme,
             int tier,
             Identifier variantId,
             int weight,
             int branchLimit) {
-        return poolElement(
-                structure,
-                ProceduralDungeon.of(
-                        ProceduralDungeonGenerator.templateProcessorKey(
-                                key, structure, theme, tier)),
-                variantId,
-                weight,
-                branchLimit);
+        return templatePoolElement(
+                structure, structure, theme, tier, variantId, weight, branchLimit);
     }
 
     private static JsonObject templatePoolElement(
-            String key,
             String processorStructure,
             String locationStructure,
             DungeonTheme theme,
@@ -503,7 +469,7 @@ public class DungeonWorldgenProvider implements DataProvider {
                 locationStructure,
                 ProceduralDungeon.of(
                         ProceduralDungeonGenerator.templateProcessorKey(
-                                key, processorStructure, theme, tier)),
+                                processorStructure, theme, tier)),
                 variantId,
                 weight,
                 branchLimit);

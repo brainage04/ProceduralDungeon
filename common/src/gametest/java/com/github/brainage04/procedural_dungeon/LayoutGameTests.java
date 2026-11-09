@@ -20,6 +20,8 @@ import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeon
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonStructure;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.VariantSinglePoolElement;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.mojang.serialization.JsonOps;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
@@ -117,6 +119,9 @@ public final class LayoutGameTests {
                 new DungeonGameTestSuite.TestCase(
                         "biome_is_read_at_the_start_piece",
                         LayoutGameTests::biomeIsReadAtTheStartPiece),
+                new DungeonGameTestSuite.TestCase(
+                        "saved_elements_of_0f433eff_still_decode",
+                        LayoutGameTests::savedElementsOf0f433effStillDecode),
                 new DungeonGameTestSuite.TestCase(
                         "terrain_is_buried_around_every_room",
                         LayoutGameTests::terrainIsBuriedAroundEveryRoom),
@@ -561,6 +566,52 @@ public final class LayoutGameTests {
                                         + level.getForceLoadedChunks());
                     }
                 });
+    }
+
+    /**
+     * Pool elements saved under 0f433eff still decode. Unplaced structure pieces and staged jobs
+     * store their element's processor list by id, and a piece whose list is missing is dropped, so
+     * a dungeon generated before a release would lose its unbuilt rooms. The element is copied from
+     * 0f433eff's {@code dungeon/overworld/lush/tier_1/hallway/room} pool, whose template lists were
+     * named by a hash of their contents; every id of the legacy map must resolve too.
+     */
+    public static void savedElementsOf0f433effStillDecode(GameTestHelper helper) {
+        var registries = helper.getLevel().registryAccess();
+        JsonObject saved =
+                JsonParser.parseString(
+                                """
+                                {
+                                  "branch_limit": 1,
+                                  "element_type": "procedural_dungeon:variant_single_pool_element",
+                                  "location": "procedural_dungeon:dungeon/hallway/room/armorsmith/tier_1",
+                                  "override_liquid_settings": "ignore_waterlogging",
+                                  "processors": "procedural_dungeon:dungeon/profile/6e2a95612c7bdfb8",
+                                  "projection": "rigid",
+                                  "spawner_tier": 1,
+                                  "variant": "procedural_dungeon:dungeon/overworld/lush/tier_1"
+                                }
+                                """)
+                        .getAsJsonObject();
+        var decoded =
+                StructurePoolElement.CODEC.parse(
+                        registries.createSerializationContext(JsonOps.INSTANCE), saved);
+        helper.assertTrue(
+                decoded.isSuccess(),
+                "A pool element saved under 0f433eff must decode: "
+                        + decoded.error().map(error -> error.message()).orElse(""));
+
+        var lists = registries.lookupOrThrow(Registries.PROCESSOR_LIST);
+        List<String> missing =
+                DungeonSpecLoader.load("legacy_processor_lists.json", Path.of("").toAbsolutePath())
+                        .getAsJsonObject("ids")
+                        .keySet()
+                        .stream()
+                        .filter(id -> !lists.containsKey(ProceduralDungeon.of(id)))
+                        .toList();
+        helper.assertTrue(
+                missing.isEmpty(),
+                "Every legacy processor list id must resolve, missing " + missing);
+        helper.succeed();
     }
 
     /**

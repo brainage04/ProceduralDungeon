@@ -16,6 +16,9 @@ displayURL="https://github.com/brainage04/ProceduralDungeon"
 [[mixins]]
 config="procedural_dungeon.mixins.json"
 
+[[mixins]]
+config="procedural_dungeon.neoforge.mixins.json"
+
 [[dependencies.procedural_dungeon]]
 modId="neoforge"
 type="required"
