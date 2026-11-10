@@ -23,8 +23,11 @@ import javax.tools.ToolProvider;
 import java.io.IOException;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.SimpleFileVisitor;
+import java.nio.file.attribute.BasicFileAttributes;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -132,11 +135,10 @@ public final class InlineFqn {
         }
         List<Path> files = new ArrayList<>();
         for (Path sourceRoot : sourceRoots) {
-            try (Stream<Path> walk = Files.walk(sourceRoot)) {
-                walk.filter(Files::isRegularFile)
-                        .filter(path -> path.getFileName().toString().endsWith(".java"))
-                        .filter(path -> !isUnderSkippedDirectory(sourceRoot, path))
-                        .forEach(files::add);
+            for (Path path : walkPruned(sourceRoot, false)) {
+                if (path.getFileName().toString().endsWith(".java")) {
+                    files.add(path);
+                }
             }
         }
         files.sort(Comparator.comparing(Path::toString));
@@ -198,15 +200,6 @@ public final class InlineFqn {
         return violations > 0 ? 1 : 0;
     }
 
-    private static boolean isUnderSkippedDirectory(Path sourceRoot, Path file) {
-        for (Path part : sourceRoot.relativize(file)) {
-            if (SKIP_DIRS.contains(part.toString())) {
-                return true;
-            }
-        }
-        return false;
-    }
-
     private static Path rootOf(List<Path> sourceRoots, Path file) {
         Path best = sourceRoots.get(0);
         for (Path candidate : sourceRoots) {
@@ -225,11 +218,10 @@ public final class InlineFqn {
             if (!Files.isDirectory(start)) {
                 continue;
             }
-            try (Stream<Path> walk = Files.walk(start)) {
-                walk.filter(Files::isDirectory)
-                        .filter(path -> !passesThroughSkippedDirectory(start, path))
-                        .filter(InlineFqn::isSourceRoot)
-                        .forEach(found::add);
+            for (Path path : walkPruned(start, true)) {
+                if (isSourceRoot(path)) {
+                    found.add(path);
+                }
             }
         }
         if (found.isEmpty()) {
@@ -239,11 +231,10 @@ public final class InlineFqn {
                 if (!Files.isDirectory(start)) {
                     continue;
                 }
-                try (Stream<Path> walk = Files.walk(start)) {
-                    walk.filter(Files::isDirectory)
-                            .filter(path -> !passesThroughSkippedDirectory(start, path))
-                            .filter(InlineFqn::containsJava)
-                            .forEach(found::add);
+                for (Path path : walkPruned(start, true)) {
+                    if (containsJava(path)) {
+                        found.add(path);
+                    }
                 }
             }
         }
@@ -266,14 +257,40 @@ public final class InlineFqn {
         return minimal;
     }
 
-    /** True when a directory name the tool skips (a build output, a checkout's metadata) is on the path. */
-    private static boolean passesThroughSkippedDirectory(Path start, Path path) {
-        for (Path part : start.relativize(path)) {
-            if (SKIP_DIRS.contains(part.toString())) {
-                return true;
+    /**
+     * The directories ({@code directories}) or regular files below {@code start}, never entering a directory
+     * the tool skips. Pruning, not filtering afterwards, is what keeps the walk out of {@code build/}: the strict
+     * lane runs this next to processResources, which deletes and rewrites build/resources while a walk inside it
+     * lists it, and the walk then fails with NoSuchFileException.
+     */
+    private static List<Path> walkPruned(Path start, boolean directories) throws IOException {
+        List<Path> found = new ArrayList<>();
+        Files.walkFileTree(start, new SimpleFileVisitor<>() {
+            @Override
+            public FileVisitResult preVisitDirectory(Path directory, BasicFileAttributes attributes) {
+                if (!directory.equals(start) && SKIP_DIRS.contains(directory.getFileName().toString())) {
+                    return FileVisitResult.SKIP_SUBTREE;
+                }
+                if (directories) {
+                    found.add(directory);
+                }
+                return FileVisitResult.CONTINUE;
             }
-        }
-        return false;
+
+            @Override
+            public FileVisitResult visitFile(Path file, BasicFileAttributes attributes) {
+                // A symbolic link arrives here without being entered; Files.is* follows it, so a linked directory
+                // still counts as one.
+                if (!file.equals(start) && SKIP_DIRS.contains(file.getFileName().toString())) {
+                    return FileVisitResult.CONTINUE;
+                }
+                if (directories ? Files.isDirectory(file) : Files.isRegularFile(file)) {
+                    found.add(file);
+                }
+                return FileVisitResult.CONTINUE;
+            }
+        });
+        return found;
     }
 
     private static boolean isSourceRoot(Path path) {
