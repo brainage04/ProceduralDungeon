@@ -191,6 +191,21 @@ public final class GeneratorSanityGameTests {
     private static final AtomicInteger REGIONS = new AtomicInteger();
 
     /**
+     * Whole floors share one region ({@link #compileFloor}): its first cell, 256 blocks in from the
+     * region's corner, the cell size and the cells per row.
+     */
+    private static final BlockPos FLOOR_REGION = nextOrigin().offset(256, 0, 256);
+
+    private static final int FLOOR_STRIDE = 224;
+    private static final int FLOOR_ROW = 16;
+
+    /** Blocks kept clear around a floor's box, so no floor's pieces reach into another's. */
+    private static final int FLOOR_GAP = 32;
+
+    private static final AtomicInteger FLOOR_CELLS = new AtomicInteger();
+    private static final List<BoundingBox> FLOORS = new ArrayList<>();
+
+    /**
      * Blocks every dungeon shares whatever its theme: containers, workstations, doors and fixtures,
      * spawners, puzzle machinery, trap parts, the start room's furniture, and the mineral
      * decorations of the loot rooms.
@@ -604,16 +619,7 @@ public final class GeneratorSanityGameTests {
      */
     private static StagedDungeonLayout placeWholeFloor(
             ServerLevel level, DungeonTheme theme, DungeonTier tier, Block ground) {
-        BlockPos origin = nextOrigin();
-        StagedDungeonLayout layout =
-                GenerateDungeonCommand.compileLayout(level, theme, tier, tier.size, origin)
-                        .orElseThrow(
-                                () ->
-                                        new AssertionError(
-                                                "Layout must compile: %s tier %d"
-                                                        .formatted(
-                                                                theme.getSerializedName(),
-                                                                tier.tier)));
+        StagedDungeonLayout layout = compileFloor(level, theme, tier);
         for (StagedDungeonPieceSpec piece : layout.pieces()) {
             fill(level, piece.boundingBox(), ground.defaultBlockState());
         }
@@ -621,6 +627,45 @@ public final class GeneratorSanityGameTests {
         StagedDungeonGenerationManager.placeSynchronously(
                 level, layout.pieces(), LiquidSettings.IGNORE_WATERLOGGING);
         return layout;
+    }
+
+    /**
+     * Compiles a floor at the next free cell of one region, at least {@value #FLOOR_GAP} blocks
+     * from every other floor's box. Generating a chunk loads every chunk within 8 of it at {@code
+     * STRUCTURE_STARTS} ({@code ChunkPyramid.java:14-26} in 26.3), and none of them unloads before
+     * the tick ends, while a test places all its floors in one tick. Floors side by side share that
+     * ring: the server held 9,307 chunks after the 20 floors of {@link
+     * #themedFloorsKeepTheirThemesPalette}, 19,216 with every floor in a region of its own.
+     */
+    private static StagedDungeonLayout compileFloor(
+            ServerLevel level, DungeonTheme theme, DungeonTier tier) {
+        while (true) {
+            int cell = FLOOR_CELLS.getAndIncrement();
+            if (cell >= FLOOR_ROW * FLOOR_ROW) {
+                throw new AssertionError("The floor region is full");
+            }
+            BlockPos origin =
+                    FLOOR_REGION.offset(
+                            (cell % FLOOR_ROW) * FLOOR_STRIDE,
+                            0,
+                            (cell / FLOOR_ROW) * FLOOR_STRIDE);
+            StagedDungeonLayout layout =
+                    GenerateDungeonCommand.compileLayout(level, theme, tier, tier.size, origin)
+                            .orElseThrow(
+                                    () ->
+                                            new AssertionError(
+                                                    "Layout must compile: %s tier %d"
+                                                            .formatted(
+                                                                    theme.getSerializedName(),
+                                                                    tier.tier)));
+            BoundingBox reserved = layout.boundingBox().inflatedBy(FLOOR_GAP);
+            synchronized (FLOORS) {
+                if (FLOORS.stream().noneMatch(reserved::intersects)) {
+                    FLOORS.add(reserved);
+                    return layout;
+                }
+            }
+        }
     }
 
     private static BlockPos nextOrigin() {
