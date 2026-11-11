@@ -71,7 +71,7 @@ stronghold) at a low weight, and tier 4 adds its heavyweight (a blaze in the net
 brute in the bastion). The pool is a weighted roll, so the theme's signature mob still dominates. A
 deeper floor's mobs also show it in their gear and movement: from tier 3 the undead wear one more
 armour and move 3% faster, from tier 4 two more armour and 6% faster, and from tier 4 about one
-skeleton, spider or blaze in ten spawns with Speed and one zombie in ten with Strength.
+skeleton or spider in ten spawns with Speed and one zombie or blaze in ten with Strength.
 
 From tier 3, one spawner mob in twelve is an elite: a "Champion" of its theme with half again the health, two more armour and a permanent Speed, Strength or Resistance effect. It pays out twice the experience, and a player's kill also rolls one extra hallway loot table of its theme and tier, but only for the first three elites each spawner produces (a spawner never runs out, so the loot is capped; the count starts again when the server restarts). A kill by anything but a player, or with mob drops turned off, pays nothing extra. A mod that embeds the dungeon can choose the table with `ProceduralDungeonApi.eliteLoot`.
 
