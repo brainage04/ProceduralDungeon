@@ -2,7 +2,7 @@
 
 ProceduralDungeon is a server-side only Fabric and NeoForge mod for Minecraft 26.3 that adds procedurally generated dungeons.
 
-Every dungeon is built from jigsaw pieces in one of 20 themes and 5 difficulty tiers, with themed loot, traps, spawners, locked chests, optional miniboss rooms, and a boss room at the end of a guaranteed route. Higher tiers are rarer, larger, and more dangerous: each theme's spawner pool widens from tier 3 with a veteran mob and from tier 4 with a heavyweight, and spawner mobs carry the vanilla gear their tier's difficulty earns them. From tier 3 one spawner mob in twelve is an elite with more health and armour, an effect, and a capped extra loot roll (see [docs/GAMEPLAY.md](docs/GAMEPLAY.md)).
+Every dungeon is built from jigsaw pieces in one of 20 themes and 5 difficulty tiers, with themed loot, traps, spawners, locked chests, optional miniboss rooms, and a boss room at the end of a guaranteed route. Higher tiers are rarer, larger, and more dangerous: each theme's spawner pool widens from tier 3 with a veteran mob and from tier 4 with a heavyweight, and spawner mobs wear the vanilla gear for their tier's difficulty. From tier 3 one spawner mob in twelve is an elite with more health and armour, an effect, and a capped extra loot roll (see [docs/GAMEPLAY.md](docs/GAMEPLAY.md)).
 
 ## Features
 

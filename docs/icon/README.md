@@ -1,8 +1,8 @@
 # ProceduralDungeon icon
 
-## What this is
+## The icon file
 
-The mod's icon: `icon.png` — 1024x1024 RGB PNG, 1 066 506 bytes,
+The mod's icon is `icon.png`: 1024x1024 RGB PNG, 1 066 506 bytes,
 sha256 `787daf6849691fac6839a34062062db8b670133c4220e428d36df1d6e7952618`.
 
 It is a deterministic **radial composite of 20 in-game captures**: the same procedural
@@ -23,7 +23,7 @@ theme:
 |---|---|
 | World | `Round3 Tall Dungeon`, flat generator, seed `20260910`, datapack `round3-canonical-pools`, `random_tick_speed = 0` |
 | Command | `/generatedungeon <theme> 5 20`, executed once per theme at the winning chunk |
-| Winning model | `cx120cz0y200t5d20` — 1148 pieces, 364 376-391 blocks, bounding box `[1848, 129, -72] .. [1992, 261, 72]` (145x133x145 blocks) |
+| Winning model | `cx120cz0y200t5d20`: 1148 pieces, 364 376-391 blocks, bounding box `[1848, 129, -72] .. [1992, 261, 72]` (145x133x145 blocks) |
 | Proof of identity | `evidence/geometry-verification.json`: identical piece count and bounding box for all 20 themes; the ≤ 0.44 % voxel symmetric difference is a palette effect (a theme mapping a block to lava/water loses that voxel from the structural set) |
 | Seed search | 35 candidate chunks driven in-game, measured straight out of the saved region files; `evidence/seeds-report.json`, `evidence/search-log.json`, `evidence/search-progress.log` |
 
@@ -49,7 +49,7 @@ did the seed search. The client-side capture session is recorded in `evidence/ge
 every render of both batches with camera, crop side, margins and command.
 
 **The 20 `renders/crops/*-chunky-ortho-1024.png` files in `provenance/` are those per-theme
-images** — 0.82 to 1.19 MB each (20.8 MB in total), one per theme, all with identical geometry.
+images**: 0.82 to 1.19 MB each (20.8 MB in total), one per theme, all with identical geometry.
 
 ### 3. The composite
 
@@ -57,7 +57,7 @@ images** — 0.82 to 1.19 MB each (20.8 MB in total), one per theme, all with id
 
 * canvas 1024x1024; 20 equal wedges of 18°;
 * wedge index for pixel `(x, y)` is `int(atan2(x + 0.5 - 512, -(y + 0.5 - 512)) % 360 // 18)`
-  — i.e. wedge 0 points straight up and the wedges run **clockwise**;
+  which means wedge 0 points straight up and the wedges run **clockwise**;
 * every pixel of wedge *k* is a **direct pixel copy at the same coordinates** of theme *k*'s
   own 1024 crop: no blending, no sampling, no colour grading;
 * the theme order is the round-3 order, a fixed list:
@@ -75,7 +75,7 @@ Two alternative orderings were also produced in that session and were **not** ch
 |---|---|
 | `manifest.json` | Round-3 delivery record for every artefact of the session, including this icon |
 | `renders/crops/*.png` | **The 20 per-theme 1024x1024 orthographic images** the wedge composite is made of (see Notes for the batch caveat) |
-| `work/scenes/*.json` | **The 21 packed Chunky scenes actually rendered** — one per theme plus the `_empty` sky reference: canvas 1600x1600, `spp 70`, camera, sun, sky, chunk list and the world path (`work/worlds/<theme>`) |
+| `work/scenes/*.json` | **The 21 packed Chunky scenes actually rendered**, one per theme plus the `_empty` sky reference: canvas 1600x1600, `spp 70`, camera, sun, sky, chunk list and the world path (`work/worlds/<theme>`) |
 | `scripts/build_composite2.py` | **The script that produced `icon.png`** (`build_radial` + the ordering maths) |
 | `scripts/chunky_render2.py` | The per-theme Chunky render and crop pipeline |
 | `scripts/drive_themes2.py`, `scripts/drive_search.py`, `scripts/analyze_candidates.py`, `scripts/make_final_world.py`, `scripts/setup_runtime.py`, `scripts/navigate_world.py`, `scripts/launch-dungeons2.sh` | The in-game session: runtime setup, seed search, per-theme generation, region extraction |
@@ -93,7 +93,7 @@ Two alternative orderings were also produced in that session and were **not** ch
 | `client-dungeons2.args` | The Java argfile of the capture client |
 | `blockers.json` | The two geometry requirements that were not reachable, with the evidence |
 
-Excluded on purpose: the Chunky scene **dumps and octree caches** under `work/` (727 MB — the
+Excluded on purpose: the Chunky scene **dumps and octree caches** under `work/` (727 MB; the
 21 small scene JSONs are kept, the binaries are not, and they are regenerable), `runtime/`
 (58 MB game directory), `worlds/` (63 MB), the 1600 px per-theme frames (49 MB), the other
 composite variants and contact sheets, `logs/` and `__pycache__`.
@@ -129,7 +129,7 @@ PY
 
 `python3 scripts/build_composite2.py` runs the whole thing (all three orderings, contact
 sheet, ordering comparison, `ordering-report.json`), but it first measures every theme's mean
-colour from `renders/frames/<theme>.png`, so it also needs the 1600 px frames — which are
+colour from `renders/frames/<theme>.png`, so it also needs the 1600 px frames, which are
 **not** shipped (see Notes). The snippet above builds the delivered theme-order radial
 without them, because that ordering does not depend on the colour measurement.
 
@@ -143,7 +143,7 @@ without them, because that ordering does not depend on the colour measurement.
   proceduraldungeon-all20-radial-theme.png (round-3 theme order) remains the primary composite
   and was not rebuilt"*. Consequence: re-running `build_radial` on the shipped crop set
   reproduces the **identical construction, wedge geometry and theme order**, but not the
-  identical pixels — measured against the delivered file, 54.8 % of pixels are identical, the
+  identical pixels: measured against the delivered file, 54.8 % of pixels are identical, the
   sky is unchanged and the differences are confined to the structure area (a re-render at
   `spp 64` and a slightly different crop side). The original crop batch is not preserved
   anywhere.
