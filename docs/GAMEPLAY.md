@@ -30,7 +30,7 @@ The boss and miniboss are placeholders for now:
 
 A guardian's own reach is short, so a party that keeps its distance would never be in danger. Three hits that land while the attacker stands outside its reach, within five seconds, make it answer, at most once every five seconds: the boss fires a soul shockwave that reaches five blocks for 2 plus its tier in damage, and the miniboss charges with Speed and a leap.
 
-The shockwave pushes every player it hits away from the boss, and it reaches five blocks from the boss's body, so a player who hits from further than about five and a half blocks (with a bow, say) is never answered: that distance is outside what the answer is for. The miniboss keeps its answer, and the hits it has counted, while it has no target to charge at.
+The shockwave pushes every player it hits away from the boss, and it reaches five blocks from the boss's body, so a player who hits from further than about five and a half blocks (with a bow, say) is never answered, because the shockwave stops short of that distance. The miniboss keeps its answer, and the hits it has counted, while it has no target to charge at.
 
 A guardian worn down to half its health enrages: it moves 30% faster, hits for up to two more, and answers a party outside its reach twice as often, so a fight that drags on gets more dangerous instead of turning into a grind. The extra damage stops where one hit would take 19 on Hard from a player at full health with no armour (a tier-5 miniboss already hits for 18 there, so it gains under one), and the enrage is saved with the guardian: one that is saved and loaded is still enraged.
 
@@ -68,10 +68,10 @@ Hallway end rooms, which branch into 2 hallway rooms and 1 hallway loot room:
 Spawner mobs depend on the theme, and a deeper floor rolls a wider pool of them: every tier spawns the
 theme's own mobs, tier 3 adds the theme's veteran (a husk among the cobblestone undead, a witch in the
 stronghold) at a low weight, and tier 4 adds its heavyweight (a blaze in the nether fortress, a piglin
-brute in the bastion). The pool is a weighted roll, so the theme's signature mob still dominates. A deeper floor's mobs also
-carry it on their body: from tier 3 the undead wear one more armour and move 3% faster, from tier 4 two
-more armour and 6% faster, and from tier 4 about one skeleton, spider or blaze in ten spawns with
-Speed and one zombie in ten with Strength.
+brute in the bastion). The pool is a weighted roll, so the theme's signature mob still dominates. A
+deeper floor's mobs also show it in their gear and movement: from tier 3 the undead wear one more
+armour and move 3% faster, from tier 4 two more armour and 6% faster, and from tier 4 about one
+skeleton or spider in ten spawns with Speed and one zombie or blaze in ten with Strength.
 
 From tier 3, one spawner mob in twelve is an elite: a "Champion" of its theme with half again the health, two more armour and a permanent Speed, Strength or Resistance effect. It pays out twice the experience, and a player's kill also rolls one extra hallway loot table of its theme and tier, but only for the first three elites each spawner produces (a spawner never runs out, so the loot is capped; the count starts again when the server restarts). A kill by anything but a player, or with mob drops turned off, pays nothing extra. A mod that embeds the dungeon can choose the table with `ProceduralDungeonApi.eliteLoot`.
 
@@ -86,9 +86,9 @@ Liquids appear only where a piece is built around them: the lava trap's strip, t
 
 ## Puzzle rooms
 
-Puzzle rooms are optional dead ends. Each one holds a reward chest of vanilla rarities found in no other chest: one armour trim template, one or two pottery sherds, and sometimes a music disc, plus tier resources and experience. Except in the parkour and stealth rooms, the chest stands against a wall of reinforced deepslate and stays locked until the puzzle is solved. Redstone sealed behind that wall checks the answer and powers the block under the chest, so breaking in or wiring a torch next to the chest does not open it; the wall is unbroken and leaves no window onto that machine, so the only redstone a player sees is the room's own controls. A sign in each room gives the clue, and every copy of a room has the same answer. Setting the right answer is not enough: the chest opens only once a player also presses the room's submit button (below). Submitting the right answer plays a short rising note-block fanfare once to everyone standing in the room or just outside it; a right answer that nobody has submitted is silent, and opening the chest afterwards plays nothing more.
+Puzzle rooms are optional dead ends. Each one holds a reward chest of vanilla rarities found in no other chest: one armour trim template, one or two pottery sherds, and sometimes a music disc, plus tier resources and experience. Except in the parkour and stealth rooms, the chest stands against a wall of reinforced deepslate and stays locked until the puzzle is solved. Redstone sealed behind that wall checks the answer and powers the block under the chest, so breaking in or wiring a torch next to the chest does not open it; the wall is unbroken and leaves no window onto that machine, so the only redstone a player sees is the room's own controls. A sign in each room gives the clue, and every copy of a room has the same answer. The chest opens only once a player presses the room's submit button (below), with the right answer set. Submitting the right answer plays a short rising note-block fanfare once to everyone standing in the room or just outside it; a right answer that nobody has submitted is silent, and opening the chest afterwards plays nothing more.
 
-Each family is built per dungeon tier, and the deeper the dungeon, the more the room asks. The control count, the width of the room and the clue all rise with the tier:
+Each family is built per dungeon tier, and a deeper dungeon asks more of the player: the control count, the width of the room and the clue all rise with the tier:
 
 | Tier | Required interactions | Room | Clue |
 |---|---|---|---|
@@ -109,7 +109,7 @@ A relation is a statement about two or three controls ("the first and third bell
 - **Sluice:** a stream behind two piston gates, with a drain beside the channel; open both gates but keep the drain shut, so the water washes away the torch at the end of the channel. Valve winches beside the channel carry the clue from the second tier up.
 - **Crafter:** craft Music Disc 5 from the nine fragments in the barrel and press the button; the disc drops into a jukebox and plays. Winches beside the machine carry the clue from the second tier up.
 - **Parkour:** cross a lava pit on stepping stones and a slime block to reach the chest; one more stone for each tier.
-- **Stealth** (Sculk dungeons only): sculk sensors cover the floor, and the shriekers can summon the Warden. The chest is not locked; reaching it quietly is the puzzle. It is not offered in ordinary pools.
+- **Stealth** (Sculk dungeons only): sculk sensors cover the floor, and the shriekers can summon the Warden. The chest is not locked, so the puzzle is to reach it quietly. It is not offered in ordinary pools.
 
 # Rewards
 
