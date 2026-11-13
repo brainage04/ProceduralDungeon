@@ -14,6 +14,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -34,6 +35,7 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.AbstractFurnaceBlock;
 import net.minecraft.world.level.block.AnvilBlock;
 import net.minecraft.world.level.block.BarrelBlock;
@@ -228,7 +230,10 @@ public final class GeneratorSanityGameTests {
                         GeneratorSanityGameTests::spawnersNearTheBossStayWithinTheAreaCap),
                 new DungeonGameTestSuite.TestCase(
                         "themed_floors_keep_their_themes_palette",
-                        GeneratorSanityGameTests::themedFloorsKeepTheirThemesPalette));
+                        GeneratorSanityGameTests::themedFloorsKeepTheirThemesPalette),
+                new DungeonGameTestSuite.TestCase(
+                        "cobwebs_hang_in_every_dimension",
+                        GeneratorSanityGameTests::cobwebsHangInEveryDimension));
     }
 
     /**
@@ -517,6 +522,66 @@ public final class GeneratorSanityGameTests {
             level.getEntitiesOfClass(Mob.class, AABB.of(layout.boundingBox()))
                     .forEach(Mob::discard);
         }
+        helper.succeed();
+    }
+
+    /**
+     * Cobwebs hang in the dungeons of every dimension, and sparsely: the air rule turns 0.5 % of a
+     * template's air into cobwebs in every theme (owner, 8 Nov 2026, A-0709; before 9 Nov the
+     * Nether and End had none, and the rule was 1 %), and the walkway clearance takes the ones in a
+     * player's path out again. A tier 2 floor of every theme is carved into its own rock; per
+     * dimension, its pieces must hold at least one cobweb, and over all floors fewer than 1 % of
+     * the open cells may be cobwebs. The exact rate is pinned on the shipped processor lists by
+     * {@code CobwebAirRuleTest}.
+     */
+    public static void cobwebsHangInEveryDimension(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        // Per dimension: cobwebs, then air cells, in the floors' pieces.
+        Map<ResourceKey<Level>, int[]> counts = new LinkedHashMap<>();
+        for (DungeonTheme theme : DungeonTheme.values()) {
+            StagedDungeonLayout layout =
+                    placeWholeFloor(level, theme, DungeonTier.TIER_2, themeGround(theme));
+            int[] count = counts.computeIfAbsent(theme.dimension, key -> new int[2]);
+            for (StagedDungeonPieceSpec piece : layout.pieces()) {
+                BoundingBox box = piece.boundingBox();
+                for (BlockPos pos :
+                        BlockPos.betweenClosed(
+                                box.minX(),
+                                box.minY(),
+                                box.minZ(),
+                                box.maxX(),
+                                box.maxY(),
+                                box.maxZ())) {
+                    BlockState state = level.getBlockState(pos);
+                    if (state.is(Blocks.COBWEB)) {
+                        count[0]++;
+                    } else if (state.isAir()) {
+                        count[1]++;
+                    }
+                }
+            }
+            level.getEntitiesOfClass(Mob.class, AABB.of(layout.boundingBox()))
+                    .forEach(Mob::discard);
+        }
+        int cobwebs = 0;
+        int open = 0;
+        for (Map.Entry<ResourceKey<Level>, int[]> entry : counts.entrySet()) {
+            int[] count = entry.getValue();
+            ProceduralDungeon.LOGGER.info(
+                    "{} floors: {} cobwebs in {} open cells",
+                    entry.getKey().identifier(),
+                    count[0],
+                    count[0] + count[1]);
+            helper.assertTrue(
+                    count[0] > 0,
+                    "%s dungeons must hang cobwebs: none in %d open cells"
+                            .formatted(entry.getKey().identifier(), count[1]));
+            cobwebs += count[0];
+            open += count[0] + count[1];
+        }
+        helper.assertTrue(
+                cobwebs * 100 < open,
+                "Cobwebs must stay rare: %d in %d open cells".formatted(cobwebs, open));
         helper.succeed();
     }
 

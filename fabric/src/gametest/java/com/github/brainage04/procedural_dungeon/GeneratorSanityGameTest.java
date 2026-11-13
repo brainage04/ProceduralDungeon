@@ -28,4 +28,9 @@ public final class GeneratorSanityGameTest {
     public void themedFloorsKeepTheirThemesPalette(GameTestHelper helper) {
         GeneratorSanityGameTests.themedFloorsKeepTheirThemesPalette(helper);
     }
+
+    @GameTest(maxTicks = 600)
+    public void cobwebsHangInEveryDimension(GameTestHelper helper) {
+        GeneratorSanityGameTests.cobwebsHangInEveryDimension(helper);
+    }
 }
