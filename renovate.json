@@ -1,0 +1,60 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    "schedule:weekly"
+  ],
+  "timezone": "Australia/Brisbane",
+  "labels": [
+    "dependencies"
+  ],
+  "packageRules": [
+    {
+      "description": "Gradle plugins, libraries and the Gradle wrapper in one weekly PR.",
+      "matchManagers": [
+        "gradle",
+        "gradle-wrapper"
+      ],
+      "groupName": "Gradle dependencies"
+    },
+    {
+      "description": "Minecraft, Fabric Loader, Loom, Fabric API, NeoForge and Modrinth mods are built for one Minecraft version and move only with a port (or, for the live server's mods, with a deploy).",
+      "matchPackageNames": [
+        "com.mojang:minecraft",
+        "net.fabricmc:fabric-loader",
+        "net.fabricmc:fabric-loom",
+        "net.fabricmc.fabric-loom*",
+        "fabric-loom*",
+        "dev.architectury:architectury-loom",
+        "dev.architectury.loom*",
+        "net.fabricmc.fabric-api:fabric-api",
+        "net.neoforged:neoforge",
+        "maven.modrinth:*"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "MinecraftModConventions is published only as a module: its plugin marker is not on any repository.",
+      "matchDepNames": [
+        "io.github.brainage04.multiloader-mod-conventions"
+      ],
+      "overridePackageName": "io.github.brainage04:multiloader-mod-conventions-gradle"
+    },
+    {
+      "description": "MinecraftModConventions (Gradle plugin and CI workflows) bundles Loom and BrainageLib targets one Minecraft version; a minor release has carried a port (conventions 3.0.2 to 3.1.0 moved from 26.2 to 26.3 and to a newer Loom), so their PRs open only when approved on the Dependency Dashboard.",
+      "matchDepNames": [
+        "io.github.brainage04*",
+        "brainage04/MinecraftModConventions"
+      ],
+      "groupName": "MinecraftModConventions and BrainageLib",
+      "dependencyDashboardApproval": true
+    },
+    {
+      "description": "Major updates open only when approved on the Dependency Dashboard.",
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "dependencyDashboardApproval": true
+    }
+  ]
+}
