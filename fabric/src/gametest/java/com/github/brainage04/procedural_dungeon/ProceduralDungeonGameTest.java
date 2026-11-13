@@ -369,6 +369,11 @@ public final class ProceduralDungeonGameTest {
         LavaTrapGameTests.lavaTrapTakesTheThemeAndKeepsItsLava(helper);
     }
 
+    @GameTest(maxTicks = 100)
+    public void lava_trap_is_in_no_trap_pool(GameTestHelper helper) {
+        LavaTrapGameTests.lavaTrapIsInNoTrapPool(helper);
+    }
+
     @GameTest(maxTicks = 400)
     public void dead_ends_every_passage_leads_to_a_destination(GameTestHelper helper) {
         DeadEndGameTests.everyPassageLeadsToADestination(helper);

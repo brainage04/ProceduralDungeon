@@ -4,19 +4,6 @@
       "element": {
         "branch_limit": 1,
         "element_type": "procedural_dungeon:variant_single_pool_element",
-        "location": "procedural_dungeon:dungeon/hallway/trap/lava",
-        "override_liquid_settings": "ignore_waterlogging",
-        "processors": "procedural_dungeon:dungeon/profile/bastion/hallway/trap/lava",
-        "projection": "rigid",
-        "spawner_tier": 1,
-        "variant": "procedural_dungeon:dungeon/the_nether/bastion/tier_1"
-      },
-      "weight": 2
-    },
-    {
-      "element": {
-        "branch_limit": 1,
-        "element_type": "procedural_dungeon:variant_single_pool_element",
         "location": "procedural_dungeon:dungeon/hallway/trap/negative_potions",
         "override_liquid_settings": "ignore_waterlogging",
         "processors": "procedural_dungeon:dungeon/profile/bastion/tier_1/hallway/trap/negative_potions",

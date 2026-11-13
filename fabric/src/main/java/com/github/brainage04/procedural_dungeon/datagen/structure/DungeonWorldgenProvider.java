@@ -320,7 +320,6 @@ public class DungeonWorldgenProvider implements DataProvider {
 
         List<JsonObject> trapElements = new ArrayList<>();
         addTrapElement(trapElements, "dripstone", theme, tier, variantId);
-        addTrapElement(trapElements, "lava", theme, tier, variantId);
         addTrapElement(trapElements, "negative_potions", theme, tier, variantId);
         addTrapElement(trapElements, "spawners", theme, tier, variantId);
         addTemplatePool(writer, futures, "%s/hallway/trap".formatted(key), trapElements);

@@ -62,7 +62,7 @@ public enum DungeonTheme implements StringRepresentable {
     public GenerationProfile profile;
 
     private static final Set<String> VALID_TRAPS =
-            Set.of("dripstone", "lava", "negative_potions", "spawners");
+            Set.of("dripstone", "negative_potions", "spawners");
     private static final Set<String> VALID_ROOMS =
             Set.of(
                     "armorsmith",
@@ -294,10 +294,6 @@ public enum DungeonTheme implements StringRepresentable {
     }
 
     private static void validateProfile(DungeonTheme theme, GenerationProfile profile) {
-        if ((theme == FROZEN || theme == OCEAN_RUIN) && profile.allowsTrap("lava")) {
-            throw new IllegalStateException(
-                    "Theme must not allow lava traps: " + theme.getSerializedName());
-        }
         if (profile.allowsTrap("spawners") && profile.spawnerMobs().isEmpty()) {
             throw new IllegalStateException(
                     "Theme allows spawner traps but has no spawner mobs: "

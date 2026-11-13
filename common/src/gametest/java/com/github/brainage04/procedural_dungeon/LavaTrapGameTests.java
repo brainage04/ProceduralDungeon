@@ -6,14 +6,14 @@ import com.github.brainage04.procedural_dungeon.util.RegistryKeyUtils;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonGenerationManager;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonPieceSpec;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.VariantSinglePoolElement;
+import com.google.gson.JsonObject;
 import com.mojang.datafixers.util.Pair;
+import com.mojang.serialization.JsonOps;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.TreeMap;
 import java.util.concurrent.atomic.AtomicInteger;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -31,13 +31,13 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlac
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 
 /**
- * The hallway lava trap is a 7x7x3 slice with a smooth-stone slab and a lava strip; its cobblestone
- * frame takes the floor's theme, but smooth stone is one of the blocks {@link
+ * The hallway lava trap, a 7x7x3 slice with a smooth-stone rim round a lava strip across the
+ * corridor, is in no theme's trap pool (owner, 5 Nov 2026: remove the lava-pit trap). Dungeons
+ * saved before still hold pending lava traps, which are built from their saved element: the
+ * template and its processor lists stay, and the trap still takes the floor's theme. Smooth stone
+ * is one of the blocks {@link
  * com.github.brainage04.procedural_dungeon.worldgen.processor.FusedDungeonProcessor} never rots and
- * the theme's frame rules never touched, so a crimson corridor showed a raw grey patch. This test
- * places the trap of every theme that offers one and checks that its slab takes the theme (no
- * smooth stone left, every slab cell the theme's rock), its three lava cells survive, and every
- * slab cell is a full block a player can walk on, whatever the theme's rock is.
+ * the theme's frame rules never touched, so a crimson corridor once showed a raw grey patch.
  */
 public final class LavaTrapGameTests {
     private static final Identifier LAVA_TRAP = ProceduralDungeon.of("dungeon/hallway/trap/lava");
@@ -48,45 +48,92 @@ public final class LavaTrapGameTests {
 
     private LavaTrapGameTests() {}
 
-    public static void lavaTrapTakesTheThemeAndKeepsItsLava(GameTestHelper helper) {
+    /**
+     * No theme's trap pool, at any tier, offers the lava trap, and every trap pool still offers a
+     * trap.
+     */
+    public static void lavaTrapIsInNoTrapPool(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        List<String> placed = new ArrayList<>();
-        List<String> absent = new ArrayList<>();
+        List<String> offered = new ArrayList<>();
+        List<String> empty = new ArrayList<>();
         for (DungeonTheme theme : DungeonTheme.values()) {
-            Optional<VariantSinglePoolElement> trap = lavaTrap(level, theme);
-            if (trap.isEmpty()) {
-                // A theme's profile may give the lava trap no weight; only its own pool decides.
-                absent.add(theme.getSerializedName());
-                continue;
+            for (DungeonTier tier : DungeonTier.values()) {
+                Identifier poolId =
+                        ProceduralDungeon.of(
+                                RegistryKeyUtils.getKeyString(theme, tier) + "/hallway/trap");
+                StructureTemplatePool pool =
+                        level.registryAccess()
+                                .lookupOrThrow(Registries.TEMPLATE_POOL)
+                                .get(poolId)
+                                .orElseThrow(
+                                        () -> new AssertionError("Missing trap pool " + poolId))
+                                .value();
+                List<Pair<StructurePoolElement, Integer>> templates = pool.getTemplates();
+                if (templates.isEmpty()) {
+                    empty.add(poolId.toString());
+                }
+                for (Pair<StructurePoolElement, Integer> entry : templates) {
+                    if (entry.getFirst() instanceof VariantSinglePoolElement variant
+                            && variant.templateLocation().equals(LAVA_TRAP)) {
+                        offered.add(poolId.toString());
+                    }
+                }
             }
-            placed.add(theme.getSerializedName());
-            Placed trapPlaced = placeTrap(level, trap.get());
-            checkPlacedTrap(helper, level, theme, trapPlaced);
         }
-        ProceduralDungeon.LOGGER.info("LAVATRAP themes_placed={} themes_absent={}", placed, absent);
-        helper.assertTrue(
-                placed.size() + absent.size() == DungeonTheme.values().length && !placed.isEmpty(),
-                "Every theme either places the lava trap or says so, placed " + placed);
+        helper.assertTrue(offered.isEmpty(), "Trap pools must not offer the lava trap: " + offered);
+        helper.assertTrue(empty.isEmpty(), "Trap pools must offer a trap: " + empty);
         helper.succeed();
     }
 
-    private static Optional<VariantSinglePoolElement> lavaTrap(
-            ServerLevel level, DungeonTheme theme) {
-        Identifier poolId =
-                ProceduralDungeon.of(
-                        RegistryKeyUtils.getKeyString(theme, DungeonTier.TIER_1) + "/hallway/trap");
-        Optional<Holder.Reference<StructureTemplatePool>> pool =
-                level.registryAccess().lookupOrThrow(Registries.TEMPLATE_POOL).get(poolId);
-        if (pool.isEmpty()) {
-            return Optional.empty();
+    /**
+     * A lava trap saved before its removal (its element as the tier 1 trap pools held it) still
+     * decodes for every theme, and places with its slab in the theme's rock, its three lava cells
+     * kept, and every slab cell a full block a player can walk on.
+     */
+    public static void lavaTrapTakesTheThemeAndKeepsItsLava(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        for (DungeonTheme theme : DungeonTheme.values()) {
+            Placed trapPlaced = placeTrap(level, savedLavaTrap(helper, theme));
+            checkPlacedTrap(helper, level, theme, trapPlaced);
         }
-        for (Pair<StructurePoolElement, Integer> entry : pool.get().value().getTemplates()) {
-            if (entry.getFirst() instanceof VariantSinglePoolElement variant
-                    && variant.templateLocation().equals(LAVA_TRAP)) {
-                return Optional.of(variant);
-            }
+        helper.succeed();
+    }
+
+    /** The lava trap element a tier 1 dungeon of {@code theme} saved before the removal. */
+    private static VariantSinglePoolElement savedLavaTrap(
+            GameTestHelper helper, DungeonTheme theme) {
+        JsonObject json = new JsonObject();
+        json.addProperty("branch_limit", 1);
+        json.addProperty("element_type", "procedural_dungeon:variant_single_pool_element");
+        json.addProperty("location", LAVA_TRAP.toString());
+        json.addProperty("override_liquid_settings", "ignore_waterlogging");
+        json.addProperty(
+                "processors",
+                "procedural_dungeon:dungeon/profile/%s/hallway/trap/lava"
+                        .formatted(theme.getSerializedName()));
+        json.addProperty("projection", "rigid");
+        json.addProperty("spawner_tier", 1);
+        json.addProperty(
+                "variant",
+                ProceduralDungeon.of(RegistryKeyUtils.getKeyString(theme, DungeonTier.TIER_1))
+                        .toString());
+        StructurePoolElement element =
+                StructurePoolElement.CODEC
+                        .parse(
+                                helper.getLevel()
+                                        .registryAccess()
+                                        .createSerializationContext(JsonOps.INSTANCE),
+                                json)
+                        .getOrThrow(
+                                error ->
+                                        new AssertionError(
+                                                "A saved %s lava trap must decode: %s"
+                                                        .formatted(
+                                                                theme.getSerializedName(), error)));
+        if (!(element instanceof VariantSinglePoolElement variant)) {
+            throw new AssertionError("A saved lava trap must decode as a variant: " + element);
         }
-        return Optional.empty();
+        return variant;
     }
 
     /** Fills ground under the trap and pastes it, returning its placed box and slab cells. */

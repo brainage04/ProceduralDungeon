@@ -116,13 +116,11 @@ public class ProceduralDungeonGenerator extends FabricDynamicRegistryProvider {
                         generatedKeys,
                         key,
                         createFusedProcessorList(tier, theme, TemplateCapabilities.full()));
+                // Every template keeps its lists, also the lava trap, which no pool offers any
+                // more (owner, 5 Nov 2026): dungeons saved before name its lists, and vanilla drops
+                // a pending piece whose list is missing (see addLegacyProcessorLists).
                 for (String structure : BASE_STRUCTURES) {
                     TemplateCapabilities capabilities = TEMPLATE_CAPABILITIES.get(structure);
-                    if (capabilities.themesSmoothStone() && !theme.profile.allowsTrap("lava")) {
-                        // A theme that gives the lava trap no weight never places it, so its
-                        // trap-only profile would be a file nothing references.
-                        continue;
-                    }
                     String templateKey = templateListKey(theme, tier.tier, structure, capabilities);
                     templateLists.putIfAbsent(
                             templateKey, new TemplateList(theme, tier, capabilities));
