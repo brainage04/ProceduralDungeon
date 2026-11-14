@@ -374,6 +374,31 @@ public final class ProceduralDungeonGameTest {
         LavaTrapGameTests.lavaTrapIsInNoTrapPool(helper);
     }
 
+    @GameTest(maxTicks = 100)
+    public void championsGlintAndShowTheirName(GameTestHelper helper) {
+        ChampionGameTests.championsGlintAndShowTheirName(helper);
+    }
+
+    @GameTest(maxTicks = 200)
+    public void leapingChampionCrouchesThenPounces(GameTestHelper helper) {
+        ChampionGameTests.leapingChampionCrouchesThenPounces(helper);
+    }
+
+    @GameTest(maxTicks = 200)
+    public void crushingChampionHopsThenSlams(GameTestHelper helper) {
+        ChampionGameTests.crushingChampionHopsThenSlams(helper);
+    }
+
+    @GameTest(maxTicks = 200)
+    public void graspingChampionGlowsThenPulls(GameTestHelper helper) {
+        ChampionGameTests.graspingChampionGlowsThenPulls(helper);
+    }
+
+    @GameTest(maxTicks = 200)
+    public void championsAttackOnTheirOwnTicks(GameTestHelper helper) {
+        ChampionGameTests.championsAttackOnTheirOwnTicks(helper);
+    }
+
     @GameTest(maxTicks = 400)
     public void dead_ends_every_passage_leads_to_a_destination(GameTestHelper helper) {
         DeadEndGameTests.everyPassageLeadsToADestination(helper);
