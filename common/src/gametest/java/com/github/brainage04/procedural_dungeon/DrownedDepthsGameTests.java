@@ -1,0 +1,274 @@
+package com.github.brainage04.procedural_dungeon;
+
+import com.github.brainage04.procedural_dungeon.api.DungeonRequest;
+import com.github.brainage04.procedural_dungeon.api.ProceduralDungeonApi;
+import com.github.brainage04.procedural_dungeon.api.impl.DungeonPlanner;
+import com.github.brainage04.procedural_dungeon.dungeon.DungeonMobEffects;
+import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
+import com.github.brainage04.procedural_dungeon.dungeon.DungeonTier;
+import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonPieceKind;
+import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonLayout;
+import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonPieceSpec;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.monster.zombie.Drowned;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+
+/**
+ * Drowned Depths, the flooded prismarine theme (A-0176): hidden from {@link
+ * ProceduralDungeonApi#themes()} until it is finished, but planned and placed when a request names
+ * it; its floors are flooded, every room stays reachable, and a player swimming the floor is never
+ * further from an air pocket than one breath carries them.
+ */
+public final class DrownedDepthsGameTests {
+    /**
+     * The furthest a flooded cell may lie from air, in steps through open cells. A player holds 300
+     * ticks of air ({@code Entity.TOTAL_AIR_SUPPLY}, Entity.java:192) and loses one a tick under
+     * water ({@code LivingEntity.decreaseAirSupply}); 15 steps is half a breath out and half back
+     * at a block a second, slower than a player swims.
+     */
+    static final int BREATH_REACH = 15;
+
+    private static final int SETTLE_TICKS = 100;
+
+    private DrownedDepthsGameTests() {}
+
+    public static List<DungeonGameTestSuite.TestCase> tests() {
+        return List.of(
+                new DungeonGameTestSuite.TestCase(
+                        "drowned_depths_is_hidden_but_plans_every_tier",
+                        DrownedDepthsGameTests::hiddenButPlansEveryTier),
+                new DungeonGameTestSuite.TestCase(
+                        "drowned_depths_floor_is_reachable_and_breathable",
+                        DrownedDepthsGameTests::floorIsReachableAndBreathable),
+                new DungeonGameTestSuite.TestCase(
+                        "drowned_depths_drowned_carry_tridents_from_tier_3",
+                        DrownedDepthsGameTests::drownedCarryTridentsFromTier3));
+    }
+
+    /**
+     * The theme is flooded and hidden: {@code themes()}, which Dungeon Crawl rotates through, leaves
+     * it out, while a request that names it compiles a layout at every tier.
+     */
+    public static void hiddenButPlansEveryTier(GameTestHelper helper) {
+        DungeonTheme theme =
+                DungeonTheme.find("drowned_depths")
+                        .orElseThrow(() -> helper.assertionException("drowned_depths is missing"));
+        helper.assertTrue(
+                theme.flooded && theme.hidden, "drowned_depths must be flooded and hidden");
+        helper.assertFalse(
+                ProceduralDungeonApi.themes().contains(theme.getSerializedName()),
+                "themes() must leave out the hidden drowned_depths");
+        helper.assertTrue(
+                ProceduralDungeonApi.themes().size() == DungeonTheme.values().length - 1,
+                "themes() must list every other theme");
+        ServerLevel level = helper.getLevel();
+        for (int tier = ProceduralDungeonApi.MIN_TIER;
+                tier <= ProceduralDungeonApi.MAX_TIER;
+                tier++) {
+            boolean planned = false;
+            for (long seed = 0; seed < 4 && !planned; seed++) {
+                planned =
+                        DungeonPlanner.planNow(
+                                        level.getServer(),
+                                        new DungeonRequest(
+                                                theme.getSerializedName(), tier, 2, seed, false))
+                                .isPresent();
+            }
+            helper.assertTrue(
+                    planned, "No seed of 0-3 planned a tier %d drowned_depths floor".formatted(tier));
+        }
+        helper.succeed();
+    }
+
+    /**
+     * A tier 2 floor is carved into stone, placed and left to tick so its water settles. Then,
+     * walking the open cells (no collision, or a door) of its pieces: every piece with an open cell
+     * is reached from the start room, the floor holds water and air, and no reached water cell is
+     * more than {@link #BREATH_REACH} steps from an air cell.
+     */
+    public static void floorIsReachableAndBreathable(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        StagedDungeonLayout floor =
+                PlacedFloors.placeFloor(level, DungeonTheme.DROWNED_DEPTHS, DungeonTier.TIER_2);
+        PlacedFloors.forceChunks(level, floor, true);
+        helper.runAfterDelay(
+                SETTLE_TICKS,
+                () -> {
+                    Set<BlockPos> open = new HashSet<>();
+                    Set<BlockPos> air = new HashSet<>();
+                    int water = 0;
+                    StagedDungeonPieceSpec start = null;
+                    for (StagedDungeonPieceSpec piece : floor.pieces()) {
+                        if (start == null
+                                && DungeonPieceKind.of(piece.element()) == DungeonPieceKind.START) {
+                            start = piece;
+                        }
+                        for (BlockPos cell : cells(piece.boundingBox())) {
+                            BlockState state = level.getBlockState(cell);
+                            if (!state.getCollisionShape(level, cell).isEmpty()
+                                    && !(state.getBlock() instanceof DoorBlock)) {
+                                continue;
+                            }
+                            BlockPos at = cell.immutable();
+                            open.add(at);
+                            if (level.getFluidState(at).is(FluidTags.WATER)) {
+                                water++;
+                            } else if (state.isAir()) {
+                                air.add(at);
+                            }
+                        }
+                    }
+                    helper.assertTrue(start != null, "The floor has no start room");
+                    helper.assertTrue(water > 0, "A drowned_depths floor must be flooded");
+                    helper.assertTrue(!air.isEmpty(), "A drowned_depths floor must keep air");
+
+                    Set<BlockPos> reached = new HashSet<>();
+                    ArrayDeque<BlockPos> queue = new ArrayDeque<>();
+                    for (BlockPos cell : cells(start.boundingBox())) {
+                        if (open.contains(cell) && reached.add(cell.immutable())) {
+                            queue.add(cell.immutable());
+                        }
+                    }
+                    walk(open, reached, queue, null);
+                    List<String> unreached = new ArrayList<>();
+                    for (StagedDungeonPieceSpec piece : floor.pieces()) {
+                        boolean hasOpen = false;
+                        boolean hit = false;
+                        for (BlockPos cell : cells(piece.boundingBox())) {
+                            hasOpen |= open.contains(cell);
+                            if (reached.contains(cell)) {
+                                hit = true;
+                                break;
+                            }
+                        }
+                        if (hasOpen && !hit) {
+                            unreached.add(
+                                    DungeonPieceKind.of(piece.element()) + " at " + piece.position());
+                        }
+                    }
+                    helper.assertTrue(
+                            unreached.isEmpty(),
+                            unreached.size()
+                                    + " pieces cannot be reached from the start room: "
+                                    + unreached.subList(0, Math.min(8, unreached.size())));
+
+                    Map<BlockPos, Integer> breath = new HashMap<>();
+                    ArrayDeque<BlockPos> fromAir = new ArrayDeque<>();
+                    for (BlockPos cell : air) {
+                        if (reached.contains(cell)) {
+                            breath.put(cell, 0);
+                            fromAir.add(cell);
+                        }
+                    }
+                    walk(reached, null, fromAir, breath);
+                    List<String> breathless = new ArrayList<>();
+                    for (BlockPos cell : reached) {
+                        int steps = breath.getOrDefault(cell, Integer.MAX_VALUE);
+                        if (steps > BREATH_REACH) {
+                            breathless.add(
+                                    cell
+                                            + (steps == Integer.MAX_VALUE
+                                                    ? " (no air)"
+                                                    : " (" + steps + " steps)"));
+                        }
+                    }
+                    PlacedFloors.forceChunks(level, floor, false);
+                    helper.assertTrue(
+                            breathless.isEmpty(),
+                            breathless.size()
+                                    + " reachable cells lie more than "
+                                    + BREATH_REACH
+                                    + " steps from air: "
+                                    + breathless.subList(0, Math.min(8, breathless.size())));
+                    helper.succeed();
+                });
+    }
+
+    /**
+     * A drowned a Drowned Depths spawner finalizes at tier 3 or deeper holds a trident; at tier 2
+     * the dungeon leaves its hands as vanilla made them. A drowned of another theme gains none.
+     */
+    public static void drownedCarryTridentsFromTier3(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos spawner = helper.absolutePos(BlockPos.ZERO);
+        helper.assertTrue(
+                held(level, DungeonTheme.DROWNED_DEPTHS, DungeonMobEffects.TRIDENT_TIER, spawner),
+                "A tier 3 drowned_depths drowned must hold a trident");
+        helper.assertTrue(
+                held(level, DungeonTheme.DROWNED_DEPTHS, DungeonTier.TIER_5.tier, spawner),
+                "A tier 5 drowned_depths drowned must hold a trident");
+        helper.assertFalse(
+                held(
+                        level,
+                        DungeonTheme.DROWNED_DEPTHS,
+                        DungeonMobEffects.TRIDENT_TIER - 1,
+                        spawner),
+                "A tier 2 drowned_depths drowned must keep an empty hand");
+        helper.assertFalse(
+                held(level, DungeonTheme.OCEAN_RUIN, DungeonTier.TIER_5.tier, spawner),
+                "An ocean_ruin drowned must not gain a trident");
+        helper.succeed();
+    }
+
+    private static boolean held(
+            ServerLevel level, DungeonTheme theme, int tier, BlockPos spawner) {
+        Drowned drowned = EntityTypes.DROWNED.create(level, EntitySpawnReason.SPAWNER);
+        if (drowned == null) {
+            throw new AssertionError("Could not create a drowned");
+        }
+        DungeonMobEffects.apply(drowned, tier, theme, spawner);
+        boolean trident = drowned.getMainHandItem().is(Items.TRIDENT);
+        drowned.remove(Entity.RemovalReason.DISCARDED);
+        return trident;
+    }
+
+    /**
+     * Breadth-first walk over {@code cells} from {@code queue}: records each cell in {@code seen},
+     * or its step count from the queue's cells in {@code steps}.
+     */
+    private static void walk(
+            Set<BlockPos> cells,
+            Set<BlockPos> seen,
+            ArrayDeque<BlockPos> queue,
+            Map<BlockPos, Integer> steps) {
+        while (!queue.isEmpty()) {
+            BlockPos cell = queue.poll();
+            for (Direction direction : Direction.values()) {
+                BlockPos next = cell.relative(direction);
+                if (!cells.contains(next)) {
+                    continue;
+                }
+                if (steps != null) {
+                    if (!steps.containsKey(next)) {
+                        steps.put(next, steps.get(cell) + 1);
+                        queue.add(next);
+                    }
+                } else if (seen.add(next)) {
+                    queue.add(next);
+                }
+            }
+        }
+    }
+
+    private static Iterable<BlockPos> cells(BoundingBox box) {
+        return BlockPos.betweenClosed(
+                box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ());
+    }
+}

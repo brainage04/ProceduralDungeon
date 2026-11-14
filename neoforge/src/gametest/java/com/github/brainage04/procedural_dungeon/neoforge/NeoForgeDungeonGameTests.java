@@ -1,6 +1,7 @@
 package com.github.brainage04.procedural_dungeon.neoforge;
 
 import com.github.brainage04.procedural_dungeon.DeadEndGameTests;
+import com.github.brainage04.procedural_dungeon.DrownedDepthsGameTests;
 import com.github.brainage04.procedural_dungeon.DungeonGameTestSuite;
 import com.github.brainage04.procedural_dungeon.EntranceGameTests;
 import com.github.brainage04.procedural_dungeon.FloorLiquidGameTests;
@@ -27,7 +28,8 @@ public final class NeoForgeDungeonGameTests {
                         DeadEndGameTests.tests(),
                         FloorLiquidGameTests.tests(),
                         ThemeStairsGameTests.tests(),
-                        EntranceGameTests.tests())
+                        EntranceGameTests.tests(),
+                        DrownedDepthsGameTests.tests())
                 .flatMap(List::stream)
                 .forEach(
                         test ->

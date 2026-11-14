@@ -528,4 +528,19 @@ public final class ProceduralDungeonGameTest {
     public void entrance_falling_blocks_rest_on_the_entrance(GameTestHelper helper) {
         EntranceGameTests.fallingBlocksRestOnTheEntrance(helper);
     }
+
+    @GameTest(maxTicks = 200)
+    public void drowned_depths_is_hidden_but_plans_every_tier(GameTestHelper helper) {
+        DrownedDepthsGameTests.hiddenButPlansEveryTier(helper);
+    }
+
+    @GameTest(maxTicks = 400)
+    public void drowned_depths_floor_is_reachable_and_breathable(GameTestHelper helper) {
+        DrownedDepthsGameTests.floorIsReachableAndBreathable(helper);
+    }
+
+    @GameTest(maxTicks = 100)
+    public void drowned_depths_drowned_carry_tridents_from_tier_3(GameTestHelper helper) {
+        DrownedDepthsGameTests.drownedCarryTridentsFromTier3(helper);
+    }
 }

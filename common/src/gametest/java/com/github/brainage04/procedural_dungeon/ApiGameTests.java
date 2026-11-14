@@ -26,6 +26,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.HexFormat;
@@ -434,8 +435,13 @@ public final class ApiGameTests {
                         .formatted(elapsed / 1_000_000.0));
         helper.assertTrue(
                 ProceduralDungeonApi.themes().contains(TIER_1.theme())
-                        && ProceduralDungeonApi.themes().size() == DungeonTheme.values().length,
-                "themes() must list every theme plan accepts");
+                        && ProceduralDungeonApi.themes()
+                                .equals(
+                                        Arrays.stream(DungeonTheme.values())
+                                                .filter(theme -> !theme.hidden)
+                                                .map(DungeonTheme::getSerializedName)
+                                                .toList()),
+                "themes() must list every released theme plan accepts");
         CompletableFuture<Optional<DungeonPlan>> again =
                 ProceduralDungeonApi.plan(level.getServer(), TIER_1);
         CompletableFuture<Optional<DungeonPlan>> other =
