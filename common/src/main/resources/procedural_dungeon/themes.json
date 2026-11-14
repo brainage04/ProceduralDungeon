@@ -220,6 +220,25 @@
             "weight": 1
           }
         ],
+        "tier_mobs": [
+          {
+            "entity": "minecraft:vindicator",
+            "weight": 2,
+            "min_tier": 3
+          },
+          {
+            "entity": "minecraft:evoker",
+            "weight": 1,
+            "min_tier": 5
+          },
+          {
+            "entity": "minecraft:skeleton_horse",
+            "weight": 1,
+            "min_tier": 4,
+            "rider": "minecraft:skeleton",
+            "any_light": true
+          }
+        ],
         "loot_flavour": [
           {
             "item": "minecraft:cobblestone",
@@ -438,6 +457,13 @@
           {
             "entity": "minecraft:witch",
             "weight": 1
+          }
+        ],
+        "tier_mobs": [
+          {
+            "entity": "minecraft:creaking",
+            "weight": 1,
+            "min_tier": 4
           }
         ],
         "loot_flavour": [
@@ -770,6 +796,13 @@
             "weight": 1
           }
         ],
+        "tier_mobs": [
+          {
+            "entity": "minecraft:breeze",
+            "weight": 1,
+            "min_tier": 4
+          }
+        ],
         "loot_flavour": [
           {
             "item": "minecraft:pointed_dripstone",
@@ -903,6 +936,14 @@
             "weight": 1
           }
         ],
+        "tier_mobs": [
+          {
+            "entity": "minecraft:spider",
+            "weight": 1,
+            "min_tier": 4,
+            "rider": "minecraft:stray"
+          }
+        ],
         "loot_flavour": [
           {
             "item": "minecraft:snowball",
@@ -1027,6 +1068,14 @@
           {
             "entity": "minecraft:witch",
             "weight": 1
+          }
+        ],
+        "tier_mobs": [
+          {
+            "entity": "minecraft:drowned",
+            "weight": 2,
+            "min_tier": 3,
+            "equipment": "procedural_dungeon:equipment/trident_drowned"
           }
         ],
         "loot_flavour": [
@@ -1252,6 +1301,13 @@
             "weight": 1
           }
         ],
+        "tier_mobs": [
+          {
+            "entity": "minecraft:breeze",
+            "weight": 2,
+            "min_tier": 3
+          }
+        ],
         "loot_flavour": [
           {
             "item": "minecraft:copper_ingot",
@@ -1348,6 +1404,18 @@
           {
             "entity": "minecraft:witch",
             "weight": 1
+          }
+        ],
+        "tier_mobs": [
+          {
+            "entity": "minecraft:vindicator",
+            "weight": 2,
+            "min_tier": 2
+          },
+          {
+            "entity": "minecraft:evoker",
+            "weight": 1,
+            "min_tier": 4
           }
         ],
         "loot_flavour": [
@@ -1519,6 +1587,18 @@
           {
             "entity": "minecraft:blaze",
             "weight": 1
+          }
+        ],
+        "tier_mobs": [
+          {
+            "entity": "minecraft:hoglin",
+            "weight": 2,
+            "min_tier": 2
+          },
+          {
+            "entity": "minecraft:zoglin",
+            "weight": 1,
+            "min_tier": 5
           }
         ],
         "loot_flavour": [
@@ -1771,6 +1851,15 @@
             "weight": 1
           }
         ],
+        "tier_mobs": [
+          {
+            "entity": "minecraft:skeleton_horse",
+            "weight": 1,
+            "min_tier": 4,
+            "rider": "minecraft:skeleton",
+            "any_light": true
+          }
+        ],
         "loot_flavour": [
           {
             "item": "minecraft:soul_sand",
@@ -1948,6 +2037,18 @@
             "weight": 1
           }
         ],
+        "tier_mobs": [
+          {
+            "entity": "minecraft:hoglin",
+            "weight": 2,
+            "min_tier": 3
+          },
+          {
+            "entity": "minecraft:zoglin",
+            "weight": 1,
+            "min_tier": 5
+          }
+        ],
         "loot_flavour": [
           {
             "item": "minecraft:gold_nugget",
@@ -2057,6 +2158,13 @@
           {
             "entity": "minecraft:spider",
             "weight": 1
+          }
+        ],
+        "tier_mobs": [
+          {
+            "entity": "minecraft:breeze",
+            "weight": 1,
+            "min_tier": 3
           }
         ],
         "loot_flavour": [
@@ -2170,6 +2278,13 @@
           {
             "entity": "minecraft:silverfish",
             "weight": 1
+          }
+        ],
+        "tier_mobs": [
+          {
+            "entity": "minecraft:phantom",
+            "weight": 1,
+            "min_tier": 4
           }
         ],
         "loot_flavour": [

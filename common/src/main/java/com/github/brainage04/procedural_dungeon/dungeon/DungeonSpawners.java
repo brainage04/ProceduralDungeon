@@ -2,12 +2,17 @@ package com.github.brainage04.procedural_dungeon.dungeon;
 
 import com.github.brainage04.procedural_dungeon.worldgen.processor.FusedDungeonProcessor;
 import java.util.List;
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.SpawnData;
 
 /**
@@ -24,22 +29,57 @@ public final class DungeonSpawners {
     private DungeonSpawners() {}
 
     /**
-     * Whether {@code entityTag} is a mob id plus only Procedural Dungeon's own marker keys. Vanilla
-     * counts any other key as spawn configuration and then skips {@code Mob.finalizeSpawn}, so this
-     * is exactly the case where the dungeon's own tag must not hide the mob's vanilla gear.
+     * Whether {@code entityTag} is a mob id plus only Procedural Dungeon's own marker keys, and on a
+     * tag that carries the dungeon tier, passengers that are the same. Vanilla counts any other key
+     * as spawn configuration and then skips {@code Mob.finalizeSpawn}, so this is exactly the case
+     * where the dungeon's own tag must not hide the mob's vanilla gear. A rider is finalized by
+     * {@link #finalizePassengers}; a spawner that is not the dungeon's keeps vanilla's rule.
      */
     public static boolean markerOnlyEntityTag(CompoundTag entityTag) {
         if (entityTag.getString("id").isEmpty()) {
             return false;
         }
         for (String key : entityTag.keySet()) {
-            if (!key.equals("id")
+            if (key.equals("Passengers")) {
+                if (!entityTag.contains(FusedDungeonProcessor.SPAWNER_TIER_TAG)) {
+                    return false;
+                }
+                ListTag passengers = entityTag.getListOrEmpty("Passengers");
+                for (int index = 0; index < passengers.size(); index++) {
+                    if (!markerOnlyEntityTag(passengers.getCompoundOrEmpty(index))) {
+                        return false;
+                    }
+                }
+            } else if (!key.equals("id")
                     && !key.equals(FusedDungeonProcessor.SPAWNER_TIER_TAG)
                     && !key.equals(FusedDungeonProcessor.SPAWNER_THEME_TAG)) {
                 return false;
             }
         }
         return true;
+    }
+
+    /**
+     * Finalizes the riders of a dungeon spawner's mob as vanilla finalized the mob, and gives them
+     * the tier's mob effects. Vanilla's spawner loads a rider from the spawn data's {@code
+     * Passengers} (EntityType.loadEntityRecursive, EntityType.java:395-401) but finalizes only the
+     * mob at the root (BaseSpawner.java:166-170), so without this a skeleton horseman's rider spawns
+     * without its bow.
+     */
+    public static void finalizePassengers(
+            Mob mob,
+            ServerLevelAccessor level,
+            DifficultyInstance difficulty,
+            EntitySpawnReason reason,
+            int tier,
+            DungeonTheme theme,
+            BlockPos spawner) {
+        for (Entity passenger : mob.getPassengers()) {
+            if (passenger instanceof Mob rider) {
+                rider.finalizeSpawn(level, difficulty, reason, null);
+                DungeonMobEffects.apply(rider, tier, theme, spawner);
+            }
+        }
     }
 
     /** The theme a spawner's spawn data names, or null for a spawner without one. */
@@ -111,13 +151,17 @@ public final class DungeonSpawners {
             throw new IllegalStateException(
                     "Theme has no spawner mobs: " + theme.getSerializedName());
         }
-        CompoundTag nbt = spawnerTag(pick(pool, random), tier, roomSpawners, theme);
+        DungeonTheme.WeightedEntitySpec first = pick(pool, random);
+        CompoundTag nbt = spawnerTag(Identifier.parse(first.entity()), tier, roomSpawners, theme);
+        nbt.put(
+                "SpawnData",
+                spawnData(first, Math.clamp(tier, 1, DungeonTier.values().length), theme));
         nbt.put("SpawnPotentials", potentials(pool, tier, theme));
         return nbt;
     }
 
     /** One mob of {@code pool}, drawn with the pool's weights. */
-    private static Identifier pick(
+    private static DungeonTheme.WeightedEntitySpec pick(
             List<DungeonTheme.WeightedEntitySpec> pool, RandomSource random) {
         int total = 0;
         for (DungeonTheme.WeightedEntitySpec mob : pool) {
@@ -127,10 +171,10 @@ public final class DungeonSpawners {
         for (DungeonTheme.WeightedEntitySpec mob : pool) {
             roll -= Math.max(0, mob.weight());
             if (roll < 0) {
-                return Identifier.parse(mob.entity());
+                return mob;
             }
         }
-        return Identifier.parse(pool.getLast().entity());
+        return pool.getLast();
     }
 
     /** {@code pool} as vanilla's weighted spawn potentials, each entry carrying the tier. */
@@ -144,10 +188,37 @@ public final class DungeonSpawners {
             }
             CompoundTag entry = new CompoundTag();
             entry.putInt("weight", mob.weight());
-            entry.put("data", spawnData(Identifier.parse(mob.entity()), tierIndex, theme));
+            entry.put("data", spawnData(mob, tierIndex, theme));
             potentials.add(entry);
         }
         return potentials;
+    }
+
+    /**
+     * The spawn data of {@code mob}: its entity tag with its rider as a passenger, the equipment
+     * table vanilla's spawner dresses it from ({@code SpawnData.equipment}, applied after
+     * finalizing at BaseSpawner.java:172), and for a mob that may spawn at any light, empty custom
+     * spawn rules, whose light limits default to 0-15 (SpawnData.java:54-66).
+     */
+    private static CompoundTag spawnData(
+            DungeonTheme.WeightedEntitySpec mob, int tier, DungeonTheme theme) {
+        CompoundTag spawnData = spawnData(Identifier.parse(mob.entity()), tier, theme);
+        if (mob.rider() != null) {
+            CompoundTag rider = new CompoundTag();
+            rider.putString("id", mob.rider());
+            ListTag passengers = new ListTag();
+            passengers.add(rider);
+            spawnData.getCompoundOrEmpty("entity").put("Passengers", passengers);
+        }
+        if (mob.equipment() != null) {
+            CompoundTag equipment = new CompoundTag();
+            equipment.putString("loot_table", mob.equipment());
+            spawnData.put("equipment", equipment);
+        }
+        if (mob.anyLight()) {
+            spawnData.put("custom_spawn_rules", new CompoundTag());
+        }
+        return spawnData;
     }
 
     private static CompoundTag spawnData(Identifier entity, int tier, DungeonTheme theme) {

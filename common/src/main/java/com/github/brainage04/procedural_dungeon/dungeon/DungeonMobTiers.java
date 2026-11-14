@@ -8,12 +8,13 @@ import java.util.Map;
 /**
  * The mob pool a dungeon spawner rolls from at a given tier.
  *
- * <p>A theme's own pool (its {@code spawner_mobs} in themes.json) is what every tier rolls from
- * today, so a tier-5 floor and a tier-1 floor hold the same mobs and only their vanilla gear
- * differs. Each theme adds a <em>veteran</em> from tier 3 and a <em>heavyweight</em> from tier 4,
- * which is the cheapest way to make a deep floor read as a different fight: the base pool stays,
- * and one or two mobs of the theme's own family join it with a low weight. A mob that is already in
- * the pool has its weight raised instead of being listed twice.
+ * <p>A theme's own pool (its {@code spawner_mobs} in themes.json) is what every tier rolls from.
+ * Each theme adds a <em>veteran</em> from tier 3 and a <em>heavyweight</em> from tier 4, which is
+ * the cheapest way to make a deep floor read as a different fight: the base pool stays, and one or
+ * two mobs of the theme's own family join it with a low weight. A theme may also list {@code
+ * tier_mobs} in themes.json, each with its own {@code min_tier}: mob types its shallow floors never
+ * show, such as a stronghold's vindicators and evokers. A mob that is already in the pool has its
+ * weight raised instead of being listed twice.
  */
 public final class DungeonMobTiers {
     /** The first tier whose pool holds the theme's veteran. */
@@ -82,8 +83,8 @@ public final class DungeonMobTiers {
 
     /**
      * The weighted pool a spawner of {@code theme} rolls from at {@code tier}: the theme's own
-     * pool, plus its veteran from {@link #VETERAN_TIER} and its heavyweight from {@link
-     * #HEAVYWEIGHT_TIER}.
+     * pool, plus its veteran from {@link #VETERAN_TIER}, its heavyweight from {@link
+     * #HEAVYWEIGHT_TIER} and each of its tier mobs from that mob's own tier.
      */
     public static List<DungeonTheme.WeightedEntitySpec> pool(DungeonTheme theme, int tier) {
         List<DungeonTheme.WeightedEntitySpec> pool = new ArrayList<>(theme.profile.spawnerMobs());
@@ -92,6 +93,11 @@ public final class DungeonMobTiers {
         }
         if (tier >= HEAVYWEIGHT_TIER) {
             add(pool, HEAVYWEIGHTS.get(theme), HEAVYWEIGHT_WEIGHT);
+        }
+        for (DungeonTheme.TieredEntitySpec mob : theme.profile.tierMobs()) {
+            if (tier >= mob.minTier()) {
+                addEntity(pool, mob.mob());
+            }
         }
         return List.copyOf(pool);
     }
@@ -110,16 +116,19 @@ public final class DungeonMobTiers {
         if (mob == null) {
             return;
         }
-        String entity = "minecraft:" + mob;
+        addEntity(pool, new DungeonTheme.WeightedEntitySpec("minecraft:" + mob, weight));
+    }
+
+    private static void addEntity(
+            List<DungeonTheme.WeightedEntitySpec> pool, DungeonTheme.WeightedEntitySpec mob) {
         for (int index = 0; index < pool.size(); index++) {
             DungeonTheme.WeightedEntitySpec spec = pool.get(index);
-            if (spec.entity().equals(entity)) {
-                pool.set(
-                        index, new DungeonTheme.WeightedEntitySpec(entity, spec.weight() + weight));
+            if (spec.sameMob(mob)) {
+                pool.set(index, spec.withWeight(spec.weight() + mob.weight()));
                 return;
             }
         }
-        pool.add(new DungeonTheme.WeightedEntitySpec(entity, weight));
+        pool.add(mob);
     }
 
     private static void veteran(DungeonTheme theme, String mob) {

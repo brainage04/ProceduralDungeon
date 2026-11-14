@@ -8,6 +8,7 @@ import com.google.gson.JsonObject;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import net.minecraft.core.registries.Registries;
@@ -288,6 +289,7 @@ public enum DungeonTheme implements StringRepresentable {
                         optionalWeightMap(
                                 spec.getAsJsonObject("room_weights"), VALID_ROOMS, "room"),
                         weightedEntities(spec.getAsJsonArray("spawner_mobs")),
+                        tieredEntities(spec.getAsJsonArray("tier_mobs")),
                         weightedItems(spec.getAsJsonArray("loot_flavour")));
         validateProfile(theme, profile);
         return profile;
@@ -352,6 +354,39 @@ public enum DungeonTheme implements StringRepresentable {
                 .toList();
     }
 
+    private static List<TieredEntitySpec> tieredEntities(JsonArray specs) {
+        if (specs == null) {
+            return List.of();
+        }
+        return specs.asList().stream()
+                .map(JsonElement::getAsJsonObject)
+                .map(
+                        spec ->
+                                new TieredEntitySpec(
+                                        new WeightedEntitySpec(
+                                                spec.get("entity").getAsString(),
+                                                positiveWeight(spec, "tier mob"),
+                                                optionalString(spec, "rider"),
+                                                optionalString(spec, "equipment"),
+                                                spec.has("any_light")
+                                                        && spec.get("any_light").getAsBoolean()),
+                                        minTier(spec)))
+                .toList();
+    }
+
+    /** A tier mob's first tier: from tier 2 (a tier-1 mob is a spawner mob) to the last tier. */
+    private static int minTier(JsonObject spec) {
+        int tier = spec.get("min_tier").getAsInt();
+        if (tier < 2 || tier > DungeonTier.values().length) {
+            throw new IllegalArgumentException(
+                    "Dungeon tier mob min_tier must be from 2 to "
+                            + DungeonTier.values().length
+                            + ": "
+                            + spec);
+        }
+        return tier;
+    }
+
     private static List<WeightedItemSpec> weightedItems(JsonArray specs) {
         if (specs == null) {
             return List.of();
@@ -383,6 +418,7 @@ public enum DungeonTheme implements StringRepresentable {
             Map<String, Integer> trapWeights,
             Map<String, Integer> roomWeights,
             List<WeightedEntitySpec> spawnerMobs,
+            List<TieredEntitySpec> tierMobs,
             List<WeightedItemSpec> lootFlavour) {
         public boolean allowsTrap(String trap) {
             return trapWeight(trap) > 0;
@@ -397,7 +433,42 @@ public enum DungeonTheme implements StringRepresentable {
         }
     }
 
-    public record WeightedEntitySpec(String entity, int weight) {}
+    /**
+     * A mob a theme's spawners roll with {@code weight}. A non-null {@code rider} is a mob that
+     * spawns riding it, a non-null {@code equipment} is an equipment loot table the spawner dresses
+     * it from, and {@code anyLight} lets it spawn at any light level instead of by its vanilla
+     * spawn rules.
+     */
+    public record WeightedEntitySpec(
+            String entity, int weight, String rider, String equipment, boolean anyLight) {
+        public WeightedEntitySpec(String entity, int weight) {
+            this(entity, weight, null, null, false);
+        }
+
+        /** Whether {@code other} spawns the same thing, whatever its weight. */
+        public boolean sameMob(WeightedEntitySpec other) {
+            return this.entity.equals(other.entity)
+                    && Objects.equals(this.rider, other.rider)
+                    && Objects.equals(this.equipment, other.equipment)
+                    && this.anyLight == other.anyLight;
+        }
+
+        public WeightedEntitySpec withWeight(int weight) {
+            return new WeightedEntitySpec(
+                    this.entity, weight, this.rider, this.equipment, this.anyLight);
+        }
+    }
+
+    /** A mob a theme's spawners roll from {@code minTier} on. */
+    public record TieredEntitySpec(WeightedEntitySpec mob, int minTier) {
+        public String entity() {
+            return this.mob.entity();
+        }
+
+        public int weight() {
+            return this.mob.weight();
+        }
+    }
 
     public record WeightedItemSpec(String item, int weight) {}
 }

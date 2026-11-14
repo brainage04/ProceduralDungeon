@@ -235,6 +235,22 @@ public final class DungeonGameTestSuite {
                                         DungeonGameTestSuite
                                                 ::dungeonSpawnersScaleTheirPoolWithTheTier),
                                 new TestCase(
+                                        "themes_add_their_new_mob_types_from_their_tier",
+                                        DungeonGameTestSuite
+                                                ::themesAddTheirNewMobTypesFromTheirTier),
+                                new TestCase(
+                                        "new_mob_types_spawn_from_their_themes_spawner",
+                                        DungeonGameTestSuite
+                                                ::newMobTypesSpawnFromTheirThemesSpawner),
+                                new TestCase(
+                                        "mounted_and_armed_mob_types_join_their_pool_from_their_tier",
+                                        DungeonGameTestSuite
+                                                ::mountedAndArmedMobTypesJoinTheirPoolFromTheirTier),
+                                new TestCase(
+                                        "mounted_and_armed_mob_types_spawn_with_their_rider_and_gear",
+                                        DungeonGameTestSuite
+                                                ::mountedAndArmedMobTypesSpawnWithTheirRiderAndGear),
+                                new TestCase(
                                         "guardians_ignore_their_kinds_knockback",
                                         DungeonGameTestSuite::guardiansIgnoreTheirKindsKnockback),
                                 new TestCase(
@@ -1083,9 +1099,10 @@ public final class DungeonGameTestSuite {
     }
 
     /**
-     * A dungeon spawner rolls a wider pool the deeper the floor is: exactly the theme's own mobs at
-     * tiers 1 and 2, its veteran added from tier 3 and its heavyweight from tier 4, with the
-     * theme's own mobs never dropped, and the tier on every entry so the caps still read it.
+     * A dungeon spawner rolls a wider pool the deeper the floor is: exactly the theme's own mobs
+     * and the tier mobs due by then at tiers 1 and 2, its veteran added from tier 3 and its
+     * heavyweight from tier 4, with the theme's own mobs never dropped, and the tier on every entry
+     * so the caps still read it.
      */
     public static void dungeonSpawnersScaleTheirPoolWithTheTier(GameTestHelper helper) {
         RandomSource random = RandomSource.create(4242L);
@@ -1101,9 +1118,18 @@ public final class DungeonGameTestSuite {
                 Map<String, Integer> potentials = spawnerPotentials(tag);
                 String where = "%s tier %d".formatted(theme.getSerializedName(), tier);
                 if (tier < DungeonMobTiers.VETERAN_TIER) {
+                    Map<String, Integer> due = new LinkedHashMap<>(base);
+                    for (DungeonTheme.TieredEntitySpec mob : theme.profile.tierMobs()) {
+                        if (tier >= mob.minTier()) {
+                            due.merge(mob.entity(), mob.weight(), Integer::sum);
+                        }
+                    }
                     helper.assertTrue(
-                            potentials.equals(base),
-                            where + " must roll exactly the theme's own pool: " + potentials);
+                            potentials.equals(due),
+                            where
+                                    + " must roll exactly the theme's own pool and its tier mobs"
+                                    + " due by now: "
+                                    + potentials);
                 }
                 for (Map.Entry<String, Integer> mob : base.entrySet()) {
                     helper.assertTrue(
@@ -1166,6 +1192,291 @@ public final class DungeonGameTestSuite {
             }
         }
         helper.succeed();
+    }
+
+    /** A mob type a theme's spawners gain from {@code tier} (A-1036), with its namespace. */
+    private record NewMobType(String theme, String mob, int tier) {}
+
+    private static final List<NewMobType> NEW_MOB_TYPES =
+            List.of(
+                    new NewMobType("stronghold", "minecraft:vindicator", 2),
+                    new NewMobType("stronghold", "minecraft:evoker", 4),
+                    new NewMobType("cobblestone", "minecraft:vindicator", 3),
+                    new NewMobType("cobblestone", "minecraft:evoker", 5),
+                    new NewMobType("copper", "minecraft:breeze", 3),
+                    new NewMobType("dripstone", "minecraft:breeze", 4),
+                    new NewMobType("end_stone", "minecraft:breeze", 3),
+                    new NewMobType("crimson_forest", "minecraft:hoglin", 2),
+                    new NewMobType("crimson_forest", "minecraft:zoglin", 5),
+                    new NewMobType("bastion", "minecraft:hoglin", 3),
+                    new NewMobType("bastion", "minecraft:zoglin", 5),
+                    new NewMobType("sculk", "minecraft:creaking", 4),
+                    new NewMobType("end_city", "minecraft:phantom", 4));
+
+    /**
+     * A theme's new mob types join its spawners' pool at their own tier and never below it: a
+     * stronghold spawner rolls vindicators from tier 2 and evokers from tier 4, and a tier-1
+     * stronghold spawner rolls neither.
+     */
+    public static void themesAddTheirNewMobTypesFromTheirTier(GameTestHelper helper) {
+        RandomSource random = RandomSource.create(1036L);
+        for (NewMobType row : NEW_MOB_TYPES) {
+            DungeonTheme theme = DungeonTheme.find(row.theme()).orElseThrow();
+            for (DungeonTier tier : DungeonTier.values()) {
+                String where = "%s tier %d".formatted(row.theme(), tier.tier);
+                List<DungeonTheme.WeightedEntitySpec> pool = DungeonMobTiers.pool(theme, tier.tier);
+                int pooled = poolWeight(pool, row.mob());
+                int rolled =
+                        spawnerPotentials(DungeonSpawners.spawnerTag(theme, tier.tier, 1, random))
+                                .getOrDefault(row.mob(), 0);
+                if (tier.tier >= row.tier()) {
+                    helper.assertTrue(
+                            pooled > 0 && rolled == pooled,
+                            where
+                                    + " must roll "
+                                    + row.mob()
+                                    + " (spawner rolls it at "
+                                    + rolled
+                                    + "): "
+                                    + describeSpawnerPool(pool));
+                } else {
+                    helper.assertTrue(
+                            pooled == 0 && rolled == 0,
+                            where
+                                    + " must not roll "
+                                    + row.mob()
+                                    + " below tier "
+                                    + row.tier()
+                                    + " (spawner rolls it at "
+                                    + rolled
+                                    + "): "
+                                    + describeSpawnerPool(pool));
+                }
+            }
+        }
+        helper.succeed();
+    }
+
+    /**
+     * Every new mob type spawns from a spawner of its theme at its first tier, in the room the
+     * other spawner tests share: vanilla's spawner checks (light, block below, collision) let a
+     * vindicator, an evoker, a breeze, a hoglin, a zoglin, a creaking and a phantom spawn there.
+     */
+    public static void newMobTypesSpawnFromTheirThemesSpawner(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos spawner = darkSpawnerRoom(level, helper);
+        joinMockPlayer(helper, spawner.offset(1, 0, 0));
+        whenSpawnerTicks(
+                helper,
+                level,
+                spawner,
+                () -> {
+                    for (NewMobType row : NEW_MOB_TYPES) {
+                        DungeonTheme theme = DungeonTheme.find(row.theme()).orElseThrow();
+                        helper.assertTrue(
+                                poolWeight(DungeonMobTiers.pool(theme, row.tier()), row.mob()) > 0,
+                                "%s tier %d must roll %s"
+                                        .formatted(row.theme(), row.tier(), row.mob()));
+                        Mob mob = spawnFromSpawner(level, spawner, row.mob(), row.tier(), theme);
+                        helper.assertTrue(
+                                BuiltInRegistries.ENTITY_TYPE
+                                        .getKey(mob.getType())
+                                        .toString()
+                                        .equals(row.mob()),
+                                "%s tier %d spawned %s instead of %s"
+                                        .formatted(
+                                                row.theme(), row.tier(), mob.getType(), row.mob()));
+                    }
+                    for (Mob leftover :
+                            level.getEntitiesOfClass(Mob.class, spawnerArea(spawner))) {
+                        leftover.discard();
+                    }
+                    helper.succeed();
+                });
+    }
+
+    /** The summed weight of {@code mob} in {@code pool}. */
+    private static int poolWeight(List<DungeonTheme.WeightedEntitySpec> pool, String mob) {
+        return pool.stream()
+                .filter(spec -> spec.entity().equals(mob))
+                .mapToInt(DungeonTheme.WeightedEntitySpec::weight)
+                .sum();
+    }
+
+    /**
+     * A pool entry A-1036 added with a rider or with gear from an equipment loot table, with the
+     * theme that spawns it and its first tier; a null rider or equipment means none.
+     */
+    private record SpecialMobType(
+            String theme, String mob, String rider, String equipment, int tier) {}
+
+    private static final List<SpecialMobType> SPECIAL_MOB_TYPES =
+            List.of(
+                    new SpecialMobType(
+                            "ocean_ruin",
+                            "minecraft:drowned",
+                            null,
+                            "procedural_dungeon:equipment/trident_drowned",
+                            3),
+                    new SpecialMobType(
+                            "cobblestone", "minecraft:skeleton_horse", "minecraft:skeleton", null, 4),
+                    new SpecialMobType(
+                            "soul_sand_valley",
+                            "minecraft:skeleton_horse",
+                            "minecraft:skeleton",
+                            null,
+                            4),
+                    new SpecialMobType("frozen", "minecraft:spider", "minecraft:stray", null, 4));
+
+    /**
+     * A mounted or armed entry joins its theme's spawner pool at its tier and never below it, and
+     * its entity tag stays one vanilla still finalizes: a skeleton horseman's tag holds the horse,
+     * its rider and the dungeon's markers, nothing else.
+     */
+    public static void mountedAndArmedMobTypesJoinTheirPoolFromTheirTier(GameTestHelper helper) {
+        RandomSource random = RandomSource.create(1036L);
+        for (SpecialMobType row : SPECIAL_MOB_TYPES) {
+            DungeonTheme theme = DungeonTheme.find(row.theme()).orElseThrow();
+            for (DungeonTier tier : DungeonTier.values()) {
+                CompoundTag tag = DungeonSpawners.spawnerTag(theme, tier.tier, 1, random);
+                CompoundTag entry = specialEntry(tag, row);
+                String where = "%s tier %d %s".formatted(row.theme(), tier.tier, row);
+                if (tier.tier < row.tier()) {
+                    helper.assertTrue(
+                            entry == null,
+                            where + " must not be in the spawner's pool below its tier: " + entry);
+                    continue;
+                }
+                helper.assertTrue(
+                        entry != null,
+                        where
+                                + " must be in the spawner's pool: "
+                                + tag.getListOrEmpty("SpawnPotentials"));
+                helper.assertTrue(
+                        DungeonSpawners.markerOnlyEntityTag(entry.getCompoundOrEmpty("entity")),
+                        where
+                                + " must keep an entity tag vanilla finalizes: "
+                                + entry.getCompoundOrEmpty("entity"));
+            }
+        }
+        helper.succeed();
+    }
+
+    /**
+     * Each mounted or armed entry spawns from its theme's spawner at its first tier as it is meant
+     * to: the drowned holds a trident, and the rider sits on its mount, finalized by vanilla like
+     * the mount (a skeleton or stray rider holds its bow).
+     */
+    public static void mountedAndArmedMobTypesSpawnWithTheirRiderAndGear(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos spawner = darkSpawnerRoom(level, helper);
+        joinMockPlayer(helper, spawner.offset(1, 0, 0));
+        whenSpawnerTicks(
+                helper,
+                level,
+                spawner,
+                () -> {
+                    for (SpecialMobType row : SPECIAL_MOB_TYPES) {
+                        Mob mob = spawnSpecialFromSpawner(level, spawner, row);
+                        String where = "%s tier %d %s".formatted(row.theme(), row.tier(), row);
+                        if (row.equipment() != null) {
+                            helper.assertTrue(
+                                    mob.getMainHandItem().is(Items.TRIDENT),
+                                    where + " must hold a trident: " + mob.getMainHandItem());
+                        }
+                        if (row.rider() != null) {
+                            Entity rider = mob.getFirstPassenger();
+                            helper.assertTrue(
+                                    rider instanceof Mob
+                                            && BuiltInRegistries.ENTITY_TYPE
+                                                    .getKey(rider.getType())
+                                                    .toString()
+                                                    .equals(row.rider()),
+                                    where + " must carry its rider, found " + rider);
+                            helper.assertTrue(
+                                    ((Mob) rider).getMainHandItem().is(Items.BOW),
+                                    where
+                                            + " must have a finalized rider holding a bow: "
+                                            + ((Mob) rider).getMainHandItem());
+                        }
+                    }
+                    for (Entity leftover :
+                            level.getEntitiesOfClass(Entity.class, spawnerArea(spawner))) {
+                        if (!(leftover instanceof Player)) {
+                            leftover.discard();
+                        }
+                    }
+                    helper.succeed();
+                });
+    }
+
+    /** The spawn data of {@code row}'s entry among a spawner tag's potentials, or null. */
+    private static CompoundTag specialEntry(CompoundTag tag, SpecialMobType row) {
+        ListTag entries = tag.getListOrEmpty("SpawnPotentials");
+        for (int index = 0; index < entries.size(); index++) {
+            CompoundTag data = entries.getCompoundOrEmpty(index).getCompoundOrEmpty("data");
+            CompoundTag entity = data.getCompoundOrEmpty("entity");
+            String rider =
+                    entity.getListOrEmpty("Passengers").getCompoundOrEmpty(0).getStringOr("id", "");
+            String equipment =
+                    data.getCompoundOrEmpty("equipment").getStringOr("loot_table", "");
+            if (entity.getStringOr("id", "").equals(row.mob())
+                    && rider.equals(row.rider() == null ? "" : row.rider())
+                    && equipment.equals(row.equipment() == null ? "" : row.equipment())) {
+                return data;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Spawns {@code row}'s entry from its theme's own spawner at its first tier, with only that
+     * entry left in the pool and the delays and range shortened as {@link #spawnFromSpawner} does.
+     * A spawn that never happens throws an exception, for the reason given there.
+     */
+    private static Mob spawnSpecialFromSpawner(
+            ServerLevel level, BlockPos pos, SpecialMobType row) {
+        for (Entity leftover : level.getEntitiesOfClass(Entity.class, spawnerArea(pos))) {
+            if (!(leftover instanceof Player)) {
+                leftover.discard();
+            }
+        }
+        DungeonTheme theme = DungeonTheme.find(row.theme()).orElseThrow();
+        CompoundTag tag =
+                DungeonSpawners.spawnerTag(theme, row.tier(), 1, RandomSource.create(1036L));
+        CompoundTag entry = specialEntry(tag, row);
+        if (entry == null) {
+            throw new IllegalStateException(row + " is not in its theme's spawner pool");
+        }
+        CompoundTag only = new CompoundTag();
+        only.putInt("weight", 1);
+        only.put("data", entry.copy());
+        ListTag potentials = new ListTag();
+        potentials.add(only);
+        tag.put("SpawnPotentials", potentials);
+        tag.put("SpawnData", entry.copy());
+        tag.putInt("MinSpawnDelay", 0);
+        tag.putInt("MaxSpawnDelay", 0);
+        tag.putInt("SpawnCount", 1);
+        tag.putInt("SpawnRange", 1);
+        tag.putInt("MaxNearbyEntities", 64);
+        tag.putInt("RequiredPlayerRange", 64);
+        level.setBlock(pos, Blocks.SPAWNER.defaultBlockState(), 3);
+        if (!(level.getBlockEntity(pos) instanceof SpawnerBlockEntity spawner)) {
+            throw new IllegalStateException("A spawner block must have a spawner block entity");
+        }
+        spawner.loadWithComponents(
+                TagValueInput.create(new ProblemReporter.Collector(), level.registryAccess(), tag));
+        EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.parse(row.mob()));
+        for (int attempt = 0; attempt < 64; attempt++) {
+            spawner.getSpawner().serverTick(level, pos);
+            for (Mob spawned : level.getEntitiesOfClass(Mob.class, spawnerArea(pos))) {
+                if (spawned.getType() == type) {
+                    return spawned;
+                }
+            }
+        }
+        throw new IllegalStateException("The dungeon spawner never spawned " + row);
     }
 
     /** Whether every spawn potential carries {@code tier} in its entity tag. */
