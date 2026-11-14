@@ -1,0 +1,7 @@
+{
+  "environment": "minecraft:default",
+  "structure":"minecraftmodconventions:empty",
+  "max_ticks": 600,
+  "type": "minecraft:function",
+  "function": "procedural_dungeon:cobwebs_hang_in_every_dimension"
+}

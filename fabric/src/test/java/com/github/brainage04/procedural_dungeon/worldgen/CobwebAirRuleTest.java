@@ -1,0 +1,131 @@
+package com.github.brainage04.procedural_dungeon.worldgen;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import java.io.IOException;
+import java.io.Reader;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.stream.Stream;
+import org.junit.jupiter.api.Test;
+
+/**
+ * Cobwebs hang in 0.5 % of a dungeon's air in every dimension (owner, 8 Nov 2026, A-0709: keep them
+ * everywhere, at half the old 1 %, instead of only in the Overworld). The rate lives in one place,
+ * {@code generic.air} in {@code themes.json}, and datagen copies it into every dungeon processor
+ * list the mod ships; both are read here. {@code cobwebs_hang_in_every_dimension} (a GameTest)
+ * checks that placed floors of every dimension hold them.
+ */
+class CobwebAirRuleTest {
+    private static final String AIR = "minecraft:air";
+    private static final String COBWEB = "minecraft:cobweb";
+    private static final double RATE = 0.005;
+
+    private static final Path THEMES =
+            Path.of("common/src/main/resources/procedural_dungeon/themes.json");
+    private static final Path PROCESSOR_LISTS =
+            Path.of(
+                    "common/src/main/generated/data/procedural_dungeon/worldgen/processor_list/dungeon");
+
+    private static Path root() {
+        return Path.of(System.getProperty("procedural_dungeon.repo_root", ".."))
+                .toAbsolutePath()
+                .normalize();
+    }
+
+    private static JsonObject read(Path file) throws IOException {
+        try (Reader reader = Files.newBufferedReader(file)) {
+            return JsonParser.parseReader(reader).getAsJsonObject();
+        }
+    }
+
+    @Test
+    void everyThemeSharesOneAirRuleOfHalfAPercentCobwebs() throws IOException {
+        JsonElement air = read(root().resolve(THEMES)).getAsJsonObject("generic").get("air");
+        assertTrue(
+                air.isJsonArray(),
+                "generic.air must be one rule list for every dimension, not one per dimension: "
+                        + air);
+        JsonArray rules = air.getAsJsonArray();
+        assertEquals(1, rules.size(), "generic.air must hold the cobweb rule alone: " + rules);
+        JsonObject rule = rules.get(0).getAsJsonObject();
+        assertEquals(AIR, rule.get("input").getAsString());
+        assertEquals(COBWEB, rule.get("output").getAsString());
+        assertEquals(RATE, rule.get("probability").getAsDouble());
+    }
+
+    @Test
+    void everyShippedDungeonProcessorListHangsCobwebsInHalfAPercentOfAir() throws IOException {
+        Path lists = root().resolve(PROCESSOR_LISTS);
+        List<Path> files;
+        try (Stream<Path> walk = Files.walk(lists)) {
+            files = walk.filter(path -> path.toString().endsWith(".json")).sorted().toList();
+        }
+        assertFalse(files.isEmpty(), "No dungeon processor lists under " + lists);
+
+        List<String> wrong = new ArrayList<>();
+        for (Path file : files) {
+            List<String> airRules = new ArrayList<>();
+            for (JsonElement processor : read(file).getAsJsonArray("processors")) {
+                JsonArray groups = processor.getAsJsonObject().getAsJsonArray("pre_rule_groups");
+                if (groups == null) {
+                    continue;
+                }
+                for (JsonElement group : groups) {
+                    for (JsonElement element : group.getAsJsonArray()) {
+                        JsonObject rule = element.getAsJsonObject();
+                        if (rule.get("input").getAsString().equals(AIR)) {
+                            airRules.add(
+                                    rule.get("output").getAsString()
+                                            + " "
+                                            + rule.get("probability").getAsDouble());
+                        }
+                    }
+                }
+            }
+            if (!airRules.equals(List.of(COBWEB + " " + RATE))) {
+                wrong.add(lists.relativize(file) + " " + airRules);
+            }
+        }
+        assertTrue(
+                wrong.isEmpty(),
+                wrong.size()
+                        + " of "
+                        + files.size()
+                        + " processor lists lack the one cobweb air rule at "
+                        + RATE
+                        + ": "
+                        + wrong.subList(0, Math.min(10, wrong.size())));
+    }
+
+    @Test
+    void everyDimensionWithAThemeHasItsProcessorLists() throws IOException {
+        Set<String> dimensions = new TreeSet<>();
+        for (JsonElement theme : read(root().resolve(THEMES)).getAsJsonArray("themes")) {
+            String dimension = theme.getAsJsonObject().get("dimension").getAsString();
+            dimensions.add(dimension.substring(dimension.indexOf(':') + 1));
+        }
+        assertFalse(dimensions.isEmpty(), "themes.json names no dimension");
+        for (String dimension : dimensions) {
+            Path folder = root().resolve(PROCESSOR_LISTS).resolve(dimension);
+            assertTrue(
+                    Files.isDirectory(folder),
+                    "No processor lists for the " + dimension + " themes: " + folder);
+            try (Stream<Path> walk = Files.walk(folder)) {
+                assertTrue(
+                        walk.anyMatch(path -> path.toString().endsWith(".json")),
+                        "No processor lists for the " + dimension + " themes under " + folder);
+            }
+        }
+    }
+}
