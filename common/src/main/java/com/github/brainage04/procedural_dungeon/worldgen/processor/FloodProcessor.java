@@ -46,7 +46,7 @@ public class FloodProcessor implements StructureProcessor {
             BlockPos originalBlockPos,
             StructureTemplate.StructureBlockInfo currentBlockInfo,
             StructurePlaceSettings data) {
-        if (!currentBlockInfo.state().isAir() || StagedPlacementContext.placingInPuzzleRoom()) {
+        if (!currentBlockInfo.state().isAir() || StagedPlacementContext.placingPuzzleTemplate()) {
             return currentBlockInfo;
         }
         return new StructureTemplate.StructureBlockInfo(currentBlockInfo.pos(), WATER, null);
@@ -60,7 +60,7 @@ public class FloodProcessor implements StructureProcessor {
             List<StructureTemplate.StructureBlockInfo> originalBlockInfoList,
             List<StructureTemplate.StructureBlockInfo> processedBlockInfoList,
             StructurePlaceSettings settings) {
-        if (StagedPlacementContext.placingInPuzzleRoom()) {
+        if (StagedPlacementContext.placingPuzzleTemplate()) {
             return processedBlockInfoList;
         }
         Map<BlockPos, Integer> indices = new HashMap<>();

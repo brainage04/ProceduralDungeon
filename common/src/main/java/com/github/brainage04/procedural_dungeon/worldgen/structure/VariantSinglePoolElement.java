@@ -14,6 +14,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Supplier;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
@@ -562,20 +563,25 @@ public class VariantSinglePoolElement extends StructurePoolElement {
                     liquidSettings,
                     keepJigsaws);
         }
-        return StagedPlacementContext.placingWholeTemplate(
+        Supplier<Boolean> whole =
                 () ->
-                        placeBlocks(
-                                structureTemplateManager,
-                                world,
-                                structureAccessor,
-                                chunkGenerator,
-                                pos,
-                                pivot,
-                                rotation,
-                                box,
-                                random,
-                                liquidSettings,
-                                keepJigsaws));
+                        StagedPlacementContext.placingWholeTemplate(
+                                () ->
+                                        placeBlocks(
+                                                structureTemplateManager,
+                                                world,
+                                                structureAccessor,
+                                                chunkGenerator,
+                                                pos,
+                                                pivot,
+                                                rotation,
+                                                box,
+                                                random,
+                                                liquidSettings,
+                                                keepJigsaws));
+        return DungeonPuzzleRooms.isPuzzle(template)
+                ? StagedPlacementContext.placingPuzzleTemplate(whole)
+                : whole.get();
     }
 
     private boolean placeBlocks(
