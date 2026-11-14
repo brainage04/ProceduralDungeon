@@ -65,9 +65,12 @@ public class DungeonWorldgenProvider implements DataProvider {
                                 writer,
                                 createStructureJson(key, tier, theme),
                                 structureResolver.json(id)));
-                structureSets
-                        .computeIfAbsent(createStructureSetId(theme), ignored -> new ArrayList<>())
-                        .add(new WeightedStructure(id, getTierWeight(tier)));
+                if (!theme.hidden) {
+                    structureSets
+                            .computeIfAbsent(
+                                    createStructureSetId(theme), ignored -> new ArrayList<>())
+                            .add(new WeightedStructure(id, getTierWeight(tier)));
+                }
             }
         }
 

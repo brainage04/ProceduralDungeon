@@ -38,7 +38,8 @@ public enum DungeonTheme implements StringRepresentable {
     NETHER_FORTRESS,
     BASTION,
     END_STONE,
-    END_CITY;
+    END_CITY,
+    DROWNED_DEPTHS;
 
     public String id;
     public ResourceKey<Level> dimension;
@@ -56,6 +57,21 @@ public enum DungeonTheme implements StringRepresentable {
      * that the burying raises out of the water.
      */
     public String startHeightmap;
+
+    /**
+     * An unfinished theme: {@link
+     * com.github.brainage04.procedural_dungeon.api.ProceduralDungeonApi#themes()} leaves it out, so
+     * no caller's rotation offers it, and datagen gives it no structure set, so it never generates
+     * naturally. {@code /generatedungeon} and a request that names it still build it.
+     */
+    public boolean hidden;
+
+    /**
+     * Whether the theme's pieces are flooded: every air cell becomes water, with a pocket of air
+     * under each room's ceiling ({@link
+     * com.github.brainage04.procedural_dungeon.worldgen.processor.FloodProcessor}).
+     */
+    public boolean flooded;
 
     public List<ProcessorRuleSpec> processorRules;
     private List<ProcessorRuleSpec> weatheringRules;
@@ -129,6 +145,8 @@ public enum DungeonTheme implements StringRepresentable {
                     themeSpec.has("start_heightmap")
                             ? themeSpec.get("start_heightmap").getAsString()
                             : "WORLD_SURFACE_WG";
+            theme.hidden = themeSpec.has("hidden") && themeSpec.get("hidden").getAsBoolean();
+            theme.flooded = themeSpec.has("flooded") && themeSpec.get("flooded").getAsBoolean();
             theme.shapeReplacements = shapes(themeSpec.getAsJsonObject("shapes"));
             theme.profile = profile(theme, themeSpec.getAsJsonObject("profile"));
         }

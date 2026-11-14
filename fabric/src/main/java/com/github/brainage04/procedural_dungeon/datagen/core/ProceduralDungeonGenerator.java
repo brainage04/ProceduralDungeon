@@ -5,6 +5,7 @@ import com.github.brainage04.procedural_dungeon.dungeon.DungeonSpecLoader;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonTier;
 import com.github.brainage04.procedural_dungeon.util.RegistryKeyUtils;
+import com.github.brainage04.procedural_dungeon.worldgen.processor.FloodProcessor;
 import com.github.brainage04.procedural_dungeon.worldgen.processor.FusedDungeonProcessor;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -211,6 +212,7 @@ public class ProceduralDungeonGenerator extends FabricDynamicRegistryProvider {
     private static StructureProcessorList createFusedProcessorList(
             DungeonTier tier, DungeonTheme theme, TemplateCapabilities capabilities) {
         return create(
+                theme,
                 List.of(
                         new FusedDungeonProcessor(
                                 List.of(
@@ -244,6 +246,21 @@ public class ProceduralDungeonGenerator extends FabricDynamicRegistryProvider {
                                         : Map.of(),
                                 theme.getSerializedName(),
                                 capabilities.hasSpawnerMarkers())));
+    }
+
+    /**
+     * {@code rules} for a piece of {@code theme}, after the flood of a flooded theme: the flood
+     * comes first, so the fused processor never drops a cell the flood fills.
+     */
+    private static StructureProcessorList create(
+            DungeonTheme theme, List<StructureProcessor> rules) {
+        if (!theme.flooded) {
+            return create(rules);
+        }
+        List<StructureProcessor> flooded = new ArrayList<>();
+        flooded.add(FloodProcessor.INSTANCE);
+        flooded.addAll(rules);
+        return create(flooded);
     }
 
     /**

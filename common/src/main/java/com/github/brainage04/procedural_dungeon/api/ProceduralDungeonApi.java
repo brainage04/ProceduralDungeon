@@ -69,7 +69,10 @@ public final class ProceduralDungeonApi {
     private static final int[] MAX_ROOMS_BY_TIER = {30, 50, 80, 100, 100};
 
     private static final List<String> THEMES =
-            Arrays.stream(DungeonTheme.values()).map(DungeonTheme::getSerializedName).toList();
+            Arrays.stream(DungeonTheme.values())
+                    .filter(theme -> !theme.hidden)
+                    .map(DungeonTheme::getSerializedName)
+                    .toList();
 
     private ProceduralDungeonApi() {}
 
@@ -86,9 +89,10 @@ public final class ProceduralDungeonApi {
     }
 
     /**
-     * Every theme name {@link #plan} accepts in {@link DungeonRequest#theme()}, such as {@code
-     * "cobblestone"}, in a stable order. Each theme belongs to the Overworld, the Nether or the End
-     * and is styled for it, but any theme can be built in any level.
+     * Every released theme name {@link #plan} accepts in {@link DungeonRequest#theme()}, such as
+     * {@code "cobblestone"}, in a stable order. Each theme belongs to the Overworld, the Nether or
+     * the End and is styled for it, but any theme can be built in any level. An unfinished theme
+     * ({@code drowned_depths}) is left out, though {@link #plan} builds it when a request names it.
      */
     public static List<String> themes() {
         return THEMES;

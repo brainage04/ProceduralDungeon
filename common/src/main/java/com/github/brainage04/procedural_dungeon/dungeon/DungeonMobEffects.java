@@ -12,11 +12,14 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Vex;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 /**
  * What a dungeon floor's tier does to the mobs a spawner rolls.
@@ -52,6 +55,12 @@ public final class DungeonMobEffects {
 
     /** The first tier whose mobs may spawn as an elite. */
     public static final int ELITE_TIER = 3;
+
+    /**
+     * The first tier whose drowned in a flooded theme all carry a trident; vanilla arms one drowned
+     * in 16 with a trident ({@code Drowned.populateDefaultEquipmentSlots}).
+     */
+    public static final int TRIDENT_TIER = 3;
 
     /** One mob in this many spawns is an elite, from {@link #ELITE_TIER}. */
     public static final int ELITE_ONE_IN = 12;
@@ -144,6 +153,13 @@ public final class DungeonMobEffects {
             } else if (ZOMBIES.contains(mob.getType()) || mob.getType() == EntityTypes.BLAZE) {
                 addEffect(mob, MobEffects.STRENGTH);
             }
+        }
+        if (theme != null
+                && theme.flooded
+                && tier >= TRIDENT_TIER
+                && mob.getType() == EntityTypes.DROWNED
+                && mob.getMainHandItem().isEmpty()) {
+            mob.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.TRIDENT));
         }
     }
 
