@@ -2364,6 +2364,11 @@
           "input": "minecraft:cobblestone",
           "probability": 1.0,
           "output": "minecraft:prismarine"
+        },
+        {
+          "input": "minecraft:lava",
+          "probability": 1.0,
+          "output": "minecraft:magma_block"
         }
       ],
       "shapes": {
