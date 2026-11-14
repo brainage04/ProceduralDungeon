@@ -3,10 +3,12 @@ package com.github.brainage04.procedural_dungeon;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonChampions;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonMobEffects;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
+import com.github.brainage04.procedural_dungeon.mixin.VexAccessor;
 import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.entity.monster.Vex;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextColor;
@@ -301,6 +303,72 @@ public final class ChampionGameTests {
                                                     || champion.isAutoSpinAttack(),
                                             "A leaping champion with AI never began a pounce"));
                 });
+    }
+
+    /**
+     * The vexes an evoker of a tier-5 floor summons carry the floor's mark: the tier's armour, the
+     * tier tag that keeps the mark after a reload, and a life half again vanilla's. The summon is
+     * replayed as the evoker's spell makes it ({@code Evoker.java:256-263}: create, finalize, owner,
+     * bound origin, life), and a vex with no dungeon owner stays vanilla's.
+     */
+    public static void evokerVexesCarryTheFloorsMark(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Vec3 at = floor(helper);
+        BlockPos pos = BlockPos.containing(at);
+        Mob evoker = EntityTypes.EVOKER.create(level, EntitySpawnReason.SPAWNER);
+        evoker.snapTo(at.x, at.y, at.z);
+        evoker.setNoAi(true);
+        DungeonMobEffects.apply(evoker, 5, DungeonTheme.COBBLESTONE, pos);
+        level.addFreshEntity(evoker);
+        Vex marked = summon(level, evoker, pos, 600);
+        Vex plain = summon(level, null, pos, 600);
+        double armour = marked.getAttributeValue(Attributes.ARMOR);
+        double plainArmour = plain.getAttributeValue(Attributes.ARMOR);
+        helper.assertTrue(
+                armour >= plainArmour + DungeonMobEffects.ARMOUR_AT_TOP_TIER,
+                "A tier-5 evoker's vex must wear the tier's armour: plain "
+                        + plainArmour
+                        + ", summoned "
+                        + armour);
+        helper.assertTrue(
+                DungeonMobEffects.tierOf(marked) == 5,
+                "A tier-5 evoker's vex must carry tier 5, carries " + DungeonMobEffects.tierOf(marked));
+        int life = ((VexAccessor) marked).proceduralDungeon$limitedLifeTicks();
+        int plainLife = ((VexAccessor) plain).proceduralDungeon$limitedLifeTicks();
+        helper.assertTrue(
+                life == 900 && plainLife == 600,
+                "A tier-5 evoker's vex must live half again as long (900 of 600 ticks), lives "
+                        + life
+                        + "; one with no dungeon owner must keep 600, keeps "
+                        + plainLife);
+        Mob back = DungeonGameTestSuite.reloaded(level, marked);
+        int backLife = ((VexAccessor) back).proceduralDungeon$limitedLifeTicks();
+        helper.assertTrue(
+                back.getAttributeValue(Attributes.ARMOR) == armour
+                        && backLife == 900
+                        && DungeonMobEffects.tierOf(back) == 5,
+                "A reload must keep the vex's mark once, not add it again: armour "
+                        + back.getAttributeValue(Attributes.ARMOR)
+                        + ", life "
+                        + backLife
+                        + ", tier "
+                        + DungeonMobEffects.tierOf(back));
+        evoker.discard();
+        helper.succeed();
+    }
+
+    /** A vex summoned for {@code owner} (none if null) the way the evoker's spell summons one. */
+    private static Vex summon(ServerLevel level, Mob owner, BlockPos pos, int life) {
+        Vex vex = EntityTypes.VEX.create(level, EntitySpawnReason.MOB_SUMMONED);
+        vex.snapTo(pos, 0.0F, 0.0F);
+        vex.finalizeSpawn(
+                level, level.getCurrentDifficultyAt(pos), EntitySpawnReason.MOB_SUMMONED, null);
+        if (owner != null) {
+            vex.setOwner(owner);
+        }
+        vex.setBoundOrigin(pos);
+        vex.setLimitedLife(life);
+        return vex;
     }
 
     /** Empty when {@code champion} looks as a champion of {@code kind} must, or what is wrong. */
