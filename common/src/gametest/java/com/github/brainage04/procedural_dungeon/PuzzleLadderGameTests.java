@@ -464,7 +464,7 @@ public final class PuzzleLadderGameTests {
             lanes.append(lane.value()).append(":");
             try {
                 switch (lane.kind()) {
-                    case "lever" ->
+                    case "lever", "winch" ->
                             lanes.append(level.getBlockState(room.at(lane.column(), 3, 10)));
                     case "target" ->
                             lanes.append(level.getBlockState(room.at(lane.column(), 3, 11)))
@@ -653,6 +653,12 @@ public final class PuzzleLadderGameTests {
                 BlockState state = stateAt(template, lane.column(), 3, 10);
                 boolean on = state.getValue(LeverBlock.POWERED);
                 return on == (lane.value() == 1) ? 0 : 1;
+            }
+            case "winch" -> {
+                // A winch's sun answer is the lever up, which is the lever off.
+                BlockState state = stateAt(template, lane.column(), 3, 10);
+                boolean up = !state.getValue(LeverBlock.POWERED);
+                return up == (lane.value() == 1) ? 0 : 1;
             }
             case "frame" -> {
                 int start = frameRotation(template, lane.column());
@@ -1080,6 +1086,8 @@ public final class PuzzleLadderGameTests {
             switch (lane.kind()) {
                 case "lever" ->
                         setLever(level, player, room.at(lane.column(), 3, 10), lane.value() == 1);
+                case "winch" ->
+                        setLever(level, player, room.at(lane.column(), 3, 10), lane.value() == 0);
                 case "frame" -> {
                     ItemFrame frame = room.frame(lane.column());
                     frame.setRotation(lane.value() == 1 ? 7 : 3);
