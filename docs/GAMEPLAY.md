@@ -52,6 +52,7 @@ Hallway rooms:
 - Spiral Staircases (up and down; branch into 2 hallways and 2 hallway rooms)
 - Diagonal Staircases (up and down; end with a hallway)
 - Miniboss Room (see [Progression](#progression))
+- Phantom Roost (`end_city` theme, tiers 4 and 5): a hall 22 blocks high with two phantom spawners on low plinths at its far end. They release the tier's spawn count of phantoms each cycle (4 at tier 4, 5 at tier 5) up to the room's mob cap, and a player can walk up to them and break them.
 - Puzzle Rooms (see below)
 
 Hallway traps (varies by theme):
