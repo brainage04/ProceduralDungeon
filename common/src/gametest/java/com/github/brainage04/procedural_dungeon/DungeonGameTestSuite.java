@@ -4808,7 +4808,7 @@ public final class DungeonGameTestSuite {
     }
 
     /** The packets the server sent {@code player}: its embedded client connection keeps them. */
-    private static EmbeddedChannel channelOf(ServerPlayer player) {
+    static EmbeddedChannel channelOf(ServerPlayer player) {
         try {
             return (EmbeddedChannel)
                     fieldValue(fieldValue(player.connection, "connection"), "channel");

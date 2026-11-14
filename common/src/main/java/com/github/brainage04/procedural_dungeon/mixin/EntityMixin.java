@@ -1,10 +1,12 @@
 package com.github.brainage04.procedural_dungeon.mixin;
 
+import com.github.brainage04.procedural_dungeon.dungeon.DungeonChampions;
 import com.github.brainage04.procedural_dungeon.guardian.DungeonGuardian;
 import com.github.brainage04.procedural_dungeon.guardian.GuardianCombat;
 import com.github.brainage04.procedural_dungeon.lock.DungeonBossKeys;
 import com.github.brainage04.procedural_dungeon.lock.DungeonLockManager;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -15,7 +17,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * Every way an entity leaves the world ends here: a destroyed Boss Key item gets reissued, and a
- * guardian gone for good releases its room's reward chests.
+ * guardian gone for good releases its room's reward chests. A player who starts to see a champion
+ * is sent its glow colour.
  */
 @Mixin(Entity.class)
 public class EntityMixin {
@@ -35,6 +38,13 @@ public class EntityMixin {
             DungeonBossKeys.onItemEntityRemoved(item, reason);
         } else if (entity instanceof Mob mob && mob.entityTags().contains(DungeonGuardian.TAG)) {
             DungeonLockManager.onGuardianRemoved(level, mob);
+        }
+    }
+
+    @Inject(method = "startSeenByPlayer", at = @At("HEAD"))
+    private void proceduralDungeon$onSeen(ServerPlayer player, CallbackInfo ci) {
+        if ((Object) this instanceof Mob mob) {
+            DungeonChampions.seenBy(mob, player);
         }
     }
 }

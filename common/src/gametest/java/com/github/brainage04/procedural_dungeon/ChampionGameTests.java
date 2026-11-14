@@ -2,20 +2,27 @@ package com.github.brainage04.procedural_dungeon;
 
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonChampions;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonMobEffects;
+import com.github.brainage04.procedural_dungeon.dungeon.DungeonMobTiers;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
 import com.github.brainage04.procedural_dungeon.mixin.VexAccessor;
+import io.netty.channel.embedded.EmbeddedChannel;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.monster.Vex;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextColor;
+import net.minecraft.network.protocol.game.ClientboundSetPlayerTeamPacket;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
@@ -27,12 +34,13 @@ import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.scores.TeamColor;
 
 /**
  * Champions (elites) read as special and fight with a telegraphed special attack (A-1033, A-1037).
  * The champions here have no AI, so each test drives {@link DungeonChampions#tick} itself and can
- * look at every tick of a wind-up: the pose, glow or hop a vanilla client draws must be there
- * before the attack lands, and nothing may land before it.
+ * look at every tick of a wind-up: the pose or hop a vanilla client draws must be there before
+ * the attack lands, and nothing may land before it.
  */
 public final class ChampionGameTests {
     private static final List<EquipmentSlot> ARMOUR =
@@ -240,8 +248,8 @@ public final class ChampionGameTests {
     }
 
     /**
-     * A grasping champion glows for the whole wind-up, then swings and pulls its target toward
-     * itself, and stops glowing.
+     * A grasping champion stands still for the whole wind-up, then swings and pulls its target
+     * toward itself. It glows throughout and after, as every champion does.
      */
     public static void graspingChampionGlowsThenPulls(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
@@ -260,12 +268,15 @@ public final class ChampionGameTests {
                     for (int tick = 0; tick < DungeonChampions.WIND_UP_TICKS; tick++) {
                         DungeonChampions.tick(level, champion);
                         helper.assertTrue(
-                                champion.hasGlowingTag()
+                                DungeonChampions.state(champion).windingUp()
+                                        && champion.hasGlowingTag()
                                         && player.getDeltaMovement().x == 0.0
                                         && !champion.isSwinging(),
                                 "Wind-up tick "
                                         + tick
-                                        + " must glow and leave the player be: glowing "
+                                        + " must wind up, glow and leave the player be: winding up "
+                                        + DungeonChampions.state(champion).windingUp()
+                                        + ", glowing "
                                         + champion.hasGlowingTag()
                                         + ", player motion "
                                         + player.getDeltaMovement());
@@ -273,7 +284,7 @@ public final class ChampionGameTests {
                     DungeonChampions.tick(level, champion);
                     helper.assertTrue(
                             champion.isSwinging()
-                                    && !champion.hasGlowingTag()
+                                    && champion.hasGlowingTag()
                                     && player.getDeltaMovement().x < -0.5
                                     && player.getDeltaMovement().y > 0.0,
                             "The pull must swing and yank the player toward the champion: swinging "
@@ -285,6 +296,117 @@ public final class ChampionGameTests {
                     champion.discard();
                     helper.succeed();
                 });
+    }
+
+    /**
+     * Every champion glows for good, after a reload too, in its mob type's colour (A-1102). A
+     * vanilla client outlines a glowing entity in its team's colour ({@code
+     * EntityRenderer.java:240-241}, {@code Entity.java:338-340}), so a player who starts to see a
+     * champion is sent that colour's team once and the champion as its member; the server's own
+     * scoreboard gets no team. An ordinary mob sends no team at all.
+     */
+    public static void championsGlowInTheirMobsColour(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Vec3 at = floor(helper);
+        Mob first = champion(helper, DungeonChampions.Kind.LEAPING, 3, at, null);
+        Mob second = champion(helper, DungeonChampions.Kind.GRASPING, 3, at, null);
+        helper.assertTrue(
+                first.hasGlowingTag() && second.hasGlowingTag(), "A champion must glow");
+        helper.assertTrue(
+                DungeonGameTestSuite.reloaded(level, first).hasGlowingTag(),
+                "A champion must still glow after a reload");
+        Mob plain = EntityTypes.ZOMBIE.create(level, EntitySpawnReason.SPAWNER);
+        plain.snapTo(at.x, at.y, at.z);
+        plain.setNoAi(true);
+        level.addFreshEntity(plain);
+
+        // Written out, so that changing a colour is a decision this test notices.
+        List<EntityType<?>> types =
+                List.of(
+                        EntityTypes.ZOMBIE,
+                        EntityTypes.SKELETON,
+                        EntityTypes.BLAZE,
+                        EntityTypes.SLIME,
+                        EntityTypes.ENDERMAN);
+        List<TeamColor> colours =
+                List.of(
+                        TeamColor.DARK_GREEN,
+                        TeamColor.GRAY,
+                        TeamColor.GOLD,
+                        TeamColor.GREEN,
+                        TeamColor.DARK_GRAY);
+        for (int index = 0; index < types.size(); index++) {
+            TeamColor colour = DungeonChampions.glowColour(types.get(index));
+            helper.assertTrue(
+                    colour == colours.get(index),
+                    types.get(index) + " champions must glow " + colours.get(index) + ", glow "
+                            + colour);
+        }
+        for (DungeonTheme theme : DungeonTheme.values()) {
+            for (int tier = 1; tier <= 5; tier++) {
+                for (DungeonTheme.WeightedEntitySpec spec : DungeonMobTiers.pool(theme, tier)) {
+                    EntityType<?> type =
+                            BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.parse(spec.entity()));
+                    TeamColor colour = DungeonChampions.glowColour(type);
+                    helper.assertTrue(
+                            colour != DungeonChampions.DEFAULT_GLOW && colour != TeamColor.BLACK,
+                            spec.entity()
+                                    + " from "
+                                    + theme
+                                    + " needs a glow colour of its own that shows, has "
+                                    + colour);
+                }
+            }
+        }
+
+        ServerPlayer player = GameTestPlayers.mockServerPlayerInLevel(helper);
+        EmbeddedChannel channel = DungeonGameTestSuite.channelOf(player);
+        channel.flushOutbound();
+        channel.outboundMessages().clear();
+        first.startSeenByPlayer(player);
+        second.startSeenByPlayer(player);
+        plain.startSeenByPlayer(player);
+        channel.flushOutbound();
+        List<ClientboundSetPlayerTeamPacket> sent = new ArrayList<>();
+        for (Object message : channel.outboundMessages()) {
+            if (message instanceof ClientboundSetPlayerTeamPacket packet) {
+                sent.add(packet);
+            }
+        }
+        String team = DungeonChampions.glowTeam(TeamColor.DARK_GREEN);
+        helper.assertTrue(
+                sent.size() == 3,
+                "Two zombie champions and a plain zombie must send one team and two members, sent "
+                        + sent.size()
+                        + " team packets");
+        ClientboundSetPlayerTeamPacket created = sent.get(0);
+        helper.assertTrue(
+                created.getName().equals(team)
+                        && created.getTeamAction() == ClientboundSetPlayerTeamPacket.Action.ADD
+                        && created.getParameters()
+                                .flatMap(ClientboundSetPlayerTeamPacket.Parameters::color)
+                                .orElse(null)
+                                == TeamColor.DARK_GREEN,
+                "The first packet must create " + team + " in dark green");
+        for (int index = 1; index < 3; index++) {
+            Mob member = index == 1 ? first : second;
+            ClientboundSetPlayerTeamPacket joined = sent.get(index);
+            helper.assertTrue(
+                    joined.getName().equals(team)
+                            && joined.getTeamAction() == null
+                            && joined.getPlayerAction() == ClientboundSetPlayerTeamPacket.Action.ADD
+                            && joined.getPlayers().equals(List.of(member.getScoreboardName())),
+                    "Packet " + index + " must add the champion to " + team + ", adds "
+                            + joined.getPlayers());
+        }
+        helper.assertTrue(
+                level.getScoreboard().getPlayerTeam(team) == null
+                        && first.getTeam() == null,
+                "The server's own scoreboard must get no glow team");
+        first.discard();
+        second.discard();
+        plain.discard();
+        helper.succeed();
     }
 
     /**
