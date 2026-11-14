@@ -33,4 +33,9 @@ public final class GeneratorSanityGameTest {
     public void cobwebsHangInEveryDimension(GameTestHelper helper) {
         GeneratorSanityGameTests.cobwebsHangInEveryDimension(helper);
     }
+
+    @GameTest(maxTicks = 400)
+    public void everyTrapTemplateTakesItsPlaceInACorridor(GameTestHelper helper) {
+        GeneratorSanityGameTests.everyTrapTemplateTakesItsPlaceInACorridor(helper);
+    }
 }

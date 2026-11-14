@@ -5,6 +5,7 @@
 #   dungeon_spawners_roll_elites_from_the_third_tier           0.5 s (thomas-server, 9 Nov)
 #   api_plans_compile_off_thread_from_the_request_alone        0.0 s (thomas-server, 9 Nov)
 #   saved_elements_of_older_releases_still_decode              2.4 s (whole run of the test alone, 3 of 3, 10 Nov)
+#   every_trap_template_takes_its_place_in_a_corridor          red on e77acc3f (negative_potions never placed, 14 Nov)
 # api_block_records_separate_obstacles_from_structure (FLAKES.md) is not listed: it has no Fabric @GameTest yet.
 # A listed id that is not registered fails the run (GameTestBatching). Every test still runs in the full tier.
 procedural_dungeon-gametest:api_game_test_api_every_pool_template_has_akind
@@ -12,6 +13,7 @@ procedural_dungeon-gametest:api_game_test_api_plans_compile_off_thread_from_the_
 procedural_dungeon-gametest:api_game_test_api_room_furnishings_are_breakable
 procedural_dungeon-gametest:api_game_test_api_room_targets_give_exactly_that_many_rooms
 procedural_dungeon-gametest:api_game_test_api_untargeted_plans_keep_their_layout_and_depth_bounds_targets
+procedural_dungeon-gametest:generator_sanity_game_test_every_trap_template_takes_its_place_in_acorridor
 procedural_dungeon-gametest:generator_sanity_game_test_spawner_pieces_near_the_boss_stay_within_the_area_cap
 procedural_dungeon-gametest:guardian_answer_game_test_a_healed_guardian_is_no_longer_enraged
 procedural_dungeon-gametest:guardian_answer_game_test_a_hit_from_inside_its_reach_clears_the_count

@@ -1,9 +1,15 @@
 package com.github.brainage04.procedural_dungeon;
 
+import com.github.brainage04.procedural_dungeon.api.DungeonPlan;
+import com.github.brainage04.procedural_dungeon.api.DungeonRequest;
+import com.github.brainage04.procedural_dungeon.api.impl.CompiledPlan;
+import com.github.brainage04.procedural_dungeon.api.impl.DungeonPlanner;
 import com.github.brainage04.procedural_dungeon.command.GenerateDungeonCommand;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonTier;
 import com.github.brainage04.procedural_dungeon.util.RegistryKeyUtils;
+import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonPieceKind;
+import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonProgressionRooms;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonPuzzleRooms;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonGenerationManager;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonLayout;
@@ -20,9 +26,12 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.concurrent.atomic.AtomicInteger;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
+import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -233,7 +242,71 @@ public final class GeneratorSanityGameTests {
                         GeneratorSanityGameTests::themedFloorsKeepTheirThemesPalette),
                 new DungeonGameTestSuite.TestCase(
                         "cobwebs_hang_in_every_dimension",
-                        GeneratorSanityGameTests::cobwebsHangInEveryDimension));
+                        GeneratorSanityGameTests::cobwebsHangInEveryDimension),
+                new DungeonGameTestSuite.TestCase(
+                        "every_trap_template_takes_its_place_in_a_corridor",
+                        GeneratorSanityGameTests::everyTrapTemplateTakesItsPlaceInACorridor));
+    }
+
+    /**
+     * Every template a theme's trap pool offers is placed on some corridor: over every theme, tiers
+     * 1, 3 and 5 and two seeds, each offered trap template turns up at least once. A trap whose box
+     * does not fit inside its corridor's box is refused by the overlap check on every corridor, so
+     * it never appears in any dungeon.
+     */
+    public static void everyTrapTemplateTakesItsPlaceInACorridor(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Registry<StructureTemplatePool> pools =
+                level.registryAccess().lookupOrThrow(Registries.TEMPLATE_POOL);
+        Set<Identifier> variants = new HashSet<>();
+        Set<Identifier> placed = new HashSet<>();
+        int plans = 0;
+        for (DungeonTheme theme : DungeonTheme.values()) {
+            for (int tier : new int[] {1, 3, 5}) {
+                for (long seed = 0; seed < 2; seed++) {
+                    Optional<DungeonPlan> plan =
+                            DungeonPlanner.planNow(
+                                    level.getServer(),
+                                    new DungeonRequest(
+                                            theme.getSerializedName(), tier, 8, seed, false, 0));
+                    if (plan.isEmpty()) {
+                        continue;
+                    }
+                    plans++;
+                    for (StagedDungeonPieceSpec piece :
+                            ((CompiledPlan) plan.get()).layout().pieces()) {
+                        if (piece.element() instanceof VariantSinglePoolElement variant) {
+                            variants.add(variant.variant());
+                            if (DungeonPieceKind.of(variant.templateLocation())
+                                    == DungeonPieceKind.TRAP) {
+                                placed.add(variant.templateLocation());
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        Set<Identifier> neverPlaced = new TreeSet<>(Comparator.comparing(Identifier::toString));
+        for (Identifier variant : variants) {
+            Optional<Holder.Reference<StructureTemplatePool>> pool =
+                    pools.get(DungeonProgressionRooms.pool(variant, "hallway/trap"));
+            if (pool.isEmpty()) {
+                continue;
+            }
+            for (StructurePoolElement element :
+                    pool.get().value().getShuffledTemplates(RandomSource.create(0L))) {
+                if (element instanceof VariantSinglePoolElement trap
+                        && !placed.contains(trap.templateLocation())) {
+                    neverPlaced.add(trap.templateLocation());
+                }
+            }
+        }
+        helper.assertTrue(plans >= 50, "Too few plans compiled: " + plans);
+        helper.assertTrue(!placed.isEmpty(), "No trap was placed in " + plans + " plans");
+        helper.assertTrue(
+                neverPlaced.isEmpty(),
+                "Trap templates offered but never placed in " + plans + " plans: " + neverPlaced);
+        helper.succeed();
     }
 
     /**
