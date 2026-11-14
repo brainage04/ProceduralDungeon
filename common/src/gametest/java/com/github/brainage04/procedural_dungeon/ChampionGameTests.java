@@ -39,8 +39,8 @@ import net.minecraft.world.scores.TeamColor;
 /**
  * Champions (elites) read as special and fight with a telegraphed special attack (A-1033, A-1037).
  * The champions here have no AI, so each test drives {@link DungeonChampions#tick} itself and can
- * look at every tick of a wind-up: the pose, glow or hop a vanilla client draws must be there
- * before the attack lands, and nothing may land before it.
+ * look at every tick of a wind-up: the pose or hop a vanilla client draws must be there before
+ * the attack lands, and nothing may land before it.
  */
 public final class ChampionGameTests {
     private static final List<EquipmentSlot> ARMOUR =

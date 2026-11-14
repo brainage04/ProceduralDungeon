@@ -2,7 +2,12 @@ package com.github.brainage04.procedural_dungeon.dungeon;
 
 import com.github.brainage04.procedural_dungeon.ProceduralDungeon;
 import com.github.brainage04.procedural_dungeon.mixin.LivingEntityAccessor;
+import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.WeakHashMap;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
@@ -11,6 +16,7 @@ import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
+import net.minecraft.network.protocol.game.ClientboundSetPlayerTeamPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -21,6 +27,8 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.Pose;
@@ -36,23 +44,27 @@ import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.level.block.LevelEvent;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.scores.PlayerTeam;
+import net.minecraft.world.scores.Scoreboard;
+import net.minecraft.world.scores.TeamColor;
 
 /**
  * How a champion (an elite, see {@link DungeonMobEffects}) looks and fights.
  *
- * <p>Every champion wears its name over its head and glinting armour in its kind's colour, and
- * sheds dust of that colour, so it reads as special at a glance even on a mob whose model shows no
- * armour. Each kind has one special attack, telegraphed for {@link #WIND_UP_TICKS} with a sound, a
- * particle shape and a pose or animation a vanilla client already plays, and repeated after a
- * cooldown that shortens with the floor's tier:
+ * <p>Every champion wears its name over its head and glinting armour in its kind's colour, sheds
+ * dust of that colour and glows for good in its mob type's colour ({@link #glowColour}), so it
+ * reads as special at a glance even on a mob whose model shows no armour. Each kind has one special
+ * attack, telegraphed for {@link #WIND_UP_TICKS} with a sound, a particle shape and a pose or
+ * animation a vanilla client already plays, and repeated after a cooldown that shortens with the
+ * floor's tier:
  *
  * <ul>
  *   <li>{@link Kind#LEAPING} crouches, marks the spot it aims at, then pounces there in a riptide
  *       spin and hits whoever it reaches;
  *   <li>{@link Kind#CRUSHING} marks its slam's ring on the ground, hops, then swings down into a
  *       mace smash that hurts and throws every player inside the ring;
- *   <li>{@link Kind#GRASPING} glows and draws a line to its target, then swings and yanks the target
- *       toward itself, as a fishing rod pulls.
+ *   <li>{@link Kind#GRASPING} draws a line to its target, then swings and yanks the target toward
+ *       itself, as a fishing rod pulls.
  * </ul>
  *
  * <p>Champions also shrug off knockback, more on deeper floors. The attacks run from the mob's own
@@ -141,6 +153,64 @@ public final class DungeonChampions {
                     Items.LEATHER_LEGGINGS,
                     Items.LEATHER_BOOTS);
 
+    /** The glow colour of a mob type that has none of its own: vanilla's untinted outline. */
+    public static final TeamColor DEFAULT_GLOW = TeamColor.WHITE;
+
+    /**
+     * Each mob type's glow colour, from its 26.3 texture ({@code
+     * assets/minecraft/textures/entity/...} in the client jar): the hue that covers most of its
+     * coloured pixels, the dark or the light team colour of that hue by their brightness, and for a
+     * mostly grey texture grey by its brightness. The black textures (wither skeleton, cave
+     * spider, enderman) glow dark grey instead, since a black outline does not show in a dark
+     * dungeon. Vanilla has no colour per mob to ask: a 26.3 spawn egg is a texture of its own.
+     */
+    private static final Map<EntityType<?>, TeamColor> GLOW_COLOURS =
+            Map.ofEntries(
+                    Map.entry(EntityTypes.ZOMBIE, TeamColor.DARK_GREEN),
+                    Map.entry(EntityTypes.ZOMBIE_VILLAGER, TeamColor.DARK_GREEN),
+                    Map.entry(EntityTypes.HUSK, TeamColor.GOLD),
+                    Map.entry(EntityTypes.DROWNED, TeamColor.DARK_AQUA),
+                    Map.entry(EntityTypes.SKELETON, TeamColor.GRAY),
+                    Map.entry(EntityTypes.STRAY, TeamColor.GRAY),
+                    Map.entry(EntityTypes.BOGGED, TeamColor.DARK_GREEN),
+                    Map.entry(EntityTypes.WITHER_SKELETON, TeamColor.DARK_GRAY),
+                    Map.entry(EntityTypes.SKELETON_HORSE, TeamColor.GRAY),
+                    Map.entry(EntityTypes.SPIDER, TeamColor.GOLD),
+                    Map.entry(EntityTypes.CAVE_SPIDER, TeamColor.DARK_GRAY),
+                    Map.entry(EntityTypes.BLAZE, TeamColor.GOLD),
+                    Map.entry(EntityTypes.ENDERMAN, TeamColor.DARK_GRAY),
+                    Map.entry(EntityTypes.ENDERMITE, TeamColor.DARK_PURPLE),
+                    Map.entry(EntityTypes.GUARDIAN, TeamColor.DARK_AQUA),
+                    Map.entry(EntityTypes.MAGMA_CUBE, TeamColor.DARK_RED),
+                    Map.entry(EntityTypes.SLIME, TeamColor.GREEN),
+                    Map.entry(EntityTypes.PIGLIN, TeamColor.GOLD),
+                    Map.entry(EntityTypes.PIGLIN_BRUTE, TeamColor.GOLD),
+                    Map.entry(EntityTypes.ZOMBIFIED_PIGLIN, TeamColor.RED),
+                    Map.entry(EntityTypes.SHULKER, TeamColor.DARK_PURPLE),
+                    Map.entry(EntityTypes.SILVERFISH, TeamColor.GRAY),
+                    Map.entry(EntityTypes.WITCH, TeamColor.DARK_PURPLE),
+                    Map.entry(EntityTypes.BREEZE, TeamColor.DARK_BLUE),
+                    Map.entry(EntityTypes.CREAKING, TeamColor.DARK_GRAY),
+                    Map.entry(EntityTypes.EVOKER, TeamColor.DARK_GRAY),
+                    Map.entry(EntityTypes.VINDICATOR, TeamColor.DARK_GRAY),
+                    Map.entry(EntityTypes.VEX, TeamColor.BLUE),
+                    Map.entry(EntityTypes.HOGLIN, TeamColor.RED),
+                    Map.entry(EntityTypes.ZOGLIN, TeamColor.RED),
+                    Map.entry(EntityTypes.PHANTOM, TeamColor.DARK_BLUE));
+
+    /**
+     * One glow team per colour, sent to players only: the server's scoreboard never holds them, so
+     * nothing is saved and no server team rule (allies, collisions) touches a champion.
+     */
+    private static final Map<TeamColor, PlayerTeam> GLOW_TEAMS = glowTeams();
+
+    /**
+     * The glow teams each client already has, by its game connection: a client keeps its scoreboard
+     * for as long as that connection lives ({@code ClientPacketListener.java:428}) and warns on a
+     * second creation of a team ({@code Scoreboard.java:249-253}). Server thread only.
+     */
+    private static final Map<Object, EnumSet<TeamColor>> SENT_TEAMS = new WeakHashMap<>();
+
     /** A champion's kind: its title, colours, effect and special attack. */
     public enum Kind {
         LEAPING(
@@ -214,8 +284,8 @@ public final class DungeonChampions {
     private DungeonChampions() {}
 
     /**
-     * Dresses a new champion of {@code kind} at {@code tier}: its name, always shown, its armour
-     * and its knockback resistance. Called once, when the mob becomes an elite.
+     * Dresses a new champion of {@code kind} at {@code tier}: its name, always shown, its glow, its
+     * armour and its knockback resistance. Called once, when the mob becomes an elite.
      */
     public static void dress(Mob mob, Kind kind, int tier, Component theme) {
         mob.setCustomName(
@@ -224,6 +294,7 @@ public final class DungeonChampions {
                         .append(" Champion")
                         .withStyle(kind.nameColour));
         mob.setCustomNameVisible(true);
+        mob.setGlowingTag(true);
         int colour = rgb(kind);
         for (int index = 0; index < ARMOUR_SLOTS.size(); index++) {
             EquipmentSlot slot = ARMOUR_SLOTS.get(index);
@@ -265,6 +336,52 @@ public final class DungeonChampions {
                         - COOLDOWN_PER_TIER * (tier - DungeonMobEffects.ELITE_TIER));
     }
 
+    /** The colour a champion of {@code type} glows in. */
+    public static TeamColor glowColour(EntityType<?> type) {
+        return GLOW_COLOURS.getOrDefault(type, DEFAULT_GLOW);
+    }
+
+    /** The name of the glow team a client is sent for {@code colour}. */
+    public static String glowTeam(TeamColor colour) {
+        return GLOW_TEAMS.get(colour).getName();
+    }
+
+    /**
+     * {@code player} has started to see {@code mob}: a champion joins its colour's glow team on
+     * that player's client. A vanilla client outlines a glowing entity in its team's colour
+     * ({@code EntityRenderer.java:240-241}, {@code Entity.java:338-340}) and looks the team up in
+     * its own scoreboard by the entity's UUID ({@code Entity.java:2848-2849}), so the team and its
+     * member need reach only the client.
+     */
+    public static void seenBy(Mob mob, ServerPlayer player) {
+        if (DungeonMobEffects.eliteTag(mob) == null) {
+            return;
+        }
+        TeamColor colour = glowColour(mob.getType());
+        PlayerTeam team = GLOW_TEAMS.get(colour);
+        EnumSet<TeamColor> sent =
+                SENT_TEAMS.computeIfAbsent(
+                        player.connection, key -> EnumSet.noneOf(TeamColor.class));
+        if (sent.add(colour)) {
+            player.connection.send(
+                    ClientboundSetPlayerTeamPacket.createAddOrModifyPacket(team, true));
+        }
+        player.connection.send(
+                ClientboundSetPlayerTeamPacket.createPlayerPacket(
+                        team, mob.getScoreboardName(), ClientboundSetPlayerTeamPacket.Action.ADD));
+    }
+
+    private static Map<TeamColor, PlayerTeam> glowTeams() {
+        Scoreboard detached = new Scoreboard();
+        Map<TeamColor, PlayerTeam> teams = new EnumMap<>(TeamColor.class);
+        for (TeamColor colour : TeamColor.values()) {
+            PlayerTeam team = new PlayerTeam(detached, "pd_glow_" + colour.getSerializedName());
+            team.setColor(Optional.of(colour));
+            teams.put(colour, team);
+        }
+        return teams;
+    }
+
     /** The fight state of a champion, or null for any other mob. Public for the tests. */
     public static State state(Mob mob) {
         if (mob.entityTags().isEmpty()) {
@@ -288,9 +405,8 @@ public final class DungeonChampions {
             }
             state = new State(DungeonMobEffects.eliteKind(mob), tier);
             holder.proceduralDungeon$champion(state);
-            // The glow is the grasping wind-up's alone and is saved with the mob: one unloaded
-            // mid-telegraph would otherwise glow for good.
-            mob.setGlowingTag(false);
+            // A champion saved before champions glowed for good glows from its first tick.
+            mob.setGlowingTag(true);
         }
         return state;
     }
@@ -365,13 +481,10 @@ public final class DungeonChampions {
                 SoundSource.HOSTILE,
                 1.5F,
                 1.0F);
-        switch (state.kind) {
-            // DATA_POSE is synced (Entity.java:273); a humanoid mob's model crouches on it
-            // (HumanoidMobRenderer.java:60).
-            case LEAPING -> mob.setPose(Pose.CROUCHING);
-            // The shared glowing flag is synced (Entity.java:2819); every model shows the outline.
-            case GRASPING -> mob.setGlowingTag(true);
-            case CRUSHING -> {}
+        // DATA_POSE is synced (Entity.java:273); a humanoid mob's model crouches on it
+        // (HumanoidMobRenderer.java:60).
+        if (state.kind == Kind.LEAPING) {
+            mob.setPose(Pose.CROUCHING);
         }
         telegraph(level, mob, state);
     }
@@ -413,8 +526,6 @@ public final class DungeonChampions {
         }
         if (state.kind == Kind.LEAPING) {
             mob.setPose(Pose.STANDING);
-        } else if (state.kind == Kind.GRASPING) {
-            mob.setGlowingTag(false);
         }
     }
 
