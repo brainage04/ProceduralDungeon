@@ -139,6 +139,11 @@ public final class ProceduralDungeonGameTest {
         PuzzleWrongAnswerGameTests.everyThemeHasWaveMobs(helper);
     }
 
+    @GameTest(maxTicks = 600)
+    public void puzzleWrongAnswerTollsTheRoomAwake(GameTestHelper helper) {
+        PuzzleWrongAnswerGameTests.wrongAnswerTollsTheRoomAwake(helper);
+    }
+
     @GameTest
     public void variantCatalogIsStableAndComplete(GameTestHelper helper) {
         DungeonGameTestSuite.variantCatalogIsStableAndComplete(helper);

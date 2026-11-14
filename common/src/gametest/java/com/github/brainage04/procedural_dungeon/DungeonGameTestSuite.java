@@ -4795,13 +4795,13 @@ public final class DungeonGameTestSuite {
      * A player joined through the server's own player list, on an embedded connection, standing at
      * {@code seat}; its packets are the channel {@link #channelOf} returns.
      */
-    private static ServerPlayer joinMockPlayer(GameTestHelper helper, BlockPos seat) {
+    static ServerPlayer joinMockPlayer(GameTestHelper helper, BlockPos seat) {
         ServerPlayer player = GameTestPlayers.mockServerPlayerInLevel(helper);
         player.setPos(seat.getX() + 0.5, seat.getY(), seat.getZ() + 0.5);
         return player;
     }
 
-    private static void leaveMockPlayers(GameTestHelper helper, ServerPlayer... players) {
+    static void leaveMockPlayers(GameTestHelper helper, ServerPlayer... players) {
         for (ServerPlayer player : players) {
             helper.getLevel().getServer().getPlayerList().remove(player);
         }
@@ -4832,7 +4832,7 @@ public final class DungeonGameTestSuite {
     }
 
     /** Every sound packet {@code channel} has been sent, without taking them out of it. */
-    private static List<ClientboundSoundPacket> sounds(EmbeddedChannel channel) {
+    static List<ClientboundSoundPacket> sounds(EmbeddedChannel channel) {
         channel.flushOutbound();
         List<ClientboundSoundPacket> heard = new ArrayList<>();
         for (Object packet : channel.outboundMessages()) {
@@ -4842,7 +4842,7 @@ public final class DungeonGameTestSuite {
     }
 
     /** Forgets the packets {@code channel} holds, so the next read starts counting from now. */
-    private static void clear(EmbeddedChannel channel) {
+    static void clear(EmbeddedChannel channel) {
         channel.flushOutbound();
         channel.outboundMessages().clear();
     }

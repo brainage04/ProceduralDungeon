@@ -11,6 +11,7 @@ import com.github.brainage04.procedural_dungeon.worldgen.processor.FusedDungeonP
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonPuzzleRooms;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonPuzzleRooms.Puzzle;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedPlacementContext;
+import io.netty.channel.embedded.EmbeddedChannel;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -26,8 +27,12 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -146,6 +151,10 @@ public final class PuzzleWrongAnswerGameTests {
                 new DungeonGameTestSuite.TestCase(
                         "puzzle_wrong_answer_every_theme_has_wave_mobs",
                         PuzzleWrongAnswerGameTests::everyThemeHasWaveMobs));
+        tests.add(
+                new DungeonGameTestSuite.TestCase(
+                        "puzzle_wrong_answer_tolls_the_room_awake",
+                        PuzzleWrongAnswerGameTests::wrongAnswerTollsTheRoomAwake));
         return tests;
     }
 
@@ -1299,6 +1308,75 @@ public final class PuzzleWrongAnswerGameTests {
         }
         helper.assertTrue(faults.isEmpty(), "Wave themes: " + faults);
         helper.succeed();
+    }
+
+    // ---- the alarm -----------------------------------------------------------------------------
+
+    /**
+     * A wrong answer sounds the room's alarm when the room wakes: a player in the room hears the
+     * bell toll and the warden's last warning once each, with the wave. A player out of earshot
+     * hears nothing, and a player whose own room took a right answer at the same moment hears
+     * nothing either.
+     */
+    public static void wrongAnswerTollsTheRoomAwake(GameTestHelper helper) {
+        Placed wrong =
+                PuzzleLadderGameTests.place(helper, Puzzle.FRAMES, 4, DungeonTheme.COBBLESTONE);
+        Placed right =
+                PuzzleLadderGameTests.place(helper, Puzzle.FRAMES, 4, DungeonTheme.COBBLESTONE);
+        PuzzleLadderGameTests.waitTicking(
+                helper,
+                List.of(wrong, right),
+                () ->
+                        helper.runAfterDelay(
+                                PuzzleLadderGameTests.SETTLE_TICKS,
+                                () -> pressWrongAndRight(helper, wrong, right)));
+    }
+
+    private static void pressWrongAndRight(GameTestHelper helper, Placed wrong, Placed right) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer insider = DungeonGameTestSuite.joinMockPlayer(helper, wrong.at(4, 2, 5));
+        BlockPos high = wrong.at(4, 2, 5).above(40);
+        ServerPlayer outsider = DungeonGameTestSuite.joinMockPlayer(helper, high);
+        ServerPlayer solver = DungeonGameTestSuite.joinMockPlayer(helper, right.at(4, 2, 5));
+        List<EmbeddedChannel> channels = new ArrayList<>();
+        for (ServerPlayer player : List.of(insider, outsider, solver)) {
+            EmbeddedChannel channel = DungeonGameTestSuite.channelOf(player);
+            DungeonGameTestSuite.clear(channel);
+            channels.add(channel);
+        }
+        PuzzleLadderGameTests.solve(level, right);
+        press(helper, level, wrong);
+        press(helper, level, right);
+        helper.runAfterDelay(
+                JUDGED,
+                () -> {
+                    List<SoundEvent> inside = alarm(channels.get(0));
+                    List<SoundEvent> outside = alarm(channels.get(1));
+                    List<SoundEvent> beside = alarm(channels.get(2));
+                    List<SoundEvent> expected =
+                            List.of(SoundEvents.BELL_BLOCK, SoundEvents.WARDEN_NEARBY_CLOSEST);
+                    helper.assertTrue(inside.equals(expected), "The room tolled " + inside);
+                    helper.assertTrue(!waves(level, wrong).isEmpty(), "The room sent no wave");
+                    helper.assertTrue(outside.isEmpty(), "Out of earshot, heard " + outside);
+                    helper.assertTrue(right.solved(), "The right answer did not open its room");
+                    helper.assertTrue(beside.isEmpty(), "The right answer tolled " + beside);
+                    DungeonGameTestSuite.leaveMockPlayers(helper, insider, outsider, solver);
+                    wrong.release();
+                    right.release();
+                    helper.succeed();
+                });
+    }
+
+    /** The alarm's sounds among everything {@code channel} has been sent. */
+    private static List<SoundEvent> alarm(EmbeddedChannel channel) {
+        List<SoundEvent> alarm = new ArrayList<>();
+        for (ClientboundSoundPacket sound : DungeonGameTestSuite.sounds(channel)) {
+            SoundEvent event = sound.getSound().value();
+            if (event == SoundEvents.BELL_BLOCK || event == SoundEvents.WARDEN_NEARBY_CLOSEST) {
+                alarm.add(event);
+            }
+        }
+        return alarm;
     }
 
     // ---- reading a room -----------------------------------------------------------------------
