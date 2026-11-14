@@ -234,6 +234,14 @@ public final class DungeonGameTestSuite {
                                         DungeonGameTestSuite
                                                 ::dungeonSpawnersScaleTheirPoolWithTheTier),
                                 new TestCase(
+                                        "themes_add_their_new_mob_types_from_their_tier",
+                                        DungeonGameTestSuite
+                                                ::themesAddTheirNewMobTypesFromTheirTier),
+                                new TestCase(
+                                        "new_mob_types_spawn_from_their_themes_spawner",
+                                        DungeonGameTestSuite
+                                                ::newMobTypesSpawnFromTheirThemesSpawner),
+                                new TestCase(
                                         "guardians_ignore_their_kinds_knockback",
                                         DungeonGameTestSuite::guardiansIgnoreTheirKindsKnockback),
                                 new TestCase(
@@ -1161,6 +1169,115 @@ public final class DungeonGameTestSuite {
             }
         }
         helper.succeed();
+    }
+
+    /** A mob type a theme's spawners gain from {@code tier} (A-1036), with its namespace. */
+    private record NewMobType(String theme, String mob, int tier) {}
+
+    private static final List<NewMobType> NEW_MOB_TYPES =
+            List.of(
+                    new NewMobType("stronghold", "minecraft:vindicator", 2),
+                    new NewMobType("stronghold", "minecraft:evoker", 4),
+                    new NewMobType("cobblestone", "minecraft:vindicator", 3),
+                    new NewMobType("cobblestone", "minecraft:evoker", 5),
+                    new NewMobType("copper", "minecraft:breeze", 3),
+                    new NewMobType("dripstone", "minecraft:breeze", 4),
+                    new NewMobType("end_stone", "minecraft:breeze", 3),
+                    new NewMobType("crimson_forest", "minecraft:hoglin", 2),
+                    new NewMobType("crimson_forest", "minecraft:zoglin", 5),
+                    new NewMobType("bastion", "minecraft:hoglin", 3),
+                    new NewMobType("bastion", "minecraft:zoglin", 5),
+                    new NewMobType("sculk", "minecraft:creaking", 4),
+                    new NewMobType("end_city", "minecraft:phantom", 4));
+
+    /**
+     * A theme's new mob types join its spawners' pool at their own tier and never below it: a
+     * stronghold spawner rolls vindicators from tier 2 and evokers from tier 4, and a tier-1
+     * stronghold spawner rolls neither.
+     */
+    public static void themesAddTheirNewMobTypesFromTheirTier(GameTestHelper helper) {
+        RandomSource random = RandomSource.create(1036L);
+        for (NewMobType row : NEW_MOB_TYPES) {
+            DungeonTheme theme = DungeonTheme.find(row.theme()).orElseThrow();
+            for (DungeonTier tier : DungeonTier.values()) {
+                String where = "%s tier %d".formatted(row.theme(), tier.tier);
+                List<DungeonTheme.WeightedEntitySpec> pool = DungeonMobTiers.pool(theme, tier.tier);
+                int pooled = poolWeight(pool, row.mob());
+                int rolled =
+                        spawnerPotentials(DungeonSpawners.spawnerTag(theme, tier.tier, 1, random))
+                                .getOrDefault(row.mob(), 0);
+                if (tier.tier >= row.tier()) {
+                    helper.assertTrue(
+                            pooled > 0 && rolled == pooled,
+                            where
+                                    + " must roll "
+                                    + row.mob()
+                                    + " (spawner rolls it at "
+                                    + rolled
+                                    + "): "
+                                    + describeSpawnerPool(pool));
+                } else {
+                    helper.assertTrue(
+                            pooled == 0 && rolled == 0,
+                            where
+                                    + " must not roll "
+                                    + row.mob()
+                                    + " below tier "
+                                    + row.tier()
+                                    + " (spawner rolls it at "
+                                    + rolled
+                                    + "): "
+                                    + describeSpawnerPool(pool));
+                }
+            }
+        }
+        helper.succeed();
+    }
+
+    /**
+     * Every new mob type spawns from a spawner of its theme at its first tier, in the room the
+     * other spawner tests share: vanilla's spawner checks (light, block below, collision) let a
+     * vindicator, an evoker, a breeze, a hoglin, a zoglin, a creaking and a phantom spawn there.
+     */
+    public static void newMobTypesSpawnFromTheirThemesSpawner(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos spawner = darkSpawnerRoom(level, helper);
+        joinMockPlayer(helper, spawner.offset(1, 0, 0));
+        whenSpawnerTicks(
+                helper,
+                level,
+                spawner,
+                () -> {
+                    for (NewMobType row : NEW_MOB_TYPES) {
+                        DungeonTheme theme = DungeonTheme.find(row.theme()).orElseThrow();
+                        helper.assertTrue(
+                                poolWeight(DungeonMobTiers.pool(theme, row.tier()), row.mob()) > 0,
+                                "%s tier %d must roll %s"
+                                        .formatted(row.theme(), row.tier(), row.mob()));
+                        Mob mob = spawnFromSpawner(level, spawner, row.mob(), row.tier(), theme);
+                        helper.assertTrue(
+                                BuiltInRegistries.ENTITY_TYPE
+                                        .getKey(mob.getType())
+                                        .toString()
+                                        .equals(row.mob()),
+                                "%s tier %d spawned %s instead of %s"
+                                        .formatted(
+                                                row.theme(), row.tier(), mob.getType(), row.mob()));
+                    }
+                    for (Mob leftover :
+                            level.getEntitiesOfClass(Mob.class, spawnerArea(spawner))) {
+                        leftover.discard();
+                    }
+                    helper.succeed();
+                });
+    }
+
+    /** The summed weight of {@code mob} in {@code pool}. */
+    private static int poolWeight(List<DungeonTheme.WeightedEntitySpec> pool, String mob) {
+        return pool.stream()
+                .filter(spec -> spec.entity().equals(mob))
+                .mapToInt(DungeonTheme.WeightedEntitySpec::weight)
+                .sum();
     }
 
     /** Whether every spawn potential carries {@code tier} in its entity tag. */

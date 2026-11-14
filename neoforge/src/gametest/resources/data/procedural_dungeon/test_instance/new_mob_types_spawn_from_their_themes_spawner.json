@@ -1,0 +1,7 @@
+{
+  "environment": "minecraft:default",
+  "structure":"minecraftmodconventions:empty",
+  "max_ticks": 6000,
+  "type": "minecraft:function",
+  "function": "procedural_dungeon:new_mob_types_spawn_from_their_themes_spawner"
+}

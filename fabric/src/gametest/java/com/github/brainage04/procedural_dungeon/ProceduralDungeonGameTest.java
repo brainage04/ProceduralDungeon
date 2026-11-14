@@ -230,6 +230,16 @@ public final class ProceduralDungeonGameTest {
     }
 
     @GameTest
+    public void themesAddTheirNewMobTypesFromTheirTier(GameTestHelper helper) {
+        DungeonGameTestSuite.themesAddTheirNewMobTypesFromTheirTier(helper);
+    }
+
+    @GameTest(maxTicks = 6000)
+    public void newMobTypesSpawnFromTheirThemesSpawner(GameTestHelper helper) {
+        DungeonGameTestSuite.newMobTypesSpawnFromTheirThemesSpawner(helper);
+    }
+
+    @GameTest
     public void everyThemeSpawnsAWidePoolOfMobs(GameTestHelper helper) {
         DungeonGameTestSuite.everyThemeSpawnsAWidePoolOfMobs(helper);
     }
