@@ -140,6 +140,7 @@ public final class ChampionGameTests {
                                         + ", player health "
                                         + player.getHealth());
                     }
+                    DungeonChampions.tick(level, champion);
                     Vec3 leap = champion.getDeltaMovement();
                     helper.assertTrue(
                             champion.isAutoSpinAttack()
@@ -250,7 +251,11 @@ public final class ChampionGameTests {
                 helper,
                 player -> {
                     champion.setTarget(player);
-                    player.teleportTo(at.x + 10.0, at.y, at.z);
+                    // The test's 8-block structure (Fabric's empty.snbt) is walled in barriers
+                    // (GameTestInfo.java:75, TestInstanceBlockEntity.java:363-396), the wall 8
+                    // blocks east of the champion, and a pull needs a line of sight: the player
+                    // stands inside.
+                    player.teleportTo(at.x + 7.0, at.y, at.z);
                     player.setDeltaMovement(Vec3.ZERO);
                     for (int tick = 0; tick < DungeonChampions.WIND_UP_TICKS; tick++) {
                         DungeonChampions.tick(level, champion);
@@ -433,6 +438,10 @@ public final class ChampionGameTests {
             zombie.snapTo(at.x, at.y, at.z);
             zombie.setNoAi(true);
             zombie.setNoGravity(true);
+            // The mock player joins at 0, 0, 0 and comes here only once it can be hurt; a monster
+            // more than 128 blocks from every player is discarded on its next tick unless it is
+            // persistent (Mob.java:685-697, MobCategory.java:7).
+            zombie.setPersistenceRequired();
             if (before != null) {
                 before.accept(zombie);
             }
