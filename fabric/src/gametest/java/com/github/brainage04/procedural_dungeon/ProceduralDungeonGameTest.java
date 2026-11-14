@@ -523,4 +523,9 @@ public final class ProceduralDungeonGameTest {
     public void theme_stairs_every_staircase_opens_out_of_both_ends(GameTestHelper helper) {
         ThemeStairsGameTests.everyStaircaseOpensOutOfBothEnds(helper);
     }
+
+    @GameTest(maxTicks = 100)
+    public void entrance_falling_blocks_rest_on_the_entrance(GameTestHelper helper) {
+        EntranceGameTests.fallingBlocksRestOnTheEntrance(helper);
+    }
 }
