@@ -60,6 +60,9 @@ public class FloodProcessor implements StructureProcessor {
             List<StructureTemplate.StructureBlockInfo> originalBlockInfoList,
             List<StructureTemplate.StructureBlockInfo> processedBlockInfoList,
             StructurePlaceSettings settings) {
+        if (StagedPlacementContext.placingInPuzzleRoom()) {
+            return processedBlockInfoList;
+        }
         Map<BlockPos, Integer> indices = new HashMap<>();
         for (int i = 0; i < processedBlockInfoList.size(); i++) {
             indices.put(processedBlockInfoList.get(i).pos(), i);
