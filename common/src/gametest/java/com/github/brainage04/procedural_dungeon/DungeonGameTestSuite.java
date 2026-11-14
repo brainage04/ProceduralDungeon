@@ -2865,8 +2865,9 @@ public final class DungeonGameTestSuite {
     }
 
     /**
-     * Volatile and Cataclysm blasts hurt strangers but spare the wielder's teammates and pets; only
-     * Cataclysm breaks blocks, here where mobs may grief (the game test level's rule is on).
+     * Volatile and Cataclysm blasts hurt strangers but spare the wielder's teammates and pets, and
+     * neither breaks a block, even where mobs may grief (the game test level's rule is on; owner,
+     * 15 Nov 2026, A-1105).
      */
     public static void enchantmentBlastsSpareAllies(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
@@ -2918,11 +2919,10 @@ public final class DungeonGameTestSuite {
                 helper.assertTrue(
                         player.getHealth() == playerHealth,
                         "A %s blast must spare its wielder".formatted(name));
-                boolean wallStands = helper.getBlockState(wall).is(Blocks.DIRT);
                 helper.assertTrue(
-                        wallStands == (key == DungeonEnchantments.VOLATILE),
-                        "Only Cataclysm may break blocks; %s left the wall %s"
-                                .formatted(name, wallStands ? "standing" : "broken"));
+                        helper.getBlockState(wall).is(Blocks.DIRT),
+                        "A %s blast must break no block, even where mobs may grief"
+                                .formatted(name));
             }
         } finally {
             scoreboard.removePlayerTeam(team);
