@@ -24,7 +24,9 @@
 		"ServerGamePacketListenerImplMixin",
 		"ServerPlayerMixin",
 		"StructureCheckMixin",
-		"StructureTemplatePaletteMixin"
+		"StructureTemplatePaletteMixin",
+		"VexAccessor",
+		"VexMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
