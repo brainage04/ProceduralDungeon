@@ -1,6 +1,8 @@
 package com.github.brainage04.procedural_dungeon.lock;
 
 import com.github.brainage04.procedural_dungeon.ProceduralDungeon;
+import com.github.brainage04.procedural_dungeon.dungeon.DungeonMobEffects;
+import com.github.brainage04.procedural_dungeon.dungeon.DungeonMobTiers;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonPuzzleRooms;
 import java.util.ArrayDeque;
@@ -22,6 +24,8 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
@@ -33,9 +37,10 @@ import net.minecraft.world.phys.AABB;
 
 /**
  * The price of a wrong answer: every machine room carries one submit button, and pressing it while
- * the room's mechanism still refuses sends a short wave of the dungeon theme's spawner mobs into
- * the room: two at the first tier, one more per tier after that. The wave drops no loot and awards
- * no experience, so it costs time and health rather than rewarding a party for guessing.
+ * the room's mechanism still refuses wakes the room. An alarm tolls ({@link #alarm}) and a wave of
+ * the dungeon theme's spawner mobs comes into the room: two per tier, from the tier's own pool,
+ * with Strength from the third tier ({@link #spawn}). The wave drops no loot and awards no
+ * experience, so it costs time and health rather than rewarding a party for guessing.
  *
  * <p>A press is judged {@link #JUDGE_TICKS} after it, not at once. A room's circuit lags its last
  * control (twelve ticks in most families, up to fifty-six in the sluice), so a party that sets the
@@ -97,13 +102,25 @@ public final class PuzzleWrongAnswers {
     /** The volume vanilla plays a shrieker's warning at (SculkShriekerBlockEntity.java:158). */
     private static final float WARNING_VOLUME = 5.0F;
 
+    /** The first tier whose wave mobs wake with Strength. */
+    public static final int STRENGTH_TIER = 3;
+
     private PuzzleWrongAnswers() {}
 
     /**
-     * The number of mobs a wrong answer sends at {@code tier}: two at tier 1, one more per tier.
+     * The number of mobs a wrong answer sends at {@code tier}: two per tier, so two at tier 1 and
+     * ten at tier 5.
      */
     public static int waveSize(int tier) {
-        return tier + 1;
+        return 2 * tier;
+    }
+
+    /**
+     * The Strength level every wave mob of {@code tier} wakes with: none below {@link
+     * #STRENGTH_TIER}, then one level per tier (I at tier 3, III at tier 5).
+     */
+    public static int strength(int tier) {
+        return Math.max(0, tier - STRENGTH_TIER + 1);
     }
 
     /** The most wave mobs a room of {@code tier} may hold at once: two waves' worth. */
@@ -225,9 +242,11 @@ public final class PuzzleWrongAnswers {
     }
 
     /**
-     * Sends the room's wave: {@link #waveSize} mobs of the room's theme, on the room's floor, or
-     * fewer when the room already holds some of its own wave mobs and {@link #maxLive} would be
-     * passed.
+     * Sends the room's wave: {@link #waveSize} mobs of the room's tier pool ({@link
+     * DungeonMobTiers#pool}), on the room's floor, or fewer when the room already holds some of its
+     * own wave mobs and {@link #maxLive} would be passed. Each wave mob carries the tier's mark, as
+     * a spawner mob of that tier does ({@link DungeonMobEffects#apply}, no elites), and {@link
+     * #strength} on top.
      */
     private static void spawn(
             ServerLevel level,
@@ -242,7 +261,7 @@ public final class PuzzleWrongAnswers {
                 Math.min(
                         waveSize(room.tier()),
                         maxLive(room.tier()) - liveWaveMobs(level, room.box()));
-        List<DungeonTheme.WeightedEntitySpec> mobs = theme.profile.spawnerMobs();
+        List<DungeonTheme.WeightedEntitySpec> mobs = DungeonMobTiers.pool(theme, room.tier());
         List<BlockPos> spots =
                 spots(level, room.box(), submit.relative(button.getValue(ButtonBlock.FACING)));
         RandomSource random = level.getRandom();
@@ -268,6 +287,15 @@ public final class PuzzleWrongAnswers {
             }
             for (Entity rider : List.copyOf(mob.getPassengers())) {
                 rider.discard();
+            }
+            DungeonMobEffects.apply(mob, room.tier(), null, spot);
+            int strength = strength(room.tier());
+            if (strength > 0) {
+                mob.addEffect(
+                        new MobEffectInstance(
+                                MobEffects.STRENGTH,
+                                MobEffectInstance.INFINITE_DURATION,
+                                strength - 1));
             }
             mob.addTag(TAG);
             mob.setPersistenceRequired();

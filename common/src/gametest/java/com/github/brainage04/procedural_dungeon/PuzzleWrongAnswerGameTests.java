@@ -67,7 +67,7 @@ import net.minecraft.world.phys.Vec3;
 /**
  * The price of a wrong answer. Every machine room carries a submit button; pressing it while the
  * room's mechanism still refuses its chest sends a wave of the dungeon theme's spawner mobs, two at
- * the first tier up to six at the fifth, at most one wave a minute per room. The wave drops no loot
+ * the first tier up to ten at the fifth, at most one wave a minute per room. The wave drops no loot
  * and awards no experience, and the button is gone once the room is solved.
  */
 public final class PuzzleWrongAnswerGameTests {
@@ -172,10 +172,10 @@ public final class PuzzleWrongAnswerGameTests {
     // ---- the wave -----------------------------------------------------------------------------
 
     /**
-     * Each tier sends its own number of mobs: two at the first tier, one more per tier. The mobs
-     * are the room theme's own, they stand inside the room, and pressing the button never opens the
-     * chest. The room records the tier of its template and the theme of its variant, so a room
-     * placed by production sends the right wave without a test telling it which.
+     * Each tier sends its own number of mobs: two per tier. The mobs are the room tier's own pool,
+     * they stand inside the room, and pressing the button never opens the chest. The room records
+     * the tier of its template and the theme of its variant, so a room placed by production sends
+     * the right wave without a test telling it which.
      */
     public static void waveGrowsWithTheTier(GameTestHelper helper) {
         // The sculk rooms are tiers 1 to 5, in order; the room after them is a nether one.
@@ -247,19 +247,19 @@ public final class PuzzleWrongAnswerGameTests {
     private static void checkWave(GameTestHelper helper, ServerLevel level, Placed room) {
         DungeonLockSaveData.PuzzleRoom record = record(helper, level, room);
         DungeonTheme theme = DungeonTheme.find(record.theme()).orElseThrow();
-        List<String> allowed =
-                theme.profile.spawnerMobs().stream()
-                        .map(DungeonTheme.WeightedEntitySpec::entity)
-                        .toList();
+        List<String> allowed = new ArrayList<>();
+        for (DungeonTheme.WeightedEntitySpec spec : DungeonMobTiers.pool(theme, room.tier())) {
+            allowed.add(spec.entity());
+        }
         List<Mob> wave = waves(level, room);
         helper.assertTrue(
-                wave.size() == room.tier() + 1,
+                wave.size() == 2 * room.tier(),
                 "Tier "
                         + room.tier()
                         + " "
                         + record.theme()
                         + " must send "
-                        + (room.tier() + 1)
+                        + 2 * room.tier()
                         + " mobs, sent "
                         + wave.size()
                         + " (difficulty "
@@ -329,7 +329,7 @@ public final class PuzzleWrongAnswerGameTests {
         int sentA = seen.fresh(level, a);
         int sentB = seen.fresh(level, b);
         helper.assertTrue(
-                sentA == 3 && sentB == 0 && first > 0 && level.getGameTime() - first <= 5,
+                sentA == 4 && sentB == 0 && first > 0 && level.getGameTime() - first <= 5,
                 "Room A must wave once, and only room A: " + sentA + "/" + sentB + " at " + first);
         // The other room has its own cooldown, so it answers while A is cooling down.
         press(helper, level, b);
@@ -423,7 +423,7 @@ public final class PuzzleWrongAnswerGameTests {
         int sentA = seen.fresh(level, a);
         int sentB = seen.fresh(level, b);
         helper.assertTrue(
-                sentA == 3 && second >= first + PuzzleWrongAnswers.COOLDOWN_TICKS,
+                sentA == 4 && second >= first + PuzzleWrongAnswers.COOLDOWN_TICKS,
                 "A press after the minute must send the wave again: sent "
                         + sentA
                         + ", last wave "
@@ -906,8 +906,8 @@ public final class PuzzleWrongAnswerGameTests {
         Placed room =
                 PuzzleLadderGameTests.place(helper, Puzzle.FRAMES, 1, DungeonTheme.COBBLESTONE);
         helper.assertTrue(
-                PuzzleWrongAnswers.maxLive(1) == 4 && PuzzleWrongAnswers.maxLive(5) == 12,
-                "The cap must be two waves: 4 at the first tier and 12 at the fifth");
+                PuzzleWrongAnswers.maxLive(1) == 4 && PuzzleWrongAnswers.maxLive(5) == 20,
+                "The cap must be two waves: 4 at the first tier and 20 at the fifth");
         PuzzleLadderGameTests.waitTicking(
                 helper,
                 List.of(room),
