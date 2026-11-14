@@ -142,6 +142,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.ChestType;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.RedstoneSide;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
@@ -264,6 +265,10 @@ public final class DungeonGameTestSuite {
                                 new TestCase(
                                         "enchantment_blasts_spare_allies",
                                         DungeonGameTestSuite::enchantmentBlastsSpareAllies),
+                                new TestCase(
+                                        "cataclysm_breaks_no_blocks_where_mobs_may_not_grief",
+                                        DungeonGameTestSuite
+                                                ::cataclysmBreaksNoBlocksWhereMobsMayNotGrief),
                                 new TestCase(
                                         "kill_enchantments_reward_the_killer_and_burst_on_enemies",
                                         DungeonGameTestSuite
@@ -2610,6 +2615,60 @@ public final class DungeonGameTestSuite {
         } finally {
             scoreboard.removePlayerTeam(team);
         }
+        helper.succeed();
+    }
+
+    /**
+     * Where mobs may not grief (Dungeon Crawl turns the rule off for its course), a Cataclysm III
+     * kill breaks none of the blocks around its victim and still blasts a nearby mob (A-1055).
+     */
+    public static void cataclysmBreaksNoBlocksWhereMobsMayNotGrief(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        HolderLookup.RegistryLookup<Enchantment> enchantments =
+                level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Pig doomed = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(4, 1, 4));
+        Pig stranger = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(3, 1, 4));
+        List<BlockPos> blocks = new ArrayList<>();
+        for (int x = 2; x <= 6; x++) {
+            for (int z = 2; z <= 6; z++) {
+                blocks.add(new BlockPos(x, 0, z));
+                if (x == 2 || x == 6 || z == 2 || z == 6) {
+                    blocks.add(new BlockPos(x, 1, z));
+                    blocks.add(new BlockPos(x, 2, z));
+                }
+            }
+        }
+        for (BlockPos pos : blocks) {
+            helper.setBlock(pos, pos.getY() == 0 ? Blocks.STONE_BRICKS : Blocks.DIRT);
+        }
+        doomed.setHealth(0.1F);
+        player.snapTo(helper.absoluteVec(new Vec3(4.5, 1.0, 5.5)));
+        player.setItemInHand(
+                InteractionHand.MAIN_HAND,
+                enchanted(enchantments, Items.IRON_SWORD, DungeonEnchantments.CATACLYSM, 3));
+        boolean griefing = level.getGameRules().get(GameRules.MOB_GRIEFING);
+        level.getGameRules().set(GameRules.MOB_GRIEFING, false, level.getServer());
+        try {
+            player.attack(doomed);
+        } finally {
+            level.getGameRules().set(GameRules.MOB_GRIEFING, griefing, level.getServer());
+        }
+
+        helper.assertTrue(doomed.isDeadOrDying(), "The Cataclysm victim must die from the hit");
+        helper.assertTrue(
+                stranger.getHealth() < stranger.getMaxHealth(),
+                "A Cataclysm kill must still blast a nearby mob");
+        List<BlockPos> broken = new ArrayList<>();
+        for (BlockPos pos : blocks) {
+            if (!helper.getBlockState(pos)
+                    .is(pos.getY() == 0 ? Blocks.STONE_BRICKS : Blocks.DIRT)) {
+                broken.add(pos);
+            }
+        }
+        helper.assertTrue(
+                broken.isEmpty(),
+                "A Cataclysm kill where mobs may not grief must break no block, broke " + broken);
         helper.succeed();
     }
 

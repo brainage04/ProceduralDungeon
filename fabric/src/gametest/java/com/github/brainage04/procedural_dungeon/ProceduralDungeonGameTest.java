@@ -280,6 +280,11 @@ public final class ProceduralDungeonGameTest {
     }
 
     @GameTest
+    public void cataclysmBreaksNoBlocksWhereMobsMayNotGrief(GameTestHelper helper) {
+        DungeonGameTestSuite.cataclysmBreaksNoBlocksWhereMobsMayNotGrief(helper);
+    }
+
+    @GameTest
     public void killEnchantmentsRewardTheKillerAndBurstOnEnemies(GameTestHelper helper) {
         DungeonGameTestSuite.killEnchantmentsRewardTheKillerAndBurstOnEnemies(helper);
     }
