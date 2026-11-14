@@ -1,6 +1,7 @@
 package com.github.brainage04.procedural_dungeon.dungeon;
 
 import com.github.brainage04.procedural_dungeon.ProceduralDungeon;
+import com.github.brainage04.procedural_dungeon.mixin.VexAccessor;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -15,6 +16,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.monster.Vex;
 
 /**
  * What a dungeon floor's tier does to the mobs a spawner rolls.
@@ -63,6 +65,18 @@ public final class DungeonMobEffects {
     /** Armour an elite adds. */
     public static final double ELITE_ARMOUR = 2.0;
 
+    /**
+     * The tag a summoner (an evoker) carries with its floor's tier, so the vexes it summons can
+     * take the tier's mark, and that each such vex carries so it keeps the mark once.
+     */
+    public static final String TIER_TAG_PREFIX = ProceduralDungeon.MOD_ID + ".dungeon_tier=";
+
+    /**
+     * The share of its vanilla life a summoned vex gains per tier above {@link #TRAIT_TIER}:
+     * vanilla gives it 30 to 119 seconds ({@code Evoker.java:262}), a tier-5 floor half again.
+     */
+    public static final double VEX_LIFE_PER_TIER = 0.25;
+
     private static final Identifier ELITE_HEALTH_ID = ProceduralDungeon.of("dungeon_elite_health");
     private static final Identifier ELITE_ARMOUR_ID = ProceduralDungeon.of("dungeon_elite_armour");
 
@@ -100,6 +114,9 @@ public final class DungeonMobEffects {
     private static final Set<EntityType<?>> SPIDERS =
             Set.of(EntityTypes.SPIDER, EntityTypes.CAVE_SPIDER);
 
+    /** Mobs that summon others, which keep their floor's tier for what they summon. */
+    private static final Set<EntityType<?>> SUMMONERS = Set.of(EntityTypes.EVOKER);
+
     private DungeonMobEffects() {}
 
     /**
@@ -114,6 +131,9 @@ public final class DungeonMobEffects {
         if (theme != null && tier >= ELITE_TIER && eliteRoll(mob) == 0) {
             makeElite(mob, tier, theme, spawner);
         }
+        if (SUMMONERS.contains(mob.getType())) {
+            mob.addTag(TIER_TAG_PREFIX + tier);
+        }
         if (UNDEAD.contains(mob.getType())) {
             addArmour(mob, armourFor(tier));
             addSpeed(mob, speedFor(tier));
@@ -124,6 +144,63 @@ public final class DungeonMobEffects {
             } else if (ZOMBIES.contains(mob.getType()) || mob.getType() == EntityTypes.BLAZE) {
                 addEffect(mob, MobEffects.STRENGTH);
             }
+        }
+    }
+
+    /**
+     * Gives a vex its summoner's floor mark: the tier's armour, its effect roll at {@link
+     * #EFFECT_TIER} as a melee family's, and a longer life. Called once the evoker's spell has set
+     * the vex's owner and life ({@code Evoker.java:260-262}); a vex read back from its data has no
+     * owner yet at that point, and a marked one carries its tier tag, so neither is marked twice.
+     */
+    public static void markSummoned(Vex vex) {
+        if (!(vex.getOwner() instanceof Mob owner) || tierTag(vex) > 0) {
+            return;
+        }
+        int tier = tierOf(owner);
+        if (tier < 1) {
+            return;
+        }
+        vex.addTag(TIER_TAG_PREFIX + tier);
+        addArmour(vex, armourFor(tier));
+        if (tier >= EFFECT_TIER && roll(vex) < EFFECT_CHANCE) {
+            addEffect(vex, MobEffects.STRENGTH);
+        }
+        VexAccessor life = (VexAccessor) vex;
+        life.proceduralDungeon$setLimitedLifeTicks(
+                vexLifeFor(life.proceduralDungeon$limitedLifeTicks(), tier));
+    }
+
+    /** A summoned vex's life in ticks at {@code tier}, from the life vanilla gave it. */
+    public static int vexLifeFor(int life, int tier) {
+        return (int) Math.round(life * (1.0 + VEX_LIFE_PER_TIER * Math.max(0, tier - TRAIT_TIER)));
+    }
+
+    /** The floor tier {@code mob} carries in its tier tag or elite tag, or 0 for none. */
+    public static int tierOf(Mob mob) {
+        int tier = tierTag(mob);
+        if (tier > 0) {
+            return tier;
+        }
+        String elite = eliteTag(mob);
+        String[] parts = elite == null ? new String[0] : elite.split("\\|");
+        return parts.length > 1 ? parseTier(parts[1]) : 0;
+    }
+
+    private static int tierTag(Mob mob) {
+        for (String tag : mob.entityTags()) {
+            if (tag.startsWith(TIER_TAG_PREFIX)) {
+                return parseTier(tag.substring(TIER_TAG_PREFIX.length()));
+            }
+        }
+        return 0;
+    }
+
+    private static int parseTier(String text) {
+        try {
+            return Integer.parseInt(text);
+        } catch (NumberFormatException ignored) {
+            return 0;
         }
     }
 
@@ -181,11 +258,15 @@ public final class DungeonMobEffects {
         return null;
     }
 
-    /** Makes {@code mob} an elite of {@code theme} at {@code tier}. */
-    private static void makeElite(Mob mob, int tier, DungeonTheme theme, BlockPos spawner) {
+    /**
+     * Makes {@code mob} an elite of {@code theme} at {@code tier}: a champion of the kind its UUID
+     * rolls (see {@link DungeonChampions}). Public for the tests.
+     */
+    public static void makeElite(Mob mob, int tier, DungeonTheme theme, BlockPos spawner) {
         mob.addTag(
                 ELITE_TAG_PREFIX + theme.getSerializedName() + "|" + tier + "|" + spawner.asLong());
-        mob.setCustomName(theme.getName().copy().append(" Champion"));
+        DungeonChampions.Kind kind = eliteKind(mob);
+        DungeonChampions.dress(mob, kind, tier, theme.getName());
         AttributeInstance health = mob.getAttribute(Attributes.MAX_HEALTH);
         if (health != null) {
             health.addOrReplacePermanentModifier(
@@ -201,13 +282,13 @@ public final class DungeonMobEffects {
                     new AttributeModifier(
                             ELITE_ARMOUR_ID, ELITE_ARMOUR, AttributeModifier.Operation.ADD_VALUE));
         }
-        Holder<MobEffect> effect =
-                switch (eliteRoll(mob, 3)) {
-                    case 0 -> MobEffects.SPEED;
-                    case 1 -> MobEffects.STRENGTH;
-                    default -> MobEffects.RESISTANCE;
-                };
-        addEffect(mob, effect);
+        addEffect(mob, kind.effect);
+    }
+
+    /** The champion kind {@code mob}'s own UUID rolls, the same every time. */
+    public static DungeonChampions.Kind eliteKind(Mob mob) {
+        DungeonChampions.Kind[] kinds = DungeonChampions.Kind.values();
+        return kinds[eliteRoll(mob, kinds.length)];
     }
 
     /** A roll from the mob's own UUID, so the same mob always makes the same roll. */

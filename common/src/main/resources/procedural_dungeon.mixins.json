@@ -16,13 +16,17 @@
 		"HopperBlockEntityMixin",
 		"InventoryMixin",
 		"ItemCombinerMenuAccessor",
+		"LivingEntityAccessor",
 		"LivingEntityMixin",
+		"MobMixin",
 		"PistonStructureResolverMixin",
 		"ServerExplosionMixin",
 		"ServerGamePacketListenerImplMixin",
 		"ServerPlayerMixin",
 		"StructureCheckMixin",
-		"StructureTemplatePaletteMixin"
+		"StructureTemplatePaletteMixin",
+		"VexAccessor",
+		"VexMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
