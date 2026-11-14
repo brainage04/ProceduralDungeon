@@ -144,6 +144,11 @@ public final class ProceduralDungeonGameTest {
         PuzzleWrongAnswerGameTests.wrongAnswerTollsTheRoomAwake(helper);
     }
 
+    @GameTest(maxTicks = 600)
+    public void puzzleWrongAnswerWakeHardensWithTheTier(GameTestHelper helper) {
+        PuzzleWrongAnswerGameTests.wakeHardensWithTheTier(helper);
+    }
+
     @GameTest
     public void variantCatalogIsStableAndComplete(GameTestHelper helper) {
         DungeonGameTestSuite.variantCatalogIsStableAndComplete(helper);

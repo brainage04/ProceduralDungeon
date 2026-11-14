@@ -1,6 +1,8 @@
 package com.github.brainage04.procedural_dungeon;
 
 import com.github.brainage04.procedural_dungeon.PuzzleLadderGameTests.Placed;
+import com.github.brainage04.procedural_dungeon.dungeon.DungeonMobEffects;
+import com.github.brainage04.procedural_dungeon.dungeon.DungeonMobTiers;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonTier;
 import com.github.brainage04.procedural_dungeon.lock.DungeonLockManager;
@@ -35,12 +37,17 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.item.ItemStack;
@@ -155,6 +162,10 @@ public final class PuzzleWrongAnswerGameTests {
                 new DungeonGameTestSuite.TestCase(
                         "puzzle_wrong_answer_tolls_the_room_awake",
                         PuzzleWrongAnswerGameTests::wrongAnswerTollsTheRoomAwake));
+        tests.add(
+                new DungeonGameTestSuite.TestCase(
+                        "puzzle_wrong_answer_wake_hardens_with_the_tier",
+                        PuzzleWrongAnswerGameTests::wakeHardensWithTheTier));
         return tests;
     }
 
@@ -1308,6 +1319,80 @@ public final class PuzzleWrongAnswerGameTests {
         }
         helper.assertTrue(faults.isEmpty(), "Wave themes: " + faults);
         helper.succeed();
+    }
+
+    // ---- the wake's strength -------------------------------------------------------------------
+
+    /**
+     * A deep room wakes harder than a shallow one. The first tier still sends two plain mobs; the
+     * fourth sends eight, two per tier, rolled from the tier's own spawner pool (the theme's
+     * veteran and heavyweight join it), each wearing the tier's armour and speed like the floor's
+     * spawner mobs, and each with Strength II, one level per tier from the third.
+     */
+    public static void wakeHardensWithTheTier(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Placed shallow =
+                PuzzleLadderGameTests.place(helper, Puzzle.FRAMES, 1, DungeonTheme.COBBLESTONE);
+        Placed deep =
+                PuzzleLadderGameTests.place(helper, Puzzle.FRAMES, 4, DungeonTheme.COBBLESTONE);
+        PuzzleLadderGameTests.waitTicking(
+                helper,
+                List.of(shallow, deep),
+                () ->
+                        helper.runAfterDelay(
+                                PuzzleLadderGameTests.SETTLE_TICKS,
+                                () -> {
+                                    press(helper, level, shallow);
+                                    press(helper, level, deep);
+                                    helper.runAfterDelay(
+                                            JUDGED,
+                                            () -> {
+                                                checkWake(helper, level, shallow, 2, -1);
+                                                checkWake(helper, level, deep, 8, 1);
+                                                shallow.release();
+                                                deep.release();
+                                                helper.succeed();
+                                            });
+                                }));
+    }
+
+    /**
+     * Checks a woken room's wave: {@code size} mobs from its tier's pool, each with the tier's
+     * armour when it is undead and Strength at {@code strength} (-1 for none).
+     */
+    private static void checkWake(
+            GameTestHelper helper, ServerLevel level, Placed room, int size, int strength) {
+        List<String> pool = new ArrayList<>();
+        for (DungeonTheme.WeightedEntitySpec spec :
+                DungeonMobTiers.pool(DungeonTheme.COBBLESTONE, room.tier())) {
+            pool.add(spec.entity());
+        }
+        double tierArmour = DungeonMobEffects.armourFor(room.tier());
+        List<Mob> wave = waves(level, room);
+        List<String> faults = new ArrayList<>();
+        if (wave.size() != size) {
+            faults.add("sent " + wave.size() + " mobs, not " + size);
+        }
+        for (Mob mob : wave) {
+            String id = BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).toString();
+            if (!pool.contains(id)) {
+                faults.add(id + " is not in the pool " + pool);
+            }
+            MobEffectInstance effect = mob.getEffect(MobEffects.STRENGTH);
+            int amplifier = effect == null ? -1 : effect.getAmplifier();
+            if (amplifier != strength) {
+                faults.add(id + " has Strength amplifier " + amplifier);
+            }
+            if (mob.getType() == EntityTypes.ZOMBIE || mob.getType() == EntityTypes.SKELETON) {
+                AttributeInstance armour = mob.getAttribute(Attributes.ARMOR);
+                AttributeModifier worn = armour.getModifier(ProceduralDungeon.of("dungeon_armour"));
+                double value = worn == null ? 0.0 : worn.amount();
+                if (value != tierArmour) {
+                    faults.add(id + " wears " + value + " tier armour, not " + tierArmour);
+                }
+            }
+        }
+        helper.assertTrue(faults.isEmpty(), "Tier " + room.tier() + " wake: " + faults);
     }
 
     // ---- the alarm -----------------------------------------------------------------------------
