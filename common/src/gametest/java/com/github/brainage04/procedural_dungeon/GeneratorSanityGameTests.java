@@ -4,6 +4,8 @@ import com.github.brainage04.procedural_dungeon.command.GenerateDungeonCommand;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonTier;
 import com.github.brainage04.procedural_dungeon.util.RegistryKeyUtils;
+import com.github.brainage04.procedural_dungeon.worldgen.processor.FusedDungeonProcessor;
+import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonPieceKind;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonPuzzleRooms;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonGenerationManager;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonLayout;
@@ -26,6 +28,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -34,6 +37,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.monster.Phantom;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.AbstractFurnaceBlock;
@@ -207,6 +211,18 @@ public final class GeneratorSanityGameTests {
     private static final AtomicInteger FLOOR_CELLS = new AtomicInteger();
     private static final List<BoundingBox> FLOORS = new ArrayList<>();
 
+    /** The phantom roost's tier templates, {@code phantom_roost/tier_<n>}. */
+    private static final String PHANTOM_ROOST = "dungeon/hallway/room/phantom_roost/";
+
+    /**
+     * Open air the roost keeps above its floor: a phantom's swoop anchor is 20 to 39 blocks above
+     * its target ({@code Phantom.java:284} in 26.3), so a lower room pins it to the ceiling.
+     */
+    private static final int PHANTOM_HEADROOM = 20;
+
+    /** End city tier 4 floors compiled before one must have grown a phantom roost. */
+    private static final int ROOST_FLOOR_ATTEMPTS = 24;
+
     /**
      * Blocks every dungeon shares whatever its theme: containers, workstations, doors and fixtures,
      * spawners, puzzle machinery, trap parts, the start room's furniture, and the mineral
@@ -233,7 +249,13 @@ public final class GeneratorSanityGameTests {
                         GeneratorSanityGameTests::themedFloorsKeepTheirThemesPalette),
                 new DungeonGameTestSuite.TestCase(
                         "cobwebs_hang_in_every_dimension",
-                        GeneratorSanityGameTests::cobwebsHangInEveryDimension));
+                        GeneratorSanityGameTests::cobwebsHangInEveryDimension),
+                new DungeonGameTestSuite.TestCase(
+                        "phantom_roost_joins_end_city_floors_from_tier_four",
+                        GeneratorSanityGameTests::phantomRoostJoinsEndCityFloorsFromTierFour),
+                new DungeonGameTestSuite.TestCase(
+                        "phantom_roost_is_reachable_and_spawns_phantoms",
+                        GeneratorSanityGameTests::phantomRoostIsReachableAndSpawnsPhantoms));
     }
 
     /**
@@ -317,6 +339,137 @@ public final class GeneratorSanityGameTests {
                     .forEach(Mob::discard);
         }
         helper.succeed();
+    }
+
+    /**
+     * The phantom roost is offered by end_city's room pools from tier 4 on and by no other pool, it
+     * counts as a room, and end_city tier 4 floors grow it.
+     */
+    public static void phantomRoostJoinsEndCityFloorsFromTierFour(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        for (DungeonTheme theme : DungeonTheme.values()) {
+            for (DungeonTier tier : DungeonTier.values()) {
+                List<Identifier> roosts =
+                        roomTemplates(level, theme, tier).stream()
+                                .filter(template -> template.getPath().startsWith(PHANTOM_ROOST))
+                                .toList();
+                List<Identifier> expected =
+                        theme == DungeonTheme.END_CITY && tier.tier >= 4
+                                ? List.of(phantomRoost(tier))
+                                : List.of();
+                helper.assertTrue(
+                        roosts.equals(expected),
+                        "The room pool of %s tier %d must offer %s, found %s"
+                                .formatted(
+                                        theme.getSerializedName(), tier.tier, expected, roosts));
+            }
+        }
+        helper.assertTrue(
+                DungeonPieceKind.of(phantomRoost(DungeonTier.TIER_4)).isRoom(),
+                "The phantom roost must count as a room");
+        boolean grown = false;
+        for (int attempt = 0; attempt < ROOST_FLOOR_ATTEMPTS && !grown; attempt++) {
+            StagedDungeonLayout layout =
+                    compileFloor(level, DungeonTheme.END_CITY, DungeonTier.TIER_4);
+            grown =
+                    layout.pieces().stream()
+                            .anyMatch(
+                                    piece ->
+                                            templateId(piece)
+                                                    .getPath()
+                                                    .startsWith(PHANTOM_ROOST));
+        }
+        helper.assertTrue(
+                grown,
+                "None of %d end_city tier 4 floors grew a phantom roost"
+                        .formatted(ROOST_FLOOR_ATTEMPTS));
+        helper.succeed();
+    }
+
+    /**
+     * A placed phantom roost is tall and open, a player walks from its door to each of its
+     * spawners, the spawners spawn phantoms in groups within the room cap, and they do spawn.
+     */
+    public static void phantomRoostIsReachableAndSpawnsPhantoms(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        List<BoundingBox> boxes = new ArrayList<>();
+        for (DungeonTier tier : List.of(DungeonTier.TIER_4, DungeonTier.TIER_5)) {
+            String label = "phantom roost at tier %d".formatted(tier.tier);
+            StructurePoolElement roost =
+                    element(
+                            level,
+                            DungeonTheme.END_CITY,
+                            tier,
+                            "/hallway/room",
+                            phantomRoost(tier).getPath());
+            BlockPos origin = nextOrigin();
+            BoundingBox box = fillAndPlace(level, roost, origin);
+            boxes.add(box);
+
+            BlockPos floor = floorCentre(box);
+            int headroom = 0;
+            while (headroom < box.getYSpan()
+                    && level.getBlockState(floor.above(headroom)).isAir()) {
+                headroom++;
+            }
+            helper.assertTrue(
+                    headroom >= PHANTOM_HEADROOM,
+                    "The %s must keep %d blocks open above its floor, found %d"
+                            .formatted(label, PHANTOM_HEADROOM, headroom));
+
+            StagedDungeonPieceSpec piece =
+                    new StagedDungeonPieceSpec(roost, origin, Rotation.NONE, box, 0);
+            List<BlockPos> ports = ports(level, piece);
+            helper.assertFalse(ports.isEmpty(), "The %s needs a walkable door".formatted(label));
+            Set<BlockPos> walkable = reachable(level, ports, box);
+            List<SpawnerBlockEntity> spawners = spawnersIn(level, box);
+            helper.assertFalse(spawners.isEmpty(), "The %s must hold spawners".formatted(label));
+            int budget = 0;
+            for (SpawnerBlockEntity spawner : spawners) {
+                CompoundTag saved = spawner.saveWithoutMetadata(level.registryAccess());
+                CompoundTag entity =
+                        saved.getCompoundOrEmpty("SpawnData").getCompoundOrEmpty("entity");
+                BlockPos at = spawner.getBlockPos();
+                helper.assertTrue(
+                        entity.getString("id").orElse("").equals("minecraft:phantom"),
+                        "The %s spawner at %s must spawn phantoms, not %s"
+                                .formatted(label, at.toShortString(), entity));
+                helper.assertTrue(
+                        entity.getIntOr(FusedDungeonProcessor.SPAWNER_TIER_TAG, 0) == tier.tier,
+                        "The %s spawner at %s must carry its tier"
+                                .formatted(label, at.toShortString()));
+                helper.assertTrue(
+                        saved.getIntOr("SpawnCount", 0) >= 2,
+                        "The %s spawner at %s must spawn phantoms in groups"
+                                .formatted(label, at.toShortString()));
+                helper.assertTrue(
+                        walkable.stream().anyMatch(pos -> pos.distSqr(at) <= 9),
+                        "A player must be able to walk up to the %s spawner at %s"
+                                .formatted(label, at.toShortString()));
+                budget += saved.getIntOr("MaxNearbyEntities", -1);
+            }
+            int cap = ROOM_MOB_CAP[tier.tier - 1];
+            helper.assertTrue(
+                    budget <= cap,
+                    "The %s spawners may not fill past the room cap of %d, they allow %d"
+                            .formatted(label, cap, budget));
+        }
+
+        BoundingBox box = boxes.getFirst();
+        ServerPlayer player = startSpawners(helper, level, floorCentre(box), box);
+        helper.succeedWhen(
+                () -> {
+                    helper.assertFalse(
+                            level.getEntitiesOfClass(Phantom.class, AABB.of(box)).isEmpty(),
+                            "The tier 4 phantom roost must spawn phantoms");
+                    for (BoundingBox placed : boxes) {
+                        level.getEntitiesOfClass(
+                                        Mob.class, AABB.of(placed).inflate(PLAYER_RADIUS))
+                                .forEach(Mob::discard);
+                    }
+                    player.discard();
+                    helper.succeed();
+                });
     }
 
     /**
@@ -1117,6 +1270,37 @@ public final class GeneratorSanityGameTests {
                 () ->
                         new AssertionError(
                                 "The pool %s must offer %s".formatted(poolPath, template)));
+    }
+
+    /** The templates the theme's tier offers in its room pool. */
+    private static List<Identifier> roomTemplates(
+            ServerLevel level, DungeonTheme theme, DungeonTier tier) {
+        ResourceKey<StructureTemplatePool> pool =
+                RegistryKeyUtils.create(
+                        Registries.TEMPLATE_POOL,
+                        RegistryKeyUtils.getKeyString(theme, tier) + "/hallway/room");
+        return level
+                .registryAccess()
+                .lookupOrThrow(Registries.TEMPLATE_POOL)
+                .getOrThrow(pool)
+                .value()
+                .getShuffledTemplates(RandomSource.create(0L))
+                .stream()
+                .filter(VariantSinglePoolElement.class::isInstance)
+                .map(element -> ((VariantSinglePoolElement) element).templateLocation())
+                .distinct()
+                .toList();
+    }
+
+    private static Identifier phantomRoost(DungeonTier tier) {
+        return Identifier.fromNamespaceAndPath(
+                ProceduralDungeon.MOD_ID, PHANTOM_ROOST + "tier_" + tier.tier);
+    }
+
+    /** The first open cell above the floor in the middle of a room's box. */
+    private static BlockPos floorCentre(BoundingBox box) {
+        BlockPos centre = box.getCenter();
+        return new BlockPos(centre.getX(), box.minY() + 1, centre.getZ());
     }
 
     private static boolean sealed(ServerLevel level, BlockPos pos) {
