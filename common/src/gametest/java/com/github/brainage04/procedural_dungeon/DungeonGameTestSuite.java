@@ -370,6 +370,7 @@ public final class DungeonGameTestSuite {
         tests.addAll(PuzzleLadderGameTests.tests());
         tests.addAll(PuzzleWrongAnswerGameTests.tests());
         tests.addAll(LootSeedGameTests.tests());
+        tests.addAll(TierPinGameTests.tests());
         tests.addAll(GuardianAnswerGameTests.tests());
         return List.copyOf(tests);
     }

@@ -194,6 +194,21 @@ public final class ProceduralDungeonGameTest {
         LootSeedGameTests.lootSeedsAreIndependentOfPlacementParts(helper);
     }
 
+    @GameTest
+    public void tierBookLevelsHoldForTiersOneToFive(GameTestHelper helper) {
+        TierPinGameTests.tierBookLevelsHoldForTiersOneToFive(helper);
+    }
+
+    @GameTest
+    public void tierGearFloorHoldsForTiersOneToFive(GameTestHelper helper) {
+        TierPinGameTests.tierGearFloorHoldsForTiersOneToFive(helper);
+    }
+
+    @GameTest
+    public void tierNumbersHoldForTiersOneToFive(GameTestHelper helper) {
+        TierPinGameTests.tierNumbersHoldForTiersOneToFive(helper);
+    }
+
     @GameTest(maxTicks = 460)
     public void corneredGuardianCanStillHitBack(GameTestHelper helper) {
         DungeonGameTestSuite.corneredGuardianCanStillHitBack(helper);
