@@ -67,7 +67,24 @@ Hallway end rooms, which branch into 2 hallway rooms and 1 hallway loot room:
 Spawner mobs depend on the theme, and a deeper floor rolls a wider pool of them: every tier spawns the
 theme's own mobs, tier 3 adds the theme's veteran (a husk among the cobblestone undead, a witch in the
 stronghold) at a low weight, and tier 4 adds its heavyweight (a blaze in the nether fortress, a piglin
-brute in the bastion). The pool is a weighted roll, so the theme's signature mob still dominates. A
+brute in the bastion). Some themes also bring in mob types their shallow floors never show, each from
+its own tier:
+
+| Theme | Mob (from tier) |
+|---|---|
+| Stronghold | vindicator (2), evoker (4) |
+| Cobblestone | vindicator (3), evoker (5) |
+| Copper | breeze (3) |
+| End Stone | breeze (3) |
+| Dripstone | breeze (4) |
+| Crimson Forest | hoglin (2), zoglin (5) |
+| Bastion | hoglin (3), zoglin (5) |
+| Sculk | creaking (4) |
+| End City | phantom (4) |
+
+These mobs are vanilla's own: an evoker summons its vexes and drops its totem, a hoglin does not spawn
+on a nether wart block, and a creaking from a spawner has no heart, so ordinary hits kill it. The pool
+is a weighted roll, so the theme's signature mob still dominates. A
 deeper floor's mobs also show it in their gear and movement: from tier 3 the undead wear one more
 armour and move 3% faster, from tier 4 two more armour and 6% faster, and from tier 4 about one
 skeleton or spider in ten spawns with Speed and one zombie or blaze in ten with Strength.
