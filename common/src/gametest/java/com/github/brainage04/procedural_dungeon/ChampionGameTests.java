@@ -268,12 +268,15 @@ public final class ChampionGameTests {
                     for (int tick = 0; tick < DungeonChampions.WIND_UP_TICKS; tick++) {
                         DungeonChampions.tick(level, champion);
                         helper.assertTrue(
-                                champion.hasGlowingTag()
+                                DungeonChampions.state(champion).windingUp()
+                                        && champion.hasGlowingTag()
                                         && player.getDeltaMovement().x == 0.0
                                         && !champion.isSwinging(),
                                 "Wind-up tick "
                                         + tick
-                                        + " must glow and leave the player be: glowing "
+                                        + " must wind up, glow and leave the player be: winding up "
+                                        + DungeonChampions.state(champion).windingUp()
+                                        + ", glowing "
                                         + champion.hasGlowingTag()
                                         + ", player motion "
                                         + player.getDeltaMovement());
