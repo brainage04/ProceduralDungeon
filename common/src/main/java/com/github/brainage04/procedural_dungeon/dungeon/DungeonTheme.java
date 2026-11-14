@@ -288,6 +288,7 @@ public enum DungeonTheme implements StringRepresentable {
                         optionalWeightMap(
                                 spec.getAsJsonObject("room_weights"), VALID_ROOMS, "room"),
                         weightedEntities(spec.getAsJsonArray("spawner_mobs")),
+                        tieredEntities(spec.getAsJsonArray("tier_mobs")),
                         weightedItems(spec.getAsJsonArray("loot_flavour")));
         validateProfile(theme, profile);
         return profile;
@@ -352,6 +353,34 @@ public enum DungeonTheme implements StringRepresentable {
                 .toList();
     }
 
+    private static List<TieredEntitySpec> tieredEntities(JsonArray specs) {
+        if (specs == null) {
+            return List.of();
+        }
+        return specs.asList().stream()
+                .map(JsonElement::getAsJsonObject)
+                .map(
+                        spec ->
+                                new TieredEntitySpec(
+                                        spec.get("entity").getAsString(),
+                                        positiveWeight(spec, "tier mob"),
+                                        minTier(spec)))
+                .toList();
+    }
+
+    /** A tier mob's first tier: from tier 2 (a tier-1 mob is a spawner mob) to the last tier. */
+    private static int minTier(JsonObject spec) {
+        int tier = spec.get("min_tier").getAsInt();
+        if (tier < 2 || tier > DungeonTier.values().length) {
+            throw new IllegalArgumentException(
+                    "Dungeon tier mob min_tier must be from 2 to "
+                            + DungeonTier.values().length
+                            + ": "
+                            + spec);
+        }
+        return tier;
+    }
+
     private static List<WeightedItemSpec> weightedItems(JsonArray specs) {
         if (specs == null) {
             return List.of();
@@ -383,6 +412,7 @@ public enum DungeonTheme implements StringRepresentable {
             Map<String, Integer> trapWeights,
             Map<String, Integer> roomWeights,
             List<WeightedEntitySpec> spawnerMobs,
+            List<TieredEntitySpec> tierMobs,
             List<WeightedItemSpec> lootFlavour) {
         public boolean allowsTrap(String trap) {
             return trapWeight(trap) > 0;
@@ -398,6 +428,9 @@ public enum DungeonTheme implements StringRepresentable {
     }
 
     public record WeightedEntitySpec(String entity, int weight) {}
+
+    /** A mob a theme's spawners roll with {@code weight} from {@code minTier} on. */
+    public record TieredEntitySpec(String entity, int weight, int minTier) {}
 
     public record WeightedItemSpec(String item, int weight) {}
 }

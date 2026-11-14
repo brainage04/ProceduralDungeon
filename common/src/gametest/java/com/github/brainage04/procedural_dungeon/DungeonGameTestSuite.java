@@ -1086,9 +1086,10 @@ public final class DungeonGameTestSuite {
     }
 
     /**
-     * A dungeon spawner rolls a wider pool the deeper the floor is: exactly the theme's own mobs at
-     * tiers 1 and 2, its veteran added from tier 3 and its heavyweight from tier 4, with the
-     * theme's own mobs never dropped, and the tier on every entry so the caps still read it.
+     * A dungeon spawner rolls a wider pool the deeper the floor is: exactly the theme's own mobs
+     * and the tier mobs due by then at tiers 1 and 2, its veteran added from tier 3 and its
+     * heavyweight from tier 4, with the theme's own mobs never dropped, and the tier on every entry
+     * so the caps still read it.
      */
     public static void dungeonSpawnersScaleTheirPoolWithTheTier(GameTestHelper helper) {
         RandomSource random = RandomSource.create(4242L);
@@ -1104,9 +1105,18 @@ public final class DungeonGameTestSuite {
                 Map<String, Integer> potentials = spawnerPotentials(tag);
                 String where = "%s tier %d".formatted(theme.getSerializedName(), tier);
                 if (tier < DungeonMobTiers.VETERAN_TIER) {
+                    Map<String, Integer> due = new LinkedHashMap<>(base);
+                    for (DungeonTheme.TieredEntitySpec mob : theme.profile.tierMobs()) {
+                        if (tier >= mob.minTier()) {
+                            due.merge(mob.entity(), mob.weight(), Integer::sum);
+                        }
+                    }
                     helper.assertTrue(
-                            potentials.equals(base),
-                            where + " must roll exactly the theme's own pool: " + potentials);
+                            potentials.equals(due),
+                            where
+                                    + " must roll exactly the theme's own pool and its tier mobs"
+                                    + " due by now: "
+                                    + potentials);
                 }
                 for (Map.Entry<String, Integer> mob : base.entrySet()) {
                     helper.assertTrue(
