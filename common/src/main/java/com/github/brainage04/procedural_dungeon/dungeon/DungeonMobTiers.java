@@ -96,7 +96,7 @@ public final class DungeonMobTiers {
         }
         for (DungeonTheme.TieredEntitySpec mob : theme.profile.tierMobs()) {
             if (tier >= mob.minTier()) {
-                addEntity(pool, mob.entity(), mob.weight());
+                addEntity(pool, mob.mob());
             }
         }
         return List.copyOf(pool);
@@ -116,20 +116,19 @@ public final class DungeonMobTiers {
         if (mob == null) {
             return;
         }
-        addEntity(pool, "minecraft:" + mob, weight);
+        addEntity(pool, new DungeonTheme.WeightedEntitySpec("minecraft:" + mob, weight));
     }
 
     private static void addEntity(
-            List<DungeonTheme.WeightedEntitySpec> pool, String entity, int weight) {
+            List<DungeonTheme.WeightedEntitySpec> pool, DungeonTheme.WeightedEntitySpec mob) {
         for (int index = 0; index < pool.size(); index++) {
             DungeonTheme.WeightedEntitySpec spec = pool.get(index);
-            if (spec.entity().equals(entity)) {
-                pool.set(
-                        index, new DungeonTheme.WeightedEntitySpec(entity, spec.weight() + weight));
+            if (spec.sameMob(mob)) {
+                pool.set(index, spec.withWeight(spec.weight() + mob.weight()));
                 return;
             }
         }
-        pool.add(new DungeonTheme.WeightedEntitySpec(entity, weight));
+        pool.add(mob);
     }
 
     private static void veteran(DungeonTheme theme, String mob) {

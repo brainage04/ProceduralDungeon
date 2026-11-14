@@ -8,6 +8,7 @@ import com.google.gson.JsonObject;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import net.minecraft.core.registries.Registries;
@@ -362,8 +363,13 @@ public enum DungeonTheme implements StringRepresentable {
                 .map(
                         spec ->
                                 new TieredEntitySpec(
-                                        spec.get("entity").getAsString(),
-                                        positiveWeight(spec, "tier mob"),
+                                        new WeightedEntitySpec(
+                                                spec.get("entity").getAsString(),
+                                                positiveWeight(spec, "tier mob"),
+                                                optionalString(spec, "rider"),
+                                                optionalString(spec, "equipment"),
+                                                spec.has("any_light")
+                                                        && spec.get("any_light").getAsBoolean()),
                                         minTier(spec)))
                 .toList();
     }
@@ -427,10 +433,42 @@ public enum DungeonTheme implements StringRepresentable {
         }
     }
 
-    public record WeightedEntitySpec(String entity, int weight) {}
+    /**
+     * A mob a theme's spawners roll with {@code weight}. A non-null {@code rider} is a mob that
+     * spawns riding it, a non-null {@code equipment} is an equipment loot table the spawner dresses
+     * it from, and {@code anyLight} lets it spawn at any light level instead of by its vanilla
+     * spawn rules.
+     */
+    public record WeightedEntitySpec(
+            String entity, int weight, String rider, String equipment, boolean anyLight) {
+        public WeightedEntitySpec(String entity, int weight) {
+            this(entity, weight, null, null, false);
+        }
 
-    /** A mob a theme's spawners roll with {@code weight} from {@code minTier} on. */
-    public record TieredEntitySpec(String entity, int weight, int minTier) {}
+        /** Whether {@code other} spawns the same thing, whatever its weight. */
+        public boolean sameMob(WeightedEntitySpec other) {
+            return this.entity.equals(other.entity)
+                    && Objects.equals(this.rider, other.rider)
+                    && Objects.equals(this.equipment, other.equipment)
+                    && this.anyLight == other.anyLight;
+        }
+
+        public WeightedEntitySpec withWeight(int weight) {
+            return new WeightedEntitySpec(
+                    this.entity, weight, this.rider, this.equipment, this.anyLight);
+        }
+    }
+
+    /** A mob a theme's spawners roll from {@code minTier} on. */
+    public record TieredEntitySpec(WeightedEntitySpec mob, int minTier) {
+        public String entity() {
+            return this.mob.entity();
+        }
+
+        public int weight() {
+            return this.mob.weight();
+        }
+    }
 
     public record WeightedItemSpec(String item, int weight) {}
 }

@@ -3,6 +3,7 @@ package com.github.brainage04.procedural_dungeon.neoforge.mixin;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonMobEffects;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonSpawnerCaps;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonSpawners;
+import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -50,18 +51,15 @@ public class BaseSpawnerFinalizeMixin {
             Operation<FinalizeSpawnEvent> original,
             @Local(argsOnly = true) BlockPos spawner) {
         int tier = DungeonSpawnerCaps.dungeonTier(this.nextSpawnData);
+        DungeonTheme theme = DungeonSpawners.spawnerTheme(this.nextSpawnData);
+        DifficultyInstance tierDifficulty = DungeonSpawners.difficultyFor(difficulty, tier);
         FinalizeSpawnEvent event =
                 original.call(
-                        mob,
-                        level,
-                        DungeonSpawners.difficultyFor(difficulty, tier),
-                        reason,
-                        groupData,
-                        owner,
-                        finalize);
+                        mob, level, tierDifficulty, reason, groupData, owner, finalize);
         if (finalize && !event.isCanceled()) {
-            DungeonMobEffects.apply(
-                    mob, tier, DungeonSpawners.spawnerTheme(this.nextSpawnData), spawner);
+            DungeonMobEffects.apply(mob, tier, theme, spawner);
+            DungeonSpawners.finalizePassengers(
+                    mob, level, tierDifficulty, reason, tier, theme, spawner);
         }
         return event;
     }

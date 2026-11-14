@@ -230,6 +230,13 @@
             "entity": "minecraft:evoker",
             "weight": 1,
             "min_tier": 5
+          },
+          {
+            "entity": "minecraft:skeleton_horse",
+            "weight": 1,
+            "min_tier": 4,
+            "rider": "minecraft:skeleton",
+            "any_light": true
           }
         ],
         "loot_flavour": [
@@ -929,6 +936,14 @@
             "weight": 1
           }
         ],
+        "tier_mobs": [
+          {
+            "entity": "minecraft:spider",
+            "weight": 1,
+            "min_tier": 4,
+            "rider": "minecraft:stray"
+          }
+        ],
         "loot_flavour": [
           {
             "item": "minecraft:snowball",
@@ -1053,6 +1068,14 @@
           {
             "entity": "minecraft:witch",
             "weight": 1
+          }
+        ],
+        "tier_mobs": [
+          {
+            "entity": "minecraft:drowned",
+            "weight": 2,
+            "min_tier": 3,
+            "equipment": "procedural_dungeon:equipment/trident_drowned"
           }
         ],
         "loot_flavour": [
@@ -1826,6 +1849,15 @@
           {
             "entity": "minecraft:magma_cube",
             "weight": 1
+          }
+        ],
+        "tier_mobs": [
+          {
+            "entity": "minecraft:skeleton_horse",
+            "weight": 1,
+            "min_tier": 4,
+            "rider": "minecraft:skeleton",
+            "any_light": true
           }
         ],
         "loot_flavour": [
