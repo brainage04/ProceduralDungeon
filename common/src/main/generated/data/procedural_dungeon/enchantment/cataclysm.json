@@ -7,7 +7,7 @@
         "affected": "victim",
         "effect": {
           "type": "minecraft:explode",
-          "block_interaction": "tnt",
+          "block_interaction": "mob",
           "damage_type": "procedural_dungeon:dungeon_blast",
           "large_particle": {
             "type": "minecraft:explosion_emitter"

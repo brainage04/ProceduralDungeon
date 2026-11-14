@@ -153,7 +153,7 @@ These enchantments exist only in dungeon reward chests; enchanting tables, villa
 - **Afflictions** (weapons, bows, crossbows, and tridents, I–III): each hit applies an effect that lasts longer, and for most grows stronger, per level. Venom (Poison), Withering (Wither), Crippling (Slowness), Blinding (Blindness), Eclipse (Darkness), Famine (Hunger), Infestation (Infested), Updraft (Levitation), Drifting (Slow Falling), Sapping (Mining Fatigue), Vertigo (Nausea), Oozing (Oozing), Enfeebling (Weakness).
 - **Stormcaller** (I–III, boss only): each hit has a 15% chance per level to call lightning. From 4 or more blocks away a real bolt strikes the target; closer in, the target takes a lightning jolt instead, so the bolt never hits the attacker.
 - **Volatile** (I–III, boss only): a killing blow makes the victim explode without breaking blocks.
-- **Cataclysm** (I–III, boss only): like Volatile, with a bigger blast that breaks blocks like TNT. It cannot share a weapon with Volatile.
+- **Cataclysm** (I–III, boss only): like Volatile, with a bigger blast that breaks blocks where the `mobGriefing` rule lets mobs break them (Dungeon Crawl turns it off, so there it breaks none). It cannot share a weapon with Volatile.
 - **Siphon** (I–II): a kill heals you 4 health per level.
 - **Warding** (I–III): a kill gives you Absorption (level I–III) for 15–25 seconds.
 - **Bloodlust** (I–II): a kill gives you Speed and Strength (level I–II) for 8–12 seconds.
