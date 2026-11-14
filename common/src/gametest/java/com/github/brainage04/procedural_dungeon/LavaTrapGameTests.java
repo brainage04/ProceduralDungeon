@@ -88,11 +88,16 @@ public final class LavaTrapGameTests {
     /**
      * A lava trap saved before its removal (its element as the tier 1 trap pools held it) still
      * decodes for every theme, and places with its slab in the theme's rock, its three lava cells
-     * kept, and every slab cell a full block a player can walk on.
+     * kept, and every slab cell a full block a player can walk on. A flooded theme is left out: it
+     * came after the removal, so no saved dungeon of it holds the trap, and lava beside its water
+     * turns to obsidian ({@code LiquidBlock.shouldSpreadLiquid}, LiquidBlock.java:196 in 26.3).
      */
     public static void lavaTrapTakesTheThemeAndKeepsItsLava(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         for (DungeonTheme theme : DungeonTheme.values()) {
+            if (theme.flooded) {
+                continue;
+            }
             Placed trapPlaced = placeTrap(level, savedLavaTrap(helper, theme));
             checkPlacedTrap(helper, level, theme, trapPlaced);
         }

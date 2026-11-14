@@ -427,7 +427,8 @@ public final class DeadEndGameTests {
                             box.maxY(),
                             box.maxZ())) {
                 int along = cell.get(axis);
-                if ((along < first || along > last) && level.getBlockState(cell).isAir()) {
+                BlockState state = level.getBlockState(cell);
+                if ((along < first || along > last) && (state.isAir() || state.is(Blocks.WATER))) {
                     stub++;
                     stubFrom = Math.min(stubFrom, along);
                     stubTo = Math.max(stubTo, along);
@@ -459,9 +460,12 @@ public final class DeadEndGameTests {
         return BlockPos.betweenClosed(x0, box.minY(), z0, x1, box.maxY(), z1);
     }
 
-    /** Whether a player can see through {@code state}: air, or a cobweb hung in the air. */
+    /**
+     * Whether a player can see or swim through {@code state}: air, a cobweb hung in the air, or the
+     * water a flooded theme fills its pieces with.
+     */
     private static boolean open(BlockState state) {
-        return state.isAir() || state.is(Blocks.COBWEB);
+        return state.isAir() || state.is(Blocks.COBWEB) || state.is(Blocks.WATER);
     }
 
     /** {@code cells} split into groups of face-adjacent cells. */
