@@ -73,7 +73,7 @@ its own tier:
 | Theme | Mob (from tier) |
 |---|---|
 | Stronghold | vindicator (2), evoker (4) |
-| Cobblestone | vindicator (3), evoker (5) |
+| Cobblestone | vindicator (3), skeleton horseman (4), evoker (5) |
 | Copper | breeze (3) |
 | End Stone | breeze (3) |
 | Dripstone | breeze (4) |
@@ -81,9 +81,14 @@ its own tier:
 | Bastion | hoglin (3), zoglin (5) |
 | Sculk | creaking (4) |
 | End City | phantom (4) |
+| Ocean Ruin | drowned with a trident (3) |
+| Soul Sand Valley | skeleton horseman (4) |
+| Frozen | stray riding a spider (4) |
 
 These mobs are vanilla's own: an evoker summons its vexes and drops its totem, a hoglin does not spawn
-on a nether wart block, and a creaking from a spawner has no heart, so ordinary hits kill it. The pool
+on a nether wart block, and a creaking from a spawner has no heart, so ordinary hits kill it. A rider
+gets its own vanilla gear (a skeleton or stray holds its bow) and the tier's armour and speed, and the
+trident drowned keeps the rest of its vanilla gear. The pool
 is a weighted roll, so the theme's signature mob still dominates. A
 deeper floor's mobs also show it in their gear and movement: from tier 3 the undead wear one more
 armour and move 3% faster, from tier 4 two more armour and 6% faster, and from tier 4 about one
