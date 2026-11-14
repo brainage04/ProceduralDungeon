@@ -386,8 +386,9 @@ public final class DungeonEnchantments {
                         EntityTarget.THIS,
                         EntityPredicate.Builder.entity().nbt(new NbtPredicate(dead)));
         // Kills detonate the victim. The blast spares the wielder and the wielder's allies
-        // (DungeonAllies); Volatile
-        // leaves blocks untouched, Cataclysm breaks them like TNT.
+        // (DungeonAllies); Volatile leaves blocks untouched. Cataclysm breaks them only where the
+        // mobGriefing rule allows it (ExplosionInteraction.MOB, ServerLevel.java:1230-1232): a TNT
+        // blast ignores that rule, and Dungeon Crawl relies on it to keep its course whole.
         register(
                 context,
                 VOLATILE,
@@ -434,7 +435,7 @@ public final class DungeonEnchantments {
                                 detonation(
                                         damageTypes,
                                         LevelBasedValue.perLevel(2.0F, 1.0F),
-                                        ExplosionInteraction.TNT),
+                                        ExplosionInteraction.MOB),
                                 killingBlow));
 
         // Rewards for the killer. Instant Health I heals 4 health, II heals 8.

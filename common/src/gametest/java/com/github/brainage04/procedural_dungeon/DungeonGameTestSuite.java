@@ -2554,7 +2554,7 @@ public final class DungeonGameTestSuite {
 
     /**
      * Volatile and Cataclysm blasts hurt strangers but spare the wielder's teammates and pets; only
-     * Cataclysm breaks blocks.
+     * Cataclysm breaks blocks, here where mobs may grief (the game test level's rule is on).
      */
     public static void enchantmentBlastsSpareAllies(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
