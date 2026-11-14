@@ -13,9 +13,14 @@ import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -83,6 +88,15 @@ public final class PuzzleWrongAnswers {
     /** The game time a pressed room is judged at, by {@code dimension:chest}. */
     private static final Map<String, Long> PENDING = new HashMap<>();
 
+    /** The volume vanilla rings a bell at (BellBlock.java:136). */
+    private static final float BELL_VOLUME = 2.0F;
+
+    /** An octave under a rung bell: a toll, not a chime. */
+    private static final float BELL_PITCH = 0.5F;
+
+    /** The volume vanilla plays a shrieker's warning at (SculkShriekerBlockEntity.java:158). */
+    private static final float WARNING_VOLUME = 5.0F;
+
     private PuzzleWrongAnswers() {}
 
     /**
@@ -142,6 +156,7 @@ public final class PuzzleWrongAnswers {
                         continue;
                     }
                     // Judged: the room has had its time to settle and still refuses its chest.
+                    alarm(level, room.box(), submit);
                     spawn(level, room, submit, state);
                     DungeonLockManager.recordWrongAnswerWave(level, chest, now);
                 }
@@ -174,6 +189,39 @@ public final class PuzzleWrongAnswers {
         PRESSED.remove(key);
         PENDING.remove(key);
         DungeonLockManager.acceptSubmission(level, chest);
+    }
+
+    /**
+     * The room waking, played to everyone who can hear it ({@link PuzzleSolveFanfare#listeners}): a
+     * bell tolled low under the warden's last warning, the sound a sculk shrieker plays at warning
+     * level 3, one short of the warden's angry reply (SculkShriekerBlockEntity.java:51). Both use
+     * the hostile channel the shrieker plays its warning on (SculkShriekerBlockEntity.java:158).
+     */
+    private static void alarm(ServerLevel level, BoundingBox box, BlockPos submit) {
+        long seed = level.getRandom().nextLong();
+        for (ServerPlayer player : PuzzleSolveFanfare.listeners(level, box)) {
+            sound(player, submit, SoundEvents.BELL_BLOCK, BELL_VOLUME, BELL_PITCH, seed);
+            sound(player, submit, SoundEvents.WARDEN_NEARBY_CLOSEST, WARNING_VOLUME, 1.0F, seed);
+        }
+    }
+
+    private static void sound(
+            ServerPlayer player,
+            BlockPos pos,
+            SoundEvent sound,
+            float volume,
+            float pitch,
+            long seed) {
+        player.connection.send(
+                new ClientboundSoundPacket(
+                        BuiltInRegistries.SOUND_EVENT.wrapAsHolder(sound),
+                        SoundSource.HOSTILE,
+                        pos.getX() + 0.5,
+                        pos.getY() + 0.5,
+                        pos.getZ() + 0.5,
+                        volume,
+                        pitch,
+                        seed));
     }
 
     /**
