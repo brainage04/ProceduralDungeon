@@ -6,7 +6,9 @@ import com.github.brainage04.procedural_dungeon.api.impl.DungeonPlanner;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonMobEffects;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonTier;
+import com.github.brainage04.procedural_dungeon.util.RegistryKeyUtils;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonPieceKind;
+import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonPuzzleRooms;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonLayout;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonPieceSpec;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.VariantSinglePoolElement;
@@ -19,9 +21,13 @@ import java.util.Map;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
@@ -31,7 +37,10 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.pools.StructurePoolElement;
+import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 
 /**
  * Drowned Depths, the flooded prismarine theme (A-0176): hidden from {@link
@@ -62,7 +71,71 @@ public final class DrownedDepthsGameTests {
                         DrownedDepthsGameTests::floorIsReachableAndBreathable),
                 new DungeonGameTestSuite.TestCase(
                         "drowned_depths_drowned_carry_tridents_from_tier_3",
-                        DrownedDepthsGameTests::drownedCarryTridentsFromTier3));
+                        DrownedDepthsGameTests::drownedCarryTridentsFromTier3),
+                new DungeonGameTestSuite.TestCase(
+                        "drowned_depths_sluice_room_keeps_its_own_water",
+                        DrownedDepthsGameTests::sluiceRoomKeepsItsOwnWater));
+    }
+
+    /**
+     * The sluice puzzle room of a Drowned Depths floor, placed alone with no staged job (as {@code
+     * /generatedungeon} and the floor tests place it), is left as its template made it: each of
+     * its template's water cells holds that same water state, and none of its template's air cells
+     * holds water. Read in the tick it is placed, before any water flows.
+     */
+    public static void sluiceRoomKeepsItsOwnWater(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ResourceKey<StructureTemplatePool> poolKey =
+                RegistryKeyUtils.create(
+                        Registries.TEMPLATE_POOL,
+                        RegistryKeyUtils.getKeyString(
+                                        DungeonTheme.DROWNED_DEPTHS, DungeonTier.TIER_1)
+                                + "/hallway/room");
+        Identifier sluice = DungeonPuzzleRooms.Puzzle.SLUICE.template();
+        StructurePoolElement element =
+                level.registryAccess()
+                        .lookupOrThrow(Registries.TEMPLATE_POOL)
+                        .getOrThrow(poolKey)
+                        .value()
+                        .getShuffledTemplates(RandomSource.create(0))
+                        .stream()
+                        .filter(
+                                candidate ->
+                                        candidate instanceof VariantSinglePoolElement variant
+                                                && variant.templateLocation().equals(sluice))
+                        .findFirst()
+                        .orElseThrow(
+                                () ->
+                                        new AssertionError(
+                                                "The drowned_depths room pool must offer the"
+                                                        + " sluice room"));
+        StagedDungeonPieceSpec piece = PlacedFloors.placePiece(level, element);
+        StructurePlaceSettings settings =
+                new StructurePlaceSettings().setRotation(piece.rotation());
+        StructureTemplate template = level.getStructureTemplateManager().getOrCreate(sluice);
+        List<String> changed = new ArrayList<>();
+        int water = 0;
+        for (StructureTemplate.StructureBlockInfo cell :
+                template.filterBlocks(piece.position(), settings, Blocks.WATER)) {
+            water++;
+            BlockState placed = level.getBlockState(cell.pos());
+            if (!placed.equals(cell.state())) {
+                changed.add(cell.pos() + " " + cell.state() + " became " + placed);
+            }
+        }
+        for (StructureTemplate.StructureBlockInfo cell :
+                template.filterBlocks(piece.position(), settings, Blocks.AIR)) {
+            if (!level.getFluidState(cell.pos()).isEmpty()) {
+                changed.add(cell.pos() + " air became " + level.getBlockState(cell.pos()));
+            }
+        }
+        helper.assertTrue(water > 0, "The sluice template must hold water");
+        helper.assertTrue(
+                changed.isEmpty(),
+                changed.size()
+                        + " sluice cells differ from the template: "
+                        + changed.subList(0, Math.min(8, changed.size())));
+        helper.succeed();
     }
 
     /**

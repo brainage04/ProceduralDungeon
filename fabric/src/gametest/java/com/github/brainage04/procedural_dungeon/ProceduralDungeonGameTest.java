@@ -543,4 +543,9 @@ public final class ProceduralDungeonGameTest {
     public void drowned_depths_drowned_carry_tridents_from_tier_3(GameTestHelper helper) {
         DrownedDepthsGameTests.drownedCarryTridentsFromTier3(helper);
     }
+
+    @GameTest(maxTicks = 100)
+    public void drowned_depths_sluice_room_keeps_its_own_water(GameTestHelper helper) {
+        DrownedDepthsGameTests.sluiceRoomKeepsItsOwnWater(helper);
+    }
 }
