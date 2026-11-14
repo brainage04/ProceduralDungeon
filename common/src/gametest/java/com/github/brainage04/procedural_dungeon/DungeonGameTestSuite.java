@@ -4772,7 +4772,7 @@ public final class DungeonGameTestSuite {
     }
 
     /** Every chat line the server sent, without taking the packets out of the channel. */
-    private static List<String> chatTexts(EmbeddedChannel channel) {
+    static List<String> chatTexts(EmbeddedChannel channel) {
         channel.flushOutbound();
         List<String> said = new ArrayList<>();
         for (Object packet : channel.outboundMessages()) {

@@ -166,6 +166,10 @@ public final class PuzzleWrongAnswerGameTests {
                 new DungeonGameTestSuite.TestCase(
                         "puzzle_wrong_answer_wake_hardens_with_the_tier",
                         PuzzleWrongAnswerGameTests::wakeHardensWithTheTier));
+        tests.add(
+                new DungeonGameTestSuite.TestCase(
+                        "puzzle_chest_refuses_right_and_wrong_alike_before_submit",
+                        PuzzleWrongAnswerGameTests::chestRefusesRightAndWrongAlikeBeforeSubmit));
         return tests;
     }
 
@@ -1393,6 +1397,57 @@ public final class PuzzleWrongAnswerGameTests {
             }
         }
         helper.assertTrue(faults.isEmpty(), "Tier " + room.tier() + " wake: " + faults);
+    }
+
+    // ---- the chest before a submission --------------------------------------------------------
+
+    /**
+     * A shut puzzle chest refuses a right answer and a wrong one with the same words until the
+     * answer is submitted, so clicking the chest never tells a party whether its controls are right
+     * without the risk of the wake.
+     */
+    public static void chestRefusesRightAndWrongAlikeBeforeSubmit(GameTestHelper helper) {
+        Placed right =
+                PuzzleLadderGameTests.place(helper, Puzzle.FRAMES, 2, DungeonTheme.COBBLESTONE);
+        Placed wrong =
+                PuzzleLadderGameTests.place(helper, Puzzle.FRAMES, 2, DungeonTheme.COBBLESTONE);
+        PuzzleLadderGameTests.waitTicking(
+                helper,
+                List.of(right, wrong),
+                () ->
+                        helper.runAfterDelay(
+                                PuzzleLadderGameTests.SETTLE_TICKS,
+                                () -> solveAndClick(helper, right, wrong)));
+    }
+
+    private static void solveAndClick(GameTestHelper helper, Placed right, Placed wrong) {
+        PuzzleLadderGameTests.solve(helper.getLevel(), right);
+        helper.runAfterDelay(
+                PuzzleLadderGameTests.SETTLE_TICKS,
+                () -> {
+                    helper.assertTrue(right.solved(), "The right answer did not set its room");
+                    helper.assertTrue(!wrong.solved(), "The untouched room is set");
+                    List<String> toRight = refusal(helper, right);
+                    List<String> toWrong = refusal(helper, wrong);
+                    String said = "right answer: " + toRight + ", wrong answer: " + toWrong;
+                    helper.assertTrue(!toRight.isEmpty() && toRight.equals(toWrong), said);
+                    right.release();
+                    wrong.release();
+                    helper.succeed();
+                });
+    }
+
+    /** What a player who clicks the room's chest is told; the chest must stay shut. */
+    private static List<String> refusal(GameTestHelper helper, Placed room) {
+        ServerPlayer player = DungeonGameTestSuite.joinMockPlayer(helper, room.at(4, 2, 5));
+        EmbeddedChannel channel = DungeonGameTestSuite.channelOf(player);
+        DungeonGameTestSuite.clear(channel);
+        InteractionResult result =
+                DungeonLockManager.useBlock(player, helper.getLevel(), room.chest());
+        List<String> said = DungeonGameTestSuite.chatTexts(channel);
+        DungeonGameTestSuite.leaveMockPlayers(helper, player);
+        helper.assertTrue(result == InteractionResult.FAIL, "The chest opened unsubmitted");
+        return said;
     }
 
     // ---- the alarm -----------------------------------------------------------------------------
