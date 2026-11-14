@@ -240,6 +240,16 @@ public final class ProceduralDungeonGameTest {
     }
 
     @GameTest
+    public void mountedAndArmedMobTypesJoinTheirPoolFromTheirTier(GameTestHelper helper) {
+        DungeonGameTestSuite.mountedAndArmedMobTypesJoinTheirPoolFromTheirTier(helper);
+    }
+
+    @GameTest(maxTicks = 6000)
+    public void mountedAndArmedMobTypesSpawnWithTheirRiderAndGear(GameTestHelper helper) {
+        DungeonGameTestSuite.mountedAndArmedMobTypesSpawnWithTheirRiderAndGear(helper);
+    }
+
+    @GameTest
     public void everyThemeSpawnsAWidePoolOfMobs(GameTestHelper helper) {
         DungeonGameTestSuite.everyThemeSpawnsAWidePoolOfMobs(helper);
     }
