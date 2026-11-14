@@ -28,9 +28,9 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Liquids appear only where a template puts them on purpose (owner, 3 Nov 2026: random lava and
- * water flows made the staircases very hard to climb). The deliberate ones are the lava trap's
- * strip, the smiths' forges, the start room's and start shaft's lava, the parkour room's lava pit,
- * the sluice room's water and the sunken courtyard entrance's pool; no theme rule adds one.
+ * water flows made the staircases very hard to climb). The deliberate ones are the smiths' forges,
+ * the start room's and start shaft's lava, the parkour room's lava pit, the sluice room's water and
+ * the sunken courtyard entrance's pool; no theme rule adds one.
  */
 public final class FloorLiquidGameTests {
     /** How close to a staircase's air no liquid outside a trap may come. */
