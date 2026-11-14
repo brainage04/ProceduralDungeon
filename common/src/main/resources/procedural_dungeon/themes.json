@@ -2260,7 +2260,8 @@
         ],
         "room_weights": {
           "spawner_corridor": 2,
-          "enchanter": 3
+          "enchanter": 3,
+          "phantom_roost": 2
         },
         "spawner_mobs": [
           {

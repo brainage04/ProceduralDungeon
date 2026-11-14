@@ -2,8 +2,12 @@ package com.github.brainage04.procedural_dungeon.datagen.structure;
 
 import static com.github.brainage04.procedural_dungeon.datagen.structure.StructureBuilder.properties;
 
+import com.github.brainage04.procedural_dungeon.dungeon.DungeonSpawners;
+import com.github.brainage04.procedural_dungeon.dungeon.DungeonTier;
 import com.github.brainage04.procedural_dungeon.guardian.DungeonGuardian;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonProgressionRooms;
+import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonSwarmRooms;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
@@ -13,13 +17,14 @@ import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.EntityTypeIds;
 
 /**
- * Generates the boss room, boss key vault, and miniboss room templates. Each room is a dead end
- * entered through one "minecraft:room" jigsaw on its north wall: miniboss rooms join the ordinary
- * room pool, while the layout compiler attaches the boss room and vault to free room sockets or
- * hallway ends. Their interiors and doorways are cave air, which the placement processor never
- * rots, so a room buried in solid ground is carved out completely.
+ * Generates the boss room, boss key vault, miniboss room and phantom roost templates. Each room is
+ * a dead end entered through one "minecraft:room" jigsaw on its north wall: miniboss rooms and
+ * phantom roosts join the ordinary room pool, while the layout compiler attaches the boss room and
+ * vault to free room sockets or hallway ends. Their interiors and doorways are cave air, which the
+ * placement processor never rots, so a room buried in solid ground is carved out completely.
  */
 public class ProgressionRoomStructureProvider implements DataProvider {
     private static final String WALL = "minecraft:cobblestone";
@@ -34,10 +39,24 @@ public class ProgressionRoomStructureProvider implements DataProvider {
 
     @Override
     public CompletableFuture<?> run(CachedOutput writer) {
-        return CompletableFuture.allOf(
-                save(writer, DungeonProgressionRooms.BOSS_ROOM, bossRoom()),
-                save(writer, DungeonProgressionRooms.BOSS_KEY_VAULT, bossKeyVault()),
-                save(writer, DungeonProgressionRooms.MINIBOSS_ROOM, minibossRoom()));
+        List<CompletableFuture<?>> futures =
+                new ArrayList<>(
+                        List.of(
+                                save(writer, DungeonProgressionRooms.BOSS_ROOM, bossRoom()),
+                                save(
+                                        writer,
+                                        DungeonProgressionRooms.BOSS_KEY_VAULT,
+                                        bossKeyVault()),
+                                save(
+                                        writer,
+                                        DungeonProgressionRooms.MINIBOSS_ROOM,
+                                        minibossRoom())));
+        for (int tier = DungeonSwarmRooms.PHANTOM_ROOST_MIN_TIER;
+                tier <= DungeonTier.values().length;
+                tier++) {
+            futures.add(save(writer, DungeonSwarmRooms.phantomRoost(tier), phantomRoost(tier)));
+        }
+        return CompletableFuture.allOf(futures.toArray(CompletableFuture[]::new));
     }
 
     private CompletableFuture<?> save(CachedOutput writer, Identifier template, CompoundTag nbt) {
@@ -117,6 +136,39 @@ public class ProgressionRoomStructureProvider implements DataProvider {
         chest(builder, 7, 1, 13, "miniboss_room");
         builder.dataMarker(7, 1, 7, DungeonGuardian.MINIBOSS.marker());
         guardedEntrance(builder, 7);
+        return builder.build();
+    }
+
+    /**
+     * A tall open hall for phantoms to circle and swoop in. Two phantom spawners stand on plinths in
+     * its far half, low enough for a player to walk up to them and break them; they share the
+     * tier's room cap and release the tier's spawn count each cycle.
+     */
+    private static CompoundTag phantomRoost(int tier) {
+        StructureBuilder builder = shell(21, 24, 21);
+        for (int x = 1; x <= 19; x++) {
+            for (int z = 1; z <= 19; z++) {
+                builder.block(x, 0, z, (x + z) % 2 == 0 ? "minecraft:stone_bricks" : WALL);
+            }
+        }
+        for (int[] lantern :
+                List.of(
+                        new int[] {5, 5},
+                        new int[] {15, 5},
+                        new int[] {5, 15},
+                        new int[] {15, 15})) {
+            hangingLantern(builder, lantern[0], 22, lantern[1], "minecraft:lantern");
+        }
+        List<Integer> spawnerColumns = List.of(6, 14);
+        CompoundTag spawner =
+                DungeonSpawners.spawnerTag(
+                        EntityTypeIds.PHANTOM.identifier(), tier, spawnerColumns.size());
+        for (int x : spawnerColumns) {
+            builder.block(x, 1, 14, "minecraft:chiseled_stone_bricks");
+            builder.blockEntity(x, 2, 14, "minecraft:spawner", Map.of(), spawner.copy());
+        }
+        builder.fill(9, 1, 0, 11, 3, 0, AIR);
+        entranceJigsaw(builder, 10);
         return builder.build();
     }
 
