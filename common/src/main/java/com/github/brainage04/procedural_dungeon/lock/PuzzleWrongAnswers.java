@@ -37,10 +37,11 @@ import net.minecraft.world.phys.AABB;
 
 /**
  * The price of a wrong answer: every machine room carries one submit button, and pressing it while
- * the room's mechanism still refuses wakes the room. An alarm tolls ({@link #alarm}) and a wave of
- * the dungeon theme's spawner mobs comes into the room: two per tier, from the tier's own pool,
- * with Strength from the third tier ({@link #spawn}). The wave drops no loot and awards no
- * experience, so it costs time and health rather than rewarding a party for guessing.
+ * the room's mechanism still refuses wakes the room. An alarm tolls ({@link #alarm}), the players
+ * in the room are weakened and slowed ({@link #debuff}) and a wave of the dungeon theme's spawner
+ * mobs comes into the room: two per tier, from the tier's own pool, with Strength from the third
+ * tier ({@link #spawn}). The wave drops no loot and awards no experience, so it costs time and
+ * health rather than rewarding a party for guessing.
  *
  * <p>A press is judged {@link #JUDGE_TICKS} after it, not at once. A room's circuit lags its last
  * control (twelve ticks in most families, up to fifty-six in the sluice), so a party that sets the
@@ -105,6 +106,9 @@ public final class PuzzleWrongAnswers {
     /** The first tier whose wave mobs wake with Strength. */
     public static final int STRENGTH_TIER = 3;
 
+    /** The strongest Weakness and Slowness a wrong answer gives: III, reached at tier 9. */
+    private static final int MAX_DEBUFF_LEVEL = 3;
+
     private PuzzleWrongAnswers() {}
 
     /**
@@ -126,6 +130,23 @@ public final class PuzzleWrongAnswers {
     /** The most wave mobs a room of {@code tier} may hold at once: two waves' worth. */
     public static int maxLive(int tier) {
         return LIVE_WAVES * waveSize(tier);
+    }
+
+    /**
+     * Ticks of Weakness and Slowness a wrong answer gives the players in a room of {@code tier}: 10
+     * seconds at tier 1 and 5 more per tier (30 at tier 5), up to the room's cooldown of one
+     * minute at tier 11, so a party is never debuffed past the time it must wait to press again.
+     */
+    public static int debuffTicks(int tier) {
+        return Math.min(COOLDOWN_TICKS, 20 * (5 + 5 * tier));
+    }
+
+    /**
+     * The level of the Weakness and Slowness a wrong answer gives at {@code tier}: I at tiers 1 to
+     * 4, II at 5 to 8, III from 9 ({@link #MAX_DEBUFF_LEVEL}).
+     */
+    public static int debuffLevel(int tier) {
+        return Math.min(MAX_DEBUFF_LEVEL, 1 + (tier - 1) / 4);
     }
 
     /** Reads every recorded puzzle room once: removes solved buttons and answers presses. */
@@ -174,6 +195,7 @@ public final class PuzzleWrongAnswers {
                     }
                     // Judged: the room has had its time to settle and still refuses its chest.
                     alarm(level, room.box(), submit);
+                    debuff(level, room);
                     spawn(level, room, submit, state);
                     DungeonLockManager.recordWrongAnswerWave(level, chest, now);
                 }
@@ -219,6 +241,26 @@ public final class PuzzleWrongAnswers {
         for (ServerPlayer player : PuzzleSolveFanfare.listeners(level, box)) {
             sound(player, submit, SoundEvents.BELL_BLOCK, BELL_VOLUME, BELL_PITCH, seed);
             sound(player, submit, SoundEvents.WARDEN_NEARBY_CLOSEST, WARNING_VOLUME, 1.0F, seed);
+        }
+    }
+
+    /**
+     * Weakens and slows every player standing in the woken room, spectators aside: Weakness and
+     * Slowness at {@link #debuffLevel} for {@link #debuffTicks} of the room's tier (owner, 15 Nov
+     * 2026, A-1101).
+     */
+    private static void debuff(ServerLevel level, DungeonLockSaveData.PuzzleRoom room) {
+        if (room.tier() < 1) {
+            return;
+        }
+        int ticks = debuffTicks(room.tier());
+        int amplifier = debuffLevel(room.tier()) - 1;
+        for (ServerPlayer player : level.players()) {
+            if (player.isSpectator() || !room.box().isInside(player.blockPosition())) {
+                continue;
+            }
+            player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, ticks, amplifier));
+            player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, ticks, amplifier));
         }
     }
 
