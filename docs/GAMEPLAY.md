@@ -245,3 +245,12 @@ Each theme restyles the building blocks, picks its own spawner mobs and allowed 
 | `end_city` | End highlands |
 
 The biomes are the tags `procedural_dungeon:has_structure/dungeon/<theme>`, so a data pack can move a theme. The biome is read where the start piece stands, as vanilla reads it for its own jigsaw structures. The entrance ruins weather in their theme's materials: a desert tomb's courtyard is sand and sandstone and an End entrance is End stone, where the shared ruins are mossy cobblestone, cracked bricks, dirt and mud. Cobwebs hang in 0.5 % of a dungeon's air in every dimension.
+
+## Drowned Depths (unfinished, hidden)
+
+`drowned_depths` is a flooded prismarine theme. It is hidden: `ProceduralDungeonApi.themes()` leaves it out, so Dungeon Crawl never offers it, and it has no structure set, so it never generates naturally. `/generatedungeon procedural_dungeon:drowned_depths <tier> <depth>` and an API request that names it still build it.
+
+- Every air cell of its pieces is water, except the top cell of each column at least 4 cells tall, which stays air under a room's ceiling as a pocket to breathe in. Corridors and staircases, lower than that, are flooded to the top. Puzzle rooms stay dry.
+- The palette is prismarine, prismarine bricks, dark prismarine and sea lanterns.
+- Spawners roll drowned, guardians, zombie nautiluses, pufferfish and bogged. From tier 3 every drowned carries a trident.
+- The loot adds prismarine, sea lanterns, nautilus shells, hearts of the sea and conduits.
