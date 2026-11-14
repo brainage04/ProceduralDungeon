@@ -1,0 +1,34 @@
+package com.github.brainage04.procedural_dungeon.mixin;
+
+import com.github.brainage04.procedural_dungeon.dungeon.DungeonChampions;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Mob;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+/** Gives every mob room for a champion's fight state, and runs that fight after its AI step. */
+@Mixin(Mob.class)
+public abstract class MobMixin implements DungeonChampions.StateHolder {
+    @Unique private DungeonChampions.State proceduralDungeon$championState;
+
+    @Override
+    public DungeonChampions.State proceduralDungeon$champion() {
+        return proceduralDungeon$championState;
+    }
+
+    @Override
+    public void proceduralDungeon$champion(DungeonChampions.State state) {
+        proceduralDungeon$championState = state;
+    }
+
+    @Inject(method = "serverAiStep", at = @At("TAIL"))
+    private void proceduralDungeon$championTick(CallbackInfo ci) {
+        Mob mob = (Mob) (Object) this;
+        if (mob.level() instanceof ServerLevel level) {
+            DungeonChampions.tick(level, mob);
+        }
+    }
+}

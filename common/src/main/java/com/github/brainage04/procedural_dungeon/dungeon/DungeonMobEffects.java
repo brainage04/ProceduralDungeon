@@ -181,11 +181,15 @@ public final class DungeonMobEffects {
         return null;
     }
 
-    /** Makes {@code mob} an elite of {@code theme} at {@code tier}. */
-    private static void makeElite(Mob mob, int tier, DungeonTheme theme, BlockPos spawner) {
+    /**
+     * Makes {@code mob} an elite of {@code theme} at {@code tier}: a champion of the kind its UUID
+     * rolls (see {@link DungeonChampions}). Public for the tests.
+     */
+    public static void makeElite(Mob mob, int tier, DungeonTheme theme, BlockPos spawner) {
         mob.addTag(
                 ELITE_TAG_PREFIX + theme.getSerializedName() + "|" + tier + "|" + spawner.asLong());
-        mob.setCustomName(theme.getName().copy().append(" Champion"));
+        DungeonChampions.Kind kind = eliteKind(mob);
+        DungeonChampions.dress(mob, kind, tier, theme.getName());
         AttributeInstance health = mob.getAttribute(Attributes.MAX_HEALTH);
         if (health != null) {
             health.addOrReplacePermanentModifier(
@@ -201,13 +205,13 @@ public final class DungeonMobEffects {
                     new AttributeModifier(
                             ELITE_ARMOUR_ID, ELITE_ARMOUR, AttributeModifier.Operation.ADD_VALUE));
         }
-        Holder<MobEffect> effect =
-                switch (eliteRoll(mob, 3)) {
-                    case 0 -> MobEffects.SPEED;
-                    case 1 -> MobEffects.STRENGTH;
-                    default -> MobEffects.RESISTANCE;
-                };
-        addEffect(mob, effect);
+        addEffect(mob, kind.effect);
+    }
+
+    /** The champion kind {@code mob}'s own UUID rolls, the same every time. */
+    public static DungeonChampions.Kind eliteKind(Mob mob) {
+        DungeonChampions.Kind[] kinds = DungeonChampions.Kind.values();
+        return kinds[eliteRoll(mob, kinds.length)];
     }
 
     /** A roll from the mob's own UUID, so the same mob always makes the same roll. */
