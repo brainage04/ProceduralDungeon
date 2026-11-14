@@ -294,12 +294,15 @@ public final class ChampionGameTests {
     public static void championsAttackOnTheirOwnTicks(GameTestHelper helper) {
         Vec3 at = floor(helper);
         Mob champion = champion(helper, DungeonChampions.Kind.LEAPING, 3, at, null);
-        champion.setNoAi(false);
-        champion.setNoGravity(false);
         withPlayer(
                 helper,
                 player -> {
                     player.teleportTo(at.x + 7.0, at.y, at.z);
+                    // Its AI wakes with the player in range: a zombie with AI strolls while the
+                    // mock player loads (Zombie.java:135) and can stop within POUNCE_MIN of where
+                    // the player lands, then chase it and never pounce.
+                    champion.setNoAi(false);
+                    champion.setNoGravity(false);
                     champion.setTarget(player);
                     helper.succeedWhen(
                             () ->
