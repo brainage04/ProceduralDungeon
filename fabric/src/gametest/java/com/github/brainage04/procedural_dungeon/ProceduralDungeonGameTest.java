@@ -379,6 +379,11 @@ public final class ProceduralDungeonGameTest {
         ChampionGameTests.championsGlintAndShowTheirName(helper);
     }
 
+    @GameTest(maxTicks = 100)
+    public void championsGlowInTheirMobsColour(GameTestHelper helper) {
+        ChampionGameTests.championsGlowInTheirMobsColour(helper);
+    }
+
     @GameTest(maxTicks = 200)
     public void leapingChampionCrouchesThenPounces(GameTestHelper helper) {
         ChampionGameTests.leapingChampionCrouchesThenPounces(helper);
