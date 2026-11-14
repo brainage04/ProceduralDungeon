@@ -9,6 +9,7 @@ import com.github.brainage04.procedural_dungeon.dungeon.DungeonTier;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonPieceKind;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonLayout;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonPieceSpec;
+import com.github.brainage04.procedural_dungeon.worldgen.structure.VariantSinglePoolElement;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -26,9 +27,11 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.monster.zombie.Drowned;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 
 /**
  * Drowned Depths, the flooded prismarine theme (A-0176): hidden from {@link
@@ -100,8 +103,11 @@ public final class DrownedDepthsGameTests {
     /**
      * A tier 2 floor is carved into stone, placed and left to tick so its water settles. Then,
      * walking the open cells (no collision, or a door) of its pieces: every piece with an open cell
-     * is reached from the start room, the floor holds water and air, and no reached water cell is
-     * more than {@link #BREATH_REACH} steps from an air cell.
+     * is reached from the start room, the floor holds water and air, no reached water cell is more
+     * than {@link #BREATH_REACH} steps from an air cell, and no puzzle room whose template holds no
+     * water has let the flood in: flowing water washes away buttons ({@code
+     * #minecraft:washed_away_by_fluids}, VanillaBlockTagsProvider.java:1529 in 26.3), and a note
+     * block plays only under air (NoteBlock.java:95).
      */
     public static void floorIsReachableAndBreathable(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
@@ -189,6 +195,36 @@ public final class DrownedDepthsGameTests {
                                                     : " (" + steps + " steps)"));
                         }
                     }
+                    List<String> wetPuzzles = new ArrayList<>();
+                    for (StagedDungeonPieceSpec piece : floor.pieces()) {
+                        if (DungeonPieceKind.of(piece.element()) != DungeonPieceKind.PUZZLE_ROOM
+                                || !(piece.element() instanceof VariantSinglePoolElement variant)
+                                || !level.getStructureTemplateManager()
+                                        .getOrCreate(variant.templateLocation())
+                                        .filterBlocks(
+                                                piece.position(),
+                                                new StructurePlaceSettings()
+                                                        .setRotation(piece.rotation()),
+                                                Blocks.WATER)
+                                        .isEmpty()) {
+                            continue;
+                        }
+                        int wet = 0;
+                        for (BlockPos cell : cells(piece.boundingBox())) {
+                            if (!level.getFluidState(cell).isEmpty()) {
+                                wet++;
+                            }
+                        }
+                        if (wet > 0) {
+                            wetPuzzles.add(
+                                    variant.templateLocation()
+                                            + " at "
+                                            + piece.position()
+                                            + ": "
+                                            + wet
+                                            + " wet cells");
+                        }
+                    }
                     PlacedFloors.forceChunks(level, floor, false);
                     helper.assertTrue(
                             breathless.isEmpty(),
@@ -197,6 +233,8 @@ public final class DrownedDepthsGameTests {
                                     + BREATH_REACH
                                     + " steps from air: "
                                     + breathless.subList(0, Math.min(8, breathless.size())));
+                    helper.assertTrue(
+                            wetPuzzles.isEmpty(), "Puzzle rooms let the flood in: " + wetPuzzles);
                     helper.succeed();
                 });
     }
