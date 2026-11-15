@@ -8,14 +8,18 @@ import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
 import com.github.brainage04.procedural_dungeon.guardian.DungeonGuardian;
 import com.github.brainage04.procedural_dungeon.guardian.GuardianCombat;
 import com.github.brainage04.procedural_dungeon.lock.PuzzleWrongAnswers;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
@@ -29,7 +33,17 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.cow.Cow;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.Consumable;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
+import net.minecraft.world.item.consume_effects.ConsumeEffect;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
 
 /**
  * Tiers past 5 (Dungeon Crawl's deep floors, A-1047): the mobs, champions, spawners, puzzle waves
@@ -52,7 +66,124 @@ public final class DeepTierGameTests {
                         DeepTierGameTests::deepTierSpawnerMobsKeepGrowingPastTierFive),
                 new DungeonGameTestSuite.TestCase(
                         "deep_tier_numbers_keep_growing_past_tier_five",
-                        DeepTierGameTests::deepTierNumbersKeepGrowingPastTierFive));
+                        DeepTierGameTests::deepTierNumbersKeepGrowingPastTierFive),
+                new DungeonGameTestSuite.TestCase(
+                        "deep_tier_boss_chests_roll_stronger_relics_and_longer_feasts",
+                        DeepTierGameTests::deepTierBossChestsRollStrongerRelicsAndLongerFeasts));
+    }
+
+    /**
+     * A tier-8 boss chest has no table of its own: it rolls tier 5's boss table with the relic and
+     * the Victor's Feast made for tier 8 (DESIGN.md 3.1). The relic is a strength-6 one (5 + (8 -
+     * 5) / 2) where tier 5's is strength 5, so its enchantments and bonuses are higher; the feast's
+     * buffs last 30 + 15 * 8 = 150 s (tier 5: 105 s). Every other stack, and the slot each stack
+     * lands in, is tier 5's roll of the same seed.
+     */
+    public static void deepTierBossChestsRollStrongerRelicsAndLongerFeasts(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos fivePos = helper.absolutePos(new BlockPos(1, 1, 1));
+        BlockPos eightPos = helper.absolutePos(new BlockPos(3, 1, 1));
+        int relics = 0;
+        int feasts = 0;
+        for (long seed = 1; seed <= 16; seed++) {
+            List<ItemStack> five = rollChest(level, fivePos, "boss_room/cobblestone/tier_5", seed);
+            List<ItemStack> eight =
+                    rollChest(level, eightPos, "boss_room/cobblestone/tier_8", seed);
+            for (int slot = 0; slot < five.size(); slot++) {
+                ItemStack top = five.get(slot);
+                ItemStack deep = eight.get(slot);
+                String where =
+                        "seed %d slot %d: tier 5 %s, tier 8 %s".formatted(seed, slot, top, deep);
+                if (relicBonusTotal(top) > 0) {
+                    relics++;
+                    helper.assertTrue(
+                            deep.is(top.getItem())
+                                    && enchantmentTotal(deep) > enchantmentTotal(top)
+                                    && relicBonusTotal(deep) > relicBonusTotal(top),
+                            "A tier 8 relic must be the same relic, stronger: " + where);
+                } else if (top.has(DataComponents.CONSUMABLE) && top.is(Items.GOLDEN_CARROT)) {
+                    feasts++;
+                    helper.assertTrue(
+                            strengthTicks(top) == 20 * (30 + 15 * 5)
+                                    && strengthTicks(deep) == 20 * (30 + 15 * 8)
+                                    && deep.getCount() == top.getCount(),
+                            "A tier 8 feast's buffs last 150 s where tier 5's last 105 s: "
+                                    + where);
+                } else {
+                    helper.assertTrue(
+                            ItemStack.matches(top, deep),
+                            "A tier 8 boss chest must hold tier 5's roll: " + where);
+                }
+            }
+        }
+        helper.assertTrue(
+                relics > 0 && feasts > 0,
+                "16 seeds must roll a relic and a feast, got %d and %d".formatted(relics, feasts));
+        helper.succeed();
+    }
+
+    /**
+     * The stacks a chest at {@code pos} rolls from ProceduralDungeon's {@code path}, slot by slot.
+     */
+    private static List<ItemStack> rollChest(
+            ServerLevel level, BlockPos pos, String path, long seed) {
+        level.setBlock(pos, Blocks.CHEST.defaultBlockState(), 3);
+        if (!(level.getBlockEntity(pos) instanceof ChestBlockEntity chest)) {
+            throw new IllegalStateException("No chest at " + pos);
+        }
+        chest.clearContent();
+        chest.setLootTable(
+                ResourceKey.create(Registries.LOOT_TABLE, ProceduralDungeon.of(path)), seed);
+        chest.unpackLootTable(null);
+        List<ItemStack> stacks = new ArrayList<>();
+        for (int slot = 0; slot < chest.getContainerSize(); slot++) {
+            stacks.add(chest.getItem(slot).copy());
+        }
+        return stacks;
+    }
+
+    /**
+     * The total size of a relic's own bonuses (attribute modifiers whose id names a relic), or 0. A
+     * size, since some affixes grow by shrinking a multiplier (fall damage, burning time).
+     */
+    private static double relicBonusTotal(ItemStack stack) {
+        double total = 0;
+        for (ItemAttributeModifiers.Entry entry :
+                stack.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY)
+                        .modifiers()) {
+            Identifier id = entry.modifier().id();
+            if (id.getNamespace().equals(ProceduralDungeon.MOD_ID)
+                    && id.getPath().startsWith("relic/")) {
+                total += Math.abs(entry.modifier().amount());
+            }
+        }
+        return total;
+    }
+
+    private static int enchantmentTotal(ItemStack stack) {
+        ItemEnchantments enchantments =
+                stack.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
+        int total = 0;
+        for (Holder<Enchantment> enchantment : enchantments.keySet()) {
+            total += enchantments.getLevel(enchantment);
+        }
+        return total;
+    }
+
+    /** How many ticks of Strength eating {@code stack} gives, or 0. */
+    private static int strengthTicks(ItemStack stack) {
+        Consumable consumable = stack.get(DataComponents.CONSUMABLE);
+        if (consumable == null) return 0;
+        for (ConsumeEffect effect : consumable.onConsumeEffects()) {
+            if (effect instanceof ApplyStatusEffectsConsumeEffect apply) {
+                for (MobEffectInstance instance : apply.effects()) {
+                    if (instance.getEffect().equals(MobEffects.STRENGTH)) {
+                        return instance.getDuration();
+                    }
+                }
+            }
+        }
+        return 0;
     }
 
     /**

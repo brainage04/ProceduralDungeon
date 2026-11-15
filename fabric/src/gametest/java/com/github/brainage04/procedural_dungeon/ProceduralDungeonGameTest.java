@@ -249,6 +249,11 @@ public final class ProceduralDungeonGameTest {
         DeepTierGameTests.deepTierNumbersKeepGrowingPastTierFive(helper);
     }
 
+    @GameTest
+    public void deepTierBossChestsRollStrongerRelicsAndLongerFeasts(GameTestHelper helper) {
+        DeepTierGameTests.deepTierBossChestsRollStrongerRelicsAndLongerFeasts(helper);
+    }
+
     @GameTest(maxTicks = 460)
     public void corneredGuardianCanStillHitBack(GameTestHelper helper) {
         DungeonGameTestSuite.corneredGuardianCanStillHitBack(helper);

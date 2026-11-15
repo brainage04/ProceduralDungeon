@@ -48,6 +48,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Container;
+import net.minecraft.world.RandomizableContainer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -476,6 +477,7 @@ public final class ApiGameTests {
                         () -> {
                             BoundingBox bounds = built[0].bounds();
                             int spawners = 0;
+                            int bossChests = 0;
                             for (BlockPos pos :
                                     BlockPos.betweenClosed(
                                             bounds.minX(),
@@ -484,6 +486,24 @@ public final class ApiGameTests {
                                             bounds.maxX(),
                                             bounds.maxY(),
                                             bounds.maxZ())) {
+                                if (level.getBlockEntity(pos) instanceof RandomizableContainer chest
+                                        && chest.getLootTable() != null
+                                        && chest.getLootTable()
+                                                .identifier()
+                                                .getPath()
+                                                .startsWith("boss_room/")) {
+                                    bossChests++;
+                                    helper.assertTrue(
+                                            chest.getLootTable()
+                                                    .identifier()
+                                                    .getPath()
+                                                    .endsWith("/tier_" + tier),
+                                            "The boss chest at %s rolls %s, not tier %d's"
+                                                    .formatted(
+                                                            pos.toShortString(),
+                                                            chest.getLootTable().identifier(),
+                                                            tier));
+                                }
                                 if (!(level.getBlockEntity(pos)
                                         instanceof SpawnerBlockEntity spawner)) {
                                     continue;
@@ -501,6 +521,7 @@ public final class ApiGameTests {
                                                 .formatted(pos.toShortString(), carried, tier));
                             }
                             helper.assertTrue(spawners > 0, "A tier 8 dungeon has spawners");
+                            helper.assertTrue(bossChests > 0, "A tier 8 dungeon has boss chests");
                             List<Mob> bosses =
                                     level.getEntitiesOfClass(
                                             Mob.class,
