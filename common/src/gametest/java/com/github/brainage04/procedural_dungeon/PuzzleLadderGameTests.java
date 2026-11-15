@@ -138,6 +138,10 @@ public final class PuzzleLadderGameTests {
                 new DungeonGameTestSuite.TestCase(
                         "puzzle_lever_signs_read_left_to_right",
                         PuzzleLadderGameTests::leverSignsReadLeftToRight));
+        tests.add(
+                new DungeonGameTestSuite.TestCase(
+                        "puzzle_crafter_room_levers_stay_off_the_crafter",
+                        PuzzleLadderGameTests::crafterRoomLeversStayOffTheCrafter));
         return tests;
     }
 
@@ -805,6 +809,46 @@ public final class PuzzleLadderGameTests {
             }
         }
         helper.assertTrue(winches > 0, "No room has a winch lane");
+        helper.assertTrue(faults.isEmpty(), faults.size() + " faults: " + faults);
+        helper.succeed();
+    }
+
+    /**
+     * A lever lane's clay block is strongly powered while its lever is down, and a crafter beside
+     * it reads that as a redstone signal. A crafter whose neighbour already carries a signal sees
+     * no rising edge when its submit button is pressed, so it never crafts: no lever lane may
+     * stand in the column of a crafter or beside it.
+     */
+    public static void crafterRoomLeversStayOffTheCrafter(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        List<String> faults = new ArrayList<>();
+        int levers = 0;
+        for (int tier = 2; tier <= DungeonPuzzleRooms.TIERS; tier++) {
+            Identifier id = Puzzle.CRAFTER.template(tier);
+            Reading reading = read(level, id);
+            int crafter = -1;
+            for (Lane lane : reading.lanes()) {
+                if (lane.kind().equals("craft")) {
+                    crafter = lane.column();
+                }
+            }
+            helper.assertTrue(crafter >= 0, "The crafter room of tier " + tier + " has no craft");
+            for (Lane lane : reading.lanes()) {
+                if (lane.kind().equals("winch") || lane.kind().equals("lever")) {
+                    levers++;
+                    if (Math.abs(lane.column() - crafter) <= 1) {
+                        faults.add(
+                                "tier "
+                                        + tier
+                                        + ": lever "
+                                        + lane.column()
+                                        + " touches the crafter at "
+                                        + crafter);
+                    }
+                }
+            }
+        }
+        helper.assertTrue(levers > 0, "No crafter room has a lever lane");
         helper.assertTrue(faults.isEmpty(), faults.size() + " faults: " + faults);
         helper.succeed();
     }

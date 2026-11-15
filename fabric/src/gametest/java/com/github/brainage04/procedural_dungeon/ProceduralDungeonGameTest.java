@@ -24,6 +24,11 @@ public final class ProceduralDungeonGameTest {
         PuzzleLadderGameTests.leverSignsReadLeftToRight(helper);
     }
 
+    @GameTest
+    public void puzzleCrafterRoomLeversStayOffTheCrafter(GameTestHelper helper) {
+        PuzzleLadderGameTests.crafterRoomLeversStayOffTheCrafter(helper);
+    }
+
     @GameTest(maxTicks = 800)
     public void puzzleWallsHoldNoLava(GameTestHelper helper) {
         PuzzleLadderGameTests.wallsHoldNoLava(helper);
