@@ -44,6 +44,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
@@ -62,6 +63,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.pools.StructurePoolElement;
 import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
+import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
 import org.jspecify.annotations.Nullable;
 
@@ -418,7 +420,8 @@ public final class ApiGameTests {
     /**
      * A tier deeper than any with rooms of its own (Dungeon Crawl's floor 8 of a tier-1 run) plans
      * and builds: the plan is made of tier 5's rooms and accepts tier 5's room target, while its
-     * spawners and its boss carry tier 8, the boss with tier 8's health and tier 5's netherite.
+     * spawners and its boss carry tier 8, the boss with tier 8's health and tier 5's netherite. Its
+     * boss chests carry tier 8's key, and every other chest keeps a tier 5 table that exists.
      */
     public static void apiATierEightDungeonBuildsTierFiveRoomsAndFightsAtTierEight(
             GameTestHelper helper) {
@@ -478,6 +481,7 @@ public final class ApiGameTests {
                             BoundingBox bounds = built[0].bounds();
                             int spawners = 0;
                             int bossChests = 0;
+                            int otherChests = 0;
                             for (BlockPos pos :
                                     BlockPos.betweenClosed(
                                             bounds.minX(),
@@ -487,22 +491,36 @@ public final class ApiGameTests {
                                             bounds.maxY(),
                                             bounds.maxZ())) {
                                 if (level.getBlockEntity(pos) instanceof RandomizableContainer chest
-                                        && chest.getLootTable() != null
-                                        && chest.getLootTable()
-                                                .identifier()
-                                                .getPath()
-                                                .startsWith("boss_room/")) {
-                                    bossChests++;
-                                    helper.assertTrue(
-                                            chest.getLootTable()
-                                                    .identifier()
-                                                    .getPath()
-                                                    .endsWith("/tier_" + tier),
-                                            "The boss chest at %s rolls %s, not tier %d's"
-                                                    .formatted(
-                                                            pos.toShortString(),
-                                                            chest.getLootTable().identifier(),
-                                                            tier));
+                                        && chest.getLootTable() != null) {
+                                    ResourceKey<LootTable> key = chest.getLootTable();
+                                    String path = key.identifier().getPath();
+                                    if (path.startsWith("boss_room/")) {
+                                        bossChests++;
+                                        helper.assertTrue(
+                                                path.endsWith("/tier_" + tier),
+                                                "The boss chest at %s rolls %s, not tier %d's"
+                                                        .formatted(
+                                                                pos.toShortString(),
+                                                                key.identifier(),
+                                                                tier));
+                                    } else {
+                                        // Only a boss chest takes the job's tier; every other
+                                        // chest keeps the table of the built tier its room is.
+                                        otherChests++;
+                                        helper.assertTrue(
+                                                path.endsWith(
+                                                                "/tier_"
+                                                                        + ProceduralDungeonApi
+                                                                                .MAX_BUILT_TIER)
+                                                        && level.getServer()
+                                                                        .reloadableRegistries()
+                                                                        .getLootTable(key)
+                                                                != LootTable.EMPTY,
+                                                "The chest at %s rolls %s, not a tier 5 table"
+                                                        .formatted(
+                                                                pos.toShortString(),
+                                                                key.identifier()));
+                                    }
                                 }
                                 if (!(level.getBlockEntity(pos)
                                         instanceof SpawnerBlockEntity spawner)) {
@@ -522,6 +540,7 @@ public final class ApiGameTests {
                             }
                             helper.assertTrue(spawners > 0, "A tier 8 dungeon has spawners");
                             helper.assertTrue(bossChests > 0, "A tier 8 dungeon has boss chests");
+                            helper.assertTrue(otherChests > 0, "A tier 8 dungeon has other chests");
                             List<Mob> bosses =
                                     level.getEntitiesOfClass(
                                             Mob.class,

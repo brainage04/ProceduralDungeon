@@ -1,10 +1,13 @@
 package com.github.brainage04.procedural_dungeon;
 
+import com.github.brainage04.procedural_dungeon.api.ProceduralDungeonApi;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonChampions;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonMobEffects;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonMobTiers;
+import com.github.brainage04.procedural_dungeon.dungeon.DungeonSpawnerCaps;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonSpawners;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
+import com.github.brainage04.procedural_dungeon.dungeon.DungeonTier;
 import com.github.brainage04.procedural_dungeon.guardian.DungeonGuardian;
 import com.github.brainage04.procedural_dungeon.guardian.GuardianCombat;
 import com.github.brainage04.procedural_dungeon.lock.PuzzleWrongAnswers;
@@ -27,6 +30,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -215,7 +219,13 @@ public final class DeepTierGameTests {
         float fiveHits = hitOnACow(level, spawner, five);
 
         Mob ten = plainZombie(level, spawner, 10, theme);
-        assertMark(helper, ten, Attributes.ARMOR, ARMOUR, 7.0, "tier 10 armour");
+        assertMark(
+                helper,
+                ten,
+                Attributes.ARMOR,
+                ARMOUR,
+                expectedArmourMark(ten, 7.0),
+                "tier 10 armour");
         assertMark(helper, ten, Attributes.MOVEMENT_SPEED, SPEED, 0.12, "tier 10 speed");
         assertMark(helper, ten, Attributes.MAX_HEALTH, HEALTH, 0.5, "tier 10 health");
         helper.assertTrue(
@@ -232,6 +242,20 @@ public final class DeepTierGameTests {
                 Math.abs(fiveHits - 4.0F) < 1.0E-3F && Math.abs(tenHits - 6.0F) < 1.0E-3F,
                 "A 4-damage hit must deal 4 at tier 5 and 6 at tier 10, dealt %s and %s"
                         .formatted(fiveHits, tenHits));
+
+        // Armour stops reducing damage at 20 (CombatRules.java:20), so a deep mark raises a mob's
+        // armour, gear included, to 20 at most: a tier-30 zombie gets tier 5's 2 and then only
+        // what takes it to 20, never its curve's 27.
+        for (int index = 0; index < 8; index++) {
+            Mob deep = plainZombie(level, spawner, 30, theme);
+            assertMark(
+                    helper,
+                    deep,
+                    Attributes.ARMOR,
+                    ARMOUR,
+                    expectedArmourMark(deep, DungeonMobEffects.armourFor(30)),
+                    "tier 30 armour (gear " + gearArmour(deep) + ")");
+        }
 
         int zombies = 480;
         int elites = 0;
@@ -371,7 +395,103 @@ public final class DeepTierGameTests {
                         .formatted(enragedFive, enragedTen));
         bossFive.discard();
         bossTen.discard();
+
+        // Past tier 5 a spawner keeps tier 5's area cap, so a deep floor's spawners stop once the
+        // area holds that many monsters.
+        BlockPos capAt = helper.absolutePos(new BlockPos(1, 2, 1));
+        int cap = DungeonTier.values()[ProceduralDungeonApi.MAX_BUILT_TIER - 1].spawnerAreaMobCap;
+        helper.assertTrue(cap > 0, "Tier 5 has an area cap");
+        List<Mob> filler = new ArrayList<>();
+        while (DungeonSpawnerCaps.monstersWithin(level, capAt, DungeonSpawnerCaps.AREA_RADIUS)
+                < cap - 1) {
+            filler.add(stillZombie(level, capAt));
+        }
+        helper.assertFalse(
+                DungeonSpawnerCaps.atAreaCap(level, capAt, 8, 1),
+                "One monster below tier 5's cap of %d, a tier 8 spawner may spawn".formatted(cap));
+        filler.add(stillZombie(level, capAt));
+        helper.assertTrue(
+                DungeonSpawnerCaps.atAreaCap(level, capAt, 8, 1)
+                        && DungeonSpawnerCaps.atAreaCap(level, capAt, 50, 1),
+                "At tier 5's cap of %d monsters, tier 8 and tier 50 spawners must wait"
+                        .formatted(cap));
+        filler.forEach(Mob::discard);
+
+        // Vanilla stops max health at 1024 (Attributes.java:68-70). Scaled as Skyport Minigames
+        // scales floor 8's guardians (x2.75), a tier-10 boss asks for 1,265 health and a tier-20
+        // one for 2,365: both read 1,024, and each loses health in that proportion, so the
+        // tier-20 one takes 2365 / 1265 times the hits.
+        float lostTen = bossHealthLost(helper, level, at, 10, 2.75);
+        float lostTwenty = bossHealthLost(helper, level, at, 20, 2.75);
+        double wanted = DungeonGuardian.BOSS.maxHealth(20) / DungeonGuardian.BOSS.maxHealth(10);
+        helper.assertTrue(
+                Math.abs(lostTen / lostTwenty - wanted) < 0.01 * wanted,
+                ("A tier 20 boss must lose %s times less health to a hit than a tier 10 one, lost"
+                                + " %s and %s")
+                        .formatted(wanted, lostTwenty, lostTen));
         helper.succeed();
+    }
+
+    /**
+     * The armour mark a plain undead spawner mob must carry whose tier's curve gives {@code curve}:
+     * tier 5's 2 and then what takes its own armour and its gear's to 20 at most.
+     */
+    private static double expectedArmourMark(Mob mob, double curve) {
+        double built = DungeonMobEffects.armourFor(ProceduralDungeonApi.MAX_BUILT_TIER);
+        double room =
+                20.0 - mob.getAttribute(Attributes.ARMOR).getBaseValue() - gearArmour(mob) - built;
+        return built + Math.clamp(room, 0.0, curve - built);
+    }
+
+    /** The armour the items {@code mob} wears give. */
+    private static double gearArmour(Mob mob) {
+        double[] total = {0.0};
+        for (EquipmentSlot slot : EquipmentSlot.VALUES) {
+            if (slot.isArmor()) {
+                mob.getItemBySlot(slot)
+                        .forEachModifier(
+                                slot,
+                                (attribute, modifier) -> {
+                                    if (attribute.equals(Attributes.ARMOR)
+                                            && modifier.operation()
+                                                    == AttributeModifier.Operation.ADD_VALUE) {
+                                        total[0] += modifier.amount();
+                                    }
+                                });
+            }
+        }
+        return total[0];
+    }
+
+    /** A zombie with no AI at {@code pos}, which counts towards a spawner's area cap. */
+    private static Mob stillZombie(ServerLevel level, BlockPos pos) {
+        Mob zombie = EntityTypes.ZOMBIE.create(level, EntitySpawnReason.COMMAND);
+        zombie.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 0.0F, 0.0F);
+        zombie.setNoAi(true);
+        level.addFreshEntity(zombie);
+        return zombie;
+    }
+
+    /**
+     * The health a fresh tier-{@code tier} boss, its health scaled by {@code scale} as {@code
+     * BuildOptions#guardianHealthScale} scales it, loses to a 20-damage hit. Its maximum health
+     * must stay at vanilla's 1024.
+     */
+    private static float bossHealthLost(
+            GameTestHelper helper, ServerLevel level, BlockPos at, int tier, double scale) {
+        Mob boss = DungeonGuardian.BOSS.spawn(level, at, Rotation.NONE, tier).orElseThrow();
+        AttributeInstance health = boss.getAttribute(Attributes.MAX_HEALTH);
+        health.setBaseValue(health.getBaseValue() * scale);
+        boss.setHealth(boss.getMaxHealth());
+        helper.assertTrue(
+                boss.getMaxHealth() == 1024.0F && boss.getHealth() == 1024.0F,
+                "A tier %d boss reads vanilla's 1024 health at most, got %s of %s"
+                        .formatted(tier, boss.getHealth(), boss.getMaxHealth()));
+        boss.hurtServer(level, level.damageSources().generic(), 20.0F);
+        float lost = 1024.0F - boss.getHealth();
+        boss.discard();
+        helper.assertTrue(lost > 0.0F, "A tier %d boss must take the hit".formatted(tier));
+        return lost;
     }
 
     /** A spawner mob of {@code tier} that is not an elite. */
