@@ -11,6 +11,8 @@ import com.github.brainage04.procedural_dungeon.dungeon.DungeonTier;
 import com.github.brainage04.procedural_dungeon.guardian.DungeonGuardian;
 import com.github.brainage04.procedural_dungeon.guardian.GuardianCombat;
 import com.github.brainage04.procedural_dungeon.lock.PuzzleWrongAnswers;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -28,15 +30,29 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.behavior.MeleeAttack;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.ai.goal.GoalSelector;
+import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.world.entity.ai.goal.RangedAttackGoal;
+import net.minecraft.world.entity.ai.goal.RangedBowAttackGoal;
+import net.minecraft.world.entity.ai.goal.WrappedGoal;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.ai.memory.NearestVisibleLivingEntities;
+import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.animal.cow.Cow;
+import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.Consumable;
@@ -48,6 +64,7 @@ import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.phys.AABB;
 
 /**
  * Tiers past 5 (Dungeon Crawl's deep floors, A-1047): the mobs, champions, spawners, puzzle waves
@@ -58,6 +75,7 @@ import net.minecraft.world.level.block.entity.ChestBlockEntity;
 public final class DeepTierGameTests {
     private static final Identifier ARMOUR = ProceduralDungeon.of("dungeon_armour");
     private static final Identifier SPEED = ProceduralDungeon.of("dungeon_speed");
+    private static final Identifier JUMP = ProceduralDungeon.of("dungeon_jump");
     private static final Identifier HEALTH = ProceduralDungeon.of("dungeon_health");
     private static final Identifier ENRAGE_DAMAGE = ProceduralDungeon.of("guardian_enrage_damage");
 
@@ -72,8 +90,337 @@ public final class DeepTierGameTests {
                         "deep_tier_numbers_keep_growing_past_tier_five",
                         DeepTierGameTests::deepTierNumbersKeepGrowingPastTierFive),
                 new DungeonGameTestSuite.TestCase(
+                        "deep_tier_mobs_move_jump_step_and_attack_faster",
+                        DeepTierGameTests::deepTierMobsMoveJumpStepAndAttackFaster),
+                new DungeonGameTestSuite.TestCase(
                         "deep_tier_boss_chests_roll_stronger_relics_and_longer_feasts",
                         DeepTierGameTests::deepTierBossChestsRollStrongerRelicsAndLongerFeasts));
+    }
+
+    /**
+     * What a deep mob's body does with its tier (Thomas, 15 Nov 2026: scale more attributes per
+     * tier past 5, and Strength's level is the tier over 5). Each curve grows every tier past 5 and
+     * approaches its limit without reaching it; tier 5 keeps vanilla's numbers. Expected, from the
+     * curves in {@link DungeonMobEffects}: undead walk speed +15.41% at tier 10 and +19.51% at tier
+     * 20, jump strength +0.1113 and +0.1825, step height 1.1007 and 1.4214, chase speed x1.1391 and
+     * x1.2282, and every attack interval at 0.795 and 0.603 of vanilla's (a 20-tick melee swing 16
+     * and 12 ticks).
+     */
+    public static void deepTierMobsMoveJumpStepAndAttackFaster(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos spawner = DungeonGameTestSuite.darkSpawnerRoom(level, helper);
+        ServerPlayer player = DungeonGameTestSuite.joinMockPlayer(helper, spawner.offset(1, 0, 0));
+        DungeonGameTestSuite.whenSpawnerTicks(
+                helper,
+                level,
+                spawner,
+                () -> {
+                    BlockPos arena = openFloor(level, spawner.above(6));
+                    deepBody(helper, level, spawner, arena, 5, 0.06, 0.0, 0.6, 1.0, Map.of());
+                    deepBody(
+                            helper,
+                            level,
+                            spawner,
+                            arena,
+                            10,
+                            0.1541,
+                            0.1113,
+                            1.1007,
+                            1.1391,
+                            Map.of(20, 16, 40, 32, 60, 48, 100, 80));
+                    deepBody(
+                            helper,
+                            level,
+                            spawner,
+                            arena,
+                            20,
+                            0.1951,
+                            0.1825,
+                            1.4214,
+                            1.2282,
+                            Map.of(20, 12, 40, 24, 60, 36, 100, 60));
+                    deepStrength(helper, level, spawner);
+                    DungeonGameTestSuite.leaveMockPlayers(helper, player);
+                    helper.succeed();
+                });
+    }
+
+    /**
+     * Checks the body of tier {@code tier}'s mobs: an adult zombie's walk speed, jump, step height,
+     * chase speed and melee interval, and the rate of fire of a skeleton's bow, a witch's potions
+     * and a blaze's volleys, and a piglin brute's swing (a brain mob, which swings through {@code
+     * MeleeAttack}). {@code intervals} maps a vanilla interval in ticks to the tier's; one it does
+     * not name stays vanilla's.
+     */
+    private static void deepBody(
+            GameTestHelper helper,
+            ServerLevel level,
+            BlockPos spawner,
+            BlockPos arena,
+            int tier,
+            double walk,
+            double jump,
+            double step,
+            double chase,
+            Map<Integer, Integer> intervals) {
+        DungeonTheme theme = DungeonTheme.find("cobblestone").orElseThrow();
+        String at = "tier " + tier + " ";
+        Cow target = stillCow(level, arena.offset(2, 0, 0));
+
+        Mob zombie = plainZombie(level, spawner, tier, theme);
+        for (int attempt = 0; zombie.isBaby() && attempt < 64; attempt++) {
+            zombie.discard();
+            zombie = plainZombie(level, spawner, tier, theme);
+        }
+        toArena(zombie, arena);
+        assertClose(
+                helper, markOf(zombie, Attributes.MOVEMENT_SPEED, SPEED), walk, at + "walk speed");
+        assertClose(helper, markOf(zombie, Attributes.JUMP_STRENGTH, JUMP), jump, at + "jump");
+        assertClose(
+                helper, zombie.getAttributeValue(Attributes.STEP_HEIGHT), step, at + "step height");
+        MeleeAttackGoal melee = goal(zombie, MeleeAttackGoal.class);
+        call(melee, MeleeAttackGoal.class, "resetAttackCooldown");
+        int swing = (int) field(melee, MeleeAttackGoal.class, "ticksUntilNextAttack");
+        int interval = (int) call(melee, MeleeAttackGoal.class, "getAttackInterval");
+        int wantedSwing = intervals.getOrDefault(20, 20);
+        helper.assertTrue(
+                swing == wantedSwing && interval == wantedSwing,
+                "A %szombie swings every %d ticks, got %d (interval %d)"
+                        .formatted(at, wantedSwing, swing, interval));
+        zombie.setTarget(target);
+        // The goal looks for a path at most once every 20 game ticks from tick 0, and a test
+        // world can be younger than that.
+        setField(melee, MeleeAttackGoal.class, "lastCanUseCheck", -1000L);
+        helper.assertTrue(melee.canUse(), at + "zombie must find a path to its target");
+        melee.start();
+        double goalSpeed = (double) field(melee, MeleeAttackGoal.class, "speedModifier");
+        double navigationSpeed =
+                (double) field(zombie.getNavigation(), PathNavigation.class, "speedModifier");
+        assertClose(helper, navigationSpeed, goalSpeed * chase, at + "chase speed");
+        melee.stop();
+        zombie.discard();
+
+        Mob skeleton =
+                DungeonGameTestSuite.spawnFromSpawner(
+                        level, spawner, "minecraft:skeleton", tier, null);
+        toArena(skeleton, arena);
+        skeleton.setTarget(target);
+        RangedBowAttackGoal<?> bow = goal(skeleton, RangedBowAttackGoal.class);
+        int bowVanilla = (int) field(bow, RangedBowAttackGoal.class, "attackIntervalMin");
+        skeleton.startUsingItem(ProjectileUtil.getWeaponHoldingHand(skeleton, Items.BOW));
+        setField(
+                skeleton,
+                LivingEntity.class,
+                "useItemRemaining",
+                skeleton.getUseItem().getUseDuration(skeleton) - 20);
+        bow.tick();
+        int bowWait = (int) field(bow, RangedBowAttackGoal.class, "attackTime");
+        helper.assertTrue(
+                bowWait == intervals.getOrDefault(bowVanilla, bowVanilla),
+                "A %sskeleton waits %d ticks after a shot (vanilla %d), got %d"
+                        .formatted(
+                                at,
+                                intervals.getOrDefault(bowVanilla, bowVanilla),
+                                bowVanilla,
+                                bowWait));
+        skeleton.discard();
+
+        Mob witch =
+                DungeonGameTestSuite.spawnFromSpawner(
+                        level, spawner, "minecraft:witch", tier, null);
+        toArena(witch, arena);
+        witch.setTarget(target);
+        RangedAttackGoal potions = goal(witch, RangedAttackGoal.class);
+        helper.assertTrue(potions.canUse(), at + "witch must take its target");
+        setField(potions, RangedAttackGoal.class, "attackTime", 1);
+        potions.tick();
+        int potionWait = (int) field(potions, RangedAttackGoal.class, "attackTime");
+        helper.assertTrue(
+                potionWait == intervals.getOrDefault(60, 60),
+                "A %switch waits %d ticks after a throw, got %d"
+                        .formatted(at, intervals.getOrDefault(60, 60), potionWait));
+        witch.discard();
+
+        Mob blaze =
+                DungeonGameTestSuite.spawnFromSpawner(
+                        level, spawner, "minecraft:blaze", tier, null);
+        toArena(blaze, arena);
+        blaze.setTarget(target);
+        Class<?> volleyClass = blazeAttackGoal();
+        Goal volleys = (Goal) goal(blaze, volleyClass);
+        setField(volleys, volleyClass, "attackStep", 4);
+        setField(volleys, volleyClass, "attackTime", 1);
+        volleys.tick();
+        int rest = (int) field(volleys, volleyClass, "attackTime");
+        setField(volleys, volleyClass, "attackTime", 1);
+        volleys.tick();
+        int warmUp = (int) field(volleys, volleyClass, "attackTime");
+        helper.assertTrue(
+                rest == intervals.getOrDefault(100, 100)
+                        && warmUp == intervals.getOrDefault(60, 60),
+                "A %sblaze rests %d ticks after a volley and warms up %d, got %d and %d"
+                        .formatted(
+                                at,
+                                intervals.getOrDefault(100, 100),
+                                intervals.getOrDefault(60, 60),
+                                rest,
+                                warmUp));
+        blaze.discard();
+
+        Mob brute =
+                DungeonGameTestSuite.spawnFromSpawner(
+                        level, spawner, "minecraft:piglin_brute", tier, null);
+        toArena(brute, arena.offset(3, 0, 0));
+        Brain<?> brain = brute.getBrain();
+        brain.eraseMemory(MemoryModuleType.ATTACK_COOLING_DOWN);
+        brain.setMemory(MemoryModuleType.ATTACK_TARGET, target);
+        brain.setMemory(
+                MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES,
+                new NearestVisibleLivingEntities(level, brute, List.of(target)));
+        helper.assertTrue(
+                MeleeAttack.<Mob>create(20).tryStart(level, brute, level.getGameTime()),
+                at + "piglin brute must swing at a target beside it");
+        long cooldown = brain.getTimeUntilExpiry(MemoryModuleType.ATTACK_COOLING_DOWN);
+        helper.assertTrue(
+                cooldown == intervals.getOrDefault(20, 20),
+                "A %spiglin brute waits %d ticks after a swing, got %d"
+                        .formatted(at, intervals.getOrDefault(20, 20), cooldown));
+        brute.discard();
+
+        for (Entity left : level.getEntities((Entity) null, new AABB(arena).inflate(6.0))) {
+            if (!(left instanceof ServerPlayer)) {
+                left.discard();
+            }
+        }
+    }
+
+    /**
+     * Strength's level is a fifth of the tier, at least I: I up to tier 9, II at 10, IV at 20 and X
+     * at 50. A tier-20 zombie that rolls its family's effect gets Strength IV.
+     */
+    private static void deepStrength(GameTestHelper helper, ServerLevel level, BlockPos spawner) {
+        int[][] levels = {{4, 0}, {5, 0}, {9, 0}, {10, 1}, {14, 1}, {20, 3}, {50, 9}};
+        for (int[] row : levels) {
+            helper.assertTrue(
+                    DungeonMobEffects.strengthAmplifier(row[0]) == row[1],
+                    "A tier %d mob's Strength amplifier is %d, got %d"
+                            .formatted(
+                                    row[0], row[1], DungeonMobEffects.strengthAmplifier(row[0])));
+        }
+        DungeonTheme theme = DungeonTheme.find("cobblestone").orElseThrow();
+        int strong = 0;
+        int wrongLevel = 0;
+        for (int index = 0; index < 40; index++) {
+            Mob zombie =
+                    DungeonGameTestSuite.spawnFromSpawner(
+                            level, spawner, "minecraft:zombie", 20, theme);
+            MobEffectInstance strength = zombie.getEffect(MobEffects.STRENGTH);
+            if (!DungeonMobEffects.elite(zombie) && strength != null) {
+                strong++;
+                if (strength.getAmplifier() != 3) {
+                    wrongLevel++;
+                }
+            }
+            zombie.discard();
+        }
+        helper.assertTrue(
+                strong > 0 && wrongLevel == 0,
+                "Tier 20 zombies with Strength must have Strength IV: %d of %d had another level"
+                        .formatted(wrongLevel, strong));
+    }
+
+    /** A 5x5 stone floor at {@code center} with four blocks of air above it, out of any room. */
+    private static BlockPos openFloor(ServerLevel level, BlockPos center) {
+        for (int x = -2; x <= 2; x++) {
+            for (int z = -2; z <= 2; z++) {
+                level.setBlock(center.offset(x, 0, z), Blocks.STONE.defaultBlockState(), 3);
+                for (int y = 1; y <= 4; y++) {
+                    level.setBlock(center.offset(x, y, z), Blocks.AIR.defaultBlockState(), 3);
+                }
+            }
+        }
+        return center.above();
+    }
+
+    /** Puts {@code mob} on the open floor, two blocks west of its middle. */
+    private static void toArena(Mob mob, BlockPos arena) {
+        mob.snapTo(arena.getX() - 1.5, arena.getY(), arena.getZ() + 0.5, 0.0F, 0.0F);
+        // A ground mob only paths from the ground (GroundPathNavigation.java:34-35), and a moved
+        // mob counts as airborne until it next ticks.
+        mob.setOnGround(true);
+    }
+
+    /** A cow with no AI at {@code pos}, for a mob to aim at. */
+    private static Cow stillCow(ServerLevel level, BlockPos pos) {
+        Cow cow = EntityTypes.COW.create(level, EntitySpawnReason.COMMAND);
+        cow.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 0.0F, 0.0F);
+        cow.setNoAi(true);
+        level.addFreshEntity(cow);
+        return cow;
+    }
+
+    private static double markOf(Mob mob, Holder<Attribute> attribute, Identifier id) {
+        AttributeInstance instance = mob.getAttribute(attribute);
+        AttributeModifier modifier = instance == null ? null : instance.getModifier(id);
+        return modifier == null ? 0.0 : modifier.amount();
+    }
+
+    private static void assertClose(
+            GameTestHelper helper, double actual, double expected, String what) {
+        helper.assertTrue(
+                Math.abs(actual - expected) < 1.0E-4,
+                "%s must be %s, got %s".formatted(what, expected, actual));
+    }
+
+    /** The goal of {@code type} in {@code mob}'s goal selector. */
+    private static <G> G goal(Mob mob, Class<G> type) {
+        GoalSelector goals = (GoalSelector) field(mob, Mob.class, "goalSelector");
+        for (WrappedGoal wrapped : goals.getAvailableGoals()) {
+            if (type.isInstance(wrapped.getGoal())) {
+                return type.cast(wrapped.getGoal());
+            }
+        }
+        throw new IllegalStateException(mob.getType() + " has no " + type.getSimpleName());
+    }
+
+    private static Class<?> blazeAttackGoal() {
+        try {
+            return Class.forName("net.minecraft.world.entity.monster.Blaze$BlazeAttackGoal");
+        } catch (ClassNotFoundException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    // 26.3's names are vanilla's own at run time, so the tests read a goal's private state by
+    // name rather than through accessors the mod itself would never use.
+    private static Object field(Object owner, Class<?> type, String name) {
+        try {
+            Field field = type.getDeclaredField(name);
+            field.setAccessible(true);
+            return field.get(owner);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    private static void setField(Object owner, Class<?> type, String name, Object value) {
+        try {
+            Field field = type.getDeclaredField(name);
+            field.setAccessible(true);
+            field.set(owner, value);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    private static Object call(Object owner, Class<?> type, String name) {
+        try {
+            Method method = type.getDeclaredMethod(name);
+            method.setAccessible(true);
+            return method.invoke(owner);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     /**
@@ -191,7 +538,7 @@ public final class DeepTierGameTests {
     }
 
     /**
-     * A tier-10 spawner's undead wear 7 armour and move 12% faster (tier 5: 2 and 6%), have half
+     * A tier-10 spawner's undead wear 7 armour and move 15.41% faster (tier 5: 2 and 6%), have half
      * again their health and hit half again as hard, about one in six of them is an elite (tier 5:
      * one in twelve) and about 35% of the plain ones spawn with Strength II.
      */
@@ -226,7 +573,7 @@ public final class DeepTierGameTests {
                 ARMOUR,
                 expectedArmourMark(ten, 7.0),
                 "tier 10 armour");
-        assertMark(helper, ten, Attributes.MOVEMENT_SPEED, SPEED, 0.12, "tier 10 speed");
+        assertClose(helper, markOf(ten, Attributes.MOVEMENT_SPEED, SPEED), 0.1541, "tier 10 speed");
         assertMark(helper, ten, Attributes.MAX_HEALTH, HEALTH, 0.5, "tier 10 health");
         helper.assertTrue(
                 ten.getHealth() == ten.getMaxHealth(),
@@ -304,7 +651,7 @@ public final class DeepTierGameTests {
     public static void deepTierNumbersKeepGrowingPastTierFive(GameTestHelper helper) {
         DungeonTheme theme = DungeonTheme.find("cobblestone").orElseThrow();
         CompoundTag five = DungeonSpawners.spawnerTag(theme, 5, 1, RandomSource.create(47L));
-        int[][] delays = {{6, 95, 190}, {10, 75, 150}, {15, 50, 100}, {40, 50, 100}};
+        int[][] delays = {{6, 95, 190}, {10, 75, 150}, {15, 50, 100}, {20, 50, 100}, {40, 50, 100}};
         for (int[] row : delays) {
             CompoundTag deep =
                     DungeonSpawners.spawnerTag(theme, row[0], 1, RandomSource.create(47L));
@@ -372,8 +719,9 @@ public final class DeepTierGameTests {
                         .formatted(poolFive, poolSix, poolEight));
 
         helper.assertTrue(
-                DungeonMobEffects.armourFor(20) == 17.0 && DungeonMobEffects.speedFor(20) == 0.12,
-                "A tier 20 undead wears 17 armour and moves 12%% faster, got %s and %s"
+                DungeonMobEffects.armourFor(20) == 17.0
+                        && Math.abs(DungeonMobEffects.speedFor(20) - 0.1951) < 1.0E-4,
+                "A tier 20 undead wears 17 armour and moves 19.51%% faster, got %s and %s"
                         .formatted(
                                 DungeonMobEffects.armourFor(20), DungeonMobEffects.speedFor(20)));
 

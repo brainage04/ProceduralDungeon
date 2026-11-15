@@ -249,6 +249,11 @@ public final class ProceduralDungeonGameTest {
         DeepTierGameTests.deepTierNumbersKeepGrowingPastTierFive(helper);
     }
 
+    @GameTest(maxTicks = 6000)
+    public void deepTierMobsMoveJumpStepAndAttackFaster(GameTestHelper helper) {
+        DeepTierGameTests.deepTierMobsMoveJumpStepAndAttackFaster(helper);
+    }
+
     @GameTest
     public void deepTierBossChestsRollStrongerRelicsAndLongerFeasts(GameTestHelper helper) {
         DeepTierGameTests.deepTierBossChestsRollStrongerRelicsAndLongerFeasts(helper);
