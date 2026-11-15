@@ -210,9 +210,14 @@ public final class DungeonMobEffects {
                 vexLifeFor(life.proceduralDungeon$limitedLifeTicks(), tier));
     }
 
-    /** A summoned vex's life in ticks at {@code tier}, from the life vanilla gave it. */
+    /**
+     * A summoned vex's life in ticks at {@code tier}, from the life vanilla gave it. Past the built
+     * tiers it stays the deepest built tier's, so a deep evoker's vexes do not pile up.
+     */
     public static int vexLifeFor(int life, int tier) {
-        return (int) Math.round(life * (1.0 + VEX_LIFE_PER_TIER * Math.max(0, tier - TRAIT_TIER)));
+        int scaled = Math.min(tier, ProceduralDungeonApi.MAX_BUILT_TIER);
+        return (int)
+                Math.round(life * (1.0 + VEX_LIFE_PER_TIER * Math.max(0, scaled - TRAIT_TIER)));
     }
 
     /** The floor tier {@code mob} carries in its tier tag or elite tag, or 0 for none. */
