@@ -134,8 +134,8 @@ public final class PuzzleWrongAnswers {
 
     /**
      * Ticks of Weakness and Slowness a wrong answer gives the players in a room of {@code tier}: 10
-     * seconds at tier 1 and 5 more per tier (30 at tier 5), up to the room's cooldown of one
-     * minute at tier 11, so a party is never debuffed past the time it must wait to press again.
+     * seconds at tier 1 and 5 more per tier (30 at tier 5), up to the room's cooldown of one minute
+     * at tier 11, so a party is never debuffed past the time it must wait to press again.
      */
     public static int debuffTicks(int tier) {
         return Math.min(COOLDOWN_TICKS, 20 * (5 + 5 * tier));
