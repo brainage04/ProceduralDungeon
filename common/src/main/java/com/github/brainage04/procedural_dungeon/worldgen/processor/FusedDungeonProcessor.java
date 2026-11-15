@@ -488,8 +488,12 @@ public class FusedDungeonProcessor implements StructureProcessor {
                                 () ->
                                         new IllegalStateException(
                                                 "Unknown dungeon spawner theme: " + spawnerTheme));
+        // A deep job builds a shallower tier's rooms; its spawners fight at the job's own tier.
         int spawnerTier =
-                blockInfo.nbt() == null ? 1 : blockInfo.nbt().getIntOr(SPAWNER_TIER_TAG, 1);
+                StagedPlacementContext.fightTier(
+                        blockInfo.nbt() == null
+                                ? 1
+                                : blockInfo.nbt().getIntOr(SPAWNER_TIER_TAG, 1));
         int roomSpawners =
                 blockInfo.nbt() == null
                         ? 1

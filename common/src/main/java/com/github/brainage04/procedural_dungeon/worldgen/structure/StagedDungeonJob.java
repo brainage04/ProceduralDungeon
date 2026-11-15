@@ -459,7 +459,8 @@ final class StagedDungeonJob {
             DungeonPuzzleRooms.finishPlacement(
                     level,
                     box,
-                    DungeonPuzzleRooms.tierOf(variant.templateLocation()),
+                    StagedPlacementContext.fightTier(
+                            DungeonPuzzleRooms.tierOf(variant.templateLocation()), options.tier()),
                     DungeonTheme.variantTheme(variant.variant()));
         } else {
             DungeonPuzzleRooms.finishPlacement(level, box);
@@ -493,7 +494,8 @@ final class StagedDungeonJob {
                                     blockRecords,
                                     puzzle,
                                     protectedRoom,
-                                    functional));
+                                    functional,
+                                    options.tier()));
         } catch (RuntimeException exception) {
             attempts++;
             ProceduralDungeon.LOGGER.warn(

@@ -37,10 +37,15 @@ public final class ProceduralDungeonApi {
     /** The API version this jar implements. */
     public static final int VERSION = 1;
 
-    /** The tiers {@link DungeonRequest#tier()} accepts, inclusive. */
+    /**
+     * The lowest tier {@link DungeonRequest#tier()} accepts. There is no highest: a tier above
+     * {@link #MAX_BUILT_TIER} builds that tier's rooms, loot tables and branching, and its
+     * spawners, guardians and puzzle rooms fight at the requested tier.
+     */
     public static final int MIN_TIER = 1;
 
-    public static final int MAX_TIER = 5;
+    /** The deepest tier with rooms, loot tables and branch limits of its own. */
+    public static final int MAX_BUILT_TIER = 5;
 
     /** The jigsaw depths {@link DungeonRequest#depth()} accepts, inclusive. */
     public static final int MIN_DEPTH = 1;
@@ -59,12 +64,13 @@ public final class ProceduralDungeonApi {
     public static final int MAX_ROOMS = 100;
 
     /**
-     * The largest room target each tier accepts, tier 1 first. A tier's spread bounds how far a
-     * dungeon can grow, so a narrow tier stops short of {@link #MAX_ROOMS}. Tiers 1-4: the largest
-     * measured target (5-30 in steps of 5, then of 10 up to 100) that every theme met within seeds
-     * 0-3 at {@link #MAX_DEPTH}; the next one was missed by some theme (tier 1 at 40: 4 of 20
-     * themes, tier 2 at 60: 4, tier 3 at 90: 1). Tier 5 met 100 on all 20 themes within seeds 0-3
-     * and on about 90% of fresh seeds; on fresh seeds every tier meets its cap 83-90% of the time.
+     * The largest room target each built tier accepts, tier 1 first. A tier's spread bounds how far
+     * a dungeon can grow, so a narrow tier stops short of {@link #MAX_ROOMS}. Tiers 1-4: the
+     * largest measured target (5-30 in steps of 5, then of 10 up to 100) that every theme met
+     * within seeds 0-3 at {@link #MAX_DEPTH}; the next one was missed by some theme (tier 1 at 40:
+     * 4 of 20 themes, tier 2 at 60: 4, tier 3 at 90: 1). Tier 5 met 100 on all 20 themes within
+     * seeds 0-3 and on about 90% of fresh seeds; on fresh seeds every tier meets its cap 83-90% of
+     * the time.
      */
     private static final int[] MAX_ROOMS_BY_TIER = {30, 50, 80, 100, 100};
 
@@ -74,15 +80,25 @@ public final class ProceduralDungeonApi {
     private ProceduralDungeonApi() {}
 
     /**
-     * The largest room target a tier ({@link #MIN_TIER} to {@link #MAX_TIER}) accepts.
+     * The largest room target a tier accepts: its {@link #builtTier}'s.
      *
-     * @throws IllegalArgumentException for a tier out of range
+     * @throws IllegalArgumentException for a tier below {@link #MIN_TIER}
      */
     public static int maxRooms(int tier) {
-        if (tier < MIN_TIER || tier > MAX_TIER)
+        return MAX_ROOMS_BY_TIER[builtTier(tier) - 1];
+    }
+
+    /**
+     * The tier whose rooms, loot tables and branching a dungeon of {@code tier} is built from: the
+     * tier itself up to {@link #MAX_BUILT_TIER}, and that tier above it.
+     *
+     * @throws IllegalArgumentException for a tier below {@link #MIN_TIER}
+     */
+    public static int builtTier(int tier) {
+        if (tier < MIN_TIER)
             throw new IllegalArgumentException(
-                    "Dungeon tier must be %d to %d: %d".formatted(MIN_TIER, MAX_TIER, tier));
-        return MAX_ROOMS_BY_TIER[tier - 1];
+                    "Dungeon tier must be %d or more: %d".formatted(MIN_TIER, tier));
+        return Math.min(tier, MAX_BUILT_TIER);
     }
 
     /**

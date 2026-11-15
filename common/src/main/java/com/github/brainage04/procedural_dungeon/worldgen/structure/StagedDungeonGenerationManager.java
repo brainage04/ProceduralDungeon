@@ -584,7 +584,8 @@ public final class StagedDungeonGenerationManager {
             pendingPieces += status.pendingPieces();
         }
         ProceduralDungeon.LOGGER.debug(
-                "Staged dungeon generation tick: avg MSPT {}, budget {} ms, used {} ms, placed {} part(s), jobs {}, pending pieces {}.",
+                "Staged dungeon generation tick: avg MSPT {}, budget {} ms, used {} ms, placed {}"
+                    + " part(s), jobs {}, pending pieces {}.",
                 "%.2f".formatted(averageTickNanos() / 1_000_000.0),
                 "%.2f".formatted(budgetNanos / 1_000_000.0),
                 "%.2f".formatted(usedNanos / 1_000_000.0),
@@ -706,13 +707,17 @@ public final class StagedDungeonGenerationManager {
      * @param placementSeed seed recorded with the job for seeded placement
      * @param guardianHealthScale recorded with the job for the API, which applies it to spawned
      *     guardians
+     * @param tier the tier the dungeon's spawners, guardians and puzzle rooms fight at when it is
+     *     above the tier its rooms were built from ({@link StagedPlacementContext#fightTier}), or 0
+     *     for the rooms' own tier
      */
     public record JobOptions(
             boolean callerDrivesBudget,
             boolean persistent,
             long placementSeed,
-            double guardianHealthScale) {
-        public static final JobOptions DEFAULT = new JobOptions(false, true, 0L, 1.0);
+            double guardianHealthScale,
+            int tier) {
+        public static final JobOptions DEFAULT = new JobOptions(false, true, 0L, 1.0, 0);
         public static final Codec<JobOptions> CODEC =
                 RecordCodecBuilder.create(
                         instance ->
@@ -730,7 +735,10 @@ public final class StagedDungeonGenerationManager {
                                                 Codec.DOUBLE
                                                         .optionalFieldOf(
                                                                 "guardian_health_scale", 1.0)
-                                                        .forGetter(JobOptions::guardianHealthScale))
+                                                        .forGetter(JobOptions::guardianHealthScale),
+                                                Codec.INT
+                                                        .optionalFieldOf("tier", 0)
+                                                        .forGetter(JobOptions::tier))
                                         .apply(instance, JobOptions::new));
     }
 

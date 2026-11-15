@@ -364,7 +364,7 @@ public final class ApiGameTests {
     public static void apiEveryTierReachesItsRoomCap(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         for (int tier = ProceduralDungeonApi.MIN_TIER;
-                tier <= ProceduralDungeonApi.MAX_TIER;
+                tier <= ProceduralDungeonApi.MAX_BUILT_TIER;
                 tier++) {
             int cap = ProceduralDungeonApi.maxRooms(tier);
             helper.assertTrue(

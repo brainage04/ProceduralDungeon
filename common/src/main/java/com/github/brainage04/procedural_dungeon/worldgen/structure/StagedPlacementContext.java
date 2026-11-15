@@ -1,5 +1,6 @@
 package com.github.brainage04.procedural_dungeon.worldgen.structure;
 
+import com.github.brainage04.procedural_dungeon.api.ProceduralDungeonApi;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -27,6 +28,7 @@ import org.jspecify.annotations.Nullable;
  *     stay part of the dungeon
  * @param functional blocks of this piece that are workstations or containers, for the lock plan to
  *     protect after the piece is placed
+ * @param tier the job's {@link StagedDungeonGenerationManager.JobOptions#tier}
  */
 public record StagedPlacementContext(
         UUID job,
@@ -35,7 +37,8 @@ public record StagedPlacementContext(
         @Nullable DungeonBlockRecords records,
         boolean puzzleRoom,
         boolean protectedRoom,
-        List<BlockPos> functional) {
+        List<BlockPos> functional,
+        int tier) {
     public static final String JOB_TAG = "procedural_dungeon.job=";
     public static final String PIECE_TAG = "procedural_dungeon.piece=";
     public static final String MARKER_TAG = "procedural_dungeon.marker=";
@@ -55,6 +58,21 @@ public record StagedPlacementContext(
         } else {
             CURRENT.set(context);
         }
+    }
+
+    /**
+     * The tier a piece built from {@code builtTier}'s rooms fights at in a job of {@code jobTier}:
+     * the job's tier when it is deeper than any tier with rooms of its own ({@link
+     * ProceduralDungeonApi#MAX_BUILT_TIER}), otherwise the piece's own.
+     */
+    public static int fightTier(int builtTier, int jobTier) {
+        return jobTier > ProceduralDungeonApi.MAX_BUILT_TIER ? jobTier : builtTier;
+    }
+
+    /** {@link #fightTier(int, int)} for the placement running on this thread, if any. */
+    public static int fightTier(int builtTier) {
+        StagedPlacementContext context = CURRENT.get();
+        return context == null ? builtTier : fightTier(builtTier, context.tier);
     }
 
     /** The records of the placement running on this thread, or null. */

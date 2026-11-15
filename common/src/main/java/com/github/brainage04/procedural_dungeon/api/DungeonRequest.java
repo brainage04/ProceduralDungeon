@@ -5,7 +5,9 @@ package com.github.brainage04.procedural_dungeon.api;
  *
  * @param theme theme name as {@code /generatedungeon} accepts it, for example {@code "cobblestone"}
  *     or {@code "procedural_dungeon:sculk"}
- * @param tier loot and difficulty tier, 1 to 5
+ * @param tier loot and difficulty tier, 1 or more: a tier above {@link
+ *     ProceduralDungeonApi#MAX_BUILT_TIER} builds that tier's rooms and loot tables, and its
+ *     spawners, guardians and puzzle rooms fight at this tier
  * @param depth jigsaw depth, 1 to 20: how far from the start the layout may grow; larger dungeons
  *     have more rooms
  * @param seed layout seed; the same request always gives the same plan. A request without a room

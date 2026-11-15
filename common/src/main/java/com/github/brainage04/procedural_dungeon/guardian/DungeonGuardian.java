@@ -118,14 +118,16 @@ public enum DungeonGuardian {
      * @return the spawned guardian, or empty if its entity type could not be created
      */
     public Optional<Mob> spawn(
-            ServerLevelAccessor level, BlockPos pos, Rotation rotation, int tierNumber) {
+            ServerLevelAccessor level, BlockPos pos, Rotation rotation, int requestedTier) {
         Mob mob = type.create(level.getLevel(), EntitySpawnReason.STRUCTURE);
         if (mob == null) {
             return Optional.empty();
         }
 
-        DungeonTier tier =
-                DungeonTier.values()[Math.clamp(tierNumber, 1, DungeonTier.values().length) - 1];
+        int tierNumber = Math.max(1, requestedTier);
+        // Netherite, tier 5's gear, is vanilla's last material, so a deeper guardian wears it too.
+        DungeonTier gear =
+                DungeonTier.values()[Math.min(tierNumber, DungeonTier.values().length) - 1];
         float yaw = rotation.rotate(Direction.NORTH).toYRot();
         mob.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, yaw, 0.0F);
         mob.setYHeadRot(yaw);
@@ -134,19 +136,19 @@ public enum DungeonGuardian {
 
         AttributeInstance maxHealth = mob.getAttribute(Attributes.MAX_HEALTH);
         if (maxHealth != null) {
-            maxHealth.setBaseValue(maxHealth(tier.tier));
+            maxHealth.setBaseValue(maxHealth(tierNumber));
         }
         AttributeInstance resistance = mob.getAttribute(Attributes.KNOCKBACK_RESISTANCE);
         if (resistance != null) {
             resistance.setBaseValue(knockbackResistance);
         }
         mob.setHealth(mob.getMaxHealth());
-        equip(mob, EquipmentSlot.MAINHAND, tier.sword);
+        equip(mob, EquipmentSlot.MAINHAND, gear.sword);
         if (armored) {
-            equip(mob, EquipmentSlot.HEAD, tier.helmet);
-            equip(mob, EquipmentSlot.CHEST, tier.chestplate);
-            equip(mob, EquipmentSlot.LEGS, tier.leggings);
-            equip(mob, EquipmentSlot.FEET, tier.boots);
+            equip(mob, EquipmentSlot.HEAD, gear.helmet);
+            equip(mob, EquipmentSlot.CHEST, gear.chestplate);
+            equip(mob, EquipmentSlot.LEGS, gear.leggings);
+            equip(mob, EquipmentSlot.FEET, gear.boots);
         }
         mob.setCustomName(Component.literal(displayName));
         // The name stays, so death messages still name the guardian; only the always-visible tag is
@@ -157,7 +159,7 @@ public enum DungeonGuardian {
         mob.setPersistenceRequired();
         mob.addTag(TAG);
         mob.addTag(HOME_TAG_PREFIX + pos.asLong());
-        mob.addTag(TIER_TAG_PREFIX + tier.tier);
+        mob.addTag(TIER_TAG_PREFIX + tierNumber);
         level.addFreshEntityWithPassengers(mob);
         DungeonEvents.guardianSpawned(level.getLevel(), mob, boss());
         if (boss()) {

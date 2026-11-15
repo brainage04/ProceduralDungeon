@@ -91,7 +91,7 @@ public final class DungeonPlanner {
                                 () ->
                                         new IllegalArgumentException(
                                                 "Unknown dungeon theme: " + request.theme()));
-        DungeonTier tier = tier(request.tier());
+        DungeonTier tier = DungeonTier.values()[ProceduralDungeonApi.builtTier(request.tier()) - 1];
         if (request.depth() < ProceduralDungeonApi.MIN_DEPTH
                 || request.depth() > ProceduralDungeonApi.MAX_DEPTH) {
             throw new IllegalArgumentException(
@@ -253,19 +253,5 @@ public final class DungeonPlanner {
             MinecraftServer server, CompletableFuture<T> worker) {
         return worker.thenApplyAsync(
                 result -> result, task -> server.schedule(server.wrapRunnable(task)));
-    }
-
-    private static DungeonTier tier(int number) {
-        for (DungeonTier tier : DungeonTier.values()) {
-            if (tier.tier == number) {
-                return tier;
-            }
-        }
-        throw new IllegalArgumentException(
-                "Dungeon tier must be %d to %d: %d"
-                        .formatted(
-                                ProceduralDungeonApi.MIN_TIER,
-                                ProceduralDungeonApi.MAX_TIER,
-                                number));
     }
 }

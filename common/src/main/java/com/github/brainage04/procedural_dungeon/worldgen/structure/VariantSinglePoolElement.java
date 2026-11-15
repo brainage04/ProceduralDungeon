@@ -372,7 +372,8 @@ public class VariantSinglePoolElement extends StructurePoolElement {
                 DungeonPuzzleRooms.finishPlacement(
                         level,
                         placedBox,
-                        DungeonPuzzleRooms.tierOf(delegate.getTemplateLocation()),
+                        StagedPlacementContext.fightTier(
+                                DungeonPuzzleRooms.tierOf(delegate.getTemplateLocation())),
                         DungeonTheme.variantTheme(variant));
             }
         }
@@ -497,7 +498,11 @@ public class VariantSinglePoolElement extends StructurePoolElement {
                 spawned =
                         DungeonGuardian.fromMarker(metadata)
                                 .orElseThrow()
-                                .spawn(world, markerPos, rotation, spawnerTier);
+                                .spawn(
+                                        world,
+                                        markerPos,
+                                        rotation,
+                                        StagedPlacementContext.fightTier(spawnerTier));
             }
             if (context != null) {
                 int markerIndex = index;
