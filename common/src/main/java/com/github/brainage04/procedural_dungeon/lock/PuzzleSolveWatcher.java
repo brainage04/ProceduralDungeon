@@ -16,12 +16,14 @@ import net.minecraft.server.level.ServerLevel;
  * submitted ({@link DungeonLockManager#acceptSubmission}), so a right answer nobody has handed in
  * is silent.
  *
- * <p>The check is the room's own rule, {@link DungeonPuzzleRooms#isSolved}: one reading of the
- * mechanism's repeater per locked chest per tick, and only for chests in loaded chunks. Nothing is
- * saved: a chest first seen already solved (the server restarted between the solve and the chest's
- * opening) plays nothing, and a room whose mechanism is released and solved again plays nothing the
- * second time, so one solve is one fanfare. A chest's memory goes with its lock when the chest
- * opens.
+ * <p>The check is the room's own rule, {@link DungeonPuzzleRooms#isSolvedIfLoaded}: one reading of
+ * the mechanism's repeater per locked chest per tick, and only of the chunks already loaded. A
+ * mechanism cell in an unloaded chunk reads as unsolved and is never loaded to read it: the check
+ * runs every tick, so a loading read of a cell across a chunk edge would hold that chunk loaded for
+ * ever. Nothing is saved: a chest first seen already solved (the server restarted between the solve
+ * and the chest's opening) plays nothing, and a room whose mechanism is released and solved again
+ * plays nothing the second time, so one solve is one fanfare. A chest's memory goes with its lock
+ * when the chest opens.
  */
 final class PuzzleSolveWatcher {
     /** What each level's live checks remember, by chest position; dropped when the level stops. */
@@ -59,7 +61,7 @@ final class PuzzleSolveWatcher {
         if (!level.isLoaded(chest)) {
             return;
         }
-        boolean solved = DungeonPuzzleRooms.isSolved(level, chest);
+        boolean solved = DungeonPuzzleRooms.isSolvedIfLoaded(level, chest);
         Watch watch = watches.get(pos);
         if (watch == null) {
             // A chest already solved when it is first seen was solved before anyone was watching.

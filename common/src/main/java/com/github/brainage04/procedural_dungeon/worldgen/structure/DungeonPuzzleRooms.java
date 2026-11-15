@@ -31,6 +31,7 @@ import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.TargetBlock;
 import net.minecraft.world.level.block.piston.PistonBaseBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.storage.loot.LootTable;
 
@@ -204,7 +205,7 @@ public final class DungeonPuzzleRooms {
         }
 
         for (BlockPos chest : chests) {
-            if (isPuzzleChest(level, chest) && mechanismRepeater(level, chest).isPresent()) {
+            if (isPuzzleChest(level, chest) && mechanismRepeater(level, chest, true).isPresent()) {
                 DungeonLockManager.lockPuzzleChest(level, chest);
                 // The mechanism and its walls must not be mined while the chest is shut.
                 DungeonLockManager.protectPuzzleRoom(level, box, chest, tier, theme, submit);
@@ -214,20 +215,57 @@ public final class DungeonPuzzleRooms {
 
     /** Whether the mechanism under the puzzle chest at {@code chest} is powered. */
     public static boolean isSolved(ServerLevel level, BlockPos chest) {
-        return mechanismRepeater(level, chest)
-                .map(pos -> level.getBlockState(pos).getValue(RepeaterBlock.POWERED))
+        return isSolved(level, chest, true);
+    }
+
+    /**
+     * Whether the mechanism under the puzzle chest at {@code chest} is powered, reading only the
+     * chunks that are already loaded: a mechanism cell in an unloaded chunk reads as unsolved
+     * instead of loading that chunk. For a caller that runs every tick, where a loading read of a
+     * cell across a chunk edge would hold that chunk loaded for ever. Must run on the server
+     * thread, as {@code ServerChunkCache.getChunkNow} answers null off it.
+     */
+    public static boolean isSolvedIfLoaded(ServerLevel level, BlockPos chest) {
+        return isSolved(level, chest, false);
+    }
+
+    private static boolean isSolved(ServerLevel level, BlockPos chest, boolean load) {
+        return mechanismRepeater(level, chest, load)
+                .flatMap(pos -> blockState(level, pos, load))
+                .map(state -> state.getValue(RepeaterBlock.POWERED))
                 .orElse(false);
     }
 
+    /**
+     * The block state at {@code pos}, or empty when {@code load} is false and the block's chunk is
+     * not loaded. {@code Level.getBlockState} loads the chunk it reads ({@code
+     * LevelReader.getChunk(x, z, FULL, true)}, LevelReader.java:128), which adds vanilla's one-tick
+     * {@code TicketType.UNKNOWN} (ServerChunkCache.java:235); {@code getChunkNow} returns the
+     * loaded chunk or null and adds no ticket (ServerChunkCache.java:175).
+     */
+    private static Optional<BlockState> blockState(ServerLevel level, BlockPos pos, boolean load) {
+        if (load) {
+            return Optional.of(level.getBlockState(pos));
+        }
+        LevelChunk chunk = level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
+        return chunk == null ? Optional.empty() : Optional.of(chunk.getBlockState(pos));
+    }
+
     /** The repeater that outputs into the block under {@code chest}. */
-    private static Optional<BlockPos> mechanismRepeater(ServerLevel level, BlockPos chest) {
+    private static Optional<BlockPos> mechanismRepeater(
+            ServerLevel level, BlockPos chest, boolean load) {
         BlockPos signal = chest.below();
         for (Direction direction : Direction.Plane.HORIZONTAL) {
             BlockPos pos = signal.relative(direction);
-            BlockState state = level.getBlockState(pos);
+            Optional<BlockState> state = blockState(level, pos, load);
+            if (state.isEmpty()) {
+                // An unloaded cell cannot be the repeater, and reading it would load its chunk.
+                continue;
+            }
             // A repeater's facing points at its input, so it outputs into the block on the opposite
             // side.
-            if (state.is(Blocks.REPEATER) && state.getValue(RepeaterBlock.FACING) == direction) {
+            if (state.get().is(Blocks.REPEATER)
+                    && state.get().getValue(RepeaterBlock.FACING) == direction) {
                 return Optional.of(pos);
             }
         }

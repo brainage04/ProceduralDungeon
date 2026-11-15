@@ -430,9 +430,7 @@ public final class LockGameTests {
                     2);
             helper.runAfterDelay(
                     4,
-                    () ->
-                            awaitNeighbourShortOfFull(
-                                    helper, level, own, neighbour, chest, box, 40));
+                    () -> awaitNeighbourShortOfFull(helper, level, own, neighbour, chest, box, 40));
         } catch (RuntimeException | Error failed) {
             DungeonLockManager.forget(level, box);
             level.getChunkSource().removeTicketWithRadius(TicketType.PLAYER_LOADING, own, 0);
