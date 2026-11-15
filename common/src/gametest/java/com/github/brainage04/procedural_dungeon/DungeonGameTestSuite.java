@@ -1288,8 +1288,7 @@ public final class DungeonGameTestSuite {
                                         .formatted(
                                                 row.theme(), row.tier(), mob.getType(), row.mob()));
                     }
-                    for (Mob leftover :
-                            level.getEntitiesOfClass(Mob.class, spawnerArea(spawner))) {
+                    for (Mob leftover : level.getEntitiesOfClass(Mob.class, spawnerArea(spawner))) {
                         leftover.discard();
                     }
                     helper.succeed();
@@ -1320,7 +1319,11 @@ public final class DungeonGameTestSuite {
                             "procedural_dungeon:equipment/trident_drowned",
                             3),
                     new SpecialMobType(
-                            "cobblestone", "minecraft:skeleton_horse", "minecraft:skeleton", null, 4),
+                            "cobblestone",
+                            "minecraft:skeleton_horse",
+                            "minecraft:skeleton",
+                            null,
+                            4),
                     new SpecialMobType(
                             "soul_sand_valley",
                             "minecraft:skeleton_horse",
@@ -1419,8 +1422,7 @@ public final class DungeonGameTestSuite {
             CompoundTag entity = data.getCompoundOrEmpty("entity");
             String rider =
                     entity.getListOrEmpty("Passengers").getCompoundOrEmpty(0).getStringOr("id", "");
-            String equipment =
-                    data.getCompoundOrEmpty("equipment").getStringOr("loot_table", "");
+            String equipment = data.getCompoundOrEmpty("equipment").getStringOr("loot_table", "");
             if (entity.getStringOr("id", "").equals(row.mob())
                     && rider.equals(row.rider() == null ? "" : row.rider())
                     && equipment.equals(row.equipment() == null ? "" : row.equipment())) {

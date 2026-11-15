@@ -21,10 +21,9 @@ import org.spongepowered.asm.mixin.injection.At;
 
 /**
  * The difficulty vanilla finalizes a dungeon spawner's mob with, floored by the dungeon tier so
- * armour and enchantment chances follow the floor the party is on, and the tier's mob effects;
- * the mob's riders get both too.
- * Fabric only: NeoForge replaces this {@code Mob.finalizeSpawn} call with {@code
- * EventHooks.finalizeMobSpawnSpawner}, which its own mixin wraps.
+ * armour and enchantment chances follow the floor the party is on, and the tier's mob effects; the
+ * mob's riders get both too. Fabric only: NeoForge replaces this {@code Mob.finalizeSpawn} call
+ * with {@code EventHooks.finalizeMobSpawnSpawner}, which its own mixin wraps.
  */
 @Mixin(BaseSpawner.class)
 public class BaseSpawnerFinalizeMixin {

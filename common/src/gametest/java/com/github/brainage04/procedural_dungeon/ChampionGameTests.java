@@ -12,7 +12,6 @@ import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.world.entity.monster.Vex;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextColor;
@@ -28,6 +27,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.monster.Vex;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.DyedItemColor;
@@ -39,19 +39,23 @@ import net.minecraft.world.scores.TeamColor;
 /**
  * Champions (elites) read as special and fight with a telegraphed special attack (A-1033, A-1037).
  * The champions here have no AI, so each test drives {@link DungeonChampions#tick} itself and can
- * look at every tick of a wind-up: the pose or hop a vanilla client draws must be there before
- * the attack lands, and nothing may land before it.
+ * look at every tick of a wind-up: the pose or hop a vanilla client draws must be there before the
+ * attack lands, and nothing may land before it.
  */
 public final class ChampionGameTests {
     private static final List<EquipmentSlot> ARMOUR =
-            List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET);
+            List.of(
+                    EquipmentSlot.HEAD,
+                    EquipmentSlot.CHEST,
+                    EquipmentSlot.LEGS,
+                    EquipmentSlot.FEET);
 
     private ChampionGameTests() {}
 
     /**
      * Every kind wears its name over its head in its colour, glinting armour dyed in its colour
-     * that nobody can loot and that adds no armour, and resists knockback by its floor's tier;
-     * all of it survives a reload. Armour the mob already wore stays and glints too.
+     * that nobody can loot and that adds no armour, and resists knockback by its floor's tier; all
+     * of it survives a reload. Armour the mob already wore stays and glints too.
      */
     public static void championsGlintAndShowTheirName(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
@@ -66,7 +70,9 @@ public final class ChampionGameTests {
             // Written out, so that changing the scale is a decision this test notices.
             double resistance = kind == DungeonChampions.Kind.CRUSHING ? 0.8 : 0.3;
             helper.assertTrue(
-                    Math.abs(champion.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) - resistance)
+                    Math.abs(
+                                    champion.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE)
+                                            - resistance)
                             < 1.0E-6,
                     "A tier-3 "
                             + kind
@@ -82,7 +88,9 @@ public final class ChampionGameTests {
                         DungeonChampions.Kind.LEAPING,
                         5,
                         at,
-                        mob -> mob.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET)));
+                        mob ->
+                                mob.setItemSlot(
+                                        EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET)));
         ItemStack helmet = helmeted.getItemBySlot(EquipmentSlot.HEAD);
         helper.assertTrue(
                 helmet.is(Items.IRON_HELMET) && helmet.hasFoil(),
@@ -91,7 +99,8 @@ public final class ChampionGameTests {
                 helmeted.getDropChances().byEquipment(EquipmentSlot.HEAD) > 0.0F,
                 "A champion's own helmet keeps vanilla's drop chance");
         helper.assertTrue(
-                Math.abs(helmeted.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) - 0.5) < 1.0E-6,
+                Math.abs(helmeted.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) - 0.5)
+                        < 1.0E-6,
                 "A tier-5 champion must resist 0.5 of knockback, resists "
                         + helmeted.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE));
         helmeted.discard();
@@ -193,8 +202,8 @@ public final class ChampionGameTests {
     }
 
     /**
-     * A crushing champion marks its ring and hops during the wind-up, then swings down into a
-     * smash that hurts and throws a player inside the ring and leaves one outside alone.
+     * A crushing champion marks its ring and hops during the wind-up, then swings down into a smash
+     * that hurts and throws a player inside the ring and leaves one outside alone.
      */
     public static void crushingChampionHopsThenSlams(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
@@ -310,8 +319,7 @@ public final class ChampionGameTests {
         Vec3 at = floor(helper);
         Mob first = champion(helper, DungeonChampions.Kind.LEAPING, 3, at, null);
         Mob second = champion(helper, DungeonChampions.Kind.GRASPING, 3, at, null);
-        helper.assertTrue(
-                first.hasGlowingTag() && second.hasGlowingTag(), "A champion must glow");
+        helper.assertTrue(first.hasGlowingTag() && second.hasGlowingTag(), "A champion must glow");
         helper.assertTrue(
                 DungeonGameTestSuite.reloaded(level, first).hasGlowingTag(),
                 "A champion must still glow after a reload");
@@ -339,7 +347,10 @@ public final class ChampionGameTests {
             TeamColor colour = DungeonChampions.glowColour(types.get(index));
             helper.assertTrue(
                     colour == colours.get(index),
-                    types.get(index) + " champions must glow " + colours.get(index) + ", glow "
+                    types.get(index)
+                            + " champions must glow "
+                            + colours.get(index)
+                            + ", glow "
                             + colour);
         }
         for (DungeonTheme theme : DungeonTheme.values()) {
@@ -384,8 +395,8 @@ public final class ChampionGameTests {
                 created.getName().equals(team)
                         && created.getTeamAction() == ClientboundSetPlayerTeamPacket.Action.ADD
                         && created.getParameters()
-                                .flatMap(ClientboundSetPlayerTeamPacket.Parameters::color)
-                                .orElse(null)
+                                        .flatMap(ClientboundSetPlayerTeamPacket.Parameters::color)
+                                        .orElse(null)
                                 == TeamColor.DARK_GREEN,
                 "The first packet must create " + team + " in dark green");
         for (int index = 1; index < 3; index++) {
@@ -396,12 +407,15 @@ public final class ChampionGameTests {
                             && joined.getTeamAction() == null
                             && joined.getPlayerAction() == ClientboundSetPlayerTeamPacket.Action.ADD
                             && joined.getPlayers().equals(List.of(member.getScoreboardName())),
-                    "Packet " + index + " must add the champion to " + team + ", adds "
+                    "Packet "
+                            + index
+                            + " must add the champion to "
+                            + team
+                            + ", adds "
                             + joined.getPlayers());
         }
         helper.assertTrue(
-                level.getScoreboard().getPlayerTeam(team) == null
-                        && first.getTeam() == null,
+                level.getScoreboard().getPlayerTeam(team) == null && first.getTeam() == null,
                 "The server's own scoreboard must get no glow team");
         first.discard();
         second.discard();
@@ -410,8 +424,8 @@ public final class ChampionGameTests {
     }
 
     /**
-     * A champion with its AI runs its attack from its own AI step: a leaping champion with a
-     * target in pouncing range crouches by itself.
+     * A champion with its AI runs its attack from its own AI step: a leaping champion with a target
+     * in pouncing range crouches by itself.
      */
     public static void championsAttackOnTheirOwnTicks(GameTestHelper helper) {
         Vec3 at = floor(helper);
@@ -438,8 +452,8 @@ public final class ChampionGameTests {
     /**
      * The vexes an evoker of a tier-5 floor summons carry the floor's mark: the tier's armour, the
      * tier tag that keeps the mark after a reload, and a life half again vanilla's. The summon is
-     * replayed as the evoker's spell makes it ({@code Evoker.java:256-263}: create, finalize, owner,
-     * bound origin, life), and a vex with no dungeon owner stays vanilla's.
+     * replayed as the evoker's spell makes it ({@code Evoker.java:256-263}: create, finalize,
+     * owner, bound origin, life), and a vex with no dungeon owner stays vanilla's.
      */
     public static void evokerVexesCarryTheFloorsMark(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
@@ -462,7 +476,8 @@ public final class ChampionGameTests {
                         + armour);
         helper.assertTrue(
                 DungeonMobEffects.tierOf(marked) == 5,
-                "A tier-5 evoker's vex must carry tier 5, carries " + DungeonMobEffects.tierOf(marked));
+                "A tier-5 evoker's vex must carry tier 5, carries "
+                        + DungeonMobEffects.tierOf(marked));
         int life = ((VexAccessor) marked).proceduralDungeon$limitedLifeTicks();
         int plainLife = ((VexAccessor) plain).proceduralDungeon$limitedLifeTicks();
         helper.assertTrue(
@@ -509,7 +524,8 @@ public final class ChampionGameTests {
         }
         if (!name.getString().startsWith(kind.title + " ")
                 || !name.getString().endsWith(" Champion")
-                || !TextColor.fromLegacyFormat(kind.nameColour).equals(name.getStyle().getColor())) {
+                || !TextColor.fromLegacyFormat(kind.nameColour)
+                        .equals(name.getStyle().getColor())) {
             return "its name must be its kind's title in its colour, is " + name;
         }
         int colour = kind.dye.getTextureDiffuseColor() & 0xFFFFFF;
@@ -538,7 +554,8 @@ public final class ChampionGameTests {
         BlockPos base = helper.absolutePos(new BlockPos(0, 1, 0));
         for (int x = -8; x <= 12; x++) {
             for (int z = -2; z <= 2; z++) {
-                helper.getLevel().setBlockAndUpdate(base.offset(x, -1, z), Blocks.STONE.defaultBlockState());
+                helper.getLevel()
+                        .setBlockAndUpdate(base.offset(x, -1, z), Blocks.STONE.defaultBlockState());
             }
         }
         return Vec3.atBottomCenterOf(base);

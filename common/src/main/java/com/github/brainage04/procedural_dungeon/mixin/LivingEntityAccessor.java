@@ -5,7 +5,10 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 import org.spongepowered.asm.mixin.gen.Invoker;
 
-/** A riptide spin for a mob: vanilla starts one only for a player ({@code Player.startAutoSpinAttack}). */
+/**
+ * A riptide spin for a mob: vanilla starts one only for a player ({@code
+ * Player.startAutoSpinAttack}).
+ */
 @Mixin(LivingEntity.class)
 public interface LivingEntityAccessor {
     @Accessor("autoSpinAttackTicks")

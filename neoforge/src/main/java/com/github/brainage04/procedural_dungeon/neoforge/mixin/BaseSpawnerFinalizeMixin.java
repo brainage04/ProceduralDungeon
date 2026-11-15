@@ -54,8 +54,7 @@ public class BaseSpawnerFinalizeMixin {
         DungeonTheme theme = DungeonSpawners.spawnerTheme(this.nextSpawnData);
         DifficultyInstance tierDifficulty = DungeonSpawners.difficultyFor(difficulty, tier);
         FinalizeSpawnEvent event =
-                original.call(
-                        mob, level, tierDifficulty, reason, groupData, owner, finalize);
+                original.call(mob, level, tierDifficulty, reason, groupData, owner, finalize);
         if (finalize && !event.isCanceled()) {
             DungeonMobEffects.apply(mob, tier, theme, spawner);
             DungeonSpawners.finalizePassengers(

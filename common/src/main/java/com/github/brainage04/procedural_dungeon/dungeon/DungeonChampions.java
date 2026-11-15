@@ -68,19 +68,20 @@ import net.minecraft.world.scores.TeamColor;
  * </ul>
  *
  * <p>Champions also shrug off knockback, more on deeper floors. The attacks run from the mob's own
- * AI step, so a champion with no AI ({@code NoAI}) stands still as any other mob does; a test drives
- * {@link #tick} directly.
+ * AI step, so a champion with no AI ({@code NoAI}) stands still as any other mob does; a test
+ * drives {@link #tick} directly.
  */
 public final class DungeonChampions {
     /**
-     * Ticks a champion telegraphs before its attack lands: vanilla's spellcaster warm-up
-     * ({@code SpellcasterIllager.java:219}), the time an evoker gives a player to see a spell coming.
+     * Ticks a champion telegraphs before its attack lands: vanilla's spellcaster warm-up ({@code
+     * SpellcasterIllager.java:219}), the time an evoker gives a player to see a spell coming.
      */
     public static final int WIND_UP_TICKS = 20;
 
     /**
      * Ticks before a champion of {@link DungeonMobEffects#ELITE_TIER} attacks again: the evoker's
-     * fang interval ({@code Evoker.java:140}). Each tier above takes {@link #COOLDOWN_PER_TIER} off.
+     * fang interval ({@code Evoker.java:140}). Each tier above takes {@link #COOLDOWN_PER_TIER}
+     * off.
      */
     public static final int COOLDOWN_AT_ELITE_TIER = 100;
 
@@ -145,7 +146,11 @@ public final class DungeonChampions {
     private static final Identifier WIND_UP_ID = ProceduralDungeon.of("dungeon_champion_wind_up");
 
     private static final List<EquipmentSlot> ARMOUR_SLOTS =
-            List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET);
+            List.of(
+                    EquipmentSlot.HEAD,
+                    EquipmentSlot.CHEST,
+                    EquipmentSlot.LEGS,
+                    EquipmentSlot.FEET);
     private static final List<Item> LEATHER =
             List.of(
                     Items.LEATHER_HELMET,
@@ -160,9 +165,9 @@ public final class DungeonChampions {
      * Each mob type's glow colour, from its 26.3 texture ({@code
      * assets/minecraft/textures/entity/...} in the client jar): the hue that covers most of its
      * coloured pixels, the dark or the light team colour of that hue by their brightness, and for a
-     * mostly grey texture grey by its brightness. The black textures (wither skeleton, cave
-     * spider, enderman) glow dark grey instead, since a black outline does not show in a dark
-     * dungeon. Vanilla has no colour per mob to ask: a 26.3 spawn egg is a texture of its own.
+     * mostly grey texture grey by its brightness. The black textures (wither skeleton, cave spider,
+     * enderman) glow dark grey instead, since a black outline does not show in a dark dungeon.
+     * Vanilla has no colour per mob to ask: a 26.3 spawn egg is a texture of its own.
      */
     private static final Map<EntityType<?>, TeamColor> GLOW_COLOURS =
             Map.ofEntries(
@@ -332,8 +337,7 @@ public final class DungeonChampions {
     public static int cooldownFor(int tier) {
         return Math.max(
                 WIND_UP_TICKS,
-                COOLDOWN_AT_ELITE_TIER
-                        - COOLDOWN_PER_TIER * (tier - DungeonMobEffects.ELITE_TIER));
+                COOLDOWN_AT_ELITE_TIER - COOLDOWN_PER_TIER * (tier - DungeonMobEffects.ELITE_TIER));
     }
 
     /** The colour a champion of {@code type} glows in. */
@@ -348,10 +352,10 @@ public final class DungeonChampions {
 
     /**
      * {@code player} has started to see {@code mob}: a champion joins its colour's glow team on
-     * that player's client. A vanilla client outlines a glowing entity in its team's colour
-     * ({@code EntityRenderer.java:240-241}, {@code Entity.java:338-340}) and looks the team up in
-     * its own scoreboard by the entity's UUID ({@code Entity.java:2848-2849}), so the team and its
-     * member need reach only the client.
+     * that player's client. A vanilla client outlines a glowing entity in its team's colour ({@code
+     * EntityRenderer.java:240-241}, {@code Entity.java:338-340}) and looks the team up in its own
+     * scoreboard by the entity's UUID ({@code Entity.java:2848-2849}), so the team and its member
+     * need reach only the client.
      */
     public static void seenBy(Mob mob, ServerPlayer player) {
         if (DungeonMobEffects.eliteTag(mob) == null) {
@@ -606,8 +610,7 @@ public final class DungeonChampions {
     private static void spin(ServerLevel level, Mob mob, State state) {
         state.spin--;
         Player target = state.target;
-        boolean hits =
-                target != null && valid(mob, target) && mob.isWithinMeleeAttackRange(target);
+        boolean hits = target != null && valid(mob, target) && mob.isWithinMeleeAttackRange(target);
         if (hits) {
             mob.swingForAttack(InteractionHand.MAIN_HAND);
             mob.doHurtTarget(level, target);
@@ -657,8 +660,7 @@ public final class DungeonChampions {
                         mob.getBoundingBox().inflate(SLAM_RADIUS),
                         nearby ->
                                 !nearby.isSpectator()
-                                        && !(nearby.isCreative()
-                                                && nearby.getAbilities().flying)
+                                        && !(nearby.isCreative() && nearby.getAbilities().flying)
                                         && mob.distanceToSqr(nearby)
                                                 <= SLAM_RADIUS * SLAM_RADIUS)) {
             player.hurtServer(level, source, damage);
