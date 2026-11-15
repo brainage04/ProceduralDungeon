@@ -226,7 +226,31 @@ public final class DungeonPuzzleRooms {
      * thread, as {@code ServerChunkCache.getChunkNow} answers null off it.
      */
     public static boolean isSolvedIfLoaded(ServerLevel level, BlockPos chest) {
-        return isSolved(level, chest, false);
+        return mechanismSolved(level, chest).orElse(false);
+    }
+
+    /**
+     * Whether the mechanism under the puzzle chest at {@code chest} is powered, or empty when a
+     * cell the mechanism read touches lies in a chunk that is not loaded. Loads nothing ({@link
+     * #isSolvedIfLoaded}). A caller that judges an answer must tell "not solved" from "not known":
+     * reading an unloaded mechanism as unsolved would fail a right answer.
+     */
+    public static Optional<Boolean> mechanismSolved(ServerLevel level, BlockPos chest) {
+        BlockPos signal = chest.below();
+        for (Direction direction : Direction.Plane.HORIZONTAL) {
+            BlockPos pos = signal.relative(direction);
+            Optional<BlockState> state = blockState(level, pos, false);
+            if (state.isEmpty()) {
+                return Optional.empty();
+            }
+            // A repeater's facing points at its input, so it outputs into the block on the opposite
+            // side.
+            if (state.get().is(Blocks.REPEATER)
+                    && state.get().getValue(RepeaterBlock.FACING) == direction) {
+                return Optional.of(state.get().getValue(RepeaterBlock.POWERED));
+            }
+        }
+        return Optional.of(false);
     }
 
     private static boolean isSolved(ServerLevel level, BlockPos chest, boolean load) {

@@ -485,9 +485,9 @@ public final class LockGameTests {
      * the same loading read for every room whose submit button is loaded. A job room's button and
      * its chest's mechanism can sit in different chunks, so the button can be loaded while the
      * mechanism's chunk is not. The button here is held loaded by a ticket at radius 0, which
-     * leaves the neighbour one level short of FULL, and the room's chest sits on the button's
-     * chunk edge with its mechanism reaching into the next chunk: that chunk must stay short of
-     * FULL, and the room must not be judged at all while its mechanism is unreadable.
+     * leaves the neighbour one level short of FULL, and the room's chest sits on the button's chunk
+     * edge with its mechanism reaching into the next chunk: that chunk must stay short of FULL, and
+     * the room must not be judged at all while its mechanism is unreadable.
      */
     public static void puzzleWrongAnswerLeavesTheMechanismChunkUnloaded(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
@@ -527,9 +527,9 @@ public final class LockGameTests {
     }
 
     /**
-     * Requires {@code neighbour}, the chunk the chest's mechanism reaches into, to stay short of
-     * FULL while the wrong-answer tick runs, and the room to send no wave, then releases the
-     * test's own records.
+     * Waits for {@code neighbour}, the chunk the chest's mechanism reaches into, to fall below
+     * FULL, then requires it to stay below FULL for the rest of the judge time and the room to send
+     * no wave, and releases the test's own records.
      */
     private static void awaitMechanismChunkUntouched(
             GameTestHelper helper,
@@ -539,10 +539,38 @@ public final class LockGameTests {
             BlockPos chest,
             BoundingBox box,
             int ticksLeft) {
+        if (level.getChunkSource().hasChunk(neighbour.x(), neighbour.z())) {
+            helper.assertTrue(
+                    ticksLeft > 0,
+                    "The chunk the chest's mechanism reaches into never fell below FULL: the"
+                            + " wrong-answer tick loads it every tick, so a room whose button is loaded"
+                            + " pins it");
+            helper.runAfterDelay(
+                    1,
+                    () ->
+                            awaitMechanismChunkUntouched(
+                                    helper, level, own, neighbour, chest, box, ticksLeft - 1));
+            return;
+        }
+        awaitNoWave(helper, level, own, neighbour, chest, box, PuzzleWrongAnswers.JUDGE_TICKS + 20);
+    }
+
+    /**
+     * Requires {@code neighbour} to stay below FULL and the room to send no wave for {@code
+     * ticksLeft} ticks, then releases the test's own records.
+     */
+    private static void awaitNoWave(
+            GameTestHelper helper,
+            ServerLevel level,
+            ChunkPos own,
+            ChunkPos neighbour,
+            BlockPos chest,
+            BoundingBox box,
+            int ticksLeft) {
         helper.assertTrue(
                 !level.getChunkSource().hasChunk(neighbour.x(), neighbour.z()),
-                "The chunk the chest's mechanism reaches into reached FULL: the wrong-answer tick"
-                        + " loads it every tick");
+                "The chunk the chest's mechanism reaches into reached FULL again: the"
+                        + " wrong-answer tick loads it");
         helper.assertTrue(
                 waveMobs(level, box).isEmpty(),
                 "A room whose mechanism chunk is unloaded must not be judged: "
@@ -550,10 +578,7 @@ public final class LockGameTests {
                         + " wave mobs");
         if (ticksLeft > 0) {
             helper.runAfterDelay(
-                    1,
-                    () ->
-                            awaitMechanismChunkUntouched(
-                                    helper, level, own, neighbour, chest, box, ticksLeft - 1));
+                    1, () -> awaitNoWave(helper, level, own, neighbour, chest, box, ticksLeft - 1));
             return;
         }
         try {
@@ -604,9 +629,7 @@ public final class LockGameTests {
         level.setBlock(signal, Blocks.STONE.defaultBlockState(), 2);
         level.setBlock(
                 repeater,
-                Blocks.REPEATER
-                        .defaultBlockState()
-                        .setValue(RepeaterBlock.FACING, Direction.WEST),
+                Blocks.REPEATER.defaultBlockState().setValue(RepeaterBlock.FACING, Direction.WEST),
                 2);
         level.setBlock(chest, Blocks.CHEST.defaultBlockState(), 2);
         ((ChestBlockEntity) level.getBlockEntity(chest)).setLootTable(CHEST_LOOT, 1L);

@@ -11,6 +11,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -184,7 +185,16 @@ public final class PuzzleWrongAnswers {
                     continue;
                 }
                 long now = level.getGameTime();
-                boolean solved = DungeonPuzzleRooms.isSolved(level, chest);
+                Optional<Boolean> mechanism = DungeonPuzzleRooms.mechanismSolved(level, chest);
+                if (mechanism.isEmpty()) {
+                    // The mechanism reaches into a chunk that is not loaded. Reading it would load
+                    // that chunk from this tick, and reading it as unsolved would fail a right
+                    // answer: wait, as for an unloaded button.
+                    PRESSED.remove(key);
+                    PENDING.remove(key);
+                    continue;
+                }
+                boolean solved = mechanism.get();
                 Long due = PENDING.get(key);
                 if (due != null && (solved || now >= due)) {
                     PENDING.remove(key);
