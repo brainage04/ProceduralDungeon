@@ -29,11 +29,11 @@ public final class DungeonSpawners {
     private DungeonSpawners() {}
 
     /**
-     * Whether {@code entityTag} is a mob id plus only Procedural Dungeon's own marker keys, and on a
-     * tag that carries the dungeon tier, passengers that are the same. Vanilla counts any other key
-     * as spawn configuration and then skips {@code Mob.finalizeSpawn}, so this is exactly the case
-     * where the dungeon's own tag must not hide the mob's vanilla gear. A rider is finalized by
-     * {@link #finalizePassengers}; a spawner that is not the dungeon's keeps vanilla's rule.
+     * Whether {@code entityTag} is a mob id plus only Procedural Dungeon's own marker keys, and on
+     * a tag that carries the dungeon tier, passengers that are the same. Vanilla counts any other
+     * key as spawn configuration and then skips {@code Mob.finalizeSpawn}, so this is exactly the
+     * case where the dungeon's own tag must not hide the mob's vanilla gear. A rider is finalized
+     * by {@link #finalizePassengers}; a spawner that is not the dungeon's keeps vanilla's rule.
      */
     public static boolean markerOnlyEntityTag(CompoundTag entityTag) {
         if (entityTag.getString("id").isEmpty()) {
@@ -63,8 +63,8 @@ public final class DungeonSpawners {
      * Finalizes the riders of a dungeon spawner's mob as vanilla finalized the mob, and gives them
      * the tier's mob effects. Vanilla's spawner loads a rider from the spawn data's {@code
      * Passengers} (EntityType.loadEntityRecursive, EntityType.java:395-401) but finalizes only the
-     * mob at the root (BaseSpawner.java:166-170), so without this a skeleton horseman's rider spawns
-     * without its bow.
+     * mob at the root (BaseSpawner.java:166-170), so without this a skeleton horseman's rider
+     * spawns without its bow.
      */
     public static void finalizePassengers(
             Mob mob,
