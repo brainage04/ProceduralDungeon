@@ -191,6 +191,17 @@ public final class DeepTierGameTests {
                                     PuzzleWrongAnswers.strength(tier)));
         }
 
+        // A deep evoker's vexes live as long as a tier-5 one's, so they do not pile up.
+        helper.assertTrue(
+                DungeonMobEffects.vexLifeFor(600, 10) == DungeonMobEffects.vexLifeFor(600, 5)
+                        && DungeonMobEffects.vexLifeFor(600, 50)
+                                == DungeonMobEffects.vexLifeFor(600, 5),
+                "A deep vex lives tier 5's %d ticks, got %d at tier 10 and %d at tier 50"
+                        .formatted(
+                                DungeonMobEffects.vexLifeFor(600, 5),
+                                DungeonMobEffects.vexLifeFor(600, 10),
+                                DungeonMobEffects.vexLifeFor(600, 50)));
+
         Map<String, Integer> poolFive = weights(DungeonMobTiers.pool(theme, 5));
         Map<String, Integer> poolSix = weights(DungeonMobTiers.pool(theme, 6));
         Map<String, Integer> poolEight = weights(DungeonMobTiers.pool(theme, 8));
