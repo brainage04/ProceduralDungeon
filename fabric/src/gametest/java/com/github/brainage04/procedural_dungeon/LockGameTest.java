@@ -26,8 +26,13 @@ public final class LockGameTest {
     }
 
     @GameTest(maxTicks = 400)
-    public void puzzleWatcherLeavesANeighbourChunkUnloaded(GameTestHelper helper) {
-        LockGameTests.puzzleWatcherLeavesANeighbourChunkUnloaded(helper);
+    public void puzzleWatcherLeavesTheNeighbourChunkUnloaded(GameTestHelper helper) {
+        LockGameTests.puzzleWatcherLeavesTheNeighbourChunkUnloaded(helper);
+    }
+
+    @GameTest(maxTicks = 400)
+    public void puzzleWrongAnswerLeavesTheMechanismChunkUnloaded(GameTestHelper helper) {
+        LockGameTests.puzzleWrongAnswerLeavesTheMechanismChunkUnloaded(helper);
     }
 
     @GameTest(maxTicks = 100)

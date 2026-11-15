@@ -8,6 +8,7 @@ import com.github.brainage04.procedural_dungeon.lock.DungeonKeyType;
 import com.github.brainage04.procedural_dungeon.lock.DungeonLockManager;
 import com.github.brainage04.procedural_dungeon.lock.DungeonLockPlan;
 import com.github.brainage04.procedural_dungeon.lock.DungeonLockSaveData;
+import com.github.brainage04.procedural_dungeon.lock.PuzzleWrongAnswers;
 import com.github.brainage04.procedural_dungeon.util.RegistryKeyUtils;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonChunkLedger;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonProgressionRooms;
@@ -107,8 +108,11 @@ public final class LockGameTests {
                         "puzzle_machinery_resists_digging_until_solved",
                         LockGameTests::puzzleMachineryResistsDiggingUntilSolved),
                 new DungeonGameTestSuite.TestCase(
-                        "puzzle_watcher_leaves_a_neighbour_chunk_unloaded",
-                        LockGameTests::puzzleWatcherLeavesANeighbourChunkUnloaded),
+                        "puzzle_watcher_leaves_the_neighbour_chunk_unloaded",
+                        LockGameTests::puzzleWatcherLeavesTheNeighbourChunkUnloaded),
+                new DungeonGameTestSuite.TestCase(
+                        "puzzle_wrong_answer_leaves_the_mechanism_chunk_unloaded",
+                        LockGameTests::puzzleWrongAnswerLeavesTheMechanismChunkUnloaded),
                 new DungeonGameTestSuite.TestCase(
                         "hoppers_and_joined_chests_cannot_drain_locked_chests",
                         LockGameTests::hoppersAndJoinedChestsCannotDrainLockedChests),
@@ -384,7 +388,7 @@ public final class LockGameTests {
      * chunk at the edge of a player's view distance is: the neighbour must stay short of FULL while
      * the watcher runs, and the room must still read as solved once its mechanism is powered.
      */
-    public static void puzzleWatcherLeavesANeighbourChunkUnloaded(GameTestHelper helper) {
+    public static void puzzleWatcherLeavesTheNeighbourChunkUnloaded(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         BlockPos slot = nextOrigin(100);
         int chunkX = slot.getX() >> 4;
@@ -474,6 +478,139 @@ public final class LockGameTests {
             level.getChunkSource().removeTicketWithRadius(TicketType.PLAYER_LOADING, own, 0);
         }
         helper.succeed();
+    }
+
+    /**
+     * The wrong-answer tick runs every server tick too (PuzzleWrongAnswers.java:187), and it used
+     * the same loading read for every room whose submit button is loaded. A job room's button and
+     * its chest's mechanism can sit in different chunks, so the button can be loaded while the
+     * mechanism's chunk is not. The button here is held loaded by a ticket at radius 0, which
+     * leaves the neighbour one level short of FULL, and the room's chest sits on the button's
+     * chunk edge with its mechanism reaching into the next chunk: that chunk must stay short of
+     * FULL, and the room must not be judged at all while its mechanism is unreadable.
+     */
+    public static void puzzleWrongAnswerLeavesTheMechanismChunkUnloaded(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos slot = nextOrigin(100);
+        int chunkX = slot.getX() >> 4;
+        int chunkZ = slot.getZ() >> 4;
+        // The button stands in the room's own chunk; the chest sits on that chunk's east edge, so
+        // a mechanism cell is in the next chunk.
+        BlockPos submit = new BlockPos((chunkX << 4) + 3, 100, (chunkZ << 4) + 8);
+        BlockPos chest = new BlockPos((chunkX << 4) + 15, 100, (chunkZ << 4) + 8);
+        BoundingBox box = BoundingBox.fromCorners(submit, chest);
+        ChunkPos own = new ChunkPos(chunkX, chunkZ);
+        ChunkPos neighbour = new ChunkPos(chunkX + 1, chunkZ);
+        level.getChunkSource().addTicketWithRadius(TicketType.PLAYER_LOADING, own, 0);
+        try {
+            placeEdgeMechanism(level, submit, chest);
+            DungeonLockManager.protectPuzzleRoom(
+                    level, box, chest, 1, DungeonTheme.SCULK.getSerializedName(), submit);
+            helper.assertTrue(
+                    DungeonLockManager.isPuzzleLocked(level, chest),
+                    "The chest at the chunk edge must be a locked puzzle chest");
+            helper.assertTrue(
+                    level.getChunkSource().hasChunk(chunkX, chunkZ),
+                    "The room's own chunk must be loaded, or the room is skipped anyway");
+            // The mechanism stays unpowered, so a room that IS judged answers wrong and sends its
+            // wave. The press is recorded while the neighbour is still FULL, and the neighbour
+            // then falls below FULL: from that tick the room's mechanism is unreadable, and the
+            // press must be dropped rather than judged.
+            press(level, submit);
+            awaitMechanismChunkUntouched(
+                    helper, level, own, neighbour, chest, box, PuzzleWrongAnswers.JUDGE_TICKS + 20);
+        } catch (RuntimeException | Error failed) {
+            DungeonLockManager.forget(level, box);
+            level.getChunkSource().removeTicketWithRadius(TicketType.PLAYER_LOADING, own, 0);
+            throw failed;
+        }
+    }
+
+    /**
+     * Requires {@code neighbour}, the chunk the chest's mechanism reaches into, to stay short of
+     * FULL while the wrong-answer tick runs, and the room to send no wave, then releases the
+     * test's own records.
+     */
+    private static void awaitMechanismChunkUntouched(
+            GameTestHelper helper,
+            ServerLevel level,
+            ChunkPos own,
+            ChunkPos neighbour,
+            BlockPos chest,
+            BoundingBox box,
+            int ticksLeft) {
+        helper.assertTrue(
+                !level.getChunkSource().hasChunk(neighbour.x(), neighbour.z()),
+                "The chunk the chest's mechanism reaches into reached FULL: the wrong-answer tick"
+                        + " loads it every tick");
+        helper.assertTrue(
+                waveMobs(level, box).isEmpty(),
+                "A room whose mechanism chunk is unloaded must not be judged: "
+                        + waveMobs(level, box).size()
+                        + " wave mobs");
+        if (ticksLeft > 0) {
+            helper.runAfterDelay(
+                    1,
+                    () ->
+                            awaitMechanismChunkUntouched(
+                                    helper, level, own, neighbour, chest, box, ticksLeft - 1));
+            return;
+        }
+        try {
+            helper.assertTrue(
+                    DungeonLockManager.isPuzzleLocked(level, chest),
+                    "An unreadable mechanism must not open the chest");
+        } finally {
+            DungeonLockManager.forget(level, box);
+            level.getChunkSource().removeTicketWithRadius(TicketType.PLAYER_LOADING, own, 0);
+        }
+        helper.succeed();
+    }
+
+    /** The wrong-answer wave mobs inside {@code box}. */
+    private static List<Mob> waveMobs(ServerLevel level, BoundingBox box) {
+        return level.getEntitiesOfClass(
+                Mob.class,
+                new AABB(
+                        box.minX(),
+                        box.minY(),
+                        box.minZ(),
+                        box.maxX() + 1,
+                        box.maxY() + 1,
+                        box.maxZ() + 1),
+                mob -> mob.entityTags().contains(PuzzleWrongAnswers.TAG));
+    }
+
+    /** Presses the submit button at {@code submit} the way a player does. */
+    private static void press(ServerLevel level, BlockPos submit) {
+        level.getBlockState(submit)
+                .useWithoutItem(
+                        level,
+                        null,
+                        new BlockHitResult(Vec3.atCenterOf(submit), Direction.UP, submit, false));
+    }
+
+    /**
+     * Builds a room's furniture at the chunk edge: the submit button, the chest on the edge, and
+     * its mechanism with the repeater in the chest's own chunk. Nothing is placed in the next
+     * chunk, and every placement is a client update only, so no neighbour update loads it.
+     */
+    private static void placeEdgeMechanism(ServerLevel level, BlockPos submit, BlockPos chest) {
+        BlockPos signal = chest.below();
+        BlockPos repeater = signal.west();
+        level.setBlock(submit, DungeonPuzzleRooms.SUBMIT_BUTTON.defaultBlockState(), 2);
+        level.setBlock(signal.below(), Blocks.STONE.defaultBlockState(), 2);
+        level.setBlock(repeater.below(), Blocks.STONE.defaultBlockState(), 2);
+        level.setBlock(signal, Blocks.STONE.defaultBlockState(), 2);
+        level.setBlock(
+                repeater,
+                Blocks.REPEATER
+                        .defaultBlockState()
+                        .setValue(RepeaterBlock.FACING, Direction.WEST),
+                2);
+        level.setBlock(chest, Blocks.CHEST.defaultBlockState(), 2);
+        ((ChestBlockEntity) level.getBlockEntity(chest)).setLootTable(CHEST_LOOT, 1L);
+        DungeonLockManager.lockPuzzleChest(level, chest);
     }
 
     /** The reward chest a placed puzzle room holds. */
