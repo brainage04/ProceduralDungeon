@@ -386,9 +386,7 @@ public final class DungeonEnchantments {
                         EntityTarget.THIS,
                         EntityPredicate.Builder.entity().nbt(new NbtPredicate(dead)));
         // Kills detonate the victim. The blast spares the wielder and the wielder's allies
-        // (DungeonAllies); Volatile leaves blocks untouched. Cataclysm breaks them only where the
-        // mobGriefing rule allows it (ExplosionInteraction.MOB, ServerLevel.java:1230-1232): a TNT
-        // blast ignores that rule, and Dungeon Crawl relies on it to keep its course whole.
+        // (DungeonAllies); Cataclysm's is only bigger than Volatile's.
         register(
                 context,
                 VOLATILE,
@@ -408,10 +406,7 @@ public final class DungeonEnchantments {
                                 EnchantmentEffectComponents.POST_ATTACK,
                                 EnchantmentTarget.ATTACKER,
                                 EnchantmentTarget.VICTIM,
-                                detonation(
-                                        damageTypes,
-                                        LevelBasedValue.perLevel(1.5F, 0.5F),
-                                        ExplosionInteraction.NONE),
+                                detonation(damageTypes, LevelBasedValue.perLevel(1.5F, 0.5F)),
                                 killingBlow));
         register(
                 context,
@@ -432,10 +427,7 @@ public final class DungeonEnchantments {
                                 EnchantmentEffectComponents.POST_ATTACK,
                                 EnchantmentTarget.ATTACKER,
                                 EnchantmentTarget.VICTIM,
-                                detonation(
-                                        damageTypes,
-                                        LevelBasedValue.perLevel(2.0F, 1.0F),
-                                        ExplosionInteraction.MOB),
+                                detonation(damageTypes, LevelBasedValue.perLevel(2.0F, 1.0F)),
                                 killingBlow));
 
         // Rewards for the killer. Instant Health I heals 4 health, II heals 8.
@@ -572,10 +564,13 @@ public final class DungeonEnchantments {
                                 EquipmentSlotGroup.ANY)));
     }
 
+    /**
+     * A blast at the victim that breaks no block anywhere (owner, 15 Nov 2026, A-1105): {@code
+     * none} keeps every block (ServerLevel.java:1228 in 26.3) and still damages and knocks back
+     * entities (ExplodeEffect.java:63-69).
+     */
     private static ExplodeEffect detonation(
-            HolderGetter<DamageType> damageTypes,
-            LevelBasedValue radius,
-            ExplosionInteraction interaction) {
+            HolderGetter<DamageType> damageTypes, LevelBasedValue radius) {
         return new ExplodeEffect(
                 false,
                 Optional.of(damageTypes.getOrThrow(DungeonDamageTypes.DUNGEON_BLAST)),
@@ -584,7 +579,7 @@ public final class DungeonEnchantments {
                 new Vec3(0.0, 0.5, 0.0),
                 radius,
                 false,
-                interaction,
+                ExplosionInteraction.NONE,
                 ParticleTypes.EXPLOSION,
                 ParticleTypes.EXPLOSION_EMITTER,
                 WeightedList.of(),
