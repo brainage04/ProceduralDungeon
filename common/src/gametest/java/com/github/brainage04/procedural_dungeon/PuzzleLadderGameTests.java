@@ -815,9 +815,10 @@ public final class PuzzleLadderGameTests {
 
     /**
      * A lever lane's clay block is strongly powered while its lever is down, and a crafter beside
-     * it reads that as a redstone signal. A crafter whose neighbour already carries a signal sees
-     * no rising edge when its submit button is pressed, so it never crafts: no lever lane may
-     * stand in the column of a crafter or beside it.
+     * it counts that as a signal ({@code hasNeighborSignal}). A crafter crafts only when a signal
+     * arrives while it is not triggered (CrafterBlock.java:70-78, 26.3), so one already powered by
+     * a lever would ignore its submit button: no lever lane may stand in the column of a crafter or
+     * beside it.
      */
     public static void crafterRoomLeversStayOffTheCrafter(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
