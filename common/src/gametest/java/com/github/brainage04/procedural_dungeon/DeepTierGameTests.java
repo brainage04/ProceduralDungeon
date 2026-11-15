@@ -28,6 +28,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -52,7 +53,6 @@ import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.NearestVisibleLivingEntities;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.animal.cow.Cow;
-import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.Consumable;
@@ -207,7 +207,9 @@ public final class DeepTierGameTests {
         skeleton.setTarget(target);
         RangedBowAttackGoal<?> bow = goal(skeleton, RangedBowAttackGoal.class);
         int bowVanilla = (int) field(bow, RangedBowAttackGoal.class, "attackIntervalMin");
-        skeleton.startUsingItem(ProjectileUtil.getWeaponHoldingHand(skeleton, Items.BOW));
+        helper.assertTrue(
+                skeleton.getMainHandItem().is(Items.BOW), at + "skeleton must hold its bow");
+        skeleton.startUsingItem(InteractionHand.MAIN_HAND);
         setField(
                 skeleton,
                 LivingEntity.class,
