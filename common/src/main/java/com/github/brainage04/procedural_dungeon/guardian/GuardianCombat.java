@@ -168,8 +168,8 @@ public final class GuardianCombat {
 
     /**
      * The attack damage a guardian hits with before it enrages: its own attribute, and the sword in
-     * its hand whether or not it has ticked since it was armed (the sword's modifier only applies
-     * on the guardian's next tick).
+     * its hand and its deep-tier bonus whether or not it has ticked since it was armed (the sword's
+     * modifier only applies on the guardian's next tick).
      */
     private static double hitDamage(Mob guardian) {
         double[] sword = {0.0};
@@ -185,7 +185,9 @@ public final class GuardianCombat {
                         });
         return Math.max(
                 guardian.getAttributeValue(Attributes.ATTACK_DAMAGE),
-                guardian.getAttributeBaseValue(Attributes.ATTACK_DAMAGE) + sword[0]);
+                guardian.getAttributeBaseValue(Attributes.ATTACK_DAMAGE)
+                        + sword[0]
+                        + DungeonGuardian.attackBonus(guardian));
     }
 
     /** Whether a guardian is enraged, read from the modifier the enrage applies. */
