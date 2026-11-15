@@ -1,6 +1,8 @@
 package com.github.brainage04.procedural_dungeon.lock;
 
 import com.github.brainage04.procedural_dungeon.ProceduralDungeon;
+import com.github.brainage04.procedural_dungeon.dungeon.DungeonMobEffects;
+import com.github.brainage04.procedural_dungeon.dungeon.DungeonMobTiers;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonPuzzleRooms;
 import java.util.ArrayDeque;
@@ -13,10 +15,17 @@ import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
@@ -28,9 +37,10 @@ import net.minecraft.world.phys.AABB;
 
 /**
  * The price of a wrong answer: every machine room carries one submit button, and pressing it while
- * the room's mechanism still refuses sends a short wave of the dungeon theme's spawner mobs into
- * the room: two at the first tier, one more per tier after that. The wave drops no loot and awards
- * no experience, so it costs time and health rather than rewarding a party for guessing.
+ * the room's mechanism still refuses wakes the room. An alarm tolls ({@link #alarm}) and a wave of
+ * the dungeon theme's spawner mobs comes into the room: two per tier, from the tier's own pool,
+ * with Strength from the third tier ({@link #spawn}). The wave drops no loot and awards no
+ * experience, so it costs time and health rather than rewarding a party for guessing.
  *
  * <p>A press is judged {@link #JUDGE_TICKS} after it, not at once. A room's circuit lags its last
  * control (twelve ticks in most families, up to fifty-six in the sluice), so a party that sets the
@@ -83,13 +93,34 @@ public final class PuzzleWrongAnswers {
     /** The game time a pressed room is judged at, by {@code dimension:chest}. */
     private static final Map<String, Long> PENDING = new HashMap<>();
 
+    /** The volume vanilla rings a bell at (BellBlock.java:136). */
+    private static final float BELL_VOLUME = 2.0F;
+
+    /** An octave under a rung bell: a toll, not a chime. */
+    private static final float BELL_PITCH = 0.5F;
+
+    /** The volume vanilla plays a shrieker's warning at (SculkShriekerBlockEntity.java:158). */
+    private static final float WARNING_VOLUME = 5.0F;
+
+    /** The first tier whose wave mobs wake with Strength. */
+    public static final int STRENGTH_TIER = 3;
+
     private PuzzleWrongAnswers() {}
 
     /**
-     * The number of mobs a wrong answer sends at {@code tier}: two at tier 1, one more per tier.
+     * The number of mobs a wrong answer sends at {@code tier}: two per tier, so two at tier 1 and
+     * ten at tier 5.
      */
     public static int waveSize(int tier) {
-        return tier + 1;
+        return 2 * tier;
+    }
+
+    /**
+     * The Strength level every wave mob of {@code tier} wakes with: none below {@link
+     * #STRENGTH_TIER}, then one level per tier (I at tier 3, III at tier 5).
+     */
+    public static int strength(int tier) {
+        return Math.max(0, tier - STRENGTH_TIER + 1);
     }
 
     /** The most wave mobs a room of {@code tier} may hold at once: two waves' worth. */
@@ -142,6 +173,7 @@ public final class PuzzleWrongAnswers {
                         continue;
                     }
                     // Judged: the room has had its time to settle and still refuses its chest.
+                    alarm(level, room.box(), submit);
                     spawn(level, room, submit, state);
                     DungeonLockManager.recordWrongAnswerWave(level, chest, now);
                 }
@@ -177,9 +209,44 @@ public final class PuzzleWrongAnswers {
     }
 
     /**
-     * Sends the room's wave: {@link #waveSize} mobs of the room's theme, on the room's floor, or
-     * fewer when the room already holds some of its own wave mobs and {@link #maxLive} would be
-     * passed.
+     * The room waking, played to everyone who can hear it ({@link PuzzleSolveFanfare#listeners}): a
+     * bell tolled low under the warden's last warning, the sound a sculk shrieker plays at warning
+     * level 3, one short of the warden's angry reply (SculkShriekerBlockEntity.java:51). Both use
+     * the hostile channel the shrieker plays its warning on (SculkShriekerBlockEntity.java:158).
+     */
+    private static void alarm(ServerLevel level, BoundingBox box, BlockPos submit) {
+        long seed = level.getRandom().nextLong();
+        for (ServerPlayer player : PuzzleSolveFanfare.listeners(level, box)) {
+            sound(player, submit, SoundEvents.BELL_BLOCK, BELL_VOLUME, BELL_PITCH, seed);
+            sound(player, submit, SoundEvents.WARDEN_NEARBY_CLOSEST, WARNING_VOLUME, 1.0F, seed);
+        }
+    }
+
+    private static void sound(
+            ServerPlayer player,
+            BlockPos pos,
+            SoundEvent sound,
+            float volume,
+            float pitch,
+            long seed) {
+        player.connection.send(
+                new ClientboundSoundPacket(
+                        BuiltInRegistries.SOUND_EVENT.wrapAsHolder(sound),
+                        SoundSource.HOSTILE,
+                        pos.getX() + 0.5,
+                        pos.getY() + 0.5,
+                        pos.getZ() + 0.5,
+                        volume,
+                        pitch,
+                        seed));
+    }
+
+    /**
+     * Sends the room's wave: {@link #waveSize} mobs of the room's tier pool ({@link
+     * DungeonMobTiers#pool}), on the room's floor, or fewer when the room already holds some of its
+     * own wave mobs and {@link #maxLive} would be passed. Each wave mob carries the tier's mark, as
+     * a spawner mob of that tier does ({@link DungeonMobEffects#apply}, no elites), and {@link
+     * #strength} on top.
      */
     private static void spawn(
             ServerLevel level,
@@ -194,7 +261,7 @@ public final class PuzzleWrongAnswers {
                 Math.min(
                         waveSize(room.tier()),
                         maxLive(room.tier()) - liveWaveMobs(level, room.box()));
-        List<DungeonTheme.WeightedEntitySpec> mobs = theme.profile.spawnerMobs();
+        List<DungeonTheme.WeightedEntitySpec> mobs = DungeonMobTiers.pool(theme, room.tier());
         List<BlockPos> spots =
                 spots(level, room.box(), submit.relative(button.getValue(ButtonBlock.FACING)));
         RandomSource random = level.getRandom();
@@ -220,6 +287,15 @@ public final class PuzzleWrongAnswers {
             }
             for (Entity rider : List.copyOf(mob.getPassengers())) {
                 rider.discard();
+            }
+            DungeonMobEffects.apply(mob, room.tier(), null, spot);
+            int strength = strength(room.tier());
+            if (strength > 0) {
+                mob.addEffect(
+                        new MobEffectInstance(
+                                MobEffects.STRENGTH,
+                                MobEffectInstance.INFINITE_DURATION,
+                                strength - 1));
             }
             mob.addTag(TAG);
             mob.setPersistenceRequired();

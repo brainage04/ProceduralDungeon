@@ -1,6 +1,8 @@
 package com.github.brainage04.procedural_dungeon;
 
 import com.github.brainage04.procedural_dungeon.PuzzleLadderGameTests.Placed;
+import com.github.brainage04.procedural_dungeon.dungeon.DungeonMobEffects;
+import com.github.brainage04.procedural_dungeon.dungeon.DungeonMobTiers;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonTier;
 import com.github.brainage04.procedural_dungeon.lock.DungeonLockManager;
@@ -11,6 +13,7 @@ import com.github.brainage04.procedural_dungeon.worldgen.processor.FusedDungeonP
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonPuzzleRooms;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonPuzzleRooms.Puzzle;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedPlacementContext;
+import io.netty.channel.embedded.EmbeddedChannel;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -26,16 +29,25 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.item.ItemStack;
@@ -55,7 +67,7 @@ import net.minecraft.world.phys.Vec3;
 /**
  * The price of a wrong answer. Every machine room carries a submit button; pressing it while the
  * room's mechanism still refuses its chest sends a wave of the dungeon theme's spawner mobs, two at
- * the first tier up to six at the fifth, at most one wave a minute per room. The wave drops no loot
+ * the first tier up to ten at the fifth, at most one wave a minute per room. The wave drops no loot
  * and awards no experience, and the button is gone once the room is solved.
  */
 public final class PuzzleWrongAnswerGameTests {
@@ -146,16 +158,28 @@ public final class PuzzleWrongAnswerGameTests {
                 new DungeonGameTestSuite.TestCase(
                         "puzzle_wrong_answer_every_theme_has_wave_mobs",
                         PuzzleWrongAnswerGameTests::everyThemeHasWaveMobs));
+        tests.add(
+                new DungeonGameTestSuite.TestCase(
+                        "puzzle_wrong_answer_tolls_the_room_awake",
+                        PuzzleWrongAnswerGameTests::wrongAnswerTollsTheRoomAwake));
+        tests.add(
+                new DungeonGameTestSuite.TestCase(
+                        "puzzle_wrong_answer_wake_hardens_with_the_tier",
+                        PuzzleWrongAnswerGameTests::wakeHardensWithTheTier));
+        tests.add(
+                new DungeonGameTestSuite.TestCase(
+                        "puzzle_chest_refuses_right_and_wrong_alike_before_submit",
+                        PuzzleWrongAnswerGameTests::chestRefusesRightAndWrongAlikeBeforeSubmit));
         return tests;
     }
 
     // ---- the wave -----------------------------------------------------------------------------
 
     /**
-     * Each tier sends its own number of mobs: two at the first tier, one more per tier. The mobs
-     * are the room theme's own, they stand inside the room, and pressing the button never opens the
-     * chest. The room records the tier of its template and the theme of its variant, so a room
-     * placed by production sends the right wave without a test telling it which.
+     * Each tier sends its own number of mobs: two per tier. The mobs are the room tier's own pool,
+     * they stand inside the room, and pressing the button never opens the chest. The room records
+     * the tier of its template and the theme of its variant, so a room placed by production sends
+     * the right wave without a test telling it which.
      */
     public static void waveGrowsWithTheTier(GameTestHelper helper) {
         // The sculk rooms are tiers 1 to 5, in order; the room after them is a nether one.
@@ -227,19 +251,19 @@ public final class PuzzleWrongAnswerGameTests {
     private static void checkWave(GameTestHelper helper, ServerLevel level, Placed room) {
         DungeonLockSaveData.PuzzleRoom record = record(helper, level, room);
         DungeonTheme theme = DungeonTheme.find(record.theme()).orElseThrow();
-        List<String> allowed =
-                theme.profile.spawnerMobs().stream()
-                        .map(DungeonTheme.WeightedEntitySpec::entity)
-                        .toList();
+        List<String> allowed = new ArrayList<>();
+        for (DungeonTheme.WeightedEntitySpec spec : DungeonMobTiers.pool(theme, room.tier())) {
+            allowed.add(spec.entity());
+        }
         List<Mob> wave = waves(level, room);
         helper.assertTrue(
-                wave.size() == room.tier() + 1,
+                wave.size() == 2 * room.tier(),
                 "Tier "
                         + room.tier()
                         + " "
                         + record.theme()
                         + " must send "
-                        + (room.tier() + 1)
+                        + 2 * room.tier()
                         + " mobs, sent "
                         + wave.size()
                         + " (difficulty "
@@ -309,7 +333,7 @@ public final class PuzzleWrongAnswerGameTests {
         int sentA = seen.fresh(level, a);
         int sentB = seen.fresh(level, b);
         helper.assertTrue(
-                sentA == 3 && sentB == 0 && first > 0 && level.getGameTime() - first <= 5,
+                sentA == 4 && sentB == 0 && first > 0 && level.getGameTime() - first <= 5,
                 "Room A must wave once, and only room A: " + sentA + "/" + sentB + " at " + first);
         // The other room has its own cooldown, so it answers while A is cooling down.
         press(helper, level, b);
@@ -403,7 +427,7 @@ public final class PuzzleWrongAnswerGameTests {
         int sentA = seen.fresh(level, a);
         int sentB = seen.fresh(level, b);
         helper.assertTrue(
-                sentA == 3 && second >= first + PuzzleWrongAnswers.COOLDOWN_TICKS,
+                sentA == 4 && second >= first + PuzzleWrongAnswers.COOLDOWN_TICKS,
                 "A press after the minute must send the wave again: sent "
                         + sentA
                         + ", last wave "
@@ -886,8 +910,8 @@ public final class PuzzleWrongAnswerGameTests {
         Placed room =
                 PuzzleLadderGameTests.place(helper, Puzzle.FRAMES, 1, DungeonTheme.COBBLESTONE);
         helper.assertTrue(
-                PuzzleWrongAnswers.maxLive(1) == 4 && PuzzleWrongAnswers.maxLive(5) == 12,
-                "The cap must be two waves: 4 at the first tier and 12 at the fifth");
+                PuzzleWrongAnswers.maxLive(1) == 4 && PuzzleWrongAnswers.maxLive(5) == 20,
+                "The cap must be two waves: 4 at the first tier and 20 at the fifth");
         PuzzleLadderGameTests.waitTicking(
                 helper,
                 List.of(room),
@@ -1299,6 +1323,200 @@ public final class PuzzleWrongAnswerGameTests {
         }
         helper.assertTrue(faults.isEmpty(), "Wave themes: " + faults);
         helper.succeed();
+    }
+
+    // ---- the wake's strength -------------------------------------------------------------------
+
+    /**
+     * A deep room wakes harder than a shallow one. The first tier still sends two plain mobs; the
+     * fourth sends eight, two per tier, rolled from the tier's own spawner pool (the theme's
+     * veteran and heavyweight join it), each wearing the tier's armour and speed like the floor's
+     * spawner mobs, and each with Strength II, one level per tier from the third.
+     */
+    public static void wakeHardensWithTheTier(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Placed shallow =
+                PuzzleLadderGameTests.place(helper, Puzzle.FRAMES, 1, DungeonTheme.COBBLESTONE);
+        Placed deep =
+                PuzzleLadderGameTests.place(helper, Puzzle.FRAMES, 4, DungeonTheme.COBBLESTONE);
+        PuzzleLadderGameTests.waitTicking(
+                helper,
+                List.of(shallow, deep),
+                () ->
+                        helper.runAfterDelay(
+                                PuzzleLadderGameTests.SETTLE_TICKS,
+                                () -> {
+                                    press(helper, level, shallow);
+                                    press(helper, level, deep);
+                                    helper.runAfterDelay(
+                                            JUDGED,
+                                            () -> {
+                                                checkWake(helper, level, shallow, 2, -1);
+                                                checkWake(helper, level, deep, 8, 1);
+                                                shallow.release();
+                                                deep.release();
+                                                helper.succeed();
+                                            });
+                                }));
+    }
+
+    /**
+     * Checks a woken room's wave: {@code size} mobs from its tier's pool, each with the tier's
+     * armour when it is undead and Strength at {@code strength} (-1 for none).
+     */
+    private static void checkWake(
+            GameTestHelper helper, ServerLevel level, Placed room, int size, int strength) {
+        List<String> pool = new ArrayList<>();
+        for (DungeonTheme.WeightedEntitySpec spec :
+                DungeonMobTiers.pool(DungeonTheme.COBBLESTONE, room.tier())) {
+            pool.add(spec.entity());
+        }
+        double tierArmour = DungeonMobEffects.armourFor(room.tier());
+        List<Mob> wave = waves(level, room);
+        List<String> faults = new ArrayList<>();
+        if (wave.size() != size) {
+            faults.add("sent " + wave.size() + " mobs, not " + size);
+        }
+        for (Mob mob : wave) {
+            String id = BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).toString();
+            if (!pool.contains(id)) {
+                faults.add(id + " is not in the pool " + pool);
+            }
+            MobEffectInstance effect = mob.getEffect(MobEffects.STRENGTH);
+            int amplifier = effect == null ? -1 : effect.getAmplifier();
+            if (amplifier != strength) {
+                faults.add(id + " has Strength amplifier " + amplifier);
+            }
+            if (mob.getType() == EntityTypes.ZOMBIE || mob.getType() == EntityTypes.SKELETON) {
+                AttributeInstance armour = mob.getAttribute(Attributes.ARMOR);
+                AttributeModifier worn = armour.getModifier(ProceduralDungeon.of("dungeon_armour"));
+                double value = worn == null ? 0.0 : worn.amount();
+                if (value != tierArmour) {
+                    faults.add(id + " wears " + value + " tier armour, not " + tierArmour);
+                }
+            }
+        }
+        helper.assertTrue(faults.isEmpty(), "Tier " + room.tier() + " wake: " + faults);
+    }
+
+    // ---- the chest before a submission --------------------------------------------------------
+
+    /**
+     * A shut puzzle chest refuses a right answer and a wrong one with the same words until the
+     * answer is submitted, so clicking the chest never tells a party whether its controls are right
+     * without the risk of the wake.
+     */
+    public static void chestRefusesRightAndWrongAlikeBeforeSubmit(GameTestHelper helper) {
+        Placed right =
+                PuzzleLadderGameTests.place(helper, Puzzle.FRAMES, 2, DungeonTheme.COBBLESTONE);
+        Placed wrong =
+                PuzzleLadderGameTests.place(helper, Puzzle.FRAMES, 2, DungeonTheme.COBBLESTONE);
+        PuzzleLadderGameTests.waitTicking(
+                helper,
+                List.of(right, wrong),
+                () ->
+                        helper.runAfterDelay(
+                                PuzzleLadderGameTests.SETTLE_TICKS,
+                                () -> solveAndClick(helper, right, wrong)));
+    }
+
+    private static void solveAndClick(GameTestHelper helper, Placed right, Placed wrong) {
+        PuzzleLadderGameTests.solve(helper.getLevel(), right);
+        helper.runAfterDelay(
+                PuzzleLadderGameTests.SETTLE_TICKS,
+                () -> {
+                    helper.assertTrue(right.solved(), "The right answer did not set its room");
+                    helper.assertTrue(!wrong.solved(), "The untouched room is set");
+                    List<String> toRight = refusal(helper, right);
+                    List<String> toWrong = refusal(helper, wrong);
+                    String said = "right answer: " + toRight + ", wrong answer: " + toWrong;
+                    helper.assertTrue(!toRight.isEmpty() && toRight.equals(toWrong), said);
+                    right.release();
+                    wrong.release();
+                    helper.succeed();
+                });
+    }
+
+    /** What a player who clicks the room's chest is told; the chest must stay shut. */
+    private static List<String> refusal(GameTestHelper helper, Placed room) {
+        ServerPlayer player = DungeonGameTestSuite.joinMockPlayer(helper, room.at(4, 2, 5));
+        EmbeddedChannel channel = DungeonGameTestSuite.channelOf(player);
+        DungeonGameTestSuite.clear(channel);
+        InteractionResult result =
+                DungeonLockManager.useBlock(player, helper.getLevel(), room.chest());
+        List<String> said = DungeonGameTestSuite.chatTexts(channel);
+        DungeonGameTestSuite.leaveMockPlayers(helper, player);
+        helper.assertTrue(result == InteractionResult.FAIL, "The chest opened unsubmitted");
+        return said;
+    }
+
+    // ---- the alarm -----------------------------------------------------------------------------
+
+    /**
+     * A wrong answer sounds the room's alarm when the room wakes: a player in the room hears the
+     * bell toll and the warden's last warning once each, with the wave. A player out of earshot
+     * hears nothing, and a player whose own room took a right answer at the same moment hears
+     * nothing either.
+     */
+    public static void wrongAnswerTollsTheRoomAwake(GameTestHelper helper) {
+        Placed wrong =
+                PuzzleLadderGameTests.place(helper, Puzzle.FRAMES, 4, DungeonTheme.COBBLESTONE);
+        Placed right =
+                PuzzleLadderGameTests.place(helper, Puzzle.FRAMES, 4, DungeonTheme.COBBLESTONE);
+        PuzzleLadderGameTests.waitTicking(
+                helper,
+                List.of(wrong, right),
+                () ->
+                        helper.runAfterDelay(
+                                PuzzleLadderGameTests.SETTLE_TICKS,
+                                () -> pressWrongAndRight(helper, wrong, right)));
+    }
+
+    private static void pressWrongAndRight(GameTestHelper helper, Placed wrong, Placed right) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer insider = DungeonGameTestSuite.joinMockPlayer(helper, wrong.at(4, 2, 5));
+        BlockPos high = wrong.at(4, 2, 5).above(40);
+        ServerPlayer outsider = DungeonGameTestSuite.joinMockPlayer(helper, high);
+        ServerPlayer solver = DungeonGameTestSuite.joinMockPlayer(helper, right.at(4, 2, 5));
+        List<EmbeddedChannel> channels = new ArrayList<>();
+        for (ServerPlayer player : List.of(insider, outsider, solver)) {
+            EmbeddedChannel channel = DungeonGameTestSuite.channelOf(player);
+            DungeonGameTestSuite.clear(channel);
+            channels.add(channel);
+        }
+        PuzzleLadderGameTests.solve(level, right);
+        press(helper, level, wrong);
+        press(helper, level, right);
+        helper.runAfterDelay(
+                JUDGED,
+                () -> {
+                    List<SoundEvent> inside = alarm(channels.get(0));
+                    List<SoundEvent> outside = alarm(channels.get(1));
+                    List<SoundEvent> beside = alarm(channels.get(2));
+                    List<SoundEvent> expected =
+                            List.of(SoundEvents.BELL_BLOCK, SoundEvents.WARDEN_NEARBY_CLOSEST);
+                    helper.assertTrue(inside.equals(expected), "The room tolled " + inside);
+                    helper.assertTrue(!waves(level, wrong).isEmpty(), "The room sent no wave");
+                    helper.assertTrue(outside.isEmpty(), "Out of earshot, heard " + outside);
+                    helper.assertTrue(right.solved(), "The right answer did not open its room");
+                    helper.assertTrue(beside.isEmpty(), "The right answer tolled " + beside);
+                    DungeonGameTestSuite.leaveMockPlayers(helper, insider, outsider, solver);
+                    wrong.release();
+                    right.release();
+                    helper.succeed();
+                });
+    }
+
+    /** The alarm's sounds among everything {@code channel} has been sent. */
+    private static List<SoundEvent> alarm(EmbeddedChannel channel) {
+        List<SoundEvent> alarm = new ArrayList<>();
+        for (ClientboundSoundPacket sound : DungeonGameTestSuite.sounds(channel)) {
+            SoundEvent event = sound.getSound().value();
+            if (event == SoundEvents.BELL_BLOCK || event == SoundEvents.WARDEN_NEARBY_CLOSEST) {
+                alarm.add(event);
+            }
+        }
+        return alarm;
     }
 
     // ---- reading a room -----------------------------------------------------------------------

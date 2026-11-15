@@ -94,14 +94,15 @@ public final class DungeonLockManager {
                         : pos;
 
         if (data.isPuzzleLocked(lockPos.asLong())) {
-            if (!DungeonPuzzleRooms.isSolved(level, lockPos)) {
-                refusal(player, lockPos, "The room's mechanism holds this chest shut.", hand);
+            if (awaitsSubmission(level, data, lockPos)) {
+                // Before a submission the refusal must not depend on the controls: a different
+                // word for a right answer would hand a party the answer without the risk of the
+                // wake.
+                refusal(player, lockPos, "Press the submit button.", hand);
                 return InteractionResult.FAIL;
             }
-            if (awaitsSubmission(level, data, lockPos)) {
-                // The answer is right but nobody has handed it in: say what is missing, not that
-                // the room refuses it.
-                refusal(player, lockPos, "Press the submit button.", hand);
+            if (!DungeonPuzzleRooms.isSolved(level, lockPos)) {
+                refusal(player, lockPos, "The room's mechanism holds this chest shut.", hand);
                 return InteractionResult.FAIL;
             }
             // The room's record goes away with the lock: its fanfare already played, at the

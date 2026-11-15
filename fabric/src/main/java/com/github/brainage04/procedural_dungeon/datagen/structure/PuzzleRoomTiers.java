@@ -152,7 +152,7 @@ final class PuzzleRoomTiers {
                 "ending elsewhere"),
         TARGETS("Target", "be lit", "stay dark", "lit", "dark"),
         BELLS("Bell", "ring", "stay silent", "ringing", "silent"),
-        WINCHES("Winch", "stand raised", "stay lowered", "raised", "lowered"),
+        WINCHES("Lever", "be up", "be down", "lever up", "lever down"),
         NONE("Stone", "", "", "", "");
 
         private final String label;
@@ -295,8 +295,8 @@ final class PuzzleRoomTiers {
             }
             if (count < ladder(tier)) {
                 // The fifth tier's seventh step is a winch squeezed between the targets.
-                winchLane(3, answers[count] == 1);
-                lanes.add(new Lane(3, "lever", answers[count], 1, false, true));
+                winchLane(3, answers[count] == 0);
+                lanes.add(new Lane(3, "winch", answers[count], 1, false, true));
             }
             andGate();
             arrowBarrel(2, 8);
@@ -325,8 +325,8 @@ final class PuzzleRoomTiers {
             int[] answers = draw(tier - 1, 0);
             for (int i = 0; i < answers.length; i++) {
                 int column = 6 + i;
-                winchLane(column, answers[i] == 1);
-                lanes.add(new Lane(column, "lever", answers[i], 1, false, true));
+                winchLane(column, answers[i] == 0);
+                lanes.add(new Lane(column, "winch", answers[i], 1, false, true));
             }
             andGate();
             return finish(lanes, Words.WINCHES);
@@ -341,8 +341,8 @@ final class PuzzleRoomTiers {
             int[] answers = draw(tier - 1, 0);
             for (int i = 0; i < answers.length; i++) {
                 int column = i < 3 ? 2 + i : 4 + i;
-                winchLane(column, answers[i] == 1);
-                lanes.add(new Lane(column, "lever", answers[i], 1, false, true));
+                winchLane(column, answers[i] == 0);
+                lanes.add(new Lane(column, "winch", answers[i], 1, false, true));
             }
             andGate();
             return finish(lanes, Words.WINCHES);
@@ -451,19 +451,21 @@ final class PuzzleRoomTiers {
 
         /**
          * Writes the clue. Every clued control wears a small sign with its number, so a clause can
-         * name "control 3" without anyone counting from a side, and the sentences of the clue are
-         * wrapped to the width a sign shows whole ({@link SignText#MAX_LINE_WIDTH}) and spread over
-         * the room's back and side walls, so reading it means walking the room. A clause is never
-         * split across signs. From the fourth tier up the first sign is a key that says what the
-         * sun and the moon mean, and the clauses talk in the key's words.
+         * name "control 3" without anyone counting from a side ({@link #numbers}), and the
+         * sentences of the clue are wrapped to the width a sign shows whole ({@link
+         * SignText#MAX_LINE_WIDTH}) and spread over the room's back and side walls, so reading it
+         * means walking the room. A clause is never split across signs. From the fourth tier up the
+         * first sign is a key that says what the sun and the moon mean, and the clauses talk in the
+         * key's words.
          */
         private void writeClue(List<Lane> lanes, List<Clause> clue, Words words) {
             boolean keyed = tier >= 4;
-            int number = 0;
+            int[] numbers = numbers(lanes);
+            int index = 0;
             for (Lane lane : lanes) {
                 if (lane.clued()) {
-                    number++;
-                    sign(lane.column(), 4, 10, "north", laneWords(words, lane).label, "" + number);
+                    String number = Integer.toString(numbers[index++]);
+                    sign(lane.column(), 4, 10, "north", laneWords(words, lane).label, number);
                 }
             }
             List<List<String>> groups = new ArrayList<>();
@@ -473,7 +475,8 @@ final class PuzzleRoomTiers {
             List<String> current = new ArrayList<>();
             for (Clause clause : clue) {
                 List<String> clauseLines =
-                        SignText.wrap(sentence(clause, words, keyed), SignText.MAX_LINE_WIDTH);
+                        SignText.wrap(
+                                sentence(clause, numbers, words, keyed), SignText.MAX_LINE_WIDTH);
                 if (clauseLines.size() > 4) {
                     throw new IllegalStateException("A clause needs more than a sign: " + clause);
                 }
@@ -517,9 +520,34 @@ final class PuzzleRoomTiers {
             }
         }
 
+        /**
+         * The number on each clued control's sign, in lane order. The signs face the door, so a
+         * player reading them looks south, with the room's east wall (the high x) on the left; the
+         * numbers count 1, 2, 3 from there.
+         */
+        private static int[] numbers(List<Lane> lanes) {
+            List<Integer> columns = new ArrayList<>();
+            for (Lane lane : lanes) {
+                if (lane.clued()) {
+                    columns.add(lane.column());
+                }
+            }
+            int[] numbers = new int[columns.size()];
+            for (int i = 0; i < numbers.length; i++) {
+                int left = 0;
+                for (int column : columns) {
+                    if (column > columns.get(i)) {
+                        left++;
+                    }
+                }
+                numbers[i] = left + 1;
+            }
+            return numbers;
+        }
+
         /** The words of a control: the winch squeezed into the targets room is not a target. */
         private static Words laneWords(Words room, Lane lane) {
-            return room == Words.TARGETS && lane.kind().equals("lever") ? Words.WINCHES : room;
+            return room == Words.TARGETS && lane.kind().equals("winch") ? Words.WINCHES : room;
         }
 
         /** The key sign: what the sun and the moon stand for in this room. */
@@ -552,20 +580,23 @@ final class PuzzleRoomTiers {
             };
         }
 
-        /** One clause as a sentence over the control numbers. */
-        private static String sentence(Clause clause, Words words, boolean keyed) {
-            int a = clause.a() + 1;
+        /** One clause as a sentence over the numbers the controls' signs show. */
+        private static String sentence(Clause clause, int[] numbers, Words words, boolean keyed) {
+            int a = numbers[clause.a()];
             return switch (clause.kind()) {
-                case SAME -> "Controls " + a + " and " + (clause.b() + 1) + " match.";
-                case DIFFER -> "Controls " + a + " and " + (clause.b() + 1) + " differ.";
-                case ONE_OF3 ->
-                        "Exactly one of controls "
-                                + a
-                                + ", "
-                                + (clause.b() + 1)
-                                + " and "
-                                + (clause.c() + 1)
-                                + (keyed ? " wears the sun." : " must " + words.yes + ".");
+                case SAME -> "Controls " + pair(a, numbers[clause.b()]) + " match.";
+                case DIFFER -> "Controls " + pair(a, numbers[clause.b()]) + " differ.";
+                case ONE_OF3 -> {
+                    int[] three = {a, numbers[clause.b()], numbers[clause.c()]};
+                    Arrays.sort(three);
+                    yield "Exactly one of controls "
+                            + three[0]
+                            + ", "
+                            + three[1]
+                            + " and "
+                            + three[2]
+                            + (keyed ? " wears the sun." : " must " + words.yes + ".");
+                }
                 case ANCHOR ->
                         keyed
                                 ? "Control "
@@ -578,6 +609,11 @@ final class PuzzleRoomTiers {
                                         + (clause.value() == 1 ? words.yes : words.no)
                                         + ".";
             };
+        }
+
+        /** Two control numbers, the smaller first: "1 and 3". */
+        private static String pair(int a, int b) {
+            return Math.min(a, b) + " and " + Math.max(a, b);
         }
 
         private void sign(int x, int y, int z, String facing, String... text) {
@@ -676,8 +712,11 @@ final class PuzzleRoomTiers {
 
         // ---- lanes -------------------------------------------------------------------------
 
-        /** A lever lane that rings a note block; it starts in the state opposite to its answer. */
-        private void winchLane(int column, boolean answerOn) {
+        /**
+         * A lever lane that rings a note block. {@code poweredAnswer} is whether the lever must be
+         * on (drawn down) to satisfy it; the lever starts in the other state.
+         */
+        private void winchLane(int column, boolean poweredAnswer) {
             builder.block(
                     column,
                     3,
@@ -689,7 +728,7 @@ final class PuzzleRoomTiers {
                             "facing",
                             "north",
                             "powered",
-                            answerOn ? "false" : "true"));
+                            poweredAnswer ? "false" : "true"));
             builder.block(column, 3, 11, "minecraft:clay");
             builder.block(
                     column,
@@ -705,7 +744,7 @@ final class PuzzleRoomTiers {
                             "false"));
             repeater(column, 3, 12, "north");
             repeater(column, 3, 13, "north");
-            laneEnd(column, answerOn);
+            laneEnd(column, poweredAnswer);
         }
 
         /** A target lane: the bulb over the target latches, and its comparator is the lane. */

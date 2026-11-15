@@ -19,6 +19,11 @@ public final class ProceduralDungeonGameTest {
         PuzzleLadderGameTests.signsFitTheClient(helper);
     }
 
+    @GameTest
+    public void puzzleLeverSignsReadLeftToRight(GameTestHelper helper) {
+        PuzzleLadderGameTests.leverSignsReadLeftToRight(helper);
+    }
+
     @GameTest(maxTicks = 800)
     public void puzzleWallsHoldNoLava(GameTestHelper helper) {
         PuzzleLadderGameTests.wallsHoldNoLava(helper);
@@ -137,6 +142,21 @@ public final class ProceduralDungeonGameTest {
     @GameTest
     public void puzzleWrongAnswerEveryThemeHasWaveMobs(GameTestHelper helper) {
         PuzzleWrongAnswerGameTests.everyThemeHasWaveMobs(helper);
+    }
+
+    @GameTest(maxTicks = 600)
+    public void puzzleWrongAnswerTollsTheRoomAwake(GameTestHelper helper) {
+        PuzzleWrongAnswerGameTests.wrongAnswerTollsTheRoomAwake(helper);
+    }
+
+    @GameTest(maxTicks = 600)
+    public void puzzleWrongAnswerWakeHardensWithTheTier(GameTestHelper helper) {
+        PuzzleWrongAnswerGameTests.wakeHardensWithTheTier(helper);
+    }
+
+    @GameTest(maxTicks = 600)
+    public void puzzleChestRefusesRightAndWrongAlikeBeforeSubmit(GameTestHelper helper) {
+        PuzzleWrongAnswerGameTests.chestRefusesRightAndWrongAlikeBeforeSubmit(helper);
     }
 
     @GameTest

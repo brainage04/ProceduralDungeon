@@ -82,6 +82,15 @@ public final class PuzzleSolveFanfare {
      * comes from the room's reward chest at {@code origin}.
      */
     static void play(ServerLevel level, BoundingBox room, BlockPos origin) {
+        List<ServerPlayer> listeners = listeners(level, room);
+        if (listeners.isEmpty()) {
+            return;
+        }
+        PENDING.add(new Pending(level, listeners, Vec3.atCenterOf(origin)));
+    }
+
+    /** The players in {@code room} and within {@link #HEARING_RADIUS} blocks of it. */
+    static List<ServerPlayer> listeners(ServerLevel level, BoundingBox room) {
         BoundingBox hearing = room.inflatedBy(HEARING_RADIUS);
         List<ServerPlayer> listeners = new ArrayList<>();
         for (ServerPlayer player : level.players()) {
@@ -89,10 +98,7 @@ public final class PuzzleSolveFanfare {
                 listeners.add(player);
             }
         }
-        if (listeners.isEmpty()) {
-            return;
-        }
-        PENDING.add(new Pending(level, listeners, Vec3.atCenterOf(origin)));
+        return listeners;
     }
 
     /**

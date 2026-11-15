@@ -17,6 +17,7 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.locks.LockSupport;
 import net.minecraft.core.BlockPos;
@@ -133,6 +134,10 @@ public final class PuzzleLadderGameTests {
                 new DungeonGameTestSuite.TestCase(
                         "puzzle_targets_room_does_not_burn",
                         PuzzleLadderGameTests::targetsRoomDoesNotBurn));
+        tests.add(
+                new DungeonGameTestSuite.TestCase(
+                        "puzzle_lever_signs_read_left_to_right",
+                        PuzzleLadderGameTests::leverSignsReadLeftToRight));
         return tests;
     }
 
@@ -459,7 +464,7 @@ public final class PuzzleLadderGameTests {
             lanes.append(lane.value()).append(":");
             try {
                 switch (lane.kind()) {
-                    case "lever" ->
+                    case "lever", "winch" ->
                             lanes.append(level.getBlockState(room.at(lane.column(), 3, 10)));
                     case "target" ->
                             lanes.append(level.getBlockState(room.at(lane.column(), 3, 11)))
@@ -649,6 +654,12 @@ public final class PuzzleLadderGameTests {
                 boolean on = state.getValue(LeverBlock.POWERED);
                 return on == (lane.value() == 1) ? 0 : 1;
             }
+            case "winch" -> {
+                // A winch's sun answer is the lever up, which is the lever off.
+                BlockState state = stateAt(template, lane.column(), 3, 10);
+                boolean up = !state.getValue(LeverBlock.POWERED);
+                return up == (lane.value() == 1) ? 0 : 1;
+            }
             case "frame" -> {
                 int start = frameRotation(template, lane.column());
                 if (lane.value() == 0) {
@@ -730,6 +741,85 @@ public final class PuzzleLadderGameTests {
             }
         }
         return null;
+    }
+
+    /**
+     * A room's controls are numbered the way a player at the door reads them. The door is in the
+     * room's north wall and the number signs face it, so a reader looks south with the room's east
+     * wall on the left: the numbers count 1, 2, 3 from east to west. A winch is a wall lever whose
+     * sun answer is the lever up. Vanilla draws a wall lever up when it is off and down when it is
+     * on (assets/minecraft/blockstates/lever.json in the 26.3 client), so a winch whose answer is
+     * the sun starts powered. Its number sign calls it a lever, and from tier 4 the key sign says
+     * that the sun is the lever up.
+     */
+    public static void leverSignsReadLeftToRight(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        List<String> faults = new ArrayList<>();
+        int winches = 0;
+        for (Puzzle puzzle : MACHINES) {
+            for (int tier = 2; tier <= DungeonPuzzleRooms.TIERS; tier++) {
+                String room = puzzle + " tier " + tier + ": ";
+                Identifier id = puzzle.template(tier);
+                StructureTemplate template = level.getStructureTemplateManager().getOrCreate(id);
+                // The number on each control's sign, from the room's east wall to its west wall.
+                TreeMap<Integer, String> numbers = new TreeMap<>(Comparator.reverseOrder());
+                StringBuilder text = new StringBuilder();
+                for (StructureTemplate.Palette palette : template.palettes) {
+                    for (StructureTemplate.StructureBlockInfo info : palette.blocks()) {
+                        List<String> lines = signLines(info.nbt());
+                        text.append(String.join(" ", lines)).append(' ');
+                        BlockPos pos = info.pos();
+                        if (pos.getY() == 4 && pos.getZ() == 10 && lines.size() > 1) {
+                            numbers.put(pos.getX(), lines.get(1));
+                        }
+                    }
+                }
+                List<String> expected = new ArrayList<>();
+                for (int i = 1; i <= numbers.size(); i++) {
+                    expected.add(Integer.toString(i));
+                }
+                if (!new ArrayList<>(numbers.values()).equals(expected)) {
+                    faults.add(room + "the controls read " + numbers.values() + " left to right");
+                }
+                boolean hasWinch = false;
+                for (Lane lane : read(level, id).lanes()) {
+                    if (!lane.kind().equals("winch")) {
+                        continue;
+                    }
+                    hasWinch = true;
+                    winches++;
+                    BlockState lever = stateAt(template, lane.column(), 3, 10);
+                    if (lever.getValue(LeverBlock.POWERED) != (lane.value() == 1)) {
+                        faults.add(room + "winch " + lane.column() + " starts in its answer");
+                    }
+                    List<String> label = signLines(blockEntityAt(template, lane.column(), 4, 10));
+                    if (label.isEmpty() || !label.getFirst().equals("Lever")) {
+                        faults.add(room + "winch " + lane.column() + " is labelled " + label);
+                    }
+                }
+                String said = text.toString();
+                boolean keyed = said.contains("lever up") && said.contains("lever down");
+                if (hasWinch && tier >= 4 && !keyed) {
+                    faults.add(room + "the key never says lever up or lever down");
+                }
+            }
+        }
+        helper.assertTrue(winches > 0, "No room has a winch lane");
+        helper.assertTrue(faults.isEmpty(), faults.size() + " faults: " + faults);
+        helper.succeed();
+    }
+
+    /** The front lines of a sign's block entity, or none for anything else. */
+    private static List<String> signLines(CompoundTag nbt) {
+        List<String> lines = new ArrayList<>();
+        if (nbt == null || !nbt.contains("front_text")) {
+            return lines;
+        }
+        ListTag messages = nbt.getCompoundOrEmpty("front_text").getListOrEmpty("messages");
+        for (int i = 0; i < messages.size(); i++) {
+            lines.add(messages.getStringOr(i, ""));
+        }
+        return lines;
     }
 
     // ---- solving a placed room ---------------------------------------------------------------
@@ -996,6 +1086,8 @@ public final class PuzzleLadderGameTests {
             switch (lane.kind()) {
                 case "lever" ->
                         setLever(level, player, room.at(lane.column(), 3, 10), lane.value() == 1);
+                case "winch" ->
+                        setLever(level, player, room.at(lane.column(), 3, 10), lane.value() == 0);
                 case "frame" -> {
                     ItemFrame frame = room.frame(lane.column());
                     frame.setRotation(lane.value() == 1 ? 7 : 3);
