@@ -239,6 +239,16 @@ public final class ProceduralDungeonGameTest {
         TierPinGameTests.tierNumbersHoldForTiersOneToFive(helper);
     }
 
+    @GameTest(maxTicks = 6000)
+    public void deepTierSpawnerMobsKeepGrowingPastTierFive(GameTestHelper helper) {
+        DeepTierGameTests.deepTierSpawnerMobsKeepGrowingPastTierFive(helper);
+    }
+
+    @GameTest
+    public void deepTierNumbersKeepGrowingPastTierFive(GameTestHelper helper) {
+        DeepTierGameTests.deepTierNumbersKeepGrowingPastTierFive(helper);
+    }
+
     @GameTest(maxTicks = 460)
     public void corneredGuardianCanStillHitBack(GameTestHelper helper) {
         DungeonGameTestSuite.corneredGuardianCanStillHitBack(helper);
