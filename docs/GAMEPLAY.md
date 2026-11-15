@@ -99,7 +99,18 @@ dungeon evoker summons take its floor's mark too: the undead's armour for the ti
 in ten chance of Strength, and a life a quarter longer per tier above 3 (vanilla's 30 to 119 seconds
 becomes 37 to 149 on tier 4 and 45 to 179 on tier 5). Past tier 5 the undead and the vexes gain one
 more armour a tier until their armour, gear included, reaches 20, where vanilla stops armour reducing
-damage.
+damage. Every other deep curve grows each tier and approaches a limit it never reaches:
+
+| Past tier 5 | Tier 6 | Tier 10 | Tier 20 | Tier 50 | Limit |
+|---|---|---|---|---|---|
+| Undead walk speed | +8.8% | +15.4% | +19.5% | +20.0% | +20% |
+| Chase speed (every melee mob) | x1.04 | x1.14 | x1.23 | x1.25 | x1.25, but never past 90% of a sprinting player's ground speed |
+| Jump strength | +0.03 | +0.11 | +0.18 | +0.20 | +0.2 (Jump Boost II) |
+| Step height | 0.74 | 1.10 | 1.42 | 1.50 | 1.5 (from 2 the mob would path up two blocks) |
+| Attack interval (melee swing, bow, potion, blaze volley, brute swing) | 95% | 80% | 60% | 50% | half vanilla's (a 20-tick swing: 19, 16, 12, 10 ticks) |
+
+Strength's level is the tier over 5, at least I: I up to tier 9, II at 10, IV at 20, X at 50, with
+no top below vanilla's 256 (tier 1280).
 
 From tier 3, one spawner mob in twelve is an elite: a champion of its theme with half again the health, two more armour, knockback resistance of 0.1 per tier and one of three kinds. It pays out twice the experience, and a player's kill also rolls one extra hallway loot table of its theme and tier, but only for the first three elites each spawner produces (a spawner never runs out, so the loot is capped; the count starts again when the server restarts). A kill by anything but a player, or with mob drops turned off, pays nothing extra. A mod that embeds the dungeon can choose the table with `ProceduralDungeonApi.eliteLoot`.
 
