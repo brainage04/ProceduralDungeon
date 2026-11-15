@@ -25,6 +25,11 @@ public final class LockGameTest {
         LockGameTests.puzzleMachineryResistsDiggingUntilSolved(helper);
     }
 
+    @GameTest(maxTicks = 400)
+    public void puzzleWatcherLeavesANeighbourChunkUnloaded(GameTestHelper helper) {
+        LockGameTests.puzzleWatcherLeavesANeighbourChunkUnloaded(helper);
+    }
+
     @GameTest(maxTicks = 100)
     public void hoppersAndJoinedChestsCannotDrainLockedChests(GameTestHelper helper) {
         LockGameTests.hoppersAndJoinedChestsCannotDrainLockedChests(helper);

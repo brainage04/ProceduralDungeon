@@ -37,6 +37,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.TicketType;
 import net.minecraft.server.permissions.PermissionSet;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.datafix.DataFixTypes;
@@ -54,6 +55,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.HopperBlock;
+import net.minecraft.world.level.block.RepeaterBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.entity.HopperBlockEntity;
@@ -104,6 +106,9 @@ public final class LockGameTests {
                 new DungeonGameTestSuite.TestCase(
                         "puzzle_machinery_resists_digging_until_solved",
                         LockGameTests::puzzleMachineryResistsDiggingUntilSolved),
+                new DungeonGameTestSuite.TestCase(
+                        "puzzle_watcher_leaves_a_neighbour_chunk_unloaded",
+                        LockGameTests::puzzleWatcherLeavesANeighbourChunkUnloaded),
                 new DungeonGameTestSuite.TestCase(
                         "hoppers_and_joined_chests_cannot_drain_locked_chests",
                         LockGameTests::hoppersAndJoinedChestsCannotDrainLockedChests),
@@ -368,6 +373,109 @@ public final class LockGameTests {
             forceChunks(level, box, false);
             throw failed;
         }
+    }
+
+    /**
+     * The solve watcher runs every server tick, so it must never load a chunk to read a mechanism
+     * cell. A puzzle chest on a chunk's edge has a mechanism cell in the next chunk, and a loading
+     * read there adds vanilla's one-tick {@code TicketType.UNKNOWN} (ServerChunkCache.java:235)
+     * again every tick, so that chunk can never fall back below FULL. The chest's own chunk is held
+     * at FULL here by a loading ticket, which leaves the neighbour one level short of FULL, as a
+     * chunk at the edge of a player's view distance is: the neighbour must stay short of FULL while
+     * the watcher runs, and the room must still read as solved once its mechanism is powered.
+     */
+    public static void puzzleWatcherLeavesANeighbourChunkUnloaded(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos slot = nextOrigin(100);
+        int chunkX = slot.getX() >> 4;
+        int chunkZ = slot.getZ() >> 4;
+        // The chest sits on the chunk's east edge, so the cell east of its mechanism is in the
+        // next chunk, and the repeater, which outputs east into the block under the chest, is in
+        // the chest's own.
+        BlockPos chest = new BlockPos((chunkX << 4) + 15, 100, (chunkZ << 4) + 8);
+        BlockPos signal = chest.below();
+        BlockPos repeater = signal.west();
+        ChunkPos own = new ChunkPos(chunkX, chunkZ);
+        ChunkPos neighbour = new ChunkPos(chunkX + 1, chunkZ);
+        BoundingBox box = BoundingBox.fromCorners(chest, chest);
+        // Radius 0 holds the chest's own chunk at FULL and leaves the next one short of it.
+        level.getChunkSource().addTicketWithRadius(TicketType.PLAYER_LOADING, own, 0);
+        try {
+            // The edge blocks are placed with UPDATE_CLIENTS only: a neighbour update there reads
+            // the next chunk and loads it, which is the watcher's own fault to prove, not the
+            // test's.
+            level.setBlock(signal.below(), Blocks.STONE.defaultBlockState(), 2);
+            level.setBlock(repeater.below(), Blocks.STONE.defaultBlockState(), 2);
+            level.setBlock(signal, Blocks.STONE.defaultBlockState(), 2);
+            level.setBlock(
+                    repeater,
+                    Blocks.REPEATER
+                            .defaultBlockState()
+                            .setValue(RepeaterBlock.FACING, Direction.WEST),
+                    2);
+            level.setBlock(chest, Blocks.CHEST.defaultBlockState(), 2);
+            ((ChestBlockEntity) level.getBlockEntity(chest)).setLootTable(CHEST_LOOT, 1L);
+            DungeonLockManager.lockPuzzleChest(level, chest);
+            helper.assertTrue(
+                    DungeonLockManager.isPuzzleLocked(level, chest),
+                    "The chest at the chunk edge must be a locked puzzle chest");
+            helper.assertTrue(
+                    level.getChunkSource().hasChunk(chunkX, chunkZ),
+                    "The chest's own chunk must be loaded, or the watcher skips the chest");
+            // The chest's chunk is held at FULL, not BLOCK_TICKING, so a repeater there never
+            // runs its scheduled tick: set the powered state the circuit would leave it in.
+            level.setBlock(
+                    repeater,
+                    level.getBlockState(repeater).setValue(RepeaterBlock.POWERED, true),
+                    2);
+            helper.runAfterDelay(
+                    4,
+                    () ->
+                            awaitNeighbourShortOfFull(
+                                    helper, level, own, neighbour, chest, box, 40));
+        } catch (RuntimeException | Error failed) {
+            DungeonLockManager.forget(level, box);
+            level.getChunkSource().removeTicketWithRadius(TicketType.PLAYER_LOADING, own, 0);
+            throw failed;
+        }
+    }
+
+    /**
+     * Requires {@code neighbour}, the chunk beside the locked puzzle chest at {@code chest}, to
+     * stay short of FULL for {@code ticksLeft} ticks while the solve watcher runs, then checks the
+     * room still reads as solved and releases the test's own records.
+     */
+    private static void awaitNeighbourShortOfFull(
+            GameTestHelper helper,
+            ServerLevel level,
+            ChunkPos own,
+            ChunkPos neighbour,
+            BlockPos chest,
+            BoundingBox box,
+            int ticksLeft) {
+        helper.assertTrue(
+                !level.getChunkSource().hasChunk(neighbour.x(), neighbour.z()),
+                "The chunk "
+                        + neighbour
+                        + " beside a locked puzzle chest reached FULL: the solve watcher loads it"
+                        + " every tick");
+        if (ticksLeft > 0) {
+            helper.runAfterDelay(
+                    1,
+                    () ->
+                            awaitNeighbourShortOfFull(
+                                    helper, level, own, neighbour, chest, box, ticksLeft - 1));
+            return;
+        }
+        try {
+            helper.assertTrue(
+                    DungeonPuzzleRooms.isSolved(level, chest),
+                    "A powered mechanism must still read as solved");
+        } finally {
+            DungeonLockManager.forget(level, box);
+            level.getChunkSource().removeTicketWithRadius(TicketType.PLAYER_LOADING, own, 0);
+        }
+        helper.succeed();
     }
 
     /** The reward chest a placed puzzle room holds. */
