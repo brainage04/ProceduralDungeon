@@ -14,6 +14,7 @@ import com.github.brainage04.procedural_dungeon.guardian.DungeonGuardian;
 import com.github.brainage04.procedural_dungeon.lock.DungeonKeyType;
 import com.github.brainage04.procedural_dungeon.lock.DungeonLockManager;
 import com.github.brainage04.procedural_dungeon.lock.DungeonLockSaveData;
+import com.github.brainage04.procedural_dungeon.worldgen.processor.FusedDungeonProcessor;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonChunkTickets;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonPieceKind;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonProgressionRooms;
@@ -47,11 +48,15 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Container;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.pools.StructurePoolElement;
@@ -117,7 +122,10 @@ public final class ApiGameTests {
                         ApiGameTests::apiUntargetedPlansKeepTheirLayoutAndDepthBoundsTargets),
                 new DungeonGameTestSuite.TestCase(
                         "api_every_tier_reaches_its_room_cap",
-                        ApiGameTests::apiEveryTierReachesItsRoomCap));
+                        ApiGameTests::apiEveryTierReachesItsRoomCap),
+                new DungeonGameTestSuite.TestCase(
+                        "api_a_tier_eight_dungeon_builds_tier_five_rooms_and_fights_at_tier_eight",
+                        ApiGameTests::apiATierEightDungeonBuildsTierFiveRoomsAndFightsAtTierEight));
     }
 
     /**
@@ -404,6 +412,123 @@ public final class ApiGameTests {
             }
         }
         helper.succeed();
+    }
+
+    /**
+     * A tier deeper than any with rooms of its own (Dungeon Crawl's floor 8 of a tier-1 run) plans
+     * and builds: the plan is made of tier 5's rooms and accepts tier 5's room target, while its
+     * spawners and its boss carry tier 8, the boss with tier 8's health and tier 5's netherite.
+     */
+    public static void apiATierEightDungeonBuildsTierFiveRoomsAndFightsAtTierEight(
+            GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        int tier = 8;
+        int deepestBuilt = 5;
+        helper.assertTrue(
+                ProceduralDungeonApi.maxRooms(tier) == ProceduralDungeonApi.maxRooms(deepestBuilt),
+                "A deep tier reaches the rooms of the deepest built tier");
+        DungeonPlan found = null;
+        for (long seed = 0; seed < 8 && found == null; seed++) {
+            found =
+                    DungeonPlanner.planNow(
+                                    level.getServer(),
+                                    new DungeonRequest(
+                                            "cobblestone",
+                                            tier,
+                                            ProceduralDungeonApi.MAX_DEPTH,
+                                            seed,
+                                            false,
+                                            10))
+                            .orElse(null);
+        }
+        helper.assertTrue(found != null, "A seed of 0-7 must plan a tier 8 dungeon of 10 rooms");
+        if (found == null) return;
+        DungeonPlan plan = found;
+        for (StagedDungeonPieceSpec piece : ((CompiledPlan) plan).layout().pieces()) {
+            if (piece.element() instanceof VariantSinglePoolElement variant) {
+                helper.assertTrue(
+                        variant.spawnerTier() == deepestBuilt,
+                        "A tier 8 plan is built from tier 5's rooms, got tier %d's %s"
+                                .formatted(variant.spawnerTier(), variant.templateLocation()));
+            }
+        }
+        BlockPos origin = helper.absolutePos(new BlockPos(16384, 32, 16384));
+        DungeonHandle[] built = new DungeonHandle[1];
+        helper.startSequence()
+                .thenExecute(
+                        () -> {
+                            StagedJobGameTests.holdChunks(
+                                    level,
+                                    plan.bounds()
+                                            .moved(origin.getX(), origin.getY(), origin.getZ()));
+                            built[0] =
+                                    ProceduralDungeonApi.build(
+                                            level,
+                                            plan,
+                                            origin,
+                                            new BuildOptions(true, 1.0, false));
+                        })
+                .thenWaitUntil(
+                        () ->
+                                advanceUntilComplete(
+                                        helper, level, built[0], "a tier 8 dungeon must build"))
+                .thenExecute(
+                        () -> {
+                            BoundingBox bounds = built[0].bounds();
+                            int spawners = 0;
+                            for (BlockPos pos :
+                                    BlockPos.betweenClosed(
+                                            bounds.minX(),
+                                            bounds.minY(),
+                                            bounds.minZ(),
+                                            bounds.maxX(),
+                                            bounds.maxY(),
+                                            bounds.maxZ())) {
+                                if (!(level.getBlockEntity(pos)
+                                        instanceof SpawnerBlockEntity spawner)) {
+                                    continue;
+                                }
+                                spawners++;
+                                int carried =
+                                        spawner.saveWithoutMetadata(level.registryAccess())
+                                                .getCompoundOrEmpty("SpawnData")
+                                                .getCompoundOrEmpty("entity")
+                                                .getIntOr(
+                                                        FusedDungeonProcessor.SPAWNER_TIER_TAG, 0);
+                                helper.assertTrue(
+                                        carried == tier,
+                                        "The spawner at %s carries tier %d, not %d"
+                                                .formatted(pos.toShortString(), carried, tier));
+                            }
+                            helper.assertTrue(spawners > 0, "A tier 8 dungeon has spawners");
+                            List<Mob> bosses =
+                                    level.getEntitiesOfClass(
+                                            Mob.class,
+                                            AABB.of(bounds),
+                                            mob ->
+                                                    DungeonGuardian.of(mob)
+                                                            .map(DungeonGuardian::boss)
+                                                            .orElse(false));
+                            helper.assertTrue(bosses.size() == 1, "One boss guards the dungeon");
+                            Mob boss = bosses.getFirst();
+                            helper.assertTrue(
+                                    DungeonGuardian.tier(boss) == tier,
+                                    "The boss fights at tier %d, not %d"
+                                            .formatted(DungeonGuardian.tier(boss), tier));
+                            helper.assertTrue(
+                                    boss.getAttribute(Attributes.MAX_HEALTH).getBaseValue()
+                                            == DungeonGuardian.BOSS.maxHealth(tier),
+                                    "The boss has tier 8's health, got "
+                                            + boss.getAttribute(Attributes.MAX_HEALTH)
+                                                    .getBaseValue());
+                            helper.assertTrue(
+                                    boss.getItemBySlot(EquipmentSlot.MAINHAND)
+                                            .is(Items.NETHERITE_SWORD),
+                                    "A deep boss keeps tier 5's netherite sword");
+                            StagedJobGameTests.releaseChunks(level, bounds);
+                            ProceduralDungeonApi.forget(level, bounds);
+                        })
+                .thenSucceed();
     }
 
     /**
@@ -831,8 +956,8 @@ public final class ApiGameTests {
                                     structures > 0, "Walls and floors must be the dungeon's");
                             helper.assertTrue(
                                     buildableFluids > 0,
-                                    "A fluid cell outside a puzzle room must accept a block (bridging"
-                                            + " over lava)");
+                                    "A fluid cell outside a puzzle room must accept a block"
+                                        + " (bridging over lava)");
                             handle.forgetBreakable(firstBreakable);
                             helper.assertTrue(
                                     !handle.isBreakable(firstBreakable),

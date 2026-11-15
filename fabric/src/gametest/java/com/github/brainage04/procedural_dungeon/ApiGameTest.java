@@ -72,4 +72,9 @@ public final class ApiGameTest {
     public void apiBlockRecordsSeparateObstaclesFromStructure(GameTestHelper helper) {
         ApiGameTests.apiBlockRecordsSeparateObstaclesFromStructure(helper);
     }
+
+    @GameTest(maxTicks = 800)
+    public void apiATierEightDungeonBuildsTierFiveRoomsAndFightsAtTierEight(GameTestHelper helper) {
+        ApiGameTests.apiATierEightDungeonBuildsTierFiveRoomsAndFightsAtTierEight(helper);
+    }
 }
