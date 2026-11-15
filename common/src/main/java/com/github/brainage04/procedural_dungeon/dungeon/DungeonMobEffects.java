@@ -14,6 +14,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -47,10 +48,16 @@ public final class DungeonMobEffects {
     public static final double SPEED_AT_TOP_TIER = 0.06;
 
     /**
-     * Armour a family gains for each tier past {@link ProceduralDungeonApi#MAX_BUILT_TIER}, with no
-     * top of its own: vanilla's armour attribute stops at 30 (Attributes.java:13).
+     * Armour a family gains for each tier past {@link ProceduralDungeonApi#MAX_BUILT_TIER}, until
+     * the mob's armour reaches {@link #USEFUL_ARMOUR} ({@link #armourMark}).
      */
     public static final double ARMOUR_PER_DEEP_TIER = 1.0;
+
+    /**
+     * The armour past which more armour reduces no damage: vanilla clamps the armour a hit is
+     * reduced by to 20 (CombatRules.java:20), so a deep mark adds none past it.
+     */
+    public static final double USEFUL_ARMOUR = 20.0;
 
     /** Speed a family gains for each tier past the built tiers, up to {@link #MAX_SPEED}. */
     public static final double SPEED_PER_DEEP_TIER = 0.02;
@@ -172,7 +179,7 @@ public final class DungeonMobEffects {
             mob.addTag(TIER_TAG_PREFIX + tier);
         }
         if (UNDEAD.contains(mob.getType())) {
-            addArmour(mob, armourFor(tier));
+            addArmour(mob, armourMark(mob, tier));
             addSpeed(mob, speedFor(tier));
         }
         if (tier >= EFFECT_TIER && roll(mob) < effectChance(tier)) {
@@ -200,7 +207,7 @@ public final class DungeonMobEffects {
             return;
         }
         vex.addTag(TIER_TAG_PREFIX + tier);
-        addArmour(vex, armourFor(tier));
+        addArmour(vex, armourMark(vex, tier));
         if (tier >= EFFECT_TIER && roll(vex) < effectChance(tier)) {
             addEffect(vex, MobEffects.STRENGTH, strengthAmplifier(tier));
         }
@@ -257,6 +264,43 @@ public final class DungeonMobEffects {
             return ARMOUR_AT_TOP_TIER;
         }
         return tier >= TRAIT_TIER ? ARMOUR_AT_TRAIT_TIER : 0.0;
+    }
+
+    /**
+     * The armour mark {@code mob} gets at {@code tier}: {@link #armourFor} up to the built tiers,
+     * and past them only what takes the mob's armour, its gear's included, to {@link
+     * #USEFUL_ARMOUR}. A mob is marked before its first tick, and vanilla adds its gear's armour to
+     * the attribute only on a tick (LivingEntity.java:2778), so the gear is counted from the items.
+     */
+    static double armourMark(Mob mob, int tier) {
+        double built = armourFor(Math.min(tier, ProceduralDungeonApi.MAX_BUILT_TIER));
+        double deep = armourFor(tier) - built;
+        if (deep <= 0.0) {
+            return built;
+        }
+        AttributeInstance armour = mob.getAttribute(Attributes.ARMOR);
+        double worn = (armour == null ? 0.0 : armour.getValue()) + gearArmour(mob);
+        return built + Math.clamp(USEFUL_ARMOUR - worn - built, 0.0, deep);
+    }
+
+    /** The armour the items {@code mob} wears give. */
+    private static double gearArmour(Mob mob) {
+        double[] total = {0.0};
+        for (EquipmentSlot slot : EquipmentSlot.VALUES) {
+            if (slot.isArmor()) {
+                mob.getItemBySlot(slot)
+                        .forEachModifier(
+                                slot,
+                                (attribute, modifier) -> {
+                                    if (attribute.equals(Attributes.ARMOR)
+                                            && modifier.operation()
+                                                    == AttributeModifier.Operation.ADD_VALUE) {
+                                        total[0] += modifier.amount();
+                                    }
+                                });
+            }
+        }
+        return total[0];
     }
 
     /** The share of its base speed a family's mobs gain at {@code tier}. */

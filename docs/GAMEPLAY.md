@@ -28,6 +28,8 @@ The boss and miniboss are placeholders for now:
 | Dungeon Warden (boss) | Wither skeleton | 60 + 40 per tier | Tier sword and full tier armour |
 | Dungeon Sentinel (miniboss) | Vindicator | 30 + 15 per tier | Tier sword |
 
+Vanilla stops a mob's maximum health at 1,024. A guardian whose tier and health scale ask for more reads 1,024 and loses health in proportion to what it asked for: a boss meant to have 2,048 loses half of each hit, so it takes as many hits as its full health, and its health bar still shows the share it has left.
+
 A guardian's own reach is short, so a party that keeps its distance would never be in danger. Three hits that land while the attacker stands outside its reach, within five seconds, make it answer, at most once every five seconds: the boss fires a soul shockwave that reaches five blocks for 2 plus its tier in damage, and the miniboss charges with Speed and a leap.
 
 The shockwave pushes every player it hits away from the boss, and it reaches five blocks from the boss's body, so a player who hits from further than about five and a half blocks (with a bow, say) is never answered, because the shockwave stops short of that distance. The miniboss keeps its answer, and the hits it has counted, while it has no target to charge at.
@@ -95,7 +97,9 @@ armour and move 3% faster, from tier 4 two more armour and 6% faster, and from t
 skeleton or spider in ten spawns with Speed and one zombie or blaze in ten with Strength. The vexes a
 dungeon evoker summons take its floor's mark too: the undead's armour for the tier, from tier 4 a one
 in ten chance of Strength, and a life a quarter longer per tier above 3 (vanilla's 30 to 119 seconds
-becomes 37 to 149 on tier 4 and 45 to 179 on tier 5).
+becomes 37 to 149 on tier 4 and 45 to 179 on tier 5). Past tier 5 the undead and the vexes gain one
+more armour a tier until their armour, gear included, reaches 20, where vanilla stops armour reducing
+damage.
 
 From tier 3, one spawner mob in twelve is an elite: a champion of its theme with half again the health, two more armour, knockback resistance of 0.1 per tier and one of three kinds. It pays out twice the experience, and a player's kill also rolls one extra hallway loot table of its theme and tier, but only for the first three elites each spawner produces (a spawner never runs out, so the loot is capped; the count starts again when the server restarts). A kill by anything but a player, or with mob drops turned off, pays nothing extra. A mod that embeds the dungeon can choose the table with `ProceduralDungeonApi.eliteLoot`.
 

@@ -15,6 +15,7 @@ import net.minecraft.world.entity.Mob;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
@@ -34,6 +35,32 @@ public class LivingEntityMixin {
     private float proceduralDungeon$deepTierDamage(
             float damage, ServerLevel level, DamageSource source) {
         return DungeonMobEffects.scaledDamage(source, damage);
+    }
+
+    /**
+     * A guardian that asked for more health than vanilla's 1024 loses health in proportion ({@link
+     * DungeonGuardian#damageTakenScale}). The scale applies to the health actuallyHurt takes once
+     * armour, enchantments and absorption have had their share, at its one setHealth call, which
+     * vanilla (LivingEntity.java:1973) and NeoForge 26.3.0.99's patch of the method both keep.
+     */
+    @ModifyArg(
+            method =
+                    "actuallyHurt(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;F)V",
+            at =
+                    @At(
+                            value = "INVOKE",
+                            target = "Lnet/minecraft/world/entity/LivingEntity;setHealth(F)V"))
+    private float proceduralDungeon$guardianHealthPastCap(float health) {
+        LivingEntity self = (LivingEntity) (Object) this;
+        if (!(self instanceof Mob mob)) {
+            return health;
+        }
+        float scale = DungeonGuardian.damageTakenScale(mob);
+        if (scale == 1.0F) {
+            return health;
+        }
+        float before = self.getHealth();
+        return before - (before - health) * scale;
     }
 
     // After NeoForge's cancellable death event, so cancelled deaths trigger nothing.
