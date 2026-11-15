@@ -201,12 +201,13 @@ public final class DeepTierGameTests {
                         && poolSix.get(heavyweight) == poolFive.get(heavyweight) + 1
                         && poolEight.get(veteran) == poolFive.get(veteran) + 1
                         && poolEight.get(heavyweight) == poolFive.get(heavyweight) + 2,
-                "The veteran weighs 3 from tier 6 and the heavyweight 2, then 3 from tier 8: %s,"
-                        + " %s, %s".formatted(poolFive, poolSix, poolEight));
+                ("The veteran weighs 3 from tier 6 and the heavyweight 2, then 3 from tier 8: %s,"
+                                + " %s, %s")
+                        .formatted(poolFive, poolSix, poolEight));
 
         helper.assertTrue(
                 DungeonMobEffects.armourFor(20) == 17.0 && DungeonMobEffects.speedFor(20) == 0.12,
-                "A tier 20 undead wears 17 armour and moves 12% faster, got %s and %s"
+                "A tier 20 undead wears 17 armour and moves 12%% faster, got %s and %s"
                         .formatted(
                                 DungeonMobEffects.armourFor(20), DungeonMobEffects.speedFor(20)));
 
