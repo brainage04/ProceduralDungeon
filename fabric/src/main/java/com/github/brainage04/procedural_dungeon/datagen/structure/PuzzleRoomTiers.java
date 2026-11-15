@@ -340,7 +340,7 @@ final class PuzzleRoomTiers {
             lanes.add(new Lane(5, "craft", 1, 10, false, false));
             int[] answers = draw(tier - 1, 0);
             for (int i = 0; i < answers.length; i++) {
-                int column = i < 3 ? 2 + i : 4 + i;
+                int column = i < 2 ? 2 + i : 5 + i;
                 winchLane(column, answers[i] == 0);
                 lanes.add(new Lane(column, "winch", answers[i], 1, false, true));
             }
