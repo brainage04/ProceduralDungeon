@@ -170,6 +170,10 @@ public final class PuzzleWrongAnswerGameTests {
                 new DungeonGameTestSuite.TestCase(
                         "puzzle_chest_refuses_right_and_wrong_alike_before_submit",
                         PuzzleWrongAnswerGameTests::chestRefusesRightAndWrongAlikeBeforeSubmit));
+        tests.add(
+                new DungeonGameTestSuite.TestCase(
+                        "puzzle_wrong_answer_weakens_and_slows_the_room",
+                        PuzzleWrongAnswerGameTests::wrongAnswerWeakensAndSlowsTheRoom));
         return tests;
     }
 
@@ -1517,6 +1521,98 @@ public final class PuzzleWrongAnswerGameTests {
             }
         }
         return alarm;
+    }
+
+    // ---- the debuff ----------------------------------------------------------------------------
+
+    /**
+     * A wrong answer weakens and slows the players in its room when the room wakes (owner, 15 Nov
+     * 2026, A-1101): Weakness I and Slowness I for 10 seconds at the first tier, Weakness II and
+     * Slowness II for 30 seconds at the fifth. A player outside the room and one in a room that
+     * took a right answer at the same moment keep their speed and strength.
+     */
+    public static void wrongAnswerWeakensAndSlowsTheRoom(GameTestHelper helper) {
+        Placed shallow =
+                PuzzleLadderGameTests.place(helper, Puzzle.FRAMES, 1, DungeonTheme.COBBLESTONE);
+        Placed deep =
+                PuzzleLadderGameTests.place(helper, Puzzle.FRAMES, 5, DungeonTheme.COBBLESTONE);
+        Placed right =
+                PuzzleLadderGameTests.place(helper, Puzzle.FRAMES, 1, DungeonTheme.COBBLESTONE);
+        PuzzleLadderGameTests.waitTicking(
+                helper,
+                List.of(shallow, deep, right),
+                () ->
+                        helper.runAfterDelay(
+                                PuzzleLadderGameTests.SETTLE_TICKS,
+                                () -> pressAndDebuff(helper, shallow, deep, right)));
+    }
+
+    private static void pressAndDebuff(
+            GameTestHelper helper, Placed shallow, Placed deep, Placed right) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer inShallow = DungeonGameTestSuite.joinMockPlayer(helper, shallow.at(4, 2, 5));
+        ServerPlayer inDeep = DungeonGameTestSuite.joinMockPlayer(helper, deep.at(4, 2, 5));
+        BlockPos above = shallow.at(4, 2, 5).above(40);
+        ServerPlayer outside = DungeonGameTestSuite.joinMockPlayer(helper, above);
+        ServerPlayer solver = DungeonGameTestSuite.joinMockPlayer(helper, right.at(4, 2, 5));
+        PuzzleLadderGameTests.solve(level, right);
+        press(helper, level, shallow);
+        press(helper, level, deep);
+        press(helper, level, right);
+        helper.runAfterDelay(
+                JUDGED,
+                () -> {
+                    List<String> faults = new ArrayList<>();
+                    debuffed(faults, "tier 1 room", inShallow, 0, 10);
+                    debuffed(faults, "tier 5 room", inDeep, 1, 30);
+                    for (ServerPlayer spared : List.of(outside, solver)) {
+                        if (spared.hasEffect(MobEffects.WEAKNESS)
+                                || spared.hasEffect(MobEffects.SLOWNESS)) {
+                            faults.add(spared.getScoreboardName() + " was debuffed");
+                        }
+                    }
+                    helper.assertTrue(!waves(level, shallow).isEmpty(), "The room sent no wave");
+                    helper.assertTrue(right.solved(), "The right answer did not open its room");
+                    helper.assertTrue(faults.isEmpty(), "Wrong-answer debuff: " + faults);
+                    DungeonGameTestSuite.leaveMockPlayers(
+                            helper, inShallow, inDeep, outside, solver);
+                    shallow.release();
+                    deep.release();
+                    right.release();
+                    helper.succeed();
+                });
+    }
+
+    /**
+     * Checks that {@code player} has Weakness and Slowness at {@code amplifier}, each with at most
+     * {@code seconds} left and no more than the few ticks since the room woke spent.
+     */
+    private static void debuffed(
+            List<String> faults, String where, ServerPlayer player, int amplifier, int seconds) {
+        for (var effect : List.of(MobEffects.WEAKNESS, MobEffects.SLOWNESS)) {
+            MobEffectInstance instance = player.getEffect(effect);
+            if (instance == null) {
+                faults.add(where + ": no " + effect.getRegisteredName());
+                continue;
+            }
+            int left = instance.getDuration();
+            if (instance.getAmplifier() != amplifier
+                    || left > seconds * 20
+                    || left < seconds * 20 - 20) {
+                faults.add(
+                        where
+                                + ": "
+                                + effect.getRegisteredName()
+                                + " amplifier "
+                                + instance.getAmplifier()
+                                + " for "
+                                + left
+                                + " ticks, not amplifier "
+                                + amplifier
+                                + " for "
+                                + seconds * 20);
+            }
+        }
     }
 
     // ---- reading a room -----------------------------------------------------------------------
