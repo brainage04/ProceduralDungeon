@@ -527,8 +527,7 @@ public final class DungeonGameTestSuite {
         player.getInventory().add(forgedBossKey);
         helper.assertTrue(
                 DungeonLockManager.useBlock(player, level, lower) == InteractionResult.FAIL,
-                "A boss door must refuse rusted and miniboss keys, and a plain key merely named"
-                    + " like a boss key");
+                "A boss door must refuse rusted and miniboss keys, and a plain key merely named like a boss key");
         helper.assertTrue(
                 player.getInventory().countItem(DungeonKeyType.BOSS.item()) == 1,
                 "The forged key must not be consumed");
@@ -916,8 +915,7 @@ public final class DungeonGameTestSuite {
                                 .orElseThrow(
                                         () ->
                                                 new AssertionError(
-                                                        "The plan must fill the vault from the"
-                                                            + " tiered boss key loot"))
+                                                        "The plan must fill the vault from the tiered boss key loot"))
                                 .pos());
         ChestBlockEntity vaultEntity = (ChestBlockEntity) level.getBlockEntity(vaultChest);
         List<ItemStack> vaultKeys = new ArrayList<>();
@@ -1879,8 +1877,8 @@ public final class DungeonGameTestSuite {
         DungeonElites.takeLootKill(server, level.dimension(), 1L);
         helper.assertTrue(
                 DungeonElites.paidLevels() == 2,
-                "A level that no longer exists must lose its loot budget and a live one must keep"
-                    + " it: 2 levels (the test's and the other live one) should have one, but "
+                "A level that no longer exists must lose its loot budget and a live one must"
+                        + " keep it: 2 levels (the test's and the other live one) should have one, but "
                         + DungeonElites.paidLevels()
                         + " do");
         helper.assertTrue(
@@ -2360,8 +2358,8 @@ public final class DungeonGameTestSuite {
             } else {
                 helper.assertTrue(
                         firstPlayerHitTick >= 0,
-                        "A guardian driven into a corner and hit from outside its own reach must"
-                            + " still fight back, but it dealt no damage in "
+                        "A guardian driven into a corner and hit from outside its own reach must still"
+                                + " fight back, but it dealt no damage in "
                                 + ticks
                                 + " ticks: "
                                 + measurement);
@@ -2683,8 +2681,7 @@ public final class DungeonGameTestSuite {
                         && EnchantmentHelper.modifyDamage(
                                         level, netherBane, venomTarget, source, 1.0F)
                                 == 1.0F,
-                "Bane of the Nether V must add 12.5 damage against nether mobs and nothing against"
-                    + " others");
+                "Bane of the Nether V must add 12.5 damage against nether mobs and nothing against others");
 
         helper.succeed();
     }
@@ -3533,8 +3530,7 @@ public final class DungeonGameTestSuite {
                             () -> {
                                 helper.assertTrue(
                                         !room.solved(),
-                                        "A shelf last touched on another slot must keep the chest"
-                                            + " shut");
+                                        "A shelf last touched on another slot must keep the chest shut");
                                 shelves.get(1).setItem(0, new ItemStack(Items.BOOK));
                                 shelves.get(1).removeItem(5, 1);
                                 shelves.get(1).setItem(5, new ItemStack(Items.BOOK));
@@ -3543,8 +3539,7 @@ public final class DungeonGameTestSuite {
                                         () -> {
                                             helper.assertTrue(
                                                     room.solved(),
-                                                    "Every shelf ending on its last slot must open"
-                                                        + " the chest");
+                                                    "Every shelf ending on its last slot must open the chest");
                                             room.release();
                                             helper.succeed();
                                         });
@@ -3610,8 +3605,7 @@ public final class DungeonGameTestSuite {
                                         () -> {
                                             helper.assertTrue(
                                                     room.solved(),
-                                                    "The chord (first, third, fourth) must open the"
-                                                        + " chest");
+                                                    "The chord (first, third, fourth) must open the chest");
                                             room.release();
                                             helper.succeed();
                                         });
@@ -3960,23 +3954,17 @@ public final class DungeonGameTestSuite {
                                                             int started = fanfare(inside).size();
                                                             helper.assertTrue(
                                                                     started > 0,
-                                                                    "Submitting the right answer"
-                                                                        + " must start the fanfare,"
-                                                                        + " with no click on its"
-                                                                        + " chest");
+                                                                    "Submitting the right answer must start the fanfare, with no click on its chest");
                                                             helper.assertTrue(
                                                                     fanfare(nearby).size()
                                                                             == started,
-                                                                    "A player just outside the room"
-                                                                        + " must hear the fanfare"
-                                                                        + " too, heard "
+                                                                    "A player just outside the room must hear the fanfare too, heard "
                                                                             + fanfare(nearby).size()
                                                                             + " of "
                                                                             + started);
                                                             helper.assertTrue(
                                                                     fanfare(outside).isEmpty(),
-                                                                    "A player out of earshot must"
-                                                                        + " hear no fanfare");
+                                                                    "A player out of earshot must hear no fanfare");
                                                             latecomer.setPos(
                                                                     seat.getX() + 0.5,
                                                                     seat.getY(),
@@ -3991,12 +3979,7 @@ public final class DungeonGameTestSuite {
                                                                                                 inside);
                                                                         helper.assertTrue(
                                                                                 heard.size() >= 6,
-                                                                                "The fanfare must"
-                                                                                    + " be a phrase"
-                                                                                    + " of several"
-                                                                                    + " rising"
-                                                                                    + " notes,"
-                                                                                    + " heard "
+                                                                                "The fanfare must be a phrase of several rising notes, heard "
                                                                                         + heard
                                                                                                 .size());
                                                                         helper.assertTrue(
@@ -4004,17 +3987,10 @@ public final class DungeonGameTestSuite {
                                                                                                 .size()
                                                                                         == heard
                                                                                                 .size(),
-                                                                                "Every player in"
-                                                                                    + " earshot"
-                                                                                    + " must hear"
-                                                                                    + " all "
+                                                                                "Every player in earshot must hear all "
                                                                                         + heard
                                                                                                 .size()
-                                                                                        + " notes,"
-                                                                                        + " the player"
-                                                                                        + " just"
-                                                                                        + " outside"
-                                                                                        + " heard "
+                                                                                        + " notes, the player just outside heard "
                                                                                         + fanfare(
                                                                                                         nearby)
                                                                                                 .size());
@@ -4025,9 +4001,7 @@ public final class DungeonGameTestSuite {
                                                                                         == SoundEvents
                                                                                                 .NOTE_BLOCK_PLING
                                                                                                 .value(),
-                                                                                "The fanfare must"
-                                                                                    + " end on the"
-                                                                                    + " pling");
+                                                                                "The fanfare must end on the pling");
                                                                         int previous = -1;
                                                                         for (int i = 0;
                                                                                 i < heard.size();
@@ -4041,13 +4015,7 @@ public final class DungeonGameTestSuite {
                                                                                     note.getSource()
                                                                                             == SoundSource
                                                                                                     .RECORDS,
-                                                                                    "The fanfare"
-                                                                                        + " must"
-                                                                                        + " sound"
-                                                                                        + " on the"
-                                                                                        + " note-block"
-                                                                                        + " channel,"
-                                                                                        + " got "
+                                                                                    "The fanfare must sound on the note-block channel, got "
                                                                                             + note
                                                                                                     .getSource());
                                                                             if (i
@@ -4061,11 +4029,7 @@ public final class DungeonGameTestSuite {
                                                                                                         .value(),
                                                                                         "Note "
                                                                                                 + i
-                                                                                                + " must"
-                                                                                                + " be on"
-                                                                                                + " the bit"
-                                                                                                + " instrument,"
-                                                                                                + " got "
+                                                                                                + " must be on the bit instrument, got "
                                                                                                 + note
                                                                                                         .getSound());
                                                                             }
@@ -4076,15 +4040,9 @@ public final class DungeonGameTestSuite {
                                                                             helper.assertTrue(
                                                                                     pitch
                                                                                             >= previous,
-                                                                                    "The fanfare"
-                                                                                        + " must"
-                                                                                        + " rise,"
-                                                                                        + " never"
-                                                                                        + " fall:"
-                                                                                        + " note "
+                                                                                    "The fanfare must rise, never fall: note "
                                                                                             + pitch
-                                                                                            + " after"
-                                                                                            + " "
+                                                                                            + " after "
                                                                                             + previous);
                                                                             helper.assertTrue(
                                                                                     Math.abs(
@@ -4096,11 +4054,7 @@ public final class DungeonGameTestSuite {
                                                                                             < 1e-4,
                                                                                     "Note "
                                                                                             + i
-                                                                                            + " must"
-                                                                                            + " be a"
-                                                                                            + " note-block"
-                                                                                            + " pitch,"
-                                                                                            + " got "
+                                                                                            + " must be a note-block pitch, got "
                                                                                             + note
                                                                                                     .getPitch());
                                                                             previous = pitch;
@@ -4112,29 +4066,18 @@ public final class DungeonGameTestSuite {
                                                                                         && PuzzleSolveFanfare
                                                                                                         .lengthTicks()
                                                                                                 <= 30,
-                                                                                "The fanfare must"
-                                                                                    + " last about"
-                                                                                    + " a second,"
-                                                                                    + " lasts "
+                                                                                "The fanfare must last about a second, lasts "
                                                                                         + PuzzleSolveFanfare
                                                                                                 .lengthTicks()
                                                                                         + " ticks");
                                                                         helper.assertTrue(
                                                                                 fanfare(outside)
                                                                                         .isEmpty(),
-                                                                                "A player outside"
-                                                                                    + " the room"
-                                                                                    + " must hear"
-                                                                                    + " no fanfare");
+                                                                                "A player outside the room must hear no fanfare");
                                                                         helper.assertTrue(
                                                                                 fanfare(late)
                                                                                         .isEmpty(),
-                                                                                "A player who joins"
-                                                                                    + " the room"
-                                                                                    + " after the"
-                                                                                    + " solve must"
-                                                                                    + " hear no"
-                                                                                    + " fanfare");
+                                                                                "A player who joins the room after the solve must hear no fanfare");
                                                                         // Neither a second solve
                                                                         // nor the opened chest may
                                                                         // replay the fanfare.
@@ -4327,8 +4270,7 @@ public final class DungeonGameTestSuite {
                                                 helper.assertTrue(
                                                         fanfare(inside).isEmpty()
                                                                 && fanfare(nearby).isEmpty(),
-                                                        "A second solve must not replay the"
-                                                            + " fanfare");
+                                                        "A second solve must not replay the fanfare");
                                                 // The answer was submitted before: the chest opens,
                                                 // and neither the opening nor a second solve
                                                 // replays the fanfare.
@@ -4338,16 +4280,13 @@ public final class DungeonGameTestSuite {
                                                                         level,
                                                                         room.chest())
                                                                 != InteractionResult.FAIL,
-                                                        "A submitted puzzle must release its"
-                                                            + " chest");
+                                                        "A submitted puzzle must release its chest");
                                                 helper.runAfterDelay(
                                                         20,
                                                         () -> {
                                                             helper.assertTrue(
                                                                     fanfare(inside).isEmpty(),
-                                                                    "Opening the solved chest must"
-                                                                        + " not replay the"
-                                                                        + " fanfare");
+                                                                    "Opening the solved chest must not replay the fanfare");
                                                             leaveMockPlayers(
                                                                     helper, insider, near, outsider,
                                                                     latecomer);
@@ -4552,8 +4491,7 @@ public final class DungeonGameTestSuite {
         }
         helper.assertTrue(
                 armoured > 0,
-                "A tier 5 spawner must scale the dungeon's armour rolls, none of 100 zombies wore"
-                    + " any");
+                "A tier 5 spawner must scale the dungeon's armour rolls, none of 100 zombies wore any");
         leaveMockPlayers(helper, player);
         helper.succeed();
     }

@@ -956,8 +956,8 @@ public final class ApiGameTests {
                                     structures > 0, "Walls and floors must be the dungeon's");
                             helper.assertTrue(
                                     buildableFluids > 0,
-                                    "A fluid cell outside a puzzle room must accept a block"
-                                        + " (bridging over lava)");
+                                    "A fluid cell outside a puzzle room must accept a block (bridging"
+                                            + " over lava)");
                             handle.forgetBreakable(firstBreakable);
                             helper.assertTrue(
                                     !handle.isBreakable(firstBreakable),

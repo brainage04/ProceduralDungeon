@@ -584,8 +584,7 @@ public final class StagedDungeonGenerationManager {
             pendingPieces += status.pendingPieces();
         }
         ProceduralDungeon.LOGGER.debug(
-                "Staged dungeon generation tick: avg MSPT {}, budget {} ms, used {} ms, placed {}"
-                    + " part(s), jobs {}, pending pieces {}.",
+                "Staged dungeon generation tick: avg MSPT {}, budget {} ms, used {} ms, placed {} part(s), jobs {}, pending pieces {}.",
                 "%.2f".formatted(averageTickNanos() / 1_000_000.0),
                 "%.2f".formatted(budgetNanos / 1_000_000.0),
                 "%.2f".formatted(usedNanos / 1_000_000.0),
