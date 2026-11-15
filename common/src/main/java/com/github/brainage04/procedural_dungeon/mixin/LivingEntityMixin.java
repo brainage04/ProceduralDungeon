@@ -2,6 +2,7 @@ package com.github.brainage04.procedural_dungeon.mixin;
 
 import com.github.brainage04.procedural_dungeon.api.impl.DungeonEvents;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonElites;
+import com.github.brainage04.procedural_dungeon.dungeon.DungeonMobEffects;
 import com.github.brainage04.procedural_dungeon.enchantment.DungeonKillEffects;
 import com.github.brainage04.procedural_dungeon.guardian.DungeonGuardian;
 import com.github.brainage04.procedural_dungeon.guardian.GuardianCombat;
@@ -14,11 +15,27 @@ import net.minecraft.world.entity.Mob;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(LivingEntity.class)
 public class LivingEntityMixin {
+    /**
+     * A mob of a tier past the built tiers hits harder, with its own blows and its projectiles
+     * alike: vanilla's arrow damage does not read the shooter's attack damage attribute
+     * (AbstractArrow.java:716-717), so the scale applies to the hit itself.
+     */
+    @ModifyVariable(
+            method =
+                    "hurtServer(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;F)Z",
+            at = @At("HEAD"),
+            argsOnly = true)
+    private float proceduralDungeon$deepTierDamage(
+            float damage, ServerLevel level, DamageSource source) {
+        return DungeonMobEffects.scaledDamage(source, damage);
+    }
+
     // After NeoForge's cancellable death event, so cancelled deaths trigger nothing.
     @Inject(
             method = "die",

@@ -1,6 +1,7 @@
 package com.github.brainage04.procedural_dungeon.dungeon;
 
 import com.github.brainage04.procedural_dungeon.ProceduralDungeon;
+import com.github.brainage04.procedural_dungeon.api.ProceduralDungeonApi;
 import com.github.brainage04.procedural_dungeon.mixin.LivingEntityAccessor;
 import java.util.EnumMap;
 import java.util.EnumSet;
@@ -86,6 +87,12 @@ public final class DungeonChampions {
     public static final int COOLDOWN_AT_ELITE_TIER = 100;
 
     public static final int COOLDOWN_PER_TIER = 20;
+
+    /**
+     * Ticks each tier past the built tiers takes off a champion's cooldown, down to {@link
+     * #WIND_UP_TICKS}: tier 5's 60 ticks less 5 a tier reaches the wind-up at tier 13.
+     */
+    public static final int COOLDOWN_PER_DEEP_TIER = 5;
 
     /** Knockback resistance a champion gains per tier of its floor. */
     public static final double KNOCKBACK_RESISTANCE_PER_TIER = 0.1;
@@ -335,9 +342,13 @@ public final class DungeonChampions {
 
     /** Ticks a champion at {@code tier} waits between two attacks. */
     public static int cooldownFor(int tier) {
+        int built = Math.min(tier, ProceduralDungeonApi.MAX_BUILT_TIER);
+        int deep = tier - built;
         return Math.max(
                 WIND_UP_TICKS,
-                COOLDOWN_AT_ELITE_TIER - COOLDOWN_PER_TIER * (tier - DungeonMobEffects.ELITE_TIER));
+                COOLDOWN_AT_ELITE_TIER
+                        - COOLDOWN_PER_TIER * (built - DungeonMobEffects.ELITE_TIER)
+                        - COOLDOWN_PER_DEEP_TIER * deep);
     }
 
     /** The colour a champion of {@code type} glows in. */

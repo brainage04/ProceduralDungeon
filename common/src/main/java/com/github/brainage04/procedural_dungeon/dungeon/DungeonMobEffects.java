@@ -1,12 +1,14 @@
 package com.github.brainage04.procedural_dungeon.dungeon;
 
 import com.github.brainage04.procedural_dungeon.ProceduralDungeon;
+import com.github.brainage04.procedural_dungeon.api.ProceduralDungeonApi;
 import com.github.brainage04.procedural_dungeon.mixin.VexAccessor;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -44,17 +46,49 @@ public final class DungeonMobEffects {
 
     public static final double SPEED_AT_TOP_TIER = 0.06;
 
+    /**
+     * Armour a family gains for each tier past {@link ProceduralDungeonApi#MAX_BUILT_TIER}, with no
+     * top of its own: vanilla's armour attribute stops at 30 (Attributes.java:13).
+     */
+    public static final double ARMOUR_PER_DEEP_TIER = 1.0;
+
+    /** Speed a family gains for each tier past the built tiers, up to {@link #MAX_SPEED}. */
+    public static final double SPEED_PER_DEEP_TIER = 0.02;
+
+    /** The most speed a family gains, so a deep floor's undead never outrun a sprinting player. */
+    public static final double MAX_SPEED = 0.12;
+
     /** The tier whose mobs may spawn with their family's effect. */
     public static final int EFFECT_TIER = 4;
 
-    /** The share of a family's mobs that spawn with its effect. */
+    /** The share of a family's mobs that spawn with its effect, up to the built tiers. */
     public static final float EFFECT_CHANCE = 0.1F;
+
+    /** The share the effect chance gains for each tier past the built tiers, up to every mob. */
+    public static final float EFFECT_CHANCE_PER_DEEP_TIER = 0.05F;
+
+    /** The first tier whose Strength effect is level II. */
+    public static final int STRENGTH_II_TIER = 8;
+
+    /**
+     * The share of its base health and of the damage it deals a mob gains for each tier past the
+     * built tiers, with no top (Thomas, 15 Nov 2026: +10% a tier, and keep scaling).
+     */
+    public static final double HEALTH_PER_DEEP_TIER = 0.1;
+
+    public static final double DAMAGE_PER_DEEP_TIER = 0.1;
 
     /** The first tier whose mobs may spawn as an elite. */
     public static final int ELITE_TIER = 3;
 
-    /** One mob in this many spawns is an elite, from {@link #ELITE_TIER}. */
+    /** One mob in this many spawns is an elite, from {@link #ELITE_TIER} to the built tiers. */
     public static final int ELITE_ONE_IN = 12;
+
+    /** One mob in this many is an elite on the first tier past the built tiers. */
+    public static final int ELITE_ONE_IN_PAST_BUILT = 10;
+
+    /** The rarest an elite gets past the built tiers: one mob in this many. */
+    public static final int MIN_ELITE_ONE_IN = 4;
 
     /** The tag an elite carries: its theme, tier and spawner as {@code theme|tier|spawner}. */
     public static final String ELITE_TAG_PREFIX = ProceduralDungeon.MOD_ID + ".dungeon_elite=";
@@ -67,7 +101,8 @@ public final class DungeonMobEffects {
 
     /**
      * The tag a summoner (an evoker) carries with its floor's tier, so the vexes it summons can
-     * take the tier's mark, and that each such vex carries so it keeps the mark once.
+     * take the tier's mark, and that each such vex carries so it keeps the mark once. Every mob
+     * past the built tiers carries it too, for the damage it deals ({@link #scaledDamage}).
      */
     public static final String TIER_TAG_PREFIX = ProceduralDungeon.MOD_ID + ".dungeon_tier=";
 
@@ -82,6 +117,7 @@ public final class DungeonMobEffects {
 
     private static final Identifier ARMOUR_ID = ProceduralDungeon.of("dungeon_armour");
     private static final Identifier SPEED_ID = ProceduralDungeon.of("dungeon_speed");
+    private static final Identifier HEALTH_ID = ProceduralDungeon.of("dungeon_health");
 
     /** The undead: zombies and skeletons of every kind, which wear armour and move faster. */
     private static final Set<EntityType<?>> UNDEAD =
@@ -122,29 +158,31 @@ public final class DungeonMobEffects {
     /**
      * Applies {@code tier}'s mark to a mob a dungeon spawner has just finalized. A spawner that
      * names a {@code theme} also rolls elites from tier 3; one that names none (a test's, or a
-     * caller's own) rolls none.
+     * caller's own) rolls none. A mob past the built tiers carries its tier, so the damage it deals
+     * scales with it ({@link #scaledDamage}).
      */
     public static void apply(Mob mob, int tier, DungeonTheme theme, BlockPos spawner) {
         if (tier < 1) {
             return;
         }
-        if (theme != null && tier >= ELITE_TIER && eliteRoll(mob) == 0) {
+        if (theme != null && tier >= ELITE_TIER && eliteChanceRoll(mob, eliteOneIn(tier)) == 0) {
             makeElite(mob, tier, theme, spawner);
         }
-        if (SUMMONERS.contains(mob.getType())) {
+        if (SUMMONERS.contains(mob.getType()) || tier > ProceduralDungeonApi.MAX_BUILT_TIER) {
             mob.addTag(TIER_TAG_PREFIX + tier);
         }
         if (UNDEAD.contains(mob.getType())) {
             addArmour(mob, armourFor(tier));
             addSpeed(mob, speedFor(tier));
         }
-        if (tier >= EFFECT_TIER && roll(mob) < EFFECT_CHANCE) {
+        if (tier >= EFFECT_TIER && roll(mob) < effectChance(tier)) {
             if (SKELETONS.contains(mob.getType()) || SPIDERS.contains(mob.getType())) {
-                addEffect(mob, MobEffects.SPEED);
+                addEffect(mob, MobEffects.SPEED, 0);
             } else if (ZOMBIES.contains(mob.getType()) || mob.getType() == EntityTypes.BLAZE) {
-                addEffect(mob, MobEffects.STRENGTH);
+                addEffect(mob, MobEffects.STRENGTH, strengthAmplifier(tier));
             }
         }
+        addHealth(mob, healthFor(tier));
     }
 
     /**
@@ -163,9 +201,10 @@ public final class DungeonMobEffects {
         }
         vex.addTag(TIER_TAG_PREFIX + tier);
         addArmour(vex, armourFor(tier));
-        if (tier >= EFFECT_TIER && roll(vex) < EFFECT_CHANCE) {
-            addEffect(vex, MobEffects.STRENGTH);
+        if (tier >= EFFECT_TIER && roll(vex) < effectChance(tier)) {
+            addEffect(vex, MobEffects.STRENGTH, strengthAmplifier(tier));
         }
+        addHealth(vex, healthFor(tier));
         VexAccessor life = (VexAccessor) vex;
         life.proceduralDungeon$setLimitedLifeTicks(
                 vexLifeFor(life.proceduralDungeon$limitedLifeTicks(), tier));
@@ -206,6 +245,9 @@ public final class DungeonMobEffects {
 
     /** The armour a family's mobs wear at {@code tier}. */
     public static double armourFor(int tier) {
+        if (tier > ProceduralDungeonApi.MAX_BUILT_TIER) {
+            return ARMOUR_AT_TOP_TIER + ARMOUR_PER_DEEP_TIER * deepTiers(tier);
+        }
         if (tier >= TOP_TIER) {
             return ARMOUR_AT_TOP_TIER;
         }
@@ -214,10 +256,61 @@ public final class DungeonMobEffects {
 
     /** The share of its base speed a family's mobs gain at {@code tier}. */
     public static double speedFor(int tier) {
+        if (tier > ProceduralDungeonApi.MAX_BUILT_TIER) {
+            return Math.min(MAX_SPEED, SPEED_AT_TOP_TIER + SPEED_PER_DEEP_TIER * deepTiers(tier));
+        }
         if (tier >= TOP_TIER) {
             return SPEED_AT_TOP_TIER;
         }
         return tier >= TRAIT_TIER ? SPEED_AT_TRAIT_TIER : 0.0;
+    }
+
+    /** The share of a family's mobs at {@code tier} that spawn with its effect. */
+    public static float effectChance(int tier) {
+        if (tier < EFFECT_TIER) {
+            return 0.0F;
+        }
+        return Math.min(1.0F, EFFECT_CHANCE + EFFECT_CHANCE_PER_DEEP_TIER * deepTiers(tier));
+    }
+
+    /** The amplifier of the Strength a mob at {@code tier} spawns with: I, then II. */
+    public static int strengthAmplifier(int tier) {
+        return tier >= STRENGTH_II_TIER ? 1 : 0;
+    }
+
+    /** The share of its base health a mob at {@code tier} gains. */
+    public static double healthFor(int tier) {
+        return HEALTH_PER_DEEP_TIER * deepTiers(tier);
+    }
+
+    /**
+     * One mob in this many at {@code tier} is an elite, from {@link #ELITE_TIER}: {@link
+     * #ELITE_ONE_IN} up to the built tiers, {@link #ELITE_ONE_IN_PAST_BUILT} on the first tier past
+     * them and one fewer each tier after, down to {@link #MIN_ELITE_ONE_IN}.
+     */
+    public static int eliteOneIn(int tier) {
+        int deep = deepTiers(tier);
+        return deep == 0
+                ? ELITE_ONE_IN
+                : Math.max(MIN_ELITE_ONE_IN, ELITE_ONE_IN_PAST_BUILT + 1 - deep);
+    }
+
+    /**
+     * The damage a hit from {@code source} deals once its attacker's tier is counted: a mob marked
+     * with a tier past the built tiers, directly or through its projectile, hits {@link
+     * #DAMAGE_PER_DEEP_TIER} harder for each such tier. Everything else hits as it would.
+     */
+    public static float scaledDamage(DamageSource source, float damage) {
+        if (!(source.getEntity() instanceof Mob mob)) {
+            return damage;
+        }
+        int deep = deepTiers(tierOf(mob));
+        return deep == 0 ? damage : (float) (damage * (1.0 + DAMAGE_PER_DEEP_TIER * deep));
+    }
+
+    /** How many tiers {@code tier} is past the deepest built tier. */
+    private static int deepTiers(int tier) {
+        return Math.max(0, tier - ProceduralDungeonApi.MAX_BUILT_TIER);
     }
 
     private static void addArmour(Mob mob, double armour) {
@@ -239,8 +332,24 @@ public final class DungeonMobEffects {
                         SPEED_ID, speed, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
     }
 
+    private static void addHealth(Mob mob, double share) {
+        AttributeInstance instance = mob.getAttribute(Attributes.MAX_HEALTH);
+        if (share <= 0.0 || instance == null) {
+            return;
+        }
+        instance.addOrReplacePermanentModifier(
+                new AttributeModifier(
+                        HEALTH_ID, share, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+        mob.setHealth(mob.getMaxHealth());
+    }
+
     private static void addEffect(Mob mob, Holder<MobEffect> effect) {
-        mob.addEffect(new MobEffectInstance(effect, MobEffectInstance.INFINITE_DURATION, 0));
+        addEffect(mob, effect, 0);
+    }
+
+    private static void addEffect(Mob mob, Holder<MobEffect> effect, int amplifier) {
+        mob.addEffect(
+                new MobEffectInstance(effect, MobEffectInstance.INFINITE_DURATION, amplifier));
     }
 
     /** Whether {@code mob} is an elite, from the tag {@link #makeElite} gives it. */
@@ -301,9 +410,9 @@ public final class DungeonMobEffects {
         return RandomSource.create(seed(mob) * 31L + 7L).nextInt(sides);
     }
 
-    /** Whether the mob's own UUID makes it an elite. */
-    private static int eliteRoll(Mob mob) {
-        return RandomSource.create(seed(mob) * 17L + 3L).nextInt(ELITE_ONE_IN);
+    /** Whether the mob's own UUID makes it an elite: 0 for one mob in {@code oneIn}. */
+    private static int eliteChanceRoll(Mob mob, int oneIn) {
+        return RandomSource.create(seed(mob) * 17L + 3L).nextInt(oneIn);
     }
 
     private static long seed(Mob mob) {

@@ -8,12 +8,14 @@ import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -42,6 +44,12 @@ public enum DungeonGuardian {
      * strength (a shockwave's damage, an enrage) scales with the dungeon it guards.
      */
     public static final String TIER_TAG_PREFIX = ProceduralDungeon.MOD_ID + ".guardian_tier=";
+
+    /** Attack damage a guardian gains for each tier past the deepest built tier. */
+    public static final double ATTACK_PER_DEEP_TIER = 1.0;
+
+    private static final Identifier DEEP_ATTACK_ID =
+            ProceduralDungeon.of("guardian_deep_tier_attack");
 
     private final String name;
     private final EntityType<? extends Mob> type;
@@ -113,6 +121,21 @@ public enum DungeonGuardian {
     }
 
     /**
+     * The attack damage a guardian of {@code tier} gains over the deepest built tier's: {@link
+     * #ATTACK_PER_DEEP_TIER} a tier, in place of a better sword than netherite.
+     */
+    public static double attackBonus(int tier) {
+        return ATTACK_PER_DEEP_TIER * Math.max(0, tier - DungeonTier.values().length);
+    }
+
+    /** The attack bonus {@code guardian} carries from its tier, or 0. */
+    public static double attackBonus(Mob guardian) {
+        AttributeInstance damage = guardian.getAttribute(Attributes.ATTACK_DAMAGE);
+        AttributeModifier modifier = damage == null ? null : damage.getModifier(DEEP_ATTACK_ID);
+        return modifier == null ? 0.0 : modifier.amount();
+    }
+
+    /**
      * Spawns the guardian standing on {@code pos}, facing the room entrance (template north).
      *
      * @return the spawned guardian, or empty if its entity type could not be created
@@ -137,6 +160,14 @@ public enum DungeonGuardian {
         AttributeInstance maxHealth = mob.getAttribute(Attributes.MAX_HEALTH);
         if (maxHealth != null) {
             maxHealth.setBaseValue(maxHealth(tierNumber));
+        }
+        AttributeInstance attack = mob.getAttribute(Attributes.ATTACK_DAMAGE);
+        if (attack != null && attackBonus(tierNumber) > 0.0) {
+            attack.addOrReplacePermanentModifier(
+                    new AttributeModifier(
+                            DEEP_ATTACK_ID,
+                            attackBonus(tierNumber),
+                            AttributeModifier.Operation.ADD_VALUE));
         }
         AttributeInstance resistance = mob.getAttribute(Attributes.KNOCKBACK_RESISTANCE);
         if (resistance != null) {

@@ -26,6 +26,12 @@ import net.minecraft.world.level.SpawnData;
  * vanilla weapon, armour and enchantments.
  */
 public final class DungeonSpawners {
+    /** The share of the built tier's spawn delays each tier past it takes off. */
+    public static final double DELAY_CUT_PER_DEEP_TIER = 0.05;
+
+    /** The shortest a deep spawner's delays get, as a share of the built tier's: half. */
+    public static final double MIN_DELAY_SCALE = 0.5;
+
     private DungeonSpawners() {}
 
     /**
@@ -125,13 +131,25 @@ public final class DungeonSpawners {
         nbt.putInt("RequiredPlayerRange", spec.spawnerRequiredPlayerRange);
         nbt.putInt("SpawnCount", spec.spawnerSpawnCount);
         nbt.put("SpawnData", spawnData(entity, tier, theme));
-        nbt.putInt("MaxSpawnDelay", spec.spawnerMaxSpawnDelay);
+        double delayScale = delayScale(tier);
+        nbt.putInt("MaxSpawnDelay", (int) Math.round(spec.spawnerMaxSpawnDelay * delayScale));
         nbt.putString("id", "minecraft:mob_spawner");
         nbt.putInt("SpawnRange", spec.spawnerSpawnRange);
         nbt.putInt("Delay", 0);
-        nbt.putInt("MinSpawnDelay", spec.spawnerMinSpawnDelay);
+        nbt.putInt("MinSpawnDelay", (int) Math.round(spec.spawnerMinSpawnDelay * delayScale));
         nbt.put("SpawnPotentials", new ListTag());
         return nbt;
+    }
+
+    /**
+     * The share of the deepest built tier's spawn delays a spawner of {@code tier} waits: {@link
+     * #DELAY_CUT_PER_DEEP_TIER} less for each tier past it, down to {@link #MIN_DELAY_SCALE}. The
+     * spawn count and mob caps stay the built tier's, so a deep room refills faster but never holds
+     * more mobs.
+     */
+    public static double delayScale(int tier) {
+        int deep = Math.max(0, tier - DungeonTier.values().length);
+        return Math.max(MIN_DELAY_SCALE, 1.0 - DELAY_CUT_PER_DEEP_TIER * deep);
     }
 
     /**

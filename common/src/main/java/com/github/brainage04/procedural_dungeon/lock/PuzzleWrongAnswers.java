@@ -1,6 +1,7 @@
 package com.github.brainage04.procedural_dungeon.lock;
 
 import com.github.brainage04.procedural_dungeon.ProceduralDungeon;
+import com.github.brainage04.procedural_dungeon.api.ProceduralDungeonApi;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonMobEffects;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonMobTiers;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
@@ -114,18 +115,20 @@ public final class PuzzleWrongAnswers {
 
     /**
      * The number of mobs a wrong answer sends at {@code tier}: two per tier, so two at tier 1 and
-     * ten at tier 5.
+     * ten at tier 5, and ten past it. A deeper room's wave mobs are stronger instead ({@link
+     * DungeonMobEffects#apply}), so the mobs live in a room, and its tick cost, stay tier 5's.
      */
     public static int waveSize(int tier) {
-        return 2 * tier;
+        return 2 * Math.min(tier, ProceduralDungeonApi.MAX_BUILT_TIER);
     }
 
     /**
      * The Strength level every wave mob of {@code tier} wakes with: none below {@link
-     * #STRENGTH_TIER}, then one level per tier (I at tier 3, III at tier 5).
+     * #STRENGTH_TIER}, then one level per tier (I at tier 3, III at tier 5), and III past it, as
+     * each level adds 3 damage (MobEffects.java:41-44) on top of a deep mob's own damage scaling.
      */
     public static int strength(int tier) {
-        return Math.max(0, tier - STRENGTH_TIER + 1);
+        return Math.max(0, Math.min(tier, ProceduralDungeonApi.MAX_BUILT_TIER) - STRENGTH_TIER + 1);
     }
 
     /** The most wave mobs a room of {@code tier} may hold at once: two waves' worth. */
