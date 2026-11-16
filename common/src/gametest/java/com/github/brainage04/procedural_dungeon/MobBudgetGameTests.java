@@ -192,6 +192,34 @@ public final class MobBudgetGameTests {
                 "Tier 5's armour and speed stay 2 and 0.06, got %s and %s"
                         .formatted(DungeonMobEffects.armourFor(5), DungeonMobEffects.speedFor(5)));
 
+        // A tier's crowd is today's plus one, at every tier of 1-5: no tier may lose mobs, and none
+        // may gain more than the "a little" the owner asked for. These are the values before the
+        // budget, and the room and area caps are their own ladders rather than the spawner's.
+        int[][] today = {
+            {0, 4, 8, 10, 0},
+            {0, 8, 10, 12, 0},
+            {0, 12, 12, 14, 0},
+            {0, 16, 14, 16, 0},
+            {0, 20, 16, 18, 0},
+        };
+        for (int tier = 1; tier <= 5; tier++) {
+            int[] before = today[tier - 1];
+            int near = DungeonTier.countValue(tier, t -> t.spawnerMaxNearbyEntities);
+            int room = DungeonTier.countValue(tier, t -> t.spawnerRoomMobCap);
+            int area = DungeonTier.countValue(tier, t -> t.spawnerAreaMobCap);
+            helper.assertTrue(
+                    near == before[1] + 1 && room == before[2] + 1 && area == before[3] + 1,
+                    "A tier %d crowd must be today's plus one: %d/%d/%d, got %d/%d/%d"
+                            .formatted(
+                                    tier,
+                                    before[1] + 1,
+                                    before[2] + 1,
+                                    before[3] + 1,
+                                    near,
+                                    room,
+                                    area));
+        }
+
         ServerLevel level = helper.getLevel();
         BlockPos spawner = DungeonGameTestSuite.darkSpawnerRoom(level, helper);
         ServerPlayer player = DungeonGameTestSuite.joinMockPlayer(helper, spawner.offset(1, 0, 0));
