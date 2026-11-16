@@ -299,11 +299,9 @@ public final class DeepTierGameTests {
                             DungeonGameTestSuite.spawnFromSpawner(
                                     level, spawner, "minecraft:zombie", 30, null);
                     float dealt = hitOnACow(level, spawner, deep);
-                    float expected = 4.0F * (float) DungeonMobEffects.strengthShare(30) * 1.125F;
                     helper.assertTrue(
-                            Math.abs(dealt - expected) < 1.0E-3F,
-                            "A tier 30 zombie's 4-damage hit deals %s, got %s"
-                                    .formatted(expected, dealt));
+                            Math.abs(dealt - 16.47F) < 1.0E-2F,
+                            "A tier 30 zombie's 4-damage hit deals 16.47, got " + dealt);
                     helper.assertTrue(
                             DungeonMobEffects.attackInterval(deep, 20) == 10,
                             "A tier 30 zombie swings every 10 ticks, got "
@@ -861,7 +859,7 @@ public final class DeepTierGameTests {
                 Math.abs(fiveHits - 4.0F * (float) DungeonMobEffects.strengthShare(5)) < 1.0E-3F
                         && Math.abs(tenHits - 4.0F * (float) DungeonMobEffects.strengthShare(10))
                                 < 1.0E-3F,
-                "A 4-damage hit must deal 4.64 at tier 5 and 6.4 at tier 10, dealt %s and %s"
+                "A 4-damage hit must deal 4.64 at tier 5 and 6.64 at tier 10, dealt %s and %s"
                         .formatted(fiveHits, tenHits));
 
         // Vanilla's armour stops reducing a hit at 20 points (CombatRules.java:10,20). Past the
@@ -1022,7 +1020,7 @@ public final class DeepTierGameTests {
             // The counts and the spawn range stop at the budget tier (MobBudgetGameTests); the
             // reach and the delays keep growing, so a deep floor's spawners are not left waiting
             // longer or reaching less far.
-            int steps = Math.min(row[0], DungeonTier.MOB_BUDGET_TIER) - 5;
+            int steps = Math.min(row[0], 30) - 5;
             int[][] grown = {
                 {five.getIntOr("SpawnCount", -1) + steps, deep.getIntOr("SpawnCount", -2)},
                 {

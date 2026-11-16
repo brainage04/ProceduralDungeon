@@ -119,8 +119,6 @@ public final class DungeonMobEffects {
      */
     public static final double HEALTH_PER_DEEP_TIER = 0.1;
 
-    public static final double DAMAGE_PER_DEEP_TIER = 0.1;
-
     /** The first tier whose mobs may spawn as an elite. */
     public static final int ELITE_TIER = 3;
 
@@ -143,9 +141,9 @@ public final class DungeonMobEffects {
     public static final double ELITE_ARMOUR = 2.0;
 
     /**
-     * The tag a summoner (an evoker) carries with its floor's tier, so the vexes it summons can
-     * take the tier's mark, and that each such vex carries so it keeps the mark once. Every mob
-     * past the built tiers carries it too, for the damage it deals ({@link #scaledDamage}).
+     * The tag every dungeon mob carries with its floor's tier: {@link #scaledDamage} reads it for
+     * the damage the mob deals, {@link #chaseModifier} and {@link #attackInterval} for its body,
+     * and a summoned vex takes its summoner's tier from it once.
      */
     public static final String TIER_TAG_PREFIX = ProceduralDungeon.MOD_ID + ".dungeon_tier=";
 
@@ -194,9 +192,6 @@ public final class DungeonMobEffects {
 
     private static final Set<EntityType<?>> SPIDERS =
             Set.of(EntityTypes.SPIDER, EntityTypes.CAVE_SPIDER);
-
-    /** Mobs that summon others, which keep their floor's tier for what they summon. */
-    private static final Set<EntityType<?>> SUMMONERS = Set.of(EntityTypes.EVOKER);
 
     private DungeonMobEffects() {}
 
@@ -405,8 +400,8 @@ public final class DungeonMobEffects {
      * tier as before, and past {@link DungeonTier#MOB_BUDGET_TIER}, where the crowd stops growing,
      * that gain is multiplied by the count curve the crowd would have followed ({@link
      * DungeonTier#crowdGrowth}), so a floor keeps getting harder after its crowd stops growing.
-     * Tier 100 asks for 29.66 times a vanilla mob's health and damage against today's 10.5, and
-     * tier 150 for 65.37.
+     * Tier 100 asks for 29.94 times a vanilla mob's health and damage against 10.5 before the
+     * budget, and tier 150 for 66.1.
      */
     public static double strengthShare(int tier) {
         int built = Math.min(tier, ProceduralDungeonApi.MAX_BUILT_TIER);
@@ -459,7 +454,11 @@ public final class DungeonMobEffects {
      * whatever its source.
      */
     public static float damageTakenScale(Mob mob) {
-        if (!mob.entityTags().contains(DungeonGuardian.TAG) && tierTag(mob) == 0) {
+        // Only a guardian and a mob past the built tiers can ask for more health than vanilla
+        // allows:
+        // tiers 1-5 ask for at most 16% over a vanity body's own value. Reading the modifiers costs
+        // three set copies (AttributeInstance.java:57-59), so they are not read for those.
+        if (!mob.entityTags().contains(DungeonGuardian.TAG) && deepTiers(tierTag(mob)) == 0) {
             return 1.0F;
         }
         double scale = 1.0;

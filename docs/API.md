@@ -78,7 +78,7 @@ A boss also gets a boss bar with its name and health, which only the players sta
 ## Stopping, reusing and cleaning up
 
 - `dungeon.cancel()` stops placing and releases the build's tickets. Placed blocks, locks and guardians stay.
-- `ProceduralDungeonApi.forget(level, box)` drops everything Procedural Dungeon keeps inside the box: builds, placement markers, lock, puzzle and key records, and its tagged entities (guardians, puzzle frames) in loaded chunks. Blocks stay, so clear or reuse the area afterwards.
+- `ProceduralDungeonApi.forget(level, box)` drops everything Procedural Dungeon keeps inside the box: builds, placement markers, lock, puzzle and key records, and its tagged entities in loaded chunks, which is every guardian, puzzle frame and mob one of its spawners made, at any tier. Blocks stay, so clear or reuse the area afterwards.
 - `ProceduralDungeonApi.reset(dungeon)` builds the same plan in the same place again under a new id with the same options: it forgets the old bounds and re-places every piece, which refills chests, relocks doors and respawns guardians. It costs a placement pass, not a compile.
 
 For an arena in a shared dimension, also clear the area's blocks, items, arrows and XP orbs, and its scheduled block and fluid ticks (`level.getBlockTicks().clearArea(box)`, `level.getFluidTicks().clearArea(box)`). A dimension that is deleted after each match needs none of this.

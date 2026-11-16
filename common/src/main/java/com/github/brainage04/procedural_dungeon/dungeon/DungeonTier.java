@@ -70,11 +70,12 @@ public enum DungeonTier {
      *
      * <p>Measured with Skyport Minigames' {@code DungeonDeepTickBenchmark}, which builds a floor
      * with this jar and holds four players on it, on a boat.dev large sandbox with nothing else in
-     * its slots: a 20-room floor, 400 ticks after 200 warm ticks. With the counts unbounded, tier 5
-     * held 15 mobs at 0.84 ms a tick, tier 30 240 at 7.54 ms, tier 50 420 at 48.53 ms, tier 100
-     * 1,019 at 441.71 ms and tier 150 792 at 1,189.63 ms. Tier 30 is the last tier at a small
-     * fraction of the 50 ms a 20 TPS server has, and its 7.54 ms leaves most of that budget for the
-     * strength the deeper tiers add, so the count stops there.
+     * its slots: a 20-room floor, 400 ticks after 200 warm ticks. Its javadoc carries the command
+     * that reproduces the run. With the counts unbounded, tier 5 held 15 mobs at 0.84 ms a tick,
+     * tier 30 240 at 7.54 ms, tier 50 420 at 48.53 ms, tier 100 1,019 at 441.71 ms and tier 150 792
+     * at 1,189.63 ms. Tier 30 is the last tier at a small fraction of the 50 ms a 20 TPS server
+     * has, and its 7.54 ms leaves most of that budget for the strength the deeper tiers add, so the
+     * count stops there.
      *
      * <p>Most of the cost past tier 30 turned out to be the spawn range rather than the crowd:
      * vanilla scans a box of {@code (2 * SpawnRange + 1)^3} around a spawner for every mob it
@@ -82,6 +83,14 @@ public enum DungeonTier {
      * with them capped the same bands cost 0.87, 4.12, 5.93, 5.63 and 4.74 ms.
      */
     public static final int MOB_BUDGET_TIER = 30;
+
+    /**
+     * The area cap at {@link #MOB_BUDGET_TIER} and the step the count curve takes a tier there,
+     * read once: {@link #crowdGrowth} runs on the per-hit path of every deep mob.
+     */
+    private static int crowdBudget;
+
+    private static int crowdStep;
 
     static {
         JsonArray tiers = DungeonSpecLoader.load("tiers.json").getAsJsonArray("tiers");
@@ -94,6 +103,10 @@ public enum DungeonTier {
             DungeonTier tier = getById(spec.get("id").getAsInt());
             tier.load(spec);
         }
+        crowdStep =
+                values()[values().length - 1].spawnerAreaMobCap
+                        - values()[values().length - 2].spawnerAreaMobCap;
+        crowdBudget = spawnerValue(MOB_BUDGET_TIER, t -> t.spawnerAreaMobCap);
     }
 
     /**
@@ -124,11 +137,12 @@ public enum DungeonTier {
     /**
      * How many times the crowd a tier would have had with no budget, over the crowd {@link
      * #MOB_BUDGET_TIER} holds, by the area cap's own curve: 1 up to the budget tier, then two mobs
-     * a tier. 1.57 at tier 50, 3.0 at tier 100 and 4.43 at tier 150.
+     * a tier, and no more once the curve reaches what a spawner's short holds. 1.58 at tier 50,
+     * 3.03 at tier 100 and 4.48 at tier 150.
      *
      * <p>This is the count PD itself sets, the only count curve it has, not the crowd a floor
      * really reaches: a floor holds a spawner or several per room, each with its own area, so a
-     * measured 20-room floor at tier 100 held 1,019 mobs against this cap of 70. A floor past the
+     * measured 20-room floor at tier 100 held 1,019 mobs against this cap of 69. A floor past the
      * budget puts this share into its mobs' health and damage ({@link
      * DungeonMobEffects#strengthShare}), so the growth the crowd used to carry still arrives.
      */
@@ -136,13 +150,11 @@ public enum DungeonTier {
         if (tier <= MOB_BUDGET_TIER) {
             return 1.0;
         }
-        int[] caps = new int[values().length];
-        for (DungeonTier each : values()) {
-            caps[each.ordinal()] = each.spawnerAreaMobCap;
-        }
-        long step = caps[caps.length - 1] - caps[caps.length - 2];
-        long budget = spawnerValue(MOB_BUDGET_TIER, t -> t.spawnerAreaMobCap);
-        return (budget + step * (tier - MOB_BUDGET_TIER)) / (double) budget;
+        long budget = crowdBudget;
+        long grown = budget + (long) crowdStep * (tier - MOB_BUDGET_TIER);
+        // The crowd itself cannot grow past what a spawner's short can hold
+        // (BaseSpawner.java:230-233).
+        return Math.min(grown, Short.MAX_VALUE) / (double) budget;
     }
 
     private static DungeonTier getById(int id) {

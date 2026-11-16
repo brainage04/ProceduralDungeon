@@ -1,5 +1,6 @@
 package com.github.brainage04.procedural_dungeon;
 
+import com.github.brainage04.procedural_dungeon.api.ProceduralDungeonApi;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonMobEffects;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonSpawners;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
@@ -18,16 +19,15 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.cow.Cow;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 /**
  * The mob budget (A-1047, Thomas 16 Nov 2026: grow the count a little, stop it before a floor takes
- * the server under 20 TPS, and put every later tier into the mobs' strength).
+ * the server under 20 TPS, and put every later tier into the mobs' strength). The tier and the
+ * measurement behind it are {@link DungeonTier#MOB_BUDGET_TIER}'s.
  *
- * <p>{@link DungeonTier#MOB_BUDGET_TIER} is 30, measured with the deep-tick benchmark: a 20-room
- * floor at tier 30 costs 7.54 ms a tick, and at tier 50, where its crowd reaches 48.5 ms, it
- * already sits at the 50 ms a 20 TPS server has. Every count a floor's crowd comes from stops at
- * the budget tier, and every tier past it multiplies the mobs' health and damage by that tier's own
- * {@link DungeonTier#crowdGrowth}.
+ * <p>Every count a floor's crowd comes from stops at the budget tier, and every tier past it
+ * multiplies the mobs' health and damage by that tier's own {@link DungeonTier#crowdGrowth}.
  */
 public final class MobBudgetGameTests {
     private MobBudgetGameTests() {}
@@ -42,7 +42,10 @@ public final class MobBudgetGameTests {
                         MobBudgetGameTests::mobStrengthKeepsGrowingPastTheBudgetTier),
                 new DungeonGameTestSuite.TestCase(
                         "tiers_one_to_five_gain_a_little_strength",
-                        MobBudgetGameTests::tiersOneToFiveGainALittleStrength));
+                        MobBudgetGameTests::tiersOneToFiveGainALittleStrength),
+                new DungeonGameTestSuite.TestCase(
+                        "forget_drops_a_tier_one_spawner_mob_too",
+                        MobBudgetGameTests::forgetDropsATierOneSpawnerMobToo));
     }
 
     /**
@@ -98,12 +101,11 @@ public final class MobBudgetGameTests {
                             .formatted(tier, budget, budgetCap, budgetWave, cap, wave));
         }
         // The budget tier's own crowd is still the curve's: 60 mobs a wave, 120 live, and an area
-        // cap 50 past tier 5's, which is the count that stops.
+        // cap 50 past tier 5's 19, which is the count that stops.
         helper.assertTrue(
                 PuzzleWrongAnswers.waveSize(budget) == 60
                         && PuzzleWrongAnswers.maxLive(budget) == 120
-                        && DungeonTier.countValue(budget, t -> t.spawnerAreaMobCap)
-                                == DungeonTier.spawnerValue(budget, t -> t.spawnerAreaMobCap),
+                        && DungeonTier.countValue(budget, t -> t.spawnerAreaMobCap) == 69,
                 "Tier 30 keeps its own crowd: %d a wave, %d live, area cap %d"
                         .formatted(
                                 PuzzleWrongAnswers.waveSize(budget),
@@ -132,13 +134,15 @@ public final class MobBudgetGameTests {
                             .formatted(tier, DungeonMobEffects.healthFor(tier), share - 1.0));
             last = share;
         }
-        // Tier 100: 9.5 deep steps of 10% on the count curve's 3.0, so 29.66 times a vanilla mob's
-        // health and damage; tier 150 asks 65.4 times.
+        // Tier 100: 9.5 deep steps of 10% on the count curve's 3.03, so 29.94 times a vanilla mob's
+        // health and damage; tier 150 asks 66.1 times.
         helper.assertTrue(
-                Math.abs(DungeonMobEffects.strengthShare(100) - 29.66) < 0.01
-                        && Math.abs(DungeonMobEffects.strengthShare(150) - 65.37) < 0.01,
-                "Tier 100 must ask 29.66 times a vanilla mob's strength and tier 150 65.37, got %s"
-                        .formatted(DungeonMobEffects.strengthShare(100)));
+                Math.abs(DungeonMobEffects.strengthShare(100) - 29.94) < 0.01
+                        && Math.abs(DungeonMobEffects.strengthShare(150) - 66.1) < 0.01,
+                "Tier 100 must ask 29.94 times a vanilla mob's strength and tier 150 66.1, got %s, %s"
+                        .formatted(
+                                DungeonMobEffects.strengthShare(100),
+                                DungeonMobEffects.strengthShare(150)));
 
         ServerLevel level = helper.getLevel();
         BlockPos spawner = DungeonGameTestSuite.darkSpawnerRoom(level, helper);
@@ -206,6 +210,39 @@ public final class MobBudgetGameTests {
                     helper.assertTrue(
                             Math.abs(dealt - 4.0F * 1.16F) < 0.01F,
                             "A tier 5 zombie's 4-damage hit must deal 4.64, got " + dealt);
+                    DungeonGameTestSuite.leaveMockPlayers(helper, player);
+                    helper.succeed();
+                });
+    }
+
+    /**
+     * Every dungeon mob carries its tier tag, so {@code ProceduralDungeonApi.forget} drops a tier-1
+     * spawner mob as it drops a guardian: the tag is what its predicate reads, and before the
+     * budget change only summoners and mobs past the built tiers carried one.
+     */
+    public static void forgetDropsATierOneSpawnerMobToo(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos spawner = DungeonGameTestSuite.darkSpawnerRoom(level, helper);
+        ServerPlayer player = DungeonGameTestSuite.joinMockPlayer(helper, spawner.offset(1, 0, 0));
+        DungeonGameTestSuite.whenSpawnerTicks(
+                helper,
+                level,
+                spawner,
+                () -> {
+                    Mob shallow =
+                            DungeonGameTestSuite.spawnFromSpawner(
+                                    level, spawner, "minecraft:zombie", 1, null);
+                    helper.assertTrue(
+                            DungeonMobEffects.tierOf(shallow) == 1,
+                            "A tier 1 mob carries its tier, got "
+                                    + DungeonMobEffects.tierOf(shallow));
+                    BlockPos at = shallow.blockPosition();
+                    ProceduralDungeonApi.forget(
+                            level,
+                            BoundingBox.fromCorners(at.offset(-8, -8, -8), at.offset(8, 8, 8)));
+                    helper.assertTrue(
+                            shallow.isRemoved(),
+                            "forget must drop the tier 1 spawner mob it tagged");
                     DungeonGameTestSuite.leaveMockPlayers(helper, player);
                     helper.succeed();
                 });
