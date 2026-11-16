@@ -259,6 +259,21 @@ public final class ProceduralDungeonGameTest {
         DeepTierGameTests.deepTierBossChestsRollStrongerRelicsAndLongerFeasts(helper);
     }
 
+    @GameTest(maxTicks = 6000)
+    public void deepTierStrengthStartsAtTierFive(GameTestHelper helper) {
+        DeepTierGameTests.deepTierStrengthStartsAtTierFive(helper);
+    }
+
+    @GameTest
+    public void deepTierRoomTargetPassesOneHundred(GameTestHelper helper) {
+        DeepTierGameTests.deepTierRoomTargetPassesOneHundred(helper);
+    }
+
+    @GameTest(maxTicks = 6000)
+    public void deepTierScalingHasNoCaps(GameTestHelper helper) {
+        DeepTierGameTests.deepTierScalingHasNoCaps(helper);
+    }
+
     @GameTest(maxTicks = 460)
     public void corneredGuardianCanStillHitBack(GameTestHelper helper) {
         DungeonGameTestSuite.corneredGuardianCanStillHitBack(helper);

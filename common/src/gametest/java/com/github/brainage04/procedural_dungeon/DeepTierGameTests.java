@@ -1,6 +1,9 @@
 package com.github.brainage04.procedural_dungeon;
 
+import com.github.brainage04.procedural_dungeon.api.DungeonPlan;
+import com.github.brainage04.procedural_dungeon.api.DungeonRequest;
 import com.github.brainage04.procedural_dungeon.api.ProceduralDungeonApi;
+import com.github.brainage04.procedural_dungeon.api.impl.DungeonPlanner;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonChampions;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonMobEffects;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonMobTiers;
@@ -8,6 +11,7 @@ import com.github.brainage04.procedural_dungeon.dungeon.DungeonSpawnerCaps;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonSpawners;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonTier;
+import com.github.brainage04.procedural_dungeon.enchantment.DungeonEnchantments;
 import com.github.brainage04.procedural_dungeon.guardian.DungeonGuardian;
 import com.github.brainage04.procedural_dungeon.guardian.GuardianCombat;
 import com.github.brainage04.procedural_dungeon.lock.PuzzleWrongAnswers;
@@ -94,7 +98,229 @@ public final class DeepTierGameTests {
                         DeepTierGameTests::deepTierMobsMoveJumpStepAndAttackFaster),
                 new DungeonGameTestSuite.TestCase(
                         "deep_tier_boss_chests_roll_stronger_relics_and_longer_feasts",
-                        DeepTierGameTests::deepTierBossChestsRollStrongerRelicsAndLongerFeasts));
+                        DeepTierGameTests::deepTierBossChestsRollStrongerRelicsAndLongerFeasts),
+                new DungeonGameTestSuite.TestCase(
+                        "deep_tier_strength_starts_at_tier_five",
+                        DeepTierGameTests::deepTierStrengthStartsAtTierFive),
+                new DungeonGameTestSuite.TestCase(
+                        "deep_tier_room_target_passes_one_hundred",
+                        DeepTierGameTests::deepTierRoomTargetPassesOneHundred),
+                new DungeonGameTestSuite.TestCase(
+                        "deep_tier_scaling_has_no_caps",
+                        DeepTierGameTests::deepTierScalingHasNoCaps));
+    }
+
+    /**
+     * Strength's level is the tier over 5 (Thomas, 16 Nov 2026: I at tier 5, II at 10, III at 15,
+     * no cap): a tier-4 zombie never spawns with it, and every zombie that rolls its family's
+     * effect at tiers 5, 10 and 50 has Strength I, II and X. At tier 50 every plain zombie rolls
+     * it.
+     */
+    public static void deepTierStrengthStartsAtTierFive(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos spawner = DungeonGameTestSuite.darkSpawnerRoom(level, helper);
+        ServerPlayer player = DungeonGameTestSuite.joinMockPlayer(helper, spawner.offset(1, 0, 0));
+        DungeonGameTestSuite.whenSpawnerTicks(
+                helper,
+                level,
+                spawner,
+                () -> {
+                    // A spawner that names no theme rolls no elites, so every zombie is plain.
+                    int[][] rows = {{4, 0, 200}, {5, 1, 200}, {10, 2, 80}, {50, 10, 20}};
+                    for (int[] row : rows) {
+                        int tier = row[0];
+                        int strong = 0;
+                        for (int index = 0; index < row[2]; index++) {
+                            Mob zombie =
+                                    DungeonGameTestSuite.spawnFromSpawner(
+                                            level, spawner, "minecraft:zombie", tier, null);
+                            MobEffectInstance strength = zombie.getEffect(MobEffects.STRENGTH);
+                            zombie.discard();
+                            if (strength == null) continue;
+                            strong++;
+                            helper.assertTrue(
+                                    row[1] > 0 && strength.getAmplifier() == row[1] - 1,
+                                    "A tier %d zombie must have Strength level %d, got amplifier %d"
+                                            .formatted(tier, row[1], strength.getAmplifier()));
+                        }
+                        helper.assertTrue(
+                                row[1] == 0 || strong > 0,
+                                "Some tier %d zombies must roll Strength".formatted(tier));
+                        helper.assertTrue(
+                                tier != 50 || strong == row[2],
+                                "Every tier 50 zombie rolls Strength, %d of %d did"
+                                        .formatted(strong, row[2]));
+                    }
+                    DungeonGameTestSuite.leaveMockPlayers(helper, player);
+                    helper.succeed();
+                });
+    }
+
+    /**
+     * A deep tier's room target has no top: tier 8 accepts more than tier 5's 100 rooms, and a
+     * 150-room target plans exactly 150 rooms within seeds 0-7.
+     */
+    public static void deepTierRoomTargetPassesOneHundred(GameTestHelper helper) {
+        int tier = 8;
+        int rooms = 150;
+        helper.assertTrue(
+                ProceduralDungeonApi.maxRooms(tier) > ProceduralDungeonApi.MAX_ROOMS,
+                "A tier %d room target goes past %d, got a top of %d"
+                        .formatted(
+                                tier,
+                                ProceduralDungeonApi.MAX_ROOMS,
+                                ProceduralDungeonApi.maxRooms(tier)));
+        DungeonPlan found = null;
+        for (long seed = 0; seed < 8 && found == null; seed++) {
+            found =
+                    DungeonPlanner.planNow(
+                                    helper.getLevel().getServer(),
+                                    new DungeonRequest(
+                                            "cobblestone",
+                                            tier,
+                                            ProceduralDungeonApi.MAX_DEPTH,
+                                            seed,
+                                            false,
+                                            rooms))
+                            .orElse(null);
+        }
+        helper.assertTrue(
+                found != null && found.rooms() == rooms,
+                "A seed of 0-7 must plan a tier %d dungeon of exactly %d rooms, got %s"
+                        .formatted(tier, rooms, found == null ? "none" : found.rooms()));
+        helper.succeed();
+    }
+
+    /**
+     * Values that stopped at a cap past tier 5 keep growing (Thomas, 16 Nov 2026: no caps on
+     * scaling for anything). Each number named here was the old cap.
+     */
+    public static void deepTierScalingHasNoCaps(GameTestHelper helper) {
+        helper.assertTrue(
+                PuzzleWrongAnswers.waveSize(10) == 20
+                        && PuzzleWrongAnswers.maxLive(10) == 40
+                        && PuzzleWrongAnswers.strength(10) == 8,
+                "Tier 10 wave: 20 mobs (was 10), 40 live, Strength VIII (was III): %d, %d, %d"
+                        .formatted(
+                                PuzzleWrongAnswers.waveSize(10),
+                                PuzzleWrongAnswers.maxLive(10),
+                                PuzzleWrongAnswers.strength(10)));
+        helper.assertTrue(
+                PuzzleWrongAnswers.debuffLevel(20) == 5
+                        && PuzzleWrongAnswers.debuffTicks(20) == 20 * 105,
+                "A tier 20 wrong answer debuffs at level V (was III) for 105 s (was 60); got %d, %d"
+                        .formatted(
+                                PuzzleWrongAnswers.debuffLevel(20),
+                                PuzzleWrongAnswers.debuffTicks(20)));
+        helper.assertTrue(
+                DungeonMobEffects.vexLifeFor(600, 10) > DungeonMobEffects.vexLifeFor(600, 5),
+                "A tier 10 vex outlives a tier 5 one: %d and %d"
+                        .formatted(
+                                DungeonMobEffects.vexLifeFor(600, 10),
+                                DungeonMobEffects.vexLifeFor(600, 5)));
+        helper.assertTrue(
+                DungeonMobEffects.eliteOneIn(20) == 1,
+                "Every tier 20 mob is an elite (was 1 in 4), got 1 in "
+                        + DungeonMobEffects.eliteOneIn(20));
+        helper.assertTrue(
+                DungeonMobEffects.speedFor(30) > 0.20
+                        && DungeonMobEffects.jumpFor(30) > 0.2
+                        && DungeonMobEffects.stepHeightFor(20) > 1.5,
+                "Tier 30 walk, jump pass +20%% and +0.2, tier 20 step passes 1.5: %s, %s, %s"
+                        .formatted(
+                                DungeonMobEffects.speedFor(30),
+                                DungeonMobEffects.jumpFor(30),
+                                DungeonMobEffects.stepHeightFor(20)));
+        helper.assertTrue(
+                DungeonChampions.cooldownFor(30) < DungeonChampions.WIND_UP_TICKS,
+                "A tier 30 champion waits less than its wind-up, got "
+                        + DungeonChampions.cooldownFor(30));
+
+        DungeonTheme theme = DungeonTheme.find("cobblestone").orElseThrow();
+        CompoundTag five = DungeonSpawners.spawnerTag(theme, 5, 1, RandomSource.create(47L));
+        CompoundTag ten = DungeonSpawners.spawnerTag(theme, 10, 1, RandomSource.create(47L));
+        CompoundTag thirty = DungeonSpawners.spawnerTag(theme, 30, 1, RandomSource.create(47L));
+        for (String key : List.of("SpawnCount", "MaxNearbyEntities", "RequiredPlayerRange")) {
+            helper.assertTrue(
+                    ten.getIntOr(key, -1) > five.getIntOr(key, -1),
+                    "A tier 10 spawner's %s passes tier 5's %d, got %d"
+                            .formatted(key, five.getIntOr(key, -1), ten.getIntOr(key, -1)));
+        }
+        helper.assertTrue(
+                thirty.getIntOr("MinSpawnDelay", -1) < 50
+                        && thirty.getIntOr("MaxSpawnDelay", -1) < 100,
+                "A tier 30 spawner waits less than 50-100 ticks, got %d-%d"
+                        .formatted(
+                                thirty.getIntOr("MinSpawnDelay", -1),
+                                thirty.getIntOr("MaxSpawnDelay", -1)));
+        Map<String, Integer> poolTwenty = weights(DungeonMobTiers.pool(theme, 20));
+        String veteran = "minecraft:" + DungeonMobTiers.veteran(theme);
+        String heavyweight = "minecraft:" + DungeonMobTiers.heavyweight(theme);
+        helper.assertTrue(
+                poolTwenty.get(veteran) > 3 && poolTwenty.get(heavyweight) > 3,
+                "At tier 20 the veteran and heavyweight weigh more than 3: " + poolTwenty);
+
+        ServerLevel level = helper.getLevel();
+        BlockPos spawner = DungeonGameTestSuite.darkSpawnerRoom(level, helper);
+        ServerPlayer player = DungeonGameTestSuite.joinMockPlayer(helper, spawner.offset(1, 0, 0));
+        DungeonGameTestSuite.whenSpawnerTicks(
+                helper,
+                level,
+                spawner,
+                () -> {
+                    // Tier 30: +250% damage, and an attack rate of 2.25 where a swing can only
+                    // halve (the hurt window), so the rest, 2.25 / 2, multiplies the hit.
+                    Mob deep =
+                            DungeonGameTestSuite.spawnFromSpawner(
+                                    level, spawner, "minecraft:zombie", 30, null);
+                    float dealt = hitOnACow(level, spawner, deep);
+                    helper.assertTrue(
+                            Math.abs(dealt - 4.0F * 3.5F * 1.125F) < 1.0E-3F,
+                            "A tier 30 zombie's 4-damage hit deals 15.75, got " + dealt);
+                    helper.assertTrue(
+                            DungeonMobEffects.attackInterval(deep, 20) == 10,
+                            "A tier 30 zombie swings every 10 ticks, got "
+                                    + DungeonMobEffects.attackInterval(deep, 20));
+                    assertMark(
+                            helper,
+                            deep,
+                            Attributes.ARMOR,
+                            ARMOUR,
+                            DungeonMobEffects.armourFor(30),
+                            "tier 30 armour mark, whatever the mob wears");
+                    deep.discard();
+                    DungeonGameTestSuite.leaveMockPlayers(helper, player);
+
+                    BlockPos chestPos = helper.absolutePos(new BlockPos(1, 1, 1));
+                    int stormstrings = 0;
+                    for (long seed = 1; seed <= 64 && stormstrings == 0; seed++) {
+                        for (ItemStack stack :
+                                rollChest(level, chestPos, "boss_room/cobblestone/tier_20", seed)) {
+                            int stormcaller = stormcallerLevel(stack);
+                            if (stormcaller == 0) continue;
+                            stormstrings++;
+                            helper.assertTrue(
+                                    stormcaller > 3,
+                                    "A tier 20 Stormstring's Stormcaller passes III, got "
+                                            + stormcaller);
+                        }
+                    }
+                    helper.assertTrue(
+                            stormstrings > 0, "64 tier 20 boss chests must roll a Stormstring");
+                    helper.succeed();
+                });
+    }
+
+    /** The level of Stormcaller on {@code stack}, or 0. */
+    private static int stormcallerLevel(ItemStack stack) {
+        ItemEnchantments enchantments =
+                stack.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
+        for (Holder<Enchantment> enchantment : enchantments.keySet()) {
+            if (enchantment.is(DungeonEnchantments.STORMCALLER)) {
+                return enchantments.getLevel(enchantment);
+            }
+        }
+        return 0;
     }
 
     /**
