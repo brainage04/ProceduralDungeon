@@ -35,6 +35,8 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.damagesource.CombatRules;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
@@ -808,9 +810,10 @@ public final class DeepTierGameTests {
                 "A 4-damage hit must deal 4 at tier 5 and 6 at tier 10, dealt %s and %s"
                         .formatted(fiveHits, tenHits));
 
-        // Vanilla clamps armour to 30 (Attributes.java:13): a tier-40 zombie asks for its mark
-        // of 37 on top of its own, reads 30, and takes 24/25 of the health loss for each point
-        // past 30 it asked for.
+        // Vanilla's armour stops reducing a hit at 20 points (CombatRules.java:10,20). Past the
+        // built tiers the armour a mob asks for keeps reducing the hits armour reduces
+        // (DungeonMobEffects.armourShare), and never a hit that bypasses armour
+        // (LivingEntity.java:1907-1910): magic, fire and a fall take their full share.
         Mob armoured =
                 DungeonGameTestSuite.spawnFromSpawner(level, spawner, "minecraft:zombie", 40, null);
         assertMark(
@@ -820,23 +823,80 @@ public final class DeepTierGameTests {
                 ARMOUR,
                 DungeonMobEffects.armourFor(40),
                 "tier 40 armour mark");
-        AttributeInstance armour = armoured.getAttribute(Attributes.ARMOR);
-        double asked = armour.getBaseValue();
-        for (AttributeModifier modifier : armour.getModifiers()) {
-            asked += modifier.amount();
-        }
-        helper.assertTrue(
-                armour.getValue() == 30.0
-                        && Math.abs(
-                                        DungeonMobEffects.damageTakenScale(armoured)
-                                                - Math.pow(24.0 / 25.0, asked - 30.0))
-                                < 1.0E-4,
-                "A tier 40 zombie reads 30 armour and takes (24/25)^%s of a hit, got %s and %s"
-                        .formatted(
-                                asked - 30.0,
-                                armour.getValue(),
-                                DungeonMobEffects.damageTakenScale(armoured)));
         armoured.discard();
+        Cow hitter = stillCow(level, spawner.offset(0, 8, 0));
+        for (DamageSource bypassing :
+                List.of(
+                        level.damageSources().magic(),
+                        level.damageSources().onFire(),
+                        level.damageSources().fall())) {
+            Mob deep =
+                    DungeonGameTestSuite.spawnFromSpawner(
+                            level, spawner, "minecraft:zombie", 40, null);
+            float lost = lost(level, deep, bypassing, 10.0F);
+            helper.assertTrue(
+                    Math.abs(lost - 10.0F) < 1.0E-3F,
+                    "A tier 40 zombie must take all 10 of a %s hit, took %s"
+                            .formatted(bypassing.getMsgId(), lost));
+            deep.discard();
+        }
+        Mob deep =
+                DungeonGameTestSuite.spawnFromSpawner(level, spawner, "minecraft:zombie", 40, null);
+        double asked = askedArmour(deep);
+        double toughness = deep.getAttributeValue(Attributes.ARMOR_TOUGHNESS);
+        double real =
+                Math.max(
+                        asked - 10.0 / (2.0 + toughness / 4.0),
+                        asked * CombatRules.MIN_ARMOR_RATIO);
+        // Past 20 points the share left falls as 1/(armour - 15): at 20 it is vanilla's 1/5 and
+        // falls by vanilla's 1/25 a point, and it never reaches 0.
+        double share = 1.0 / (real - 15.0);
+        float melee = lost(level, deep, level.damageSources().mobAttack(hitter), 10.0F);
+        helper.assertTrue(
+                real > CombatRules.MAX_ARMOR
+                        && Math.abs(melee - 10.0 * share) < 1.0E-3
+                        && melee < 10.0F * (1.0F - CombatRules.MAX_ARMOR / 25.0F),
+                "A tier 40 zombie with %s armour (%s counted) must take %s of a 10 hit, less than"
+                                .formatted(asked, real, 10.0 * share)
+                        + " vanilla's 2; took "
+                        + melee);
+        deep.discard();
+
+        // Tiers 1-5 keep vanilla's armour exactly, even with more than 20 points.
+        Mob fifth =
+                DungeonGameTestSuite.spawnFromSpawner(level, spawner, "minecraft:zombie", 5, null);
+        fifth.getAttribute(Attributes.ARMOR)
+                .addOrReplacePermanentModifier(
+                        new AttributeModifier(
+                                Identifier.fromNamespaceAndPath(
+                                        "procedural_dungeon", "test_armour"),
+                                24.0,
+                                AttributeModifier.Operation.ADD_VALUE));
+        DamageSource bite = level.damageSources().mobAttack(hitter);
+        float vanilla =
+                CombatRules.getDamageAfterAbsorb(
+                        fifth,
+                        4.0F,
+                        bite,
+                        fifth.getArmorValue(),
+                        (float) fifth.getAttributeValue(Attributes.ARMOR_TOUGHNESS));
+        float taken = lost(level, fifth, bite, 4.0F);
+        helper.assertTrue(
+                fifth.getArmorValue() > CombatRules.MAX_ARMOR
+                        && Math.abs(taken - vanilla) < 1.0E-4F,
+                "A tier 5 zombie with %s armour must take vanilla's %s of a 4 hit, took %s"
+                        .formatted(fifth.getArmorValue(), vanilla, taken));
+        fifth.discard();
+
+        // However much armour a deep mob asks for, a hit still hurts it.
+        Mob thousand =
+                DungeonGameTestSuite.spawnFromSpawner(
+                        level, spawner, "minecraft:zombie", 1000, null);
+        float hurt = lost(level, thousand, level.damageSources().mobAttack(hitter), 10.0F);
+        helper.assertTrue(
+                hurt > 0.0F, "A tier 1000 zombie must still lose health to a 10 hit, lost " + hurt);
+        thousand.discard();
+        hitter.discard();
 
         int zombies = 480;
         int elites = 0;
@@ -1113,6 +1173,23 @@ public final class DeepTierGameTests {
         float dealt = before - cow.getHealth();
         cow.discard();
         return dealt;
+    }
+
+    /** The health {@code mob} loses to a fresh {@code damage} hit of {@code source}. */
+    private static float lost(ServerLevel level, Mob mob, DamageSource source, float damage) {
+        float before = mob.getHealth();
+        mob.hurtServer(level, source, damage);
+        return before - mob.getHealth();
+    }
+
+    /** The armour {@code mob}'s attribute asks for, before vanilla's range clamps it. */
+    private static double askedArmour(Mob mob) {
+        AttributeInstance armour = mob.getAttribute(Attributes.ARMOR);
+        double asked = armour.getBaseValue();
+        for (AttributeModifier modifier : armour.getModifiers()) {
+            asked += modifier.amount();
+        }
+        return asked;
     }
 
     /** The attack damage {@code guardian}'s enrage adds once it is at 40% of its health. */
