@@ -13,6 +13,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
 import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -53,7 +54,10 @@ public final class FloorLiquidGameTests {
                         FloorLiquidGameTests::liquidsOnlyWhereTemplatesPutThem),
                 new DungeonGameTestSuite.TestCase(
                         "floor_liquids_passages_keep_out_the_water_around_them",
-                        FloorLiquidGameTests::passagesKeepOutTheWaterAroundThem));
+                        FloorLiquidGameTests::passagesKeepOutTheWaterAroundThem),
+                new DungeonGameTestSuite.TestCase(
+                        "floor_liquids_rooms_keep_out_the_water_around_them",
+                        FloorLiquidGameTests::roomsKeepOutTheWaterAroundThem));
     }
 
     /**
@@ -198,6 +202,27 @@ public final class FloorLiquidGameTests {
      * lie outside its walls and keep the world's block by design.)
      */
     public static void passagesKeepOutTheWaterAroundThem(GameTestHelper helper) {
+        templateCellsKeepOutTheWater(helper, DungeonPieceKind::placedWhole, "passage");
+    }
+
+    /**
+     * As {@link #passagesKeepOutTheWaterAroundThem}, for every other piece: rooms, nooks, the boss
+     * room and the key vault. A room still rots, and a rotted wall, floor or ceiling cell that kept
+     * the world's block let the aquifer's water or lava into the room.
+     *
+     * <p>A cell a template puts a structure block in is read like any other: the placement drops
+     * structure blocks ({@code BlockIgnoreProcessor.STRUCTURE_BLOCK}, added by {@code
+     * SinglePoolElement#getSettings}), and vanilla's {@code handleDataMarker} does nothing with a
+     * marker ({@code StructurePoolElement.java:68}), so the cell keeps the world's block unless the
+     * mod writes it when it consumes the marker. Those are a puzzle room's lane and clue markers, a
+     * guardian's spawn point and the frames room's frame markers.
+     */
+    public static void roomsKeepOutTheWaterAroundThem(GameTestHelper helper) {
+        templateCellsKeepOutTheWater(helper, kind -> !kind.placedWhole(), "room");
+    }
+
+    private static void templateCellsKeepOutTheWater(
+            GameTestHelper helper, Predicate<DungeonPieceKind> read, String pieces) {
         ServerLevel level = helper.getLevel();
         List<String> faults = new ArrayList<>();
         int cells = 0;
@@ -207,16 +232,16 @@ public final class FloorLiquidGameTests {
                     PlacedFloors.placeFloor(level, theme, DungeonTier.TIER_2, Blocks.WATER);
 
             // Step 2: the cells the templates fill with a liquid on purpose, and the cells the
-            // templates of the pieces built whole define.
+            // templates of the pieces read define.
             Set<BlockPos> deliberate = new HashSet<>();
-            Map<BlockPos, StagedDungeonPieceSpec> whole = new HashMap<>();
+            Map<BlockPos, StagedDungeonPieceSpec> defined = new HashMap<>();
             for (StagedDungeonPieceSpec piece : floor.pieces()) {
                 if (!(piece.element() instanceof VariantSinglePoolElement variant)) {
                     continue;
                 }
                 StructurePlaceSettings settings =
                         new StructurePlaceSettings().setRotation(piece.rotation());
-                boolean placedWhole = DungeonPieceKind.of(piece.element()).placedWhole();
+                boolean readPiece = read.test(DungeonPieceKind.of(piece.element()));
                 for (StructureTemplate.StructureBlockInfo info :
                         level.getStructureTemplateManager()
                                 .getOrCreate(variant.templateLocation())
@@ -229,14 +254,14 @@ public final class FloorLiquidGameTests {
                     if (!placedState(level, info).getFluidState().isEmpty()) {
                         deliberate.add(cell);
                     }
-                    if (placedWhole) {
-                        whole.put(cell, piece);
+                    if (readPiece) {
+                        defined.put(cell, piece);
                     }
                 }
             }
 
             // Step 3: read those cells.
-            for (Map.Entry<BlockPos, StagedDungeonPieceSpec> entry : whole.entrySet()) {
+            for (Map.Entry<BlockPos, StagedDungeonPieceSpec> entry : defined.entrySet()) {
                 BlockPos cell = entry.getKey();
                 cells++;
                 if (!level.getFluidState(cell).isEmpty() && !deliberate.contains(cell)) {
@@ -255,7 +280,7 @@ public final class FloorLiquidGameTests {
                 faults.size()
                         + " cells kept the water: "
                         + faults.subList(0, Math.min(8, faults.size())));
-        helper.assertTrue(cells > 10000, "Too few passage cells read: " + cells);
+        helper.assertTrue(cells > 10000, "Too few " + pieces + " cells read: " + cells);
         helper.succeed();
     }
 

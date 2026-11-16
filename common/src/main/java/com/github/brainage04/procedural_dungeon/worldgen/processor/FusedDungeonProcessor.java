@@ -270,15 +270,18 @@ public class FusedDungeonProcessor implements StructureProcessor {
                 && !StagedPlacementContext.placingWholeTemplate()) {
             boolean wasAir = result.state().isAir();
             BlockPos rotPos = result.pos();
-            result = applyRot(result, data.getRandom(result.pos()));
-            if (result == null) {
+            boolean rotted = applyRot(result, data.getRandom(rotPos)) == null;
+            if (rotted && !wasAir) {
+                // A rotted cell keeps the world's block, but not a liquid: the water or lava of an
+                // aquifer the room is carved into would flow in through the hole.
+                if (world.getFluidState(rotPos).isEmpty()) {
+                    return null;
+                }
+            } else if (rotted) {
                 // A rotted air cell places the theme's own rubble, so the room keeps its theme's
                 // rock whatever world the dungeon is carved into (skipping it would leave the host
                 // world's block, such as grey deepslate in a nether floor), and becomes air for a
                 // theme that declares no ground.
-                if (!wasAir) {
-                    return null;
-                }
                 BlockState rubble = rubbleState();
                 if (!rubble.isAir()) {
                     // The themed rubble is the loose block a party clears out of a room, not the
