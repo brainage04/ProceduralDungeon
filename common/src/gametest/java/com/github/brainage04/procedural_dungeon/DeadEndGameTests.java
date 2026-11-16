@@ -468,7 +468,9 @@ public final class DeadEndGameTests {
      * way on.
      */
     private static boolean open(BlockState state, DungeonTheme theme) {
-        return state.isAir() || state.is(Blocks.COBWEB) || (theme.flooded && state.is(Blocks.WATER));
+        return state.isAir()
+                || state.is(Blocks.COBWEB)
+                || (theme.flooded && state.is(Blocks.WATER));
     }
 
     /** {@code cells} split into groups of face-adjacent cells. */

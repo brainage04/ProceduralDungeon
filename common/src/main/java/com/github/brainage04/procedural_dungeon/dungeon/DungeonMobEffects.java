@@ -60,7 +60,8 @@ public final class DungeonMobEffects {
      * The first tier whose drowned in a flooded theme all carry a trident, whatever vanilla armed
      * them with: one drowned in ten gets a weapon at spawn, a trident for ten of sixteen and a
      * fishing rod for the other six ({@code Drowned.populateDefaultEquipmentSlots},
-     * Drowned.java:199-206), and a drowned holding a rod never throws ({@code Drowned.java:95,553}).
+     * Drowned.java:199-206), and a drowned holding a rod never throws ({@code
+     * Drowned.java:95,553}).
      */
     public static final int TRIDENT_TIER = 3;
 

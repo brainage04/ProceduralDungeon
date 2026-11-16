@@ -26,17 +26,17 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
-import net.minecraft.world.entity.monster.zombie.Drowned;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.monster.zombie.Drowned;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -148,13 +148,14 @@ public final class DrownedDepthsGameTests {
 
     /**
      * No water cell of a Drowned Depths floor stands on a block that drags a swimmer down onto a
-     * hurting floor. Water placed over a block in {@code #enables_bubble_column_drag_down} schedules
-     * a bubble column that pulls down ({@code LiquidBlock.onPlace}, LiquidBlock.java:136-139;
-     * {@code BubbleColumnBlock.getColumnState}, BubbleColumnBlock.java:104-109); that tag holds only
-     * the magma block ({@code VanillaBlockTagsProvider.java:1089}), whose {@code stepOn} hurts every
-     * living entity that is not sneaking ({@code MagmaBlock.java:16-20}). The smiths' forges stand
-     * under open air a flooded theme fills with water, so the theme's lava rule must not turn their
-     * lava into magma. A cell of a dry room is not counted: nothing is placed over it.
+     * hurting floor. Water placed over a block in {@code #enables_bubble_column_drag_down}
+     * schedules a bubble column that pulls down ({@code LiquidBlock.onPlace},
+     * LiquidBlock.java:136-139; {@code BubbleColumnBlock.getColumnState},
+     * BubbleColumnBlock.java:104-109); that tag holds only the magma block ({@code
+     * VanillaBlockTagsProvider.java:1089}), whose {@code stepOn} hurts every living entity that is
+     * not sneaking ({@code MagmaBlock.java:16-20}). The smiths' forges stand under open air a
+     * flooded theme fills with water, so the theme's lava rule must not turn their lava into magma.
+     * A cell of a dry room is not counted: nothing is placed over it.
      */
     public static void forgeFloorDoesNotDragASwimmerDown(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
@@ -426,11 +427,7 @@ public final class DrownedDepthsGameTests {
      * finalizeSpawn} would arm it.
      */
     private static boolean held(
-            ServerLevel level,
-            DungeonTheme theme,
-            int tier,
-            BlockPos spawner,
-            Item vanilla) {
+            ServerLevel level, DungeonTheme theme, int tier, BlockPos spawner, Item vanilla) {
         Drowned drowned = EntityTypes.DROWNED.create(level, EntitySpawnReason.SPAWNER);
         if (drowned == null) {
             throw new AssertionError("Could not create a drowned");
