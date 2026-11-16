@@ -87,20 +87,15 @@ public final class MobBudgetGameTests {
                                 > below.getIntOr("MaxNearbyEntities", -2),
                 "Tier %d, the budget, must still hold more than tier %d: %s against %s"
                         .formatted(budget, budget - 1, atBudget, below));
+        int budgetCap = DungeonTier.countValue(budget, t -> t.spawnerAreaMobCap);
+        int budgetWave = PuzzleWrongAnswers.waveSize(budget);
         for (int tier : new int[] {budget, budget + 1, 50, 100}) {
+            int cap = DungeonTier.countValue(tier, t -> t.spawnerAreaMobCap);
+            int wave = PuzzleWrongAnswers.waveSize(tier);
             helper.assertTrue(
-                    DungeonTier.countValue(tier, t -> t.spawnerAreaMobCap)
-                            == DungeonTier.countValue(budget, t -> t.spawnerAreaMobCap)
-                            && PuzzleWrongAnswers.waveSize(tier)
-                                    == PuzzleWrongAnswers.waveSize(budget),
-                    "A tier %d area cap and wave must stay at tier %d's: %d and %d against %d and %d"
-                            .formatted(
-                                    tier,
-                                    budget,
-                                    DungeonTier.countValue(tier, t -> t.spawnerAreaMobCap),
-                                    PuzzleWrongAnswers.waveSize(tier),
-                                    DungeonTier.countValue(budget, t -> t.spawnerAreaMobCap),
-                                    PuzzleWrongAnswers.waveSize(budget)));
+                    cap == budgetCap && wave == budgetWave,
+                    "A tier %d area cap and wave must stay at tier %d's %d and %d, got %d and %d"
+                            .formatted(tier, budget, budgetCap, budgetWave, cap, wave));
         }
         // The budget tier's own crowd is still the curve's: 60 mobs a wave, 120 live, and an area
         // cap 50 past tier 5's, which is the count that stops.
@@ -184,7 +179,8 @@ public final class MobBudgetGameTests {
             helper.assertTrue(
                     Math.abs(DungeonMobEffects.strengthShare(tier) - share[tier - 1]) < 1.0E-9,
                     "A tier %d mob's strength must be %s, got %s"
-                            .formatted(tier, share[tier - 1], DungeonMobEffects.strengthShare(tier)));
+                            .formatted(
+                                    tier, share[tier - 1], DungeonMobEffects.strengthShare(tier)));
         }
         // Tier 5 keeps today's armour and speed; only health and damage moved.
         helper.assertTrue(
