@@ -1,0 +1,4877 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 30,
+            "options": "#procedural_dungeon:loot_options/damage"
+          },
+          "name": "minecraft:wooden_sword",
+          "weight": 12
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 30,
+            "options": "#procedural_dungeon:loot_options/damage"
+          },
+          "name": "minecraft:copper_sword",
+          "weight": 70
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 30,
+            "options": "#procedural_dungeon:loot_options/damage"
+          },
+          "name": "minecraft:iron_sword",
+          "weight": 15
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 30,
+            "options": "#procedural_dungeon:loot_options/damage"
+          },
+          "name": "minecraft:diamond_sword",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 30,
+            "options": "#procedural_dungeon:loot_options/damage"
+          },
+          "name": "minecraft:wooden_axe",
+          "weight": 12
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 30,
+            "options": "#procedural_dungeon:loot_options/damage"
+          },
+          "name": "minecraft:copper_axe",
+          "weight": 70
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 30,
+            "options": "#procedural_dungeon:loot_options/damage"
+          },
+          "name": "minecraft:iron_axe",
+          "weight": 15
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 30,
+            "options": "#procedural_dungeon:loot_options/damage"
+          },
+          "name": "minecraft:diamond_axe",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 30,
+            "options": "#minecraft:exclusive_set/bow"
+          },
+          "name": "minecraft:bow",
+          "weight": 100
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 30,
+            "options": "#minecraft:exclusive_set/crossbow"
+          },
+          "name": "minecraft:crossbow",
+          "weight": 100
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 30,
+            "options": "#minecraft:exclusive_set/armor"
+          },
+          "name": "minecraft:leather_helmet",
+          "weight": 12
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 30,
+            "options": "#minecraft:exclusive_set/armor"
+          },
+          "name": "minecraft:copper_helmet",
+          "weight": 70
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 30,
+            "options": "#minecraft:exclusive_set/armor"
+          },
+          "name": "minecraft:iron_helmet",
+          "weight": 15
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 30,
+            "options": "#minecraft:exclusive_set/armor"
+          },
+          "name": "minecraft:diamond_helmet",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 30,
+            "options": "#minecraft:exclusive_set/armor"
+          },
+          "name": "minecraft:leather_chestplate",
+          "weight": 12
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 30,
+            "options": "#minecraft:exclusive_set/armor"
+          },
+          "name": "minecraft:copper_chestplate",
+          "weight": 70
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 30,
+            "options": "#minecraft:exclusive_set/armor"
+          },
+          "name": "minecraft:iron_chestplate",
+          "weight": 15
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 30,
+            "options": "#minecraft:exclusive_set/armor"
+          },
+          "name": "minecraft:diamond_chestplate",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 30,
+            "options": "#minecraft:exclusive_set/armor"
+          },
+          "name": "minecraft:leather_leggings",
+          "weight": 12
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 30,
+            "options": "#minecraft:exclusive_set/armor"
+          },
+          "name": "minecraft:copper_leggings",
+          "weight": 70
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 30,
+            "options": "#minecraft:exclusive_set/armor"
+          },
+          "name": "minecraft:iron_leggings",
+          "weight": 15
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 30,
+            "options": "#minecraft:exclusive_set/armor"
+          },
+          "name": "minecraft:diamond_leggings",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 30,
+            "options": "#minecraft:exclusive_set/armor"
+          },
+          "name": "minecraft:leather_boots",
+          "weight": 12
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 30,
+            "options": "#minecraft:exclusive_set/armor"
+          },
+          "name": "minecraft:copper_boots",
+          "weight": 70
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 30,
+            "options": "#minecraft:exclusive_set/armor"
+          },
+          "name": "minecraft:iron_boots",
+          "weight": 15
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 30,
+            "options": "#minecraft:exclusive_set/armor"
+          },
+          "name": "minecraft:diamond_boots",
+          "weight": 3
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "max": 4,
+              "min": 2
+            }
+          },
+          "name": "minecraft:leather",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "max": 4,
+              "min": 2
+            }
+          },
+          "name": "minecraft:oak_planks",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "max": 4,
+              "min": 2
+            }
+          },
+          "name": "minecraft:copper_ingot",
+          "weight": 70
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "max": 4,
+              "min": 2
+            }
+          },
+          "name": "minecraft:iron_ingot",
+          "weight": 15
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "max": 4,
+              "min": 2
+            }
+          },
+          "name": "minecraft:diamond",
+          "weight": 3
+        }
+      ],
+      "rolls": 2
+    },
+    {
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": "Warden's Cleaver"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:rarity": "epic"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:lore": [
+                  {
+                    "color": "gray",
+                    "italic": false,
+                    "text": "Pried from the grip of a dungeon's warden."
+                  },
+                  {
+                    "color": "dark_purple",
+                    "italic": false,
+                    "text": "Relic of a tier 2 dungeon"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:enchantments": {
+                  "minecraft:sharpness": 5
+                }
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:unbreakable": {}
+              }
+            },
+            {
+              "type": "minecraft:set_attributes",
+              "modifiers": [
+                {
+                  "amount": 2.0,
+                  "attribute": "minecraft:attack_damage",
+                  "id": "procedural_dungeon:relic/wardens_cleaver/attack_damage",
+                  "operation": "add_value",
+                  "slot": "mainhand"
+                },
+                {
+                  "amount": 0.2,
+                  "attribute": "minecraft:attack_speed",
+                  "id": "procedural_dungeon:relic/wardens_cleaver/affix/attack_speed",
+                  "operation": "add_value",
+                  "slot": "mainhand"
+                }
+              ],
+              "replace": false
+            }
+          ],
+          "name": "minecraft:copper_axe",
+          "weight": 21
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": "Warden's Cleaver"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:rarity": "epic"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:lore": [
+                  {
+                    "color": "gray",
+                    "italic": false,
+                    "text": "Pried from the grip of a dungeon's warden."
+                  },
+                  {
+                    "color": "dark_purple",
+                    "italic": false,
+                    "text": "Relic of a tier 2 dungeon"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:enchantments": {
+                  "minecraft:sharpness": 5
+                }
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:unbreakable": {}
+              }
+            },
+            {
+              "type": "minecraft:set_attributes",
+              "modifiers": [
+                {
+                  "amount": 2.0,
+                  "attribute": "minecraft:attack_damage",
+                  "id": "procedural_dungeon:relic/wardens_cleaver/attack_damage",
+                  "operation": "add_value",
+                  "slot": "mainhand"
+                },
+                {
+                  "amount": 0.4,
+                  "attribute": "minecraft:attack_knockback",
+                  "id": "procedural_dungeon:relic/wardens_cleaver/affix/attack_knockback",
+                  "operation": "add_value",
+                  "slot": "mainhand"
+                }
+              ],
+              "replace": false
+            }
+          ],
+          "name": "minecraft:copper_axe",
+          "weight": 21
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": "Warden's Cleaver"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:rarity": "epic"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:lore": [
+                  {
+                    "color": "gray",
+                    "italic": false,
+                    "text": "Pried from the grip of a dungeon's warden."
+                  },
+                  {
+                    "color": "dark_purple",
+                    "italic": false,
+                    "text": "Relic of a tier 2 dungeon"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:enchantments": {
+                  "minecraft:sharpness": 5
+                }
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:unbreakable": {}
+              }
+            },
+            {
+              "type": "minecraft:set_attributes",
+              "modifiers": [
+                {
+                  "amount": 2.0,
+                  "attribute": "minecraft:attack_damage",
+                  "id": "procedural_dungeon:relic/wardens_cleaver/attack_damage",
+                  "operation": "add_value",
+                  "slot": "mainhand"
+                },
+                {
+                  "amount": 0.2,
+                  "attribute": "minecraft:sweeping_damage_ratio",
+                  "id": "procedural_dungeon:relic/wardens_cleaver/affix/sweeping_damage_ratio",
+                  "operation": "add_value",
+                  "slot": "mainhand"
+                }
+              ],
+              "replace": false
+            }
+          ],
+          "name": "minecraft:copper_axe",
+          "weight": 21
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": "Warden's Cleaver"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:rarity": "epic"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:lore": [
+                  {
+                    "color": "gray",
+                    "italic": false,
+                    "text": "Pried from the grip of a dungeon's warden."
+                  },
+                  {
+                    "color": "dark_purple",
+                    "italic": false,
+                    "text": "Relic of a tier 2 dungeon"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:enchantments": {
+                  "minecraft:sharpness": 5
+                }
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:unbreakable": {}
+              }
+            },
+            {
+              "type": "minecraft:set_attributes",
+              "modifiers": [
+                {
+                  "amount": 2.0,
+                  "attribute": "minecraft:attack_damage",
+                  "id": "procedural_dungeon:relic/wardens_cleaver/attack_damage",
+                  "operation": "add_value",
+                  "slot": "mainhand"
+                },
+                {
+                  "amount": 0.5,
+                  "attribute": "minecraft:entity_interaction_range",
+                  "id": "procedural_dungeon:relic/wardens_cleaver/affix/entity_interaction_range",
+                  "operation": "add_value",
+                  "slot": "mainhand"
+                }
+              ],
+              "replace": false
+            }
+          ],
+          "name": "minecraft:copper_axe",
+          "weight": 21
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": "Aegis of the Depths"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:rarity": "epic"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:lore": [
+                  {
+                    "color": "gray",
+                    "italic": false,
+                    "text": "It has turned aside worse than you."
+                  },
+                  {
+                    "color": "dark_purple",
+                    "italic": false,
+                    "text": "Relic of a tier 2 dungeon"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:enchantments": {
+                  "minecraft:protection": 4
+                }
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:unbreakable": {}
+              }
+            },
+            {
+              "type": "minecraft:set_attributes",
+              "modifiers": [
+                {
+                  "amount": 4.0,
+                  "attribute": "minecraft:max_health",
+                  "id": "procedural_dungeon:relic/aegis_of_the_depths/max_health",
+                  "operation": "add_value",
+                  "slot": "chest"
+                },
+                {
+                  "amount": 0.1,
+                  "attribute": "minecraft:knockback_resistance",
+                  "id": "procedural_dungeon:relic/aegis_of_the_depths/knockback_resistance",
+                  "operation": "add_value",
+                  "slot": "chest"
+                },
+                {
+                  "amount": 2.0,
+                  "attribute": "minecraft:max_absorption",
+                  "id": "procedural_dungeon:relic/aegis_of_the_depths/affix/max_absorption",
+                  "operation": "add_value",
+                  "slot": "chest"
+                }
+              ],
+              "replace": false
+            }
+          ],
+          "name": "minecraft:copper_chestplate",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": "Aegis of the Depths"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:rarity": "epic"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:lore": [
+                  {
+                    "color": "gray",
+                    "italic": false,
+                    "text": "It has turned aside worse than you."
+                  },
+                  {
+                    "color": "dark_purple",
+                    "italic": false,
+                    "text": "Relic of a tier 2 dungeon"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:enchantments": {
+                  "minecraft:protection": 4
+                }
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:unbreakable": {}
+              }
+            },
+            {
+              "type": "minecraft:set_attributes",
+              "modifiers": [
+                {
+                  "amount": 4.0,
+                  "attribute": "minecraft:max_health",
+                  "id": "procedural_dungeon:relic/aegis_of_the_depths/max_health",
+                  "operation": "add_value",
+                  "slot": "chest"
+                },
+                {
+                  "amount": 0.1,
+                  "attribute": "minecraft:knockback_resistance",
+                  "id": "procedural_dungeon:relic/aegis_of_the_depths/knockback_resistance",
+                  "operation": "add_value",
+                  "slot": "chest"
+                },
+                {
+                  "amount": 1.0,
+                  "attribute": "minecraft:armor",
+                  "id": "procedural_dungeon:relic/aegis_of_the_depths/affix/armor",
+                  "operation": "add_value",
+                  "slot": "chest"
+                }
+              ],
+              "replace": false
+            }
+          ],
+          "name": "minecraft:copper_chestplate",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": "Aegis of the Depths"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:rarity": "epic"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:lore": [
+                  {
+                    "color": "gray",
+                    "italic": false,
+                    "text": "It has turned aside worse than you."
+                  },
+                  {
+                    "color": "dark_purple",
+                    "italic": false,
+                    "text": "Relic of a tier 2 dungeon"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:enchantments": {
+                  "minecraft:protection": 4
+                }
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:unbreakable": {}
+              }
+            },
+            {
+              "type": "minecraft:set_attributes",
+              "modifiers": [
+                {
+                  "amount": 4.0,
+                  "attribute": "minecraft:max_health",
+                  "id": "procedural_dungeon:relic/aegis_of_the_depths/max_health",
+                  "operation": "add_value",
+                  "slot": "chest"
+                },
+                {
+                  "amount": 0.1,
+                  "attribute": "minecraft:knockback_resistance",
+                  "id": "procedural_dungeon:relic/aegis_of_the_depths/knockback_resistance",
+                  "operation": "add_value",
+                  "slot": "chest"
+                },
+                {
+                  "amount": 1.0,
+                  "attribute": "minecraft:armor_toughness",
+                  "id": "procedural_dungeon:relic/aegis_of_the_depths/affix/armor_toughness",
+                  "operation": "add_value",
+                  "slot": "chest"
+                }
+              ],
+              "replace": false
+            }
+          ],
+          "name": "minecraft:copper_chestplate",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": "Aegis of the Depths"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:rarity": "epic"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:lore": [
+                  {
+                    "color": "gray",
+                    "italic": false,
+                    "text": "It has turned aside worse than you."
+                  },
+                  {
+                    "color": "dark_purple",
+                    "italic": false,
+                    "text": "Relic of a tier 2 dungeon"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:enchantments": {
+                  "minecraft:protection": 4
+                }
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:unbreakable": {}
+              }
+            },
+            {
+              "type": "minecraft:set_attributes",
+              "modifiers": [
+                {
+                  "amount": 4.0,
+                  "attribute": "minecraft:max_health",
+                  "id": "procedural_dungeon:relic/aegis_of_the_depths/max_health",
+                  "operation": "add_value",
+                  "slot": "chest"
+                },
+                {
+                  "amount": 0.1,
+                  "attribute": "minecraft:knockback_resistance",
+                  "id": "procedural_dungeon:relic/aegis_of_the_depths/knockback_resistance",
+                  "operation": "add_value",
+                  "slot": "chest"
+                },
+                {
+                  "amount": 0.2,
+                  "attribute": "minecraft:explosion_knockback_resistance",
+                  "id": "procedural_dungeon:relic/aegis_of_the_depths/affix/explosion_knockback_resistance",
+                  "operation": "add_value",
+                  "slot": "chest"
+                }
+              ],
+              "replace": false
+            }
+          ],
+          "name": "minecraft:copper_chestplate",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": "Aegis of the Depths"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:rarity": "epic"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:lore": [
+                  {
+                    "color": "gray",
+                    "italic": false,
+                    "text": "It has turned aside worse than you."
+                  },
+                  {
+                    "color": "dark_purple",
+                    "italic": false,
+                    "text": "Relic of a tier 2 dungeon"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:enchantments": {
+                  "minecraft:protection": 4
+                }
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:unbreakable": {}
+              }
+            },
+            {
+              "type": "minecraft:set_attributes",
+              "modifiers": [
+                {
+                  "amount": 4.0,
+                  "attribute": "minecraft:max_health",
+                  "id": "procedural_dungeon:relic/aegis_of_the_depths/max_health",
+                  "operation": "add_value",
+                  "slot": "chest"
+                },
+                {
+                  "amount": 0.1,
+                  "attribute": "minecraft:knockback_resistance",
+                  "id": "procedural_dungeon:relic/aegis_of_the_depths/knockback_resistance",
+                  "operation": "add_value",
+                  "slot": "chest"
+                },
+                {
+                  "amount": 0.04,
+                  "attribute": "minecraft:movement_speed",
+                  "id": "procedural_dungeon:relic/aegis_of_the_depths/affix/movement_speed",
+                  "operation": "add_multiplied_base",
+                  "slot": "chest"
+                }
+              ],
+              "replace": false
+            }
+          ],
+          "name": "minecraft:copper_chestplate",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": "Aegis of the Depths"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:rarity": "epic"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:lore": [
+                  {
+                    "color": "gray",
+                    "italic": false,
+                    "text": "It has turned aside worse than you."
+                  },
+                  {
+                    "color": "dark_purple",
+                    "italic": false,
+                    "text": "Relic of a tier 2 dungeon"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:enchantments": {
+                  "minecraft:protection": 4
+                }
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:unbreakable": {}
+              }
+            },
+            {
+              "type": "minecraft:set_attributes",
+              "modifiers": [
+                {
+                  "amount": 4.0,
+                  "attribute": "minecraft:max_health",
+                  "id": "procedural_dungeon:relic/aegis_of_the_depths/max_health",
+                  "operation": "add_value",
+                  "slot": "chest"
+                },
+                {
+                  "amount": 0.1,
+                  "attribute": "minecraft:knockback_resistance",
+                  "id": "procedural_dungeon:relic/aegis_of_the_depths/knockback_resistance",
+                  "operation": "add_value",
+                  "slot": "chest"
+                },
+                {
+                  "amount": 0.2,
+                  "attribute": "minecraft:sneaking_speed",
+                  "id": "procedural_dungeon:relic/aegis_of_the_depths/affix/sneaking_speed",
+                  "operation": "add_multiplied_base",
+                  "slot": "chest"
+                }
+              ],
+              "replace": false
+            }
+          ],
+          "name": "minecraft:copper_chestplate",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": "Aegis of the Depths"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:rarity": "epic"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:lore": [
+                  {
+                    "color": "gray",
+                    "italic": false,
+                    "text": "It has turned aside worse than you."
+                  },
+                  {
+                    "color": "dark_purple",
+                    "italic": false,
+                    "text": "Relic of a tier 2 dungeon"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:enchantments": {
+                  "minecraft:protection": 4
+                }
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:unbreakable": {}
+              }
+            },
+            {
+              "type": "minecraft:set_attributes",
+              "modifiers": [
+                {
+                  "amount": 4.0,
+                  "attribute": "minecraft:max_health",
+                  "id": "procedural_dungeon:relic/aegis_of_the_depths/max_health",
+                  "operation": "add_value",
+                  "slot": "chest"
+                },
+                {
+                  "amount": 0.1,
+                  "attribute": "minecraft:knockback_resistance",
+                  "id": "procedural_dungeon:relic/aegis_of_the_depths/knockback_resistance",
+                  "operation": "add_value",
+                  "slot": "chest"
+                },
+                {
+                  "amount": 0.06,
+                  "attribute": "minecraft:jump_strength",
+                  "id": "procedural_dungeon:relic/aegis_of_the_depths/affix/jump_strength",
+                  "operation": "add_multiplied_base",
+                  "slot": "chest"
+                }
+              ],
+              "replace": false
+            }
+          ],
+          "name": "minecraft:copper_chestplate",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": "Aegis of the Depths"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:rarity": "epic"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:lore": [
+                  {
+                    "color": "gray",
+                    "italic": false,
+                    "text": "It has turned aside worse than you."
+                  },
+                  {
+                    "color": "dark_purple",
+                    "italic": false,
+                    "text": "Relic of a tier 2 dungeon"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:enchantments": {
+                  "minecraft:protection": 4
+                }
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:unbreakable": {}
+              }
+            },
+            {
+              "type": "minecraft:set_attributes",
+              "modifiers": [
+                {
+                  "amount": 4.0,
+                  "attribute": "minecraft:max_health",
+                  "id": "procedural_dungeon:relic/aegis_of_the_depths/max_health",
+                  "operation": "add_value",
+                  "slot": "chest"
+                },
+                {
+                  "amount": 0.1,
+                  "attribute": "minecraft:knockback_resistance",
+                  "id": "procedural_dungeon:relic/aegis_of_the_depths/knockback_resistance",
+                  "operation": "add_value",
+                  "slot": "chest"
+                },
+                {
+                  "amount": 0.5,
+                  "attribute": "minecraft:step_height",
+                  "id": "procedural_dungeon:relic/aegis_of_the_depths/affix/step_height",
+                  "operation": "add_value",
+                  "slot": "chest"
+                }
+              ],
+              "replace": false
+            }
+          ],
+          "name": "minecraft:copper_chestplate",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": "Aegis of the Depths"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:rarity": "epic"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:lore": [
+                  {
+                    "color": "gray",
+                    "italic": false,
+                    "text": "It has turned aside worse than you."
+                  },
+                  {
+                    "color": "dark_purple",
+                    "italic": false,
+                    "text": "Relic of a tier 2 dungeon"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:enchantments": {
+                  "minecraft:protection": 4
+                }
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:unbreakable": {}
+              }
+            },
+            {
+              "type": "minecraft:set_attributes",
+              "modifiers": [
+                {
+                  "amount": 4.0,
+                  "attribute": "minecraft:max_health",
+                  "id": "procedural_dungeon:relic/aegis_of_the_depths/max_health",
+                  "operation": "add_value",
+                  "slot": "chest"
+                },
+                {
+                  "amount": 0.1,
+                  "attribute": "minecraft:knockback_resistance",
+                  "id": "procedural_dungeon:relic/aegis_of_the_depths/knockback_resistance",
+                  "operation": "add_value",
+                  "slot": "chest"
+                },
+                {
+                  "amount": 2.0,
+                  "attribute": "minecraft:safe_fall_distance",
+                  "id": "procedural_dungeon:relic/aegis_of_the_depths/affix/safe_fall_distance",
+                  "operation": "add_value",
+                  "slot": "chest"
+                }
+              ],
+              "replace": false
+            }
+          ],
+          "name": "minecraft:copper_chestplate",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": "Aegis of the Depths"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:rarity": "epic"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:lore": [
+                  {
+                    "color": "gray",
+                    "italic": false,
+                    "text": "It has turned aside worse than you."
+                  },
+                  {
+                    "color": "dark_purple",
+                    "italic": false,
+                    "text": "Relic of a tier 2 dungeon"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:enchantments": {
+                  "minecraft:protection": 4
+                }
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:unbreakable": {}
+              }
+            },
+            {
+              "type": "minecraft:set_attributes",
+              "modifiers": [
+                {
+                  "amount": 4.0,
+                  "attribute": "minecraft:max_health",
+                  "id": "procedural_dungeon:relic/aegis_of_the_depths/max_health",
+                  "operation": "add_value",
+                  "slot": "chest"
+                },
+                {
+                  "amount": 0.1,
+                  "attribute": "minecraft:knockback_resistance",
+                  "id": "procedural_dungeon:relic/aegis_of_the_depths/knockback_resistance",
+                  "operation": "add_value",
+                  "slot": "chest"
+                },
+                {
+                  "amount": -0.16,
+                  "attribute": "minecraft:fall_damage_multiplier",
+                  "id": "procedural_dungeon:relic/aegis_of_the_depths/affix/fall_damage_multiplier",
+                  "operation": "add_multiplied_base",
+                  "slot": "chest"
+                }
+              ],
+              "replace": false
+            }
+          ],
+          "name": "minecraft:copper_chestplate",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": "Aegis of the Depths"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:rarity": "epic"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:lore": [
+                  {
+                    "color": "gray",
+                    "italic": false,
+                    "text": "It has turned aside worse than you."
+                  },
+                  {
+                    "color": "dark_purple",
+                    "italic": false,
+                    "text": "Relic of a tier 2 dungeon"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:enchantments": {
+                  "minecraft:protection": 4
+                }
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:unbreakable": {}
+              }
+            },
+            {
+              "type": "minecraft:set_attributes",
+              "modifiers": [
+                {
+                  "amount": 4.0,
+                  "attribute": "minecraft:max_health",
+                  "id": "procedural_dungeon:relic/aegis_of_the_depths/max_health",
+                  "operation": "add_value",
+                  "slot": "chest"
+                },
+                {
+                  "amount": 0.1,
+                  "attribute": "minecraft:knockback_resistance",
+                  "id": "procedural_dungeon:relic/aegis_of_the_depths/knockback_resistance",
+                  "operation": "add_value",
+                  "slot": "chest"
+                },
+                {
+                  "amount": 0.2,
+                  "attribute": "minecraft:water_movement_efficiency",
+                  "id": "procedural_dungeon:relic/aegis_of_the_depths/affix/water_movement_efficiency",
+                  "operation": "add_value",
+                  "slot": "chest"
+                }
+              ],
+              "replace": false
+            }
+          ],
+          "name": "minecraft:copper_chestplate",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": "Aegis of the Depths"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:rarity": "epic"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:lore": [
+                  {
+                    "color": "gray",
+                    "italic": false,
+                    "text": "It has turned aside worse than you."
+                  },
+                  {
+                    "color": "dark_purple",
+                    "italic": false,
+                    "text": "Relic of a tier 2 dungeon"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:enchantments": {
+                  "minecraft:protection": 4
+                }
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:unbreakable": {}
+              }
+            },
+            {
+              "type": "minecraft:set_attributes",
+              "modifiers": [
+                {
+                  "amount": 4.0,
+                  "attribute": "minecraft:max_health",
+                  "id": "procedural_dungeon:relic/aegis_of_the_depths/max_health",
+                  "operation": "add_value",
+                  "slot": "chest"
+                },
+                {
+                  "amount": 0.1,
+                  "attribute": "minecraft:knockback_resistance",
+                  "id": "procedural_dungeon:relic/aegis_of_the_depths/knockback_resistance",
+                  "operation": "add_value",
+                  "slot": "chest"
+                },
+                {
+                  "amount": 2.0,
+                  "attribute": "minecraft:oxygen_bonus",
+                  "id": "procedural_dungeon:relic/aegis_of_the_depths/affix/oxygen_bonus",
+                  "operation": "add_value",
+                  "slot": "chest"
+                }
+              ],
+              "replace": false
+            }
+          ],
+          "name": "minecraft:copper_chestplate",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": "Aegis of the Depths"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:rarity": "epic"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:lore": [
+                  {
+                    "color": "gray",
+                    "italic": false,
+                    "text": "It has turned aside worse than you."
+                  },
+                  {
+                    "color": "dark_purple",
+                    "italic": false,
+                    "text": "Relic of a tier 2 dungeon"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:enchantments": {
+                  "minecraft:protection": 4
+                }
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:unbreakable": {}
+              }
+            },
+            {
+              "type": "minecraft:set_attributes",
+              "modifiers": [
+                {
+                  "amount": 4.0,
+                  "attribute": "minecraft:max_health",
+                  "id": "procedural_dungeon:relic/aegis_of_the_depths/max_health",
+                  "operation": "add_value",
+                  "slot": "chest"
+                },
+                {
+                  "amount": 0.1,
+                  "attribute": "minecraft:knockback_resistance",
+                  "id": "procedural_dungeon:relic/aegis_of_the_depths/knockback_resistance",
+                  "operation": "add_value",
+                  "slot": "chest"
+                },
+                {
+                  "amount": -0.2,
+                  "attribute": "minecraft:burning_time",
+                  "id": "procedural_dungeon:relic/aegis_of_the_depths/affix/burning_time",
+                  "operation": "add_multiplied_base",
+                  "slot": "chest"
+                }
+              ],
+              "replace": false
+            }
+          ],
+          "name": "minecraft:copper_chestplate",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": "Aegis of the Depths"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:rarity": "epic"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:lore": [
+                  {
+                    "color": "gray",
+                    "italic": false,
+                    "text": "It has turned aside worse than you."
+                  },
+                  {
+                    "color": "dark_purple",
+                    "italic": false,
+                    "text": "Relic of a tier 2 dungeon"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:enchantments": {
+                  "minecraft:protection": 4
+                }
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:unbreakable": {}
+              }
+            },
+            {
+              "type": "minecraft:set_attributes",
+              "modifiers": [
+                {
+                  "amount": 4.0,
+                  "attribute": "minecraft:max_health",
+                  "id": "procedural_dungeon:relic/aegis_of_the_depths/max_health",
+                  "operation": "add_value",
+                  "slot": "chest"
+                },
+                {
+                  "amount": 0.1,
+                  "attribute": "minecraft:knockback_resistance",
+                  "id": "procedural_dungeon:relic/aegis_of_the_depths/knockback_resistance",
+                  "operation": "add_value",
+                  "slot": "chest"
+                },
+                {
+                  "amount": 1.0,
+                  "attribute": "minecraft:luck",
+                  "id": "procedural_dungeon:relic/aegis_of_the_depths/affix/luck",
+                  "operation": "add_value",
+                  "slot": "chest"
+                }
+              ],
+              "replace": false
+            }
+          ],
+          "name": "minecraft:copper_chestplate",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": "Stridewalkers"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:rarity": "epic"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:lore": [
+                  {
+                    "color": "gray",
+                    "italic": false,
+                    "text": "Every stair is a single step."
+                  },
+                  {
+                    "color": "dark_purple",
+                    "italic": false,
+                    "text": "Relic of a tier 2 dungeon"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:enchantments": {
+                  "minecraft:feather_falling": 5
+                }
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:unbreakable": {}
+              }
+            },
+            {
+              "type": "minecraft:set_attributes",
+              "modifiers": [
+                {
+                  "amount": 0.08,
+                  "attribute": "minecraft:movement_speed",
+                  "id": "procedural_dungeon:relic/stridewalkers/movement_speed",
+                  "operation": "add_multiplied_base",
+                  "slot": "feet"
+                },
+                {
+                  "amount": 0.6,
+                  "attribute": "minecraft:step_height",
+                  "id": "procedural_dungeon:relic/stridewalkers/step_height",
+                  "operation": "add_value",
+                  "slot": "feet"
+                },
+                {
+                  "amount": 2.0,
+                  "attribute": "minecraft:max_health",
+                  "id": "procedural_dungeon:relic/stridewalkers/affix/max_health",
+                  "operation": "add_value",
+                  "slot": "feet"
+                }
+              ],
+              "replace": false
+            }
+          ],
+          "name": "minecraft:copper_boots",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": "Stridewalkers"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:rarity": "epic"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:lore": [
+                  {
+                    "color": "gray",
+                    "italic": false,
+                    "text": "Every stair is a single step."
+                  },
+                  {
+                    "color": "dark_purple",
+                    "italic": false,
+                    "text": "Relic of a tier 2 dungeon"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:enchantments": {
+                  "minecraft:feather_falling": 5
+                }
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:unbreakable": {}
+              }
+            },
+            {
+              "type": "minecraft:set_attributes",
+              "modifiers": [
+                {
+                  "amount": 0.08,
+                  "attribute": "minecraft:movement_speed",
+                  "id": "procedural_dungeon:relic/stridewalkers/movement_speed",
+                  "operation": "add_multiplied_base",
+                  "slot": "feet"
+                },
+                {
+                  "amount": 0.6,
+                  "attribute": "minecraft:step_height",
+                  "id": "procedural_dungeon:relic/stridewalkers/step_height",
+                  "operation": "add_value",
+                  "slot": "feet"
+                },
+                {
+                  "amount": 2.0,
+                  "attribute": "minecraft:max_absorption",
+                  "id": "procedural_dungeon:relic/stridewalkers/affix/max_absorption",
+                  "operation": "add_value",
+                  "slot": "feet"
+                }
+              ],
+              "replace": false
+            }
+          ],
+          "name": "minecraft:copper_boots",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": "Stridewalkers"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:rarity": "epic"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:lore": [
+                  {
+                    "color": "gray",
+                    "italic": false,
+                    "text": "Every stair is a single step."
+                  },
+                  {
+                    "color": "dark_purple",
+                    "italic": false,
+                    "text": "Relic of a tier 2 dungeon"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:enchantments": {
+                  "minecraft:feather_falling": 5
+                }
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:unbreakable": {}
+              }
+            },
+            {
+              "type": "minecraft:set_attributes",
+              "modifiers": [
+                {
+                  "amount": 0.08,
+                  "attribute": "minecraft:movement_speed",
+                  "id": "procedural_dungeon:relic/stridewalkers/movement_speed",
+                  "operation": "add_multiplied_base",
+                  "slot": "feet"
+                },
+                {
+                  "amount": 0.6,
+                  "attribute": "minecraft:step_height",
+                  "id": "procedural_dungeon:relic/stridewalkers/step_height",
+                  "operation": "add_value",
+                  "slot": "feet"
+                },
+                {
+                  "amount": 1.0,
+                  "attribute": "minecraft:armor",
+                  "id": "procedural_dungeon:relic/stridewalkers/affix/armor",
+                  "operation": "add_value",
+                  "slot": "feet"
+                }
+              ],
+              "replace": false
+            }
+          ],
+          "name": "minecraft:copper_boots",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": "Stridewalkers"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:rarity": "epic"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:lore": [
+                  {
+                    "color": "gray",
+                    "italic": false,
+                    "text": "Every stair is a single step."
+                  },
+                  {
+                    "color": "dark_purple",
+                    "italic": false,
+                    "text": "Relic of a tier 2 dungeon"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:enchantments": {
+                  "minecraft:feather_falling": 5
+                }
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:unbreakable": {}
+              }
+            },
+            {
+              "type": "minecraft:set_attributes",
+              "modifiers": [
+                {
+                  "amount": 0.08,
+                  "attribute": "minecraft:movement_speed",
+                  "id": "procedural_dungeon:relic/stridewalkers/movement_speed",
+                  "operation": "add_multiplied_base",
+                  "slot": "feet"
+                },
+                {
+                  "amount": 0.6,
+                  "attribute": "minecraft:step_height",
+                  "id": "procedural_dungeon:relic/stridewalkers/step_height",
+                  "operation": "add_value",
+                  "slot": "feet"
+                },
+                {
+                  "amount": 1.0,
+                  "attribute": "minecraft:armor_toughness",
+                  "id": "procedural_dungeon:relic/stridewalkers/affix/armor_toughness",
+                  "operation": "add_value",
+                  "slot": "feet"
+                }
+              ],
+              "replace": false
+            }
+          ],
+          "name": "minecraft:copper_boots",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": "Stridewalkers"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:rarity": "epic"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:lore": [
+                  {
+                    "color": "gray",
+                    "italic": false,
+                    "text": "Every stair is a single step."
+                  },
+                  {
+                    "color": "dark_purple",
+                    "italic": false,
+                    "text": "Relic of a tier 2 dungeon"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:enchantments": {
+                  "minecraft:feather_falling": 5
+                }
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:unbreakable": {}
+              }
+            },
+            {
+              "type": "minecraft:set_attributes",
+              "modifiers": [
+                {
+                  "amount": 0.08,
+                  "attribute": "minecraft:movement_speed",
+                  "id": "procedural_dungeon:relic/stridewalkers/movement_speed",
+                  "operation": "add_multiplied_base",
+                  "slot": "feet"
+                },
+                {
+                  "amount": 0.6,
+                  "attribute": "minecraft:step_height",
+                  "id": "procedural_dungeon:relic/stridewalkers/step_height",
+                  "operation": "add_value",
+                  "slot": "feet"
+                },
+                {
+                  "amount": 0.08,
+                  "attribute": "minecraft:knockback_resistance",
+                  "id": "procedural_dungeon:relic/stridewalkers/affix/knockback_resistance",
+                  "operation": "add_value",
+                  "slot": "feet"
+                }
+              ],
+              "replace": false
+            }
+          ],
+          "name": "minecraft:copper_boots",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": "Stridewalkers"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:rarity": "epic"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:lore": [
+                  {
+                    "color": "gray",
+                    "italic": false,
+                    "text": "Every stair is a single step."
+                  },
+                  {
+                    "color": "dark_purple",
+                    "italic": false,
+                    "text": "Relic of a tier 2 dungeon"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:enchantments": {
+                  "minecraft:feather_falling": 5
+                }
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:unbreakable": {}
+              }
+            },
+            {
+              "type": "minecraft:set_attributes",
+              "modifiers": [
+                {
+                  "amount": 0.08,
+                  "attribute": "minecraft:movement_speed",
+                  "id": "procedural_dungeon:relic/stridewalkers/movement_speed",
+                  "operation": "add_multiplied_base",
+                  "slot": "feet"
+                },
+                {
+                  "amount": 0.6,
+                  "attribute": "minecraft:step_height",
+                  "id": "procedural_dungeon:relic/stridewalkers/step_height",
+                  "operation": "add_value",
+                  "slot": "feet"
+                },
+                {
+                  "amount": 0.2,
+                  "attribute": "minecraft:explosion_knockback_resistance",
+                  "id": "procedural_dungeon:relic/stridewalkers/affix/explosion_knockback_resistance",
+                  "operation": "add_value",
+                  "slot": "feet"
+                }
+              ],
+              "replace": false
+            }
+          ],
+          "name": "minecraft:copper_boots",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": "Stridewalkers"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:rarity": "epic"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:lore": [
+                  {
+                    "color": "gray",
+                    "italic": false,
+                    "text": "Every stair is a single step."
+                  },
+                  {
+                    "color": "dark_purple",
+                    "italic": false,
+                    "text": "Relic of a tier 2 dungeon"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:enchantments": {
+                  "minecraft:feather_falling": 5
+                }
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:unbreakable": {}
+              }
+            },
+            {
+              "type": "minecraft:set_attributes",
+              "modifiers": [
+                {
+                  "amount": 0.08,
+                  "attribute": "minecraft:movement_speed",
+                  "id": "procedural_dungeon:relic/stridewalkers/movement_speed",
+                  "operation": "add_multiplied_base",
+                  "slot": "feet"
+                },
+                {
+                  "amount": 0.6,
+                  "attribute": "minecraft:step_height",
+                  "id": "procedural_dungeon:relic/stridewalkers/step_height",
+                  "operation": "add_value",
+                  "slot": "feet"
+                },
+                {
+                  "amount": 0.2,
+                  "attribute": "minecraft:sneaking_speed",
+                  "id": "procedural_dungeon:relic/stridewalkers/affix/sneaking_speed",
+                  "operation": "add_multiplied_base",
+                  "slot": "feet"
+                }
+              ],
+              "replace": false
+            }
+          ],
+          "name": "minecraft:copper_boots",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": "Stridewalkers"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:rarity": "epic"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:lore": [
+                  {
+                    "color": "gray",
+                    "italic": false,
+                    "text": "Every stair is a single step."
+                  },
+                  {
+                    "color": "dark_purple",
+                    "italic": false,
+                    "text": "Relic of a tier 2 dungeon"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:enchantments": {
+                  "minecraft:feather_falling": 5
+                }
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:unbreakable": {}
+              }
+            },
+            {
+              "type": "minecraft:set_attributes",
+              "modifiers": [
+                {
+                  "amount": 0.08,
+                  "attribute": "minecraft:movement_speed",
+                  "id": "procedural_dungeon:relic/stridewalkers/movement_speed",
+                  "operation": "add_multiplied_base",
+                  "slot": "feet"
+                },
+                {
+                  "amount": 0.6,
+                  "attribute": "minecraft:step_height",
+                  "id": "procedural_dungeon:relic/stridewalkers/step_height",
+                  "operation": "add_value",
+                  "slot": "feet"
+                },
+                {
+                  "amount": 0.06,
+                  "attribute": "minecraft:jump_strength",
+                  "id": "procedural_dungeon:relic/stridewalkers/affix/jump_strength",
+                  "operation": "add_multiplied_base",
+                  "slot": "feet"
+                }
+              ],
+              "replace": false
+            }
+          ],
+          "name": "minecraft:copper_boots",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": "Stridewalkers"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:rarity": "epic"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:lore": [
+                  {
+                    "color": "gray",
+                    "italic": false,
+                    "text": "Every stair is a single step."
+                  },
+                  {
+                    "color": "dark_purple",
+                    "italic": false,
+                    "text": "Relic of a tier 2 dungeon"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:enchantments": {
+                  "minecraft:feather_falling": 5
+                }
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:unbreakable": {}
+              }
+            },
+            {
+              "type": "minecraft:set_attributes",
+              "modifiers": [
+                {
+                  "amount": 0.08,
+                  "attribute": "minecraft:movement_speed",
+                  "id": "procedural_dungeon:relic/stridewalkers/movement_speed",
+                  "operation": "add_multiplied_base",
+                  "slot": "feet"
+                },
+                {
+                  "amount": 0.6,
+                  "attribute": "minecraft:step_height",
+                  "id": "procedural_dungeon:relic/stridewalkers/step_height",
+                  "operation": "add_value",
+                  "slot": "feet"
+                },
+                {
+                  "amount": 2.0,
+                  "attribute": "minecraft:safe_fall_distance",
+                  "id": "procedural_dungeon:relic/stridewalkers/affix/safe_fall_distance",
+                  "operation": "add_value",
+                  "slot": "feet"
+                }
+              ],
+              "replace": false
+            }
+          ],
+          "name": "minecraft:copper_boots",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": "Stridewalkers"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:rarity": "epic"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:lore": [
+                  {
+                    "color": "gray",
+                    "italic": false,
+                    "text": "Every stair is a single step."
+                  },
+                  {
+                    "color": "dark_purple",
+                    "italic": false,
+                    "text": "Relic of a tier 2 dungeon"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:enchantments": {
+                  "minecraft:feather_falling": 5
+                }
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:unbreakable": {}
+              }
+            },
+            {
+              "type": "minecraft:set_attributes",
+              "modifiers": [
+                {
+                  "amount": 0.08,
+                  "attribute": "minecraft:movement_speed",
+                  "id": "procedural_dungeon:relic/stridewalkers/movement_speed",
+                  "operation": "add_multiplied_base",
+                  "slot": "feet"
+                },
+                {
+                  "amount": 0.6,
+                  "attribute": "minecraft:step_height",
+                  "id": "procedural_dungeon:relic/stridewalkers/step_height",
+                  "operation": "add_value",
+                  "slot": "feet"
+                },
+                {
+                  "amount": -0.16,
+                  "attribute": "minecraft:fall_damage_multiplier",
+                  "id": "procedural_dungeon:relic/stridewalkers/affix/fall_damage_multiplier",
+                  "operation": "add_multiplied_base",
+                  "slot": "feet"
+                }
+              ],
+              "replace": false
+            }
+          ],
+          "name": "minecraft:copper_boots",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": "Stridewalkers"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:rarity": "epic"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:lore": [
+                  {
+                    "color": "gray",
+                    "italic": false,
+                    "text": "Every stair is a single step."
+                  },
+                  {
+                    "color": "dark_purple",
+                    "italic": false,
+                    "text": "Relic of a tier 2 dungeon"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:enchantments": {
+                  "minecraft:feather_falling": 5
+                }
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:unbreakable": {}
+              }
+            },
+            {
+              "type": "minecraft:set_attributes",
+              "modifiers": [
+                {
+                  "amount": 0.08,
+                  "attribute": "minecraft:movement_speed",
+                  "id": "procedural_dungeon:relic/stridewalkers/movement_speed",
+                  "operation": "add_multiplied_base",
+                  "slot": "feet"
+                },
+                {
+                  "amount": 0.6,
+                  "attribute": "minecraft:step_height",
+                  "id": "procedural_dungeon:relic/stridewalkers/step_height",
+                  "operation": "add_value",
+                  "slot": "feet"
+                },
+                {
+                  "amount": 0.2,
+                  "attribute": "minecraft:water_movement_efficiency",
+                  "id": "procedural_dungeon:relic/stridewalkers/affix/water_movement_efficiency",
+                  "operation": "add_value",
+                  "slot": "feet"
+                }
+              ],
+              "replace": false
+            }
+          ],
+          "name": "minecraft:copper_boots",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": "Stridewalkers"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:rarity": "epic"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:lore": [
+                  {
+                    "color": "gray",
+                    "italic": false,
+                    "text": "Every stair is a single step."
+                  },
+                  {
+                    "color": "dark_purple",
+                    "italic": false,
+                    "text": "Relic of a tier 2 dungeon"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:enchantments": {
+                  "minecraft:feather_falling": 5
+                }
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:unbreakable": {}
+              }
+            },
+            {
+              "type": "minecraft:set_attributes",
+              "modifiers": [
+                {
+                  "amount": 0.08,
+                  "attribute": "minecraft:movement_speed",
+                  "id": "procedural_dungeon:relic/stridewalkers/movement_speed",
+                  "operation": "add_multiplied_base",
+                  "slot": "feet"
+                },
+                {
+                  "amount": 0.6,
+                  "attribute": "minecraft:step_height",
+                  "id": "procedural_dungeon:relic/stridewalkers/step_height",
+                  "operation": "add_value",
+                  "slot": "feet"
+                },
+                {
+                  "amount": 2.0,
+                  "attribute": "minecraft:oxygen_bonus",
+                  "id": "procedural_dungeon:relic/stridewalkers/affix/oxygen_bonus",
+                  "operation": "add_value",
+                  "slot": "feet"
+                }
+              ],
+              "replace": false
+            }
+          ],
+          "name": "minecraft:copper_boots",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": "Stridewalkers"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:rarity": "epic"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:lore": [
+                  {
+                    "color": "gray",
+                    "italic": false,
+                    "text": "Every stair is a single step."
+                  },
+                  {
+                    "color": "dark_purple",
+                    "italic": false,
+                    "text": "Relic of a tier 2 dungeon"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:enchantments": {
+                  "minecraft:feather_falling": 5
+                }
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:unbreakable": {}
+              }
+            },
+            {
+              "type": "minecraft:set_attributes",
+              "modifiers": [
+                {
+                  "amount": 0.08,
+                  "attribute": "minecraft:movement_speed",
+                  "id": "procedural_dungeon:relic/stridewalkers/movement_speed",
+                  "operation": "add_multiplied_base",
+                  "slot": "feet"
+                },
+                {
+                  "amount": 0.6,
+                  "attribute": "minecraft:step_height",
+                  "id": "procedural_dungeon:relic/stridewalkers/step_height",
+                  "operation": "add_value",
+                  "slot": "feet"
+                },
+                {
+                  "amount": -0.2,
+                  "attribute": "minecraft:burning_time",
+                  "id": "procedural_dungeon:relic/stridewalkers/affix/burning_time",
+                  "operation": "add_multiplied_base",
+                  "slot": "feet"
+                }
+              ],
+              "replace": false
+            }
+          ],
+          "name": "minecraft:copper_boots",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": "Stridewalkers"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:rarity": "epic"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:lore": [
+                  {
+                    "color": "gray",
+                    "italic": false,
+                    "text": "Every stair is a single step."
+                  },
+                  {
+                    "color": "dark_purple",
+                    "italic": false,
+                    "text": "Relic of a tier 2 dungeon"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:enchantments": {
+                  "minecraft:feather_falling": 5
+                }
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:unbreakable": {}
+              }
+            },
+            {
+              "type": "minecraft:set_attributes",
+              "modifiers": [
+                {
+                  "amount": 0.08,
+                  "attribute": "minecraft:movement_speed",
+                  "id": "procedural_dungeon:relic/stridewalkers/movement_speed",
+                  "operation": "add_multiplied_base",
+                  "slot": "feet"
+                },
+                {
+                  "amount": 0.6,
+                  "attribute": "minecraft:step_height",
+                  "id": "procedural_dungeon:relic/stridewalkers/step_height",
+                  "operation": "add_value",
+                  "slot": "feet"
+                },
+                {
+                  "amount": 1.0,
+                  "attribute": "minecraft:luck",
+                  "id": "procedural_dungeon:relic/stridewalkers/affix/luck",
+                  "operation": "add_value",
+                  "slot": "feet"
+                }
+              ],
+              "replace": false
+            }
+          ],
+          "name": "minecraft:copper_boots",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": "Crown of the Fallen"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:rarity": "epic"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:lore": [
+                  {
+                    "color": "gray",
+                    "italic": false,
+                    "text": "Fortune favours whoever wears it next."
+                  },
+                  {
+                    "color": "dark_purple",
+                    "italic": false,
+                    "text": "Relic of a tier 2 dungeon"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:enchantments": {
+                  "minecraft:protection": 3,
+                  "minecraft:respiration": 3
+                }
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:unbreakable": {}
+              }
+            },
+            {
+              "type": "minecraft:set_attributes",
+              "modifiers": [
+                {
+                  "amount": 2.0,
+                  "attribute": "minecraft:max_health",
+                  "id": "procedural_dungeon:relic/crown_of_the_fallen/max_health",
+                  "operation": "add_value",
+                  "slot": "head"
+                },
+                {
+                  "amount": 2.0,
+                  "attribute": "minecraft:luck",
+                  "id": "procedural_dungeon:relic/crown_of_the_fallen/luck",
+                  "operation": "add_value",
+                  "slot": "head"
+                },
+                {
+                  "amount": 2.0,
+                  "attribute": "minecraft:max_absorption",
+                  "id": "procedural_dungeon:relic/crown_of_the_fallen/affix/max_absorption",
+                  "operation": "add_value",
+                  "slot": "head"
+                }
+              ],
+              "replace": false
+            }
+          ],
+          "name": "minecraft:copper_helmet",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": "Crown of the Fallen"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:rarity": "epic"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:lore": [
+                  {
+                    "color": "gray",
+                    "italic": false,
+                    "text": "Fortune favours whoever wears it next."
+                  },
+                  {
+                    "color": "dark_purple",
+                    "italic": false,
+                    "text": "Relic of a tier 2 dungeon"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:enchantments": {
+                  "minecraft:protection": 3,
+                  "minecraft:respiration": 3
+                }
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:unbreakable": {}
+              }
+            },
+            {
+              "type": "minecraft:set_attributes",
+              "modifiers": [
+                {
+                  "amount": 2.0,
+                  "attribute": "minecraft:max_health",
+                  "id": "procedural_dungeon:relic/crown_of_the_fallen/max_health",
+                  "operation": "add_value",
+                  "slot": "head"
+                },
+                {
+                  "amount": 2.0,
+                  "attribute": "minecraft:luck",
+                  "id": "procedural_dungeon:relic/crown_of_the_fallen/luck",
+                  "operation": "add_value",
+                  "slot": "head"
+                },
+                {
+                  "amount": 1.0,
+                  "attribute": "minecraft:armor",
+                  "id": "procedural_dungeon:relic/crown_of_the_fallen/affix/armor",
+                  "operation": "add_value",
+                  "slot": "head"
+                }
+              ],
+              "replace": false
+            }
+          ],
+          "name": "minecraft:copper_helmet",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": "Crown of the Fallen"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:rarity": "epic"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:lore": [
+                  {
+                    "color": "gray",
+                    "italic": false,
+                    "text": "Fortune favours whoever wears it next."
+                  },
+                  {
+                    "color": "dark_purple",
+                    "italic": false,
+                    "text": "Relic of a tier 2 dungeon"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:enchantments": {
+                  "minecraft:protection": 3,
+                  "minecraft:respiration": 3
+                }
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:unbreakable": {}
+              }
+            },
+            {
+              "type": "minecraft:set_attributes",
+              "modifiers": [
+                {
+                  "amount": 2.0,
+                  "attribute": "minecraft:max_health",
+                  "id": "procedural_dungeon:relic/crown_of_the_fallen/max_health",
+                  "operation": "add_value",
+                  "slot": "head"
+                },
+                {
+                  "amount": 2.0,
+                  "attribute": "minecraft:luck",
+                  "id": "procedural_dungeon:relic/crown_of_the_fallen/luck",
+                  "operation": "add_value",
+                  "slot": "head"
+                },
+                {
+                  "amount": 1.0,
+                  "attribute": "minecraft:armor_toughness",
+                  "id": "procedural_dungeon:relic/crown_of_the_fallen/affix/armor_toughness",
+                  "operation": "add_value",
+                  "slot": "head"
+                }
+              ],
+              "replace": false
+            }
+          ],
+          "name": "minecraft:copper_helmet",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": "Crown of the Fallen"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:rarity": "epic"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:lore": [
+                  {
+                    "color": "gray",
+                    "italic": false,
+                    "text": "Fortune favours whoever wears it next."
+                  },
+                  {
+                    "color": "dark_purple",
+                    "italic": false,
+                    "text": "Relic of a tier 2 dungeon"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:enchantments": {
+                  "minecraft:protection": 3,
+                  "minecraft:respiration": 3
+                }
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:unbreakable": {}
+              }
+            },
+            {
+              "type": "minecraft:set_attributes",
+              "modifiers": [
+                {
+                  "amount": 2.0,
+                  "attribute": "minecraft:max_health",
+                  "id": "procedural_dungeon:relic/crown_of_the_fallen/max_health",
+                  "operation": "add_value",
+                  "slot": "head"
+                },
+                {
+                  "amount": 2.0,
+                  "attribute": "minecraft:luck",
+                  "id": "procedural_dungeon:relic/crown_of_the_fallen/luck",
+                  "operation": "add_value",
+                  "slot": "head"
+                },
+                {
+                  "amount": 0.08,
+                  "attribute": "minecraft:knockback_resistance",
+                  "id": "procedural_dungeon:relic/crown_of_the_fallen/affix/knockback_resistance",
+                  "operation": "add_value",
+                  "slot": "head"
+                }
+              ],
+              "replace": false
+            }
+          ],
+          "name": "minecraft:copper_helmet",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": "Crown of the Fallen"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:rarity": "epic"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:lore": [
+                  {
+                    "color": "gray",
+                    "italic": false,
+                    "text": "Fortune favours whoever wears it next."
+                  },
+                  {
+                    "color": "dark_purple",
+                    "italic": false,
+                    "text": "Relic of a tier 2 dungeon"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:enchantments": {
+                  "minecraft:protection": 3,
+                  "minecraft:respiration": 3
+                }
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:unbreakable": {}
+              }
+            },
+            {
+              "type": "minecraft:set_attributes",
+              "modifiers": [
+                {
+                  "amount": 2.0,
+                  "attribute": "minecraft:max_health",
+                  "id": "procedural_dungeon:relic/crown_of_the_fallen/max_health",
+                  "operation": "add_value",
+                  "slot": "head"
+                },
+                {
+                  "amount": 2.0,
+                  "attribute": "minecraft:luck",
+                  "id": "procedural_dungeon:relic/crown_of_the_fallen/luck",
+                  "operation": "add_value",
+                  "slot": "head"
+                },
+                {
+                  "amount": 0.2,
+                  "attribute": "minecraft:explosion_knockback_resistance",
+                  "id": "procedural_dungeon:relic/crown_of_the_fallen/affix/explosion_knockback_resistance",
+                  "operation": "add_value",
+                  "slot": "head"
+                }
+              ],
+              "replace": false
+            }
+          ],
+          "name": "minecraft:copper_helmet",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": "Crown of the Fallen"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:rarity": "epic"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:lore": [
+                  {
+                    "color": "gray",
+                    "italic": false,
+                    "text": "Fortune favours whoever wears it next."
+                  },
+                  {
+                    "color": "dark_purple",
+                    "italic": false,
+                    "text": "Relic of a tier 2 dungeon"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:enchantments": {
+                  "minecraft:protection": 3,
+                  "minecraft:respiration": 3
+                }
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:unbreakable": {}
+              }
+            },
+            {
+              "type": "minecraft:set_attributes",
+              "modifiers": [
+                {
+                  "amount": 2.0,
+                  "attribute": "minecraft:max_health",
+                  "id": "procedural_dungeon:relic/crown_of_the_fallen/max_health",
+                  "operation": "add_value",
+                  "slot": "head"
+                },
+                {
+                  "amount": 2.0,
+                  "attribute": "minecraft:luck",
+                  "id": "procedural_dungeon:relic/crown_of_the_fallen/luck",
+                  "operation": "add_value",
+                  "slot": "head"
+                },
+                {
+                  "amount": 0.04,
+                  "attribute": "minecraft:movement_speed",
+                  "id": "procedural_dungeon:relic/crown_of_the_fallen/affix/movement_speed",
+                  "operation": "add_multiplied_base",
+                  "slot": "head"
+                }
+              ],
+              "replace": false
+            }
+          ],
+          "name": "minecraft:copper_helmet",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": "Crown of the Fallen"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:rarity": "epic"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:lore": [
+                  {
+                    "color": "gray",
+                    "italic": false,
+                    "text": "Fortune favours whoever wears it next."
+                  },
+                  {
+                    "color": "dark_purple",
+                    "italic": false,
+                    "text": "Relic of a tier 2 dungeon"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:enchantments": {
+                  "minecraft:protection": 3,
+                  "minecraft:respiration": 3
+                }
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:unbreakable": {}
+              }
+            },
+            {
+              "type": "minecraft:set_attributes",
+              "modifiers": [
+                {
+                  "amount": 2.0,
+                  "attribute": "minecraft:max_health",
+                  "id": "procedural_dungeon:relic/crown_of_the_fallen/max_health",
+                  "operation": "add_value",
+                  "slot": "head"
+                },
+                {
+                  "amount": 2.0,
+                  "attribute": "minecraft:luck",
+                  "id": "procedural_dungeon:relic/crown_of_the_fallen/luck",
+                  "operation": "add_value",
+                  "slot": "head"
+                },
+                {
+                  "amount": 0.2,
+                  "attribute": "minecraft:sneaking_speed",
+                  "id": "procedural_dungeon:relic/crown_of_the_fallen/affix/sneaking_speed",
+                  "operation": "add_multiplied_base",
+                  "slot": "head"
+                }
+              ],
+              "replace": false
+            }
+          ],
+          "name": "minecraft:copper_helmet",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": "Crown of the Fallen"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:rarity": "epic"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:lore": [
+                  {
+                    "color": "gray",
+                    "italic": false,
+                    "text": "Fortune favours whoever wears it next."
+                  },
+                  {
+                    "color": "dark_purple",
+                    "italic": false,
+                    "text": "Relic of a tier 2 dungeon"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:enchantments": {
+                  "minecraft:protection": 3,
+                  "minecraft:respiration": 3
+                }
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:unbreakable": {}
+              }
+            },
+            {
+              "type": "minecraft:set_attributes",
+              "modifiers": [
+                {
+                  "amount": 2.0,
+                  "attribute": "minecraft:max_health",
+                  "id": "procedural_dungeon:relic/crown_of_the_fallen/max_health",
+                  "operation": "add_value",
+                  "slot": "head"
+                },
+                {
+                  "amount": 2.0,
+                  "attribute": "minecraft:luck",
+                  "id": "procedural_dungeon:relic/crown_of_the_fallen/luck",
+                  "operation": "add_value",
+                  "slot": "head"
+                },
+                {
+                  "amount": 0.06,
+                  "attribute": "minecraft:jump_strength",
+                  "id": "procedural_dungeon:relic/crown_of_the_fallen/affix/jump_strength",
+                  "operation": "add_multiplied_base",
+                  "slot": "head"
+                }
+              ],
+              "replace": false
+            }
+          ],
+          "name": "minecraft:copper_helmet",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": "Crown of the Fallen"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:rarity": "epic"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:lore": [
+                  {
+                    "color": "gray",
+                    "italic": false,
+                    "text": "Fortune favours whoever wears it next."
+                  },
+                  {
+                    "color": "dark_purple",
+                    "italic": false,
+                    "text": "Relic of a tier 2 dungeon"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:enchantments": {
+                  "minecraft:protection": 3,
+                  "minecraft:respiration": 3
+                }
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:unbreakable": {}
+              }
+            },
+            {
+              "type": "minecraft:set_attributes",
+              "modifiers": [
+                {
+                  "amount": 2.0,
+                  "attribute": "minecraft:max_health",
+                  "id": "procedural_dungeon:relic/crown_of_the_fallen/max_health",
+                  "operation": "add_value",
+                  "slot": "head"
+                },
+                {
+                  "amount": 2.0,
+                  "attribute": "minecraft:luck",
+                  "id": "procedural_dungeon:relic/crown_of_the_fallen/luck",
+                  "operation": "add_value",
+                  "slot": "head"
+                },
+                {
+                  "amount": 0.5,
+                  "attribute": "minecraft:step_height",
+                  "id": "procedural_dungeon:relic/crown_of_the_fallen/affix/step_height",
+                  "operation": "add_value",
+                  "slot": "head"
+                }
+              ],
+              "replace": false
+            }
+          ],
+          "name": "minecraft:copper_helmet",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": "Crown of the Fallen"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:rarity": "epic"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:lore": [
+                  {
+                    "color": "gray",
+                    "italic": false,
+                    "text": "Fortune favours whoever wears it next."
+                  },
+                  {
+                    "color": "dark_purple",
+                    "italic": false,
+                    "text": "Relic of a tier 2 dungeon"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:enchantments": {
+                  "minecraft:protection": 3,
+                  "minecraft:respiration": 3
+                }
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:unbreakable": {}
+              }
+            },
+            {
+              "type": "minecraft:set_attributes",
+              "modifiers": [
+                {
+                  "amount": 2.0,
+                  "attribute": "minecraft:max_health",
+                  "id": "procedural_dungeon:relic/crown_of_the_fallen/max_health",
+                  "operation": "add_value",
+                  "slot": "head"
+                },
+                {
+                  "amount": 2.0,
+                  "attribute": "minecraft:luck",
+                  "id": "procedural_dungeon:relic/crown_of_the_fallen/luck",
+                  "operation": "add_value",
+                  "slot": "head"
+                },
+                {
+                  "amount": 2.0,
+                  "attribute": "minecraft:safe_fall_distance",
+                  "id": "procedural_dungeon:relic/crown_of_the_fallen/affix/safe_fall_distance",
+                  "operation": "add_value",
+                  "slot": "head"
+                }
+              ],
+              "replace": false
+            }
+          ],
+          "name": "minecraft:copper_helmet",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": "Crown of the Fallen"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:rarity": "epic"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:lore": [
+                  {
+                    "color": "gray",
+                    "italic": false,
+                    "text": "Fortune favours whoever wears it next."
+                  },
+                  {
+                    "color": "dark_purple",
+                    "italic": false,
+                    "text": "Relic of a tier 2 dungeon"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:enchantments": {
+                  "minecraft:protection": 3,
+                  "minecraft:respiration": 3
+                }
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:unbreakable": {}
+              }
+            },
+            {
+              "type": "minecraft:set_attributes",
+              "modifiers": [
+                {
+                  "amount": 2.0,
+                  "attribute": "minecraft:max_health",
+                  "id": "procedural_dungeon:relic/crown_of_the_fallen/max_health",
+                  "operation": "add_value",
+                  "slot": "head"
+                },
+                {
+                  "amount": 2.0,
+                  "attribute": "minecraft:luck",
+                  "id": "procedural_dungeon:relic/crown_of_the_fallen/luck",
+                  "operation": "add_value",
+                  "slot": "head"
+                },
+                {
+                  "amount": -0.16,
+                  "attribute": "minecraft:fall_damage_multiplier",
+                  "id": "procedural_dungeon:relic/crown_of_the_fallen/affix/fall_damage_multiplier",
+                  "operation": "add_multiplied_base",
+                  "slot": "head"
+                }
+              ],
+              "replace": false
+            }
+          ],
+          "name": "minecraft:copper_helmet",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": "Crown of the Fallen"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:rarity": "epic"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:lore": [
+                  {
+                    "color": "gray",
+                    "italic": false,
+                    "text": "Fortune favours whoever wears it next."
+                  },
+                  {
+                    "color": "dark_purple",
+                    "italic": false,
+                    "text": "Relic of a tier 2 dungeon"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:enchantments": {
+                  "minecraft:protection": 3,
+                  "minecraft:respiration": 3
+                }
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:unbreakable": {}
+              }
+            },
+            {
+              "type": "minecraft:set_attributes",
+              "modifiers": [
+                {
+                  "amount": 2.0,
+                  "attribute": "minecraft:max_health",
+                  "id": "procedural_dungeon:relic/crown_of_the_fallen/max_health",
+                  "operation": "add_value",
+                  "slot": "head"
+                },
+                {
+                  "amount": 2.0,
+                  "attribute": "minecraft:luck",
+                  "id": "procedural_dungeon:relic/crown_of_the_fallen/luck",
+                  "operation": "add_value",
+                  "slot": "head"
+                },
+                {
+                  "amount": 0.2,
+                  "attribute": "minecraft:water_movement_efficiency",
+                  "id": "procedural_dungeon:relic/crown_of_the_fallen/affix/water_movement_efficiency",
+                  "operation": "add_value",
+                  "slot": "head"
+                }
+              ],
+              "replace": false
+            }
+          ],
+          "name": "minecraft:copper_helmet",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": "Crown of the Fallen"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:rarity": "epic"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:lore": [
+                  {
+                    "color": "gray",
+                    "italic": false,
+                    "text": "Fortune favours whoever wears it next."
+                  },
+                  {
+                    "color": "dark_purple",
+                    "italic": false,
+                    "text": "Relic of a tier 2 dungeon"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:enchantments": {
+                  "minecraft:protection": 3,
+                  "minecraft:respiration": 3
+                }
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:unbreakable": {}
+              }
+            },
+            {
+              "type": "minecraft:set_attributes",
+              "modifiers": [
+                {
+                  "amount": 2.0,
+                  "attribute": "minecraft:max_health",
+                  "id": "procedural_dungeon:relic/crown_of_the_fallen/max_health",
+                  "operation": "add_value",
+                  "slot": "head"
+                },
+                {
+                  "amount": 2.0,
+                  "attribute": "minecraft:luck",
+                  "id": "procedural_dungeon:relic/crown_of_the_fallen/luck",
+                  "operation": "add_value",
+                  "slot": "head"
+                },
+                {
+                  "amount": 2.0,
+                  "attribute": "minecraft:oxygen_bonus",
+                  "id": "procedural_dungeon:relic/crown_of_the_fallen/affix/oxygen_bonus",
+                  "operation": "add_value",
+                  "slot": "head"
+                }
+              ],
+              "replace": false
+            }
+          ],
+          "name": "minecraft:copper_helmet",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": "Crown of the Fallen"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:rarity": "epic"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:lore": [
+                  {
+                    "color": "gray",
+                    "italic": false,
+                    "text": "Fortune favours whoever wears it next."
+                  },
+                  {
+                    "color": "dark_purple",
+                    "italic": false,
+                    "text": "Relic of a tier 2 dungeon"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:enchantments": {
+                  "minecraft:protection": 3,
+                  "minecraft:respiration": 3
+                }
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:unbreakable": {}
+              }
+            },
+            {
+              "type": "minecraft:set_attributes",
+              "modifiers": [
+                {
+                  "amount": 2.0,
+                  "attribute": "minecraft:max_health",
+                  "id": "procedural_dungeon:relic/crown_of_the_fallen/max_health",
+                  "operation": "add_value",
+                  "slot": "head"
+                },
+                {
+                  "amount": 2.0,
+                  "attribute": "minecraft:luck",
+                  "id": "procedural_dungeon:relic/crown_of_the_fallen/luck",
+                  "operation": "add_value",
+                  "slot": "head"
+                },
+                {
+                  "amount": -0.2,
+                  "attribute": "minecraft:burning_time",
+                  "id": "procedural_dungeon:relic/crown_of_the_fallen/affix/burning_time",
+                  "operation": "add_multiplied_base",
+                  "slot": "head"
+                }
+              ],
+              "replace": false
+            }
+          ],
+          "name": "minecraft:copper_helmet",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": "Delver's Pick"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:rarity": "epic"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:lore": [
+                  {
+                    "color": "gray",
+                    "italic": false,
+                    "text": "It remembers every seam it ever opened."
+                  },
+                  {
+                    "color": "dark_purple",
+                    "italic": false,
+                    "text": "Relic of a tier 2 dungeon"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:enchantments": {
+                  "minecraft:efficiency": 6,
+                  "minecraft:fortune": 3
+                }
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:unbreakable": {}
+              }
+            },
+            {
+              "type": "minecraft:set_attributes",
+              "modifiers": [
+                {
+                  "amount": 0.2,
+                  "attribute": "minecraft:block_break_speed",
+                  "id": "procedural_dungeon:relic/delvers_pick/block_break_speed",
+                  "operation": "add_multiplied_base",
+                  "slot": "mainhand"
+                },
+                {
+                  "amount": 1.0,
+                  "attribute": "minecraft:block_interaction_range",
+                  "id": "procedural_dungeon:relic/delvers_pick/affix/block_interaction_range",
+                  "operation": "add_value",
+                  "slot": "mainhand"
+                }
+              ],
+              "replace": false
+            }
+          ],
+          "name": "minecraft:copper_pickaxe",
+          "weight": 28
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": "Delver's Pick"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:rarity": "epic"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:lore": [
+                  {
+                    "color": "gray",
+                    "italic": false,
+                    "text": "It remembers every seam it ever opened."
+                  },
+                  {
+                    "color": "dark_purple",
+                    "italic": false,
+                    "text": "Relic of a tier 2 dungeon"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:enchantments": {
+                  "minecraft:efficiency": 6,
+                  "minecraft:fortune": 3
+                }
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:unbreakable": {}
+              }
+            },
+            {
+              "type": "minecraft:set_attributes",
+              "modifiers": [
+                {
+                  "amount": 0.2,
+                  "attribute": "minecraft:block_break_speed",
+                  "id": "procedural_dungeon:relic/delvers_pick/block_break_speed",
+                  "operation": "add_multiplied_base",
+                  "slot": "mainhand"
+                },
+                {
+                  "amount": 4.0,
+                  "attribute": "minecraft:mining_efficiency",
+                  "id": "procedural_dungeon:relic/delvers_pick/affix/mining_efficiency",
+                  "operation": "add_value",
+                  "slot": "mainhand"
+                }
+              ],
+              "replace": false
+            }
+          ],
+          "name": "minecraft:copper_pickaxe",
+          "weight": 28
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": "Delver's Pick"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:rarity": "epic"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:lore": [
+                  {
+                    "color": "gray",
+                    "italic": false,
+                    "text": "It remembers every seam it ever opened."
+                  },
+                  {
+                    "color": "dark_purple",
+                    "italic": false,
+                    "text": "Relic of a tier 2 dungeon"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:enchantments": {
+                  "minecraft:efficiency": 6,
+                  "minecraft:fortune": 3
+                }
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:unbreakable": {}
+              }
+            },
+            {
+              "type": "minecraft:set_attributes",
+              "modifiers": [
+                {
+                  "amount": 0.2,
+                  "attribute": "minecraft:block_break_speed",
+                  "id": "procedural_dungeon:relic/delvers_pick/block_break_speed",
+                  "operation": "add_multiplied_base",
+                  "slot": "mainhand"
+                },
+                {
+                  "amount": 0.32,
+                  "attribute": "minecraft:submerged_mining_speed",
+                  "id": "procedural_dungeon:relic/delvers_pick/affix/submerged_mining_speed",
+                  "operation": "add_value",
+                  "slot": "mainhand"
+                }
+              ],
+              "replace": false
+            }
+          ],
+          "name": "minecraft:copper_pickaxe",
+          "weight": 28
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": "Stormstring"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:rarity": "epic"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:lore": [
+                  {
+                    "color": "gray",
+                    "italic": false,
+                    "text": "Every arrow carries the storm."
+                  },
+                  {
+                    "color": "dark_purple",
+                    "italic": false,
+                    "text": "Relic of a tier 2 dungeon"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:enchantments": {
+                  "minecraft:power": 5,
+                  "procedural_dungeon:stormcaller": 1
+                }
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:unbreakable": {}
+              }
+            },
+            {
+              "type": "minecraft:set_attributes",
+              "modifiers": [
+                {
+                  "amount": 0.04,
+                  "attribute": "minecraft:movement_speed",
+                  "id": "procedural_dungeon:relic/stormstring/affix/movement_speed",
+                  "operation": "add_multiplied_base",
+                  "slot": "mainhand"
+                }
+              ],
+              "replace": false
+            }
+          ],
+          "name": "minecraft:bow",
+          "weight": 21
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": "Stormstring"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:rarity": "epic"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:lore": [
+                  {
+                    "color": "gray",
+                    "italic": false,
+                    "text": "Every arrow carries the storm."
+                  },
+                  {
+                    "color": "dark_purple",
+                    "italic": false,
+                    "text": "Relic of a tier 2 dungeon"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:enchantments": {
+                  "minecraft:power": 5,
+                  "procedural_dungeon:stormcaller": 1
+                }
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:unbreakable": {}
+              }
+            },
+            {
+              "type": "minecraft:set_attributes",
+              "modifiers": [
+                {
+                  "amount": 0.2,
+                  "attribute": "minecraft:sneaking_speed",
+                  "id": "procedural_dungeon:relic/stormstring/affix/sneaking_speed",
+                  "operation": "add_multiplied_base",
+                  "slot": "mainhand"
+                }
+              ],
+              "replace": false
+            }
+          ],
+          "name": "minecraft:bow",
+          "weight": 21
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": "Stormstring"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:rarity": "epic"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:lore": [
+                  {
+                    "color": "gray",
+                    "italic": false,
+                    "text": "Every arrow carries the storm."
+                  },
+                  {
+                    "color": "dark_purple",
+                    "italic": false,
+                    "text": "Relic of a tier 2 dungeon"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:enchantments": {
+                  "minecraft:power": 5,
+                  "procedural_dungeon:stormcaller": 1
+                }
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:unbreakable": {}
+              }
+            },
+            {
+              "type": "minecraft:set_attributes",
+              "modifiers": [
+                {
+                  "amount": 0.06,
+                  "attribute": "minecraft:jump_strength",
+                  "id": "procedural_dungeon:relic/stormstring/affix/jump_strength",
+                  "operation": "add_multiplied_base",
+                  "slot": "mainhand"
+                }
+              ],
+              "replace": false
+            }
+          ],
+          "name": "minecraft:bow",
+          "weight": 21
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": "Stormstring"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:rarity": "epic"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:lore": [
+                  {
+                    "color": "gray",
+                    "italic": false,
+                    "text": "Every arrow carries the storm."
+                  },
+                  {
+                    "color": "dark_purple",
+                    "italic": false,
+                    "text": "Relic of a tier 2 dungeon"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:enchantments": {
+                  "minecraft:power": 5,
+                  "procedural_dungeon:stormcaller": 1
+                }
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:unbreakable": {}
+              }
+            },
+            {
+              "type": "minecraft:set_attributes",
+              "modifiers": [
+                {
+                  "amount": 2.0,
+                  "attribute": "minecraft:safe_fall_distance",
+                  "id": "procedural_dungeon:relic/stormstring/affix/safe_fall_distance",
+                  "operation": "add_value",
+                  "slot": "mainhand"
+                }
+              ],
+              "replace": false
+            }
+          ],
+          "name": "minecraft:bow",
+          "weight": 21
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": "Phylactery"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:rarity": "epic"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:lore": [
+                  {
+                    "color": "gray",
+                    "italic": false,
+                    "text": "Hold it, and death lets go of you once."
+                  }
+                ]
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:death_protection": {
+                  "death_effects": [
+                    {
+                      "type": "minecraft:clear_all_effects"
+                    },
+                    {
+                      "type": "minecraft:apply_effects",
+                      "effects": [
+                        {
+                          "amplifier": 1,
+                          "duration": 900,
+                          "id": "minecraft:regeneration",
+                          "show_icon": true
+                        },
+                        {
+                          "amplifier": 1,
+                          "duration": 100,
+                          "id": "minecraft:absorption",
+                          "show_icon": true
+                        },
+                        {
+                          "duration": 800,
+                          "id": "minecraft:fire_resistance",
+                          "show_icon": true
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:max_stack_size": 1
+              }
+            }
+          ],
+          "name": "minecraft:heart_of_the_sea",
+          "weight": 84
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:item_name": "Victor's Feast"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:rarity": "epic"
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:lore": [
+                  {
+                    "color": "gray",
+                    "italic": false,
+                    "text": "Eaten only by those who beat the dungeon."
+                  },
+                  {
+                    "color": "dark_purple",
+                    "italic": false,
+                    "text": "Tier 2 feast"
+                  },
+                  {
+                    "color": "gray",
+                    "italic": false,
+                    "text": "Strength I, Resistance I, Fire Resistance I: 1:00"
+                  },
+                  {
+                    "color": "gray",
+                    "italic": false,
+                    "text": "Regeneration II: 0:10"
+                  },
+                  {
+                    "color": "gray",
+                    "italic": false,
+                    "text": "Effects do not stack with another feast."
+                  }
+                ]
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:food": {
+                  "can_always_eat": true,
+                  "nutrition": 10,
+                  "saturation": 20.0
+                }
+              }
+            },
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:consumable": {
+                  "on_consume_effects": [
+                    {
+                      "type": "minecraft:apply_effects",
+                      "effects": [
+                        {
+                          "duration": 1200,
+                          "id": "minecraft:strength",
+                          "show_icon": true
+                        },
+                        {
+                          "duration": 1200,
+                          "id": "minecraft:resistance",
+                          "show_icon": true
+                        },
+                        {
+                          "duration": 1200,
+                          "id": "minecraft:fire_resistance",
+                          "show_icon": true
+                        },
+                        {
+                          "amplifier": 1,
+                          "duration": 200,
+                          "id": "minecraft:regeneration",
+                          "show_icon": true
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "type": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "max": 2,
+                "min": 1
+              }
+            }
+          ],
+          "name": "minecraft:golden_carrot"
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "max": 1,
+              "min": 1
+            }
+          },
+          "name": "minecraft:enchanted_golden_apple"
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "max": 3,
+              "min": 1
+            }
+          },
+          "name": "minecraft:golden_apple"
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:heavy_core",
+          "weight": 3500
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 6500
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "max": 10,
+              "min": 4
+            }
+          },
+          "name": "minecraft:experience_bottle"
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "minecraft:protection": 2
+            }
+          },
+          "name": "minecraft:book",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "minecraft:sharpness": 2
+            }
+          },
+          "name": "minecraft:book",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "minecraft:unbreaking": 2
+            }
+          },
+          "name": "minecraft:book",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "minecraft:efficiency": 2
+            }
+          },
+          "name": "minecraft:book",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "minecraft:power": 2
+            }
+          },
+          "name": "minecraft:book",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "minecraft:fortune": 2
+            }
+          },
+          "name": "minecraft:book",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "minecraft:looting": 2
+            }
+          },
+          "name": "minecraft:book",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "minecraft:feather_falling": 2
+            }
+          },
+          "name": "minecraft:book",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "minecraft:silk_touch": 1
+            }
+          },
+          "name": "minecraft:book"
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "minecraft:mending": 1
+            }
+          },
+          "name": "minecraft:book"
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:enchant_with_levels",
+            "levels": 20,
+            "options": "#minecraft:on_random_loot"
+          },
+          "name": "minecraft:book",
+          "weight": 26
+        }
+      ],
+      "rolls": {
+        "type": "minecraft:uniform",
+        "max": 2,
+        "min": 1
+      }
+    },
+    {
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "procedural_dungeon:annihilation": 2
+            }
+          },
+          "name": "minecraft:book"
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "procedural_dungeon:stormcaller": 2
+            }
+          },
+          "name": "minecraft:book",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "procedural_dungeon:volatile": 2
+            }
+          },
+          "name": "minecraft:book",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "procedural_dungeon:cataclysm": 2
+            }
+          },
+          "name": "minecraft:book",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "procedural_dungeon:wardens_wrath": 2
+            }
+          },
+          "name": "minecraft:book",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_enchantments",
+            "enchantments": {
+              "procedural_dungeon:soulbound": 1
+            }
+          },
+          "name": "minecraft:book",
+          "weight": 2
+        }
+      ],
+      "rolls": {
+        "type": "minecraft:uniform",
+        "max": 1,
+        "min": 0
+      }
+    },
+    {
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "max": 2,
+              "min": 1
+            }
+          },
+          "name": "minecraft:prismarine_shard",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "max": 2,
+              "min": 1
+            }
+          },
+          "name": "minecraft:prismarine_crystals",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "max": 2,
+              "min": 1
+            }
+          },
+          "name": "minecraft:sea_lantern",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "max": 2,
+              "min": 1
+            }
+          },
+          "name": "minecraft:nautilus_shell",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "max": 2,
+              "min": 1
+            }
+          },
+          "name": "minecraft:heart_of_the_sea"
+        },
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "max": 2,
+              "min": 1
+            }
+          },
+          "name": "minecraft:conduit"
+        }
+      ],
+      "rolls": {
+        "type": "minecraft:uniform",
+        "max": 1,
+        "min": 0
+      }
+    }
+  ]
+}
