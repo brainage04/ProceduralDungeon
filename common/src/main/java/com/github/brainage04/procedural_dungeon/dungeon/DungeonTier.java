@@ -118,11 +118,11 @@ public enum DungeonTier {
     /**
      * How many times the crowd a tier would have had with no budget, over the crowd {@link
      * #MOB_BUDGET_TIER} holds, by the area cap's own curve: 1 up to the budget tier, then two mobs
-     * a tier. 1.59 at tier 50, 3.06 at tier 100 and 4.53 at tier 150.
+     * a tier. 1.57 at tier 50, 3.0 at tier 100 and 4.43 at tier 150.
      *
      * <p>This is the count PD itself sets, the only count curve it has, not the crowd a floor
      * really reaches: a floor holds a spawner or several per room, each with its own area, so a
-     * measured 20-room floor at tier 100 held 1,019 mobs against this cap of 208. A floor past the
+     * measured 20-room floor at tier 100 held 1,019 mobs against this cap of 70. A floor past the
      * budget puts this share into its mobs' health and damage ({@link
      * DungeonMobEffects#strengthShare}), so the growth the crowd used to carry still arrives.
      */
