@@ -54,12 +54,12 @@ public final class MobBudgetGameTests {
     public static void mobCountsStopAtTheBudgetTier(GameTestHelper helper) {
         int budget = DungeonTier.MOB_BUDGET_TIER;
         DungeonTheme theme = DungeonTheme.find("cobblestone").orElseThrow();
-        CompoundTag atBudget = DungeonSpawners.spawnerTag(theme, budget, 1, RandomSource.create(47L));
+        CompoundTag atBudget =
+                DungeonSpawners.spawnerTag(theme, budget, 1, RandomSource.create(47L));
         // Past the budget, never at it: the budget tier is where the growth stops, so it must still
         // differ from the tier before it.
         for (int tier : new int[] {budget + 1, 50, 100, 150}) {
-            CompoundTag deep =
-                    DungeonSpawners.spawnerTag(theme, tier, 1, RandomSource.create(47L));
+            CompoundTag deep = DungeonSpawners.spawnerTag(theme, tier, 1, RandomSource.create(47L));
             for (String count : List.of("SpawnCount", "MaxNearbyEntities")) {
                 helper.assertTrue(
                         deep.getIntOr(count, -1) == atBudget.getIntOr(count, -2),
@@ -79,7 +79,8 @@ public final class MobBudgetGameTests {
                     "A tier %d spawner must still reach further and wait less than tier %d's: %s"
                             .formatted(tier, budget, deep));
         }
-        CompoundTag below = DungeonSpawners.spawnerTag(theme, budget - 1, 1, RandomSource.create(47L));
+        CompoundTag below =
+                DungeonSpawners.spawnerTag(theme, budget - 1, 1, RandomSource.create(47L));
         helper.assertTrue(
                 atBudget.getIntOr("SpawnCount", -1) > below.getIntOr("SpawnCount", -2)
                         && atBudget.getIntOr("MaxNearbyEntities", -1)
