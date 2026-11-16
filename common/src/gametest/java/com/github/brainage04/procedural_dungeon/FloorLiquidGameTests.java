@@ -210,12 +210,12 @@ public final class FloorLiquidGameTests {
      * room and the key vault. A room still rots, and a rotted wall, floor or ceiling cell that kept
      * the world's block let the aquifer's water or lava into the room.
      *
-     * <p>A cell a template puts a structure block in is not read: the placement drops structure
-     * blocks ({@code BlockIgnoreProcessor.STRUCTURE_BLOCK}, added by {@code
-     * SinglePoolElement#getSettings}), so such a cell is never written and keeps whatever the world
-     * held there. Those are a puzzle room's lane and clue markers, a guardian's spawn point and the
-     * frames room's frame markers: the first run of this test reported 43 cells, all of them the 7
-     * markers of one tier 2 bookshelves room.
+     * <p>A cell a template puts a structure block in is read like any other: the placement drops
+     * structure blocks ({@code BlockIgnoreProcessor.STRUCTURE_BLOCK}, added by {@code
+     * SinglePoolElement#getSettings}), and vanilla's {@code handleDataMarker} does nothing with a
+     * marker ({@code StructurePoolElement.java:68}), so the cell keeps the world's block unless the
+     * mod writes it when it consumes the marker. Those are a puzzle room's lane and clue markers, a
+     * guardian's spawn point and the frames room's frame markers.
      */
     public static void roomsKeepOutTheWaterAroundThem(GameTestHelper helper) {
         templateCellsKeepOutTheWater(helper, kind -> !kind.placedWhole(), "room");
@@ -248,12 +248,6 @@ public final class FloorLiquidGameTests {
                                 .palettes
                                 .getFirst()
                                 .blocks()) {
-                    if (info.state().is(Blocks.STRUCTURE_BLOCK)) {
-                        // The placement drops structure blocks, so this cell is never written and
-                        // keeps the world's block: it is a data marker, not a cell the template
-                        // defines.
-                        continue;
-                    }
                     BlockPos cell =
                             StructureTemplate.calculateRelativePosition(settings, info.pos())
                                     .offset(piece.position());
