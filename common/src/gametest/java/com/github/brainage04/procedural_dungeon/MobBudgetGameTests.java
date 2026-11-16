@@ -11,6 +11,7 @@ import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
@@ -18,6 +19,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.cow.Cow;
 import net.minecraft.world.level.block.Blocks;
@@ -234,19 +236,25 @@ public final class MobBudgetGameTests {
                 level,
                 spawner,
                 () -> {
-                    // One spawn in twelve is an elite, which carries half again the health and more
-                    // armour; the plain mob's numbers are what this test is about, so a roll that
-                    // lands an elite is thrown away and rolled again.
+                    // A zombie rolls vanilla's leader bonus on 5% of spawns at this difficulty: a
+                    // random 1 to 4 times its health, ADD_MULTIPLIED_TOTAL (Zombie.java:521-529).
+                    // The plain mob's numbers are what this test is about, so a leader is thrown
+                    // away and rolled again. A null theme means no elite is rolled here at all
+                    // (DungeonMobEffects.apply guards it on the theme), so the leader is the only
+                    // thing that varies.
                     Mob five = null;
                     for (int attempt = 0; attempt < 40 && five == null; attempt++) {
                         Mob rolled =
                                 DungeonGameTestSuite.spawnFromSpawner(
                                         level, spawner, "minecraft:zombie", 5, null);
-                        if (!DungeonMobEffects.elite(rolled)) {
+                        AttributeInstance health = rolled.getAttribute(Attributes.MAX_HEALTH);
+                        if (health != null
+                                && !health.hasModifier(
+                                        Identifier.withDefaultNamespace("leader_zombie_bonus"))) {
                             five = rolled;
                         }
                     }
-                    helper.assertTrue(five != null, "40 tier 5 spawns were all elites");
+                    helper.assertTrue(five != null, "40 tier 5 spawns all rolled a leader bonus");
                     helper.assertTrue(
                             Math.abs(five.getMaxHealth() - 20.0F * 1.16F) < 0.01F,
                             "A tier 5 zombie must have 23.2 health, got " + five.getMaxHealth());
