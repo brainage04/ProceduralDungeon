@@ -68,12 +68,18 @@ public enum DungeonTier {
      * Nov 2026: grow the count a little, stop it before a floor drops the server below 20 TPS, and
      * put the rest into strength).
      *
-     * <p>Measured with {@code DungeonDeepTickBenchmark} on a boat.dev large sandbox with nothing
-     * else in its slots, 20 rooms, 400 ticks after 200 warm ticks, four players at the floor's
-     * start: tier 5 held 15 mobs at 0.84 ms a tick, tier 30 240 at 7.54 ms, tier 50 420 at 48.53 ms
-     * and tier 100 1,019 at 441.71 ms. The tick cost grows far faster than the count, so the count
-     * stops at the last tier measured well under the 50 ms a 20 TPS server has: tier 30's 7.54 ms
-     * leaves 6.6 times that budget for the strength the deeper tiers add.
+     * <p>Measured with Skyport Minigames' {@code DungeonDeepTickBenchmark}, which builds a floor
+     * with this jar and holds four players on it, on a boat.dev large sandbox with nothing else in
+     * its slots: a 20-room floor, 400 ticks after 200 warm ticks. With the counts unbounded, tier 5
+     * held 15 mobs at 0.84 ms a tick, tier 30 240 at 7.54 ms, tier 50 420 at 48.53 ms, tier 100
+     * 1,019 at 441.71 ms and tier 150 792 at 1,189.63 ms. Tier 30 is the last tier at a small
+     * fraction of the 50 ms a 20 TPS server has, and its 7.54 ms leaves most of that budget for the
+     * strength the deeper tiers add, so the count stops there.
+     *
+     * <p>Most of the cost past tier 30 turned out to be the spawn range rather than the crowd:
+     * vanilla scans a box of {@code (2 * SpawnRange + 1)^3} around a spawner for every mob it
+     * places (BaseSpawner.java:143-149), and the range grows with the tier. Both stop here, and
+     * with them capped the same bands cost 0.87, 4.12, 5.93, 5.63 and 4.74 ms.
      */
     public static final int MOB_BUDGET_TIER = 30;
 
