@@ -113,8 +113,8 @@ vanilla's own limits stop them:
 | Share of zombies and blazes with Strength, skeletons and spiders with Speed | 15% | 35% | 85% | 100% | every mob, from tier 23 |
 | Strength level | I | II | IV | X | 256 (tier 1280) |
 | Elites | 1 in 10 | 1 in 6 | every mob | every mob | every mob, from tier 15 |
-| Spawner mobs per spawn, room cap, area cap | 6, 17, 19 | 10, 21, 23 | 30, 67, 69 | 30, 67, 69 | 32,767 (spawners store shorts); the counts stop at tier 30, where the crowd's tick cost is measured, and every tier past it scales strength instead |
-| Spawner delay (ticks) | 95-190 | 75-150 | 25-50 | none | none, from tier 25: a spawner spawns on every tick its caps allow |
+| Spawner mobs per spawn, room cap, area cap | 6, 19, 21 | 10, 27, 29 | 20, 47, 49 | 30, 67, 69 | 32,767 (spawners store shorts); the counts stop at tier 30, where the crowd's tick cost is measured, and every tier past it scales strength instead |
+| Spawner delay (ticks) | 86-171 | 68-135 | 22-45 | none | none, from tier 25: a spawner spawns on every tick its caps allow |
 | Champion cooldown (ticks) | 55 | 35 | none | none | none from tier 17; past it each tier adds a quarter of the champion's hit (x2 at tier 21, x9.25 at tier 50), on the hit itself, past vanilla's 2,048 attack damage; the grasping champion's pull lands the extra share as a hit |
 | Elite loot rolls | 2 | 4 | 9 | 24 | |
 

@@ -1020,7 +1020,7 @@ public final class DeepTierGameTests {
             // The counts and the spawn range stop at the budget tier (MobBudgetGameTests); the
             // reach and the delays keep growing, so a deep floor's spawners are not left waiting
             // longer or reaching less far.
-            int steps = Math.min(row[0], 30) - 5;
+            int steps = Math.min(row[0], DungeonTier.MOB_BUDGET_TIER) - 5;
             int[][] grown = {
                 {five.getIntOr("SpawnCount", -1) + steps, deep.getIntOr("SpawnCount", -2)},
                 {

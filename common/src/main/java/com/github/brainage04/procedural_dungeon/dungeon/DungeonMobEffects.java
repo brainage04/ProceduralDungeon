@@ -393,7 +393,8 @@ public final class DungeonMobEffects {
 
     /**
      * How many times its vanilla health and hit damage a mob at {@code tier} gets, on the one curve
-     * every strength number uses, with no top.
+     * every strength number uses. The curve has no top of its own; the count curve it multiplies
+     * past the budget stops where a spawner's short does ({@link DungeonTier#crowdGrowth}).
      *
      * <p>Tiers 1-5 gain {@link #LOW_TIER_PER_TIER} a tier, so a tier-5 mob has 16% more health and
      * hits 16% harder than today's. Past the built tiers it gains {@link #HEALTH_PER_DEEP_TIER} a
@@ -455,9 +456,10 @@ public final class DungeonMobEffects {
      */
     public static float damageTakenScale(Mob mob) {
         // Only a guardian and a mob past the built tiers can ask for more health than vanilla
-        // allows:
-        // tiers 1-5 ask for at most 16% over a vanity body's own value. Reading the modifiers costs
-        // three set copies (AttributeInstance.java:57-59), so they are not read for those.
+        // allows: a plain tier-5 mob asks 16% over its own value and a tier-5 elite 66%, and
+        // vanilla's cap is 1024 (Attributes.java:68), which no vanilla mob's base health reaches at
+        // either. Reading the modifiers costs three set copies (AttributeInstance.java:57-59), so
+        // they are not read for those.
         if (!mob.entityTags().contains(DungeonGuardian.TAG) && deepTiers(tierTag(mob)) == 0) {
             return 1.0F;
         }
