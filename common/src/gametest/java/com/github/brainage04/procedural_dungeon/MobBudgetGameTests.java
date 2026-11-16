@@ -19,6 +19,7 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.cow.Cow;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
 
@@ -169,10 +170,7 @@ public final class MobBudgetGameTests {
                             deeper > atBudget * 2.0F,
                             "A tier 100 zombie's hit must pass a tier %d one's by 2 times, got %s"
                                     .formatted(budget, deeper / atBudget));
-                    for (Mob leftover :
-                            level.getEntitiesOfClass(Mob.class, new AABB(spawner).inflate(24.0))) {
-                        leftover.discard();
-                    }
+                    clearSpawnerRoom(level, spawner);
                     DungeonGameTestSuite.leaveMockPlayers(helper, player);
                     helper.succeed();
                 });
@@ -245,12 +243,7 @@ public final class MobBudgetGameTests {
                     helper.assertTrue(
                             Math.abs(dealt - 4.0F * 1.16F) < 0.01F,
                             "A tier 5 zombie's 4-damage hit must deal 4.64, got " + dealt);
-                    // A mob left standing here is inside the next test's spawner area, and the
-                    // spawner's own area cap then refuses to place the mob that test waits for.
-                    for (Mob leftover :
-                            level.getEntitiesOfClass(Mob.class, new AABB(spawner).inflate(24.0))) {
-                        leftover.discard();
-                    }
+                    clearSpawnerRoom(level, spawner);
                     DungeonGameTestSuite.leaveMockPlayers(helper, player);
                     helper.succeed();
                 });
@@ -287,6 +280,19 @@ public final class MobBudgetGameTests {
                     DungeonGameTestSuite.leaveMockPlayers(helper, player);
                     helper.succeed();
                 });
+    }
+
+    /**
+     * Empties the test's spawner room: the mobs it holds and the spawner block itself. A spawner
+     * left standing keeps spawning after its test ends, and the mobs it makes count towards the
+     * area cap of whichever test runs next on the grid, which then cannot place the mob it waits
+     * for.
+     */
+    private static void clearSpawnerRoom(ServerLevel level, BlockPos spawner) {
+        for (Mob leftover : level.getEntitiesOfClass(Mob.class, new AABB(spawner).inflate(24.0))) {
+            leftover.discard();
+        }
+        level.setBlock(spawner, Blocks.AIR.defaultBlockState(), 3);
     }
 
     /** The damage a {@code mob}'s 4-damage hit deals a cow that cannot die of it. */
