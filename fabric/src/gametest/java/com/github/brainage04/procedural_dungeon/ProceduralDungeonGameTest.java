@@ -294,6 +294,11 @@ public final class ProceduralDungeonGameTest {
         MobBudgetGameTests.tiersOneToFiveGainALittleStrength(helper);
     }
 
+    @GameTest(maxTicks = 6000)
+    public void forgetDropsATierOneSpawnerMobToo(GameTestHelper helper) {
+        MobBudgetGameTests.forgetDropsATierOneSpawnerMobToo(helper);
+    }
+
     @GameTest(maxTicks = 460)
     public void corneredGuardianCanStillHitBack(GameTestHelper helper) {
         DungeonGameTestSuite.corneredGuardianCanStillHitBack(helper);
