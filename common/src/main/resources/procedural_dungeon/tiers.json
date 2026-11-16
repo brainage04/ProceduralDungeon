@@ -135,7 +135,7 @@
       },
       "spawner": {
         "spawnCount": 4,
-        "maxNearbyEntities": 17,
+        "maxNearbyEntities": 15,
         "requiredPlayerRange": 28,
         "spawnRange": 7,
         "roomMobCap": 15,
@@ -171,7 +171,7 @@
       },
       "spawner": {
         "spawnCount": 5,
-        "maxNearbyEntities": 21,
+        "maxNearbyEntities": 17,
         "requiredPlayerRange": 32,
         "spawnRange": 8,
         "roomMobCap": 17,

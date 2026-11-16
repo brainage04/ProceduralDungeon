@@ -113,7 +113,7 @@ vanilla's own limits stop them:
 | Share of zombies and blazes with Strength, skeletons and spiders with Speed | 15% | 35% | 85% | 100% | every mob, from tier 23 |
 | Strength level | I | II | IV | X | 256 (tier 1280) |
 | Elites | 1 in 10 | 1 in 6 | every mob | every mob | every mob, from tier 15 |
-| Spawner mobs per spawn, room cap, area cap | 6, 19, 21 | 10, 23, 25 | 30, 67, 69 | 30, 67, 69 | 32,767 (spawners store shorts); the counts stop at tier 30, where the crowd's tick cost is measured, and every tier past it scales strength instead |
+| Spawner mobs per spawn, room cap, area cap | 6, 17, 19 | 10, 21, 23 | 30, 67, 69 | 30, 67, 69 | 32,767 (spawners store shorts); the counts stop at tier 30, where the crowd's tick cost is measured, and every tier past it scales strength instead |
 | Spawner delay (ticks) | 95-190 | 75-150 | 25-50 | none | none, from tier 25: a spawner spawns on every tick its caps allow |
 | Champion cooldown (ticks) | 55 | 35 | none | none | none from tier 17; past it each tier adds a quarter of the champion's hit (x2 at tier 21, x9.25 at tier 50), on the hit itself, past vanilla's 2,048 attack damage; the grasping champion's pull lands the extra share as a hit |
 | Elite loot rolls | 2 | 4 | 9 | 24 | |
@@ -237,8 +237,8 @@ Spawner tiers (the per-spawner limit is the smaller of MaxNearbyEntities and the
 1. MaxNearbyEntities=5, MinSpawnDelay=180, MaxSpawnDelay=720, RequiredPlayerRange=16, SpawnCount=1, SpawnRange=4, room cap 9, area cap 11
 2. MaxNearbyEntities=9, MinSpawnDelay=158, MaxSpawnDelay=585, RequiredPlayerRange=20, SpawnCount=2, SpawnRange=5, room cap 11, area cap 13
 3. MaxNearbyEntities=13, MinSpawnDelay=135, MaxSpawnDelay=450, RequiredPlayerRange=24, SpawnCount=3, SpawnRange=6, room cap 13, area cap 15
-4. MaxNearbyEntities=17, MinSpawnDelay=113, MaxSpawnDelay=315, RequiredPlayerRange=28, SpawnCount=4, SpawnRange=7, room cap 15, area cap 17
-5. MaxNearbyEntities=21, MinSpawnDelay=90, MaxSpawnDelay=180, RequiredPlayerRange=32, SpawnCount=5, SpawnRange=8, room cap 17, area cap 19
+4. MaxNearbyEntities=15, MinSpawnDelay=113, MaxSpawnDelay=315, RequiredPlayerRange=28, SpawnCount=4, SpawnRange=7, room cap 15, area cap 17
+5. MaxNearbyEntities=17, MinSpawnDelay=90, MaxSpawnDelay=180, RequiredPlayerRange=32, SpawnCount=5, SpawnRange=8, room cap 17, area cap 19
 
 A room's spawners share the room's cap: each spawner's MaxNearbyEntities is the room cap divided by the number of
 spawners in the piece (a large end room has 8, a trap 2), never below 1 and never above the tier's value, so a room

@@ -196,11 +196,11 @@ public final class MobBudgetGameTests {
         // may gain more than the "a little" the owner asked for. These are the values before the
         // budget, and the room and area caps are their own ladders rather than the spawner's.
         int[][] today = {
-            {0, 4, 8, 10, 0},
-            {0, 8, 10, 12, 0},
-            {0, 12, 12, 14, 0},
-            {0, 16, 14, 16, 0},
-            {0, 20, 16, 18, 0},
+            {4, 8, 10},
+            {8, 10, 12},
+            {12, 12, 14},
+            {16, 14, 16},
+            {20, 16, 18},
         };
         for (int tier = 1; tier <= 5; tier++) {
             int[] before = today[tier - 1];
