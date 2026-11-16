@@ -274,6 +274,11 @@ public final class ProceduralDungeonGameTest {
         DeepTierGameTests.deepTierScalingHasNoCaps(helper);
     }
 
+    @GameTest(maxTicks = 200)
+    public void deepTierChampionAttackRateBecomesDamage(GameTestHelper helper) {
+        ChampionGameTests.deepTierChampionAttackRateBecomesDamage(helper);
+    }
+
     @GameTest(maxTicks = 460)
     public void corneredGuardianCanStillHitBack(GameTestHelper helper) {
         DungeonGameTestSuite.corneredGuardianCanStillHitBack(helper);

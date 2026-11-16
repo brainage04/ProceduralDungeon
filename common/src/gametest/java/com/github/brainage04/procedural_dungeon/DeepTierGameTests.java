@@ -108,7 +108,10 @@ public final class DeepTierGameTests {
                         DeepTierGameTests::deepTierRoomTargetPassesOneHundred),
                 new DungeonGameTestSuite.TestCase(
                         "deep_tier_scaling_has_no_caps",
-                        DeepTierGameTests::deepTierScalingHasNoCaps));
+                        DeepTierGameTests::deepTierScalingHasNoCaps),
+                new DungeonGameTestSuite.TestCase(
+                        "deep_tier_champion_attack_rate_becomes_damage",
+                        ChampionGameTests::deepTierChampionAttackRateBecomesDamage));
     }
 
     /**

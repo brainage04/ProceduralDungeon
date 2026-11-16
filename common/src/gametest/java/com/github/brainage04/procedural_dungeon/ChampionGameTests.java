@@ -217,6 +217,44 @@ public final class ChampionGameTests {
                                 outside -> slamBoth(helper, level, at, champion, inside, outside)));
     }
 
+    /**
+     * Past tier 17 a champion's cooldown is spent, so it attacks once per 20-tick wind-up however
+     * deep it is; the 5 ticks each further tier would have taken off become damage instead (Thomas,
+     * 16 Nov 2026: no caps on scaling). A tier-21 crushing champion has 20 ticks owed on top of its
+     * 20-tick wind-up, so its slam deals twice the hit its attack damage and tier give.
+     */
+    public static void deepTierChampionAttackRateBecomesDamage(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Vec3 at = floor(helper);
+        Mob champion = champion(helper, DungeonChampions.Kind.CRUSHING, 21, at, null);
+        withPlayer(
+                helper,
+                player -> {
+                    player.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000.0);
+                    player.setHealth(player.getMaxHealth());
+                    champion.setTarget(player);
+                    player.teleportTo(at.x + 2.0, at.y, at.z);
+                    for (int tick = 0; tick <= DungeonChampions.WIND_UP_TICKS; tick++) {
+                        DungeonChampions.tick(level, champion);
+                    }
+                    float hit =
+                            DungeonMobEffects.scaledDamage(
+                                    level.damageSources().mobAttack(champion),
+                                    (float) champion.getAttributeValue(Attributes.ATTACK_DAMAGE));
+                    float dealt = player.getMaxHealth() - player.getHealth();
+                    helper.assertTrue(
+                            DungeonChampions.cooldownFor(17) == 0
+                                    && DungeonChampions.cooldownFor(21) == 0
+                                    && Math.abs(dealt - 2.0F * hit) < 1.0E-3F,
+                            "A tier 21 champion's slam must deal twice its "
+                                    + hit
+                                    + " hit, dealt "
+                                    + dealt);
+                    champion.discard();
+                    helper.succeed();
+                });
+    }
+
     private static void slamBoth(
             GameTestHelper helper,
             ServerLevel level,
