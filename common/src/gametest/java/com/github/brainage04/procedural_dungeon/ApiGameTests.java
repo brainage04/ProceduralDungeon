@@ -185,18 +185,21 @@ public final class ApiGameTests {
      * boss rooms seed 0 compiles again; seed 1 stays pinned, as any seed that compiles would. The
      * tier 3 and tier 5 rows were retaken when the compiler began cutting passages that lead
      * nowhere (the tier 1 depth 8 layout has none). All three rows were retaken when the lava trap
-     * left the trap pools (A-0264): cobblestone offered it, so its trap draws changed. A row that
-     * compiles nothing is reported with the changed digests, so one run retakes them all. And a
-     * target is bounded by the request's depth: tier 5 never meets 20 rooms at depth 1, so that
-     * plan is empty for every seed.
+     * left the trap pools (A-0264): cobblestone offered it, so its trap draws changed. The tier 3
+     * and tier 5 rows were retaken again when the negative potions trap was made to fit its
+     * corridor (A-0969): it was refused on every corridor before, so a plan that drew it took the
+     * next trap instead, and now it is placed. The tier 1 row did not change: its depth 8 layout
+     * draws no trap. A row that compiles nothing is reported with the changed digests, so one run
+     * retakes them all. And a target is bounded by the request's depth: tier 5 never meets 20 rooms
+     * at depth 1, so that plan is empty for every seed.
      */
     public static void apiUntargetedPlansKeepTheirLayoutAndDepthBoundsTargets(
             GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         Object[][] golden = {
             {1, 8, 0L, "fc3f75136d1f7719702fcdeb7b2d1441fc558b016a82d8f997b4f43e505cc7fd"},
-            {3, 20, 1L, "871610416e817d6f1084156c347198f2ddc27e9955a1fa904306b3ace03c4760"},
-            {5, 20, 1L, "beafb602e36ff55d42b3ba309913c53de0be2d52f441ffe59901998dbb6c6631"}
+            {3, 20, 1L, "6117adb4fabee90c2b17efc0df797ab05320faa1826eeb7a83583f94e158551c"},
+            {5, 20, 1L, "20126c9866eec7baaddf8600be19cba193f2eb60226239a37c1bb59652fbecff"}
         };
         List<String> changed = new ArrayList<>();
         for (Object[] row : golden) {
