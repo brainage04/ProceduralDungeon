@@ -444,6 +444,13 @@ public class VariantSinglePoolElement extends StructurePoolElement {
      * structure blocks, so they never reach {@link #handleDataMarker}. Inside a staged job, each
      * spawn is tagged with the job, piece and marker index and is skipped when that entity already
      * exists.
+     *
+     * <p>Every marker's cell is written as the room's own air, whatever the marker is for. A
+     * structure block is a spot rather than a block: the placement drops it ({@code
+     * BlockIgnoreProcessor.STRUCTURE_BLOCK}, added by {@code SinglePoolElement#getSettings}, {@code
+     * SinglePoolElement.java:172} in 26.3) and vanilla's {@code handleDataMarker} does nothing with
+     * the marker ({@code StructurePoolElement.java:68}), so the cell would keep the world's block:
+     * rock in a room buried in stone, and the water or lava of an aquifer in one carved into it.
      */
     private void placeGuardians(
             StructureTemplateManager structureTemplateManager,
@@ -464,17 +471,14 @@ public class VariantSinglePoolElement extends StructurePoolElement {
             if (marker.nbt() == null || !box.isInside(markerPos)) {
                 continue;
             }
+            // Written before the marker is judged, so a marker this method does not act on (a
+            // puzzle room's lane, clue and domain markers) is cleared too, and a replay clears it
+            // again rather than leaving whatever a player put there.
+            world.setBlock(markerPos, Blocks.CAVE_AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
             String metadata = marker.nbt().getStringOr("metadata", "");
             boolean frame = metadata.startsWith(DungeonPuzzleRooms.FRAME_MARKER);
             if (!frame && DungeonGuardian.fromMarker(metadata).isEmpty()) {
                 continue;
-            }
-            if (!frame) {
-                // The marker's structure block is never placed, so a room buried in solid ground
-                // would keep the
-                // terrain there; clear it also when a replay finds the guardian already spawned.
-                world.setBlock(
-                        markerPos, Blocks.CAVE_AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
             }
             if (context != null
                     && world.getLevel() instanceof ServerLevel level
