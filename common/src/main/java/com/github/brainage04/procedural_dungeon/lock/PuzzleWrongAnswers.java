@@ -40,9 +40,9 @@ import net.minecraft.world.phys.AABB;
  * The price of a wrong answer: every machine room carries one submit button, and pressing it while
  * the room's mechanism still refuses wakes the room. An alarm tolls ({@link #alarm}), the players
  * in the room are weakened and slowed ({@link #debuff}) and a wave of the dungeon theme's spawner
- * mobs comes into the room: two per tier, from the tier's own pool, with Strength from the third
- * tier ({@link #spawn}). The wave drops no loot and awards no experience, so it costs time and
- * health rather than rewarding a party for guessing.
+ * mobs comes into the room: two per tier, from the tier's own pool, with Strength from tier 5
+ * ({@link #spawn}). The wave drops no loot and awards no experience, so it costs time and health
+ * rather than rewarding a party for guessing.
  *
  * <p>A press is judged {@link #JUDGE_TICKS} after it, not at once. A room's circuit lags its last
  * control (twelve ticks in most families, up to fifty-six in the sluice), so a party that sets the
@@ -104,9 +104,6 @@ public final class PuzzleWrongAnswers {
     /** The volume vanilla plays a shrieker's warning at (SculkShriekerBlockEntity.java:158). */
     private static final float WARNING_VOLUME = 5.0F;
 
-    /** The first tier whose wave mobs wake with Strength. */
-    public static final int STRENGTH_TIER = 3;
-
     private PuzzleWrongAnswers() {}
 
     /**
@@ -118,12 +115,11 @@ public final class PuzzleWrongAnswers {
     }
 
     /**
-     * The Strength level every wave mob of {@code tier} wakes with: none below {@link
-     * #STRENGTH_TIER}, then one level per tier (I at tier 3, III at tier 5), with no top. Vanilla
-     * clamps an amplifier to 255 (MobEffectInstance.java:81), level 256, at tier 258.
+     * The Strength level every wave mob of {@code tier} wakes with: every dungeon mob's, {@link
+     * DungeonMobEffects#strengthLevel} (none below tier 5, I at 5, II at 10, III at 15).
      */
     public static int strength(int tier) {
-        return Math.max(0, tier - STRENGTH_TIER + 1);
+        return DungeonMobEffects.strengthLevel(tier);
     }
 
     /** The most wave mobs a room of {@code tier} may hold at once: two waves' worth. */
