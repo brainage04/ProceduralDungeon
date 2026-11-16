@@ -2368,7 +2368,7 @@
         {
           "input": "minecraft:lava",
           "probability": 1.0,
-          "output": "minecraft:magma_block"
+          "output": "minecraft:dark_prismarine"
         }
       ],
       "shapes": {

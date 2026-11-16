@@ -57,8 +57,10 @@ public final class DungeonMobEffects {
     public static final int ELITE_TIER = 3;
 
     /**
-     * The first tier whose drowned in a flooded theme all carry a trident; vanilla arms one drowned
-     * in 16 with a trident ({@code Drowned.populateDefaultEquipmentSlots}).
+     * The first tier whose drowned in a flooded theme all carry a trident, whatever vanilla armed
+     * them with: one drowned in ten gets a weapon at spawn, a trident for ten of sixteen and a
+     * fishing rod for the other six ({@code Drowned.populateDefaultEquipmentSlots},
+     * Drowned.java:199-206), and a drowned holding a rod never throws ({@code Drowned.java:95,553}).
      */
     public static final int TRIDENT_TIER = 3;
 
@@ -158,7 +160,7 @@ public final class DungeonMobEffects {
                 && theme.flooded
                 && tier >= TRIDENT_TIER
                 && mob.getType() == EntityTypes.DROWNED
-                && mob.getMainHandItem().isEmpty()) {
+                && !mob.getMainHandItem().is(Items.TRIDENT)) {
             mob.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.TRIDENT));
         }
     }

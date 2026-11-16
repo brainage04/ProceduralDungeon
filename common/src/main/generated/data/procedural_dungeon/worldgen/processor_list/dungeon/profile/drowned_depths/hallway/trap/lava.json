@@ -29,7 +29,7 @@
           },
           {
             "input": "minecraft:lava",
-            "output": "minecraft:magma_block",
+            "output": "minecraft:dark_prismarine",
             "probability": 1.0
           }
         ],

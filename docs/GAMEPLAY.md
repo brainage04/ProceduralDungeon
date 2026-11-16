@@ -251,6 +251,6 @@ The biomes are the tags `procedural_dungeon:has_structure/dungeon/<theme>`, so a
 `drowned_depths` is a flooded prismarine theme. It is hidden: `ProceduralDungeonApi.themes()` leaves it out, so Dungeon Crawl never offers it, and it has no structure set, so it never generates naturally. `/generatedungeon procedural_dungeon:drowned_depths <tier> <depth>` and an API request that names it still build it.
 
 - Every air cell of its pieces is water, except the top cell of each column at least 4 cells tall, which stays air under a room's ceiling as a pocket to breathe in. Corridors and staircases, lower than that, are flooded to the top. Puzzle rooms stay dry.
-- The palette is prismarine, prismarine bricks, dark prismarine and sea lanterns. The forges' lava is magma, since lava beside water would set to obsidian.
-- Spawners roll drowned, guardians, zombie nautiluses, pufferfish and bogged. From tier 3 every drowned carries a trident.
+- The palette is prismarine, prismarine bricks, dark prismarine and sea lanterns. The forges' lava is dark prismarine: lava beside water would set to obsidian, and magma under the flood would drag a swimmer down onto a floor that burns.
+- Spawners roll drowned, guardians, zombie nautiluses, pufferfish and bogged. From tier 3 every drowned carries a trident, including the one in sixteen vanilla arms with a fishing rod.
 - The loot adds prismarine, sea lanterns, nautilus shells, hearts of the sea and conduits.
