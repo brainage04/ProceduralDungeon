@@ -82,7 +82,8 @@ public enum DungeonTier {
      * places (BaseSpawner.java:143-149), and the range grows with the tier. Both stop here. The
      * same command on this branch (86a0c273) measured 1.24 ms a tick at tier 5 with 18 mobs, 7.81
      * at 30 with 255, 4.96 at 50 with 242, 4.13 at 100 with 240 and 4.95 at 150 with 244: the count
-     * is held at about tier 30's and every tier stays far inside the 50 ms a 20 TPS server has.
+     * is held at about tier 30's, and every tier's mean stays far inside the 50 ms a 20 TPS server
+     * has (the worst single tick measured 37.27 ms, at tier 100 with a wave).
      */
     public static final int MOB_BUDGET_TIER = 30;
 
