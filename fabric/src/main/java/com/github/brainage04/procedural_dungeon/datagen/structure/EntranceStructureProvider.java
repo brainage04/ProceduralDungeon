@@ -8,6 +8,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
 import net.minecraft.data.CachedOutput;
@@ -18,6 +19,16 @@ import net.minecraft.resources.Identifier;
 
 public class EntranceStructureProvider implements DataProvider {
     private static final int MAX_DECORATIVE_ENTRANCE_DEPTH = 22;
+    private static final int SHAFT_RADIUS = 2;
+
+    /**
+     * Surface blocks that may fall into the shaft they roof: gravel itself, and coarse and rooted
+     * dirt, which the desert tomb, frozen and ocean ruin themes weather into sand or gravel
+     * (themes.json). Over the shaft they become mud, which every theme weathers into a block that
+     * stays put.
+     */
+    private static final Set<String> FALLING_ROOF_BLOCKS =
+            Set.of("minecraft:gravel", "minecraft:coarse_dirt", "minecraft:rooted_dirt");
 
     private final PackOutput.PathProvider structureResolver;
 
@@ -60,7 +71,7 @@ public class EntranceStructureProvider implements DataProvider {
         int center = size / 2;
         int radius = surfaceRadius(tier);
 
-        carveVerticalShaft(builder, center, center, surfaceY, 2);
+        carveVerticalShaft(builder, center, center, surfaceY, SHAFT_RADIUS);
         buildBrokenSurface(
                 builder,
                 center - radius,
@@ -150,7 +161,7 @@ public class EntranceStructureProvider implements DataProvider {
         int center = size / 2;
         int radius = surfaceRadius(tier) + 1;
 
-        carveVerticalShaft(builder, center, center, surfaceY, 2);
+        carveVerticalShaft(builder, center, center, surfaceY, SHAFT_RADIUS);
         buildBrokenSurface(
                 builder,
                 center - radius,
@@ -246,7 +257,7 @@ public class EntranceStructureProvider implements DataProvider {
         int center = size / 2;
         int radius = surfaceRadius(tier) + 1;
 
-        carveVerticalShaft(builder, center, center, surfaceY, 2);
+        carveVerticalShaft(builder, center, center, surfaceY, SHAFT_RADIUS);
         buildBrokenSurface(
                 builder,
                 center - radius,
@@ -452,8 +463,11 @@ public class EntranceStructureProvider implements DataProvider {
         return minimum + Math.floorMod(seed * 7 + tier.tier * 3, 2 + tier.tier / 2);
     }
 
+    /** The surface layer, centred on the shaft it roofs. */
     private static void buildBrokenSurface(
             StructureBuilder builder, int minX, int maxX, int y, int minZ, int maxZ, int seed) {
+        int centerX = (minX + maxX) / 2;
+        int centerZ = (minZ + maxZ) / 2;
         for (int x = minX; x <= maxX; x++) {
             for (int z = minZ; z <= maxZ; z++) {
                 int edgeDistance =
@@ -468,7 +482,14 @@ public class EntranceStructureProvider implements DataProvider {
                                 "minecraft:stone_brick_slab",
                                 properties("type", "bottom", "waterlogged", "false"));
                     } else {
-                        builder.block(x, y, z, pickSurface(x * 31 + z + seed, edgeDistance));
+                        String surface = pickSurface(x * 31 + z + seed, edgeDistance);
+                        boolean overShaft =
+                                Math.abs(x - centerX) <= SHAFT_RADIUS
+                                        && Math.abs(z - centerZ) <= SHAFT_RADIUS;
+                        if (overShaft && FALLING_ROOF_BLOCKS.contains(surface)) {
+                            surface = "minecraft:mud";
+                        }
+                        builder.block(x, y, z, surface);
                     }
                     if (noise == 1 && edgeDistance > 1) {
                         builder.block(

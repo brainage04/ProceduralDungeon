@@ -2,6 +2,7 @@ package com.github.brainage04.procedural_dungeon.neoforge;
 
 import com.github.brainage04.procedural_dungeon.DeadEndGameTests;
 import com.github.brainage04.procedural_dungeon.DungeonGameTestSuite;
+import com.github.brainage04.procedural_dungeon.EntranceGameTests;
 import com.github.brainage04.procedural_dungeon.FloorLiquidGameTests;
 import com.github.brainage04.procedural_dungeon.LockGameTests;
 import com.github.brainage04.procedural_dungeon.ProceduralDungeon;
@@ -25,7 +26,8 @@ public final class NeoForgeDungeonGameTests {
                         LockGameTests.tests(),
                         DeadEndGameTests.tests(),
                         FloorLiquidGameTests.tests(),
-                        ThemeStairsGameTests.tests())
+                        ThemeStairsGameTests.tests(),
+                        EntranceGameTests.tests())
                 .flatMap(List::stream)
                 .forEach(
                         test ->
