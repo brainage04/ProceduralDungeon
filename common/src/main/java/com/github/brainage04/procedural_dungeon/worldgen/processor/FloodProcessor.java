@@ -67,8 +67,7 @@ public class FloodProcessor implements StructureProcessor {
         for (int i = 0; i < processedBlockInfoList.size(); i++) {
             indices.put(processedBlockInfoList.get(i).pos(), i);
         }
-        List<StructureTemplate.StructureBlockInfo> result =
-                new ArrayList<>(processedBlockInfoList);
+        List<StructureTemplate.StructureBlockInfo> result = new ArrayList<>(processedBlockInfoList);
         for (StructureTemplate.StructureBlockInfo cell : processedBlockInfoList) {
             if (!cell.state().is(Blocks.WATER)
                     || open(processedBlockInfoList, indices, cell.pos().above())) {

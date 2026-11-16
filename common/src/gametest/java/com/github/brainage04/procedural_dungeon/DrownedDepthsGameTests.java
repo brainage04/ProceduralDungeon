@@ -79,8 +79,8 @@ public final class DrownedDepthsGameTests {
 
     /**
      * The sluice puzzle room of a Drowned Depths floor, placed alone with no staged job (as {@code
-     * /generatedungeon} and the floor tests place it), is left as its template made it: each of
-     * its template's water cells holds that same water state, and none of its template's air cells
+     * /generatedungeon} and the floor tests place it), is left as its template made it: each of its
+     * template's water cells holds that same water state, and none of its template's air cells
      * holds water. Read in the tick it is placed, before any water flows.
      */
     public static void sluiceRoomKeepsItsOwnWater(GameTestHelper helper) {
@@ -93,7 +93,8 @@ public final class DrownedDepthsGameTests {
                                 + "/hallway/room");
         Identifier sluice = DungeonPuzzleRooms.Puzzle.SLUICE.template();
         StructurePoolElement element =
-                level.registryAccess()
+                level
+                        .registryAccess()
                         .lookupOrThrow(Registries.TEMPLATE_POOL)
                         .getOrThrow(poolKey)
                         .value()
@@ -139,8 +140,8 @@ public final class DrownedDepthsGameTests {
     }
 
     /**
-     * The theme is flooded and hidden: {@code themes()}, which Dungeon Crawl rotates through, leaves
-     * it out, while a request that names it compiles a layout at every tier.
+     * The theme is flooded and hidden: {@code themes()}, which Dungeon Crawl rotates through,
+     * leaves it out, while a request that names it compiles a layout at every tier.
      */
     public static void hiddenButPlansEveryTier(GameTestHelper helper) {
         DungeonTheme theme =
@@ -168,7 +169,8 @@ public final class DrownedDepthsGameTests {
                                 .isPresent();
             }
             helper.assertTrue(
-                    planned, "No seed of 0-3 planned a tier %d drowned_depths floor".formatted(tier));
+                    planned,
+                    "No seed of 0-3 planned a tier %d drowned_depths floor".formatted(tier));
         }
         helper.succeed();
     }
@@ -239,7 +241,9 @@ public final class DrownedDepthsGameTests {
                         }
                         if (hasOpen && !hit) {
                             unreached.add(
-                                    DungeonPieceKind.of(piece.element()) + " at " + piece.position());
+                                    DungeonPieceKind.of(piece.element())
+                                            + " at "
+                                            + piece.position());
                         }
                     }
                     helper.assertTrue(
@@ -338,8 +342,7 @@ public final class DrownedDepthsGameTests {
         helper.succeed();
     }
 
-    private static boolean held(
-            ServerLevel level, DungeonTheme theme, int tier, BlockPos spawner) {
+    private static boolean held(ServerLevel level, DungeonTheme theme, int tier, BlockPos spawner) {
         Drowned drowned = EntityTypes.DROWNED.create(level, EntitySpawnReason.SPAWNER);
         if (drowned == null) {
             throw new AssertionError("Could not create a drowned");
