@@ -208,13 +208,13 @@ public final class MobBudgetGameTests {
             int room = DungeonTier.countValue(tier, t -> t.spawnerRoomMobCap);
             int area = DungeonTier.countValue(tier, t -> t.spawnerAreaMobCap);
             helper.assertTrue(
-                    near == before[1] + 1 && room == before[2] + 1 && area == before[3] + 1,
+                    near == before[0] + 1 && room == before[1] + 1 && area == before[2] + 1,
                     "A tier %d crowd must be today's plus one: %d/%d/%d, got %d/%d/%d"
                             .formatted(
                                     tier,
+                                    before[0] + 1,
                                     before[1] + 1,
                                     before[2] + 1,
-                                    before[3] + 1,
                                     near,
                                     room,
                                     area));
