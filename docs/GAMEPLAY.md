@@ -28,7 +28,7 @@ The boss and miniboss are placeholders for now:
 | Dungeon Warden (boss) | Wither skeleton | 60 + 40 per tier | Tier sword and full tier armour |
 | Dungeon Sentinel (miniboss) | Vindicator | 30 + 15 per tier | Tier sword |
 
-Vanilla stops a mob's maximum health at 1,024. A guardian, or a mob past tier 5, whose scaling asks for more reads 1,024 and loses health in proportion: a boss meant to have 2,048 health loses half of each hit, so it takes as many hits as its full health and its health bar still shows the share it has left. Vanilla also stops the armour attribute at 30 and stops counting armour against a hit at 20 points, where a hit keeps a fifth of its damage. A mob past tier 5 counts all the armour it asked for, and past 20 points a hit keeps 1/(armour - 15) of its damage: the curve that meets vanilla's at 20 points and falls as fast there, then ever slower, so more armour always helps and no mob becomes immune. Only hits that armour reduces in vanilla are cut this way; magic, fire, a fall and the like keep their full damage. Tiers 1-5 keep vanilla's armour exactly.
+Vanilla stops a mob's maximum health at 1,024. A guardian, or a mob past tier 5, whose scaling asks for more reads 1,024 and loses health in proportion: a boss meant to have 2,048 health loses half of each hit, so it takes as many hits as its full health and its health bar still shows the share it has left. Vanilla also stops the armour attribute at 30 and stops counting armour against a hit at 20 points, where a hit keeps a fifth of its damage. A mob past tier 5 counts all the armour it asked for, and past 20 points a hit keeps 1/(armour - 15) of its damage: the curve that meets vanilla's at 20 points and falls as fast there, then ever slower, so more armour always helps and the share never reaches 0. Health is a float, so from about tier 160,000 a zombie's armour cuts a 10-damage hit below what its 1,024 health can show, and the hit changes nothing. Only hits that armour reduces in vanilla are cut this way; magic, fire, a fall and the like keep their full damage. Tiers 1-5 keep vanilla's armour exactly.
 
 A guardian's own reach is short, so a party that keeps its distance would never be in danger. Three hits that land while the attacker stands outside its reach, within five seconds, make it answer, at most once every five seconds: the boss fires a soul shockwave that reaches five blocks for 2 plus its tier in damage, and the miniboss charges with Speed and a leap.
 
@@ -105,7 +105,7 @@ vanilla's own limits stop them:
 |---|---|---|---|---|---|
 | Undead and vex armour mark | 3 | 7 | 17 | 47 | vanilla counts 20 at most against a hit; past it a hit keeps 1/(armour - 15) |
 | Health and damage dealt | +10% | +50% | +150% | +450% | maximum health 1,024; the rest lowers the damage taken |
-| Undead walk speed | +8.8% | +20% | +48% | +132% | movement speed 1,024 (out of reach) |
+| Undead walk speed | +8.8% | +20% | +48% | +132% | movement speed 1,024 (a zombie at about tier 159,000) |
 | Chase speed (every melee mob) | x1.04 | x1.19 | x1.56 | x2.69 | |
 | Jump strength | +0.03 | +0.15 | +0.45 | +1.35 | 32 (a zombie at tier 1058) |
 | Step height | 0.74 | 1.28 | 2.63 | 6.68 | 10 (tier 75) |
@@ -115,7 +115,7 @@ vanilla's own limits stop them:
 | Elites | 1 in 10 | 1 in 6 | every mob | every mob | every mob, from tier 15 |
 | Spawner mobs per spawn, room cap, area cap | 6, 18, 20 | 10, 26, 28 | 20, 46, 48 | 50, 106, 108 | 32,767 (spawners store shorts) |
 | Spawner delay (ticks) | 95-190 | 75-150 | 25-50 | none | none, from tier 25: a spawner spawns on every tick its caps allow |
-| Champion cooldown (ticks) | 55 | 35 | none | none | none from tier 17; past it each tier adds a quarter of the champion's hit (x2 at tier 21, x9.25 at tier 50) |
+| Champion cooldown (ticks) | 55 | 35 | none | none | none from tier 17; past it each tier adds a quarter of the champion's hit (x2 at tier 21, x9.25 at tier 50), on the hit itself, past vanilla's 2,048 attack damage; the grasping champion's pull lands the extra share as a hit |
 | Elite loot rolls | 2 | 4 | 9 | 24 | |
 
 Strength's level is the tier over 5: none below tier 5, I at 5, II at 10, III at 15. A deep spawner's activation range and spawn range also keep tier 4's step to tier 5 (4 blocks and 1 block a tier).

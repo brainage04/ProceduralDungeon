@@ -40,13 +40,6 @@ public class LivingEntityMixin {
     }
 
     /**
-     * A guardian or deep mob whose scaling asked for more health than vanilla's attribute holds
-     * loses health in proportion ({@link DungeonMobEffects#damageTakenScale}). The scale applies to
-     * the health actuallyHurt takes once armour, enchantments and absorption have had their share,
-     * at its one setHealth call, which vanilla (LivingEntity.java:1973) and NeoForge 26.3.0.99's
-     * patch of the method both keep.
-     */
-    /**
      * A deep mob's armour counts as much as it asked for, past vanilla's 30-point attribute and
      * 20-point reduction ({@link DungeonMobEffects#damageAfterArmour}). Vanilla only reaches this
      * call for a hit armour reduces (LivingEntity.java:1907-1910).
@@ -71,6 +64,13 @@ public class LivingEntityMixin {
         return original.call(victim, damage, source, armour, toughness);
     }
 
+    /**
+     * A guardian or deep mob whose scaling asked for more health than vanilla's attribute holds
+     * loses health in proportion ({@link DungeonMobEffects#damageTakenScale}). The scale applies to
+     * the health actuallyHurt takes once armour, enchantments and absorption have had their share,
+     * at its one setHealth call, which vanilla (LivingEntity.java:1973) and NeoForge 26.3.0.99's
+     * patch of the method both keep.
+     */
     @ModifyArg(
             method =
                     "actuallyHurt(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;F)V",

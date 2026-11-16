@@ -295,7 +295,8 @@ public final class DungeonMobEffects {
 
     /**
      * The share of its base speed a family's mobs gain at {@code tier}, with no top. Vanilla stops
-     * movement speed at 1024 (Attributes.java:78), far past any tier a run reaches.
+     * movement speed at 1024 (Attributes.java:78), which a zombie (base 0.23, Zombie.java:146)
+     * reaches at about tier 159,000.
      */
     public static double speedFor(int tier) {
         if (tier > ProceduralDungeonApi.MAX_BUILT_TIER) {
@@ -400,7 +401,8 @@ public final class DungeonMobEffects {
      * The damage a hit from {@code source} deals once its attacker's tier is counted: a mob marked
      * with a tier past the built tiers, directly or through its projectile, hits {@link
      * #DAMAGE_PER_DEEP_TIER} harder for each such tier, times the attack rate it cannot use ({@link
-     * #rateDamage}). Everything else hits as it would.
+     * #rateDamage}) and, for a champion's attack, the attacks it cannot fit ({@link
+     * DungeonChampions#strikeScale}). Everything else hits as it would.
      */
     public static float scaledDamage(DamageSource source, float damage) {
         if (!(source.getEntity() instanceof Mob mob)) {
@@ -410,7 +412,11 @@ public final class DungeonMobEffects {
         int deep = deepTiers(tier);
         return deep == 0
                 ? damage
-                : (float) (damage * (1.0 + DAMAGE_PER_DEEP_TIER * deep) * rateDamage(tier));
+                : (float)
+                        (damage
+                                * (1.0 + DAMAGE_PER_DEEP_TIER * deep)
+                                * rateDamage(tier)
+                                * DungeonChampions.strikeScale(mob));
     }
 
     /**
@@ -478,7 +484,9 @@ public final class DungeonMobEffects {
      * 21). Past 20, where vanilla stops, it is (d - m)^2 / (d (armour - 2m + d)) with d = 25 and m
      * = 20, that is 1 / (armour - 15): the curve that meets vanilla's at 20 with the same value
      * (1/5) and the same fall per point (1/25), and keeps falling ever slower without reaching 0,
-     * so more armour always buys a smaller share and no mob becomes immune.
+     * so more armour always buys a smaller share. Health is a float, though, and setHealth
+     * subtracts the share (LivingEntity.java:1973): from about tier 160,000 a zombie's armour cuts
+     * a 10-damage hit below half a float step of its 1,024 health, and the hit changes nothing.
      */
     public static double armourShare(double armour) {
         double divider = CombatRules.ARMOR_PROTECTION_DIVIDER;

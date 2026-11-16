@@ -55,25 +55,14 @@ public final class ProceduralDungeonApi {
     /**
      * The room targets {@link DungeonRequest#rooms()} accepts besides 0, inclusive, at the built
      * tier that reaches furthest; {@link #maxRooms} gives each tier's own top, and a tier past
-     * {@link #MAX_BUILT_TIER} goes up to {@link #MAX_DEEP_ROOMS}. At {@link #MAX_DEPTH} about 90%
-     * of tier-5 seeds meet 100 (716 of 800 fresh seeds over all themes) and the rest leave the plan
-     * empty, so a caller retries another seed; larger targets no longer fit the tier spread. A deep
-     * tier's target past this widens the spread and deepens the jigsaw to fit ({@link #roomScale}).
+     * {@link #MAX_BUILT_TIER} has none. At {@link #MAX_DEPTH} about 90% of tier-5 seeds meet 100
+     * (716 of 800 fresh seeds over all themes) and the rest leave the plan empty, so a caller
+     * retries another seed; larger targets no longer fit the tier spread. A deep tier's target past
+     * this widens the spread and deepens the jigsaw to fit ({@link #roomScale}).
      */
     public static final int MIN_ROOMS = 3;
 
     public static final int MAX_ROOMS = 100;
-
-    /**
-     * The largest room target a tier past {@link #MAX_BUILT_TIER} accepts: the largest measured
-     * target most seeds still meet. Measured 16 Nov 2026 at tier 30 and {@link #MAX_DEPTH}, 16
-     * seeds each on cobblestone, sculk and nether_fortress: 150 rooms met by 36 of 48 seeds, 200 by
-     * 30, 300 by 19, 500 by 10, 1,000 by 6, 2,000 by 3 and 3,000 by 1. Every plan took at most 0.6
-     * s; a seed that misses stops short, its jigsaw out of open connectors (median 865 rooms for a
-     * 2,000-room target), so a larger target leaves most plans empty and a caller that retries a
-     * few seeds plans nothing.
-     */
-    public static final int MAX_DEEP_ROOMS = 200;
 
     /**
      * The largest room target each built tier accepts, tier 1 first. A tier's spread bounds how far
@@ -92,14 +81,19 @@ public final class ProceduralDungeonApi {
     private ProceduralDungeonApi() {}
 
     /**
-     * The largest room target a tier accepts: a built tier's own, and {@link #MAX_DEEP_ROOMS} past
-     * {@link #MAX_BUILT_TIER}, the most a plan can be counted on to reach (Thomas wants no caps on
-     * scaling, 16 Nov 2026; this one is the planner's measured reach).
+     * The largest room target a tier accepts: a built tier's own, and none past {@link
+     * #MAX_BUILT_TIER} (Thomas, 16 Nov 2026: no caps on floors). A larger deep target is met by
+     * fewer seeds: measured 16 Nov 2026 at tier 30 and {@link #MAX_DEPTH}, 16 seeds each on
+     * cobblestone, sculk and nether_fortress, 150 rooms were met by 36 of 48 seeds, 200 by 30, 300
+     * by 19, 500 by 10, 1,000 by 6, 2,000 by 3 and 3,000 by 1, every plan in at most 0.6 s. A seed
+     * that misses logs the rooms its layout reached within its depth and spread, both widened by
+     * {@link #roomScale} (median 865 rooms for a 2,000-room target), and plans nothing, so a caller
+     * that needs a floor asks for a smaller target next.
      *
      * @throws IllegalArgumentException for a tier below {@link #MIN_TIER}
      */
     public static int maxRooms(int tier) {
-        return tier > MAX_BUILT_TIER ? MAX_DEEP_ROOMS : MAX_ROOMS_BY_TIER[builtTier(tier) - 1];
+        return tier > MAX_BUILT_TIER ? Integer.MAX_VALUE : MAX_ROOMS_BY_TIER[builtTier(tier) - 1];
     }
 
     /**

@@ -48,6 +48,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.scores.Scoreboard;
 import net.minecraft.world.scores.TeamColor;
+import org.jspecify.annotations.Nullable;
 
 /**
  * How a champion (an elite, see {@link DungeonMobEffects}) looks and fights.
@@ -153,8 +154,11 @@ public final class DungeonChampions {
     private static final Identifier KNOCKBACK_RESISTANCE_ID =
             ProceduralDungeon.of("dungeon_champion_knockback_resistance");
     private static final Identifier WIND_UP_ID = ProceduralDungeon.of("dungeon_champion_wind_up");
-    private static final Identifier RATE_DAMAGE_ID =
-            ProceduralDungeon.of("dungeon_champion_rate_damage");
+
+    /** The champion whose pounce or slam is landing, and how many times as hard it hits. */
+    private static @Nullable Mob striking;
+
+    private static double strikingScale = 1.0;
 
     private static final List<EquipmentSlot> ARMOUR_SLOTS =
             List.of(
@@ -354,6 +358,8 @@ public final class DungeonChampions {
      * past that (tier 17) one more share of {@link #WIND_UP_TICKS} for every tick of cooldown its
      * tier would have taken off below 0, so the attacks it cannot fit into the fixed wind-up land
      * as damage: twice the hit at tier 21, with no top (Thomas, 16 Nov 2026: no caps on scaling).
+     * The pounce and the slam multiply their hit by it; the pull, which has no hit, lands the
+     * attacks past the first as one hit of the champion's attack damage ({@link #pull}).
      */
     public static double rateDamage(int tier) {
         long owed = Math.max(0L, -askedCooldown(tier));
@@ -369,26 +375,35 @@ public final class DungeonChampions {
     }
 
     /**
-     * Runs {@code attack} with {@code state}'s champion hitting {@link #rateDamage} times as hard,
-     * through its attack damage, which both the pounce's melee hit and the slam read.
+     * Runs {@code attack} with {@code state}'s champion hitting {@link #rateDamage} times as hard.
+     * The scale goes on the hit itself ({@link DungeonMobEffects#scaledDamage}), not on the
+     * champion's attack damage, which vanilla stops at 2048 (Attributes.java:17).
      */
     private static void strike(Mob mob, State state, Runnable attack) {
-        double scale = rateDamage(state.tier);
-        AttributeInstance damage = mob.getAttribute(Attributes.ATTACK_DAMAGE);
-        if (scale <= 1.0 || damage == null) {
-            attack.run();
-            return;
-        }
-        damage.addOrUpdateTransientModifier(
-                new AttributeModifier(
-                        RATE_DAMAGE_ID,
-                        scale - 1.0,
-                        AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+        Mob outer = striking;
+        double outerScale = strikingScale;
+        striking = mob;
+        strikingScale = rateDamage(state.tier);
         try {
             attack.run();
         } finally {
-            damage.removeModifier(RATE_DAMAGE_ID);
+            striking = outer;
+            strikingScale = outerScale;
         }
+    }
+
+    /**
+     * How many times as hard a hit from {@code attacker} lands: {@link #rateDamage} while it is a
+     * champion's pounce or slam, and 1 for any other hit.
+     */
+    public static double strikeScale(Mob attacker) {
+        return attacker == striking ? strikingScale : 1.0;
+    }
+
+    private static float attackDamage(Mob mob) {
+        return mob.getAttribute(Attributes.ATTACK_DAMAGE) != null
+                ? (float) mob.getAttributeValue(Attributes.ATTACK_DAMAGE)
+                : 2.0F;
     }
 
     /** The colour a champion of {@code type} glows in. */
@@ -568,7 +583,7 @@ public final class DungeonChampions {
         switch (state.kind) {
             case LEAPING -> pounce(level, mob, state);
             case CRUSHING -> strike(mob, state, () -> slam(level, mob));
-            case GRASPING -> pull(level, mob, target);
+            case GRASPING -> pull(level, mob, state, target);
         }
     }
 
@@ -700,10 +715,7 @@ public final class DungeonChampions {
                 SoundSource.HOSTILE,
                 1.0F,
                 1.0F);
-        float damage =
-                mob.getAttribute(Attributes.ATTACK_DAMAGE) != null
-                        ? (float) mob.getAttributeValue(Attributes.ATTACK_DAMAGE)
-                        : 2.0F;
+        float damage = attackDamage(mob);
         DamageSource source = level.damageSources().mobAttack(mob);
         for (Player player :
                 level.getEntitiesOfClass(
@@ -728,12 +740,28 @@ public final class DungeonChampions {
         }
     }
 
-    /** The grasping champion's attack: a swing that yanks its target toward it. */
-    private static void pull(ServerLevel level, Mob mob, Player target) {
+    /**
+     * The grasping champion's attack: a swing that yanks its target toward it. Past tier 17 the
+     * pulls it cannot fit into its wind-up ({@link #rateDamage} less this one) land as one hit of
+     * its attack damage for each, since a second pull cannot bring the target closer than the
+     * first.
+     */
+    private static void pull(ServerLevel level, Mob mob, State state, Player target) {
         if (mob.distanceTo(target) > PULL_MAX || !mob.getSensing().hasLineOfSight(target)) {
             return;
         }
         mob.swingForAttack(InteractionHand.MAIN_HAND);
+        double owed = rateDamage(state.tier) - 1.0;
+        if (owed > 0.0) {
+            // A hit knocks its target away from the attacker (LivingEntity.java:1250-1251), which
+            // would undo the pull: the target keeps its motion and the pull is added to it.
+            Vec3 before = target.getDeltaMovement();
+            target.hurtServer(
+                    level,
+                    level.damageSources().mobAttack(mob),
+                    (float) (attackDamage(mob) * owed));
+            target.setDeltaMovement(before);
+        }
         Vec3 toward = mob.position().subtract(target.position()).scale(PULL_SCALE);
         target.push(toward.x, Math.max(toward.y, 0.0) + PULL_LIFT, toward.z);
         sendMotion(target);
