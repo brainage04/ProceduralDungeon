@@ -136,7 +136,7 @@ public final class TierPinGameTests {
      * armour and speed, guardian health, the room reach and the branch limits.
      */
     public static void tierNumbersHoldForTiersOneToFive(GameTestHelper helper) {
-        int[] maxNearby = {4, 8, 12, 14, 16};
+        int[] maxNearby = {6, 10, 14, 16, 18};
         int[] playerRange = {16, 20, 24, 28, 32};
         int[] spawnCount = {1, 2, 3, 4, 5};
         int[] spawnRange = {4, 5, 6, 7, 8};

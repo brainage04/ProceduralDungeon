@@ -1019,8 +1019,9 @@ public final class DeepTierGameTests {
                                     row[2],
                                     deep.getIntOr("MinSpawnDelay", -1),
                                     deep.getIntOr("MaxSpawnDelay", -1)));
-            // The counts stop at the budget tier (MobBudgetGameTests); the reach and the delays
-            // keep growing, so a deep floor's spawners are not left waiting longer.
+            // The two counts stop at the budget tier (MobBudgetGameTests); the reach, the spawn
+            // range and the delays keep growing, so a deep floor's spawners are not left waiting
+            // longer or reaching less far.
             int steps = Math.min(row[0], DungeonTier.MOB_BUDGET_TIER) - 5;
             int[][] grown = {
                 {five.getIntOr("SpawnCount", -1) + steps, deep.getIntOr("SpawnCount", -2)},
@@ -1032,12 +1033,12 @@ public final class DeepTierGameTests {
                     five.getIntOr("RequiredPlayerRange", -1) + 4 * (row[0] - 5),
                     deep.getIntOr("RequiredPlayerRange", -2)
                 },
-                {five.getIntOr("SpawnRange", -1) + steps, deep.getIntOr("SpawnRange", -2)}
+                {five.getIntOr("SpawnRange", -1) + (row[0] - 5), deep.getIntOr("SpawnRange", -2)}
             };
             for (int[] pair : grown) {
                 helper.assertTrue(
                         pair[0] == pair[1],
-                        "A tier %d spawner's count, room budget and ranges follow the budget: %s"
+                        "A tier %d spawner's counts follow the budget and its ranges grow: %s"
                                 .formatted(row[0], deep));
             }
         }

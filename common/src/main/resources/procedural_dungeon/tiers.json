@@ -27,7 +27,7 @@
       },
       "spawner": {
         "spawnCount": 1,
-        "maxNearbyEntities": 4,
+        "maxNearbyEntities": 6,
         "requiredPlayerRange": 16,
         "spawnRange": 4,
         "roomMobCap": 10,
@@ -63,7 +63,7 @@
       },
       "spawner": {
         "spawnCount": 2,
-        "maxNearbyEntities": 8,
+        "maxNearbyEntities": 10,
         "requiredPlayerRange": 20,
         "spawnRange": 5,
         "roomMobCap": 12,
@@ -99,7 +99,7 @@
       },
       "spawner": {
         "spawnCount": 3,
-        "maxNearbyEntities": 12,
+        "maxNearbyEntities": 14,
         "requiredPlayerRange": 24,
         "spawnRange": 6,
         "roomMobCap": 14,
@@ -171,7 +171,7 @@
       },
       "spawner": {
         "spawnCount": 5,
-        "maxNearbyEntities": 20,
+        "maxNearbyEntities": 18,
         "requiredPlayerRange": 32,
         "spawnRange": 8,
         "roomMobCap": 18,
