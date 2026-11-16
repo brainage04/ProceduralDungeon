@@ -234,9 +234,19 @@ public final class MobBudgetGameTests {
                 level,
                 spawner,
                 () -> {
-                    Mob five =
-                            DungeonGameTestSuite.spawnFromSpawner(
-                                    level, spawner, "minecraft:zombie", 5, null);
+                    // One spawn in twelve is an elite, which carries half again the health and more
+                    // armour; the plain mob's numbers are what this test is about, so a roll that
+                    // lands an elite is thrown away and rolled again.
+                    Mob five = null;
+                    for (int attempt = 0; attempt < 40 && five == null; attempt++) {
+                        Mob rolled =
+                                DungeonGameTestSuite.spawnFromSpawner(
+                                        level, spawner, "minecraft:zombie", 5, null);
+                        if (!DungeonMobEffects.elite(rolled)) {
+                            five = rolled;
+                        }
+                    }
+                    helper.assertTrue(five != null, "40 tier 5 spawns were all elites");
                     helper.assertTrue(
                             Math.abs(five.getMaxHealth() - 20.0F * 1.16F) < 0.01F,
                             "A tier 5 zombie must have 23.2 health, got " + five.getMaxHealth());
