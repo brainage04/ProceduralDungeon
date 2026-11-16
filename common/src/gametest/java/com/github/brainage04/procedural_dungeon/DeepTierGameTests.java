@@ -198,12 +198,12 @@ public final class DeepTierGameTests {
         helper.assertTrue(
                 PuzzleWrongAnswers.waveSize(10) == 20
                         && PuzzleWrongAnswers.maxLive(10) == 40
-                        && PuzzleWrongAnswers.strength(10) == 8,
-                "Tier 10 wave: 20 mobs (was 10), 40 live, Strength VIII (was III): %d, %d, %d"
+                        && PuzzleWrongAnswers.strength(50) == 10,
+                "Tier 10 wave: 20 mobs (was 10), 40 live; tier 50 Strength X (was III): %d, %d, %d"
                         .formatted(
                                 PuzzleWrongAnswers.waveSize(10),
                                 PuzzleWrongAnswers.maxLive(10),
-                                PuzzleWrongAnswers.strength(10)));
+                                PuzzleWrongAnswers.strength(50)));
         helper.assertTrue(
                 PuzzleWrongAnswers.debuffLevel(20) == 5
                         && PuzzleWrongAnswers.debuffTicks(20) == 20 * 105,
@@ -929,17 +929,19 @@ public final class DeepTierGameTests {
                             .formatted(row[0], row[1], DungeonChampions.cooldownFor(row[0])));
         }
 
-        for (int tier : new int[] {5, 10, 30}) {
+        // A wave mob's Strength follows the tier over 5 like every other mob's (Thomas, 16 Nov
+        // 2026: I at tier 5, II at 10, III at 15): none at tier 4.
+        for (int tier : new int[] {4, 5, 10, 15, 30}) {
             helper.assertTrue(
                     PuzzleWrongAnswers.waveSize(tier) == 2 * tier
                             && PuzzleWrongAnswers.maxLive(tier) == 4 * tier
-                            && PuzzleWrongAnswers.strength(tier) == tier - 2,
+                            && PuzzleWrongAnswers.strength(tier) == tier / 5,
                     "A tier %d wave is %d mobs, %d live, Strength %d; got %d, %d, %d"
                             .formatted(
                                     tier,
                                     2 * tier,
                                     4 * tier,
-                                    tier - 2,
+                                    tier / 5,
                                     PuzzleWrongAnswers.waveSize(tier),
                                     PuzzleWrongAnswers.maxLive(tier),
                                     PuzzleWrongAnswers.strength(tier)));

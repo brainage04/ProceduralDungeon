@@ -1335,7 +1335,8 @@ public final class PuzzleWrongAnswerGameTests {
      * A deep room wakes harder than a shallow one. The first tier still sends two plain mobs; the
      * fourth sends eight, two per tier, rolled from the tier's own spawner pool (the theme's
      * veteran and heavyweight join it), each wearing the tier's armour and speed like the floor's
-     * spawner mobs, and each with Strength II, one level per tier from the third.
+     * spawner mobs, and none with Strength yet: a wave mob's Strength is the tier over 5, like
+     * every dungeon mob's (Thomas, 16 Nov 2026).
      */
     public static void wakeHardensWithTheTier(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
@@ -1356,7 +1357,7 @@ public final class PuzzleWrongAnswerGameTests {
                                             JUDGED,
                                             () -> {
                                                 checkWake(helper, level, shallow, 2, -1);
-                                                checkWake(helper, level, deep, 8, 1);
+                                                checkWake(helper, level, deep, 8, -1);
                                                 shallow.release();
                                                 deep.release();
                                                 helper.succeed();
