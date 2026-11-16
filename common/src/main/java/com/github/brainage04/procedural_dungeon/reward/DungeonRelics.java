@@ -205,7 +205,7 @@ public final class DungeonRelics {
                                         enchantments.getOrThrow(Enchantments.POWER),
                                         3 + t,
                                         enchantments.getOrThrow(DungeonEnchantments.STORMCALLER),
-                                        Math.min(3, (t + 1) / 2)),
+                                        (t + 1) / 2),
                                 List.of(),
                                 MOBILITY_AFFIXES,
                                 EquipmentSlotGroup.MAINHAND),

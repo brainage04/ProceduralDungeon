@@ -2,25 +2,25 @@ package com.github.brainage04.procedural_dungeon.dungeon;
 
 import com.github.brainage04.procedural_dungeon.ProceduralDungeon;
 import com.github.brainage04.procedural_dungeon.api.ProceduralDungeonApi;
+import com.github.brainage04.procedural_dungeon.guardian.DungeonGuardian;
 import com.github.brainage04.procedural_dungeon.mixin.VexAccessor;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.damagesource.CombatRules;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
 import net.minecraft.world.entity.monster.Vex;
 
 /**
@@ -50,73 +50,40 @@ public final class DungeonMobEffects {
     public static final double SPEED_AT_TOP_TIER = 0.06;
 
     /**
-     * Armour a family gains for each tier past {@link ProceduralDungeonApi#MAX_BUILT_TIER}, until
-     * the mob's armour reaches {@link #USEFUL_ARMOUR} ({@link #armourMark}).
+     * Armour a family gains for each tier past {@link ProceduralDungeonApi#MAX_BUILT_TIER}, with no
+     * top. Vanilla clamps the armour attribute to 30 (Attributes.java:13); {@link
+     * #damageTakenScale} turns the armour asked for past it into a smaller share of each hit.
      */
     public static final double ARMOUR_PER_DEEP_TIER = 1.0;
 
+    /** The share of its base speed a family's walk gains for each tier past the built tiers. */
+    public static final double SPEED_PER_DEEP_TIER = 0.028;
+
     /**
-     * The armour past which more armour reduces no damage: vanilla clamps the armour a hit is
-     * reduced by to 20 (CombatRules.java:20), so a deep mark adds none past it.
+     * The share of the speed it chases a target at a deep mob gains for each tier past the built
+     * tiers. Vanilla's hostile mobs never sprint (only cats and ocelots call {@code setSprinting}),
+     * so the chase is their sprint.
      */
-    public static final double USEFUL_ARMOUR = 20.0;
+    public static final double CHASE_PER_DEEP_TIER = 0.0375;
+
+    /** The jump strength a mob gains for each tier past the built tiers. */
+    public static final double JUMP_PER_DEEP_TIER = 0.03;
+
+    /** The step height a mob gains for each tier past the built tiers. */
+    public static final double STEP_PER_DEEP_TIER = 0.135;
 
     /**
-     * The speed share a family's walk approaches past the built tiers and never reaches ({@link
-     * #approach}), from tier 5's {@link #SPEED_AT_TOP_TIER}.
+     * The share a deep mob's attack rate gains over vanilla's for each tier past the built tiers.
      */
-    public static final double MAX_SPEED = 0.20;
-
-    private static final double SPEED_RATE = 0.8;
+    public static final double ATTACK_RATE_PER_DEEP_TIER = 0.05;
 
     /**
-     * The share a deep mob adds to the speed it chases a target at, approached past the built
-     * tiers, but never past {@link #chaseLimit}. Vanilla's hostile mobs never sprint (only cats and
-     * ocelots call {@code setSprinting}), so the chase is their sprint.
-     */
-    public static final double MAX_CHASE = 0.25;
-
-    private static final double CHASE_RATE = 0.85;
-
-    /**
-     * The share of a sprinting player's ground speed a chasing deep mob may reach, so a player who
-     * sprints still gets away.
-     */
-    public static final double CHASE_SHARE_OF_SPRINT = 0.9;
-
-    /**
-     * Sprinting's speed bonus. Copied: vanilla keeps the modifier private
-     * (LivingEntity.java:159-161, +0.3 ADD_MULTIPLIED_TOTAL).
-     */
-    private static final double SPRINT_BONUS = 0.3;
-
-    /**
-     * The jump strength a deep mob gains, approached past the built tiers: Jump Boost II's 0.2
-     * (LivingEntity.java:2367). A mob with all of it jumps about 2.5 blocks high (0.62 a tick under
-     * gravity 0.08 and drag 0.98), so it lands from below the 3 blocks it may fall unhurt
-     * (Attributes.SAFE_FALL_DISTANCE's default).
-     */
-    public static final double MAX_JUMP = 0.2;
-
-    private static final double JUMP_RATE = 0.85;
-
-    /**
-     * The step height a deep mob approaches. It stays below 2: the pathfinder plans climbs of
-     * {@code floor(max(1, step height))} blocks (WalkNodeEvaluator.java:123), so from 2 a mob would
-     * walk up a two-block wall or a player's pillar.
-     */
-    public static final double MAX_STEP_HEIGHT = 1.5;
-
-    private static final double STEP_RATE = 0.85;
-
-    /**
-     * The share of a vanilla attack interval a deep mob's approaches: half. A 20-tick melee swing
-     * then nears 10 ticks, the fastest whose hits all land in full: vanilla only deals the part of
-     * a hit above the last within 10 ticks of it (LivingEntity.java:1219-1225).
+     * The shortest share of a vanilla attack interval a deep mob waits: half. A 20-tick melee swing
+     * then lands every 10 ticks, the fastest whose hits all count in full: vanilla deals only the
+     * part of a hit above the last within 10 ticks of it (LivingEntity.java:1219-1229). A rate past
+     * twice vanilla's multiplies the mob's damage instead ({@link #scaledDamage}).
      */
     public static final double MIN_ATTACK_INTERVAL_SHARE = 0.5;
-
-    private static final double ATTACK_RATE = 0.9;
 
     /** The tier whose mobs may spawn with their family's effect. */
     public static final int EFFECT_TIER = 4;
@@ -128,8 +95,8 @@ public final class DungeonMobEffects {
     public static final float EFFECT_CHANCE_PER_DEEP_TIER = 0.05F;
 
     /**
-     * Strength's level is the tier over this, and at least I (Thomas, 15 Nov 2026: I at 5, II at
-     * 10, no top for now).
+     * Strength's level is the tier over this: none below tier 5, I at 5, II at 10, III at 15, with
+     * no top (Thomas, 16 Nov 2026).
      */
     public static final int TIERS_PER_STRENGTH_LEVEL = 5;
 
@@ -147,11 +114,11 @@ public final class DungeonMobEffects {
     /** One mob in this many spawns is an elite, from {@link #ELITE_TIER} to the built tiers. */
     public static final int ELITE_ONE_IN = 12;
 
-    /** One mob in this many is an elite on the first tier past the built tiers. */
+    /**
+     * One mob in this many is an elite on the first tier past the built tiers, one fewer each tier
+     * after, until every mob is one.
+     */
     public static final int ELITE_ONE_IN_PAST_BUILT = 10;
-
-    /** The rarest an elite gets past the built tiers: one mob in this many. */
-    public static final int MIN_ELITE_ONE_IN = 4;
 
     /** The tag an elite carries: its theme, tier and spawner as {@code theme|tier|spawner}. */
     public static final String ELITE_TAG_PREFIX = ProceduralDungeon.MOD_ID + ".dungeon_elite=";
@@ -237,7 +204,7 @@ public final class DungeonMobEffects {
             mob.addTag(TIER_TAG_PREFIX + tier);
         }
         if (UNDEAD.contains(mob.getType())) {
-            addArmour(mob, armourMark(mob, tier));
+            addArmour(mob, armourFor(tier));
             addSpeed(mob, speedFor(tier));
         }
         addFlat(mob, Attributes.JUMP_STRENGTH, JUMP_ID, jumpFor(tier));
@@ -246,7 +213,7 @@ public final class DungeonMobEffects {
             if (SKELETONS.contains(mob.getType()) || SPIDERS.contains(mob.getType())) {
                 addEffect(mob, MobEffects.SPEED, 0);
             } else if (ZOMBIES.contains(mob.getType()) || mob.getType() == EntityTypes.BLAZE) {
-                addEffect(mob, MobEffects.STRENGTH, strengthAmplifier(tier));
+                addStrength(mob, tier);
             }
         }
         addHealth(mob, healthFor(tier));
@@ -267,9 +234,9 @@ public final class DungeonMobEffects {
             return;
         }
         vex.addTag(TIER_TAG_PREFIX + tier);
-        addArmour(vex, armourMark(vex, tier));
+        addArmour(vex, armourFor(tier));
         if (tier >= EFFECT_TIER && roll(vex) < effectChance(tier)) {
-            addEffect(vex, MobEffects.STRENGTH, strengthAmplifier(tier));
+            addStrength(vex, tier);
         }
         addHealth(vex, healthFor(tier));
         VexAccessor life = (VexAccessor) vex;
@@ -277,14 +244,9 @@ public final class DungeonMobEffects {
                 vexLifeFor(life.proceduralDungeon$limitedLifeTicks(), tier));
     }
 
-    /**
-     * A summoned vex's life in ticks at {@code tier}, from the life vanilla gave it. Past the built
-     * tiers it stays the deepest built tier's, so a deep evoker's vexes do not pile up.
-     */
+    /** A summoned vex's life in ticks at {@code tier}, from the life vanilla gave it. */
     public static int vexLifeFor(int life, int tier) {
-        int scaled = Math.min(tier, ProceduralDungeonApi.MAX_BUILT_TIER);
-        return (int)
-                Math.round(life * (1.0 + VEX_LIFE_PER_TIER * Math.max(0, scaled - TRAIT_TIER)));
+        return (int) Math.round(life * (1.0 + VEX_LIFE_PER_TIER * Math.max(0, tier - TRAIT_TIER)));
     }
 
     /** The floor tier {@code mob} carries in its tier tag or elite tag, or 0 for none. */
@@ -326,47 +288,10 @@ public final class DungeonMobEffects {
         return tier >= TRAIT_TIER ? ARMOUR_AT_TRAIT_TIER : 0.0;
     }
 
-    /**
-     * The armour mark {@code mob} gets at {@code tier}: {@link #armourFor} up to the built tiers,
-     * and past them only what takes the mob's armour, its gear's included, to {@link
-     * #USEFUL_ARMOUR}. A mob is marked before its first tick, and vanilla adds its gear's armour to
-     * the attribute only on a tick (LivingEntity.java:2778), so the gear is counted from the items.
-     */
-    static double armourMark(Mob mob, int tier) {
-        double built = armourFor(Math.min(tier, ProceduralDungeonApi.MAX_BUILT_TIER));
-        double deep = armourFor(tier) - built;
-        if (deep <= 0.0) {
-            return built;
-        }
-        AttributeInstance armour = mob.getAttribute(Attributes.ARMOR);
-        double worn = (armour == null ? 0.0 : armour.getValue()) + gearArmour(mob);
-        return built + Math.clamp(USEFUL_ARMOUR - worn - built, 0.0, deep);
-    }
-
-    /** The armour the items {@code mob} wears give. */
-    private static double gearArmour(Mob mob) {
-        double[] total = {0.0};
-        for (EquipmentSlot slot : EquipmentSlot.VALUES) {
-            if (slot.isArmor()) {
-                mob.getItemBySlot(slot)
-                        .forEachModifier(
-                                slot,
-                                (attribute, modifier) -> {
-                                    if (attribute.equals(Attributes.ARMOR)
-                                            && modifier.operation()
-                                                    == AttributeModifier.Operation.ADD_VALUE) {
-                                        total[0] += modifier.amount();
-                                    }
-                                });
-            }
-        }
-        return total[0];
-    }
-
     /** The share of its base speed a family's mobs gain at {@code tier}. */
     public static double speedFor(int tier) {
         if (tier > ProceduralDungeonApi.MAX_BUILT_TIER) {
-            return SPEED_AT_TOP_TIER + (MAX_SPEED - SPEED_AT_TOP_TIER) * approach(tier, SPEED_RATE);
+            return SPEED_AT_TOP_TIER + SPEED_PER_DEEP_TIER * deepTiers(tier);
         }
         if (tier >= TOP_TIER) {
             return SPEED_AT_TOP_TIER;
@@ -376,16 +301,17 @@ public final class DungeonMobEffects {
 
     /** The jump strength a mob at {@code tier} gains. */
     public static double jumpFor(int tier) {
-        return MAX_JUMP * approach(tier, JUMP_RATE);
+        return JUMP_PER_DEEP_TIER * deepTiers(tier);
     }
 
     /**
      * The step height a mob at {@code tier} steps up: vanilla's default up to the built tiers, then
-     * on towards {@link #MAX_STEP_HEIGHT}.
+     * {@link #STEP_PER_DEEP_TIER} more a tier. The attribute stops at 10 (Attributes.java:99),
+     * reached at tier 75; nothing takes the rest.
      */
     public static double stepHeightFor(int tier) {
-        double vanilla = Attributes.STEP_HEIGHT.value().getDefaultValue();
-        return vanilla + (MAX_STEP_HEIGHT - vanilla) * approach(tier, STEP_RATE);
+        return Attributes.STEP_HEIGHT.value().getDefaultValue()
+                + STEP_PER_DEEP_TIER * deepTiers(tier);
     }
 
     /** What {@code mob}'s own step height lacks of {@link #stepHeightFor} at {@code tier}. */
@@ -396,53 +322,35 @@ public final class DungeonMobEffects {
 
     /**
      * The speed modifier {@code mob} chases a target at, for its goal's own {@code speedModifier}:
-     * up to {@link #MAX_CHASE} more past the built tiers, but never past {@link #chaseLimit} and
-     * never slower than the goal's.
+     * {@link #CHASE_PER_DEEP_TIER} more for each tier past the built tiers.
      */
     public static double chaseModifier(Mob mob, double speedModifier) {
-        int tier = tierOf(mob);
-        if (deepTiers(tier) == 0) {
-            return speedModifier;
-        }
-        double wanted = speedModifier * (1.0 + MAX_CHASE * approach(tier, CHASE_RATE));
-        double limit = chaseLimit() / mob.getAttributeValue(Attributes.MOVEMENT_SPEED);
-        return Math.max(speedModifier, Math.min(wanted, limit));
+        return speedModifier * (1.0 + CHASE_PER_DEEP_TIER * deepTiers(tierOf(mob)));
     }
 
     /**
-     * The move speed (attribute times goal modifier) a chasing deep mob stays under: {@link
-     * #CHASE_SHARE_OF_SPRINT} of a sprinting player's ground speed. A mob's ground speed grows with
-     * the square of its move speed, since setting its speed also sets its forward input to it
-     * (Mob.java:441-444), where a player's input is 1; so the mob matches a player at the square
-     * root of the player's speed.
-     */
-    static double chaseLimit() {
-        double sprint =
-                DefaultAttributes.getSupplier(EntityTypes.PLAYER)
-                                .getBaseValue(Attributes.MOVEMENT_SPEED)
-                        * (1.0 + SPRINT_BONUS);
-        return Math.sqrt(CHASE_SHARE_OF_SPRINT * sprint);
-    }
-
-    /**
-     * The ticks {@code mob} waits between attacks where vanilla waits {@code ticks}: past the built
-     * tiers, from vanilla's on towards {@link #MIN_ATTACK_INTERVAL_SHARE} of it.
+     * The ticks {@code mob} waits between attacks where vanilla waits {@code ticks}: vanilla's over
+     * its {@link #attackRate}, but never less than {@link #MIN_ATTACK_INTERVAL_SHARE} of it.
      */
     public static int attackInterval(Mob mob, int ticks) {
-        int tier = tierOf(mob);
-        if (deepTiers(tier) == 0) {
+        double rate = attackRate(tierOf(mob));
+        if (rate == 1.0) {
             return ticks;
         }
-        double share = 1.0 - (1.0 - MIN_ATTACK_INTERVAL_SHARE) * approach(tier, ATTACK_RATE);
-        return (int) Math.round(ticks * share);
+        return (int) Math.round(ticks / Math.min(rate, 1.0 / MIN_ATTACK_INTERVAL_SHARE));
+    }
+
+    /** How many times vanilla's attack rate a mob at {@code tier} wants, with no top. */
+    public static double attackRate(int tier) {
+        return 1.0 + ATTACK_RATE_PER_DEEP_TIER * deepTiers(tier);
     }
 
     /**
-     * How far a deep curve has gone towards its limit at {@code tier}: 0 up to the built tiers,
-     * then {@code 1 - rate^deep}, which grows every tier and never reaches 1.
+     * The share of its attack rate a mob at {@code tier} cannot use, which multiplies its damage: 1
+     * until its rate reaches {@code 1 / MIN_ATTACK_INTERVAL_SHARE}, then the rate past it.
      */
-    private static double approach(int tier, double rate) {
-        return 1.0 - Math.pow(rate, deepTiers(tier));
+    static double rateDamage(int tier) {
+        return Math.max(1.0, attackRate(tier) * MIN_ATTACK_INTERVAL_SHARE);
     }
 
     /** The share of a family's mobs at {@code tier} that spawn with its effect. */
@@ -454,12 +362,12 @@ public final class DungeonMobEffects {
     }
 
     /**
-     * The amplifier of the Strength a mob at {@code tier} spawns with: level I up to tier 9, then a
-     * level for every {@link #TIERS_PER_STRENGTH_LEVEL} tiers. Vanilla clamps an amplifier to 255
+     * The level of the Strength a mob at {@code tier} spawns with when it rolls it: the tier over
+     * {@link #TIERS_PER_STRENGTH_LEVEL}, so none below tier 5. Vanilla clamps an amplifier to 255
      * (MobEffectInstance.java:81), level 256, which tier 1280 reaches.
      */
-    public static int strengthAmplifier(int tier) {
-        return Math.max(0, tier / TIERS_PER_STRENGTH_LEVEL - 1);
+    public static int strengthLevel(int tier) {
+        return Math.max(0, tier / TIERS_PER_STRENGTH_LEVEL);
     }
 
     /** The share of its base health a mob at {@code tier} gains. */
@@ -470,26 +378,88 @@ public final class DungeonMobEffects {
     /**
      * One mob in this many at {@code tier} is an elite, from {@link #ELITE_TIER}: {@link
      * #ELITE_ONE_IN} up to the built tiers, {@link #ELITE_ONE_IN_PAST_BUILT} on the first tier past
-     * them and one fewer each tier after, down to {@link #MIN_ELITE_ONE_IN}.
+     * them and one fewer each tier after, until every mob is one at tier 15.
      */
     public static int eliteOneIn(int tier) {
         int deep = deepTiers(tier);
-        return deep == 0
-                ? ELITE_ONE_IN
-                : Math.max(MIN_ELITE_ONE_IN, ELITE_ONE_IN_PAST_BUILT + 1 - deep);
+        return deep == 0 ? ELITE_ONE_IN : Math.max(1, ELITE_ONE_IN_PAST_BUILT + 1 - deep);
     }
 
     /**
      * The damage a hit from {@code source} deals once its attacker's tier is counted: a mob marked
      * with a tier past the built tiers, directly or through its projectile, hits {@link
-     * #DAMAGE_PER_DEEP_TIER} harder for each such tier. Everything else hits as it would.
+     * #DAMAGE_PER_DEEP_TIER} harder for each such tier, times the attack rate it cannot use ({@link
+     * #rateDamage}). Everything else hits as it would.
      */
     public static float scaledDamage(DamageSource source, float damage) {
         if (!(source.getEntity() instanceof Mob mob)) {
             return damage;
         }
-        int deep = deepTiers(tierOf(mob));
-        return deep == 0 ? damage : (float) (damage * (1.0 + DAMAGE_PER_DEEP_TIER * deep));
+        int tier = tierOf(mob);
+        int deep = deepTiers(tier);
+        return deep == 0
+                ? damage
+                : (float) (damage * (1.0 + DAMAGE_PER_DEEP_TIER * deep) * rateDamage(tier));
+    }
+
+    /**
+     * The share of a hit's health loss {@code mob} takes: 1, or for a guardian or a mob past the
+     * built tiers whose scaling asks for more than vanilla's attributes allow, less. Vanilla stops
+     * maximum health at 1024 (Attributes.java:69) and armour at 30 (Attributes.java:13), clamping
+     * on every read (AttributeInstance.java:165). Such a mob reads the clamped values and loses
+     * health in the proportion of its maximum health to the health it asked for, so it takes as
+     * many hits as its full health would, and a boss bar still shows the share it has left. Each
+     * point of armour asked for past the clamp takes the share a point of armour takes off a hit
+     * (one {@link CombatRules#ARMOR_PROTECTION_DIVIDER}th, CombatRules.java:11,21) off what is
+     * left.
+     */
+    public static float damageTakenScale(Mob mob) {
+        if (!mob.entityTags().contains(DungeonGuardian.TAG) && tierTag(mob) == 0) {
+            return 1.0F;
+        }
+        double scale = 1.0;
+        AttributeInstance health = mob.getAttribute(Attributes.MAX_HEALTH);
+        if (health != null) {
+            double asked = unclampedValue(health);
+            double max = health.getValue();
+            if (asked > max) {
+                scale = max / asked;
+            }
+        }
+        AttributeInstance armour = mob.getAttribute(Attributes.ARMOR);
+        if (armour != null) {
+            double excess = unclampedValue(armour) - armour.getValue();
+            if (excess > 0.0) {
+                scale *= Math.pow(1.0 - 1.0 / CombatRules.ARMOR_PROTECTION_DIVIDER, excess);
+            }
+        }
+        return (float) scale;
+    }
+
+    /**
+     * {@code instance}'s value before the attribute's range clamps it: AttributeInstance's own sum
+     * (AttributeInstance.java:148-165) without its last step, sanitizeValue, since vanilla offers
+     * no unclamped value.
+     */
+    private static double unclampedValue(AttributeInstance instance) {
+        double base = instance.getBaseValue();
+        for (AttributeModifier modifier : instance.getModifiers()) {
+            if (modifier.operation() == AttributeModifier.Operation.ADD_VALUE) {
+                base += modifier.amount();
+            }
+        }
+        double value = base;
+        for (AttributeModifier modifier : instance.getModifiers()) {
+            if (modifier.operation() == AttributeModifier.Operation.ADD_MULTIPLIED_BASE) {
+                value += base * modifier.amount();
+            }
+        }
+        for (AttributeModifier modifier : instance.getModifiers()) {
+            if (modifier.operation() == AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL) {
+                value *= 1.0 + modifier.amount();
+            }
+        }
+        return value;
     }
 
     /** How many tiers {@code tier} is past the deepest built tier. */
@@ -544,6 +514,14 @@ public final class DungeonMobEffects {
     private static void addEffect(Mob mob, Holder<MobEffect> effect, int amplifier) {
         mob.addEffect(
                 new MobEffectInstance(effect, MobEffectInstance.INFINITE_DURATION, amplifier));
+    }
+
+    /** Gives {@code mob} its tier's {@link #strengthLevel}, if it has one. */
+    private static void addStrength(Mob mob, int tier) {
+        int level = strengthLevel(tier);
+        if (level > 0) {
+            addEffect(mob, MobEffects.STRENGTH, level - 1);
+        }
     }
 
     /** Whether {@code mob} is an elite, from the tag {@link #makeElite} gives it. */

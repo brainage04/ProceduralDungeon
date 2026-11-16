@@ -89,8 +89,9 @@ public final class DungeonChampions {
     public static final int COOLDOWN_PER_TIER = 20;
 
     /**
-     * Ticks each tier past the built tiers takes off a champion's cooldown, down to {@link
-     * #WIND_UP_TICKS}: tier 5's 60 ticks less 5 a tier reaches the wind-up at tier 13.
+     * Ticks each tier past the built tiers takes off a champion's cooldown, down to none: tier 5's
+     * 60 ticks less 5 a tier reaches 0 at tier 17, when a champion winds up its next attack on the
+     * tick after the last one lands.
      */
     public static final int COOLDOWN_PER_DEEP_TIER = 5;
 
@@ -345,7 +346,7 @@ public final class DungeonChampions {
         int built = Math.min(tier, ProceduralDungeonApi.MAX_BUILT_TIER);
         int deep = tier - built;
         return Math.max(
-                WIND_UP_TICKS,
+                0,
                 COOLDOWN_AT_ELITE_TIER
                         - COOLDOWN_PER_TIER * (built - DungeonMobEffects.ELITE_TIER)
                         - COOLDOWN_PER_DEEP_TIER * deep);

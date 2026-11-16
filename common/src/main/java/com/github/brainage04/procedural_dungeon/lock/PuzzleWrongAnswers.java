@@ -1,7 +1,6 @@
 package com.github.brainage04.procedural_dungeon.lock;
 
 import com.github.brainage04.procedural_dungeon.ProceduralDungeon;
-import com.github.brainage04.procedural_dungeon.api.ProceduralDungeonApi;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonMobEffects;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonMobTiers;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
@@ -108,27 +107,23 @@ public final class PuzzleWrongAnswers {
     /** The first tier whose wave mobs wake with Strength. */
     public static final int STRENGTH_TIER = 3;
 
-    /** The strongest Weakness and Slowness a wrong answer gives: III, reached at tier 9. */
-    private static final int MAX_DEBUFF_LEVEL = 3;
-
     private PuzzleWrongAnswers() {}
 
     /**
      * The number of mobs a wrong answer sends at {@code tier}: two per tier, so two at tier 1 and
-     * ten at tier 5, and ten past it. A deeper room's wave mobs are stronger instead ({@link
-     * DungeonMobEffects#apply}), so the mobs live in a room, and its tick cost, stay tier 5's.
+     * ten at tier 5, with no top.
      */
     public static int waveSize(int tier) {
-        return 2 * Math.min(tier, ProceduralDungeonApi.MAX_BUILT_TIER);
+        return 2 * Math.max(0, tier);
     }
 
     /**
      * The Strength level every wave mob of {@code tier} wakes with: none below {@link
-     * #STRENGTH_TIER}, then one level per tier (I at tier 3, III at tier 5), and III past it, as
-     * each level adds 3 damage (MobEffects.java:41-44) on top of a deep mob's own damage scaling.
+     * #STRENGTH_TIER}, then one level per tier (I at tier 3, III at tier 5), with no top. Vanilla
+     * clamps an amplifier to 255 (MobEffectInstance.java:81), level 256, at tier 258.
      */
     public static int strength(int tier) {
-        return Math.max(0, Math.min(tier, ProceduralDungeonApi.MAX_BUILT_TIER) - STRENGTH_TIER + 1);
+        return Math.max(0, tier - STRENGTH_TIER + 1);
     }
 
     /** The most wave mobs a room of {@code tier} may hold at once: two waves' worth. */
@@ -138,19 +133,19 @@ public final class PuzzleWrongAnswers {
 
     /**
      * Ticks of Weakness and Slowness a wrong answer gives the players in a room of {@code tier}: 10
-     * seconds at tier 1 and 5 more per tier (30 at tier 5), up to the room's cooldown of one minute
-     * at tier 11, so a party is never debuffed past the time it must wait to press again.
+     * seconds at tier 1 and 5 more per tier (30 at tier 5), with no top: from tier 11 the debuff
+     * outlasts the room's one-minute cooldown.
      */
     public static int debuffTicks(int tier) {
-        return Math.min(COOLDOWN_TICKS, 20 * (5 + 5 * tier));
+        return (int) Math.min(Integer.MAX_VALUE, 20L * (5 + 5L * tier));
     }
 
     /**
      * The level of the Weakness and Slowness a wrong answer gives at {@code tier}: I at tiers 1 to
-     * 4, II at 5 to 8, III from 9 ({@link #MAX_DEBUFF_LEVEL}).
+     * 4, II at 5 to 8, III at 9 to 12, one more every four tiers, with no top.
      */
     public static int debuffLevel(int tier) {
-        return Math.min(MAX_DEBUFF_LEVEL, 1 + (tier - 1) / 4);
+        return 1 + (tier - 1) / 4;
     }
 
     /** Reads every recorded puzzle room once: removes solved buttons and answers presses. */

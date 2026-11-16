@@ -4,6 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import java.util.Random;
+import java.util.function.ToIntFunction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
@@ -72,6 +73,22 @@ public enum DungeonTier {
             DungeonTier tier = getById(spec.get("id").getAsInt());
             tier.load(spec);
         }
+    }
+
+    /**
+     * One spawner number, {@code value}, at any dungeon tier from 1: the tier's own up to the last
+     * tier, and past it the last tier's plus the step from the tier before it, once for each tier
+     * past it, with no top. Vanilla saves a spawner's numbers as shorts (BaseSpawner.java:228-233),
+     * so the value stops at {@link Short#MAX_VALUE}.
+     */
+    public static int spawnerValue(int tier, ToIntFunction<DungeonTier> value) {
+        DungeonTier[] tiers = values();
+        if (tier <= tiers.length) {
+            return value.applyAsInt(tiers[Math.max(1, tier) - 1]);
+        }
+        long last = value.applyAsInt(tiers[tiers.length - 1]);
+        long step = last - value.applyAsInt(tiers[tiers.length - 2]);
+        return (int) Math.min(Short.MAX_VALUE, last + step * (tier - tiers.length));
     }
 
     private static DungeonTier getById(int id) {

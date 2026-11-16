@@ -38,10 +38,11 @@ public class LivingEntityMixin {
     }
 
     /**
-     * A guardian that asked for more health than vanilla's 1024 loses health in proportion ({@link
-     * DungeonGuardian#damageTakenScale}). The scale applies to the health actuallyHurt takes once
-     * armour, enchantments and absorption have had their share, at its one setHealth call, which
-     * vanilla (LivingEntity.java:1973) and NeoForge 26.3.0.99's patch of the method both keep.
+     * A guardian or deep mob whose scaling asked for more health or armour than vanilla's
+     * attributes hold loses health in proportion ({@link DungeonMobEffects#damageTakenScale}). The
+     * scale applies to the health actuallyHurt takes once armour, enchantments and absorption have
+     * had their share, at its one setHealth call, which vanilla (LivingEntity.java:1973) and
+     * NeoForge 26.3.0.99's patch of the method both keep.
      */
     @ModifyArg(
             method =
@@ -50,12 +51,12 @@ public class LivingEntityMixin {
                     @At(
                             value = "INVOKE",
                             target = "Lnet/minecraft/world/entity/LivingEntity;setHealth(F)V"))
-    private float proceduralDungeon$guardianHealthPastCap(float health) {
+    private float proceduralDungeon$scaledPastAttributeCaps(float health) {
         LivingEntity self = (LivingEntity) (Object) this;
         if (!(self instanceof Mob mob)) {
             return health;
         }
-        float scale = DungeonGuardian.damageTakenScale(mob);
+        float scale = DungeonMobEffects.damageTakenScale(mob);
         if (scale == 1.0F) {
             return health;
         }

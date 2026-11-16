@@ -136,53 +136,6 @@ public enum DungeonGuardian {
     }
 
     /**
-     * The share of a hit's health loss {@code mob} takes: 1, or for a guardian whose tier and
-     * health scale ask for more health than vanilla allows, its maximum health over the health it
-     * asked for. Vanilla stops maximum health at 1024 (Attributes.java:68-70, clamped on every read
-     * by AttributeInstance.java:165), so a deeper guardian reads 1024 and loses health in this
-     * proportion instead: it takes as many hits as its full health would, and a boss bar, which
-     * shows health over maximum health, still shows the share it has left.
-     */
-    public static float damageTakenScale(Mob mob) {
-        if (!mob.entityTags().contains(TAG)) {
-            return 1.0F;
-        }
-        AttributeInstance health = mob.getAttribute(Attributes.MAX_HEALTH);
-        if (health == null) {
-            return 1.0F;
-        }
-        double asked = unclampedValue(health);
-        double max = health.getValue();
-        return asked > max ? (float) (max / asked) : 1.0F;
-    }
-
-    /**
-     * {@code instance}'s value before the attribute's range clamps it: AttributeInstance's own sum
-     * (AttributeInstance.java:148-165) without its last step, sanitizeValue, since vanilla offers
-     * no unclamped value.
-     */
-    private static double unclampedValue(AttributeInstance instance) {
-        double base = instance.getBaseValue();
-        for (AttributeModifier modifier : instance.getModifiers()) {
-            if (modifier.operation() == AttributeModifier.Operation.ADD_VALUE) {
-                base += modifier.amount();
-            }
-        }
-        double value = base;
-        for (AttributeModifier modifier : instance.getModifiers()) {
-            if (modifier.operation() == AttributeModifier.Operation.ADD_MULTIPLIED_BASE) {
-                value += base * modifier.amount();
-            }
-        }
-        for (AttributeModifier modifier : instance.getModifiers()) {
-            if (modifier.operation() == AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL) {
-                value *= 1.0 + modifier.amount();
-            }
-        }
-        return value;
-    }
-
-    /**
      * Spawns the guardian standing on {@code pos}, facing the room entrance (template north).
      *
      * @return the spawned guardian, or empty if its entity type could not be created

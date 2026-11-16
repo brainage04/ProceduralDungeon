@@ -30,16 +30,23 @@ public final class DungeonMobTiers {
     /** The weight a heavyweight joins its theme's pool with. */
     public static final int HEAVYWEIGHT_WEIGHT = 1;
 
-    /** The weight a veteran has past the built tiers. */
-    public static final int DEEP_VETERAN_WEIGHT = 3;
+    /**
+     * The weight a veteran gains past the built tiers: 3 at tiers 6-8, then one more every two
+     * tiers, with no top.
+     */
+    public static int veteranWeight(int tier) {
+        int deep = tier - ProceduralDungeonApi.MAX_BUILT_TIER;
+        return deep <= 0 ? VETERAN_WEIGHT : VETERAN_WEIGHT + 1 + Math.max(0, deep - 2) / 2;
+    }
 
-    /** The weight a heavyweight has past the built tiers, up to {@link #HEAVIEST_TIER}. */
-    public static final int DEEP_HEAVYWEIGHT_WEIGHT = 2;
-
-    /** The first tier whose heavyweight weighs {@link #HEAVIEST_WEIGHT}. */
-    public static final int HEAVIEST_TIER = 8;
-
-    public static final int HEAVIEST_WEIGHT = 3;
+    /**
+     * The weight a heavyweight gains past the built tiers: 2 at tiers 6-7, 3 at 8-9, and one more
+     * every two tiers, with no top.
+     */
+    public static int heavyweightWeight(int tier) {
+        int deep = tier - ProceduralDungeonApi.MAX_BUILT_TIER;
+        return deep <= 0 ? HEAVYWEIGHT_WEIGHT : HEAVYWEIGHT_WEIGHT + (deep + 1) / 2;
+    }
 
     /** The mob each theme's pool gains from {@link #VETERAN_TIER}, without its namespace. */
     private static final Map<DungeonTheme, String> VETERANS = new LinkedHashMap<>();
@@ -101,16 +108,11 @@ public final class DungeonMobTiers {
      */
     public static List<DungeonTheme.WeightedEntitySpec> pool(DungeonTheme theme, int tier) {
         List<DungeonTheme.WeightedEntitySpec> pool = new ArrayList<>(theme.profile.spawnerMobs());
-        boolean deep = tier > ProceduralDungeonApi.MAX_BUILT_TIER;
         if (tier >= VETERAN_TIER) {
-            add(pool, VETERANS.get(theme), deep ? DEEP_VETERAN_WEIGHT : VETERAN_WEIGHT);
+            add(pool, VETERANS.get(theme), veteranWeight(tier));
         }
         if (tier >= HEAVYWEIGHT_TIER) {
-            int weight =
-                    tier >= HEAVIEST_TIER
-                            ? HEAVIEST_WEIGHT
-                            : deep ? DEEP_HEAVYWEIGHT_WEIGHT : HEAVYWEIGHT_WEIGHT;
-            add(pool, HEAVYWEIGHTS.get(theme), weight);
+            add(pool, HEAVYWEIGHTS.get(theme), heavyweightWeight(tier));
         }
         for (DungeonTheme.TieredEntitySpec mob : theme.profile.tierMobs()) {
             if (tier >= mob.minTier()) {

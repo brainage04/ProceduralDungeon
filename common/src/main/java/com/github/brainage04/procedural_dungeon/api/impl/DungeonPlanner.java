@@ -129,8 +129,14 @@ public final class DungeonPlanner {
         // use; the random comes from the request's seed alone.
         ServerLevel overworld = server.overworld();
         ChunkGenerator generator = overworld.getChunkSource().getGenerator();
+        // A target past MAX_ROOMS widens the layout across and lets it grow further from the start;
+        // its height stays the tier's, as the world's height does not grow.
+        double scale = ProceduralDungeonApi.roomScale(request.rooms());
         JigsawStructure.MaxDistance maxDistance =
-                new JigsawStructure.MaxDistance(tier.maxDistanceFromCenter);
+                new JigsawStructure.MaxDistance(
+                        (int) Math.ceil(tier.maxDistanceFromCenter * scale),
+                        tier.maxDistanceFromCenter);
+        int depth = (int) Math.ceil(request.depth() * scale);
         // A request without a room target may fail to fit its seed on a deep floor (the boss room
         // is big), and a caller that builds it has nothing to build. So it also tries a few seeds
         // derived from its own, in a fixed order: the plan still depends on the request alone, and
@@ -164,7 +170,7 @@ public final class DungeonPlanner {
                                         ? firstContext
                                         : contextFor.apply(attemptSeed(request.seed(), attempt)),
                                 pool,
-                                request.depth(),
+                                depth,
                                 CANONICAL_ORIGIN,
                                 maxDistance,
                                 request.rooms());

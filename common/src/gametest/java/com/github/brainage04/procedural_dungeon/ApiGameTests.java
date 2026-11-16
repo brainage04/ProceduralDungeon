@@ -419,7 +419,7 @@ public final class ApiGameTests {
 
     /**
      * A tier deeper than any with rooms of its own (Dungeon Crawl's floor 8 of a tier-1 run) plans
-     * and builds: the plan is made of tier 5's rooms and accepts tier 5's room target, while its
+     * and builds: the plan is made of tier 5's rooms and accepts any room target, while its
      * spawners and its boss carry tier 8, the boss with tier 8's health and tier 5's netherite. Its
      * boss chests carry tier 8's key, and every other chest keeps a tier 5 table that exists.
      */
@@ -429,8 +429,8 @@ public final class ApiGameTests {
         int tier = 8;
         int deepestBuilt = 5;
         helper.assertTrue(
-                ProceduralDungeonApi.maxRooms(tier) == ProceduralDungeonApi.maxRooms(deepestBuilt),
-                "A deep tier reaches the rooms of the deepest built tier");
+                ProceduralDungeonApi.maxRooms(tier) == Integer.MAX_VALUE,
+                "A deep tier's room target has no top");
         DungeonPlan found = null;
         for (long seed = 0; seed < 8 && found == null; seed++) {
             found =

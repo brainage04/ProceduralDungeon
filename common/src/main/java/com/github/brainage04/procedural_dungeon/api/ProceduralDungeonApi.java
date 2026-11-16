@@ -53,11 +53,12 @@ public final class ProceduralDungeonApi {
     public static final int MAX_DEPTH = 20;
 
     /**
-     * The room targets {@link DungeonRequest#rooms()} accepts besides 0, inclusive, at the tier
-     * that reaches furthest; {@link #maxRooms} gives each tier's own top. At {@link #MAX_DEPTH}
-     * about 90% of tier-5 seeds meet 100 (716 of 800 fresh seeds over all themes) and the rest
-     * leave the plan empty, so a caller retries another seed; larger targets no longer fit the tier
-     * spread.
+     * The room targets {@link DungeonRequest#rooms()} accepts besides 0, inclusive, at the built
+     * tier that reaches furthest; {@link #maxRooms} gives each tier's own top, and a tier past
+     * {@link #MAX_BUILT_TIER} has none. At {@link #MAX_DEPTH} about 90% of tier-5 seeds meet 100
+     * (716 of 800 fresh seeds over all themes) and the rest leave the plan empty, so a caller
+     * retries another seed; larger targets no longer fit the tier spread. A deep tier's target past
+     * this widens the spread and deepens the jigsaw to fit ({@link #roomScale}).
      */
     public static final int MIN_ROOMS = 3;
 
@@ -80,12 +81,23 @@ public final class ProceduralDungeonApi {
     private ProceduralDungeonApi() {}
 
     /**
-     * The largest room target a tier accepts: its {@link #builtTier}'s.
+     * The largest room target a tier accepts: a built tier's own, and none past {@link
+     * #MAX_BUILT_TIER} (Thomas, 16 Nov 2026: no caps on scaling).
      *
      * @throws IllegalArgumentException for a tier below {@link #MIN_TIER}
      */
     public static int maxRooms(int tier) {
-        return MAX_ROOMS_BY_TIER[builtTier(tier) - 1];
+        return tier > MAX_BUILT_TIER ? Integer.MAX_VALUE : MAX_ROOMS_BY_TIER[builtTier(tier) - 1];
+    }
+
+    /**
+     * How many times its tier's spread and its requested depth a plan of {@code rooms} rooms grows
+     * by: 1 up to {@link #MAX_ROOMS}, which tier 5's spread and {@link #MAX_DEPTH} hold, and past
+     * it the square root of the target over {@link #MAX_ROOMS}, so the area a layout may cover
+     * grows with its rooms.
+     */
+    public static double roomScale(int rooms) {
+        return rooms <= MAX_ROOMS ? 1.0 : Math.sqrt(rooms / (double) MAX_ROOMS);
     }
 
     /**

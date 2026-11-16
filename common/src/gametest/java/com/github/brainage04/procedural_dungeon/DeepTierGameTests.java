@@ -38,7 +38,6 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.Brain;
@@ -325,12 +324,11 @@ public final class DeepTierGameTests {
 
     /**
      * What a deep mob's body does with its tier (Thomas, 15 Nov 2026: scale more attributes per
-     * tier past 5, and Strength's level is the tier over 5). Each curve grows every tier past 5 and
-     * approaches its limit without reaching it; tier 5 keeps vanilla's numbers. Expected, from the
-     * curves in {@link DungeonMobEffects}: undead walk speed +15.41% at tier 10 and +19.51% at tier
-     * 20, jump strength +0.1113 and +0.1825, step height 1.1007 and 1.4214, chase speed x1.1391 and
-     * x1.2282, and every attack interval at 0.795 and 0.603 of vanilla's (a 20-tick melee swing 16
-     * and 12 ticks).
+     * tier past 5; 16 Nov: no caps). Each value grows by the same step every tier past 5, with no
+     * top; tier 5 keeps vanilla's numbers. Expected, from {@link DungeonMobEffects}: undead walk
+     * speed +20% at tier 10 and +48% at tier 20, jump strength +0.15 and +0.45, step height 1.275
+     * and 2.625, chase speed x1.1875 and x1.5625, and every attack interval at vanilla's over 1.25
+     * and 1.75 (a 20-tick melee swing 16 and 11 ticks).
      */
     public static void deepTierMobsMoveJumpStepAndAttackFaster(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
@@ -349,10 +347,10 @@ public final class DeepTierGameTests {
                             spawner,
                             arena,
                             10,
-                            0.1541,
-                            0.1113,
-                            1.1007,
-                            1.1391,
+                            0.20,
+                            0.15,
+                            1.275,
+                            1.1875,
                             Map.of(20, 16, 40, 32, 60, 48, 100, 80));
                     deepBody(
                             helper,
@@ -360,11 +358,11 @@ public final class DeepTierGameTests {
                             spawner,
                             arena,
                             20,
-                            0.1951,
-                            0.1825,
-                            1.4214,
-                            1.2282,
-                            Map.of(20, 12, 40, 24, 60, 36, 100, 60));
+                            0.48,
+                            0.45,
+                            2.625,
+                            1.5625,
+                            Map.of(20, 11, 40, 23, 60, 34, 100, 57));
                     deepStrength(helper, level, spawner);
                     DungeonGameTestSuite.leaveMockPlayers(helper, player);
                     helper.succeed();
@@ -389,14 +387,13 @@ public final class DeepTierGameTests {
             double step,
             double chase,
             Map<Integer, Integer> intervals) {
-        DungeonTheme theme = DungeonTheme.find("cobblestone").orElseThrow();
         String at = "tier " + tier + " ";
         Cow target = stillCow(level, arena.offset(2, 0, 0));
 
-        Mob zombie = plainZombie(level, spawner, tier, theme);
+        Mob zombie = plainZombie(level, spawner, tier);
         for (int attempt = 0; zombie.isBaby() && attempt < 64; attempt++) {
             zombie.discard();
-            zombie = plainZombie(level, spawner, tier, theme);
+            zombie = plainZombie(level, spawner, tier);
         }
         toArena(zombie, arena);
         assertClose(
@@ -523,27 +520,26 @@ public final class DeepTierGameTests {
     }
 
     /**
-     * Strength's level is a fifth of the tier, at least I: I up to tier 9, II at 10, IV at 20 and X
+     * Strength's level is a fifth of the tier: none at 4, I up to tier 9, II at 10, IV at 20 and X
      * at 50. A tier-20 zombie that rolls its family's effect gets Strength IV.
      */
     private static void deepStrength(GameTestHelper helper, ServerLevel level, BlockPos spawner) {
-        int[][] levels = {{4, 0}, {5, 0}, {9, 0}, {10, 1}, {14, 1}, {20, 3}, {50, 9}};
+        int[][] levels = {{4, 0}, {5, 1}, {9, 1}, {10, 2}, {14, 2}, {20, 4}, {50, 10}};
         for (int[] row : levels) {
             helper.assertTrue(
-                    DungeonMobEffects.strengthAmplifier(row[0]) == row[1],
-                    "A tier %d mob's Strength amplifier is %d, got %d"
-                            .formatted(
-                                    row[0], row[1], DungeonMobEffects.strengthAmplifier(row[0])));
+                    DungeonMobEffects.strengthLevel(row[0]) == row[1],
+                    "A tier %d mob's Strength level is %d, got %d"
+                            .formatted(row[0], row[1], DungeonMobEffects.strengthLevel(row[0])));
         }
-        DungeonTheme theme = DungeonTheme.find("cobblestone").orElseThrow();
+        // A spawner that names no theme rolls no elites; every tier-20 mob of a theme is one.
         int strong = 0;
         int wrongLevel = 0;
         for (int index = 0; index < 40; index++) {
             Mob zombie =
                     DungeonGameTestSuite.spawnFromSpawner(
-                            level, spawner, "minecraft:zombie", 20, theme);
+                            level, spawner, "minecraft:zombie", 20, null);
             MobEffectInstance strength = zombie.getEffect(MobEffects.STRENGTH);
-            if (!DungeonMobEffects.elite(zombie) && strength != null) {
+            if (strength != null) {
                 strong++;
                 if (strength.getAmplifier() != 3) {
                     wrongLevel++;
@@ -766,7 +762,7 @@ public final class DeepTierGameTests {
     }
 
     /**
-     * A tier-10 spawner's undead wear 7 armour and move 15.41% faster (tier 5: 2 and 6%), have half
+     * A tier-10 spawner's undead wear 7 armour and move 20% faster (tier 5: 2 and 6%), have half
      * again their health and hit half again as hard, about one in six of them is an elite (tier 5:
      * one in twelve) and about 35% of the plain ones spawn with Strength II.
      */
@@ -787,21 +783,15 @@ public final class DeepTierGameTests {
 
     private static void spawnerMobs(GameTestHelper helper, ServerLevel level, BlockPos spawner) {
         DungeonTheme theme = DungeonTheme.find("cobblestone").orElseThrow();
-        Mob five = plainZombie(level, spawner, 5, theme);
+        Mob five = plainZombie(level, spawner, 5);
         assertMark(helper, five, Attributes.ARMOR, ARMOUR, 2.0, "tier 5 armour");
         assertMark(helper, five, Attributes.MOVEMENT_SPEED, SPEED, 0.06, "tier 5 speed");
         assertMark(helper, five, Attributes.MAX_HEALTH, HEALTH, 0.0, "tier 5 health");
         float fiveHits = hitOnACow(level, spawner, five);
 
-        Mob ten = plainZombie(level, spawner, 10, theme);
-        assertMark(
-                helper,
-                ten,
-                Attributes.ARMOR,
-                ARMOUR,
-                expectedArmourMark(ten, 7.0),
-                "tier 10 armour");
-        assertClose(helper, markOf(ten, Attributes.MOVEMENT_SPEED, SPEED), 0.1541, "tier 10 speed");
+        Mob ten = plainZombie(level, spawner, 10);
+        assertMark(helper, ten, Attributes.ARMOR, ARMOUR, 7.0, "tier 10 armour");
+        assertClose(helper, markOf(ten, Attributes.MOVEMENT_SPEED, SPEED), 0.20, "tier 10 speed");
         assertMark(helper, ten, Attributes.MAX_HEALTH, HEALTH, 0.5, "tier 10 health");
         helper.assertTrue(
                 ten.getHealth() == ten.getMaxHealth(),
@@ -818,19 +808,35 @@ public final class DeepTierGameTests {
                 "A 4-damage hit must deal 4 at tier 5 and 6 at tier 10, dealt %s and %s"
                         .formatted(fiveHits, tenHits));
 
-        // Armour stops reducing damage at 20 (CombatRules.java:20), so a deep mark raises a mob's
-        // armour, gear included, to 20 at most: a tier-30 zombie gets tier 5's 2 and then only
-        // what takes it to 20, never its curve's 27.
-        for (int index = 0; index < 8; index++) {
-            Mob deep = plainZombie(level, spawner, 30, theme);
-            assertMark(
-                    helper,
-                    deep,
-                    Attributes.ARMOR,
-                    ARMOUR,
-                    expectedArmourMark(deep, DungeonMobEffects.armourFor(30)),
-                    "tier 30 armour (gear " + gearArmour(deep) + ")");
+        // Vanilla clamps armour to 30 (Attributes.java:13): a tier-40 zombie asks for its mark
+        // of 37 on top of its own, reads 30, and takes 24/25 of the health loss for each point
+        // past 30 it asked for.
+        Mob armoured =
+                DungeonGameTestSuite.spawnFromSpawner(level, spawner, "minecraft:zombie", 40, null);
+        assertMark(
+                helper,
+                armoured,
+                Attributes.ARMOR,
+                ARMOUR,
+                DungeonMobEffects.armourFor(40),
+                "tier 40 armour mark");
+        AttributeInstance armour = armoured.getAttribute(Attributes.ARMOR);
+        double asked = armour.getBaseValue();
+        for (AttributeModifier modifier : armour.getModifiers()) {
+            asked += modifier.amount();
         }
+        helper.assertTrue(
+                armour.getValue() == 30.0
+                        && Math.abs(
+                                        DungeonMobEffects.damageTakenScale(armoured)
+                                                - Math.pow(24.0 / 25.0, asked - 30.0))
+                                < 1.0E-4,
+                "A tier 40 zombie reads 30 armour and takes (24/25)^%s of a hit, got %s and %s"
+                        .formatted(
+                                asked - 30.0,
+                                armour.getValue(),
+                                DungeonMobEffects.damageTakenScale(armoured)));
+        armoured.discard();
 
         int zombies = 480;
         int elites = 0;
@@ -870,16 +876,17 @@ public final class DeepTierGameTests {
     }
 
     /**
-     * The per-tier numbers that are not a mob's body: spawner delays shorten to 75/150 ticks at
-     * tier 10 and stop at 50/100 while the spawn count and caps stay tier 5's, a champion's
-     * cooldown loses 5 ticks a tier down to its wind-up, a puzzle wave stays at tier 5's size and
-     * Strength III, the veteran and heavyweight weigh more, armour keeps rising, and a guardian
-     * hits one more per tier and still enrages.
+     * The per-tier numbers that are not a mob's body: spawner delays shorten by 5% of tier 5's a
+     * tier, to 75/150 ticks at tier 10 and none from tier 25, while the spawn count, mob caps and
+     * ranges keep tier 4's step to tier 5 each tier; a champion's cooldown loses 5 ticks a tier
+     * down to none; a puzzle wave keeps two mobs and one Strength level a tier; the veteran and
+     * heavyweight weigh more; armour keeps rising; and a guardian hits one more per tier and still
+     * enrages.
      */
     public static void deepTierNumbersKeepGrowingPastTierFive(GameTestHelper helper) {
         DungeonTheme theme = DungeonTheme.find("cobblestone").orElseThrow();
         CompoundTag five = DungeonSpawners.spawnerTag(theme, 5, 1, RandomSource.create(47L));
-        int[][] delays = {{6, 95, 190}, {10, 75, 150}, {15, 50, 100}, {20, 50, 100}, {40, 50, 100}};
+        int[][] delays = {{6, 95, 190}, {10, 75, 150}, {15, 50, 100}, {20, 25, 50}, {40, 0, 0}};
         for (int[] row : delays) {
             CompoundTag deep =
                     DungeonSpawners.spawnerTag(theme, row[0], 1, RandomSource.create(47L));
@@ -893,14 +900,28 @@ public final class DeepTierGameTests {
                                     row[2],
                                     deep.getIntOr("MinSpawnDelay", -1),
                                     deep.getIntOr("MaxSpawnDelay", -1)));
-            for (String key : List.of("SpawnCount", "MaxNearbyEntities", "RequiredPlayerRange")) {
+            int steps = row[0] - 5;
+            int[][] grown = {
+                {five.getIntOr("SpawnCount", -1) + steps, deep.getIntOr("SpawnCount", -2)},
+                {
+                    five.getIntOr("MaxNearbyEntities", -1) + 2 * steps,
+                    deep.getIntOr("MaxNearbyEntities", -2)
+                },
+                {
+                    five.getIntOr("RequiredPlayerRange", -1) + 4 * steps,
+                    deep.getIntOr("RequiredPlayerRange", -2)
+                },
+                {five.getIntOr("SpawnRange", -1) + steps, deep.getIntOr("SpawnRange", -2)}
+            };
+            for (int[] pair : grown) {
                 helper.assertTrue(
-                        deep.getIntOr(key, -1) == five.getIntOr(key, -2),
-                        "A tier %d spawner keeps tier 5's %s".formatted(row[0], key));
+                        pair[0] == pair[1],
+                        "A tier %d spawner's count, room budget and ranges keep growing: %s"
+                                .formatted(row[0], deep));
             }
         }
 
-        int[][] cooldowns = {{5, 60}, {6, 55}, {10, 35}, {13, 20}, {50, 20}};
+        int[][] cooldowns = {{5, 60}, {6, 55}, {10, 35}, {13, 20}, {17, 0}, {50, 0}};
         for (int[] row : cooldowns) {
             helper.assertTrue(
                     DungeonChampions.cooldownFor(row[0]) == row[1],
@@ -910,23 +931,26 @@ public final class DeepTierGameTests {
 
         for (int tier : new int[] {5, 10, 30}) {
             helper.assertTrue(
-                    PuzzleWrongAnswers.waveSize(tier) == 10
-                            && PuzzleWrongAnswers.maxLive(tier) == 20
-                            && PuzzleWrongAnswers.strength(tier) == 3,
-                    "A tier %d wave is 10 mobs, 20 live, Strength III; got %d, %d, %d"
+                    PuzzleWrongAnswers.waveSize(tier) == 2 * tier
+                            && PuzzleWrongAnswers.maxLive(tier) == 4 * tier
+                            && PuzzleWrongAnswers.strength(tier) == tier - 2,
+                    "A tier %d wave is %d mobs, %d live, Strength %d; got %d, %d, %d"
                             .formatted(
                                     tier,
+                                    2 * tier,
+                                    4 * tier,
+                                    tier - 2,
                                     PuzzleWrongAnswers.waveSize(tier),
                                     PuzzleWrongAnswers.maxLive(tier),
                                     PuzzleWrongAnswers.strength(tier)));
         }
 
-        // A deep evoker's vexes live as long as a tier-5 one's, so they do not pile up.
+        // A vex lives a quarter of vanilla's life longer for each tier above 3, with no top.
         helper.assertTrue(
-                DungeonMobEffects.vexLifeFor(600, 10) == DungeonMobEffects.vexLifeFor(600, 5)
-                        && DungeonMobEffects.vexLifeFor(600, 50)
-                                == DungeonMobEffects.vexLifeFor(600, 5),
-                "A deep vex lives tier 5's %d ticks, got %d at tier 10 and %d at tier 50"
+                DungeonMobEffects.vexLifeFor(600, 5) == 900
+                        && DungeonMobEffects.vexLifeFor(600, 10) == 1650
+                        && DungeonMobEffects.vexLifeFor(600, 50) == 7650,
+                "A vex of 600 ticks lives 900 at tier 5, 1650 at 10, 7650 at 50; got %d, %d, %d"
                         .formatted(
                                 DungeonMobEffects.vexLifeFor(600, 5),
                                 DungeonMobEffects.vexLifeFor(600, 10),
@@ -948,8 +972,8 @@ public final class DeepTierGameTests {
 
         helper.assertTrue(
                 DungeonMobEffects.armourFor(20) == 17.0
-                        && Math.abs(DungeonMobEffects.speedFor(20) - 0.1951) < 1.0E-4,
-                "A tier 20 undead wears 17 armour and moves 19.51%% faster, got %s and %s"
+                        && Math.abs(DungeonMobEffects.speedFor(20) - 0.48) < 1.0E-4,
+                "A tier 20 undead wears 17 armour and moves 48%% faster, got %s and %s"
                         .formatted(
                                 DungeonMobEffects.armourFor(20), DungeonMobEffects.speedFor(20)));
 
@@ -972,24 +996,33 @@ public final class DeepTierGameTests {
         bossFive.discard();
         bossTen.discard();
 
-        // Past tier 5 a spawner keeps tier 5's area cap, so a deep floor's spawners stop once the
-        // area holds that many monsters.
+        // Past tier 5 a spawner's area cap keeps tier 4's step to tier 5 each tier: tier 8's is
+        // tier 5's and 3 steps more, so a tier 8 spawner waits where tier 5's would and tier 50's
+        // still spawns.
         BlockPos capAt = helper.absolutePos(new BlockPos(1, 2, 1));
-        int cap = DungeonTier.values()[ProceduralDungeonApi.MAX_BUILT_TIER - 1].spawnerAreaMobCap;
-        helper.assertTrue(cap > 0, "Tier 5 has an area cap");
+        int capFive =
+                DungeonTier.values()[ProceduralDungeonApi.MAX_BUILT_TIER - 1].spawnerAreaMobCap;
+        int step =
+                capFive
+                        - DungeonTier.values()[ProceduralDungeonApi.MAX_BUILT_TIER - 2]
+                                .spawnerAreaMobCap;
+        int cap = capFive + 3 * step;
+        helper.assertTrue(step > 0, "Tier 5's area cap is above tier 4's");
         List<Mob> filler = new ArrayList<>();
         while (DungeonSpawnerCaps.monstersWithin(level, capAt, DungeonSpawnerCaps.AREA_RADIUS)
                 < cap - 1) {
             filler.add(stillZombie(level, capAt));
         }
-        helper.assertFalse(
-                DungeonSpawnerCaps.atAreaCap(level, capAt, 8, 1),
-                "One monster below tier 5's cap of %d, a tier 8 spawner may spawn".formatted(cap));
+        helper.assertTrue(
+                DungeonSpawnerCaps.atAreaCap(level, capAt, 5, 1)
+                        && !DungeonSpawnerCaps.atAreaCap(level, capAt, 8, 1),
+                "One below tier 8's cap of %d: a tier 5 spawner waits, a tier 8 one spawns"
+                        .formatted(cap));
         filler.add(stillZombie(level, capAt));
         helper.assertTrue(
                 DungeonSpawnerCaps.atAreaCap(level, capAt, 8, 1)
-                        && DungeonSpawnerCaps.atAreaCap(level, capAt, 50, 1),
-                "At tier 5's cap of %d monsters, tier 8 and tier 50 spawners must wait"
+                        && !DungeonSpawnerCaps.atAreaCap(level, capAt, 50, 1),
+                "At tier 8's cap of %d: a tier 8 spawner waits, a tier 50 one spawns"
                         .formatted(cap));
         filler.forEach(Mob::discard);
 
@@ -1006,37 +1039,6 @@ public final class DeepTierGameTests {
                                 + " %s and %s")
                         .formatted(wanted, lostTwenty, lostTen));
         helper.succeed();
-    }
-
-    /**
-     * The armour mark a plain undead spawner mob must carry whose tier's curve gives {@code curve}:
-     * tier 5's 2 and then what takes its own armour and its gear's to 20 at most.
-     */
-    private static double expectedArmourMark(Mob mob, double curve) {
-        double built = DungeonMobEffects.armourFor(ProceduralDungeonApi.MAX_BUILT_TIER);
-        double room =
-                20.0 - mob.getAttribute(Attributes.ARMOR).getBaseValue() - gearArmour(mob) - built;
-        return built + Math.clamp(room, 0.0, curve - built);
-    }
-
-    /** The armour the items {@code mob} wears give. */
-    private static double gearArmour(Mob mob) {
-        double[] total = {0.0};
-        for (EquipmentSlot slot : EquipmentSlot.VALUES) {
-            if (slot.isArmor()) {
-                mob.getItemBySlot(slot)
-                        .forEachModifier(
-                                slot,
-                                (attribute, modifier) -> {
-                                    if (attribute.equals(Attributes.ARMOR)
-                                            && modifier.operation()
-                                                    == AttributeModifier.Operation.ADD_VALUE) {
-                                        total[0] += modifier.amount();
-                                    }
-                                });
-            }
-        }
-        return total[0];
     }
 
     /** A zombie with no AI at {@code pos}, which counts towards a spawner's area cap. */
@@ -1070,18 +1072,13 @@ public final class DeepTierGameTests {
         return lost;
     }
 
-    /** A spawner mob of {@code tier} that is not an elite. */
-    private static Mob plainZombie(
-            ServerLevel level, BlockPos spawner, int tier, DungeonTheme theme) {
-        for (int attempt = 0; attempt < 64; attempt++) {
-            Mob zombie =
-                    DungeonGameTestSuite.spawnFromSpawner(
-                            level, spawner, "minecraft:zombie", tier, theme);
-            if (!DungeonMobEffects.elite(zombie)) {
-                return zombie;
-            }
-        }
-        throw new IllegalStateException("64 tier " + tier + " zombies in a row were elites");
+    /**
+     * A spawner mob of {@code tier} that is not an elite: one from a spawner that names no theme,
+     * which rolls none (from tier 15 every themed mob is one).
+     */
+    private static Mob plainZombie(ServerLevel level, BlockPos spawner, int tier) {
+        return DungeonGameTestSuite.spawnFromSpawner(
+                level, spawner, "minecraft:zombie", tier, null);
     }
 
     private static void assertMark(
@@ -1099,10 +1096,15 @@ public final class DeepTierGameTests {
                 "%s must be %s, got %s".formatted(what, expected, amount));
     }
 
-    /** The health a fresh cow loses to a 4-damage hit from {@code attacker}. */
+    /**
+     * The health a fresh cow, given 1,000 health so no hit kills it, loses to a 4-damage hit from
+     * {@code attacker}.
+     */
     private static float hitOnACow(ServerLevel level, BlockPos spawner, Mob attacker) {
         Cow cow = EntityTypes.COW.create(level, EntitySpawnReason.COMMAND);
         cow.snapTo(spawner.getX() + 0.5, spawner.getY() + 8, spawner.getZ() + 0.5, 0.0F, 0.0F);
+        cow.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000.0);
+        cow.setHealth(cow.getMaxHealth());
         level.addFreshEntity(cow);
         float before = cow.getHealth();
         cow.hurtServer(level, level.damageSources().mobAttack(attacker), 4.0F);

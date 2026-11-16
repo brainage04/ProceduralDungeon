@@ -55,8 +55,7 @@ public final class DungeonSpawnerCaps {
         if (tier < 1) {
             return false;
         }
-        DungeonTier spec = DungeonTier.values()[Math.min(tier, DungeonTier.values().length) - 1];
-        int cap = spec.spawnerAreaMobCap;
+        int cap = DungeonTier.spawnerValue(tier, t -> t.spawnerAreaMobCap);
         return cap > 0 && monstersWithin(level, pos, AREA_RADIUS) + Math.max(1, spawnCount) > cap;
     }
 
