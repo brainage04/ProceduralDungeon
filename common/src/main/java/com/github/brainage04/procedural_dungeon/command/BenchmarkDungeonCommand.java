@@ -64,8 +64,7 @@ public class BenchmarkDungeonCommand {
                                                 argument(
                                                                 "samples",
                                                                 IntegerArgumentType.integer(
-                                                                        1,
-                                                                        releasedThemeCount()))
+                                                                        1, releasedThemeCount()))
                                                         .executes(
                                                                 context ->
                                                                         preloadChunks(
@@ -134,8 +133,7 @@ public class BenchmarkDungeonCommand {
                                                 argument(
                                                                 "samples",
                                                                 IntegerArgumentType.integer(
-                                                                        1,
-                                                                        releasedThemeCount()))
+                                                                        1, releasedThemeCount()))
                                                         .executes(
                                                                 context ->
                                                                         clearPreloadedChunks(
@@ -204,8 +202,7 @@ public class BenchmarkDungeonCommand {
                                                 argument(
                                                                 "samples",
                                                                 IntegerArgumentType.integer(
-                                                                        1,
-                                                                        releasedThemeCount()))
+                                                                        1, releasedThemeCount()))
                                                         .executes(
                                                                 context ->
                                                                         benchmarkGeneration(
@@ -628,8 +625,8 @@ public class BenchmarkDungeonCommand {
 
     /**
      * The {@code samples} tier 5 themes a benchmark generates, from {@code seed}. Only released
-     * themes are sampled: a hidden theme is not one a run from an earlier release could have picked,
-     * so sampling it would make the two runs' numbers incomparable.
+     * themes are sampled: a hidden theme is not one a run from an earlier release could have
+     * picked, so sampling it would make the two runs' numbers incomparable.
      */
     static List<GenerationSample> tierFiveSamples(int samples, long seed) {
         List<DungeonTheme> themes = new ArrayList<>(releasedThemes());

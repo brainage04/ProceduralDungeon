@@ -23,10 +23,10 @@ import org.junit.jupiter.api.Test;
 
 /**
  * {@code /benchmarkdungeons generation} samples tier 5 themes from a fixed seed, so its numbers are
- * only comparable with an earlier release's when the same seed picks the same themes. Drowned Depths
- * is hidden ({@code "hidden": true} in {@code themes.json}), and a run from before it existed could
- * not have picked it, so it must never be sampled and the command must not accept a sample count
- * only the extra theme would allow.
+ * only comparable with an earlier release's when the same seed picks the same themes. Drowned
+ * Depths is hidden ({@code "hidden": true} in {@code themes.json}), and a run from before it
+ * existed could not have picked it, so it must never be sampled and the command must not accept a
+ * sample count only the extra theme would allow.
  *
  * <p>The theme names are read from {@code themes.json}, which is also the file {@code DungeonTheme}
  * reads, and {@link DungeonTheme} itself is used for the sampler under test.
@@ -53,8 +53,7 @@ class BenchmarkThemeSamplingTest {
             JsonObject spec = JsonParser.parseReader(reader).getAsJsonObject();
             for (JsonElement element : spec.getAsJsonArray("themes")) {
                 JsonObject theme = element.getAsJsonObject();
-                boolean isHidden =
-                        theme.has("hidden") && theme.get("hidden").getAsBoolean();
+                boolean isHidden = theme.has("hidden") && theme.get("hidden").getAsBoolean();
                 if (isHidden == hidden) {
                     names.add(theme.get("name").getAsString());
                 }
