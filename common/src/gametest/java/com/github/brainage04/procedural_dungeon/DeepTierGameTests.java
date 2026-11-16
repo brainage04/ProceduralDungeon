@@ -33,13 +33,14 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.damagesource.CombatRules;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.Brain;
@@ -807,6 +808,20 @@ public final class DeepTierGameTests {
                 });
     }
 
+    /**
+     * {@code mob} without the gear its spawner gave it: vanilla may enchant that gear, and
+     * Protection and Fire Protection cut a hit after armour
+     * (CombatRules.getDamageAfterMagicAbsorb), which would blur the share armour alone leaves.
+     */
+    private static Mob bare(Mob mob) {
+        for (EquipmentSlot slot : EquipmentSlot.values()) {
+            if (slot.getType() == EquipmentSlot.Type.HUMANOID_ARMOR) {
+                mob.setItemSlot(slot, ItemStack.EMPTY);
+            }
+        }
+        return mob;
+    }
+
     private static void spawnerMobs(GameTestHelper helper, ServerLevel level, BlockPos spawner) {
         DungeonTheme theme = DungeonTheme.find("cobblestone").orElseThrow();
         Mob five = plainZombie(level, spawner, 5);
@@ -855,8 +870,9 @@ public final class DeepTierGameTests {
                         level.damageSources().onFire(),
                         level.damageSources().fall())) {
             Mob deep =
-                    DungeonGameTestSuite.spawnFromSpawner(
-                            level, spawner, "minecraft:zombie", 40, null);
+                    bare(
+                            DungeonGameTestSuite.spawnFromSpawner(
+                                    level, spawner, "minecraft:zombie", 40, null));
             float lost = lost(level, deep, bypassing, 10.0F);
             helper.assertTrue(
                     Math.abs(lost - 10.0F) < 1.0E-3F,
@@ -865,7 +881,9 @@ public final class DeepTierGameTests {
             deep.discard();
         }
         Mob deep =
-                DungeonGameTestSuite.spawnFromSpawner(level, spawner, "minecraft:zombie", 40, null);
+                bare(
+                        DungeonGameTestSuite.spawnFromSpawner(
+                                level, spawner, "minecraft:zombie", 40, null));
         double asked = askedArmour(deep);
         double toughness = deep.getAttributeValue(Attributes.ARMOR_TOUGHNESS);
         double real =
@@ -888,7 +906,9 @@ public final class DeepTierGameTests {
 
         // Tiers 1-5 keep vanilla's armour exactly, even with more than 20 points.
         Mob fifth =
-                DungeonGameTestSuite.spawnFromSpawner(level, spawner, "minecraft:zombie", 5, null);
+                bare(
+                        DungeonGameTestSuite.spawnFromSpawner(
+                                level, spawner, "minecraft:zombie", 5, null));
         fifth.getAttribute(Attributes.ARMOR)
                 .addOrReplacePermanentModifier(
                         new AttributeModifier(
