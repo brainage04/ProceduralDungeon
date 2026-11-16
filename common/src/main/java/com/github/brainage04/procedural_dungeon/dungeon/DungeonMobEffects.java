@@ -457,7 +457,7 @@ public final class DungeonMobEffects {
     public static float damageTakenScale(Mob mob) {
         // Only a guardian and a mob past the built tiers can ask for more health than vanilla
         // allows: a plain tier-5 mob asks 16% over its own value and a tier-5 elite 66%, and
-        // vanilla's cap is 1024 (Attributes.java:68), which no vanilla mob's base health reaches at
+        // vanilla's cap is 1024 (Attributes.java:69), which no vanilla mob's base health reaches at
         // either. Reading the modifiers costs three set copies (AttributeInstance.java:57-59), so
         // they are not read for those.
         if (!mob.entityTags().contains(DungeonGuardian.TAG) && deepTiers(tierTag(mob)) == 0) {

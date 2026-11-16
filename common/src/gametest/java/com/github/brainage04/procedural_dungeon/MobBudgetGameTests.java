@@ -2,6 +2,7 @@ package com.github.brainage04.procedural_dungeon;
 
 import com.github.brainage04.procedural_dungeon.api.ProceduralDungeonApi;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonMobEffects;
+import com.github.brainage04.procedural_dungeon.dungeon.DungeonSpawnerCaps;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonSpawners;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonTier;
@@ -277,6 +278,7 @@ public final class MobBudgetGameTests {
                     helper.assertTrue(
                             shallow.isRemoved(),
                             "forget must drop the tier 1 spawner mob it tagged");
+                    clearSpawnerRoom(level, spawner);
                     DungeonGameTestSuite.leaveMockPlayers(helper, player);
                     helper.succeed();
                 });
@@ -289,7 +291,9 @@ public final class MobBudgetGameTests {
      * for.
      */
     private static void clearSpawnerRoom(ServerLevel level, BlockPos spawner) {
-        for (Mob leftover : level.getEntitiesOfClass(Mob.class, new AABB(spawner).inflate(24.0))) {
+        for (Mob leftover :
+                level.getEntitiesOfClass(
+                        Mob.class, new AABB(spawner).inflate(DungeonSpawnerCaps.AREA_RADIUS))) {
             leftover.discard();
         }
         level.setBlock(spawner, Blocks.AIR.defaultBlockState(), 3);
