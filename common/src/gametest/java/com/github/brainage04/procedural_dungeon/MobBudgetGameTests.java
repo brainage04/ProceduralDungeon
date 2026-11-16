@@ -60,7 +60,7 @@ public final class MobBudgetGameTests {
         // differ from the tier before it.
         for (int tier : new int[] {budget + 1, 50, 100, 150}) {
             CompoundTag deep = DungeonSpawners.spawnerTag(theme, tier, 1, RandomSource.create(47L));
-            for (String count : List.of("SpawnCount", "MaxNearbyEntities")) {
+            for (String count : List.of("SpawnCount", "MaxNearbyEntities", "SpawnRange")) {
                 helper.assertTrue(
                         deep.getIntOr(count, -1) == atBudget.getIntOr(count, -2),
                         "A tier %d spawner's %s must stay at tier %d's %d, got %d"
