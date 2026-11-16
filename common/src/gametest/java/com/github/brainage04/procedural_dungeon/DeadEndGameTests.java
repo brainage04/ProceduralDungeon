@@ -340,7 +340,8 @@ public final class DeadEndGameTests {
      * </ol>
      *
      * Traps are overlays inside their corridor and are read as part of it. A cell is open when it
-     * is air or a cobweb, which the theme rules hang in a doorway as in the rest of the passage.
+     * is air or a cobweb, which the theme rules hang in a doorway as in the rest of the passage, or
+     * water in a flooded theme, which fills its pieces.
      *
      * @return how many corridors and staircases were read
      */
@@ -364,7 +365,7 @@ public final class DeadEndGameTests {
             Map<BlockPos, BlockPos> beyond = new HashMap<>();
             for (Direction side : Direction.Plane.HORIZONTAL) {
                 for (BlockPos cell : sideCells(box, side)) {
-                    if (open(level.getBlockState(cell))) {
+                    if (open(level.getBlockState(cell), theme)) {
                         beyond.put(cell.immutable(), cell.relative(side));
                     }
                 }
@@ -375,7 +376,7 @@ public final class DeadEndGameTests {
                 boolean leadsOn = false;
                 for (BlockPos cell : doorway) {
                     BlockState next = level.getBlockState(beyond.get(cell));
-                    if (open(next) || next.getBlock() instanceof DoorBlock) {
+                    if (open(next, theme) || next.getBlock() instanceof DoorBlock) {
                         leadsOn = true;
                         break;
                     }
@@ -428,7 +429,7 @@ public final class DeadEndGameTests {
                             box.maxZ())) {
                 int along = cell.get(axis);
                 BlockState state = level.getBlockState(cell);
-                if ((along < first || along > last) && (state.isAir() || state.is(Blocks.WATER))) {
+                if ((along < first || along > last) && open(state, theme)) {
                     stub++;
                     stubFrom = Math.min(stubFrom, along);
                     stubTo = Math.max(stubTo, along);
@@ -461,11 +462,13 @@ public final class DeadEndGameTests {
     }
 
     /**
-     * Whether a player can see or swim through {@code state}: air, a cobweb hung in the air, or the
-     * water a flooded theme fills its pieces with.
+     * Whether a player can see or swim through {@code state}: air, a cobweb hung in the air, or, in
+     * a flooded theme only, the water it fills its pieces with. A released theme's floor holds no
+     * water, so counting water as open there would let a doorway onto a neighbour's water pass as a
+     * way on.
      */
-    private static boolean open(BlockState state) {
-        return state.isAir() || state.is(Blocks.COBWEB) || state.is(Blocks.WATER);
+    private static boolean open(BlockState state, DungeonTheme theme) {
+        return state.isAir() || state.is(Blocks.COBWEB) || (theme.flooded && state.is(Blocks.WATER));
     }
 
     /** {@code cells} split into groups of face-adjacent cells. */

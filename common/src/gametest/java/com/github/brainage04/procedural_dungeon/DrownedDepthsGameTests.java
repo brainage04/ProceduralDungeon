@@ -32,7 +32,11 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.monster.zombie.Drowned;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -72,6 +76,9 @@ public final class DrownedDepthsGameTests {
                 new DungeonGameTestSuite.TestCase(
                         "drowned_depths_drowned_carry_tridents_from_tier_3",
                         DrownedDepthsGameTests::drownedCarryTridentsFromTier3),
+                new DungeonGameTestSuite.TestCase(
+                        "drowned_depths_forge_floor_does_not_drag_a_swimmer_down",
+                        DrownedDepthsGameTests::forgeFloorDoesNotDragASwimmerDown),
                 new DungeonGameTestSuite.TestCase(
                         "drowned_depths_sluice_room_keeps_its_own_water",
                         DrownedDepthsGameTests::sluiceRoomKeepsItsOwnWater));
@@ -136,6 +143,58 @@ public final class DrownedDepthsGameTests {
                 changed.size()
                         + " sluice cells differ from the template: "
                         + changed.subList(0, Math.min(8, changed.size())));
+        helper.succeed();
+    }
+
+    /**
+     * No water cell of a Drowned Depths floor stands on a block that drags a swimmer down onto a
+     * hurting floor. Water placed over a block in {@code #enables_bubble_column_drag_down} schedules
+     * a bubble column that pulls down ({@code LiquidBlock.onPlace}, LiquidBlock.java:136-139;
+     * {@code BubbleColumnBlock.getColumnState}, BubbleColumnBlock.java:104-109); that tag holds only
+     * the magma block ({@code VanillaBlockTagsProvider.java:1089}), whose {@code stepOn} hurts every
+     * living entity that is not sneaking ({@code MagmaBlock.java:16-20}). The smiths' forges stand
+     * under open air a flooded theme fills with water, so the theme's lava rule must not turn their
+     * lava into magma. A cell of a dry room is not counted: nothing is placed over it.
+     */
+    public static void forgeFloorDoesNotDragASwimmerDown(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        List<String> faults = new ArrayList<>();
+        int forges = 0;
+        for (DungeonTier tier : DungeonTier.values()) {
+            StagedDungeonLayout floor =
+                    PlacedFloors.placeFloor(level, DungeonTheme.DROWNED_DEPTHS, tier);
+            for (StagedDungeonPieceSpec piece : floor.pieces()) {
+                BoundingBox box = piece.boundingBox();
+                for (BlockPos pos :
+                        BlockPos.betweenClosed(
+                                box.minX(),
+                                box.minY(),
+                                box.minZ(),
+                                box.maxX(),
+                                box.maxY(),
+                                box.maxZ())) {
+                    if (!level.getFluidState(pos).is(FluidTags.WATER)) {
+                        continue;
+                    }
+                    BlockState below = level.getBlockState(pos.below());
+                    if (below.is(BlockTags.ENABLES_BUBBLE_COLUMN_DRAG_DOWN)
+                            || below.is(BlockTags.ENABLES_BUBBLE_COLUMN_PUSH_UP)) {
+                        faults.add(
+                                "water at %s stands on %s"
+                                        .formatted(pos.toShortString(), below.getBlock()));
+                    }
+                }
+                if (DungeonPieceKind.of(piece.element()) == DungeonPieceKind.WORKSHOP) {
+                    forges++;
+                }
+            }
+        }
+        helper.assertTrue(forges > 0, "The floors must hold smith rooms with a forge");
+        helper.assertTrue(
+                faults.isEmpty(),
+                faults.size()
+                        + " water cells drag a swimmer down or hurt one: "
+                        + faults.subList(0, Math.min(8, faults.size())));
         helper.succeed();
     }
 
@@ -317,8 +376,11 @@ public final class DrownedDepthsGameTests {
     }
 
     /**
-     * A drowned a Drowned Depths spawner finalizes at tier 3 or deeper holds a trident; at tier 2
-     * the dungeon leaves its hands as vanilla made them. A drowned of another theme gains none.
+     * A drowned a Drowned Depths spawner finalizes at tier 3 or deeper holds a trident, whatever
+     * vanilla armed it with: one drowned in sixteen gets a fishing rod ({@code
+     * Drowned.populateDefaultEquipmentSlots}, Drowned.java:199-206), and a drowned holding a rod
+     * never throws ({@code Drowned.java:95,553}). At tier 2 the dungeon leaves its hands as vanilla
+     * made them; a drowned of another theme gains none.
      */
     public static void drownedCarryTridentsFromTier3(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
@@ -329,6 +391,10 @@ public final class DrownedDepthsGameTests {
         helper.assertTrue(
                 held(level, DungeonTheme.DROWNED_DEPTHS, DungeonTier.TIER_5.tier, spawner),
                 "A tier 5 drowned_depths drowned must hold a trident");
+        helper.assertTrue(
+                heldWithRod(level, DungeonTheme.DROWNED_DEPTHS, DungeonMobEffects.TRIDENT_TIER),
+                "A tier 3 drowned_depths drowned vanilla armed with a fishing rod must still hold"
+                        + " a trident");
         helper.assertFalse(
                 held(
                         level,
@@ -337,15 +403,40 @@ public final class DrownedDepthsGameTests {
                         spawner),
                 "A tier 2 drowned_depths drowned must keep an empty hand");
         helper.assertFalse(
+                heldWithRod(level, DungeonTheme.DROWNED_DEPTHS, DungeonMobEffects.TRIDENT_TIER - 1),
+                "A tier 2 drowned_depths drowned must keep the rod vanilla gave it");
+        helper.assertFalse(
                 held(level, DungeonTheme.OCEAN_RUIN, DungeonTier.TIER_5.tier, spawner),
                 "An ocean_ruin drowned must not gain a trident");
         helper.succeed();
     }
 
     private static boolean held(ServerLevel level, DungeonTheme theme, int tier, BlockPos spawner) {
+        return held(level, theme, tier, spawner, null);
+    }
+
+    /** A drowned of a flooded theme at {@code tier}, armed as vanilla arms one in sixteen. */
+    private static boolean heldWithRod(ServerLevel level, DungeonTheme theme, int tier) {
+        return held(level, theme, tier, BlockPos.ZERO, Items.FISHING_ROD);
+    }
+
+    /**
+     * Whether a drowned of {@code theme} at {@code tier} holds a trident after {@link
+     * DungeonMobEffects#apply}, having been armed with {@code vanilla} first as {@code
+     * finalizeSpawn} would arm it.
+     */
+    private static boolean held(
+            ServerLevel level,
+            DungeonTheme theme,
+            int tier,
+            BlockPos spawner,
+            Item vanilla) {
         Drowned drowned = EntityTypes.DROWNED.create(level, EntitySpawnReason.SPAWNER);
         if (drowned == null) {
             throw new AssertionError("Could not create a drowned");
+        }
+        if (vanilla != null) {
+            drowned.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(vanilla));
         }
         DungeonMobEffects.apply(drowned, tier, theme, spawner);
         boolean trident = drowned.getMainHandItem().is(Items.TRIDENT);
