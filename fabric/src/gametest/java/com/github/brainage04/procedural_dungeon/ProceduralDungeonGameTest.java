@@ -509,6 +509,11 @@ public final class ProceduralDungeonGameTest {
         FloorLiquidGameTests.passagesKeepOutTheWaterAroundThem(helper);
     }
 
+    @GameTest(maxTicks = 100)
+    public void floor_liquids_rooms_keep_out_the_water_around_them(GameTestHelper helper) {
+        FloorLiquidGameTests.roomsKeepOutTheWaterAroundThem(helper);
+    }
+
     @GameTest(maxTicks = 200)
     public void theme_stairs_every_staircase_keeps_its_steps(GameTestHelper helper) {
         ThemeStairsGameTests.everyStaircaseKeepsItsSteps(helper);

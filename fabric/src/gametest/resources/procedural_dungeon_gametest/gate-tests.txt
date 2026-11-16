@@ -5,6 +5,7 @@
 #   dungeon_spawners_roll_elites_from_the_third_tier           0.5 s (thomas-server, 9 Nov)
 #   api_plans_compile_off_thread_from_the_request_alone        0.0 s (thomas-server, 9 Nov)
 #   saved_elements_of_older_releases_still_decode              2.4 s (whole run of the test alone, 3 of 3, 10 Nov)
+#   floor_liquids_rooms_keep_out_the_water_around_them         red on e77acc3f (rooms rotted into water, 14 Nov)
 # api_block_records_separate_obstacles_from_structure (FLAKES.md) is not listed: it has no Fabric @GameTest yet.
 # A listed id that is not registered fails the run (GameTestBatching). Every test still runs in the full tier.
 procedural_dungeon-gametest:api_game_test_api_every_pool_template_has_akind
@@ -71,6 +72,7 @@ procedural_dungeon-gametest:procedural_dungeon_game_test_evoker_vexes_carry_the_
 procedural_dungeon-gametest:procedural_dungeon_game_test_every_layout_has_aboss_room_and_aboss_key_vault
 procedural_dungeon-gametest:procedural_dungeon_game_test_every_theme_spawns_awide_pool_of_mobs
 procedural_dungeon-gametest:procedural_dungeon_game_test_feast_lore_states_its_tier_and_buff_durations
+procedural_dungeon-gametest:procedural_dungeon_game_test_floor_liquids_rooms_keep_out_the_water_around_them
 procedural_dungeon-gametest:procedural_dungeon_game_test_generation_command_finishes_its_queued_dungeon
 procedural_dungeon-gametest:procedural_dungeon_game_test_grasping_champion_glows_then_pulls
 procedural_dungeon-gametest:procedural_dungeon_game_test_grindstones_salvage_books_and_essence_that_anvils_reapply
