@@ -89,9 +89,10 @@ public final class DungeonChampions {
     public static final int COOLDOWN_PER_TIER = 20;
 
     /**
-     * Ticks each tier past the built tiers takes off a champion's cooldown, down to none: tier 5's
-     * 60 ticks less 5 a tier reaches 0 at tier 17, when a champion winds up its next attack on the
-     * tick after the last one lands.
+     * Ticks each tier past the built tiers takes off a champion's cooldown: tier 5's 60 ticks less
+     * 5 a tier reaches 0 at tier 17, when a champion winds up its next attack on the tick after the
+     * last one lands, and past that the ticks it would take off become damage ({@link
+     * #rateDamage}).
      */
     public static final int COOLDOWN_PER_DEEP_TIER = 5;
 
@@ -152,6 +153,8 @@ public final class DungeonChampions {
     private static final Identifier KNOCKBACK_RESISTANCE_ID =
             ProceduralDungeon.of("dungeon_champion_knockback_resistance");
     private static final Identifier WIND_UP_ID = ProceduralDungeon.of("dungeon_champion_wind_up");
+    private static final Identifier RATE_DAMAGE_ID =
+            ProceduralDungeon.of("dungeon_champion_rate_damage");
 
     private static final List<EquipmentSlot> ARMOUR_SLOTS =
             List.of(
@@ -343,13 +346,49 @@ public final class DungeonChampions {
 
     /** Ticks a champion at {@code tier} waits between two attacks. */
     public static int cooldownFor(int tier) {
+        return (int) Math.max(0L, askedCooldown(tier));
+    }
+
+    /**
+     * How many times its hit a champion at {@code tier} deals: 1 while it still has a cooldown, and
+     * past that (tier 17) one more share of {@link #WIND_UP_TICKS} for every tick of cooldown its
+     * tier would have taken off below 0, so the attacks it cannot fit into the fixed wind-up land
+     * as damage: twice the hit at tier 21, with no top (Thomas, 16 Nov 2026: no caps on scaling).
+     */
+    public static double rateDamage(int tier) {
+        long owed = Math.max(0L, -askedCooldown(tier));
+        return 1.0 + (double) owed / WIND_UP_TICKS;
+    }
+
+    private static long askedCooldown(int tier) {
         int built = Math.min(tier, ProceduralDungeonApi.MAX_BUILT_TIER);
-        int deep = tier - built;
-        return Math.max(
-                0,
-                COOLDOWN_AT_ELITE_TIER
-                        - COOLDOWN_PER_TIER * (built - DungeonMobEffects.ELITE_TIER)
-                        - COOLDOWN_PER_DEEP_TIER * deep);
+        long deep = (long) tier - built;
+        return COOLDOWN_AT_ELITE_TIER
+                - COOLDOWN_PER_TIER * (built - DungeonMobEffects.ELITE_TIER)
+                - COOLDOWN_PER_DEEP_TIER * deep;
+    }
+
+    /**
+     * Runs {@code attack} with {@code state}'s champion hitting {@link #rateDamage} times as hard,
+     * through its attack damage, which both the pounce's melee hit and the slam read.
+     */
+    private static void strike(Mob mob, State state, Runnable attack) {
+        double scale = rateDamage(state.tier);
+        AttributeInstance damage = mob.getAttribute(Attributes.ATTACK_DAMAGE);
+        if (scale <= 1.0 || damage == null) {
+            attack.run();
+            return;
+        }
+        damage.addOrUpdateTransientModifier(
+                new AttributeModifier(
+                        RATE_DAMAGE_ID,
+                        scale - 1.0,
+                        AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+        try {
+            attack.run();
+        } finally {
+            damage.removeModifier(RATE_DAMAGE_ID);
+        }
     }
 
     /** The colour a champion of {@code type} glows in. */
@@ -528,7 +567,7 @@ public final class DungeonChampions {
         endWindUp(mob, state);
         switch (state.kind) {
             case LEAPING -> pounce(level, mob, state);
-            case CRUSHING -> slam(level, mob);
+            case CRUSHING -> strike(mob, state, () -> slam(level, mob));
             case GRASPING -> pull(level, mob, target);
         }
     }
@@ -625,7 +664,7 @@ public final class DungeonChampions {
         boolean hits = target != null && valid(mob, target) && mob.isWithinMeleeAttackRange(target);
         if (hits) {
             mob.swingForAttack(InteractionHand.MAIN_HAND);
-            mob.doHurtTarget(level, target);
+            strike(mob, state, () -> mob.doHurtTarget(level, target));
             level.playSound(
                     null,
                     target.getX(),

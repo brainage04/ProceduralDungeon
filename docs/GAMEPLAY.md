@@ -115,7 +115,7 @@ vanilla's own limits stop them:
 | Elites | 1 in 10 | 1 in 6 | every mob | every mob | every mob, from tier 15 |
 | Spawner mobs per spawn, room cap, area cap | 6, 18, 20 | 10, 26, 28 | 20, 46, 48 | 50, 106, 108 | 32,767 (spawners store shorts) |
 | Spawner delay (ticks) | 95-190 | 75-150 | 25-50 | none | none, from tier 25: a spawner spawns on every tick its caps allow |
-| Champion cooldown (ticks) | 55 | 35 | none | none | none, from tier 17 |
+| Champion cooldown (ticks) | 55 | 35 | none | none | none from tier 17; past it each tier adds a quarter of the champion's hit (x2 at tier 21, x9.25 at tier 50) |
 | Elite loot rolls | 2 | 4 | 9 | 24 | |
 
 Strength's level is the tier over 5: none below tier 5, I at 5, II at 10, III at 15. A deep spawner's activation range and spawn range also keep tier 4's step to tier 5 (4 blocks and 1 block a tier).
