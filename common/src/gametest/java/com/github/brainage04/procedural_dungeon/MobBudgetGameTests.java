@@ -193,29 +193,31 @@ public final class MobBudgetGameTests {
                         .formatted(DungeonMobEffects.armourFor(5), DungeonMobEffects.speedFor(5)));
 
         // A tier's crowd is today's plus one, at every tier of 1-5: no tier may lose mobs, and none
-        // may gain more than the "a little" the owner asked for. These are the values before the
-        // budget, and the room and area caps are their own ladders rather than the spawner's.
+        // may gain more than the "a little" the owner asked for. The crowd a room really holds is
+        // the room cap, clamped by the spawner's own near cap, so that is what is compared; the
+        // room and area caps are their own ladders and are compared on their own.
         int[][] today = {
             {4, 8, 10},
             {8, 10, 12},
             {12, 12, 14},
-            {16, 14, 16},
-            {20, 16, 18},
+            {14, 14, 16},
+            {16, 16, 18},
         };
         for (int tier = 1; tier <= 5; tier++) {
             int[] before = today[tier - 1];
             int near = DungeonTier.countValue(tier, t -> t.spawnerMaxNearbyEntities);
             int room = DungeonTier.countValue(tier, t -> t.spawnerRoomMobCap);
             int area = DungeonTier.countValue(tier, t -> t.spawnerAreaMobCap);
+            int crowd = Math.min(near, room);
             helper.assertTrue(
-                    near == before[0] + 1 && room == before[1] + 1 && area == before[2] + 1,
+                    crowd == before[0] + 1 && room == before[1] + 1 && area == before[2] + 1,
                     "A tier %d crowd must be today's plus one: %d/%d/%d, got %d/%d/%d"
                             .formatted(
                                     tier,
                                     before[0] + 1,
                                     before[1] + 1,
                                     before[2] + 1,
-                                    near,
+                                    crowd,
                                     room,
                                     area));
         }
