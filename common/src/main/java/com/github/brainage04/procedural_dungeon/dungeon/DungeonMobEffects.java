@@ -405,7 +405,8 @@ public final class DungeonMobEffects {
      * tier as before, and past {@link DungeonTier#MOB_BUDGET_TIER}, where the crowd stops growing,
      * that gain is multiplied by the count curve the crowd would have followed ({@link
      * DungeonTier#crowdGrowth}), so a floor keeps getting harder after its crowd stops growing.
-     * Tier 100 asks for 30.2 times a vanilla mob's health and damage against today's 10.5.
+     * Tier 100 asks for 29.66 times a vanilla mob's health and damage against today's 10.5, and
+     * tier 150 for 65.37.
      */
     public static double strengthShare(int tier) {
         int built = Math.min(tier, ProceduralDungeonApi.MAX_BUILT_TIER);
