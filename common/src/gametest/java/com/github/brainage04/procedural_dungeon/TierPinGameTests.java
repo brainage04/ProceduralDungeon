@@ -140,10 +140,10 @@ public final class TierPinGameTests {
         int[] playerRange = {16, 20, 24, 28, 32};
         int[] spawnCount = {1, 2, 3, 4, 5};
         int[] spawnRange = {4, 5, 6, 7, 8};
-        int[] minDelay = {200, 175, 150, 125, 100};
-        int[] maxDelay = {800, 650, 500, 350, 200};
-        int[] roomCap = {8, 10, 12, 14, 16};
-        int[] areaCap = {10, 12, 14, 16, 18};
+        int[] minDelay = {180, 158, 135, 113, 90};
+        int[] maxDelay = {720, 585, 450, 315, 180};
+        int[] roomCap = {10, 12, 14, 16, 18};
+        int[] areaCap = {12, 14, 16, 18, 20};
         int[] levels = {10, 15, 20, 25, 30};
         int[] goodRolls = {1, 2, 3, 4, 5};
         int[] badRolls = {5, 4, 3, 2, 1};

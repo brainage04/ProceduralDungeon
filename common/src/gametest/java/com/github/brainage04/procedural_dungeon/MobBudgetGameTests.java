@@ -1,0 +1,233 @@
+package com.github.brainage04.procedural_dungeon;
+
+import com.github.brainage04.procedural_dungeon.api.ProceduralDungeonApi;
+import com.github.brainage04.procedural_dungeon.dungeon.DungeonMobEffects;
+import com.github.brainage04.procedural_dungeon.dungeon.DungeonSpawnerCaps;
+import com.github.brainage04.procedural_dungeon.dungeon.DungeonSpawners;
+import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
+import com.github.brainage04.procedural_dungeon.dungeon.DungeonTier;
+import com.github.brainage04.procedural_dungeon.lock.PuzzleWrongAnswers;
+import java.util.List;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.animal.cow.Cow;
+
+/**
+ * The mob budget (A-1047, Thomas 16 Nov 2026: grow the count a little, stop it before a floor takes
+ * the server under 20 TPS, and put every later tier into the mobs' strength).
+ *
+ * <p>{@link DungeonTier#MOB_BUDGET_TIER} is 30, measured with the deep-tick benchmark: a 20-room
+ * floor at tier 30 costs 7.54 ms a tick, and at tier 50, where its crowd reaches 48.5 ms, it
+ * already sits at the 50 ms a 20 TPS server has. Every count a floor's crowd comes from stops at
+ * the budget tier, and every tier past it multiplies the mobs' health and damage by that tier's own
+ * {@link DungeonTier#crowdGrowth}.
+ */
+public final class MobBudgetGameTests {
+    private MobBudgetGameTests() {}
+
+    public static List<DungeonGameTestSuite.TestCase> tests() {
+        return List.of(
+                new DungeonGameTestSuite.TestCase(
+                        "mob_counts_stop_at_the_budget_tier",
+                        MobBudgetGameTests::mobCountsStopAtTheBudgetTier),
+                new DungeonGameTestSuite.TestCase(
+                        "mob_strength_keeps_growing_past_the_budget_tier",
+                        MobBudgetGameTests::mobStrengthKeepsGrowingPastTheBudgetTier),
+                new DungeonGameTestSuite.TestCase(
+                        "tiers_one_to_five_gain_a_little_strength",
+                        MobBudgetGameTests::tiersOneToFiveGainALittleStrength));
+    }
+
+    /**
+     * Every count that decides how many mobs stand stops at the budget tier: the spawner's own
+     * count, its room budget, its range and the area cap a room's spawners share, and a puzzle
+     * wave's size and live cap. The delays and the reach a spawner needs still grow, so a deep
+     * floor's spawners are not left waiting longer than a shallow one's.
+     */
+    public static void mobCountsStopAtTheBudgetTier(GameTestHelper helper) {
+        int budget = DungeonTier.MOB_BUDGET_TIER;
+        DungeonTheme theme = DungeonTheme.find("cobblestone").orElseThrow();
+        CompoundTag atBudget = DungeonSpawners.spawnerTag(theme, budget, 1, RandomSource.create(47L));
+        // Past the budget, never at it: the budget tier is where the growth stops, so it must still
+        // differ from the tier before it.
+        for (int tier : new int[] {budget + 1, 50, 100, 150}) {
+            CompoundTag deep =
+                    DungeonSpawners.spawnerTag(theme, tier, 1, RandomSource.create(47L));
+            for (String count : List.of("SpawnCount", "MaxNearbyEntities")) {
+                helper.assertTrue(
+                        deep.getIntOr(count, -1) == atBudget.getIntOr(count, -2),
+                        "A tier %d spawner's %s must stay at tier %d's %d, got %d"
+                                .formatted(
+                                        tier,
+                                        count,
+                                        budget,
+                                        atBudget.getIntOr(count, -2),
+                                        deep.getIntOr(count, -1)));
+            }
+            helper.assertTrue(
+                    deep.getIntOr("RequiredPlayerRange", -1)
+                                    > atBudget.getIntOr("RequiredPlayerRange", -2)
+                            && deep.getIntOr("MinSpawnDelay", -1)
+                                    <= atBudget.getIntOr("MinSpawnDelay", -2),
+                    "A tier %d spawner must still reach further and wait less than tier %d's: %s"
+                            .formatted(tier, budget, deep));
+        }
+        CompoundTag below = DungeonSpawners.spawnerTag(theme, budget - 1, 1, RandomSource.create(47L));
+        helper.assertTrue(
+                atBudget.getIntOr("SpawnCount", -1) > below.getIntOr("SpawnCount", -2)
+                        && atBudget.getIntOr("MaxNearbyEntities", -1)
+                                > below.getIntOr("MaxNearbyEntities", -2),
+                "Tier %d, the budget, must still hold more than tier %d: %s against %s"
+                        .formatted(budget, budget - 1, atBudget, below));
+        for (int tier : new int[] {budget, budget + 1, 50, 100}) {
+            helper.assertTrue(
+                    DungeonTier.countValue(tier, t -> t.spawnerAreaMobCap)
+                            == DungeonTier.countValue(budget, t -> t.spawnerAreaMobCap)
+                            && PuzzleWrongAnswers.waveSize(tier)
+                                    == PuzzleWrongAnswers.waveSize(budget),
+                    "A tier %d area cap and wave must stay at tier %d's: %d and %d against %d and %d"
+                            .formatted(
+                                    tier,
+                                    budget,
+                                    DungeonTier.countValue(tier, t -> t.spawnerAreaMobCap),
+                                    PuzzleWrongAnswers.waveSize(tier),
+                                    DungeonTier.countValue(budget, t -> t.spawnerAreaMobCap),
+                                    PuzzleWrongAnswers.waveSize(budget)));
+        }
+        // The budget tier's own crowd is still the curve's: 60 mobs a wave, 120 live, and an area
+        // cap 50 past tier 5's, which is the count that stops.
+        helper.assertTrue(
+                PuzzleWrongAnswers.waveSize(budget) == 60
+                        && PuzzleWrongAnswers.maxLive(budget) == 120
+                        && DungeonTier.countValue(budget, t -> t.spawnerAreaMobCap)
+                                == DungeonTier.spawnerValue(budget, t -> t.spawnerAreaMobCap),
+                "Tier 30 keeps its own crowd: %d a wave, %d live, area cap %d"
+                        .formatted(
+                                PuzzleWrongAnswers.waveSize(budget),
+                                PuzzleWrongAnswers.maxLive(budget),
+                                DungeonTier.countValue(budget, t -> t.spawnerAreaMobCap)));
+        helper.succeed();
+    }
+
+    /**
+     * Past the budget tier the crowd stops but the strength does not: a marked mob's health and the
+     * damage it deals rise with every tier, by {@link DungeonTier#crowdGrowth} on top of the built
+     * tiers' 10% a tier, and the area cap a spawner checks is the budget's.
+     */
+    public static void mobStrengthKeepsGrowingPastTheBudgetTier(GameTestHelper helper) {
+        int budget = DungeonTier.MOB_BUDGET_TIER;
+        double last = 0.0;
+        for (int tier : new int[] {budget, budget + 1, 50, 100, 150}) {
+            double share = DungeonMobEffects.strengthShare(tier);
+            helper.assertTrue(
+                    share > last,
+                    "A tier %d mob's strength must pass tier %d's, got %s and %s"
+                            .formatted(tier, tier - 1, share, last));
+            helper.assertTrue(
+                    Math.abs(DungeonMobEffects.healthFor(tier) - (share - 1.0)) < 1.0E-9,
+                    "A tier %d mob's health gain is its strength share less 1, got %s and %s"
+                            .formatted(tier, DungeonMobEffects.healthFor(tier), share - 1.0));
+            last = share;
+        }
+        // Tier 100: 9.5 deep steps of 10% on the count curve's 3.0, so 29.66 times a vanilla mob's
+        // health and damage; tier 150 asks 65.4 times.
+        helper.assertTrue(
+                Math.abs(DungeonMobEffects.strengthShare(100) - 29.66) < 0.01
+                        && Math.abs(DungeonMobEffects.strengthShare(150) - 65.37) < 0.01,
+                "Tier 100 must ask 29.66 times a vanilla mob's strength and tier 150 65.37, got %s"
+                        .formatted(DungeonMobEffects.strengthShare(100)));
+
+        ServerLevel level = helper.getLevel();
+        BlockPos spawner = DungeonGameTestSuite.darkSpawnerRoom(level, helper);
+        ServerPlayer player = DungeonGameTestSuite.joinMockPlayer(helper, spawner.offset(1, 0, 0));
+        DungeonGameTestSuite.whenSpawnerTicks(
+                helper,
+                level,
+                spawner,
+                () -> {
+                    float atBudget =
+                            hitOnACow(
+                                    level,
+                                    spawner,
+                                    DungeonGameTestSuite.spawnFromSpawner(
+                                            level, spawner, "minecraft:zombie", budget, null));
+                    float deeper =
+                            hitOnACow(
+                                    level,
+                                    spawner,
+                                    DungeonGameTestSuite.spawnFromSpawner(
+                                            level, spawner, "minecraft:zombie", 100, null));
+                    helper.assertTrue(
+                            deeper > atBudget * 2.0F,
+                            "A tier 100 zombie's hit must pass a tier %d one's by 2 times, got %s"
+                                    .formatted(budget, deeper / atBudget));
+                    DungeonGameTestSuite.leaveMockPlayers(helper, player);
+                    helper.succeed();
+                });
+    }
+
+    /**
+     * Tiers 1-5 gain a little strength, not a different fight: 4% a tier, so 0% at tier 1, 4% at 2,
+     * 8% at 3, 12% at 4 and 16% at 5. A 4-damage hit at tier 5 deals 4.64.
+     */
+    public static void tiersOneToFiveGainALittleStrength(GameTestHelper helper) {
+        double[] share = {1.0, 1.04, 1.08, 1.12, 1.16};
+        for (int tier = 1; tier <= 5; tier++) {
+            helper.assertTrue(
+                    Math.abs(DungeonMobEffects.strengthShare(tier) - share[tier - 1]) < 1.0E-9,
+                    "A tier %d mob's strength must be %s, got %s"
+                            .formatted(tier, share[tier - 1], DungeonMobEffects.strengthShare(tier)));
+        }
+        // Tier 5 keeps today's armour and speed; only health and damage moved.
+        helper.assertTrue(
+                DungeonMobEffects.armourFor(5) == 2.0 && DungeonMobEffects.speedFor(5) == 0.06,
+                "Tier 5's armour and speed stay 2 and 0.06, got %s and %s"
+                        .formatted(DungeonMobEffects.armourFor(5), DungeonMobEffects.speedFor(5)));
+
+        ServerLevel level = helper.getLevel();
+        BlockPos spawner = DungeonGameTestSuite.darkSpawnerRoom(level, helper);
+        ServerPlayer player = DungeonGameTestSuite.joinMockPlayer(helper, spawner.offset(1, 0, 0));
+        DungeonGameTestSuite.whenSpawnerTicks(
+                helper,
+                level,
+                spawner,
+                () -> {
+                    Mob five =
+                            DungeonGameTestSuite.spawnFromSpawner(
+                                    level, spawner, "minecraft:zombie", 5, null);
+                    helper.assertTrue(
+                            Math.abs(five.getMaxHealth() - 20.0F * 1.16F) < 0.01F,
+                            "A tier 5 zombie must have 23.2 health, got " + five.getMaxHealth());
+                    float dealt = hitOnACow(level, spawner, five);
+                    helper.assertTrue(
+                            Math.abs(dealt - 4.0F * 1.16F) < 0.01F,
+                            "A tier 5 zombie's 4-damage hit must deal 4.64, got " + dealt);
+                    DungeonGameTestSuite.leaveMockPlayers(helper, player);
+                    helper.succeed();
+                });
+    }
+
+    /** The damage a {@code mob}'s 4-damage hit deals a cow that cannot die of it. */
+    private static float hitOnACow(ServerLevel level, BlockPos spawner, Mob mob) {
+        Cow cow = EntityTypes.COW.create(level, EntitySpawnReason.COMMAND);
+        cow.snapTo(spawner.getX() + 0.5, spawner.getY() + 8, spawner.getZ() + 0.5, 0.0F, 0.0F);
+        cow.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000.0);
+        cow.setHealth(cow.getMaxHealth());
+        level.addFreshEntity(cow);
+        float before = cow.getHealth();
+        DamageSource source = level.damageSources().mobAttack(mob);
+        cow.hurtServer(level, source, 4.0F);
+        float dealt = before - cow.getHealth();
+        cow.discard();
+        return dealt;
+    }
+}

@@ -372,6 +372,7 @@ public final class DungeonGameTestSuite {
         tests.addAll(LootSeedGameTests.tests());
         tests.addAll(TierPinGameTests.tests());
         tests.addAll(DeepTierGameTests.tests());
+        tests.addAll(MobBudgetGameTests.tests());
         tests.addAll(GuardianAnswerGameTests.tests());
         return List.copyOf(tests);
     }

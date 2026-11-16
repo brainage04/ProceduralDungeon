@@ -106,6 +106,14 @@ public final class DungeonMobEffects {
     public static final int TIERS_PER_STRENGTH_LEVEL = 5;
 
     /**
+     * The share of its base health and of the damage it deals a mob gains for each tier from the
+     * second, up to the built tiers: 4% a tier, so a tier-5 mob has 16% more health and hits 16%
+     * harder than vanilla's (Thomas, 16 Nov 2026: start with mobs a bit stronger than today at low
+     * tiers).
+     */
+    public static final double LOW_TIER_PER_TIER = 0.04;
+
+    /**
      * The share of its base health and of the damage it deals a mob gains for each tier past the
      * built tiers, with no top (Thomas, 15 Nov 2026: +10% a tier, and keep scaling).
      */
@@ -195,8 +203,8 @@ public final class DungeonMobEffects {
     /**
      * Applies {@code tier}'s mark to a mob a dungeon spawner has just finalized. A spawner that
      * names a {@code theme} also rolls elites from tier 3; one that names none (a test's, or a
-     * caller's own) rolls none. A mob past the built tiers carries its tier, so the damage it deals
-     * scales with it ({@link #scaledDamage}).
+     * caller's own) rolls none. Every mob carries its tier, so the damage it deals scales with it
+     * ({@link #scaledDamage}); a summoner carries it so what it summons can take the mark too.
      */
     public static void apply(Mob mob, int tier, DungeonTheme theme, BlockPos spawner) {
         if (tier < 1) {
@@ -205,9 +213,7 @@ public final class DungeonMobEffects {
         if (theme != null && tier >= ELITE_TIER && eliteChanceRoll(mob, eliteOneIn(tier)) == 0) {
             makeElite(mob, tier, theme, spawner);
         }
-        if (SUMMONERS.contains(mob.getType()) || tier > ProceduralDungeonApi.MAX_BUILT_TIER) {
-            mob.addTag(TIER_TAG_PREFIX + tier);
-        }
+        mob.addTag(TIER_TAG_PREFIX + tier);
         if (UNDEAD.contains(mob.getType())) {
             addArmour(mob, armourFor(tier));
             addSpeed(mob, speedFor(tier));
@@ -382,9 +388,29 @@ public final class DungeonMobEffects {
         return Math.max(0, tier / TIERS_PER_STRENGTH_LEVEL);
     }
 
-    /** The share of its base health a mob at {@code tier} gains. */
+    /**
+     * The share of its vanilla health a mob at {@code tier} has, and of its vanilla hit damage it
+     * deals: {@link #strengthShare} less 1 is the gain, so a tier-5 mob has 16% more of both.
+     */
     public static double healthFor(int tier) {
-        return HEALTH_PER_DEEP_TIER * deepTiers(tier);
+        return strengthShare(tier) - 1.0;
+    }
+
+    /**
+     * How many times its vanilla health and hit damage a mob at {@code tier} gets, on the one curve
+     * every strength number uses, with no top.
+     *
+     * <p>Tiers 1-5 gain {@link #LOW_TIER_PER_TIER} a tier, so a tier-5 mob has 16% more health and
+     * hits 16% harder than today's. Past the built tiers it gains {@link #HEALTH_PER_DEEP_TIER} a
+     * tier as before, and past {@link DungeonTier#MOB_BUDGET_TIER}, where the crowd stops growing,
+     * that gain is multiplied by the count curve the crowd would have followed ({@link
+     * DungeonTier#crowdGrowth}), so a floor keeps getting harder after its crowd stops growing.
+     * Tier 100 asks for 30.2 times a vanilla mob's health and damage against today's 10.5.
+     */
+    public static double strengthShare(int tier) {
+        int built = Math.min(tier, ProceduralDungeonApi.MAX_BUILT_TIER);
+        double low = 1.0 + LOW_TIER_PER_TIER * Math.max(0, built - 1);
+        return low + HEALTH_PER_DEEP_TIER * deepTiers(tier) * DungeonTier.crowdGrowth(tier);
     }
 
     /**
@@ -399,24 +425,27 @@ public final class DungeonMobEffects {
 
     /**
      * The damage a hit from {@code source} deals once its attacker's tier is counted: a mob marked
-     * with a tier past the built tiers, directly or through its projectile, hits {@link
-     * #DAMAGE_PER_DEEP_TIER} harder for each such tier, times the attack rate it cannot use ({@link
-     * #rateDamage}) and, for a champion's attack, the attacks it cannot fit ({@link
-     * DungeonChampions#strikeScale}). Everything else hits as it would.
+     * with a tier, directly or through its projectile, hits for {@link #strengthShare} times its
+     * damage, times the attack rate it cannot use ({@link #rateDamage}) and, for a champion's
+     * attack, the attacks it cannot fit ({@link DungeonChampions#strikeScale}). Everything else
+     * hits as it would.
+     *
+     * <p>Every dungeon mob carries its tier from tier 1, so tiers 1-5 hit harder than vanilla too
+     * ({@link #LOW_TIER_PER_TIER}).
      */
     public static float scaledDamage(DamageSource source, float damage) {
         if (!(source.getEntity() instanceof Mob mob)) {
             return damage;
         }
         int tier = tierOf(mob);
-        int deep = deepTiers(tier);
-        return deep == 0
-                ? damage
-                : (float)
-                        (damage
-                                * (1.0 + DAMAGE_PER_DEEP_TIER * deep)
-                                * rateDamage(tier)
-                                * DungeonChampions.strikeScale(mob));
+        if (tier < 1) {
+            return damage;
+        }
+        return (float)
+                (damage
+                        * strengthShare(tier)
+                        * rateDamage(tier)
+                        * DungeonChampions.strikeScale(mob));
     }
 
     /**

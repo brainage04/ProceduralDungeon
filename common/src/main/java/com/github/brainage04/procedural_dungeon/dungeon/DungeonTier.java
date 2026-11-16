@@ -62,6 +62,21 @@ public enum DungeonTier {
      */
     public int spawnerAreaMobCap;
 
+    /**
+     * The deepest tier whose mob counts still grow: a floor past it keeps this tier's spawner
+     * counts and wave size, and every tier past it scales the mobs' strength instead (Thomas, 16
+     * Nov 2026: grow the count a little, stop it before a floor drops the server below 20 TPS, and
+     * put the rest into strength).
+     *
+     * <p>Measured with {@code DungeonDeepTickBenchmark} on a boat.dev large sandbox with nothing
+     * else in its slots, 20 rooms, 400 ticks after 200 warm ticks, four players at the floor's
+     * start: tier 5 held 15 mobs at 0.84 ms a tick, tier 30 240 at 7.54 ms, tier 50 420 at 48.53 ms
+     * and tier 100 1,019 at 441.71 ms. The tick cost grows far faster than the count, so the count
+     * stops at the last tier measured well under the 50 ms a 20 TPS server has: tier 30's 7.54 ms
+     * leaves 6.6 times that budget for the strength the deeper tiers add.
+     */
+    public static final int MOB_BUDGET_TIER = 30;
+
     static {
         JsonArray tiers = DungeonSpecLoader.load("tiers.json").getAsJsonArray("tiers");
         if (tiers.size() != values().length) {
@@ -89,6 +104,39 @@ public enum DungeonTier {
         long last = value.applyAsInt(tiers[tiers.length - 1]);
         long step = last - value.applyAsInt(tiers[tiers.length - 2]);
         return (int) Math.min(Short.MAX_VALUE, last + step * (tier - tiers.length));
+    }
+
+    /**
+     * One spawner number that decides how many mobs stand, at any tier from 1: {@link
+     * #spawnerValue} up to {@link #MOB_BUDGET_TIER}, and that tier's value past it. A floor past
+     * the budget keeps the budget tier's crowd and scales its mobs' strength instead.
+     */
+    public static int countValue(int tier, ToIntFunction<DungeonTier> value) {
+        return spawnerValue(Math.min(Math.max(1, tier), MOB_BUDGET_TIER), value);
+    }
+
+    /**
+     * How many times the crowd a tier would have had with no budget, over the crowd {@link
+     * #MOB_BUDGET_TIER} holds, by the area cap's own curve: 1 up to the budget tier, then two mobs
+     * a tier. 1.59 at tier 50, 3.06 at tier 100 and 4.53 at tier 150.
+     *
+     * <p>This is the count PD itself sets, the only count curve it has, not the crowd a floor
+     * really reaches: a floor holds a spawner or several per room, each with its own area, so a
+     * measured 20-room floor at tier 100 held 1,019 mobs against this cap of 208. A floor past the
+     * budget puts this share into its mobs' health and damage ({@link
+     * DungeonMobEffects#strengthShare}), so the growth the crowd used to carry still arrives.
+     */
+    public static double crowdGrowth(int tier) {
+        if (tier <= MOB_BUDGET_TIER) {
+            return 1.0;
+        }
+        int[] caps = new int[values().length];
+        for (DungeonTier each : values()) {
+            caps[each.ordinal()] = each.spawnerAreaMobCap;
+        }
+        long step = caps[caps.length - 1] - caps[caps.length - 2];
+        long budget = spawnerValue(MOB_BUDGET_TIER, t -> t.spawnerAreaMobCap);
+        return (budget + step * (tier - MOB_BUDGET_TIER)) / (double) budget;
     }
 
     private static DungeonTier getById(int id) {

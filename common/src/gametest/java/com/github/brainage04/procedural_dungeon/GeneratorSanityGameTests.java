@@ -184,13 +184,13 @@ public final class GeneratorSanityGameTests {
      * Hostile mobs a spawner piece may hold, by tier: mirrors {@code spawner.roomMobCap} in
      * tiers.json.
      */
-    private static final int[] ROOM_MOB_CAP = {8, 10, 12, 14, 16};
+    private static final int[] ROOM_MOB_CAP = {10, 12, 14, 16, 18};
 
     /**
      * Hostile mobs allowed around any dungeon spawner, by tier: mirrors {@code spawner.areaMobCap}
      * in tiers.json.
      */
-    private static final int[] AREA_MOB_CAP = {10, 12, 14, 16, 18};
+    private static final int[] AREA_MOB_CAP = {12, 14, 16, 18, 20};
 
     /** Distance from the player inside which the mob count is measured. */
     private static final int PLAYER_RADIUS = 16;
