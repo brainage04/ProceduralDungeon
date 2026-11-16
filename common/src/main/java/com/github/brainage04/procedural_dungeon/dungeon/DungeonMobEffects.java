@@ -8,6 +8,8 @@ import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.CombatRules;
 import net.minecraft.world.damagesource.DamageSource;
@@ -22,6 +24,8 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Vex;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 
 /**
  * What a dungeon floor's tier does to the mobs a spawner rolls.
@@ -51,8 +55,9 @@ public final class DungeonMobEffects {
 
     /**
      * Armour a family gains for each tier past {@link ProceduralDungeonApi#MAX_BUILT_TIER}, with no
-     * top. Vanilla clamps the armour attribute to 30 (Attributes.java:13); {@link
-     * #damageTakenScale} turns the armour asked for past it into a smaller share of each hit.
+     * top. Vanilla clamps the armour attribute to 30 (Attributes.java:13) and stops counting armour
+     * against a hit at 20 points (CombatRules.java:10,20); {@link #damageAfterArmour} keeps
+     * counting the armour a deep mob asks for past both.
      */
     public static final double ARMOUR_PER_DEEP_TIER = 1.0;
 
@@ -288,7 +293,10 @@ public final class DungeonMobEffects {
         return tier >= TRAIT_TIER ? ARMOUR_AT_TRAIT_TIER : 0.0;
     }
 
-    /** The share of its base speed a family's mobs gain at {@code tier}. */
+    /**
+     * The share of its base speed a family's mobs gain at {@code tier}, with no top. Vanilla stops
+     * movement speed at 1024 (Attributes.java:78), far past any tier a run reaches.
+     */
     public static double speedFor(int tier) {
         if (tier > ProceduralDungeonApi.MAX_BUILT_TIER) {
             return SPEED_AT_TOP_TIER + SPEED_PER_DEEP_TIER * deepTiers(tier);
@@ -299,7 +307,10 @@ public final class DungeonMobEffects {
         return tier >= TRAIT_TIER ? SPEED_AT_TRAIT_TIER : 0.0;
     }
 
-    /** The jump strength a mob at {@code tier} gains. */
+    /**
+     * The jump strength a mob at {@code tier} gains, with no top. Vanilla stops jump strength at 32
+     * (Attributes.java:59), which a zombie's 0.42 reaches at tier 1058.
+     */
     public static double jumpFor(int tier) {
         return JUMP_PER_DEEP_TIER * deepTiers(tier);
     }
@@ -404,14 +415,12 @@ public final class DungeonMobEffects {
 
     /**
      * The share of a hit's health loss {@code mob} takes: 1, or for a guardian or a mob past the
-     * built tiers whose scaling asks for more than vanilla's attributes allow, less. Vanilla stops
-     * maximum health at 1024 (Attributes.java:69) and armour at 30 (Attributes.java:13), clamping
-     * on every read (AttributeInstance.java:165). Such a mob reads the clamped values and loses
-     * health in the proportion of its maximum health to the health it asked for, so it takes as
-     * many hits as its full health would, and a boss bar still shows the share it has left. Each
-     * point of armour asked for past the clamp takes the share a point of armour takes off a hit
-     * (one {@link CombatRules#ARMOR_PROTECTION_DIVIDER}th, CombatRules.java:11,21) off what is
-     * left.
+     * built tiers whose scaling asks for more health than vanilla allows, less. Vanilla stops
+     * maximum health at 1024 (Attributes.java:69), clamping on every read
+     * (AttributeInstance.java:165). Such a mob reads the clamped value and loses health in the
+     * proportion of its maximum health to the health it asked for, so it takes as many hits as its
+     * full health would, and a boss bar still shows the share it has left. It applies to every hit,
+     * whatever its source.
      */
     public static float damageTakenScale(Mob mob) {
         if (!mob.entityTags().contains(DungeonGuardian.TAG) && tierTag(mob) == 0) {
@@ -426,14 +435,59 @@ public final class DungeonMobEffects {
                 scale = max / asked;
             }
         }
-        AttributeInstance armour = mob.getAttribute(Attributes.ARMOR);
-        if (armour != null) {
-            double excess = unclampedValue(armour) - armour.getValue();
-            if (excess > 0.0) {
-                scale *= Math.pow(1.0 - 1.0 / CombatRules.ARMOR_PROTECTION_DIVIDER, excess);
-            }
-        }
         return (float) scale;
+    }
+
+    /**
+     * Whether {@code mob}'s armour is counted by {@link #damageAfterArmour} instead of vanilla: a
+     * mob of a tier past the built tiers. Tiers 1-5 keep vanilla's armour exactly.
+     */
+    public static boolean deepArmour(Mob mob) {
+        return deepTiers(tierOf(mob)) > 0;
+    }
+
+    /**
+     * What is left of a {@code damage} hit of {@code source} once a deep {@code mob}'s armour has
+     * had its share: vanilla's own formula (CombatRules.java:16-31), with the armour {@code mob}
+     * asked for in place of the attribute's clamped value and {@link #armourShare} in place of the
+     * cut-off at 20 points. Vanilla calls it only for a hit armour reduces
+     * (LivingEntity.java:1907-1910), so magic, fire, a fall and the like keep their full damage.
+     */
+    public static float damageAfterArmour(
+            Mob mob, float damage, DamageSource source, float toughness) {
+        AttributeInstance instance = mob.getAttribute(Attributes.ARMOR);
+        double armour = instance == null ? 0.0 : unclampedValue(instance);
+        double resisted = damage / (CombatRules.BASE_ARMOR_TOUGHNESS + toughness / 4.0F);
+        double real = Math.max(armour - resisted, armour * CombatRules.MIN_ARMOR_RATIO);
+        float fraction = (float) (1.0 - armourShare(real));
+        ItemStack weapon = source.getWeaponItem();
+        if (weapon != null && mob.level() instanceof ServerLevel level) {
+            fraction =
+                    Mth.clamp(
+                            EnchantmentHelper.modifyArmorEffectiveness(
+                                    level, weapon, mob, source, fraction),
+                            0.0F,
+                            1.0F);
+        }
+        return damage * (1.0F - fraction);
+    }
+
+    /**
+     * The share of a hit that {@code armour} points of armour, as vanilla counts them against the
+     * hit, let through. Up to 20 points it is vanilla's 1 - armour/25 (CombatRules.java:10-11, 20,
+     * 21). Past 20, where vanilla stops, it is (d - m)^2 / (d (armour - 2m + d)) with d = 25 and m
+     * = 20, that is 1 / (armour - 15): the curve that meets vanilla's at 20 with the same value
+     * (1/5) and the same fall per point (1/25), and keeps falling ever slower without reaching 0,
+     * so more armour always buys a smaller share and no mob becomes immune.
+     */
+    public static double armourShare(double armour) {
+        double divider = CombatRules.ARMOR_PROTECTION_DIVIDER;
+        double most = CombatRules.MAX_ARMOR;
+        if (armour <= most) {
+            return 1.0 - armour / divider;
+        }
+        double left = divider - most;
+        return left * left / (divider * (armour - most + left));
     }
 
     /**

@@ -28,7 +28,7 @@ The boss and miniboss are placeholders for now:
 | Dungeon Warden (boss) | Wither skeleton | 60 + 40 per tier | Tier sword and full tier armour |
 | Dungeon Sentinel (miniboss) | Vindicator | 30 + 15 per tier | Tier sword |
 
-Vanilla stops a mob's maximum health at 1,024 and its armour at 30. A guardian, or a mob past tier 5, whose scaling asks for more reads the clamped value and loses health in proportion: a boss meant to have 2,048 health loses half of each hit, so it takes as many hits as its full health and its health bar still shows the share it has left, and each point of armour asked for past 30 takes another 1/25 off what is left of each hit (the share a point of armour takes in vanilla's damage formula).
+Vanilla stops a mob's maximum health at 1,024. A guardian, or a mob past tier 5, whose scaling asks for more reads 1,024 and loses health in proportion: a boss meant to have 2,048 health loses half of each hit, so it takes as many hits as its full health and its health bar still shows the share it has left. Vanilla also stops the armour attribute at 30 and stops counting armour against a hit at 20 points, where a hit keeps a fifth of its damage. A mob past tier 5 counts all the armour it asked for, and past 20 points a hit keeps 1/(armour - 15) of its damage: the curve that meets vanilla's at 20 points and falls as fast there, then ever slower, so more armour always helps and no mob becomes immune. Only hits that armour reduces in vanilla are cut this way; magic, fire, a fall and the like keep their full damage. Tiers 1-5 keep vanilla's armour exactly.
 
 A guardian's own reach is short, so a party that keeps its distance would never be in danger. Three hits that land while the attacker stands outside its reach, within five seconds, make it answer, at most once every five seconds: the boss fires a soul shockwave that reaches five blocks for 2 plus its tier in damage, and the miniboss charges with Speed and a leap.
 
@@ -103,11 +103,11 @@ vanilla's own limits stop them:
 
 | Past tier 5 | Tier 6 | Tier 10 | Tier 20 | Tier 50 | Vanilla's limit |
 |---|---|---|---|---|---|
-| Undead and vex armour mark | 3 | 7 | 17 | 47 | armour reads 30 at most; each point past it takes 1/25 off each hit |
+| Undead and vex armour mark | 3 | 7 | 17 | 47 | vanilla counts 20 at most against a hit; past it a hit keeps 1/(armour - 15) |
 | Health and damage dealt | +10% | +50% | +150% | +450% | maximum health 1,024; the rest lowers the damage taken |
-| Undead walk speed | +8.8% | +20% | +48% | +132% | |
+| Undead walk speed | +8.8% | +20% | +48% | +132% | movement speed 1,024 (out of reach) |
 | Chase speed (every melee mob) | x1.04 | x1.19 | x1.56 | x2.69 | |
-| Jump strength | +0.03 | +0.15 | +0.45 | +1.35 | |
+| Jump strength | +0.03 | +0.15 | +0.45 | +1.35 | 32 (a zombie at tier 1058) |
 | Step height | 0.74 | 1.28 | 2.63 | 6.68 | 10 (tier 75) |
 | Attack rate (melee swing, bow, potion, blaze volley, brute swing) | x1.05 | x1.25 | x1.75 | x3.25 | twice vanilla's rate (a 20-tick swing every 10 ticks, the hurt window); the rest multiplies damage (x1.63 at tier 50) |
 | Share of zombies and blazes with Strength, skeletons and spiders with Speed | 15% | 35% | 85% | 100% | every mob, from tier 23 |

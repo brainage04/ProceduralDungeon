@@ -7,6 +7,8 @@ import com.github.brainage04.procedural_dungeon.enchantment.DungeonKillEffects;
 import com.github.brainage04.procedural_dungeon.guardian.DungeonGuardian;
 import com.github.brainage04.procedural_dungeon.guardian.GuardianCombat;
 import com.github.brainage04.procedural_dungeon.lock.PuzzleWrongAnswers;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
@@ -38,12 +40,37 @@ public class LivingEntityMixin {
     }
 
     /**
-     * A guardian or deep mob whose scaling asked for more health or armour than vanilla's
-     * attributes hold loses health in proportion ({@link DungeonMobEffects#damageTakenScale}). The
-     * scale applies to the health actuallyHurt takes once armour, enchantments and absorption have
-     * had their share, at its one setHealth call, which vanilla (LivingEntity.java:1973) and
-     * NeoForge 26.3.0.99's patch of the method both keep.
+     * A guardian or deep mob whose scaling asked for more health than vanilla's attribute holds
+     * loses health in proportion ({@link DungeonMobEffects#damageTakenScale}). The scale applies to
+     * the health actuallyHurt takes once armour, enchantments and absorption have had their share,
+     * at its one setHealth call, which vanilla (LivingEntity.java:1973) and NeoForge 26.3.0.99's
+     * patch of the method both keep.
      */
+    /**
+     * A deep mob's armour counts as much as it asked for, past vanilla's 30-point attribute and
+     * 20-point reduction ({@link DungeonMobEffects#damageAfterArmour}). Vanilla only reaches this
+     * call for a hit armour reduces (LivingEntity.java:1907-1910).
+     */
+    @WrapOperation(
+            method = "getDamageAfterArmorAbsorb(Lnet/minecraft/world/damagesource/DamageSource;F)F",
+            at =
+                    @At(
+                            value = "INVOKE",
+                            target =
+                                    "Lnet/minecraft/world/damagesource/CombatRules;getDamageAfterAbsorb(Lnet/minecraft/world/entity/LivingEntity;FLnet/minecraft/world/damagesource/DamageSource;FF)F"))
+    private float proceduralDungeon$deepArmour(
+            LivingEntity victim,
+            float damage,
+            DamageSource source,
+            float armour,
+            float toughness,
+            Operation<Float> original) {
+        if (victim instanceof Mob mob && DungeonMobEffects.deepArmour(mob)) {
+            return DungeonMobEffects.damageAfterArmour(mob, damage, source, toughness);
+        }
+        return original.call(victim, damage, source, armour, toughness);
+    }
+
     @ModifyArg(
             method =
                     "actuallyHurt(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;F)V",
