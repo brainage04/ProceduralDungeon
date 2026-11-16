@@ -162,9 +162,8 @@ public final class DeepTierGameTests {
     }
 
     /**
-     * A deep tier's room target goes past tier 5's 100 rooms, up to the 200 that most seeds still
-     * meet: tiers 8 and 500 accept 200 and refuse 201, and a 150-room target plans exactly 150
-     * rooms within seeds 0-7.
+     * A deep tier's room target has no top (Thomas, 16 Nov 2026: no caps on floors): tiers 8 and
+     * 500 accept a 201-room target, and a 150-room target plans exactly 150 rooms within seeds 0-7.
      */
     public static void deepTierRoomTargetPassesOneHundred(GameTestHelper helper) {
         int tier = 8;
@@ -192,8 +191,8 @@ public final class DeepTierGameTests {
                 refused = true;
             }
             helper.assertTrue(
-                    ProceduralDungeonApi.maxRooms(deep) == 200 && refused,
-                    "A tier %d room target stops at 200 and refuses 201: top %d, refused %s"
+                    ProceduralDungeonApi.maxRooms(deep) == Integer.MAX_VALUE && !refused,
+                    "A tier %d room target has no top and accepts 201: top %d, refused %s"
                             .formatted(deep, ProceduralDungeonApi.maxRooms(deep), refused));
         }
         DungeonPlan found = null;

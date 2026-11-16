@@ -1335,8 +1335,8 @@ public final class PuzzleWrongAnswerGameTests {
      * A deep room wakes harder than a shallow one. The first tier still sends two plain mobs; the
      * fourth sends eight, two per tier, rolled from the tier's own spawner pool (the theme's
      * veteran and heavyweight join it), each wearing the tier's armour and speed like the floor's
-     * spawner mobs, and none with Strength yet: a wave mob's Strength is the tier over 5, like
-     * every dungeon mob's (Thomas, 16 Nov 2026).
+     * spawner mobs, and none with Strength yet; the fifth sends ten, each with Strength I: a wave
+     * mob's Strength is the tier over 5, like every dungeon mob's (Thomas, 16 Nov 2026).
      */
     public static void wakeHardensWithTheTier(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
@@ -1344,22 +1344,27 @@ public final class PuzzleWrongAnswerGameTests {
                 PuzzleLadderGameTests.place(helper, Puzzle.FRAMES, 1, DungeonTheme.COBBLESTONE);
         Placed deep =
                 PuzzleLadderGameTests.place(helper, Puzzle.FRAMES, 4, DungeonTheme.COBBLESTONE);
+        Placed strong =
+                PuzzleLadderGameTests.place(helper, Puzzle.FRAMES, 5, DungeonTheme.COBBLESTONE);
         PuzzleLadderGameTests.waitTicking(
                 helper,
-                List.of(shallow, deep),
+                List.of(shallow, deep, strong),
                 () ->
                         helper.runAfterDelay(
                                 PuzzleLadderGameTests.SETTLE_TICKS,
                                 () -> {
                                     press(helper, level, shallow);
                                     press(helper, level, deep);
+                                    press(helper, level, strong);
                                     helper.runAfterDelay(
                                             JUDGED,
                                             () -> {
                                                 checkWake(helper, level, shallow, 2, -1);
                                                 checkWake(helper, level, deep, 8, -1);
+                                                checkWake(helper, level, strong, 10, 0);
                                                 shallow.release();
                                                 deep.release();
+                                                strong.release();
                                                 helper.succeed();
                                             });
                                 }));
