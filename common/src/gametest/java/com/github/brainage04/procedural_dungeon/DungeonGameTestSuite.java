@@ -961,8 +961,63 @@ public final class DungeonGameTestSuite {
                         .orElseThrow(() -> new AssertionError("Layout must compile"));
         StagedDungeonPieceSpec bossRoom =
                 pieces(layout, DungeonProgressionRooms.BOSS_ROOM).getFirst();
+        layTheRoomFloor(level, bossRoom.boundingBox());
         helper.assertTrue(place(level, layout, bossRoom) == 1, "The boss room piece must place");
+        assertRoomFloorIsSolid(helper, level, bossRoom.boundingBox());
         helper.runAfterDelay(1, () -> startFight(helper, bossRoom.boundingBox(), 20, false));
+    }
+
+    /**
+     * Fills the ground under a room with the theme's rock, as a dungeon buried in the world has:
+     * the theme's decay processor drops {@code rotChance} of a template's cells and keeps the
+     * world's own block in each rotted one ({@code FusedDungeonProcessor.processBlock}: a rotted
+     * cell of a buried dungeon keeps its rock). A room pasted into the test level's open air keeps
+     * air instead, which leaves holes in its floor for a mob to fall through and out of a melee a
+     * test measures.
+     */
+    private static void layTheRoomFloor(ServerLevel level, BoundingBox box) {
+        BlockState rock = Blocks.COBBLESTONE.defaultBlockState();
+        BlockPos.MutableBlockPos cell = new BlockPos.MutableBlockPos();
+        for (int x = box.minX(); x <= box.maxX(); x++) {
+            for (int z = box.minZ(); z <= box.maxZ(); z++) {
+                for (int y = box.minY(); y > box.minY() - FLOOR_DEPTH; y--) {
+                    cell.set(x, y, z);
+                    level.setBlock(cell, rock, Block.UPDATE_CLIENTS);
+                }
+            }
+        }
+    }
+
+    /**
+     * Fails when the room's walking level has a cell with air under it. The guardian's melee reach
+     * is a horizontal expansion of its own box ({@code Mob.isWithinMeleeAttackRange}), so a mob
+     * that drops one block below its target is out of reach for good: such a hole fails the fight
+     * this test measures, not the fight a party picks.
+     */
+    private static void assertRoomFloorIsSolid(
+            GameTestHelper helper, ServerLevel level, BoundingBox box) {
+        int missing = 0;
+        StringBuilder first = new StringBuilder();
+        int walkingY = box.minY() + 1;
+        for (int x = box.minX(); x <= box.maxX(); x++) {
+            for (int z = box.minZ(); z <= box.maxZ(); z++) {
+                BlockPos feet = new BlockPos(x, walkingY, z);
+                if (level.getBlockState(feet).isAir()
+                        && level.getBlockState(feet.above()).isAir()
+                        && level.getBlockState(feet.below()).isAir()) {
+                    missing++;
+                    if (missing <= 6) {
+                        first.append(feet).append(' ');
+                    }
+                }
+            }
+        }
+        helper.assertTrue(
+                missing == 0,
+                "The room's floor must be solid under every cell its guardian and player walk, but "
+                        + missing
+                        + " cells stand on air: "
+                        + first);
     }
 
     /**
@@ -981,7 +1036,9 @@ public final class DungeonGameTestSuite {
                         .orElseThrow(() -> new AssertionError("Layout must compile"));
         StagedDungeonPieceSpec bossRoom =
                 pieces(layout, DungeonProgressionRooms.BOSS_ROOM).getFirst();
+        layTheRoomFloor(level, bossRoom.boundingBox());
         helper.assertTrue(place(level, layout, bossRoom) == 1, "The boss room piece must place");
+        assertRoomFloorIsSolid(helper, level, bossRoom.boundingBox());
         helper.runAfterDelay(1, () -> startFight(helper, bossRoom.boundingBox(), 20, true));
     }
 
@@ -2099,6 +2156,13 @@ public final class DungeonGameTestSuite {
     private static boolean openStandingCell(ServerLevel level, BlockPos feet) {
         return level.getBlockState(feet).isAir() && level.getBlockState(feet.above()).isAir();
     }
+
+    /**
+     * Blocks of rock laid under a room the guardian tests paste into the test level's open air, so
+     * a rotted floor cell keeps rock rather than air. One layer is the room's own floor; the rest
+     * keep a mob that falls through a hole from dropping out of the world.
+     */
+    private static final int FLOOR_DEPTH = 4;
 
     /**
      * The owner's fight: a player holds just outside the guardian's own reach and hits it while the
