@@ -8,8 +8,8 @@ import net.minecraft.world.level.levelgen.structure.pools.StructurePoolElement;
 /**
  * What a placed piece is, read from its template under {@code procedural_dungeon:dungeon/}. A
  * {@link #isRoom() room} is a piece a player would call a room: a loot room, a smith or the
- * enchanter, a miniboss room, a puzzle room, a swarm room, the boss room or the boss key vault.
- * The start, corridors, hallway ends, traps, stairs and the spawner corridor are not rooms.
+ * enchanter, a miniboss room, a puzzle room, a swarm room, the boss room or the boss key vault. The
+ * start, corridors, hallway ends, traps, stairs and the spawner corridor are not rooms.
  *
  * <p>Every template is named here by its family, so a new template outside these families is {@link
  * #OTHER}, never silently a room or silently not one; a GameTest walks every pool and fails on an

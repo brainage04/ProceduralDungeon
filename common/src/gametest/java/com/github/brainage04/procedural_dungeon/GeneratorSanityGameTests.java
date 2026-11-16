@@ -360,8 +360,7 @@ public final class GeneratorSanityGameTests {
                 helper.assertTrue(
                         roosts.equals(expected),
                         "The room pool of %s tier %d must offer %s, found %s"
-                                .formatted(
-                                        theme.getSerializedName(), tier.tier, expected, roosts));
+                                .formatted(theme.getSerializedName(), tier.tier, expected, roosts));
             }
         }
         helper.assertTrue(
@@ -374,10 +373,7 @@ public final class GeneratorSanityGameTests {
             grown =
                     layout.pieces().stream()
                             .anyMatch(
-                                    piece ->
-                                            templateId(piece)
-                                                    .getPath()
-                                                    .startsWith(PHANTOM_ROOST));
+                                    piece -> templateId(piece).getPath().startsWith(PHANTOM_ROOST));
         }
         helper.assertTrue(
                 grown,
@@ -463,8 +459,7 @@ public final class GeneratorSanityGameTests {
                             level.getEntitiesOfClass(Phantom.class, AABB.of(box)).isEmpty(),
                             "The tier 4 phantom roost must spawn phantoms");
                     for (BoundingBox placed : boxes) {
-                        level.getEntitiesOfClass(
-                                        Mob.class, AABB.of(placed).inflate(PLAYER_RADIUS))
+                        level.getEntitiesOfClass(Mob.class, AABB.of(placed).inflate(PLAYER_RADIUS))
                                 .forEach(Mob::discard);
                     }
                     player.discard();

@@ -140,8 +140,8 @@ public class ProgressionRoomStructureProvider implements DataProvider {
     }
 
     /**
-     * A tall open hall for phantoms to circle and swoop in. Two phantom spawners stand on plinths in
-     * its far half, low enough for a player to walk up to them and break them; they share the
+     * A tall open hall for phantoms to circle and swoop in. Two phantom spawners stand on plinths
+     * in its far half, low enough for a player to walk up to them and break them; they share the
      * tier's room cap and release the tier's spawn count each cycle.
      */
     private static CompoundTag phantomRoost(int tier) {
