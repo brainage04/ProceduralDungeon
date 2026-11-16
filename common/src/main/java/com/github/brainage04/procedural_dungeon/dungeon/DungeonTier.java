@@ -79,8 +79,10 @@ public enum DungeonTier {
      *
      * <p>Most of the cost past tier 30 turned out to be the spawn range rather than the crowd:
      * vanilla scans a box of {@code (2 * SpawnRange + 1)^3} around a spawner for every mob it
-     * places (BaseSpawner.java:143-149), and the range grows with the tier. Both stop here, and
-     * with them capped the same bands cost 0.87, 4.12, 5.93, 5.63 and 4.74 ms.
+     * places (BaseSpawner.java:143-149), and the range grows with the tier. Both stop here. The
+     * same command on this branch (86a0c273) measured 1.24 ms a tick at tier 5 with 18 mobs, 7.81
+     * at 30 with 255, 4.96 at 50 with 242, 4.13 at 100 with 240 and 4.95 at 150 with 244: the count
+     * is held at about tier 30's and every tier stays far inside the 50 ms a 20 TPS server has.
      */
     public static final int MOB_BUDGET_TIER = 30;
 
