@@ -20,6 +20,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.cow.Cow;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.phys.AABB;
 
 /**
  * The mob budget (A-1047, Thomas 16 Nov 2026: grow the count a little, stop it before a floor takes
@@ -168,6 +169,10 @@ public final class MobBudgetGameTests {
                             deeper > atBudget * 2.0F,
                             "A tier 100 zombie's hit must pass a tier %d one's by 2 times, got %s"
                                     .formatted(budget, deeper / atBudget));
+                    for (Mob leftover :
+                            level.getEntitiesOfClass(Mob.class, new AABB(spawner).inflate(24.0))) {
+                        leftover.discard();
+                    }
                     DungeonGameTestSuite.leaveMockPlayers(helper, player);
                     helper.succeed();
                 });
@@ -240,6 +245,12 @@ public final class MobBudgetGameTests {
                     helper.assertTrue(
                             Math.abs(dealt - 4.0F * 1.16F) < 0.01F,
                             "A tier 5 zombie's 4-damage hit must deal 4.64, got " + dealt);
+                    // A mob left standing here is inside the next test's spawner area, and the
+                    // spawner's own area cap then refuses to place the mob that test waits for.
+                    for (Mob leftover :
+                            level.getEntitiesOfClass(Mob.class, new AABB(spawner).inflate(24.0))) {
+                        leftover.discard();
+                    }
                     DungeonGameTestSuite.leaveMockPlayers(helper, player);
                     helper.succeed();
                 });
