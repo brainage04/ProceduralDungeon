@@ -429,8 +429,8 @@ public final class ApiGameTests {
         int tier = 8;
         int deepestBuilt = 5;
         helper.assertTrue(
-                ProceduralDungeonApi.maxRooms(tier) == Integer.MAX_VALUE,
-                "A deep tier's room target has no top");
+                ProceduralDungeonApi.maxRooms(tier) == 200,
+                "A deep tier's room target goes up to the 200 rooms most seeds still meet");
         DungeonPlan found = null;
         for (long seed = 0; seed < 8 && found == null; seed++) {
             found =

@@ -161,8 +161,9 @@ public final class DeepTierGameTests {
     }
 
     /**
-     * A deep tier's room target has no top: tier 8 accepts more than tier 5's 100 rooms, and a
-     * 150-room target plans exactly 150 rooms within seeds 0-7.
+     * A deep tier's room target goes past tier 5's 100 rooms, up to the 200 that most seeds still
+     * meet: tiers 8 and 500 accept 200 and refuse 201, and a 150-room target plans exactly 150
+     * rooms within seeds 0-7.
      */
     public static void deepTierRoomTargetPassesOneHundred(GameTestHelper helper) {
         int tier = 8;
@@ -174,6 +175,26 @@ public final class DeepTierGameTests {
                                 tier,
                                 ProceduralDungeonApi.MAX_ROOMS,
                                 ProceduralDungeonApi.maxRooms(tier)));
+        for (int deep : new int[] {8, 500}) {
+            boolean refused = false;
+            try {
+                DungeonPlanner.planNow(
+                        helper.getLevel().getServer(),
+                        new DungeonRequest(
+                                "cobblestone",
+                                deep,
+                                ProceduralDungeonApi.MAX_DEPTH,
+                                0L,
+                                false,
+                                201));
+            } catch (IllegalArgumentException expected) {
+                refused = true;
+            }
+            helper.assertTrue(
+                    ProceduralDungeonApi.maxRooms(deep) == 200 && refused,
+                    "A tier %d room target stops at 200 and refuses 201: top %d, refused %s"
+                            .formatted(deep, ProceduralDungeonApi.maxRooms(deep), refused));
+        }
         DungeonPlan found = null;
         for (long seed = 0; seed < 8 && found == null; seed++) {
             found =
