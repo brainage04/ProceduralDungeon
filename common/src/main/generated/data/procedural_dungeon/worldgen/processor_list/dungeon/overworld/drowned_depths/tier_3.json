@@ -1,0 +1,197 @@
+{
+  "processors": [
+    {
+      "processor_type": "procedural_dungeon:flood"
+    },
+    {
+      "age_chance": 0.4,
+      "loot_table_replacements": {
+        "procedural_dungeon:armorsmith": "procedural_dungeon:armorsmith/tier_3",
+        "procedural_dungeon:boss_key_vault": "procedural_dungeon:boss_key_vault/tier_3",
+        "procedural_dungeon:boss_room": "procedural_dungeon:boss_room/drowned_depths/tier_3",
+        "procedural_dungeon:enchanter": "procedural_dungeon:enchanter/drowned_depths/tier_3",
+        "procedural_dungeon:hallway/trap/negative_potions": "procedural_dungeon:hallway/trap/negative_potions/tier_3",
+        "procedural_dungeon:hallway_end": "procedural_dungeon:hallway_end/drowned_depths/tier_3",
+        "procedural_dungeon:hallway_loot": "procedural_dungeon:hallway_loot/drowned_depths/tier_3",
+        "procedural_dungeon:miniboss_room": "procedural_dungeon:miniboss_room/drowned_depths/tier_3",
+        "procedural_dungeon:puzzle_room": "procedural_dungeon:puzzle_room/tier_3",
+        "procedural_dungeon:starter_loot": "procedural_dungeon:starter_loot/tier_3",
+        "procedural_dungeon:toolsmith": "procedural_dungeon:toolsmith/tier_3",
+        "procedural_dungeon:trial_spawner": "procedural_dungeon:trial_spawner/tier_3",
+        "procedural_dungeon:trial_spawner/ominous": "procedural_dungeon:trial_spawner/ominous/tier_3",
+        "procedural_dungeon:weaponsmith": "procedural_dungeon:weaponsmith/tier_3"
+      },
+      "post_rule_groups": [
+        [
+          {
+            "input": "minecraft:cobblestone",
+            "output": "minecraft:prismarine_bricks",
+            "probability": 0.2
+          },
+          {
+            "input": "minecraft:cobblestone",
+            "output": "minecraft:dark_prismarine",
+            "probability": 0.1
+          },
+          {
+            "input": "minecraft:cobblestone",
+            "output": "minecraft:sea_lantern",
+            "probability": 0.03
+          },
+          {
+            "input": "minecraft:cobblestone",
+            "output": "minecraft:prismarine",
+            "probability": 1.0
+          },
+          {
+            "input": "minecraft:lava",
+            "output": "minecraft:dark_prismarine",
+            "probability": 1.0
+          }
+        ]
+      ],
+      "pre_rule_groups": [
+        [
+          {
+            "input": "minecraft:bookshelf",
+            "output": "minecraft:chiseled_bookshelf",
+            "probability": 0.3
+          },
+          {
+            "input": "minecraft:oak_log",
+            "output": "minecraft:stripped_oak_log",
+            "probability": 0.3
+          }
+        ],
+        [
+          {
+            "input": "minecraft:stone_bricks",
+            "output": "minecraft:prismarine_bricks",
+            "probability": 1.0
+          },
+          {
+            "input": "minecraft:chiseled_stone_bricks",
+            "output": "minecraft:prismarine_bricks",
+            "probability": 1.0
+          },
+          {
+            "input": "minecraft:deepslate_bricks",
+            "output": "minecraft:prismarine_bricks",
+            "probability": 1.0
+          }
+        ],
+        [
+          {
+            "input": "minecraft:mossy_cobblestone",
+            "output": "minecraft:dark_prismarine",
+            "probability": 0.4
+          },
+          {
+            "input": "minecraft:cracked_stone_bricks",
+            "output": "minecraft:prismarine_bricks",
+            "probability": 1.0
+          },
+          {
+            "input": "minecraft:coarse_dirt",
+            "output": "minecraft:sand",
+            "probability": 1.0
+          },
+          {
+            "input": "minecraft:rooted_dirt",
+            "output": "minecraft:gravel",
+            "probability": 1.0
+          },
+          {
+            "input": "minecraft:mud",
+            "output": "minecraft:clay",
+            "probability": 1.0
+          }
+        ],
+        [
+          {
+            "input": "minecraft:copper_block",
+            "output": "minecraft:raw_copper_block",
+            "probability": 0.1
+          },
+          {
+            "input": "minecraft:copper_block",
+            "output": "minecraft:copper_ore",
+            "probability": 0.1
+          },
+          {
+            "input": "minecraft:copper_block",
+            "output": "minecraft:deepslate_copper_ore",
+            "probability": 0.1
+          },
+          {
+            "input": "minecraft:iron_block",
+            "output": "minecraft:raw_iron_block",
+            "probability": 0.1
+          },
+          {
+            "input": "minecraft:iron_block",
+            "output": "minecraft:iron_ore",
+            "probability": 0.1
+          },
+          {
+            "input": "minecraft:iron_block",
+            "output": "minecraft:deepslate_iron_ore",
+            "probability": 0.1
+          },
+          {
+            "input": "minecraft:gold_block",
+            "output": "minecraft:raw_gold_block",
+            "probability": 0.1
+          },
+          {
+            "input": "minecraft:gold_block",
+            "output": "minecraft:gold_ore",
+            "probability": 0.1
+          },
+          {
+            "input": "minecraft:gold_block",
+            "output": "minecraft:deepslate_gold_ore",
+            "probability": 0.1
+          },
+          {
+            "input": "minecraft:diamond_block",
+            "output": "minecraft:diamond_ore",
+            "probability": 0.15
+          },
+          {
+            "input": "minecraft:diamond_block",
+            "output": "minecraft:deepslate_diamond_ore",
+            "probability": 0.15
+          },
+          {
+            "input": "minecraft:lapis_block",
+            "output": "minecraft:lapis_ore",
+            "probability": 0.15
+          },
+          {
+            "input": "minecraft:lapis_block",
+            "output": "minecraft:deepslate_lapis_ore",
+            "probability": 0.15
+          }
+        ],
+        [
+          {
+            "input": "minecraft:air",
+            "output": "minecraft:cobweb",
+            "probability": 0.005
+          }
+        ]
+      ],
+      "processor_type": "procedural_dungeon:fused_dungeon_processor",
+      "rot_chance": 0.98,
+      "spawner_markers": false,
+      "spawner_theme": "drowned_depths",
+      "theme_shapes": {
+        "fallback": "minecraft:prismarine_bricks",
+        "slab": "minecraft:prismarine_brick_slab",
+        "stairs": "minecraft:prismarine_brick_stairs",
+        "wall": "minecraft:prismarine_wall"
+      }
+    }
+  ]
+}

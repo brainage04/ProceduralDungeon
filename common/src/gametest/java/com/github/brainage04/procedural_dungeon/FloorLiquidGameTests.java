@@ -31,7 +31,8 @@ import org.jspecify.annotations.Nullable;
  * Liquids appear only where a template puts them on purpose (owner, 3 Nov 2026: random lava and
  * water flows made the staircases very hard to climb). The deliberate ones are the smiths' forges,
  * the start room's and start shaft's lava, the parkour room's lava pit, the sluice room's water and
- * the sunken courtyard entrance's pool; no theme rule adds one.
+ * the sunken courtyard entrance's pool; no theme rule adds one. A flooded theme (Drowned Depths)
+ * fills its pieces with water on purpose, and {@link DrownedDepthsGameTests} checks its floors.
  */
 public final class FloorLiquidGameTests {
     /** How close to a staircase's air no liquid outside a trap may come. */
@@ -72,7 +73,9 @@ public final class FloorLiquidGameTests {
         // Step 1: place the floors and let their chunks tick.
         List<StagedDungeonLayout> floors = new ArrayList<>();
         for (DungeonTheme theme : DungeonTheme.values()) {
-            floors.add(PlacedFloors.placeFloor(level, theme, DungeonTier.TIER_2));
+            if (!theme.flooded) {
+                floors.add(PlacedFloors.placeFloor(level, theme, DungeonTier.TIER_2));
+            }
         }
         for (StagedDungeonLayout floor : floors) {
             PlacedFloors.forceChunks(level, floor, true);
@@ -227,6 +230,9 @@ public final class FloorLiquidGameTests {
         List<String> faults = new ArrayList<>();
         int cells = 0;
         for (DungeonTheme theme : DungeonTheme.values()) {
+            if (theme.flooded) {
+                continue;
+            }
             // Step 1: place the floor into water.
             StagedDungeonLayout floor =
                     PlacedFloors.placeFloor(level, theme, DungeonTier.TIER_2, Blocks.WATER);

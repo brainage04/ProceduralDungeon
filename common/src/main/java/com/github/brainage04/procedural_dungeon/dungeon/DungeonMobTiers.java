@@ -56,6 +56,7 @@ public final class DungeonMobTiers {
         veteran(DungeonTheme.BASTION, "zombified_piglin");
         veteran(DungeonTheme.END_STONE, "enderman");
         veteran(DungeonTheme.END_CITY, "enderman");
+        veteran(DungeonTheme.DROWNED_DEPTHS, "drowned");
 
         heavyweight(DungeonTheme.COBBLESTONE, "witch");
         heavyweight(DungeonTheme.DEEPSLATE, "witch");
@@ -77,6 +78,7 @@ public final class DungeonMobTiers {
         heavyweight(DungeonTheme.BASTION, "piglin_brute");
         heavyweight(DungeonTheme.END_STONE, "endermite");
         heavyweight(DungeonTheme.END_CITY, "endermite");
+        heavyweight(DungeonTheme.DROWNED_DEPTHS, "guardian");
     }
 
     private DungeonMobTiers() {}

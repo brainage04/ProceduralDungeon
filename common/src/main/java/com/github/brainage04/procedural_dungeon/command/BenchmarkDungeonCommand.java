@@ -14,6 +14,7 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.LongArgumentType;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -63,9 +64,7 @@ public class BenchmarkDungeonCommand {
                                                 argument(
                                                                 "samples",
                                                                 IntegerArgumentType.integer(
-                                                                        1,
-                                                                        DungeonTheme.values()
-                                                                                .length))
+                                                                        1, releasedThemeCount()))
                                                         .executes(
                                                                 context ->
                                                                         preloadChunks(
@@ -134,9 +133,7 @@ public class BenchmarkDungeonCommand {
                                                 argument(
                                                                 "samples",
                                                                 IntegerArgumentType.integer(
-                                                                        1,
-                                                                        DungeonTheme.values()
-                                                                                .length))
+                                                                        1, releasedThemeCount()))
                                                         .executes(
                                                                 context ->
                                                                         clearPreloadedChunks(
@@ -205,9 +202,7 @@ public class BenchmarkDungeonCommand {
                                                 argument(
                                                                 "samples",
                                                                 IntegerArgumentType.integer(
-                                                                        1,
-                                                                        DungeonTheme.values()
-                                                                                .length))
+                                                                        1, releasedThemeCount()))
                                                         .executes(
                                                                 context ->
                                                                         benchmarkGeneration(
@@ -628,8 +623,13 @@ public class BenchmarkDungeonCommand {
         return label;
     }
 
-    private static List<GenerationSample> tierFiveSamples(int samples, long seed) {
-        List<DungeonTheme> themes = new ArrayList<>(List.of(DungeonTheme.values()));
+    /**
+     * The {@code samples} tier 5 themes a benchmark generates, from {@code seed}. Only released
+     * themes are sampled: a hidden theme is not one a run from an earlier release could have
+     * picked, so sampling it would make the two runs' numbers incomparable.
+     */
+    static List<GenerationSample> tierFiveSamples(int samples, long seed) {
+        List<DungeonTheme> themes = new ArrayList<>(releasedThemes());
         Collections.shuffle(themes, new Random(seed ^ DungeonTier.TIER_5.tier));
 
         List<GenerationSample> generationSamples = new ArrayList<>(samples);
@@ -638,6 +638,15 @@ public class BenchmarkDungeonCommand {
         }
 
         return generationSamples;
+    }
+
+    /** The themes a benchmark may sample: every theme a player can be given. */
+    private static List<DungeonTheme> releasedThemes() {
+        return Arrays.stream(DungeonTheme.values()).filter(theme -> !theme.hidden).toList();
+    }
+
+    static int releasedThemeCount() {
+        return releasedThemes().size();
     }
 
     private static Set<ChunkPos> chunksForSamples(
@@ -684,7 +693,7 @@ public class BenchmarkDungeonCommand {
         return nanos / 1_000_000.0;
     }
 
-    private record GenerationSample(DungeonTheme theme, DungeonTier tier) {}
+    record GenerationSample(DungeonTheme theme, DungeonTier tier) {}
 
     private static final class Timing {
         private int samples;

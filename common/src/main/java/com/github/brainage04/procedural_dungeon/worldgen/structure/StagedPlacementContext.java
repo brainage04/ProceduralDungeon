@@ -45,6 +45,9 @@ public record StagedPlacementContext(
     /** How many templates placed whole this thread is placing: one, or none. */
     private static final ThreadLocal<Integer> WHOLE_TEMPLATES = ThreadLocal.withInitial(() -> 0);
 
+    /** How many puzzle room templates this thread is placing: one, or none. */
+    private static final ThreadLocal<Integer> PUZZLE_TEMPLATES = ThreadLocal.withInitial(() -> 0);
+
     public static @Nullable StagedPlacementContext current() {
         return CURRENT.get();
     }
@@ -86,6 +89,25 @@ public record StagedPlacementContext(
     /** Whether this thread is placing a template whole, staged or not. */
     public static boolean placingWholeTemplate() {
         return WHOLE_TEMPLATES.get() > 0 || placingInPuzzleRoom();
+    }
+
+    /**
+     * Runs {@code placement} with this thread marked as placing a puzzle room's template, whether
+     * or not a staged job runs it. {@code /generatedungeon} and the tests place without a job, so
+     * {@link #placingInPuzzleRoom} alone misses their puzzle rooms.
+     */
+    public static <T> T placingPuzzleTemplate(Supplier<T> placement) {
+        PUZZLE_TEMPLATES.set(PUZZLE_TEMPLATES.get() + 1);
+        try {
+            return placement.get();
+        } finally {
+            PUZZLE_TEMPLATES.set(PUZZLE_TEMPLATES.get() - 1);
+        }
+    }
+
+    /** Whether this thread is placing a puzzle room's template, staged or not. */
+    public static boolean placingPuzzleTemplate() {
+        return PUZZLE_TEMPLATES.get() > 0 || placingInPuzzleRoom();
     }
 
     /** Whether the piece being placed on this thread is a puzzle or progression room. */

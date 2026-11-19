@@ -2306,6 +2306,140 @@
           }
         ]
       }
+    },
+    {
+      "name": "drowned_depths",
+      "dimension": "minecraft:overworld",
+      "hidden": true,
+      "flooded": true,
+      "biomes": [
+        "minecraft:deep_ocean",
+        "minecraft:deep_lukewarm_ocean"
+      ],
+      "start_heightmap": "OCEAN_FLOOR_WG",
+      "weathering": [
+        {
+          "input": "minecraft:mossy_cobblestone",
+          "probability": 0.4,
+          "output": "minecraft:dark_prismarine"
+        },
+        {
+          "input": "minecraft:cracked_stone_bricks",
+          "probability": 1.0,
+          "output": "minecraft:prismarine_bricks"
+        },
+        {
+          "input": "minecraft:coarse_dirt",
+          "probability": 1.0,
+          "output": "minecraft:sand"
+        },
+        {
+          "input": "minecraft:rooted_dirt",
+          "probability": 1.0,
+          "output": "minecraft:gravel"
+        },
+        {
+          "input": "minecraft:mud",
+          "probability": 1.0,
+          "output": "minecraft:clay"
+        }
+      ],
+      "rules": [
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 0.2,
+          "output": "minecraft:prismarine_bricks"
+        },
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 0.1,
+          "output": "minecraft:dark_prismarine"
+        },
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 0.03,
+          "output": "minecraft:sea_lantern"
+        },
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 1.0,
+          "output": "minecraft:prismarine"
+        },
+        {
+          "input": "minecraft:lava",
+          "probability": 1.0,
+          "output": "minecraft:dark_prismarine"
+        }
+      ],
+      "shapes": {
+        "fallback": "minecraft:prismarine_bricks",
+        "stairs": "minecraft:prismarine_brick_stairs",
+        "slab": "minecraft:prismarine_brick_slab",
+        "wall": "minecraft:prismarine_wall"
+      },
+      "profile": {
+        "traps": [
+          {
+            "name": "spawners",
+            "weight": 3
+          },
+          {
+            "name": "negative_potions",
+            "weight": 1
+          }
+        ],
+        "room_weights": {
+          "spawner_corridor": 2
+        },
+        "spawner_mobs": [
+          {
+            "entity": "minecraft:drowned",
+            "weight": 6
+          },
+          {
+            "entity": "minecraft:guardian",
+            "weight": 3
+          },
+          {
+            "entity": "minecraft:pufferfish",
+            "weight": 1
+          },
+          {
+            "entity": "minecraft:zombie_nautilus",
+            "weight": 1
+          },
+          {
+            "entity": "minecraft:bogged",
+            "weight": 1
+          }
+        ],
+        "loot_flavour": [
+          {
+            "item": "minecraft:prismarine_shard",
+            "weight": 4
+          },
+          {
+            "item": "minecraft:prismarine_crystals",
+            "weight": 3
+          },
+          {
+            "item": "minecraft:sea_lantern",
+            "weight": 2
+          },
+          {
+            "item": "minecraft:nautilus_shell",
+            "weight": 2
+          },
+          {
+            "item": "minecraft:heart_of_the_sea",
+            "weight": 1
+          },
+          {
+            "item": "minecraft:conduit",
+            "weight": 1
+          }
+        ]
+      }
     }
   ]
 }

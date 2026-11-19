@@ -201,6 +201,8 @@ public final class DungeonChampions {
                     Map.entry(EntityTypes.VEX, TeamColor.BLUE),
                     Map.entry(EntityTypes.HOGLIN, TeamColor.RED),
                     Map.entry(EntityTypes.ZOGLIN, TeamColor.RED),
+                    Map.entry(EntityTypes.PUFFERFISH, TeamColor.YELLOW),
+                    Map.entry(EntityTypes.ZOMBIE_NAUTILUS, TeamColor.DARK_AQUA),
                     Map.entry(EntityTypes.PHANTOM, TeamColor.DARK_BLUE));
 
     /**

@@ -16,5 +16,6 @@ public final class ModStructureProcessorTypes {
         registrar.accept("theme_shape_replacements", ThemeShapeReplacementProcessor.CODEC);
         registrar.accept("include_processor_list", IncludeProcessorListProcessor.CODEC);
         registrar.accept("fused_dungeon_processor", FusedDungeonProcessor.CODEC);
+        registrar.accept("flood", FloodProcessor.CODEC);
     }
 }
