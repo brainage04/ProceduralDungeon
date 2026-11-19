@@ -122,7 +122,7 @@ public final class ThemeStairsGameTests {
                             level.getServer(),
                             new DungeonRequest(
                                     theme.getSerializedName(),
-                                    ProceduralDungeonApi.MAX_TIER,
+                                    ProceduralDungeonApi.MAX_BUILT_TIER,
                                     ProceduralDungeonApi.MAX_DEPTH,
                                     0L,
                                     false))

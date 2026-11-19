@@ -75,11 +75,22 @@ public final class DungeonElites {
                 DungeonSwitches.eliteLoot(level, ResourceKey.create(Registries.LOOT_TABLE, id));
         LootTable loot = level.getServer().reloadableRegistries().getLootTable(table);
         LootParams params = new LootParams.Builder(level).create(LootContextParamSets.EMPTY);
-        for (ItemStack stack : loot.getRandomItems(params)) {
-            if (!stack.isEmpty()) {
-                Block.popResource(level, mob.blockPosition(), stack);
+        for (int roll = 0; roll < lootRolls(tier); roll++) {
+            for (ItemStack stack : loot.getRandomItems(params)) {
+                if (!stack.isEmpty()) {
+                    Block.popResource(level, mob.blockPosition(), stack);
+                }
             }
         }
+    }
+
+    /**
+     * Rolls of the hallway table an elite of {@code tier} drops: one up to the last tier with
+     * tables of its own, whose table a deeper elite rolls, then one more every two tiers past it,
+     * with no top.
+     */
+    public static int lootRolls(int tier) {
+        return 1 + (Math.max(0, tier - DungeonTier.values().length) + 1) / 2;
     }
 
     /** Forgets what every spawner has paid, when the server stops. */

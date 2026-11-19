@@ -239,6 +239,46 @@ public final class ProceduralDungeonGameTest {
         TierPinGameTests.tierNumbersHoldForTiersOneToFive(helper);
     }
 
+    @GameTest(maxTicks = 6000)
+    public void deepTierSpawnerMobsKeepGrowingPastTierFive(GameTestHelper helper) {
+        DeepTierGameTests.deepTierSpawnerMobsKeepGrowingPastTierFive(helper);
+    }
+
+    @GameTest
+    public void deepTierNumbersKeepGrowingPastTierFive(GameTestHelper helper) {
+        DeepTierGameTests.deepTierNumbersKeepGrowingPastTierFive(helper);
+    }
+
+    @GameTest(maxTicks = 6000)
+    public void deepTierMobsMoveJumpStepAndAttackFaster(GameTestHelper helper) {
+        DeepTierGameTests.deepTierMobsMoveJumpStepAndAttackFaster(helper);
+    }
+
+    @GameTest
+    public void deepTierBossChestsRollStrongerRelicsAndLongerFeasts(GameTestHelper helper) {
+        DeepTierGameTests.deepTierBossChestsRollStrongerRelicsAndLongerFeasts(helper);
+    }
+
+    @GameTest(maxTicks = 6000)
+    public void deepTierStrengthStartsAtTierFive(GameTestHelper helper) {
+        DeepTierGameTests.deepTierStrengthStartsAtTierFive(helper);
+    }
+
+    @GameTest
+    public void deepTierRoomTargetPassesOneHundred(GameTestHelper helper) {
+        DeepTierGameTests.deepTierRoomTargetPassesOneHundred(helper);
+    }
+
+    @GameTest(maxTicks = 6000)
+    public void deepTierScalingHasNoCaps(GameTestHelper helper) {
+        DeepTierGameTests.deepTierScalingHasNoCaps(helper);
+    }
+
+    @GameTest(maxTicks = 200)
+    public void deepTierChampionAttackRateBecomesDamage(GameTestHelper helper) {
+        ChampionGameTests.deepTierChampionAttackRateBecomesDamage(helper);
+    }
+
     @GameTest(maxTicks = 460)
     public void corneredGuardianCanStillHitBack(GameTestHelper helper) {
         DungeonGameTestSuite.corneredGuardianCanStillHitBack(helper);

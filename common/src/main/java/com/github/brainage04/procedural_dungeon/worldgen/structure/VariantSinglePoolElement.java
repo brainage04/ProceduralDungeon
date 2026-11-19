@@ -3,6 +3,7 @@ package com.github.brainage04.procedural_dungeon.worldgen.structure;
 import com.github.brainage04.procedural_dungeon.ProceduralDungeon;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
 import com.github.brainage04.procedural_dungeon.guardian.DungeonGuardian;
+import com.github.brainage04.procedural_dungeon.reward.DeepBossTables;
 import com.github.brainage04.procedural_dungeon.worldgen.processor.FusedDungeonProcessor;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
@@ -348,7 +349,8 @@ public class VariantSinglePoolElement extends StructurePoolElement {
                     structureTemplateManager.getOrCreate(delegate.getTemplateLocation()),
                     rotation,
                     pos,
-                    box);
+                    box,
+                    StagedPlacementContext.fightTier(spawnerTier));
             placeGuardians(structureTemplateManager, world, pos, rotation, box);
             BoundingBox placedBox =
                     new BoundingBox(
@@ -373,7 +375,8 @@ public class VariantSinglePoolElement extends StructurePoolElement {
                 DungeonPuzzleRooms.finishPlacement(
                         level,
                         placedBox,
-                        DungeonPuzzleRooms.tierOf(delegate.getTemplateLocation()),
+                        StagedPlacementContext.fightTier(
+                                DungeonPuzzleRooms.tierOf(delegate.getTemplateLocation())),
                         DungeonTheme.variantTheme(variant));
             }
         }
@@ -390,7 +393,8 @@ public class VariantSinglePoolElement extends StructurePoolElement {
 
     /**
      * Gives every container this part placed its own loot seed, derived from the level seed and the
-     * container's position.
+     * container's position. A boss chest of a piece that fights at {@code tier} past the built
+     * tiers rolls that tier's boss table ({@link DeepBossTables#key}).
      *
      * <p>Placement hands a container the next {@code nextLong()} of one RNG, but a piece is placed
      * in parts, one part per chunk ({@link StagedDungeonJob}), and every part restarts that RNG
@@ -405,7 +409,8 @@ public class VariantSinglePoolElement extends StructurePoolElement {
             StructureTemplate template,
             Rotation rotation,
             BlockPos pos,
-            BoundingBox box) {
+            BoundingBox box,
+            int tier) {
         StructurePlaceSettings settings = new StructurePlaceSettings().setRotation(rotation);
         for (StructureTemplate.Palette palette : template.palettes) {
             for (StructureTemplate.StructureBlockInfo block : palette.blocks()) {
@@ -420,7 +425,9 @@ public class VariantSinglePoolElement extends StructurePoolElement {
                         || container.getLootTable() == null) {
                     continue;
                 }
-                container.setLootTable(container.getLootTable(), lootSeed(world.getSeed(), at));
+                container.setLootTable(
+                        DeepBossTables.key(container.getLootTable(), tier),
+                        lootSeed(world.getSeed(), at));
                 if (container instanceof BlockEntity blockEntity) {
                     blockEntity.setChanged();
                 }
@@ -498,7 +505,11 @@ public class VariantSinglePoolElement extends StructurePoolElement {
                 spawned =
                         DungeonGuardian.fromMarker(metadata)
                                 .orElseThrow()
-                                .spawn(world, markerPos, rotation, spawnerTier);
+                                .spawn(
+                                        world,
+                                        markerPos,
+                                        rotation,
+                                        StagedPlacementContext.fightTier(spawnerTier));
             }
             if (context != null) {
                 int markerIndex = index;

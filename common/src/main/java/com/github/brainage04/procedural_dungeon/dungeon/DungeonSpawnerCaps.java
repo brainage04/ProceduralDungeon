@@ -52,10 +52,10 @@ public final class DungeonSpawnerCaps {
      * refused before it starts, so the cap holds even when a spawner spawns several mobs at once.
      */
     public static boolean atAreaCap(ServerLevel level, BlockPos pos, int tier, int spawnCount) {
-        if (tier < 1 || tier > DungeonTier.values().length) {
+        if (tier < 1) {
             return false;
         }
-        int cap = DungeonTier.values()[tier - 1].spawnerAreaMobCap;
+        int cap = DungeonTier.spawnerValue(tier, t -> t.spawnerAreaMobCap);
         return cap > 0 && monstersWithin(level, pos, AREA_RADIUS) + Math.max(1, spawnCount) > cap;
     }
 

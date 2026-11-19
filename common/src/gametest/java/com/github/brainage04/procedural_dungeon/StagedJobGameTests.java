@@ -231,7 +231,7 @@ public final class StagedJobGameTests {
     public static void newJobRecordsReachTheDiskBeforeAnyPiece(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         StagedDungeonPieceSpec piece = smallPiece(level, region(level, 64));
-        JobOptions callerDriven = new JobOptions(true, true, 0L, 1.0);
+        JobOptions callerDriven = new JobOptions(true, true, 0L, 1.0, 0);
         UUID id =
                 StagedDungeonGenerationManager.enqueue(
                                 level,
@@ -302,7 +302,7 @@ public final class StagedJobGameTests {
         for (int i = 0; i < 60; i++) {
             many.add(piece);
         }
-        JobOptions callerDriven = new JobOptions(true, true, 0L, 1.0);
+        JobOptions callerDriven = new JobOptions(true, true, 0L, 1.0, 0);
         UUID second =
                 StagedDungeonGenerationManager.enqueue(
                                 level,
@@ -664,7 +664,7 @@ public final class StagedJobGameTests {
                                 level,
                                 layout(List.of(piece), DungeonLockPlan.EMPTY),
                                 LiquidSettings.IGNORE_WATERLOGGING,
-                                new JobOptions(true, true, 0L, 1.0))
+                                new JobOptions(true, true, 0L, 1.0, 0))
                         .id();
         // succeedWhen retries a failed assertion, so the one-time check keeps its failure.
         AtomicBoolean checked = new AtomicBoolean();
@@ -931,7 +931,7 @@ public final class StagedJobGameTests {
         StagedDungeonPieceSpec second = moved(first, 48, 0, 0);
         loadChunks(level, second.boundingBox());
         BlockPos build = writtenPos(level, second);
-        JobOptions callerDriven = new JobOptions(true, true, 0L, 1.0);
+        JobOptions callerDriven = new JobOptions(true, true, 0L, 1.0, 0);
         EnqueueResult result =
                 StagedDungeonGenerationManager.enqueue(
                         level,

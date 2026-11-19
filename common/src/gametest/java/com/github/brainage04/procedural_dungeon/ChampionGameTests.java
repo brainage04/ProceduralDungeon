@@ -6,6 +6,7 @@ import com.github.brainage04.procedural_dungeon.dungeon.DungeonMobTiers;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
 import com.github.brainage04.procedural_dungeon.mixin.VexAccessor;
 import io.netty.channel.embedded.EmbeddedChannel;
+import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
@@ -20,10 +21,13 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -215,6 +219,128 @@ public final class ChampionGameTests {
                         withPlayer(
                                 helper,
                                 outside -> slamBoth(helper, level, at, champion, inside, outside)));
+    }
+
+    /**
+     * Past tier 17 a champion's cooldown is spent, so it attacks once per 20-tick wind-up however
+     * deep it is; the 5 ticks each further tier would have taken off become damage instead (Thomas,
+     * 16 Nov 2026: no caps on scaling). A tier-21 champion has 20 ticks owed on top of its 20-tick
+     * wind-up: its slam and its pounce deal twice the hit its attack damage and tier give, even
+     * when twice its attack damage is past vanilla's 2048 (Attributes.java:17), and its pull, which
+     * has no hit of its own, lands the owed attack as one hit. A tier-17 pull still deals nothing.
+     * The player resists every hit (Resistance V, LivingEntity.java:1921-1922), so the amount each
+     * hit asked for is read from {@code lastHurt}, which vanilla records before armour and effects
+     * (LivingEntity.java:1228).
+     */
+    public static void deepTierChampionAttackRateBecomesDamage(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Vec3 at = floor(helper);
+        withPlayer(
+                helper,
+                player -> {
+                    player.addEffect(
+                            new MobEffectInstance(
+                                    MobEffects.RESISTANCE, MobEffectInstance.INFINITE_DURATION, 4));
+                    helper.assertTrue(
+                            DungeonChampions.cooldownFor(17) == 0
+                                    && DungeonChampions.cooldownFor(21) == 0,
+                            "Tiers 17 and 21 must have no cooldown left");
+
+                    Mob crushing = champion(helper, DungeonChampions.Kind.CRUSHING, 21, at, null);
+                    crushing.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(1500.0);
+                    crushing.setTarget(player);
+                    player.teleportTo(at.x + 2.0, at.y, at.z);
+                    float slam = askedHit(level, player, crushing, DungeonChampions.WIND_UP_TICKS);
+                    float slamHit = hit(level, crushing);
+                    helper.assertTrue(
+                            Math.abs(slam / slamHit - 2.0F) < 1.0E-4F,
+                            "A tier 21 slam from 1500 attack damage must ask for twice its "
+                                    + slamHit
+                                    + " hit, past vanilla's 2048, asked for "
+                                    + slam);
+                    crushing.discard();
+
+                    Mob leaping = champion(helper, DungeonChampions.Kind.LEAPING, 21, at, null);
+                    leaping.setTarget(player);
+                    leaping.setOnGround(true);
+                    player.teleportTo(at.x + 6.0, at.y, at.z);
+                    askedHit(level, player, leaping, DungeonChampions.WIND_UP_TICKS);
+                    leaping.snapTo(player.getX() - 0.8, player.getY(), player.getZ());
+                    float pounce = askedHit(level, player, leaping, 0);
+                    float pounceHit = hit(level, leaping);
+                    helper.assertTrue(
+                            Math.abs(pounce / pounceHit - 2.0F) < 1.0E-4F,
+                            "A tier 21 pounce must ask for twice its "
+                                    + pounceHit
+                                    + " hit, asked for "
+                                    + pounce);
+                    leaping.discard();
+
+                    for (int tier : new int[] {17, 21}) {
+                        Mob grasping =
+                                champion(helper, DungeonChampions.Kind.GRASPING, tier, at, null);
+                        grasping.setTarget(player);
+                        player.teleportTo(at.x + 7.0, at.y, at.z);
+                        player.setDeltaMovement(Vec3.ZERO);
+                        float pull =
+                                askedHit(level, player, grasping, DungeonChampions.WIND_UP_TICKS);
+                        float pullHit = hit(level, grasping);
+                        float wanted = tier == 21 ? pullHit : 0.0F;
+                        helper.assertTrue(
+                                Math.abs(pull - wanted) < 1.0E-3F * Math.max(1.0F, wanted)
+                                        && player.getDeltaMovement().x < -0.5,
+                                "A tier %d pull must yank the player and ask for a hit of %s,"
+                                                .formatted(tier, wanted)
+                                        + " asked for "
+                                        + pull
+                                        + ", player motion "
+                                        + player.getDeltaMovement());
+                        grasping.discard();
+                    }
+                    helper.succeed();
+                });
+    }
+
+    /**
+     * Ticks {@code champion} {@code ticks} times and once more, from a player that has not been
+     * hit, and answers the damage the hits of those ticks asked {@code player} to take.
+     */
+    private static float askedHit(ServerLevel level, ServerPlayer player, Mob champion, int ticks) {
+        player.damageCooldownTime = 0;
+        setLastHurt(player, 0.0F);
+        for (int tick = 0; tick <= ticks; tick++) {
+            DungeonChampions.tick(level, champion);
+        }
+        return lastHurt(player);
+    }
+
+    /** The hit {@code champion}'s attack damage and tier give, before its attack rate. */
+    private static float hit(ServerLevel level, Mob champion) {
+        return DungeonMobEffects.scaledDamage(
+                level.damageSources().mobAttack(champion),
+                (float) champion.getAttributeValue(Attributes.ATTACK_DAMAGE));
+    }
+
+    private static float lastHurt(LivingEntity entity) {
+        try {
+            return lastHurtField().getFloat(entity);
+        } catch (ReflectiveOperationException exception) {
+            throw new IllegalStateException(exception);
+        }
+    }
+
+    private static void setLastHurt(LivingEntity entity, float value) {
+        try {
+            lastHurtField().setFloat(entity, value);
+        } catch (ReflectiveOperationException exception) {
+            throw new IllegalStateException(exception);
+        }
+    }
+
+    private static Field lastHurtField() throws NoSuchFieldException {
+        Field field = LivingEntity.class.getDeclaredField("lastHurt");
+        field.setAccessible(true);
+        return field;
     }
 
     private static void slamBoth(

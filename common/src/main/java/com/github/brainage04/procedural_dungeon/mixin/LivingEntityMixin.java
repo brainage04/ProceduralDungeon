@@ -2,10 +2,13 @@ package com.github.brainage04.procedural_dungeon.mixin;
 
 import com.github.brainage04.procedural_dungeon.api.impl.DungeonEvents;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonElites;
+import com.github.brainage04.procedural_dungeon.dungeon.DungeonMobEffects;
 import com.github.brainage04.procedural_dungeon.enchantment.DungeonKillEffects;
 import com.github.brainage04.procedural_dungeon.guardian.DungeonGuardian;
 import com.github.brainage04.procedural_dungeon.guardian.GuardianCombat;
 import com.github.brainage04.procedural_dungeon.lock.PuzzleWrongAnswers;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
@@ -14,11 +17,80 @@ import net.minecraft.world.entity.Mob;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(LivingEntity.class)
 public class LivingEntityMixin {
+    /**
+     * A mob of a tier past the built tiers hits harder, with its own blows and its projectiles
+     * alike: vanilla's arrow damage does not read the shooter's attack damage attribute
+     * (AbstractArrow.java:716-717), so the scale applies to the hit itself.
+     */
+    @ModifyVariable(
+            method =
+                    "hurtServer(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;F)Z",
+            at = @At("HEAD"),
+            argsOnly = true)
+    private float proceduralDungeon$deepTierDamage(
+            float damage, ServerLevel level, DamageSource source) {
+        return DungeonMobEffects.scaledDamage(source, damage);
+    }
+
+    /**
+     * A deep mob's armour counts as much as it asked for, past vanilla's 30-point attribute and
+     * 20-point reduction ({@link DungeonMobEffects#damageAfterArmour}). Vanilla only reaches this
+     * call for a hit armour reduces (LivingEntity.java:1907-1910).
+     */
+    @WrapOperation(
+            method = "getDamageAfterArmorAbsorb(Lnet/minecraft/world/damagesource/DamageSource;F)F",
+            at =
+                    @At(
+                            value = "INVOKE",
+                            target =
+                                    "Lnet/minecraft/world/damagesource/CombatRules;getDamageAfterAbsorb(Lnet/minecraft/world/entity/LivingEntity;FLnet/minecraft/world/damagesource/DamageSource;FF)F"))
+    private float proceduralDungeon$deepArmour(
+            LivingEntity victim,
+            float damage,
+            DamageSource source,
+            float armour,
+            float toughness,
+            Operation<Float> original) {
+        if (victim instanceof Mob mob && DungeonMobEffects.deepArmour(mob)) {
+            return DungeonMobEffects.damageAfterArmour(mob, damage, source, toughness);
+        }
+        return original.call(victim, damage, source, armour, toughness);
+    }
+
+    /**
+     * A guardian or deep mob whose scaling asked for more health than vanilla's attribute holds
+     * loses health in proportion ({@link DungeonMobEffects#damageTakenScale}). The scale applies to
+     * the health actuallyHurt takes once armour, enchantments and absorption have had their share,
+     * at its one setHealth call, which vanilla (LivingEntity.java:1973) and NeoForge 26.3.0.99's
+     * patch of the method both keep.
+     */
+    @ModifyArg(
+            method =
+                    "actuallyHurt(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;F)V",
+            at =
+                    @At(
+                            value = "INVOKE",
+                            target = "Lnet/minecraft/world/entity/LivingEntity;setHealth(F)V"))
+    private float proceduralDungeon$scaledPastAttributeCaps(float health) {
+        LivingEntity self = (LivingEntity) (Object) this;
+        if (!(self instanceof Mob mob)) {
+            return health;
+        }
+        float scale = DungeonMobEffects.damageTakenScale(mob);
+        if (scale == 1.0F) {
+            return health;
+        }
+        float before = self.getHealth();
+        return before - (before - health) * scale;
+    }
+
     // After NeoForge's cancellable death event, so cancelled deaths trigger nothing.
     @Inject(
             method = "die",

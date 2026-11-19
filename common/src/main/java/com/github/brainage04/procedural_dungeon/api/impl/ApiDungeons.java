@@ -74,7 +74,8 @@ public final class ApiDungeons {
                         options.callerDrivesBudget(),
                         options.persistent(),
                         compiled.request().seed(),
-                        options.guardianHealthScale()));
+                        options.guardianHealthScale(),
+                        compiled.request().tier()));
     }
 
     public static Optional<DungeonHandle> handle(ServerLevel level, UUID id) {

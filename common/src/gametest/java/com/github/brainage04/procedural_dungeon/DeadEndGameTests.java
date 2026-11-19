@@ -71,7 +71,7 @@ public final class DeadEndGameTests {
         List<String> faults = new ArrayList<>();
         for (DungeonTheme theme : DungeonTheme.values()) {
             for (int tier = ProceduralDungeonApi.MIN_TIER;
-                    tier <= ProceduralDungeonApi.MAX_TIER;
+                    tier <= ProceduralDungeonApi.MAX_BUILT_TIER;
                     tier++) {
                 int[][] requests = {
                     {8, 0},
@@ -168,7 +168,7 @@ public final class DeadEndGameTests {
         ServerLevel level = helper.getLevel();
         int plans = 0;
         for (int tier = ProceduralDungeonApi.MIN_TIER;
-                tier <= ProceduralDungeonApi.MAX_TIER;
+                tier <= ProceduralDungeonApi.MAX_BUILT_TIER;
                 tier++) {
             for (long seed = 0; seed < SEEDS; seed++) {
                 Optional<DungeonPlan> plan =

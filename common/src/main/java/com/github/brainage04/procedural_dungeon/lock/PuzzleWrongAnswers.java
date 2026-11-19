@@ -40,9 +40,9 @@ import net.minecraft.world.phys.AABB;
  * The price of a wrong answer: every machine room carries one submit button, and pressing it while
  * the room's mechanism still refuses wakes the room. An alarm tolls ({@link #alarm}), the players
  * in the room are weakened and slowed ({@link #debuff}) and a wave of the dungeon theme's spawner
- * mobs comes into the room: two per tier, from the tier's own pool, with Strength from the third
- * tier ({@link #spawn}). The wave drops no loot and awards no experience, so it costs time and
- * health rather than rewarding a party for guessing.
+ * mobs comes into the room: two per tier, from the tier's own pool, with Strength from tier 5
+ * ({@link #spawn}). The wave drops no loot and awards no experience, so it costs time and health
+ * rather than rewarding a party for guessing.
  *
  * <p>A press is judged {@link #JUDGE_TICKS} after it, not at once. A room's circuit lags its last
  * control (twelve ticks in most families, up to fifty-six in the sluice), so a party that sets the
@@ -104,28 +104,22 @@ public final class PuzzleWrongAnswers {
     /** The volume vanilla plays a shrieker's warning at (SculkShriekerBlockEntity.java:158). */
     private static final float WARNING_VOLUME = 5.0F;
 
-    /** The first tier whose wave mobs wake with Strength. */
-    public static final int STRENGTH_TIER = 3;
-
-    /** The strongest Weakness and Slowness a wrong answer gives: III, reached at tier 9. */
-    private static final int MAX_DEBUFF_LEVEL = 3;
-
     private PuzzleWrongAnswers() {}
 
     /**
      * The number of mobs a wrong answer sends at {@code tier}: two per tier, so two at tier 1 and
-     * ten at tier 5.
+     * ten at tier 5, with no top.
      */
     public static int waveSize(int tier) {
-        return 2 * tier;
+        return 2 * Math.max(0, tier);
     }
 
     /**
-     * The Strength level every wave mob of {@code tier} wakes with: none below {@link
-     * #STRENGTH_TIER}, then one level per tier (I at tier 3, III at tier 5).
+     * The Strength level every wave mob of {@code tier} wakes with: every dungeon mob's, {@link
+     * DungeonMobEffects#strengthLevel} (none below tier 5, I at 5, II at 10, III at 15).
      */
     public static int strength(int tier) {
-        return Math.max(0, tier - STRENGTH_TIER + 1);
+        return DungeonMobEffects.strengthLevel(tier);
     }
 
     /** The most wave mobs a room of {@code tier} may hold at once: two waves' worth. */
@@ -135,19 +129,19 @@ public final class PuzzleWrongAnswers {
 
     /**
      * Ticks of Weakness and Slowness a wrong answer gives the players in a room of {@code tier}: 10
-     * seconds at tier 1 and 5 more per tier (30 at tier 5), up to the room's cooldown of one minute
-     * at tier 11, so a party is never debuffed past the time it must wait to press again.
+     * seconds at tier 1 and 5 more per tier (30 at tier 5), with no top: from tier 11 the debuff
+     * outlasts the room's one-minute cooldown.
      */
     public static int debuffTicks(int tier) {
-        return Math.min(COOLDOWN_TICKS, 20 * (5 + 5 * tier));
+        return (int) Math.min(Integer.MAX_VALUE, 20L * (5 + 5L * tier));
     }
 
     /**
      * The level of the Weakness and Slowness a wrong answer gives at {@code tier}: I at tiers 1 to
-     * 4, II at 5 to 8, III from 9 ({@link #MAX_DEBUFF_LEVEL}).
+     * 4, II at 5 to 8, III at 9 to 12, one more every four tiers, with no top.
      */
     public static int debuffLevel(int tier) {
-        return Math.min(MAX_DEBUFF_LEVEL, 1 + (tier - 1) / 4);
+        return 1 + (tier - 1) / 4;
     }
 
     /** Reads every recorded puzzle room once: removes solved buttons and answers presses. */

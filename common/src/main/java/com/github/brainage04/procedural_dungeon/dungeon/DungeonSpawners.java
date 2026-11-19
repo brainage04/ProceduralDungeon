@@ -26,6 +26,12 @@ import net.minecraft.world.level.SpawnData;
  * vanilla weapon, armour and enchantments.
  */
 public final class DungeonSpawners {
+    /**
+     * The share of the built tier's spawn delays each tier past it takes off, down to none: a
+     * spawner with no delay spawns on every tick its mob cap allows (BaseSpawner.java:202-205).
+     */
+    public static final double DELAY_CUT_PER_DEEP_TIER = 0.05;
+
     private DungeonSpawners() {}
 
     /**
@@ -109,29 +115,43 @@ public final class DungeonSpawners {
      */
     public static CompoundTag spawnerTag(
             Identifier entity, int tier, int roomSpawners, DungeonTheme theme) {
-        int tierIndex = Math.clamp(tier, 1, DungeonTier.values().length);
-        DungeonTier spec = DungeonTier.values()[tierIndex - 1];
+        DungeonTier spec =
+                DungeonTier.values()[Math.clamp(tier, 1, DungeonTier.values().length) - 1];
         // A room's spawners share the room's mob cap, so a room with many spawners never fills
         // past it.
         int budget =
                 Math.clamp(
-                        spec.spawnerRoomMobCap / Math.max(1, roomSpawners),
+                        DungeonTier.spawnerValue(tier, t -> t.spawnerRoomMobCap)
+                                / Math.max(1, roomSpawners),
                         1,
-                        spec.spawnerMaxNearbyEntities);
+                        DungeonTier.spawnerValue(tier, t -> t.spawnerMaxNearbyEntities));
 
         CompoundTag nbt = new CompoundTag();
         nbt.put("components", new CompoundTag());
         nbt.putInt("MaxNearbyEntities", budget);
-        nbt.putInt("RequiredPlayerRange", spec.spawnerRequiredPlayerRange);
-        nbt.putInt("SpawnCount", spec.spawnerSpawnCount);
-        nbt.put("SpawnData", spawnData(entity, tierIndex, theme));
-        nbt.putInt("MaxSpawnDelay", spec.spawnerMaxSpawnDelay);
+        nbt.putInt(
+                "RequiredPlayerRange",
+                DungeonTier.spawnerValue(tier, t -> t.spawnerRequiredPlayerRange));
+        nbt.putInt("SpawnCount", DungeonTier.spawnerValue(tier, t -> t.spawnerSpawnCount));
+        nbt.put("SpawnData", spawnData(entity, tier, theme));
+        double delayScale = delayScale(tier);
+        nbt.putInt("MaxSpawnDelay", (int) Math.round(spec.spawnerMaxSpawnDelay * delayScale));
         nbt.putString("id", "minecraft:mob_spawner");
-        nbt.putInt("SpawnRange", spec.spawnerSpawnRange);
+        nbt.putInt("SpawnRange", DungeonTier.spawnerValue(tier, t -> t.spawnerSpawnRange));
         nbt.putInt("Delay", 0);
-        nbt.putInt("MinSpawnDelay", spec.spawnerMinSpawnDelay);
+        nbt.putInt("MinSpawnDelay", (int) Math.round(spec.spawnerMinSpawnDelay * delayScale));
         nbt.put("SpawnPotentials", new ListTag());
         return nbt;
+    }
+
+    /**
+     * The share of the deepest built tier's spawn delays a spawner of {@code tier} waits: {@link
+     * #DELAY_CUT_PER_DEEP_TIER} less for each tier past it, down to none at tier 25. Its spawn
+     * count, mob caps and ranges keep growing too ({@link DungeonTier#spawnerValue}).
+     */
+    public static double delayScale(int tier) {
+        int deep = Math.max(0, tier - DungeonTier.values().length);
+        return Math.max(0.0, 1.0 - DELAY_CUT_PER_DEEP_TIER * deep);
     }
 
     /**
@@ -153,9 +173,7 @@ public final class DungeonSpawners {
         }
         DungeonTheme.WeightedEntitySpec first = pick(pool, random);
         CompoundTag nbt = spawnerTag(Identifier.parse(first.entity()), tier, roomSpawners, theme);
-        nbt.put(
-                "SpawnData",
-                spawnData(first, Math.clamp(tier, 1, DungeonTier.values().length), theme));
+        nbt.put("SpawnData", spawnData(first, tier, theme));
         nbt.put("SpawnPotentials", potentials(pool, tier, theme));
         return nbt;
     }
@@ -181,14 +199,13 @@ public final class DungeonSpawners {
     private static ListTag potentials(
             List<DungeonTheme.WeightedEntitySpec> pool, int tier, DungeonTheme theme) {
         ListTag potentials = new ListTag();
-        int tierIndex = Math.clamp(tier, 1, DungeonTier.values().length);
         for (DungeonTheme.WeightedEntitySpec mob : pool) {
             if (mob.weight() <= 0) {
                 continue;
             }
             CompoundTag entry = new CompoundTag();
             entry.putInt("weight", mob.weight());
-            entry.put("data", spawnData(mob, tierIndex, theme));
+            entry.put("data", spawnData(mob, tier, theme));
             potentials.add(entry);
         }
         return potentials;
@@ -235,15 +252,18 @@ public final class DungeonSpawners {
 
     /**
      * The difficulty vanilla finalizes a dungeon spawner's mob with: the world's own difficulty,
-     * floored so each tier carries the mob's vanilla gear a quarter further. Vanilla reads armour
-     * and enchantment chances from this instance's special multiplier, so a dungeon scales gear
-     * with vanilla's own numbers instead of a second equipment table.
+     * floored so each tier carries the mob's vanilla gear a quarter further, up to the deepest
+     * built tier, which already rolls vanilla's hardest gear (DifficultyInstance.java:35-41: the
+     * special multiplier is 1 from effective difficulty 4). A deeper tier keeps that floor. Vanilla
+     * reads armour and enchantment chances from this instance's special multiplier, so a dungeon
+     * scales gear with vanilla's own numbers instead of a second equipment table.
      */
     public static DifficultyInstance difficultyFor(DifficultyInstance base, int tier) {
-        if (tier < 1 || tier > DungeonTier.values().length) {
+        if (tier < 1) {
             return base;
         }
-        float multiplier = (tier - 1) / (float) (DungeonTier.values().length - 1);
+        int tiers = DungeonTier.values().length;
+        float multiplier = (Math.min(tier, tiers) - 1) / (float) (tiers - 1);
         float floor = 2.0F + 2.0F * multiplier;
         return base.getEffectiveDifficulty() >= floor ? base : new TierDifficulty(base, floor);
     }

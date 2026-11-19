@@ -371,6 +371,7 @@ public final class DungeonGameTestSuite {
         tests.addAll(PuzzleWrongAnswerGameTests.tests());
         tests.addAll(LootSeedGameTests.tests());
         tests.addAll(TierPinGameTests.tests());
+        tests.addAll(DeepTierGameTests.tests());
         tests.addAll(GuardianAnswerGameTests.tests());
         return List.copyOf(tests);
     }
@@ -4496,7 +4497,7 @@ public final class DungeonGameTestSuite {
     }
 
     /** The room at the test's own origin, one block above it. */
-    private static BlockPos darkSpawnerRoom(ServerLevel level, GameTestHelper helper) {
+    static BlockPos darkSpawnerRoom(ServerLevel level, GameTestHelper helper) {
         return darkSpawnerRoom(level, helper.absolutePos(BlockPos.ZERO).offset(0, 4, 0));
     }
 
@@ -4538,7 +4539,7 @@ public final class DungeonGameTestSuite {
      * of ticks back to back, which burns a tick budget without giving the chunk's loading any time.
      * The test's own tick limit sits far above what the wait can use.
      */
-    private static void whenSpawnerTicks(
+    static void whenSpawnerTicks(
             GameTestHelper helper, ServerLevel level, BlockPos spawner, Runnable action) {
         long deadline = System.nanoTime() + SPAWNER_CHUNK_WAIT_NANOS;
         helper.runAfterDelay(3, () -> awaitEntityTicking(helper, level, spawner, action, deadline));
@@ -4578,7 +4579,7 @@ public final class DungeonGameTestSuite {
     }
 
     /** As above, for a spawner that names {@code theme}, as every dungeon spawner does. */
-    private static Mob spawnFromSpawner(
+    static Mob spawnFromSpawner(
             ServerLevel level, BlockPos pos, String entity, int tier, DungeonTheme theme) {
         for (Mob leftover : level.getEntitiesOfClass(Mob.class, spawnerArea(pos))) {
             leftover.discard();

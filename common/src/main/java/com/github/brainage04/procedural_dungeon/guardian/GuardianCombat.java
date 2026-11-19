@@ -138,7 +138,9 @@ public final class GuardianCombat {
      * it enraged, and they are re-applied idempotently, so a guardian healed back above the line
      * loses them again. The extra damage stops short of {@link #MAX_ENRAGED_ATTACK_DAMAGE}: a
      * tier-5 guardian already hits for 18 on Hard, so its enrage adds only what keeps one hit from
-     * killing a full-health player who wears nothing.
+     * killing a full-health player who wears nothing. A guardian past the built tiers has that cap
+     * raised by its own attack bonus ({@link DungeonGuardian#attackBonus(Mob)}), so it enrages as
+     * much as a tier-5 one and its deep-tier hits stay harder.
      */
     public static void updateEnrage(Mob guardian) {
         AttributeInstance speed = guardian.getAttribute(Attributes.MOVEMENT_SPEED);
@@ -157,8 +159,8 @@ public final class GuardianCombat {
                         ENRAGE_SPEED,
                         AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
         damage.removeModifier(ENRAGE_DAMAGE_ID);
-        double bonus =
-                Math.clamp(MAX_ENRAGED_ATTACK_DAMAGE - hitDamage(guardian), 0.0, ENRAGE_DAMAGE);
+        double cap = MAX_ENRAGED_ATTACK_DAMAGE + DungeonGuardian.attackBonus(guardian);
+        double bonus = Math.clamp(cap - hitDamage(guardian), 0.0, ENRAGE_DAMAGE);
         damage.addOrReplacePermanentModifier(
                 new AttributeModifier(
                         ENRAGE_DAMAGE_ID, bonus, AttributeModifier.Operation.ADD_VALUE));
@@ -166,8 +168,8 @@ public final class GuardianCombat {
 
     /**
      * The attack damage a guardian hits with before it enrages: its own attribute, and the sword in
-     * its hand whether or not it has ticked since it was armed (the sword's modifier only applies
-     * on the guardian's next tick).
+     * its hand and its deep-tier bonus whether or not it has ticked since it was armed (the sword's
+     * modifier only applies on the guardian's next tick).
      */
     private static double hitDamage(Mob guardian) {
         double[] sword = {0.0};
@@ -183,7 +185,9 @@ public final class GuardianCombat {
                         });
         return Math.max(
                 guardian.getAttributeValue(Attributes.ATTACK_DAMAGE),
-                guardian.getAttributeBaseValue(Attributes.ATTACK_DAMAGE) + sword[0]);
+                guardian.getAttributeBaseValue(Attributes.ATTACK_DAMAGE)
+                        + sword[0]
+                        + DungeonGuardian.attackBonus(guardian));
     }
 
     /** Whether a guardian is enraged, read from the modifier the enrage applies. */

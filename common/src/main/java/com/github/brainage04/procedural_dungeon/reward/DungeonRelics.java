@@ -1,6 +1,7 @@
 package com.github.brainage04.procedural_dungeon.reward;
 
 import com.github.brainage04.procedural_dungeon.ProceduralDungeon;
+import com.github.brainage04.procedural_dungeon.api.ProceduralDungeonApi;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonTier;
 import com.github.brainage04.procedural_dungeon.enchantment.DungeonEnchantments;
 import java.util.ArrayList;
@@ -13,6 +14,7 @@ import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.Unit;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -23,10 +25,12 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.component.Consumable;
 import net.minecraft.world.item.component.DeathProtection;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -46,7 +50,23 @@ public final class DungeonRelics {
     /** How many seconds a Victor's Feast's Regeneration lasts, whatever the tier. */
     private static final int FEAST_REGENERATION_SECONDS = 10;
 
+    /**
+     * Tiers past the built tiers for each step of relic strength: a relic grows at half slope past
+     * them (DESIGN.md 3.1, {@code t = 5 + floor((tier - 5) / 2)}).
+     */
+    public static final int DEEP_TIERS_PER_RELIC_STRENGTH = 2;
+
     private DungeonRelics() {}
+
+    /**
+     * The strength a relic of a {@code tier} dungeon is made at: the tier itself up to {@link
+     * ProceduralDungeonApi#MAX_BUILT_TIER}, then one more every {@link
+     * #DEEP_TIERS_PER_RELIC_STRENGTH} tiers past it, with no top.
+     */
+    public static int relicStrength(int tier) {
+        int built = ProceduralDungeonApi.MAX_BUILT_TIER;
+        return tier <= built ? tier : built + (tier - built) / DEEP_TIERS_PER_RELIC_STRENGTH;
+    }
 
     /**
      * Every relic a boss chest of {@code tier} can hold, one of which is picked per chest. Their
@@ -55,9 +75,18 @@ public final class DungeonRelics {
      * size of its pool.
      */
     public static List<Reward> bossRelics(DungeonTier tier, HolderLookup.Provider registries) {
+        return bossRelics(tier, tier.tier, registries);
+    }
+
+    /**
+     * As above, for a dungeon of {@code dungeonTier} whose relics are made of {@code tier}'s
+     * equipment at {@link #relicStrength}.
+     */
+    private static List<Reward> bossRelics(
+            DungeonTier tier, int dungeonTier, HolderLookup.Provider registries) {
         HolderLookup.RegistryLookup<Enchantment> enchantments =
                 registries.lookupOrThrow(Registries.ENCHANTMENT);
-        int t = tier.tier;
+        int t = relicStrength(dungeonTier);
         List<List<Reward>> relics =
                 List.of(
                         relic(
@@ -66,6 +95,7 @@ public final class DungeonRelics {
                                 "Pried from the grip of a dungeon's warden.",
                                 tier.axe,
                                 t,
+                                dungeonTier,
                                 Map.of(enchantments.getOrThrow(Enchantments.SHARPNESS), 3 + t),
                                 List.of(
                                         new Bonus(
@@ -81,6 +111,7 @@ public final class DungeonRelics {
                                 "It has turned aside worse than you.",
                                 tier.chestplate,
                                 t,
+                                dungeonTier,
                                 Map.of(enchantments.getOrThrow(Enchantments.PROTECTION), 2 + t),
                                 List.of(
                                         new Bonus(
@@ -101,6 +132,7 @@ public final class DungeonRelics {
                                 "Every stair is a single step.",
                                 tier.boots,
                                 t,
+                                dungeonTier,
                                 Map.of(
                                         enchantments.getOrThrow(Enchantments.FEATHER_FALLING),
                                         3 + t),
@@ -123,6 +155,7 @@ public final class DungeonRelics {
                                 "Fortune favours whoever wears it next.",
                                 tier.helmet,
                                 t,
+                                dungeonTier,
                                 Map.of(
                                         enchantments.getOrThrow(Enchantments.PROTECTION),
                                         1 + t,
@@ -147,6 +180,7 @@ public final class DungeonRelics {
                                 "It remembers every seam it ever opened.",
                                 tier.pickaxe,
                                 t,
+                                dungeonTier,
                                 Map.of(
                                         enchantments.getOrThrow(Enchantments.EFFICIENCY),
                                         4 + t,
@@ -166,11 +200,12 @@ public final class DungeonRelics {
                                 "Every arrow carries the storm.",
                                 Items.BOW,
                                 t,
+                                dungeonTier,
                                 Map.of(
                                         enchantments.getOrThrow(Enchantments.POWER),
                                         3 + t,
                                         enchantments.getOrThrow(DungeonEnchantments.STORMCALLER),
-                                        Math.min(3, (t + 1) / 2)),
+                                        (t + 1) / 2),
                                 List.of(),
                                 MOBILITY_AFFIXES,
                                 EquipmentSlotGroup.MAINHAND),
@@ -197,7 +232,12 @@ public final class DungeonRelics {
      * from the consumable's own effects, so a feast from a deeper dungeon shows its longer buffs.
      */
     public static Reward victorsFeast(DungeonTier tier) {
-        int seconds = 30 + 15 * tier.tier;
+        return victorsFeast(tier.tier);
+    }
+
+    /** As above, for a dungeon of {@code tier}, which may be past the built tiers. */
+    public static Reward victorsFeast(int tier) {
+        int seconds = 30 + 15 * tier;
         List<MobEffectInstance> effects =
                 List.of(
                         new MobEffectInstance(MobEffects.STRENGTH, 20 * seconds, 0),
@@ -212,9 +252,7 @@ public final class DungeonRelics {
         List<Component> lore = new ArrayList<>();
         lore.add(lore(FEAST_LORE));
         lore.add(
-                lore("Tier %d feast".formatted(tier.tier))
-                        .copy()
-                        .withStyle(ChatFormatting.DARK_PURPLE));
+                lore("Tier %d feast".formatted(tier)).copy().withStyle(ChatFormatting.DARK_PURPLE));
         lore.addAll(feastEffectLines(effects));
         lore.add(lore("Effects do not stack with another feast."));
         DataComponentMap components =
@@ -224,6 +262,73 @@ public final class DungeonRelics {
                         .set(DataComponents.CONSUMABLE, consumable)
                         .build();
         return new Reward(Items.GOLDEN_CARROT, components);
+    }
+
+    /**
+     * {@code stack}, rolled from the deepest built tier's boss table, remade for a dungeon of
+     * {@code tier} ({@link DeepBossTables}): a relic gets that tier's {@link #relicStrength} and
+     * lore with the affix it rolled, a Victor's Feast that tier's buffs. Anything else, a
+     * Phylactery included, is returned as it is.
+     */
+    public static ItemStack deepen(ItemStack stack, int tier, HolderLookup.Provider registries) {
+        if (feast(stack)) {
+            stack.applyComponents(victorsFeast(tier).components());
+            return stack;
+        }
+        ItemAttributeModifiers modifiers =
+                stack.getOrDefault(
+                        DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
+        Identifier affix = null;
+        for (ItemAttributeModifiers.Entry entry : modifiers.modifiers()) {
+            if (relicBonus(entry.modifier().id())
+                    && entry.modifier().id().getPath().contains("/affix/")) {
+                affix = entry.modifier().id();
+            }
+        }
+        if (affix == null) {
+            return stack;
+        }
+        DungeonTier gear = DungeonTier.values()[ProceduralDungeonApi.MAX_BUILT_TIER - 1];
+        for (Reward relic : bossRelics(gear, tier, registries)) {
+            Identifier rolled = affix;
+            if (!stack.is(relic.item())
+                    || relic.bonuses().stream().noneMatch(bonus -> bonus.id().equals(rolled))) {
+                continue;
+            }
+            stack.applyComponents(relic.components());
+            ItemAttributeModifiers remade =
+                    new ItemAttributeModifiers(
+                            modifiers.modifiers().stream()
+                                    .filter(entry -> !relicBonus(entry.modifier().id()))
+                                    .toList());
+            for (Reward.AttributeBonus bonus : relic.bonuses()) {
+                // As the boss table's set_attributes function adds it: its amount is a float.
+                remade =
+                        remade.withModifierAdded(
+                                bonus.attribute(),
+                                new AttributeModifier(
+                                        bonus.id(), (float) bonus.amount(), bonus.operation()),
+                                bonus.slot());
+            }
+            stack.set(DataComponents.ATTRIBUTE_MODIFIERS, remade);
+            return stack;
+        }
+        return stack;
+    }
+
+    /** Whether {@code stack} is a Victor's Feast, by the first line of its lore. */
+    private static boolean feast(ItemStack stack) {
+        if (!stack.is(Items.GOLDEN_CARROT)) {
+            return false;
+        }
+        List<Component> lines = stack.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines();
+        return !lines.isEmpty() && lines.getFirst().getString().equals(FEAST_LORE);
+    }
+
+    /** Whether {@code id} names one of a relic's own bonuses. */
+    private static boolean relicBonus(Identifier id) {
+        return id.getNamespace().equals(ProceduralDungeon.MOD_ID)
+                && id.getPath().startsWith("relic/");
     }
 
     /**
@@ -296,6 +401,7 @@ public final class DungeonRelics {
             String lore,
             Item item,
             int tier,
+            int dungeonTier,
             Map<Holder.Reference<Enchantment>, Integer> enchantmentLevels,
             List<Bonus> bonuses,
             List<Affix> affixes,
@@ -311,7 +417,8 @@ public final class DungeonRelics {
                                 new ItemLore(
                                         List.of(
                                                 lore(lore),
-                                                lore("Relic of a tier %d dungeon".formatted(tier))
+                                                lore("Relic of a tier %d dungeon"
+                                                                .formatted(dungeonTier))
                                                         .copy()
                                                         .withStyle(ChatFormatting.DARK_PURPLE))))
                         .set(DataComponents.ENCHANTMENTS, enchantments.toImmutable())

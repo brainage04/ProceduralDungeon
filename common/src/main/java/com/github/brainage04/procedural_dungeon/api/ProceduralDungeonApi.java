@@ -37,10 +37,15 @@ public final class ProceduralDungeonApi {
     /** The API version this jar implements. */
     public static final int VERSION = 1;
 
-    /** The tiers {@link DungeonRequest#tier()} accepts, inclusive. */
+    /**
+     * The lowest tier {@link DungeonRequest#tier()} accepts. There is no highest: a tier above
+     * {@link #MAX_BUILT_TIER} builds that tier's rooms, loot tables and branching, and its
+     * spawners, guardians and puzzle rooms fight at the requested tier.
+     */
     public static final int MIN_TIER = 1;
 
-    public static final int MAX_TIER = 5;
+    /** The deepest tier with rooms, loot tables and branch limits of its own. */
+    public static final int MAX_BUILT_TIER = 5;
 
     /** The jigsaw depths {@link DungeonRequest#depth()} accepts, inclusive. */
     public static final int MIN_DEPTH = 1;
@@ -48,23 +53,25 @@ public final class ProceduralDungeonApi {
     public static final int MAX_DEPTH = 20;
 
     /**
-     * The room targets {@link DungeonRequest#rooms()} accepts besides 0, inclusive, at the tier
-     * that reaches furthest; {@link #maxRooms} gives each tier's own top. At {@link #MAX_DEPTH}
-     * about 90% of tier-5 seeds meet 100 (716 of 800 fresh seeds over all themes) and the rest
-     * leave the plan empty, so a caller retries another seed; larger targets no longer fit the tier
-     * spread.
+     * The room targets {@link DungeonRequest#rooms()} accepts besides 0, inclusive, at the built
+     * tier that reaches furthest; {@link #maxRooms} gives each tier's own top, and a tier past
+     * {@link #MAX_BUILT_TIER} has none. At {@link #MAX_DEPTH} about 90% of tier-5 seeds meet 100
+     * (716 of 800 fresh seeds over all themes) and the rest leave the plan empty, so a caller
+     * retries another seed; larger targets no longer fit the tier spread. A deep tier's target past
+     * this widens the spread and deepens the jigsaw to fit ({@link #roomScale}).
      */
     public static final int MIN_ROOMS = 3;
 
     public static final int MAX_ROOMS = 100;
 
     /**
-     * The largest room target each tier accepts, tier 1 first. A tier's spread bounds how far a
-     * dungeon can grow, so a narrow tier stops short of {@link #MAX_ROOMS}. Tiers 1-4: the largest
-     * measured target (5-30 in steps of 5, then of 10 up to 100) that every theme met within seeds
-     * 0-3 at {@link #MAX_DEPTH}; the next one was missed by some theme (tier 1 at 40: 4 of 20
-     * themes, tier 2 at 60: 4, tier 3 at 90: 1). Tier 5 met 100 on all 20 themes within seeds 0-3
-     * and on about 90% of fresh seeds; on fresh seeds every tier meets its cap 83-90% of the time.
+     * The largest room target each built tier accepts, tier 1 first. A tier's spread bounds how far
+     * a dungeon can grow, so a narrow tier stops short of {@link #MAX_ROOMS}. Tiers 1-4: the
+     * largest measured target (5-30 in steps of 5, then of 10 up to 100) that every theme met
+     * within seeds 0-3 at {@link #MAX_DEPTH}; the next one was missed by some theme (tier 1 at 40:
+     * 4 of 20 themes, tier 2 at 60: 4, tier 3 at 90: 1). Tier 5 met 100 on all 20 themes within
+     * seeds 0-3 and on about 90% of fresh seeds; on fresh seeds every tier meets its cap 83-90% of
+     * the time.
      */
     private static final int[] MAX_ROOMS_BY_TIER = {30, 50, 80, 100, 100};
 
@@ -77,15 +84,42 @@ public final class ProceduralDungeonApi {
     private ProceduralDungeonApi() {}
 
     /**
-     * The largest room target a tier ({@link #MIN_TIER} to {@link #MAX_TIER}) accepts.
+     * The largest room target a tier accepts: a built tier's own, and none past {@link
+     * #MAX_BUILT_TIER} (Thomas, 16 Nov 2026: no caps on floors). A larger deep target is met by
+     * fewer seeds: measured 16 Nov 2026 at tier 30 and {@link #MAX_DEPTH}, 16 seeds each on
+     * cobblestone, sculk and nether_fortress, 150 rooms were met by 36 of 48 seeds, 200 by 30, 300
+     * by 19, 500 by 10, 1,000 by 6, 2,000 by 3 and 3,000 by 1, every plan in at most 0.6 s. A seed
+     * that misses logs the rooms its layout reached within its depth and spread, both widened by
+     * {@link #roomScale} (median 865 rooms for a 2,000-room target), and plans nothing, so a caller
+     * that needs a floor asks for a smaller target next.
      *
-     * @throws IllegalArgumentException for a tier out of range
+     * @throws IllegalArgumentException for a tier below {@link #MIN_TIER}
      */
     public static int maxRooms(int tier) {
-        if (tier < MIN_TIER || tier > MAX_TIER)
+        return tier > MAX_BUILT_TIER ? Integer.MAX_VALUE : MAX_ROOMS_BY_TIER[builtTier(tier) - 1];
+    }
+
+    /**
+     * How many times its tier's spread and its requested depth a plan of {@code rooms} rooms grows
+     * by: 1 up to {@link #MAX_ROOMS}, which tier 5's spread and {@link #MAX_DEPTH} hold, and past
+     * it the square root of the target over {@link #MAX_ROOMS}, so the area a layout may cover
+     * grows with its rooms.
+     */
+    public static double roomScale(int rooms) {
+        return rooms <= MAX_ROOMS ? 1.0 : Math.sqrt(rooms / (double) MAX_ROOMS);
+    }
+
+    /**
+     * The tier whose rooms, loot tables and branching a dungeon of {@code tier} is built from: the
+     * tier itself up to {@link #MAX_BUILT_TIER}, and that tier above it.
+     *
+     * @throws IllegalArgumentException for a tier below {@link #MIN_TIER}
+     */
+    public static int builtTier(int tier) {
+        if (tier < MIN_TIER)
             throw new IllegalArgumentException(
-                    "Dungeon tier must be %d to %d: %d".formatted(MIN_TIER, MAX_TIER, tier));
-        return MAX_ROOMS_BY_TIER[tier - 1];
+                    "Dungeon tier must be %d or more: %d".formatted(MIN_TIER, tier));
+        return Math.min(tier, MAX_BUILT_TIER);
     }
 
     /**

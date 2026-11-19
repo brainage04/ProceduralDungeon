@@ -1,0 +1,7 @@
+{
+  "environment": "minecraft:default",
+  "structure": "minecraftmodconventions:empty",
+  "max_ticks": 800,
+  "type": "minecraft:function",
+  "function": "procedural_dungeon:api_a_tier_eight_dungeon_builds_tier_five_rooms_and_fights_at_tier_eight"
+}

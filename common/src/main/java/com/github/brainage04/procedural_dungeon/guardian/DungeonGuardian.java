@@ -8,12 +8,14 @@ import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -42,6 +44,12 @@ public enum DungeonGuardian {
      * strength (a shockwave's damage, an enrage) scales with the dungeon it guards.
      */
     public static final String TIER_TAG_PREFIX = ProceduralDungeon.MOD_ID + ".guardian_tier=";
+
+    /** Attack damage a guardian gains for each tier past the deepest built tier. */
+    public static final double ATTACK_PER_DEEP_TIER = 1.0;
+
+    private static final Identifier DEEP_ATTACK_ID =
+            ProceduralDungeon.of("guardian_deep_tier_attack");
 
     private final String name;
     private final EntityType<? extends Mob> type;
@@ -113,19 +121,36 @@ public enum DungeonGuardian {
     }
 
     /**
+     * The attack damage a guardian of {@code tier} gains over the deepest built tier's: {@link
+     * #ATTACK_PER_DEEP_TIER} a tier, in place of a better sword than netherite.
+     */
+    public static double attackBonus(int tier) {
+        return ATTACK_PER_DEEP_TIER * Math.max(0, tier - DungeonTier.values().length);
+    }
+
+    /** The attack bonus {@code guardian} carries from its tier, or 0. */
+    public static double attackBonus(Mob guardian) {
+        AttributeInstance damage = guardian.getAttribute(Attributes.ATTACK_DAMAGE);
+        AttributeModifier modifier = damage == null ? null : damage.getModifier(DEEP_ATTACK_ID);
+        return modifier == null ? 0.0 : modifier.amount();
+    }
+
+    /**
      * Spawns the guardian standing on {@code pos}, facing the room entrance (template north).
      *
      * @return the spawned guardian, or empty if its entity type could not be created
      */
     public Optional<Mob> spawn(
-            ServerLevelAccessor level, BlockPos pos, Rotation rotation, int tierNumber) {
+            ServerLevelAccessor level, BlockPos pos, Rotation rotation, int requestedTier) {
         Mob mob = type.create(level.getLevel(), EntitySpawnReason.STRUCTURE);
         if (mob == null) {
             return Optional.empty();
         }
 
-        DungeonTier tier =
-                DungeonTier.values()[Math.clamp(tierNumber, 1, DungeonTier.values().length) - 1];
+        int tierNumber = Math.max(1, requestedTier);
+        // Netherite, tier 5's gear, is vanilla's last material, so a deeper guardian wears it too.
+        DungeonTier gear =
+                DungeonTier.values()[Math.min(tierNumber, DungeonTier.values().length) - 1];
         float yaw = rotation.rotate(Direction.NORTH).toYRot();
         mob.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, yaw, 0.0F);
         mob.setYHeadRot(yaw);
@@ -134,19 +159,27 @@ public enum DungeonGuardian {
 
         AttributeInstance maxHealth = mob.getAttribute(Attributes.MAX_HEALTH);
         if (maxHealth != null) {
-            maxHealth.setBaseValue(maxHealth(tier.tier));
+            maxHealth.setBaseValue(maxHealth(tierNumber));
+        }
+        AttributeInstance attack = mob.getAttribute(Attributes.ATTACK_DAMAGE);
+        if (attack != null && attackBonus(tierNumber) > 0.0) {
+            attack.addOrReplacePermanentModifier(
+                    new AttributeModifier(
+                            DEEP_ATTACK_ID,
+                            attackBonus(tierNumber),
+                            AttributeModifier.Operation.ADD_VALUE));
         }
         AttributeInstance resistance = mob.getAttribute(Attributes.KNOCKBACK_RESISTANCE);
         if (resistance != null) {
             resistance.setBaseValue(knockbackResistance);
         }
         mob.setHealth(mob.getMaxHealth());
-        equip(mob, EquipmentSlot.MAINHAND, tier.sword);
+        equip(mob, EquipmentSlot.MAINHAND, gear.sword);
         if (armored) {
-            equip(mob, EquipmentSlot.HEAD, tier.helmet);
-            equip(mob, EquipmentSlot.CHEST, tier.chestplate);
-            equip(mob, EquipmentSlot.LEGS, tier.leggings);
-            equip(mob, EquipmentSlot.FEET, tier.boots);
+            equip(mob, EquipmentSlot.HEAD, gear.helmet);
+            equip(mob, EquipmentSlot.CHEST, gear.chestplate);
+            equip(mob, EquipmentSlot.LEGS, gear.leggings);
+            equip(mob, EquipmentSlot.FEET, gear.boots);
         }
         mob.setCustomName(Component.literal(displayName));
         // The name stays, so death messages still name the guardian; only the always-visible tag is
@@ -157,7 +190,7 @@ public enum DungeonGuardian {
         mob.setPersistenceRequired();
         mob.addTag(TAG);
         mob.addTag(HOME_TAG_PREFIX + pos.asLong());
-        mob.addTag(TIER_TAG_PREFIX + tier.tier);
+        mob.addTag(TIER_TAG_PREFIX + tierNumber);
         level.addFreshEntityWithPassengers(mob);
         DungeonEvents.guardianSpawned(level.getLevel(), mob, boss());
         if (boss()) {

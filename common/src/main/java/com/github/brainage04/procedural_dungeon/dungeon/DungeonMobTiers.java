@@ -1,5 +1,6 @@
 package com.github.brainage04.procedural_dungeon.dungeon;
 
+import com.github.brainage04.procedural_dungeon.api.ProceduralDungeonApi;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -28,6 +29,24 @@ public final class DungeonMobTiers {
 
     /** The weight a heavyweight joins its theme's pool with. */
     public static final int HEAVYWEIGHT_WEIGHT = 1;
+
+    /**
+     * The weight a veteran gains past the built tiers: 3 at tiers 6-8, then one more every two
+     * tiers, with no top.
+     */
+    public static int veteranWeight(int tier) {
+        int deep = tier - ProceduralDungeonApi.MAX_BUILT_TIER;
+        return deep <= 0 ? VETERAN_WEIGHT : VETERAN_WEIGHT + 1 + Math.max(0, deep - 2) / 2;
+    }
+
+    /**
+     * The weight a heavyweight gains past the built tiers: 2 at tiers 6-7, 3 at 8-9, and one more
+     * every two tiers, with no top.
+     */
+    public static int heavyweightWeight(int tier) {
+        int deep = tier - ProceduralDungeonApi.MAX_BUILT_TIER;
+        return deep <= 0 ? HEAVYWEIGHT_WEIGHT : HEAVYWEIGHT_WEIGHT + (deep + 1) / 2;
+    }
 
     /** The mob each theme's pool gains from {@link #VETERAN_TIER}, without its namespace. */
     private static final Map<DungeonTheme, String> VETERANS = new LinkedHashMap<>();
@@ -86,15 +105,16 @@ public final class DungeonMobTiers {
     /**
      * The weighted pool a spawner of {@code theme} rolls from at {@code tier}: the theme's own
      * pool, plus its veteran from {@link #VETERAN_TIER}, its heavyweight from {@link
-     * #HEAVYWEIGHT_TIER} and each of its tier mobs from that mob's own tier.
+     * #HEAVYWEIGHT_TIER} and each of its tier mobs from that mob's own tier. Past the built tiers
+     * the veteran and the heavyweight weigh more, so deep floors roll them more often.
      */
     public static List<DungeonTheme.WeightedEntitySpec> pool(DungeonTheme theme, int tier) {
         List<DungeonTheme.WeightedEntitySpec> pool = new ArrayList<>(theme.profile.spawnerMobs());
         if (tier >= VETERAN_TIER) {
-            add(pool, VETERANS.get(theme), VETERAN_WEIGHT);
+            add(pool, VETERANS.get(theme), veteranWeight(tier));
         }
         if (tier >= HEAVYWEIGHT_TIER) {
-            add(pool, HEAVYWEIGHTS.get(theme), HEAVYWEIGHT_WEIGHT);
+            add(pool, HEAVYWEIGHTS.get(theme), heavyweightWeight(tier));
         }
         for (DungeonTheme.TieredEntitySpec mob : theme.profile.tierMobs()) {
             if (tier >= mob.minTier()) {
