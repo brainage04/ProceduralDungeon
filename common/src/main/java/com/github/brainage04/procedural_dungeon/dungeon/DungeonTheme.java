@@ -85,6 +85,7 @@ public enum DungeonTheme implements StringRepresentable {
                     "armorsmith",
                     "enchanter",
                     "miniboss",
+                    "phantom_roost",
                     "puzzle_bookshelves",
                     "puzzle_chord",
                     "puzzle_crafter",

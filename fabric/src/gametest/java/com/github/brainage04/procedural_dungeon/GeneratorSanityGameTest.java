@@ -38,4 +38,14 @@ public final class GeneratorSanityGameTest {
     public void everyTrapTemplateTakesItsPlaceInACorridor(GameTestHelper helper) {
         GeneratorSanityGameTests.everyTrapTemplateTakesItsPlaceInACorridor(helper);
     }
+
+    @GameTest(maxTicks = 400)
+    public void phantomRoostJoinsEndCityFloorsFromTierFour(GameTestHelper helper) {
+        GeneratorSanityGameTests.phantomRoostJoinsEndCityFloorsFromTierFour(helper);
+    }
+
+    @GameTest(maxTicks = 600)
+    public void phantomRoostIsReachableAndSpawnsPhantoms(GameTestHelper helper) {
+        GeneratorSanityGameTests.phantomRoostIsReachableAndSpawnsPhantoms(helper);
+    }
 }

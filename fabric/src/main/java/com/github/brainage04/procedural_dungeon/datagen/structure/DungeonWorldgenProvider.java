@@ -8,6 +8,7 @@ import com.github.brainage04.procedural_dungeon.util.RegistryKeyUtils;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonPieceKind;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonProgressionRooms;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonPuzzleRooms;
+import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonSwarmRooms;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import java.util.ArrayList;
@@ -289,6 +290,15 @@ public class DungeonWorldgenProvider implements DataProvider {
                 theme,
                 variantId,
                 1);
+        if (tier >= DungeonSwarmRooms.PHANTOM_ROOST_MIN_TIER) {
+            addRoomElement(
+                    roomElements,
+                    DungeonSwarmRooms.PHANTOM_ROOST,
+                    DungeonSwarmRooms.phantomRoost(tier),
+                    theme,
+                    variantId,
+                    0);
+        }
         for (DungeonPuzzleRooms.Puzzle puzzle : DungeonPuzzleRooms.Puzzle.values()) {
             // The stealth room can summon the Warden, so only themes that opt in through their room
             // weights get it.
