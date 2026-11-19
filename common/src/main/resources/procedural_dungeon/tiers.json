@@ -27,13 +27,13 @@
       },
       "spawner": {
         "spawnCount": 1,
-        "maxNearbyEntities": 4,
+        "maxNearbyEntities": 5,
         "requiredPlayerRange": 16,
         "spawnRange": 4,
-        "roomMobCap": 8,
-        "areaMobCap": 10,
-        "minSpawnDelay": 200,
-        "maxSpawnDelay": 800
+        "roomMobCap": 9,
+        "areaMobCap": 11,
+        "minSpawnDelay": 180,
+        "maxSpawnDelay": 720
       }
     },
     {
@@ -63,13 +63,13 @@
       },
       "spawner": {
         "spawnCount": 2,
-        "maxNearbyEntities": 8,
+        "maxNearbyEntities": 9,
         "requiredPlayerRange": 20,
         "spawnRange": 5,
-        "roomMobCap": 10,
-        "areaMobCap": 12,
-        "minSpawnDelay": 175,
-        "maxSpawnDelay": 650
+        "roomMobCap": 11,
+        "areaMobCap": 13,
+        "minSpawnDelay": 158,
+        "maxSpawnDelay": 585
       }
     },
     {
@@ -99,13 +99,13 @@
       },
       "spawner": {
         "spawnCount": 3,
-        "maxNearbyEntities": 12,
+        "maxNearbyEntities": 13,
         "requiredPlayerRange": 24,
         "spawnRange": 6,
-        "roomMobCap": 12,
-        "areaMobCap": 14,
-        "minSpawnDelay": 150,
-        "maxSpawnDelay": 500
+        "roomMobCap": 13,
+        "areaMobCap": 15,
+        "minSpawnDelay": 135,
+        "maxSpawnDelay": 450
       }
     },
     {
@@ -135,13 +135,13 @@
       },
       "spawner": {
         "spawnCount": 4,
-        "maxNearbyEntities": 16,
+        "maxNearbyEntities": 15,
         "requiredPlayerRange": 28,
         "spawnRange": 7,
-        "roomMobCap": 14,
-        "areaMobCap": 16,
-        "minSpawnDelay": 125,
-        "maxSpawnDelay": 350
+        "roomMobCap": 15,
+        "areaMobCap": 17,
+        "minSpawnDelay": 113,
+        "maxSpawnDelay": 315
       }
     },
     {
@@ -171,13 +171,13 @@
       },
       "spawner": {
         "spawnCount": 5,
-        "maxNearbyEntities": 20,
+        "maxNearbyEntities": 17,
         "requiredPlayerRange": 32,
         "spawnRange": 8,
-        "roomMobCap": 16,
-        "areaMobCap": 18,
-        "minSpawnDelay": 100,
-        "maxSpawnDelay": 200
+        "roomMobCap": 17,
+        "areaMobCap": 19,
+        "minSpawnDelay": 90,
+        "maxSpawnDelay": 180
       }
     }
   ]

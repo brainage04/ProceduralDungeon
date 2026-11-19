@@ -4,9 +4,9 @@ import com.github.brainage04.procedural_dungeon.dungeon.DungeonChampions;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonMobEffects;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonMobTiers;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
+import com.github.brainage04.procedural_dungeon.mixin.LivingEntityAccessor;
 import com.github.brainage04.procedural_dungeon.mixin.VexAccessor;
 import io.netty.channel.embedded.EmbeddedChannel;
-import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
@@ -322,25 +322,11 @@ public final class ChampionGameTests {
     }
 
     private static float lastHurt(LivingEntity entity) {
-        try {
-            return lastHurtField().getFloat(entity);
-        } catch (ReflectiveOperationException exception) {
-            throw new IllegalStateException(exception);
-        }
+        return ((LivingEntityAccessor) entity).proceduralDungeon$lastHurt();
     }
 
     private static void setLastHurt(LivingEntity entity, float value) {
-        try {
-            lastHurtField().setFloat(entity, value);
-        } catch (ReflectiveOperationException exception) {
-            throw new IllegalStateException(exception);
-        }
-    }
-
-    private static Field lastHurtField() throws NoSuchFieldException {
-        Field field = LivingEntity.class.getDeclaredField("lastHurt");
-        field.setAccessible(true);
-        return field;
+        ((LivingEntityAccessor) entity).proceduralDungeon$setLastHurt(value);
     }
 
     private static void slamBoth(

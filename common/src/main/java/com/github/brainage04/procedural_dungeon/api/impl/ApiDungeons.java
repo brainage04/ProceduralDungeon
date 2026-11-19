@@ -87,7 +87,10 @@ public final class ApiDungeons {
 
     /**
      * Drops every job, placement marker, lock record and Procedural Dungeon entity inside {@code
-     * box}. Blocks stay. Entities are only found in loaded chunks.
+     * box}: the guardians, the puzzle frames and every mob a dungeon spawner made, since each
+     * carries a {@code procedural_dungeon.} tag. Any entity carrying such a tag goes, including one
+     * a player or another mod tagged by hand. Blocks stay. Entities are only found in loaded
+     * chunks.
      */
     public static void forget(ServerLevel level, BoundingBox box) {
         requireServerThread(level);

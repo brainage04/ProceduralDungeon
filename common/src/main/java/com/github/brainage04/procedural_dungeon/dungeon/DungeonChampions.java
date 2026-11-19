@@ -360,8 +360,9 @@ public final class DungeonChampions {
      * past that (tier 17) one more share of {@link #WIND_UP_TICKS} for every tick of cooldown its
      * tier would have taken off below 0, so the attacks it cannot fit into the fixed wind-up land
      * as damage: twice the hit at tier 21, with no top (Thomas, 16 Nov 2026: no caps on scaling).
-     * The pounce and the slam multiply their hit by it; the pull, which has no hit, lands the
-     * attacks past the first as one hit of the champion's attack damage ({@link #pull}).
+     * The pounce and the slam multiply their hit by it; the pull, which has no hit of its own,
+     * lands the attacks past the first as one hit of (this less 1) times the champion's attack
+     * damage ({@link #pull}).
      */
     public static double rateDamage(int tier) {
         long owed = Math.max(0L, -askedCooldown(tier));
@@ -745,8 +746,8 @@ public final class DungeonChampions {
     /**
      * The grasping champion's attack: a swing that yanks its target toward it. Past tier 17 the
      * pulls it cannot fit into its wind-up ({@link #rateDamage} less this one) land as one hit of
-     * its attack damage for each, since a second pull cannot bring the target closer than the
-     * first.
+     * ({@link #rateDamage} less 1) times its attack damage, since a second pull cannot bring the
+     * target closer than the first.
      */
     private static void pull(ServerLevel level, Mob mob, State state, Player target) {
         if (mob.distanceTo(target) > PULL_MAX || !mob.getSensing().hasLineOfSight(target)) {

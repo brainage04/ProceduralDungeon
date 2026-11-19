@@ -279,6 +279,26 @@ public final class ProceduralDungeonGameTest {
         ChampionGameTests.deepTierChampionAttackRateBecomesDamage(helper);
     }
 
+    @GameTest
+    public void mobCountsStopAtTheBudgetTier(GameTestHelper helper) {
+        MobBudgetGameTests.mobCountsStopAtTheBudgetTier(helper);
+    }
+
+    @GameTest(maxTicks = 6000)
+    public void mobStrengthKeepsGrowingPastTheBudgetTier(GameTestHelper helper) {
+        MobBudgetGameTests.mobStrengthKeepsGrowingPastTheBudgetTier(helper);
+    }
+
+    @GameTest(maxTicks = 6000)
+    public void tiersOneToFiveGainALittleStrength(GameTestHelper helper) {
+        MobBudgetGameTests.tiersOneToFiveGainALittleStrength(helper);
+    }
+
+    @GameTest(maxTicks = 6000)
+    public void forgetDropsATierOneSpawnerMobToo(GameTestHelper helper) {
+        MobBudgetGameTests.forgetDropsATierOneSpawnerMobToo(helper);
+    }
+
     @GameTest(maxTicks = 460)
     public void corneredGuardianCanStillHitBack(GameTestHelper helper) {
         DungeonGameTestSuite.corneredGuardianCanStillHitBack(helper);

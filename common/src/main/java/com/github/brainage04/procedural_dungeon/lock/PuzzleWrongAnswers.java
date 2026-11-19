@@ -4,6 +4,7 @@ import com.github.brainage04.procedural_dungeon.ProceduralDungeon;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonMobEffects;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonMobTiers;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
+import com.github.brainage04.procedural_dungeon.dungeon.DungeonTier;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonPuzzleRooms;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -108,10 +109,17 @@ public final class PuzzleWrongAnswers {
 
     /**
      * The number of mobs a wrong answer sends at {@code tier}: two per tier, so two at tier 1 and
-     * ten at tier 5, with no top.
+     * ten at tier 5, up to {@link DungeonTier#MOB_BUDGET_TIER}'s sixty. Past it the wave keeps that
+     * size and its mobs carry the floor's own strength ({@link DungeonMobEffects#scaledDamage}).
+     *
+     * <p>A wave is not a spawner crowd: it is sent at most once a minute, into a room the party is
+     * already in, and {@link #maxLive} holds it to two waves' worth. That is why it may stand above
+     * the area cap a spawner checks ({@link DungeonTier#countValue} of {@code spawnerAreaMobCap},
+     * 69 at the budget tier): the cap keeps spawners from stacking a crowd over time, and a wave is
+     * the room's own answer to a wrong guess.
      */
     public static int waveSize(int tier) {
-        return 2 * Math.max(0, tier);
+        return 2 * Math.clamp(tier, 0, DungeonTier.MOB_BUDGET_TIER);
     }
 
     /**

@@ -293,15 +293,15 @@ public final class DeepTierGameTests {
                 level,
                 spawner,
                 () -> {
-                    // Tier 30: +250% damage, and an attack rate of 2.25 where a swing can only
-                    // halve (the hurt window), so the rest, 2.25 / 2, multiplies the hit.
+                    // Tier 30: the strength curve's share, and an attack rate of 2.25 where a swing
+                    // can only halve (the hurt window), so the rest, 2.25 / 2, multiplies the hit.
                     Mob deep =
                             DungeonGameTestSuite.spawnFromSpawner(
                                     level, spawner, "minecraft:zombie", 30, null);
                     float dealt = hitOnACow(level, spawner, deep);
                     helper.assertTrue(
-                            Math.abs(dealt - 4.0F * 3.5F * 1.125F) < 1.0E-3F,
-                            "A tier 30 zombie's 4-damage hit deals 15.75, got " + dealt);
+                            Math.abs(dealt - 16.47F) < 1.0E-2F,
+                            "A tier 30 zombie's 4-damage hit deals 16.47, got " + dealt);
                     helper.assertTrue(
                             DungeonMobEffects.attackInterval(deep, 20) == 10,
                             "A tier 30 zombie swings every 10 ticks, got "
@@ -826,13 +826,25 @@ public final class DeepTierGameTests {
         Mob five = plainZombie(level, spawner, 5);
         assertMark(helper, five, Attributes.ARMOR, ARMOUR, 2.0, "tier 5 armour");
         assertMark(helper, five, Attributes.MOVEMENT_SPEED, SPEED, 0.06, "tier 5 speed");
-        assertMark(helper, five, Attributes.MAX_HEALTH, HEALTH, 0.0, "tier 5 health");
+        assertMark(
+                helper,
+                five,
+                Attributes.MAX_HEALTH,
+                HEALTH,
+                DungeonMobEffects.healthFor(5),
+                "tier 5 health");
         float fiveHits = hitOnACow(level, spawner, five);
 
         Mob ten = plainZombie(level, spawner, 10);
         assertMark(helper, ten, Attributes.ARMOR, ARMOUR, 7.0, "tier 10 armour");
         assertClose(helper, markOf(ten, Attributes.MOVEMENT_SPEED, SPEED), 0.20, "tier 10 speed");
-        assertMark(helper, ten, Attributes.MAX_HEALTH, HEALTH, 0.5, "tier 10 health");
+        assertMark(
+                helper,
+                ten,
+                Attributes.MAX_HEALTH,
+                HEALTH,
+                DungeonMobEffects.healthFor(10),
+                "tier 10 health");
         helper.assertTrue(
                 ten.getHealth() == ten.getMaxHealth(),
                 "A tier 10 mob spawns at its full, raised health: "
@@ -844,8 +856,10 @@ public final class DeepTierGameTests {
                 "A tier 10 mob carries its tier, got " + DungeonMobEffects.tierOf(ten));
         float tenHits = hitOnACow(level, spawner, ten);
         helper.assertTrue(
-                Math.abs(fiveHits - 4.0F) < 1.0E-3F && Math.abs(tenHits - 6.0F) < 1.0E-3F,
-                "A 4-damage hit must deal 4 at tier 5 and 6 at tier 10, dealt %s and %s"
+                Math.abs(fiveHits - 4.0F * (float) DungeonMobEffects.strengthShare(5)) < 1.0E-3F
+                        && Math.abs(tenHits - 4.0F * (float) DungeonMobEffects.strengthShare(10))
+                                < 1.0E-3F,
+                "A 4-damage hit must deal 4.64 at tier 5 and 6.64 at tier 10, dealt %s and %s"
                         .formatted(fiveHits, tenHits));
 
         // Vanilla's armour stops reducing a hit at 20 points (CombatRules.java:10,20). Past the
@@ -980,16 +994,16 @@ public final class DeepTierGameTests {
 
     /**
      * The per-tier numbers that are not a mob's body: spawner delays shorten by 5% of tier 5's a
-     * tier, to 75/150 ticks at tier 10 and none from tier 25, while the spawn count, mob caps and
-     * ranges keep tier 4's step to tier 5 each tier; a champion's cooldown loses 5 ticks a tier
-     * down to none; a puzzle wave keeps two mobs and one Strength level a tier; the veteran and
-     * heavyweight weigh more; armour keeps rising; and a guardian hits one more per tier and still
-     * enrages.
+     * tier, to 68/135 ticks at tier 10 and none from tier 25, while the reach a spawner needs keeps
+     * growing and its counts stop at {@link DungeonTier#MOB_BUDGET_TIER} (MobBudgetGameTests); a
+     * champion's cooldown loses 5 ticks a tier down to none; a puzzle wave keeps one Strength level
+     * a tier; the veteran and heavyweight weigh more; armour keeps rising; and a guardian hits one
+     * more per tier and still enrages.
      */
     public static void deepTierNumbersKeepGrowingPastTierFive(GameTestHelper helper) {
         DungeonTheme theme = DungeonTheme.find("cobblestone").orElseThrow();
         CompoundTag five = DungeonSpawners.spawnerTag(theme, 5, 1, RandomSource.create(47L));
-        int[][] delays = {{6, 95, 190}, {10, 75, 150}, {15, 50, 100}, {20, 25, 50}, {40, 0, 0}};
+        int[][] delays = {{6, 86, 171}, {10, 68, 135}, {15, 45, 90}, {20, 23, 45}, {40, 0, 0}};
         for (int[] row : delays) {
             CompoundTag deep =
                     DungeonSpawners.spawnerTag(theme, row[0], 1, RandomSource.create(47L));
@@ -1003,7 +1017,10 @@ public final class DeepTierGameTests {
                                     row[2],
                                     deep.getIntOr("MinSpawnDelay", -1),
                                     deep.getIntOr("MaxSpawnDelay", -1)));
-            int steps = row[0] - 5;
+            // The counts and the spawn range stop at the budget tier (MobBudgetGameTests); the
+            // reach and the delays keep growing, so a deep floor's spawners are not left waiting
+            // longer or reaching less far.
+            int steps = Math.min(row[0], DungeonTier.MOB_BUDGET_TIER) - 5;
             int[][] grown = {
                 {five.getIntOr("SpawnCount", -1) + steps, deep.getIntOr("SpawnCount", -2)},
                 {
@@ -1011,7 +1028,7 @@ public final class DeepTierGameTests {
                     deep.getIntOr("MaxNearbyEntities", -2)
                 },
                 {
-                    five.getIntOr("RequiredPlayerRange", -1) + 4 * steps,
+                    five.getIntOr("RequiredPlayerRange", -1) + 4 * (row[0] - 5),
                     deep.getIntOr("RequiredPlayerRange", -2)
                 },
                 {five.getIntOr("SpawnRange", -1) + steps, deep.getIntOr("SpawnRange", -2)}
@@ -1019,7 +1036,7 @@ public final class DeepTierGameTests {
             for (int[] pair : grown) {
                 helper.assertTrue(
                         pair[0] == pair[1],
-                        "A tier %d spawner's count, room budget and ranges keep growing: %s"
+                        "A tier %d spawner's counts follow the budget and its ranges grow: %s"
                                 .formatted(row[0], deep));
             }
         }
@@ -1033,17 +1050,19 @@ public final class DeepTierGameTests {
         }
 
         // A wave mob's Strength follows the tier over 5 like every other mob's (Thomas, 16 Nov
-        // 2026: I at tier 5, II at 10, III at 15): none at tier 4.
+        // 2026: I at tier 5, II at 10, III at 15): none at tier 4. The wave's own size stops at the
+        // budget tier (MobBudgetGameTests).
         for (int tier : new int[] {4, 5, 10, 15, 30}) {
+            int sized = 2 * Math.min(tier, DungeonTier.MOB_BUDGET_TIER);
             helper.assertTrue(
-                    PuzzleWrongAnswers.waveSize(tier) == 2 * tier
-                            && PuzzleWrongAnswers.maxLive(tier) == 4 * tier
+                    PuzzleWrongAnswers.waveSize(tier) == sized
+                            && PuzzleWrongAnswers.maxLive(tier) == 2 * sized
                             && PuzzleWrongAnswers.strength(tier) == tier / 5,
                     "A tier %d wave is %d mobs, %d live, Strength %d; got %d, %d, %d"
                             .formatted(
                                     tier,
-                                    2 * tier,
-                                    4 * tier,
+                                    sized,
+                                    2 * sized,
                                     tier / 5,
                                     PuzzleWrongAnswers.waveSize(tier),
                                     PuzzleWrongAnswers.maxLive(tier),

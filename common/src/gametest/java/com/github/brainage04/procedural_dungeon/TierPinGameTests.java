@@ -136,14 +136,14 @@ public final class TierPinGameTests {
      * armour and speed, guardian health, the room reach and the branch limits.
      */
     public static void tierNumbersHoldForTiersOneToFive(GameTestHelper helper) {
-        int[] maxNearby = {4, 8, 12, 14, 16};
+        int[] maxNearby = {5, 9, 13, 15, 17};
         int[] playerRange = {16, 20, 24, 28, 32};
         int[] spawnCount = {1, 2, 3, 4, 5};
         int[] spawnRange = {4, 5, 6, 7, 8};
-        int[] minDelay = {200, 175, 150, 125, 100};
-        int[] maxDelay = {800, 650, 500, 350, 200};
-        int[] roomCap = {8, 10, 12, 14, 16};
-        int[] areaCap = {10, 12, 14, 16, 18};
+        int[] minDelay = {180, 158, 135, 113, 90};
+        int[] maxDelay = {720, 585, 450, 315, 180};
+        int[] roomCap = {9, 11, 13, 15, 17};
+        int[] areaCap = {11, 13, 15, 17, 19};
         int[] levels = {10, 15, 20, 25, 30};
         int[] goodRolls = {1, 2, 3, 4, 5};
         int[] badRolls = {5, 4, 3, 2, 1};

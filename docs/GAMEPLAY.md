@@ -105,7 +105,7 @@ vanilla's own limits stop them:
 | Past tier 5 | Tier 6 | Tier 10 | Tier 20 | Tier 50 | Vanilla's limit |
 |---|---|---|---|---|---|
 | Undead and vex armour mark | 3 | 7 | 17 | 47 | vanilla counts 20 at most against a hit; past it a hit keeps 1/(armour - 15) |
-| Health and damage dealt | +10% | +50% | +150% | +450% | maximum health 1,024; the rest lowers the damage taken |
+| Health and damage dealt | +26% | +66% | +166% | +727% | maximum health 1,024; the rest lowers the damage taken |
 | Undead walk speed | +8.8% | +20% | +48% | +132% | movement speed 1,024 (a zombie at about tier 159,000) |
 | Chase speed (every melee mob) | x1.04 | x1.19 | x1.56 | x2.69 | |
 | Jump strength | +0.03 | +0.15 | +0.45 | +1.35 | 32 (a zombie at tier 1058) |
@@ -114,12 +114,12 @@ vanilla's own limits stop them:
 | Share of zombies and blazes with Strength, skeletons and spiders with Speed | 15% | 35% | 85% | 100% | every mob, from tier 23 |
 | Strength level | I | II | IV | X | 256 (tier 1280) |
 | Elites | 1 in 10 | 1 in 6 | every mob | every mob | every mob, from tier 15 |
-| Spawner mobs per spawn, room cap, area cap | 6, 18, 20 | 10, 26, 28 | 20, 46, 48 | 50, 106, 108 | 32,767 (spawners store shorts) |
-| Spawner delay (ticks) | 95-190 | 75-150 | 25-50 | none | none, from tier 25: a spawner spawns on every tick its caps allow |
+| Spawner mobs per spawn, room cap, area cap | 6, 19, 21 | 10, 27, 29 | 20, 47, 49 | 30, 67, 69 | 32,767 (spawners store shorts); the counts stop at tier 30, where the crowd's tick cost is measured, and every tier past it scales strength instead |
+| Spawner delay (ticks) | 86-171 | 68-135 | 22-45 | none | none, from tier 25: a spawner spawns on every tick its caps allow |
 | Champion cooldown (ticks) | 55 | 35 | none | none | none from tier 17; past it each tier adds a quarter of the champion's hit (x2 at tier 21, x9.25 at tier 50), on the hit itself, past vanilla's 2,048 attack damage; the grasping champion's pull lands the extra share as a hit |
 | Elite loot rolls | 2 | 4 | 9 | 24 | |
 
-Strength's level is the tier over 5: none below tier 5, I at 5, II at 10, III at 15. A deep spawner's activation range and spawn range also keep tier 4's step to tier 5 (4 blocks and 1 block a tier).
+Strength's level is the tier over 5: none below tier 5, I at 5, II at 10, III at 15. A deep spawner's activation range keeps tier 4's step to tier 5 (4 blocks a tier); its spawn range, spawn count and mob caps stop at tier 30 with the other counts, since vanilla scans the spawn range's box for every mob it places.
 
 From tier 3, one spawner mob in twelve is an elite: a champion of its theme with half again the health, two more armour, knockback resistance of 0.1 per tier and one of three kinds. It pays out twice the experience, and a player's kill also rolls one extra hallway loot table of its theme and tier (tier 5's past it, rolled more times as the table above lists), but only for the first three elites each spawner produces (a spawner never runs out, so the loot is capped; the count starts again when the server restarts). A kill by anything but a player, or with mob drops turned off, pays nothing extra. A mod that embeds the dungeon can choose the table with `ProceduralDungeonApi.eliteLoot`.
 
@@ -235,18 +235,20 @@ Loot tiers:
 Each tier mostly rolls its own material, with smaller chances for the neighbouring tiers.
 
 Spawner tiers (the per-spawner limit is the smaller of MaxNearbyEntities and the room's share of its cap):
-1. MaxNearbyEntities=4, MinSpawnDelay=200, MaxSpawnDelay=800, RequiredPlayerRange=16, SpawnCount=1, SpawnRange=4, room cap 8, area cap 10
-2. MaxNearbyEntities=8, MinSpawnDelay=175, MaxSpawnDelay=650, RequiredPlayerRange=20, SpawnCount=2, SpawnRange=5, room cap 10, area cap 12
-3. MaxNearbyEntities=12, MinSpawnDelay=150, MaxSpawnDelay=500, RequiredPlayerRange=24, SpawnCount=3, SpawnRange=6, room cap 12, area cap 14
-4. MaxNearbyEntities=16, MinSpawnDelay=125, MaxSpawnDelay=350, RequiredPlayerRange=28, SpawnCount=4, SpawnRange=7, room cap 14, area cap 16
-5. MaxNearbyEntities=20, MinSpawnDelay=100, MaxSpawnDelay=200, RequiredPlayerRange=32, SpawnCount=5, SpawnRange=8, room cap 16, area cap 18
+1. MaxNearbyEntities=5, MinSpawnDelay=180, MaxSpawnDelay=720, RequiredPlayerRange=16, SpawnCount=1, SpawnRange=4, room cap 9, area cap 11
+2. MaxNearbyEntities=9, MinSpawnDelay=158, MaxSpawnDelay=585, RequiredPlayerRange=20, SpawnCount=2, SpawnRange=5, room cap 11, area cap 13
+3. MaxNearbyEntities=13, MinSpawnDelay=135, MaxSpawnDelay=450, RequiredPlayerRange=24, SpawnCount=3, SpawnRange=6, room cap 13, area cap 15
+4. MaxNearbyEntities=15, MinSpawnDelay=113, MaxSpawnDelay=315, RequiredPlayerRange=28, SpawnCount=4, SpawnRange=7, room cap 15, area cap 17
+5. MaxNearbyEntities=17, MinSpawnDelay=90, MaxSpawnDelay=180, RequiredPlayerRange=32, SpawnCount=5, SpawnRange=8, room cap 17, area cap 19
 
 A room's spawners share the room's cap: each spawner's MaxNearbyEntities is the room cap divided by the number of
 spawners in the piece (a large end room has 8, a trap 2), never below 1 and never above the tier's value, so a room
 of 8 spawners fills to the room cap rather than 8 times a spawner's limit. On top of that, a dungeon spawner stops
 spawning while the monsters within 24 blocks of it plus its next batch would pass the tier's area cap, which keeps a
-large room, repeated trap pieces, and a room beside the boss from stacking into a crowd no player can clear. Ordinary
-spawners outside dungeons keep vanilla behaviour.
+large room, repeated trap pieces, and a room beside the boss from stacking into a crowd no player can clear. Every one
+of those counts stops at tier 30, where a 20-room floor was measured at a small fraction of a 20 TPS tick, and a deeper
+tier keeps that crowd and scales its mobs' health and damage instead (see the deep-tier table above). Ordinary spawners
+outside dungeons keep vanilla behaviour.
 
 # Themes
 

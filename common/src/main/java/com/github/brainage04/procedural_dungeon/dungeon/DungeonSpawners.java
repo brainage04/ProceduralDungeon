@@ -118,13 +118,14 @@ public final class DungeonSpawners {
         DungeonTier spec =
                 DungeonTier.values()[Math.clamp(tier, 1, DungeonTier.values().length) - 1];
         // A room's spawners share the room's mob cap, so a room with many spawners never fills
-        // past it.
+        // past it. Every count stops at the budget tier (DungeonTier.MOB_BUDGET_TIER): past it the
+        // floor keeps that crowd and its mobs' strength rises instead.
         int budget =
                 Math.clamp(
-                        DungeonTier.spawnerValue(tier, t -> t.spawnerRoomMobCap)
+                        DungeonTier.countValue(tier, t -> t.spawnerRoomMobCap)
                                 / Math.max(1, roomSpawners),
                         1,
-                        DungeonTier.spawnerValue(tier, t -> t.spawnerMaxNearbyEntities));
+                        DungeonTier.countValue(tier, t -> t.spawnerMaxNearbyEntities));
 
         CompoundTag nbt = new CompoundTag();
         nbt.put("components", new CompoundTag());
@@ -132,12 +133,12 @@ public final class DungeonSpawners {
         nbt.putInt(
                 "RequiredPlayerRange",
                 DungeonTier.spawnerValue(tier, t -> t.spawnerRequiredPlayerRange));
-        nbt.putInt("SpawnCount", DungeonTier.spawnerValue(tier, t -> t.spawnerSpawnCount));
+        nbt.putInt("SpawnCount", DungeonTier.countValue(tier, t -> t.spawnerSpawnCount));
         nbt.put("SpawnData", spawnData(entity, tier, theme));
         double delayScale = delayScale(tier);
         nbt.putInt("MaxSpawnDelay", (int) Math.round(spec.spawnerMaxSpawnDelay * delayScale));
         nbt.putString("id", "minecraft:mob_spawner");
-        nbt.putInt("SpawnRange", DungeonTier.spawnerValue(tier, t -> t.spawnerSpawnRange));
+        nbt.putInt("SpawnRange", DungeonTier.countValue(tier, t -> t.spawnerSpawnRange));
         nbt.putInt("Delay", 0);
         nbt.putInt("MinSpawnDelay", (int) Math.round(spec.spawnerMinSpawnDelay * delayScale));
         nbt.put("SpawnPotentials", new ListTag());
@@ -146,8 +147,10 @@ public final class DungeonSpawners {
 
     /**
      * The share of the deepest built tier's spawn delays a spawner of {@code tier} waits: {@link
-     * #DELAY_CUT_PER_DEEP_TIER} less for each tier past it, down to none at tier 25. Its spawn
-     * count, mob caps and ranges keep growing too ({@link DungeonTier#spawnerValue}).
+     * #DELAY_CUT_PER_DEEP_TIER} less for each tier past it, down to none at tier 25. Its reach
+     * keeps growing too ({@link DungeonTier#spawnerValue}); its counts and its spawn range stop at
+     * {@link DungeonTier#MOB_BUDGET_TIER}, since vanilla scans the spawn range's box for every mob
+     * it places (BaseSpawner.java:143-149).
      */
     public static double delayScale(int tier) {
         int deep = Math.max(0, tier - DungeonTier.values().length);

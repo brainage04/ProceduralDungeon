@@ -188,9 +188,10 @@ public final class ProceduralDungeonApi {
 
     /**
      * Drops everything Procedural Dungeon keeps inside {@code box}: builds (running ones stop and
-     * release their tickets), placement markers, lock, puzzle and key records, and its entities
-     * (guardians, puzzle frames) in loaded chunks. Placed blocks stay, so call this before clearing
-     * or reusing the area.
+     * release their tickets), placement markers, lock, puzzle and key records, and its entities in
+     * loaded chunks. That is every guardian, puzzle frame and mob one of its spawners made, at any
+     * tier, since each mob carries its tier tag ({@code DungeonMobEffects#apply}). Placed blocks
+     * stay, so call this before clearing or reusing the area.
      */
     public static void forget(ServerLevel level, BoundingBox box) {
         ApiDungeons.forget(level, box);
