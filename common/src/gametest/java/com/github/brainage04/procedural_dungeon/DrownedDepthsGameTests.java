@@ -217,7 +217,7 @@ public final class DrownedDepthsGameTests {
                 "themes() must list every other theme");
         ServerLevel level = helper.getLevel();
         for (int tier = ProceduralDungeonApi.MIN_TIER;
-                tier <= ProceduralDungeonApi.MAX_TIER;
+                tier <= ProceduralDungeonApi.MAX_BUILT_TIER;
                 tier++) {
             boolean planned = false;
             for (long seed = 0; seed < 4 && !planned; seed++) {
