@@ -1138,7 +1138,7 @@ public final class StagedDungeonLayoutCompiler {
                         if (box == exemptParent && contains(box, candidate)) {
                             continue;
                         }
-                        if (intersectsDeflated(box, candidate)) {
+                        if (overlapsDeflated(box, candidate)) {
                             return true;
                         }
                     }
@@ -1147,7 +1147,7 @@ public final class StagedDungeonLayoutCompiler {
             return false;
         }
 
-        private static boolean intersectsDeflated(BoundingBox occupied, BoundingBox candidate) {
+        private static boolean overlapsDeflated(BoundingBox occupied, BoundingBox candidate) {
             return occupied.minX() < candidate.maxX() + 0.75
                     && occupied.maxX() + 1.0 > candidate.minX() + 0.25
                     && occupied.minY() < candidate.maxY() + 0.75
