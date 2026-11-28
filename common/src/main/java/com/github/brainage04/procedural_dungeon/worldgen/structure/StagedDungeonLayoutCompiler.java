@@ -691,7 +691,7 @@ public final class StagedDungeonLayoutCompiler {
                                             templateManager);
                             if (!allowedBounds.containsDeflated(placement.boundingBox())
                                     || occupancy.intersectsDeflated(
-                                            placement.boundingBox(), null)) {
+                                            placement.boundingBox(), null, nodes)) {
                                 continue;
                             }
 
@@ -833,11 +833,12 @@ public final class StagedDungeonLayoutCompiler {
                             continue;
                         }
                         // Deliberate: unlike vanilla, children sit inside parents only at traps.
-                        final @Nullable BoundingBox exemptParent =
+                        final @Nullable StagedDungeonPieceSpec exemptChain =
                                 allowsContainedOverlap(sourceJigsaw, parent.element())
-                                        ? parent.boundingBox()
+                                        ? parent
                                         : null;
-                        if (occupancy.intersectsDeflated(placement.boundingBox(), exemptParent)) {
+                        if (occupancy.intersectsDeflated(
+                                placement.boundingBox(), exemptChain, nodes)) {
                             rejectedByCollision = true;
                             DungeonGenerationProfiler.recordGraphRejectedCollision();
                             DungeonGenerationProfiler.recordGraphCandidateTemplateRejectedCollision(
@@ -1123,7 +1124,9 @@ public final class StagedDungeonLayoutCompiler {
         }
 
         private boolean intersectsDeflated(
-                final BoundingBox candidate, final @Nullable BoundingBox exemptParent) {
+                final BoundingBox candidate,
+                final @Nullable StagedDungeonPieceSpec exemptChain,
+                final Map<StagedDungeonPieceSpec, PieceNode> nodes) {
             for (int bucketX = bucket(candidate.minX());
                     bucketX <= bucket(candidate.maxX());
                     bucketX++) {
@@ -1135,13 +1138,27 @@ public final class StagedDungeonLayoutCompiler {
                         continue;
                     }
                     for (BoundingBox box : nearby) {
-                        if (box == exemptParent && contains(box, candidate)) {
+                        if (contains(box, candidate) && inChain(box, exemptChain, nodes)) {
                             continue;
                         }
                         if (overlapsDeflated(box, candidate)) {
                             return true;
                         }
                     }
+                }
+            }
+            return false;
+        }
+
+        private static boolean inChain(
+                final BoundingBox box,
+                final @Nullable StagedDungeonPieceSpec start,
+                final Map<StagedDungeonPieceSpec, PieceNode> nodes) {
+            for (StagedDungeonPieceSpec piece = start;
+                    piece != null;
+                    piece = nodes.get(piece).parent()) {
+                if (piece.boundingBox() == box) {
+                    return true;
                 }
             }
             return false;
