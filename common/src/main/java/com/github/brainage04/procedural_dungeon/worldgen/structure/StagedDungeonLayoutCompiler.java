@@ -831,6 +831,7 @@ public final class StagedDungeonLayoutCompiler {
                                             candidateTemplate);
                             continue;
                         }
+                        // Deliberate: unlike vanilla, a child sits inside its parent only at a trap.
                         boolean allowContainedOverlap =
                                 allowsContainedOverlap(sourceJigsaw, parent.element());
                         if (occupancy.intersectsDeflated(
