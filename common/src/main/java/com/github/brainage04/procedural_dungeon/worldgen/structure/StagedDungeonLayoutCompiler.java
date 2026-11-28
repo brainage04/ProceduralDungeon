@@ -37,6 +37,7 @@ import net.minecraft.world.level.levelgen.structure.structures.JigsawStructure;
 import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
+import org.jetbrains.annotations.Nullable;
 
 public final class StagedDungeonLayoutCompiler {
     private static final int OCCUPANCY_BUCKET_SIZE = 32;
@@ -690,7 +691,7 @@ public final class StagedDungeonLayoutCompiler {
                                             templateManager);
                             if (!allowedBounds.containsDeflated(placement.boundingBox())
                                     || occupancy.intersectsDeflated(
-                                            placement.boundingBox(), false)) {
+                                            placement.boundingBox(), null)) {
                                 continue;
                             }
 
@@ -832,10 +833,11 @@ public final class StagedDungeonLayoutCompiler {
                             continue;
                         }
                         // Deliberate: unlike vanilla, children sit inside parents only at traps.
-                        boolean allowContainedOverlap =
-                                allowsContainedOverlap(sourceJigsaw, parent.element());
-                        if (occupancy.intersectsDeflated(
-                                placement.boundingBox(), allowContainedOverlap)) {
+                        final @Nullable BoundingBox exemptParent =
+                                allowsContainedOverlap(sourceJigsaw, parent.element())
+                                        ? parent.boundingBox()
+                                        : null;
+                        if (occupancy.intersectsDeflated(placement.boundingBox(), exemptParent)) {
                             rejectedByCollision = true;
                             DungeonGenerationProfiler.recordGraphRejectedCollision();
                             DungeonGenerationProfiler.recordGraphCandidateTemplateRejectedCollision(
@@ -1120,7 +1122,8 @@ public final class StagedDungeonLayoutCompiler {
             }
         }
 
-        private boolean intersectsDeflated(BoundingBox candidate, boolean allowContainedOverlap) {
+        private boolean intersectsDeflated(
+                final BoundingBox candidate, final @Nullable BoundingBox exemptParent) {
             for (int bucketX = bucket(candidate.minX());
                     bucketX <= bucket(candidate.maxX());
                     bucketX++) {
@@ -1132,7 +1135,7 @@ public final class StagedDungeonLayoutCompiler {
                         continue;
                     }
                     for (BoundingBox box : nearby) {
-                        if (allowContainedOverlap && contains(box, candidate)) {
+                        if (box == exemptParent && contains(box, candidate)) {
                             continue;
                         }
                         if (intersectsDeflated(box, candidate)) {
