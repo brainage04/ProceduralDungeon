@@ -65,4 +65,4 @@ jobs:
       runner: '["self-hosted","minecraft"]'
       # Each Gradle step has 20 minutes, and the full Fabric tier (~32 min of tests on 8 threads, measured by DietPd)
       # cannot finish in that, so CI runs the gate tier (96 tests).
-      gradle_task: runAllGameTests -Pgametest_tier=gate -Pgametest_heap=4G
+      gradle_task: runAllGameTests -Pgametest_tier=gate
