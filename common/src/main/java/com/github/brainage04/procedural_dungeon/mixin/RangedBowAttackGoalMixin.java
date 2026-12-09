@@ -14,13 +14,18 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** A deep skeleton waits less between arrows: the wait it sets after each shot shrinks. */
 @Mixin(RangedBowAttackGoal.class)
 public abstract class RangedBowAttackGoalMixin {
-    // The goal's own mob field is Monster-typed in vanilla and Mob-typed in NeoForge's patched game, so
-    // it cannot be shadowed for both loaders. The constructor's first parameter coerces to either.
+    // The goal's own mob field is Monster-typed in vanilla and Mob-typed in NeoForge's patched
+    // game, so it cannot be shadowed for both loaders. The constructor's first parameter coerces
+    // to either.
     @Unique private Mob proceduralDungeon$mob;
 
     @Inject(method = "<init>", at = @At("TAIL"))
     private void init$tail(
-            @Coerce Mob mob, double speedModifier, int attackIntervalMin, float attackRadius, CallbackInfo ci) {
+            @Coerce Mob mob,
+            double speedModifier,
+            int attackIntervalMin,
+            float attackRadius,
+            CallbackInfo ci) {
         this.proceduralDungeon$mob = mob;
     }
 
