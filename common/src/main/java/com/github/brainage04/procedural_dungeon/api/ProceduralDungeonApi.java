@@ -38,7 +38,7 @@ public enum ProceduralDungeonApi {
     ;
 
     /** The API version this jar implements. */
-    public static final int VERSION = 1;
+    public static final int VERSION = 2;
 
     /**
      * The lowest tier {@link DungeonRequest#tier()} accepts. There is no highest: a tier above

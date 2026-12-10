@@ -32,6 +32,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.TimeUtil;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
@@ -52,7 +53,6 @@ public enum BenchmarkDungeonCommand {
     private static final long DEFAULT_SEED = 0xBEEFL;
     private static final int MAX_DISPLAYED_PROCESSORS = 4;
     private static final double PERCENT_SCALE = 100.0;
-    private static final double NANOS_PER_MILLIS = 1_000_000.0;
 
     public static void initialize(final @NotNull CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
@@ -721,7 +721,7 @@ public enum BenchmarkDungeonCommand {
     }
 
     private static double toMillis(final long nanos) {
-        return nanos / NANOS_PER_MILLIS;
+        return (double) nanos / TimeUtil.NANOSECONDS_PER_MILLISECOND;
     }
 
     record GenerationSample(@NotNull EnumDungeonTheme theme, @NotNull EnumDungeonTier tier) {}

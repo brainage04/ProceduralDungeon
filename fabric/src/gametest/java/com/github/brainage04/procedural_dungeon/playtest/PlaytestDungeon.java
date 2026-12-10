@@ -21,6 +21,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.TimeUtil;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.food.FoodConstants;
@@ -46,7 +47,6 @@ final class PlaytestDungeon {
 
     private static final int SPACING = 1024;
     private static final int ATTEMPTS = 8;
-    private static final long NANOS_PER_MILLISECOND = 1_000_000L;
     private static final int OVERWORLD_START_Y = 20;
     private static final int OTHER_DIMENSION_START_Y = 64;
     private static final int PLAYTEST_FOOD_COUNT = 32;
@@ -172,7 +172,7 @@ final class PlaytestDungeon {
                 "Playtest: built {} ({} pieces) in {} ms",
                 build.label(),
                 layout.pieces().size(),
-                (System.nanoTime() - build.startNanos()) / NANOS_PER_MILLISECOND);
+                (System.nanoTime() - build.startNanos()) / TimeUtil.NANOSECONDS_PER_MILLISECOND);
 
         final BlockPos spawn = standingSpot(level, layout.pieces().getFirst().boundingBox());
         player.teleport(

@@ -17,7 +17,7 @@ public enum EnumDungeonTier {
     TIER_4,
     TIER_5;
 
-    private static final @NotNull int[][] LOOT_TIER_WEIGHTS = {
+    private static final int @NotNull [][] LOOT_TIER_WEIGHTS = {
         {80, 16, 4, 0, 0},
         {12, 70, 15, 3, 0},
         {3, 12, 70, 12, 3},
