@@ -37,6 +37,7 @@ import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.levelgen.RandomSupport;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.pools.SinglePoolElement;
 import net.minecraft.world.level.levelgen.structure.pools.StructurePoolElement;
@@ -48,15 +49,20 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProc
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 import net.minecraft.world.level.storage.TagValueInput;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
-public class VariantSinglePoolElement extends StructurePoolElement {
-    private static final Identifier EMPTY_POOL = Identifier.withDefaultNamespace("empty");
-    private static final Comparator<StructureTemplate.JigsawBlockInfo>
+public final class VariantSinglePoolElement extends StructurePoolElement {
+    private static final @NotNull Identifier EMPTY_POOL = Identifier.withDefaultNamespace("empty");
+    private static final int BARRIER_CLEAR_FLAGS =
+            Block.UPDATE_INVISIBLE | Block.UPDATE_SKIP_ALL_SIDEEFFECTS;
+    private static final int PLACE_BLOCK_FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
+    private static final @NotNull Comparator<StructureTemplate.JigsawBlockInfo>
             HIGHEST_SELECTION_PRIORITY_FIRST =
                     Comparator.comparingInt(StructureTemplate.JigsawBlockInfo::selectionPriority)
                             .reversed();
 
-    public static final MapCodec<VariantSinglePoolElement> CODEC =
+    public static final @NotNull MapCodec<VariantSinglePoolElement> CODEC =
             RecordCodecBuilder.mapCodec(
                     instance ->
                             instance.group(
@@ -74,28 +80,29 @@ public class VariantSinglePoolElement extends StructurePoolElement {
                                                     .forGetter(element -> element.branchLimit))
                                     .apply(instance, VariantSinglePoolElement::new));
 
-    private final SinglePoolElement delegate;
-    private final Identifier variant;
+    private final @NotNull SinglePoolElement delegate;
+    private final @NotNull Identifier variant;
     private final int spawnerTier;
     private final int branchLimit;
-    private final Map<ResourceKey<StructureTemplatePool>, ResourceKey<StructureTemplatePool>>
+    private final @NotNull Map<
+                    ResourceKey<StructureTemplatePool>, ResourceKey<StructureTemplatePool>>
             poolReplacementCache = new ConcurrentHashMap<>();
     // Geometry caches remember the template they were read from: a resource reload makes the
     // template manager load a
     // new template object, and the next lookup then reads the new geometry instead of the cached
     // one.
-    private final Map<Rotation, TemplateCache<List<StructureTemplate.JigsawBlockInfo>>>
+    private final @NotNull Map<Rotation, TemplateCache<List<StructureTemplate.JigsawBlockInfo>>>
             jigsawCache = new ConcurrentHashMap<>();
-    private final Map<Rotation, TemplateCache<BoundingBox>> boundingBoxCache =
+    private final @NotNull Map<Rotation, TemplateCache<BoundingBox>> boundingBoxCache =
             new ConcurrentHashMap<>();
-    private final Map<Rotation, TemplateCache<List<StructureTemplate.StructureBlockInfo>>>
+    private final @NotNull Map<Rotation, TemplateCache<List<StructureTemplate.StructureBlockInfo>>>
             dataMarkerCache = new ConcurrentHashMap<>();
-    private final AtomicReference<TemplateCache<List<BlockPos>>> clearanceCache =
+    private final @NotNull AtomicReference<TemplateCache<List<BlockPos>>> clearanceCache =
             new AtomicReference<>();
 
     public VariantSinglePoolElement(
-            final SinglePoolElement delegate,
-            final Identifier variant,
+            final @NotNull SinglePoolElement delegate,
+            final @NotNull Identifier variant,
             final int spawnerTier,
             final int branchLimit) {
         super(delegate.getProjection());
@@ -105,11 +112,11 @@ public class VariantSinglePoolElement extends StructurePoolElement {
         this.branchLimit = branchLimit;
     }
 
-    public Identifier templateLocation() {
+    public @NotNull Identifier templateLocation() {
         return this.delegate.getTemplateLocation();
     }
 
-    public Identifier variant() {
+    public @NotNull Identifier variant() {
         return this.variant;
     }
 
@@ -118,17 +125,18 @@ public class VariantSinglePoolElement extends StructurePoolElement {
     }
 
     @Override
-    public Vec3i getSize(
-            final StructureTemplateManager structureTemplateManager, final Rotation rotation) {
+    public @NotNull Vec3i getSize(
+            final @NotNull StructureTemplateManager structureTemplateManager,
+            final @NotNull Rotation rotation) {
         return this.delegate.getSize(structureTemplateManager, rotation);
     }
 
     @Override
-    public List<StructureTemplate.JigsawBlockInfo> getShuffledJigsawBlocks(
-            final StructureTemplateManager structureTemplateManager,
-            final BlockPos pos,
-            final Rotation rotation,
-            final RandomSource random) {
+    public @NotNull List<StructureTemplate.JigsawBlockInfo> getShuffledJigsawBlocks(
+            final @NotNull StructureTemplateManager structureTemplateManager,
+            final @NotNull BlockPos pos,
+            final @NotNull Rotation rotation,
+            final @NotNull RandomSource random) {
         return this.limitedJigsaws(
                 structureTemplateManager, pos, rotation, random, this.branchLimit);
     }
@@ -140,11 +148,11 @@ public class VariantSinglePoolElement extends StructurePoolElement {
      * element generated without a limit stays without one. Consumes the random exactly as {@link
      * #getShuffledJigsawBlocks} does.
      */
-    public List<StructureTemplate.JigsawBlockInfo> getShuffledJigsawBlocksAtTier(
-            final StructureTemplateManager structureTemplateManager,
-            final BlockPos pos,
-            final Rotation rotation,
-            final RandomSource random,
+    public @NotNull List<StructureTemplate.JigsawBlockInfo> getShuffledJigsawBlocksAtTier(
+            final @NotNull StructureTemplateManager structureTemplateManager,
+            final @NotNull BlockPos pos,
+            final @NotNull Rotation rotation,
+            final @NotNull RandomSource random,
             final int tier) {
         final int limit =
                 this.branchLimit == Integer.MAX_VALUE
@@ -153,11 +161,11 @@ public class VariantSinglePoolElement extends StructurePoolElement {
         return this.limitedJigsaws(structureTemplateManager, pos, rotation, random, limit);
     }
 
-    private List<StructureTemplate.JigsawBlockInfo> limitedJigsaws(
-            final StructureTemplateManager structureTemplateManager,
-            final BlockPos pos,
-            final Rotation rotation,
-            final RandomSource random,
+    private @NotNull List<StructureTemplate.JigsawBlockInfo> limitedJigsaws(
+            final @NotNull StructureTemplateManager structureTemplateManager,
+            final @NotNull BlockPos pos,
+            final @NotNull Rotation rotation,
+            final @NotNull RandomSource random,
             final int limit) {
         final List<StructureTemplate.JigsawBlockInfo> jigsaws =
                 this.shuffledTranslatedJigsaws(structureTemplateManager, pos, rotation, random);
@@ -173,7 +181,7 @@ public class VariantSinglePoolElement extends StructurePoolElement {
         final List<StructureTemplate.JigsawBlockInfo> limited = new ArrayList<>(jigsaws.size());
         int branches = 0;
         int keptExpandable = 0;
-        for (StructureTemplate.JigsawBlockInfo info : jigsaws) {
+        for (final StructureTemplate.JigsawBlockInfo info : jigsaws) {
             if (!isExpandable(info) || branches++ < limit) {
                 limited.add(info);
                 if (isExpandable(info)) {
@@ -190,11 +198,11 @@ public class VariantSinglePoolElement extends StructurePoolElement {
         return limited;
     }
 
-    private List<StructureTemplate.JigsawBlockInfo> shuffledTranslatedJigsaws(
-            final StructureTemplateManager structureTemplateManager,
-            final BlockPos pos,
-            final Rotation rotation,
-            final RandomSource random) {
+    private @NotNull List<StructureTemplate.JigsawBlockInfo> shuffledTranslatedJigsaws(
+            final @NotNull StructureTemplateManager structureTemplateManager,
+            final @NotNull BlockPos pos,
+            final @NotNull Rotation rotation,
+            final @NotNull RandomSource random) {
         final List<StructureTemplate.JigsawBlockInfo> base =
                 this.cachedJigsaws(structureTemplateManager, rotation);
         final List<StructureTemplate.JigsawBlockInfo> translated =
@@ -204,8 +212,9 @@ public class VariantSinglePoolElement extends StructurePoolElement {
         return translated;
     }
 
-    private List<StructureTemplate.JigsawBlockInfo> cachedJigsaws(
-            final StructureTemplateManager structureTemplateManager, final Rotation rotation) {
+    private @NotNull List<StructureTemplate.JigsawBlockInfo> cachedJigsaws(
+            final @NotNull StructureTemplateManager structureTemplateManager,
+            final @NotNull Rotation rotation) {
         final StructureTemplate template =
                 structureTemplateManager.getOrCreate(this.delegate.getTemplateLocation());
         final TemplateCache<List<StructureTemplate.JigsawBlockInfo>> cached =
@@ -246,19 +255,21 @@ public class VariantSinglePoolElement extends StructurePoolElement {
         return jigsaws;
     }
 
-    private static ArrayList<StructureTemplate.JigsawBlockInfo> translateJigsaws(
-            final List<StructureTemplate.JigsawBlockInfo> jigsaws, final BlockPos offset) {
+    private static @NotNull ArrayList<StructureTemplate.JigsawBlockInfo> translateJigsaws(
+            final @NotNull List<StructureTemplate.JigsawBlockInfo> jigsaws,
+            final @NotNull BlockPos offset) {
         final ArrayList<StructureTemplate.JigsawBlockInfo> translated =
                 new ArrayList<>(jigsaws.size());
-        for (StructureTemplate.JigsawBlockInfo jigsaw : jigsaws) {
+        for (final StructureTemplate.JigsawBlockInfo jigsaw : jigsaws) {
             translated.add(jigsaw.withInfo(jigsaw.pos().offset(offset), jigsaw.state()));
         }
         return translated;
     }
 
-    private static int countExpandable(final List<StructureTemplate.JigsawBlockInfo> jigsaws) {
+    private static int countExpandable(
+            final @NotNull List<StructureTemplate.JigsawBlockInfo> jigsaws) {
         int expandable = 0;
-        for (StructureTemplate.JigsawBlockInfo jigsaw : jigsaws) {
+        for (final StructureTemplate.JigsawBlockInfo jigsaw : jigsaws) {
             if (isExpandable(jigsaw)) {
                 expandable++;
             }
@@ -266,12 +277,12 @@ public class VariantSinglePoolElement extends StructurePoolElement {
         return expandable;
     }
 
-    private static boolean isExpandable(final StructureTemplate.JigsawBlockInfo info) {
+    private static boolean isExpandable(final StructureTemplate.@NotNull JigsawBlockInfo info) {
         return !info.pool().identifier().equals(EMPTY_POOL);
     }
 
-    private StructureTemplate.JigsawBlockInfo replacePool(
-            final StructureTemplate.JigsawBlockInfo info) {
+    private StructureTemplate.@NotNull JigsawBlockInfo replacePool(
+            final StructureTemplate.@NotNull JigsawBlockInfo info) {
         final ResourceKey<StructureTemplatePool> pool = info.pool();
         final ResourceKey<StructureTemplatePool> replacement =
                 this.poolReplacementCache.computeIfAbsent(pool, this::replacementPool);
@@ -290,8 +301,8 @@ public class VariantSinglePoolElement extends StructurePoolElement {
                 info.selectionPriority());
     }
 
-    private ResourceKey<StructureTemplatePool> replacementPool(
-            final ResourceKey<StructureTemplatePool> pool) {
+    private @NotNull ResourceKey<StructureTemplatePool> replacementPool(
+            final @NotNull ResourceKey<StructureTemplatePool> pool) {
         final Identifier replacement =
                 DungeonJigsawPoolReplacements.getReplacement(
                         pool.identifier(), this.variant, this.spawnerTier);
@@ -303,10 +314,10 @@ public class VariantSinglePoolElement extends StructurePoolElement {
     }
 
     @Override
-    public BoundingBox getBoundingBox(
-            final StructureTemplateManager structureTemplateManager,
-            final BlockPos pos,
-            final Rotation rotation) {
+    public @NotNull BoundingBox getBoundingBox(
+            final @NotNull StructureTemplateManager structureTemplateManager,
+            final @NotNull BlockPos pos,
+            final @NotNull Rotation rotation) {
         final StructureTemplate template =
                 structureTemplateManager.getOrCreate(this.delegate.getTemplateLocation());
         TemplateCache<BoundingBox> cached = this.boundingBoxCache.get(rotation);
@@ -327,16 +338,16 @@ public class VariantSinglePoolElement extends StructurePoolElement {
 
     @Override
     public boolean place(
-            final StructureTemplateManager structureTemplateManager,
-            final WorldGenLevel world,
-            final StructureManager structureAccessor,
-            final ChunkGenerator chunkGenerator,
-            final BlockPos pos,
-            final BlockPos pivot,
-            final Rotation rotation,
-            final BoundingBox box,
-            final RandomSource random,
-            final LiquidSettings liquidSettings,
+            final @NotNull StructureTemplateManager structureTemplateManager,
+            final @NotNull WorldGenLevel world,
+            final @NotNull StructureManager structureAccessor,
+            final @NotNull ChunkGenerator chunkGenerator,
+            final @NotNull BlockPos pos,
+            final @NotNull BlockPos pivot,
+            final @NotNull Rotation rotation,
+            final @NotNull BoundingBox box,
+            final @NotNull RandomSource random,
+            final @NotNull LiquidSettings liquidSettings,
             final boolean keepJigsaws) {
         final BoundingBox boundingBox =
                 this.getBoundingBox(structureTemplateManager, pos, rotation);
@@ -417,15 +428,15 @@ public class VariantSinglePoolElement extends StructurePoolElement {
      * a replay of the same dungeon rolls the same loot again.
      */
     private static void assignLootSeeds(
-            final WorldGenLevel world,
-            final StructureTemplate template,
-            final Rotation rotation,
-            final BlockPos pos,
-            final BoundingBox box,
+            final @NotNull WorldGenLevel world,
+            final @NotNull StructureTemplate template,
+            final @NotNull Rotation rotation,
+            final @NotNull BlockPos pos,
+            final @NotNull BoundingBox box,
             final int tier) {
         final StructurePlaceSettings settings = new StructurePlaceSettings().setRotation(rotation);
-        for (StructureTemplate.Palette palette : template.palettes) {
-            for (StructureTemplate.StructureBlockInfo block : palette.blocks()) {
+        for (final StructureTemplate.Palette palette : template.palettes) {
+            for (final StructureTemplate.StructureBlockInfo block : palette.blocks()) {
                 if (block.nbt() == null || !block.nbt().contains("LootTable")) {
                     continue;
                 }
@@ -451,11 +462,9 @@ public class VariantSinglePoolElement extends StructurePoolElement {
      * The loot seed of a container at {@code pos}: a mix of the level seed and the position that is
      * distinct for every position, so two chests never share the seed that decides their loot.
      */
-    private static long lootSeed(final long levelSeed, final BlockPos pos) {
-        long mixed = levelSeed ^ (pos.asLong() * 0x9E3779B97F4A7C15L);
-        mixed = (mixed ^ (mixed >>> 30)) * 0xBF58476D1CE4E5B9L;
-        mixed = (mixed ^ (mixed >>> 27)) * 0x94D049BB133111EBL;
-        return mixed ^ (mixed >>> 31);
+    private static long lootSeed(final long levelSeed, final @NotNull BlockPos pos) {
+        return RandomSupport.mixStafford13(
+                levelSeed ^ (pos.asLong() * RandomSupport.GOLDEN_RATIO_64));
     }
 
     /**
@@ -473,11 +482,11 @@ public class VariantSinglePoolElement extends StructurePoolElement {
      * rock in a room buried in stone, and the water or lava of an aquifer in one carved into it.
      */
     private void placeGuardians(
-            final StructureTemplateManager structureTemplateManager,
-            final WorldGenLevel world,
-            final BlockPos pos,
-            final Rotation rotation,
-            final BoundingBox box) {
+            final @NotNull StructureTemplateManager structureTemplateManager,
+            final @NotNull WorldGenLevel world,
+            final @NotNull BlockPos pos,
+            final @NotNull Rotation rotation,
+            final @NotNull BoundingBox box) {
         final StructureTemplate template =
                 structureTemplateManager.getOrCreate(this.delegate.getTemplateLocation());
         final StructurePlaceSettings settings = new StructurePlaceSettings().setRotation(rotation);
@@ -536,17 +545,17 @@ public class VariantSinglePoolElement extends StructurePoolElement {
      * entities loaded first, so a replay can find the tagged spawns it already made.
      */
     public boolean spawnsEntitiesIn(
-            final StructureTemplateManager structureTemplateManager,
-            final BlockPos pos,
-            final Rotation rotation,
-            final BoundingBox box) {
+            final @NotNull StructureTemplateManager structureTemplateManager,
+            final @NotNull BlockPos pos,
+            final @NotNull Rotation rotation,
+            final @NotNull BoundingBox box) {
         final StructureTemplate template =
                 structureTemplateManager.getOrCreate(this.delegate.getTemplateLocation());
         if (!template.entityInfoList.isEmpty()) {
             return true;
         }
         final StructurePlaceSettings settings = new StructurePlaceSettings().setRotation(rotation);
-        for (StructureTemplate.StructureBlockInfo marker :
+        for (final StructureTemplate.StructureBlockInfo marker :
                 this.getDataMarkerBlocks(structureTemplateManager, template, pos, rotation)) {
             final BlockPos markerPos =
                     StructureTemplate.calculateRelativePosition(settings, marker.pos()).offset(pos);
@@ -563,16 +572,16 @@ public class VariantSinglePoolElement extends StructurePoolElement {
     }
 
     private boolean placeFast(
-            final StructureTemplateManager structureTemplateManager,
-            final WorldGenLevel world,
-            final StructureManager structureAccessor,
-            final ChunkGenerator chunkGenerator,
-            final BlockPos pos,
-            final BlockPos pivot,
-            final Rotation rotation,
-            final BoundingBox box,
-            final RandomSource random,
-            final LiquidSettings liquidSettings,
+            final @NotNull StructureTemplateManager structureTemplateManager,
+            final @NotNull WorldGenLevel world,
+            final @NotNull StructureManager structureAccessor,
+            final @NotNull ChunkGenerator chunkGenerator,
+            final @NotNull BlockPos pos,
+            final @NotNull BlockPos pivot,
+            final @NotNull Rotation rotation,
+            final @NotNull BoundingBox box,
+            final @NotNull RandomSource random,
+            final @NotNull LiquidSettings liquidSettings,
             final boolean keepJigsaws) {
         final Identifier template = this.delegate.getTemplateLocation();
         if (!DungeonPuzzleRooms.isPuzzle(template)
@@ -612,16 +621,16 @@ public class VariantSinglePoolElement extends StructurePoolElement {
     }
 
     private boolean placeBlocks(
-            final StructureTemplateManager structureTemplateManager,
-            final WorldGenLevel world,
-            final StructureManager structureAccessor,
-            final ChunkGenerator chunkGenerator,
-            final BlockPos pos,
-            final BlockPos pivot,
-            final Rotation rotation,
-            final BoundingBox box,
-            final RandomSource random,
-            final LiquidSettings liquidSettings,
+            final @NotNull StructureTemplateManager structureTemplateManager,
+            final @NotNull WorldGenLevel world,
+            final @NotNull StructureManager structureAccessor,
+            final @NotNull ChunkGenerator chunkGenerator,
+            final @NotNull BlockPos pos,
+            final @NotNull BlockPos pivot,
+            final @NotNull Rotation rotation,
+            final @NotNull BoundingBox box,
+            final @NotNull RandomSource random,
+            final @NotNull LiquidSettings liquidSettings,
             final boolean keepJigsaws) {
         final StructureTemplate template =
                 structureTemplateManager.getOrCreate(this.delegate.getTemplateLocation());
@@ -666,11 +675,11 @@ public class VariantSinglePoolElement extends StructurePoolElement {
         return true;
     }
 
-    private List<StructureTemplate.StructureBlockInfo> getDataMarkerBlocks(
-            final StructureTemplateManager structureTemplateManager,
-            final StructureTemplate template,
-            final BlockPos pos,
-            final Rotation rotation) {
+    private @NotNull List<StructureTemplate.StructureBlockInfo> getDataMarkerBlocks(
+            final @NotNull StructureTemplateManager structureTemplateManager,
+            final @NotNull StructureTemplate template,
+            final @NotNull BlockPos pos,
+            final @NotNull Rotation rotation) {
         if (template.palettes.size() == 1) {
             TemplateCache<List<StructureTemplate.StructureBlockInfo>> cached =
                     this.dataMarkerCache.get(rotation);
@@ -695,7 +704,7 @@ public class VariantSinglePoolElement extends StructurePoolElement {
      * The template air cells in front of interactive blocks, read once per template: a resource
      * reload replaces the template object, and the next placement then reads the new cells.
      */
-    private List<BlockPos> clearanceCells(final StructureTemplate template) {
+    private @NotNull List<BlockPos> clearanceCells(final @NotNull StructureTemplate template) {
         TemplateCache<List<BlockPos>> cached = this.clearanceCache.get();
         if (cached == null || cached.template() != template) {
             cached =
@@ -712,12 +721,12 @@ public class VariantSinglePoolElement extends StructurePoolElement {
      * settings}' box are dropped first, so a piece placed one chunk at a time processes each block
      * once instead of once per chunk.
      */
-    private static List<StructureTemplate.StructureBlockInfo> processBlockInfos(
-            final WorldGenLevel world,
-            final BlockPos pos,
-            final BlockPos pivot,
-            final StructurePlaceSettings settings,
-            final List<StructureTemplate.StructureBlockInfo> blocks,
+    private static @NotNull List<StructureTemplate.StructureBlockInfo> processBlockInfos(
+            final @NotNull WorldGenLevel world,
+            final @NotNull BlockPos pos,
+            final @NotNull BlockPos pivot,
+            final @NotNull StructurePlaceSettings settings,
+            final @NotNull List<StructureTemplate.StructureBlockInfo> blocks,
             final int spawnerTier) {
         final List<StructureProcessor> processors = settings.getProcessors();
         final BoundingBox clip = settings.getBoundingBox();
@@ -733,7 +742,7 @@ public class VariantSinglePoolElement extends StructurePoolElement {
         final ArrayList<StructureTemplate.StructureBlockInfo> originalBlocks =
                 new ArrayList<>(blocks.size());
         List<StructureTemplate.StructureBlockInfo> processedBlocks = new ArrayList<>(blocks.size());
-        for (StructureTemplate.StructureBlockInfo original : blocks) {
+        for (final StructureTemplate.StructureBlockInfo original : blocks) {
             final BlockPos transformedPos =
                     StructureTemplate.calculateRelativePosition(settings, original.pos())
                             .offset(pos);
@@ -747,7 +756,7 @@ public class VariantSinglePoolElement extends StructurePoolElement {
             }
             StructureTemplate.StructureBlockInfo current =
                     new StructureTemplate.StructureBlockInfo(transformedPos, original.state(), nbt);
-            for (StructureProcessor processor : processors) {
+            for (final StructureProcessor processor : processors) {
                 if (current == null) {
                     break;
                 }
@@ -761,7 +770,7 @@ public class VariantSinglePoolElement extends StructurePoolElement {
             }
         }
 
-        for (StructureProcessor processor : processors) {
+        for (final StructureProcessor processor : processors) {
             processedBlocks =
                     processor.finalizeProcessing(
                             world, pos, pivot, originalBlocks, processedBlocks, settings);
@@ -774,9 +783,10 @@ public class VariantSinglePoolElement extends StructurePoolElement {
      * from the whole template so every spawner of a room gets the same budget, even when the room
      * is placed chunk by chunk.
      */
-    private static int spawnerMarkers(final List<StructureTemplate.StructureBlockInfo> blocks) {
+    private static int spawnerMarkers(
+            final @NotNull List<StructureTemplate.StructureBlockInfo> blocks) {
         int count = 0;
-        for (StructureTemplate.StructureBlockInfo block : blocks) {
+        for (final StructureTemplate.StructureBlockInfo block : blocks) {
             if (FusedDungeonProcessor.isSpawnerMarker(block.state(), block.nbt())) {
                 count++;
             }
@@ -785,14 +795,14 @@ public class VariantSinglePoolElement extends StructurePoolElement {
     }
 
     private static void placeProcessedBlocks(
-            final WorldGenLevel world,
-            final StructurePlaceSettings settings,
-            final List<StructureTemplate.StructureBlockInfo> blocks,
-            final BoundingBox boundingBox,
-            final RandomSource random,
-            final ProblemReporter.ScopedCollector problems) {
+            final @NotNull WorldGenLevel world,
+            final @NotNull StructurePlaceSettings settings,
+            final @NotNull List<StructureTemplate.StructureBlockInfo> blocks,
+            final @Nullable BoundingBox boundingBox,
+            final @NotNull RandomSource random,
+            final ProblemReporter.@NotNull ScopedCollector problems) {
         ArrayList<BlockPos> nbtPositions = null;
-        for (StructureTemplate.StructureBlockInfo blockInfo : blocks) {
+        for (final StructureTemplate.StructureBlockInfo blockInfo : blocks) {
             nbtPositions =
                     placeProcessedBlock(
                             world,
@@ -806,14 +816,14 @@ public class VariantSinglePoolElement extends StructurePoolElement {
         markBlockEntitiesChanged(world, nbtPositions);
     }
 
-    private static ArrayList<BlockPos> placeProcessedBlock(
-            final WorldGenLevel world,
-            final StructurePlaceSettings settings,
-            final StructureTemplate.StructureBlockInfo blockInfo,
-            final BoundingBox boundingBox,
-            final RandomSource random,
-            final ProblemReporter.ScopedCollector problems,
-            ArrayList<BlockPos> nbtPositions) {
+    private static @Nullable ArrayList<BlockPos> placeProcessedBlock(
+            final @NotNull WorldGenLevel world,
+            final @NotNull StructurePlaceSettings settings,
+            final StructureTemplate.@NotNull StructureBlockInfo blockInfo,
+            final @Nullable BoundingBox boundingBox,
+            final @NotNull RandomSource random,
+            final ProblemReporter.@NotNull ScopedCollector problems,
+            final @Nullable ArrayList<BlockPos> nbtPositions) {
         final BlockPos blockPos = blockInfo.pos();
         if (boundingBox != null && !boundingBox.isInside(blockPos)) {
             return nbtPositions;
@@ -823,19 +833,18 @@ public class VariantSinglePoolElement extends StructurePoolElement {
                 blockInfo.state().mirror(settings.getMirror()).rotate(settings.getRotation());
         final CompoundTag nbt = blockInfo.nbt();
         if (nbt != null) {
-            world.setBlock(blockPos, Blocks.BARRIER.defaultBlockState(), 820);
+            world.setBlock(blockPos, Blocks.BARRIER.defaultBlockState(), BARRIER_CLEAR_FLAGS);
         }
-        if (!world.setBlock(blockPos, state, 18) || nbt == null) {
+        if (!world.setBlock(blockPos, state, PLACE_BLOCK_FLAGS) || nbt == null) {
             return nbtPositions;
         }
 
-        if (nbtPositions == null) {
-            nbtPositions = new ArrayList<>();
-        }
-        nbtPositions.add(blockPos);
+        final ArrayList<BlockPos> updatedPositions =
+                nbtPositions == null ? new ArrayList<>() : nbtPositions;
+        updatedPositions.add(blockPos);
         final BlockEntity blockEntity = world.getBlockEntity(blockPos);
         if (blockEntity == null) {
-            return nbtPositions;
+            return updatedPositions;
         }
         if (!SharedConstants.DEBUG_STRUCTURE_EDIT_MODE
                 && blockEntity instanceof RandomizableContainer) {
@@ -847,15 +856,15 @@ public class VariantSinglePoolElement extends StructurePoolElement {
         blockEntity.loadWithComponents(
                 TagValueInput.create(
                         problems.forChild(blockEntity.problemPath()), world.registryAccess(), nbt));
-        return nbtPositions;
+        return updatedPositions;
     }
 
     private static void markBlockEntitiesChanged(
-            final WorldGenLevel world, final List<BlockPos> nbtPositions) {
+            final @NotNull WorldGenLevel world, final @Nullable List<BlockPos> nbtPositions) {
         if (nbtPositions == null) {
             return;
         }
-        for (BlockPos blockPos : nbtPositions) {
+        for (final BlockPos blockPos : nbtPositions) {
             final BlockEntity blockEntity = world.getBlockEntity(blockPos);
             if (blockEntity != null) {
                 blockEntity.setChanged();
@@ -864,25 +873,27 @@ public class VariantSinglePoolElement extends StructurePoolElement {
     }
 
     private static boolean canUseFastPlacement(
-            final StructureTemplate template, final StructurePlaceSettings settings) {
+            final @NotNull StructureTemplate template,
+            final @NotNull StructurePlaceSettings settings) {
         return settings.getKnownShape()
                 && !settings.shouldApplyWaterlogging()
                 && (settings.isIgnoreEntities() || template.entityInfoList.isEmpty());
     }
 
     @Override
-    public StructurePoolElement setProjection(final StructureTemplatePool.Projection projection) {
+    public @NotNull StructurePoolElement setProjection(
+            final StructureTemplatePool.@NotNull Projection projection) {
         this.delegate.setProjection(projection);
         return super.setProjection(projection);
     }
 
     @Override
-    public StructurePoolElementType<?> getType() {
+    public @NotNull StructurePoolElementType<?> getType() {
         return ModStructurePoolElementTypes.variantSinglePoolElement;
     }
 
     @Override
-    public String toString() {
+    public @NotNull String toString() {
         return "VariantSingle["
                 + this.delegate
                 + " -> "
@@ -892,5 +903,5 @@ public class VariantSinglePoolElement extends StructurePoolElement {
                 + "]";
     }
 
-    private record TemplateCache<T>(StructureTemplate template, T value) {}
+    private record TemplateCache<T>(@NotNull StructureTemplate template, @NotNull T value) {}
 }

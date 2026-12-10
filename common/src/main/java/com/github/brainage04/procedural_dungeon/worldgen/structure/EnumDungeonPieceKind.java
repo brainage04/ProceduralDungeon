@@ -4,6 +4,7 @@ import com.github.brainage04.procedural_dungeon.ProceduralDungeon;
 import java.util.Set;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.levelgen.structure.pools.StructurePoolElement;
+import org.jetbrains.annotations.NotNull;
 
 /**
  * What a placed piece is, read from its template under {@code procedural_dungeon:dungeon/}. A
@@ -34,19 +35,19 @@ public enum EnumDungeonPieceKind {
     BOSS_KEY_VAULT(true, EnumBranchRole.SECONDARY),
     OTHER(false, EnumBranchRole.SECONDARY);
 
-    private static final String PREFIX = "dungeon/";
+    private static final @NotNull String PREFIX = "dungeon/";
 
     /** The smiths' and the enchanter's templates under {@code hallway/room/}. */
-    private static final Set<String> WORKSHOPS =
+    private static final @NotNull Set<String> WORKSHOPS =
             Set.of("armorsmith", "toolsmith", "weaponsmith", "enchanter");
 
     /** The sizes the plain corridors, hallway ends and loot rooms come in. */
-    private static final Set<String> SIZES = Set.of("small", "medium", "large");
+    private static final @NotNull Set<String> SIZES = Set.of("small", "medium", "large");
 
     private final boolean room;
-    private final EnumBranchRole branchRole;
+    private final @NotNull EnumBranchRole branchRole;
 
-    EnumDungeonPieceKind(final boolean room, final EnumBranchRole branchRole) {
+    EnumDungeonPieceKind(final boolean room, final @NotNull EnumBranchRole branchRole) {
         this.room = room;
         this.branchRole = branchRole;
     }
@@ -75,7 +76,7 @@ public enum EnumDungeonPieceKind {
     }
 
     /** The kind of a pool element; {@link #OTHER} for one without a dungeon template. */
-    public static EnumDungeonPieceKind of(final StructurePoolElement element) {
+    public static @NotNull EnumDungeonPieceKind of(final @NotNull StructurePoolElement element) {
         return element instanceof VariantSinglePoolElement variant
                 ? of(variant.templateLocation())
                 : OTHER;
@@ -86,7 +87,7 @@ public enum EnumDungeonPieceKind {
      * #OTHER} for a template of another namespace or one outside the known families (the entrances
      * are such templates).
      */
-    public static EnumDungeonPieceKind of(final Identifier template) {
+    public static @NotNull EnumDungeonPieceKind of(final @NotNull Identifier template) {
         String path = template.getPath();
         if (!template.getNamespace().equals(ProceduralDungeon.MOD_ID) || !path.startsWith(PREFIX)) {
             return OTHER;
@@ -136,12 +137,12 @@ public enum EnumDungeonPieceKind {
     }
 
     /** Whether {@code path} is {@code family} followed by one of the {@link #SIZES}. */
-    private static boolean sized(final String path, final String family) {
+    private static boolean sized(final @NotNull String path, final @NotNull String family) {
         return path.startsWith(family) && SIZES.contains(path.substring(family.length()));
     }
 
     /** Whether {@code name} is a workshop template, plain or one of its tier variants. */
-    private static boolean workshop(final String name) {
+    private static boolean workshop(final @NotNull String name) {
         final int slash = name.indexOf('/');
         return WORKSHOPS.contains(slash < 0 ? name : name.substring(0, slash));
     }
@@ -152,9 +153,9 @@ public enum EnumDungeonPieceKind {
         PRIMARY(1, 2, 2, 3, 4),
         SECONDARY(1, 1, 2, 2, 3);
 
-        private final int[] limits;
+        private final int @NotNull [] limits;
 
-        EnumBranchRole(final int... limits) {
+        EnumBranchRole(final int @NotNull ... limits) {
             this.limits = limits;
         }
 

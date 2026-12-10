@@ -17,28 +17,30 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
+import org.jetbrains.annotations.NotNull;
 
 /**
  * Consistency check of staged jobs after a crash: every (piece, chunk) part before the cursor has
  * its marker, no PD-spawned entity exists twice, and every planned lock matches a closed, locked
  * door. Loads chunks synchronously, so it is a development and soak-test tool.
  */
-public final class StagedDungeonVerifier {
-    private StagedDungeonVerifier() {}
+public enum StagedDungeonVerifier {
+    ;
 
-    public static List<Report> verifyAll(final ServerLevel level) {
+    public static @NotNull List<Report> verifyAll(final @NotNull ServerLevel level) {
         final StagedDungeonSaveData data = StagedDungeonGenerationManager.existingData(level);
         if (data == null) {
             return List.of();
         }
         final List<Report> reports = new ArrayList<>();
-        for (StagedDungeonJob job : List.copyOf(data.jobList())) {
+        for (final StagedDungeonJob job : List.copyOf(data.jobList())) {
             reports.add(verify(level, job));
         }
         return reports;
     }
 
-    static Report verify(final ServerLevel level, final StagedDungeonJob job) {
+    static @NotNull Report verify(
+            final @NotNull ServerLevel level, final @NotNull StagedDungeonJob job) {
         final int placedPieces =
                 job.state() == EnumJobState.COMPLETE ? job.pieces.size() : job.cursor();
         int checkedParts = 0;
@@ -62,7 +64,7 @@ public final class StagedDungeonVerifier {
 
         final String jobTag = StagedPlacementContext.JOB_TAG + job.id;
         final Map<String, Integer> spawns = new HashMap<>();
-        for (Entity entity :
+        for (final Entity entity :
                 level.getEntities(
                         (Entity) null,
                         AABB.of(job.bounds),
@@ -82,7 +84,7 @@ public final class StagedDungeonVerifier {
         final int duplicateEntities = spawns.values().stream().mapToInt(count -> count - 1).sum();
 
         int lockMismatches = 0;
-        for (DungeonLockPlan.Door door : job.lockPlan.doors()) {
+        for (final DungeonLockPlan.Door door : job.lockPlan.doors()) {
             if (door.lock().isEmpty()
                     || !placedBefore(job, BlockPos.of(door.pos()), placedPieces)) {
                 continue;
@@ -109,7 +111,9 @@ public final class StagedDungeonVerifier {
     }
 
     private static boolean placedBefore(
-            final StagedDungeonJob job, final BlockPos pos, final int placedPieces) {
+            final @NotNull StagedDungeonJob job,
+            final @NotNull BlockPos pos,
+            final int placedPieces) {
         for (int index = 0; index < placedPieces; index++) {
             if (job.pieces.get(index).boundingBox().isInside(pos)) {
                 return true;
@@ -124,8 +128,8 @@ public final class StagedDungeonVerifier {
      * @param spawnedEntities distinct (piece, marker) entities found
      */
     public record Report(
-            UUID job,
-            EnumJobState state,
+            @NotNull UUID job,
+            @NotNull EnumJobState state,
             int placedPieces,
             int checkedParts,
             int missingMarkers,
@@ -140,7 +144,7 @@ public final class StagedDungeonVerifier {
         }
 
         @Override
-        public String toString() {
+        public @NotNull String toString() {
             return "%s %s %s: %d pieces, %d parts, %d missing markers (%d skipped), %d entities, %d duplicates, %d lock mismatches"
                     .formatted(
                             this.ok() ? "OK" : "FAIL",

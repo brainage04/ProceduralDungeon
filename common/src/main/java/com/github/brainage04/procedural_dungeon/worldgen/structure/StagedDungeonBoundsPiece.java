@@ -10,33 +10,36 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
+import org.jetbrains.annotations.NotNull;
 
 /**
  * The box of one staged dungeon piece, kept in the structure start so terrain adaptation shapes the
  * ground around every room instead of one box around the whole layout. It places nothing; the
  * staged generation job builds the piece.
  */
-public class StagedDungeonBoundsPiece extends StructurePiece {
-    public StagedDungeonBoundsPiece(final BoundingBox boundingBox) {
+public final class StagedDungeonBoundsPiece extends StructurePiece {
+    public StagedDungeonBoundsPiece(final @NotNull BoundingBox boundingBox) {
         super(ModStructureTypes.stagedDungeonBounds, 0, boundingBox);
     }
 
     public StagedDungeonBoundsPiece(
-            final StructurePieceSerializationContext context, final CompoundTag tag) {
+            final @NotNull StructurePieceSerializationContext context,
+            final @NotNull CompoundTag tag) {
         super(ModStructureTypes.stagedDungeonBounds, tag);
     }
 
     @Override
     protected void addAdditionalSaveData(
-            final StructurePieceSerializationContext context, final CompoundTag tag) {}
+            final @NotNull StructurePieceSerializationContext context,
+            final @NotNull CompoundTag tag) {}
 
     @Override
     public void postProcess(
-            final WorldGenLevel world,
-            final StructureManager structureManager,
-            final ChunkGenerator chunkGenerator,
-            final RandomSource random,
-            final BoundingBox box,
-            final ChunkPos chunkPos,
-            final BlockPos pivot) {}
+            final @NotNull WorldGenLevel world,
+            final @NotNull StructureManager structureManager,
+            final @NotNull ChunkGenerator chunkGenerator,
+            final @NotNull RandomSource random,
+            final @NotNull BoundingBox box,
+            final @NotNull ChunkPos chunkPos,
+            final @NotNull BlockPos pivot) {}
 }

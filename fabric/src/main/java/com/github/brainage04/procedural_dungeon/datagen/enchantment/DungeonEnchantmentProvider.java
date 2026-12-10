@@ -8,20 +8,22 @@ import net.fabricmc.fabric.api.datagen.v1.provider.FabricDynamicRegistryProvider
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.enchantment.Enchantment;
+import org.jetbrains.annotations.NotNull;
 
 /**
  * Writes the entries {@link DungeonEnchantments#bootstrap} and {@link DungeonDamageTypes#bootstrap}
  * add to the datagen registries.
  */
-public class DungeonEnchantmentProvider extends FabricDynamicRegistryProvider {
+public final class DungeonEnchantmentProvider extends FabricDynamicRegistryProvider {
     public DungeonEnchantmentProvider(
-            final FabricPackOutput output,
-            final CompletableFuture<HolderLookup.Provider> registriesFuture) {
+            final @NotNull FabricPackOutput output,
+            final @NotNull CompletableFuture<HolderLookup.Provider> registriesFuture) {
         super(output, registriesFuture);
     }
 
     @Override
-    protected void configure(final HolderLookup.Provider registries, final Entries entries) {
+    protected void configure(
+            final HolderLookup.@NotNull Provider registries, final @NotNull Entries entries) {
         final HolderLookup.RegistryLookup<Enchantment> enchantments =
                 registries.lookupOrThrow(Registries.ENCHANTMENT);
         DungeonEnchantments.all().forEach(key -> entries.add(enchantments.getOrThrow(key)));
@@ -32,7 +34,7 @@ public class DungeonEnchantmentProvider extends FabricDynamicRegistryProvider {
     }
 
     @Override
-    public String getName() {
+    public @NotNull String getName() {
         return "Procedural Dungeon Enchantments";
     }
 }

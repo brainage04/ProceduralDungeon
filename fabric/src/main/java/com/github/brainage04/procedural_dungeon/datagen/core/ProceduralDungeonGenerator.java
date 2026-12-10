@@ -32,9 +32,11 @@ import net.minecraft.nbt.NbtIo;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorList;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
-public class ProceduralDungeonGenerator extends FabricDynamicRegistryProvider {
-    public static final List<String> BASE_STRUCTURES =
+public final class ProceduralDungeonGenerator extends FabricDynamicRegistryProvider {
+    public static final @NotNull List<String> BASE_STRUCTURES =
             List.of(
                     "dungeon/start",
                     "dungeon/hallway/small",
@@ -57,14 +59,14 @@ public class ProceduralDungeonGenerator extends FabricDynamicRegistryProvider {
                     "dungeon/hallway/trap/lava",
                     "dungeon/hallway/trap/negative_potions",
                     "dungeon/hallway/trap/spawners");
-    private static final Map<String, TemplateCapabilities> TEMPLATE_CAPABILITIES =
+    private static final @NotNull Map<String, TemplateCapabilities> TEMPLATE_CAPABILITIES =
             BASE_STRUCTURES.stream()
                     .collect(
                             Collectors.toUnmodifiableMap(
                                     structure -> structure,
                                     ProceduralDungeonGenerator::readTemplateCapabilities));
 
-    private static final List<String> TIERED_LOOT_TABLES =
+    private static final @NotNull List<String> TIERED_LOOT_TABLES =
             List.of(
                     "starter_loot",
                     "hallway_end",
@@ -82,13 +84,13 @@ public class ProceduralDungeonGenerator extends FabricDynamicRegistryProvider {
                     "trial_spawner/ominous");
 
     public ProceduralDungeonGenerator(
-            final FabricPackOutput output,
-            final CompletableFuture<HolderLookup.Provider> registriesFuture) {
+            final @NotNull FabricPackOutput output,
+            final @NotNull CompletableFuture<HolderLookup.Provider> registriesFuture) {
         super(output, registriesFuture);
     }
 
-    private static Map<Identifier, Identifier> createLootTableReplacements(
-            final EnumDungeonTheme theme, final EnumDungeonTier tier) {
+    private static @NotNull Map<Identifier, Identifier> createLootTableReplacements(
+            final @NotNull EnumDungeonTheme theme, final @NotNull EnumDungeonTier tier) {
         return TIERED_LOOT_TABLES.stream()
                 .collect(
                         Collectors.toUnmodifiableMap(
@@ -98,20 +100,22 @@ public class ProceduralDungeonGenerator extends FabricDynamicRegistryProvider {
                                                 table, theme, tier)));
     }
 
-    private static StructureProcessorList create(final List<StructureProcessor> rules) {
+    private static @NotNull StructureProcessorList create(
+            final @NotNull List<StructureProcessor> rules) {
         return new StructureProcessorList(rules);
     }
 
-    private static Optional<Identifier> optionalIdentifier(final String id) {
+    private static @NotNull Optional<Identifier> optionalIdentifier(final @Nullable String id) {
         return id == null ? Optional.empty() : Optional.of(Identifier.parse(id));
     }
 
     @Override
-    protected void configure(final HolderLookup.Provider registries, final Entries entries) {
+    protected void configure(
+            final HolderLookup.@NotNull Provider registries, final @NotNull Entries entries) {
         final Set<String> generatedKeys = new HashSet<>();
         final Map<String, TemplateList> templateLists = new HashMap<>();
-        for (EnumDungeonTheme theme : EnumDungeonTheme.values()) {
-            for (EnumDungeonTier tier : EnumDungeonTier.values()) {
+        for (final EnumDungeonTheme theme : EnumDungeonTheme.values()) {
+            for (final EnumDungeonTier tier : EnumDungeonTier.values()) {
                 final String key = RegistryKeyUtils.getKeyString(theme, tier);
                 addProcessorList(
                         entries,
@@ -121,7 +125,7 @@ public class ProceduralDungeonGenerator extends FabricDynamicRegistryProvider {
                 // Every template keeps its lists, also the lava trap, which no pool offers any
                 // more (owner, 5 Nov 2026): dungeons saved before name its lists, and vanilla drops
                 // a pending piece whose list is missing (see addLegacyProcessorLists).
-                for (String structure : BASE_STRUCTURES) {
+                for (final String structure : BASE_STRUCTURES) {
                     final TemplateCapabilities capabilities = TEMPLATE_CAPABILITIES.get(structure);
                     final String templateKey =
                             templateListKey(theme, tier.tier, structure, capabilities);
@@ -140,7 +144,9 @@ public class ProceduralDungeonGenerator extends FabricDynamicRegistryProvider {
 
     /** The theme, tier and template a template's processor list is built for. */
     private record TemplateList(
-            EnumDungeonTheme theme, EnumDungeonTier tier, TemplateCapabilities capabilities) {}
+            @NotNull EnumDungeonTheme theme,
+            @NotNull EnumDungeonTier tier,
+            @NotNull TemplateCapabilities capabilities) {}
 
     /**
      * Keeps the processor-list ids of earlier releases resolvable. Saved structure pieces and
@@ -156,14 +162,15 @@ public class ProceduralDungeonGenerator extends FabricDynamicRegistryProvider {
      * loot, a tier the users disagree on stops datagen.
      */
     private static void addLegacyProcessorLists(
-            final Entries entries,
-            final Set<String> generatedKeys,
-            final Map<String, TemplateList> templateLists) {
+            final @NotNull Entries entries,
+            final @NotNull Set<String> generatedKeys,
+            final @NotNull Map<String, TemplateList> templateLists) {
         final JsonObject legacy =
                 DungeonSpecLoader.load("legacy_processor_lists.json", Path.of("").toAbsolutePath());
-        for (Map.Entry<String, JsonElement> entry : legacy.getAsJsonObject("ids").entrySet()) {
+        for (final Map.Entry<String, JsonElement> entry :
+                legacy.getAsJsonObject("ids").entrySet()) {
             final List<TemplateList> users = new ArrayList<>();
-            for (JsonElement key : entry.getValue().getAsJsonArray()) {
+            for (final JsonElement key : entry.getValue().getAsJsonArray()) {
                 final TemplateList user = templateLists.get(key.getAsString());
                 if (user == null) {
                     throw new IllegalStateException(
@@ -183,7 +190,7 @@ public class ProceduralDungeonGenerator extends FabricDynamicRegistryProvider {
             boolean spawnerMarkers = false;
             boolean smoothStone = false;
             EnumDungeonTier lootTier = null;
-            for (TemplateList user : users) {
+            for (final TemplateList user : users) {
                 final TemplateCapabilities capabilities = user.capabilities();
                 if (user.theme() != first.theme()
                         || (capabilities.hasLootNbt()
@@ -213,10 +220,10 @@ public class ProceduralDungeonGenerator extends FabricDynamicRegistryProvider {
         }
     }
 
-    private static StructureProcessorList createFusedProcessorList(
-            final EnumDungeonTier tier,
-            final EnumDungeonTheme theme,
-            final TemplateCapabilities capabilities) {
+    private static @NotNull StructureProcessorList createFusedProcessorList(
+            final @NotNull EnumDungeonTier tier,
+            final @NotNull EnumDungeonTheme theme,
+            final @NotNull TemplateCapabilities capabilities) {
         return create(
                 theme,
                 List.of(
@@ -259,8 +266,8 @@ public class ProceduralDungeonGenerator extends FabricDynamicRegistryProvider {
      * {@code rules} for a piece of {@code theme}, after the flood of a flooded theme: the flood
      * comes first, so the fused processor never drops a cell the flood fills.
      */
-    private static StructureProcessorList create(
-            final EnumDungeonTheme theme, final List<StructureProcessor> rules) {
+    private static @NotNull StructureProcessorList create(
+            final @NotNull EnumDungeonTheme theme, final @NotNull List<StructureProcessor> rules) {
         if (!theme.flooded) {
             return create(rules);
         }
@@ -276,8 +283,9 @@ public class ProceduralDungeonGenerator extends FabricDynamicRegistryProvider {
      * opts in, so the puzzle rooms' stepping stones keep the smooth stone the parkour square is
      * built on. The lava itself is untouched.
      */
-    private static List<FusedDungeonProcessor.FusedRule> smoothStoneRules(
-            final EnumDungeonTheme theme, final TemplateCapabilities capabilities) {
+    private static @NotNull List<FusedDungeonProcessor.FusedRule> smoothStoneRules(
+            final @NotNull EnumDungeonTheme theme,
+            final @NotNull TemplateCapabilities capabilities) {
         if (!capabilities.themesSmoothStone()) {
             return List.of();
         }
@@ -288,9 +296,9 @@ public class ProceduralDungeonGenerator extends FabricDynamicRegistryProvider {
                         Identifier.parse(theme.shapeReplacements.fallback())));
     }
 
-    private static List<FusedDungeonProcessor.FusedRule> fusedRules(
-            final List<EnumDungeonTheme.ProcessorRuleSpec> rules,
-            final TemplateCapabilities capabilities) {
+    private static @NotNull List<FusedDungeonProcessor.FusedRule> fusedRules(
+            final @NotNull List<EnumDungeonTheme.ProcessorRuleSpec> rules,
+            final @NotNull TemplateCapabilities capabilities) {
         return matchingRules(rules, capabilities).stream()
                 .map(
                         rule ->
@@ -301,8 +309,8 @@ public class ProceduralDungeonGenerator extends FabricDynamicRegistryProvider {
                 .toList();
     }
 
-    private static FusedDungeonProcessor.ShapeReplacements fusedShapes(
-            final EnumDungeonTheme theme) {
+    private static FusedDungeonProcessor.@NotNull ShapeReplacements fusedShapes(
+            final @NotNull EnumDungeonTheme theme) {
         final EnumDungeonTheme.ShapeReplacementSpec replacements = theme.shapeReplacements;
         return new FusedDungeonProcessor.ShapeReplacements(
                 Identifier.parse(replacements.fallback()),
@@ -312,10 +320,10 @@ public class ProceduralDungeonGenerator extends FabricDynamicRegistryProvider {
     }
 
     private static void addProcessorList(
-            final Entries entries,
-            final Set<String> generatedKeys,
-            final String key,
-            final StructureProcessorList structureProcessorList) {
+            final @NotNull Entries entries,
+            final @NotNull Set<String> generatedKeys,
+            final @NotNull String key,
+            final @NotNull StructureProcessorList structureProcessorList) {
         if (generatedKeys.add(key)) {
             entries.add(
                     RegistryKeyUtils.create(Registries.PROCESSOR_LIST, key),
@@ -324,8 +332,10 @@ public class ProceduralDungeonGenerator extends FabricDynamicRegistryProvider {
     }
 
     /** The processor list of {@code structure}'s pool elements in {@code theme}'s tier. */
-    public static String templateProcessorKey(
-            final String structure, final EnumDungeonTheme theme, final int tier) {
+    public static @NotNull String templateProcessorKey(
+            final @NotNull String structure,
+            final @NotNull EnumDungeonTheme theme,
+            final int tier) {
         final TemplateCapabilities capabilities = TEMPLATE_CAPABILITIES.get(structure);
         if (capabilities == null) {
             throw new IllegalArgumentException("Unknown base structure: " + structure);
@@ -339,11 +349,11 @@ public class ProceduralDungeonGenerator extends FabricDynamicRegistryProvider {
      * a rule change keeps the id that saved pieces name. Only templates with loot depend on the
      * tier, so the others share one list across the tiers.
      */
-    private static String templateListKey(
-            final EnumDungeonTheme theme,
+    private static @NotNull String templateListKey(
+            final @NotNull EnumDungeonTheme theme,
             final int tier,
-            final String structure,
-            final TemplateCapabilities capabilities) {
+            final @NotNull String structure,
+            final @NotNull TemplateCapabilities capabilities) {
         final String template = structure.substring("dungeon/".length());
         return capabilities.hasLootNbt()
                 ? "dungeon/profile/%s/tier_%d/%s"
@@ -351,13 +361,14 @@ public class ProceduralDungeonGenerator extends FabricDynamicRegistryProvider {
                 : "dungeon/profile/%s/%s".formatted(theme.getSerializedName(), template);
     }
 
-    private static List<EnumDungeonTheme.ProcessorRuleSpec> matchingRules(
-            final List<EnumDungeonTheme.ProcessorRuleSpec> rules,
-            final TemplateCapabilities capabilities) {
+    private static @NotNull List<EnumDungeonTheme.ProcessorRuleSpec> matchingRules(
+            final @NotNull List<EnumDungeonTheme.ProcessorRuleSpec> rules,
+            final @NotNull TemplateCapabilities capabilities) {
         return rules.stream().filter(rule -> capabilities.hasBlock(rule.input())).toList();
     }
 
-    private static TemplateCapabilities readTemplateCapabilities(final String structure) {
+    private static @NotNull TemplateCapabilities readTemplateCapabilities(
+            final @NotNull String structure) {
         final String resource = "data/procedural_dungeon/structure/%s.nbt".formatted(structure);
         final InputStream input =
                 ProceduralDungeonGenerator.class.getClassLoader().getResourceAsStream(resource);
@@ -419,33 +430,34 @@ public class ProceduralDungeonGenerator extends FabricDynamicRegistryProvider {
         }
     }
 
-    private static boolean isSpawnerMarker(final String blockId, final CompoundTag nbt) {
+    private static boolean isSpawnerMarker(
+            final @Nullable String blockId, final @NotNull CompoundTag nbt) {
         return blockId != null
                 && blockId.equals("minecraft:spawner")
                 && FusedDungeonProcessor.isSpawnerMarkerNbt(nbt);
     }
 
-    private static boolean isRelevantNbtBlock(final String blockId) {
+    private static boolean isRelevantNbtBlock(final @Nullable String blockId) {
         return blockId != null
                 && !blockId.equals("minecraft:jigsaw")
                 && !blockId.equals("minecraft:structure_block");
     }
 
     @Override
-    public String getName() {
+    public @NotNull String getName() {
         return "Procedural Dungeon Generator";
     }
 
     private record TemplateCapabilities(
-            Set<String> paletteBlocks,
+            @NotNull Set<String> paletteBlocks,
             boolean hasLootNbt,
             boolean hasSpawnerMarkers,
             boolean themesSmoothStone) {
-        private static TemplateCapabilities full() {
+        private static @NotNull TemplateCapabilities full() {
             return new TemplateCapabilities(Set.of(), true, false, false);
         }
 
-        private boolean hasBlock(final String id) {
+        private boolean hasBlock(final @NotNull String id) {
             return this.paletteBlocks.isEmpty() || this.paletteBlocks.contains(id);
         }
     }

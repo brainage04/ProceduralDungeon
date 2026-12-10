@@ -7,22 +7,23 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.pools.StructurePoolElement;
+import org.jetbrains.annotations.NotNull;
 
 public record StagedDungeonPieceSpec(
-        StructurePoolElement element,
-        BlockPos position,
-        Rotation rotation,
-        BoundingBox boundingBox,
+        @NotNull StructurePoolElement element,
+        @NotNull BlockPos position,
+        @NotNull Rotation rotation,
+        @NotNull BoundingBox boundingBox,
         int groundLevelDelta,
         boolean startPiece) {
-    private static final Codec<Rotation> ROTATION_CODEC =
+    private static final @NotNull Codec<Rotation> ROTATION_CODEC =
             Rotation.CODEC.withAlternative(Codec.STRING.xmap(Rotation::valueOf, Rotation::name));
 
     /**
      * Encodes pool elements, so it needs registry ops (SavedData and structure pieces provide
      * them).
      */
-    public static final Codec<StagedDungeonPieceSpec> CODEC =
+    public static final @NotNull Codec<StagedDungeonPieceSpec> CODEC =
             RecordCodecBuilder.create(
                     instance ->
                             instance.group(
@@ -79,16 +80,16 @@ public record StagedDungeonPieceSpec(
                                                             startPiece)));
 
     public StagedDungeonPieceSpec(
-            final StructurePoolElement element,
-            final BlockPos position,
-            final Rotation rotation,
-            final BoundingBox boundingBox,
+            final @NotNull StructurePoolElement element,
+            final @NotNull BlockPos position,
+            final @NotNull Rotation rotation,
+            final @NotNull BoundingBox boundingBox,
             final int groundLevelDelta) {
         this(element, position, rotation, boundingBox, groundLevelDelta, false);
     }
 
     /** The same piece moved by the given offset. */
-    public StagedDungeonPieceSpec moved(final int dx, final int dy, final int dz) {
+    public @NotNull StagedDungeonPieceSpec moved(final int dx, final int dy, final int dz) {
         return new StagedDungeonPieceSpec(
                 this.element,
                 this.position.offset(dx, dy, dz),

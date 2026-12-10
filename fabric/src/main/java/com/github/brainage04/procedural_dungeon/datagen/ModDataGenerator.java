@@ -15,10 +15,11 @@ import net.fabricmc.fabric.api.datagen.v1.DataGeneratorEntrypoint;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataGenerator;
 import net.minecraft.core.RegistrySetBuilder;
 import net.minecraft.core.registries.Registries;
+import org.jetbrains.annotations.NotNull;
 
-public class ModDataGenerator implements DataGeneratorEntrypoint {
+public final class ModDataGenerator implements DataGeneratorEntrypoint {
     @Override
-    public void onInitializeDataGenerator(final FabricDataGenerator gen) {
+    public void onInitializeDataGenerator(final @NotNull FabricDataGenerator gen) {
         final FabricDataGenerator.Pack pack = gen.createPack();
 
         pack.addProvider(DungeonLootTableProvider::new);
@@ -42,7 +43,7 @@ public class ModDataGenerator implements DataGeneratorEntrypoint {
     }
 
     @Override
-    public void buildRegistry(final RegistrySetBuilder registryBuilder) {
+    public void buildRegistry(final @NotNull RegistrySetBuilder registryBuilder) {
         registryBuilder.add(Registries.DAMAGE_TYPE, DungeonDamageTypes::bootstrap);
         registryBuilder.add(Registries.ENCHANTMENT, DungeonEnchantments::bootstrap);
     }

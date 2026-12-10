@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.SectionPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -34,6 +35,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.storage.loot.LootTable;
+import org.jetbrains.annotations.NotNull;
 
 /**
  * Puzzle rooms: optional dead-end rooms whose reward chest holds vanilla rarities found nowhere
@@ -45,16 +47,16 @@ import net.minecraft.world.level.storage.loot.LootTable;
  * <p>Pieces are placed without block updates, so {@link #finishPlacement} settles the room's
  * redstone afterwards.
  */
-public final class DungeonPuzzleRooms {
-    public static final String LOOT_TABLE = "puzzle_room";
+public enum DungeonPuzzleRooms {
+    ;
+
+    public static final @NotNull String LOOT_TABLE = "puzzle_room";
 
     /**
      * Data marker for an item frame holding an arrow at the given rotation, hanging on the block to
      * the marker's south (in template coordinates), e.g. {@code procedural_dungeon:puzzle_frame/3}.
      */
-    public static final String FRAME_MARKER = ProceduralDungeon.MOD_ID + ":puzzle_frame/";
-
-    private DungeonPuzzleRooms() {}
+    public static final @NotNull String FRAME_MARKER = ProceduralDungeon.MOD_ID + ":puzzle_frame/";
 
     public enum EnumPuzzle {
         FRAMES("frames"),
@@ -66,14 +68,14 @@ public final class DungeonPuzzleRooms {
         STEALTH("stealth"),
         PARKOUR("parkour");
 
-        private final String id;
+        private final @NotNull String id;
 
-        EnumPuzzle(final String id) {
+        EnumPuzzle(final @NotNull String id) {
             this.id = id;
         }
 
         /** The room's template at the first tier, the one every earlier dungeon pin used. */
-        public Identifier template() {
+        public @NotNull Identifier template() {
             return this.template(1);
         }
 
@@ -83,7 +85,7 @@ public final class DungeonPuzzleRooms {
          * room's controls and its clue grow with the tier, so a floor-1 room and a floor-5 room are
          * different rooms rather than one room offered everywhere.
          */
-        public Identifier template(final int tier) {
+        public @NotNull Identifier template(final int tier) {
             if (tier < 1 || tier > TIERS) {
                 throw new IllegalArgumentException("Puzzle tier must be 1-" + TIERS + ": " + tier);
             }
@@ -91,13 +93,13 @@ public final class DungeonPuzzleRooms {
         }
 
         /** The path of this room's template at {@code tier}, without the namespace. */
-        public String templatePath(final int tier) {
+        public @NotNull String templatePath(final int tier) {
             final String family = "dungeon/hallway/room/puzzle/" + this.id;
             return tier == 1 ? family : family + "/tier_" + tier;
         }
 
         /** The room name used for theme room weights. */
-        public String roomName() {
+        public @NotNull String roomName() {
             return "puzzle_" + this.id;
         }
     }
@@ -110,12 +112,12 @@ public final class DungeonPuzzleRooms {
      * room's own stone button, so placement can find it by its block alone, and it is not a wooden
      * button, which an arrow would press.
      */
-    public static final Block SUBMIT_BUTTON = Blocks.POLISHED_BLACKSTONE_BUTTON;
+    public static final @NotNull Block SUBMIT_BUTTON = Blocks.POLISHED_BLACKSTONE_BUTTON;
 
     /** The tier of {@code template}, or 0 when it is not a puzzle room. */
-    public static int tierOf(final Identifier template) {
+    public static int tierOf(final @NotNull Identifier template) {
         final String path = template.getPath();
-        for (EnumPuzzle puzzle : EnumPuzzle.values()) {
+        for (final EnumPuzzle puzzle : EnumPuzzle.values()) {
             for (int tier = 1; tier <= TIERS; tier++) {
                 if (puzzle.templatePath(tier).equals(path)) {
                     return tier;
@@ -126,7 +128,7 @@ public final class DungeonPuzzleRooms {
     }
 
     /** Whether {@code template} is a puzzle room at any tier. */
-    public static boolean isPuzzle(final Identifier template) {
+    public static boolean isPuzzle(final @NotNull Identifier template) {
         return tierOf(template) > 0;
     }
 
@@ -136,11 +138,11 @@ public final class DungeonPuzzleRooms {
      *
      * @return the frame, already added to the level
      */
-    public static ItemFrame hangFrame(
-            final ServerLevel level,
-            final BlockPos pos,
-            final Rotation rotation,
-            final String metadata) {
+    public static @NotNull ItemFrame hangFrame(
+            final @NotNull ServerLevel level,
+            final @NotNull BlockPos pos,
+            final @NotNull Rotation rotation,
+            final @NotNull String metadata) {
         final int itemRotation = Integer.parseInt(metadata.substring(FRAME_MARKER.length()));
         level.setBlock(pos, Blocks.CAVE_AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
         final ItemFrame frame = new ItemFrame(level, pos, rotation.rotate(Direction.NORTH));
@@ -154,7 +156,8 @@ public final class DungeonPuzzleRooms {
      * Settles the redstone of a freshly placed puzzle room inside {@code box}, locks its reward
      * chest and protects the room until the puzzle is solved.
      */
-    public static void finishPlacement(final ServerLevel level, final BoundingBox box) {
+    public static void finishPlacement(
+            final @NotNull ServerLevel level, final @NotNull BoundingBox box) {
         finishPlacement(level, box, 0, "");
     }
 
@@ -164,11 +167,14 @@ public final class DungeonPuzzleRooms {
      * room recorded with tier 0 or a theme that names no dungeon theme never sends a wave.
      */
     public static void finishPlacement(
-            final ServerLevel level, final BoundingBox box, final int tier, final String theme) {
+            final @NotNull ServerLevel level,
+            final @NotNull BoundingBox box,
+            final int tier,
+            final @NotNull String theme) {
         final List<BlockPos> components = new ArrayList<>();
         final List<BlockPos> chests = new ArrayList<>();
         BlockPos submit = null;
-        for (BlockPos pos :
+        for (final BlockPos pos :
                 BlockPos.betweenClosed(
                         box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
             final BlockState state = level.getBlockState(pos);
@@ -197,18 +203,18 @@ public final class DungeonPuzzleRooms {
         // component read its
         // inputs. Torches and repeaters that change schedule ticks, so the circuit settles over the
         // next few ticks.
-        for (BlockPos pos : components) {
+        for (final BlockPos pos : components) {
             final BlockState state = level.getBlockState(pos);
             final BlockState shaped = Block.updateFromNeighbourShapes(state, level, pos);
             if (shaped != state) {
                 level.setBlock(pos, shaped, Block.UPDATE_CLIENTS);
             }
         }
-        for (BlockPos pos : components) {
+        for (final BlockPos pos : components) {
             level.neighborChanged(pos, level.getBlockState(pos).getBlock(), null);
         }
 
-        for (BlockPos chest : chests) {
+        for (final BlockPos chest : chests) {
             if (isPuzzleChest(level, chest) && mechanismRepeater(level, chest, true).isPresent()) {
                 DungeonLockManager.lockPuzzleChest(level, chest);
                 // The mechanism and its walls must not be mined while the chest is shut.
@@ -218,7 +224,8 @@ public final class DungeonPuzzleRooms {
     }
 
     /** Whether the mechanism under the puzzle chest at {@code chest} is powered. */
-    public static boolean isSolved(final ServerLevel level, final BlockPos chest) {
+    public static boolean isSolved(
+            final @NotNull ServerLevel level, final @NotNull BlockPos chest) {
         return isSolved(level, chest, true);
     }
 
@@ -229,7 +236,8 @@ public final class DungeonPuzzleRooms {
      * cell across a chunk edge would hold that chunk loaded for ever. Must run on the server
      * thread, as {@code ServerChunkCache.getChunkNow} answers null off it.
      */
-    public static boolean isSolvedIfLoaded(final ServerLevel level, final BlockPos chest) {
+    public static boolean isSolvedIfLoaded(
+            final @NotNull ServerLevel level, final @NotNull BlockPos chest) {
         return mechanismSolved(level, chest).orElse(false);
     }
 
@@ -239,9 +247,10 @@ public final class DungeonPuzzleRooms {
      * #isSolvedIfLoaded}). A caller that judges an answer must tell "not solved" from "not known":
      * reading an unloaded mechanism as unsolved would fail a right answer.
      */
-    public static Optional<Boolean> mechanismSolved(final ServerLevel level, final BlockPos chest) {
+    public static @NotNull Optional<Boolean> mechanismSolved(
+            final @NotNull ServerLevel level, final @NotNull BlockPos chest) {
         final BlockPos signal = chest.below();
-        for (Direction direction : Direction.Plane.HORIZONTAL) {
+        for (final Direction direction : Direction.Plane.HORIZONTAL) {
             final BlockPos pos = signal.relative(direction);
             final Optional<BlockState> state = blockState(level, pos, false);
             if (state.isEmpty()) {
@@ -258,7 +267,7 @@ public final class DungeonPuzzleRooms {
     }
 
     private static boolean isSolved(
-            final ServerLevel level, final BlockPos chest, final boolean load) {
+            final @NotNull ServerLevel level, final @NotNull BlockPos chest, final boolean load) {
         return mechanismRepeater(level, chest, load)
                 .flatMap(pos -> blockState(level, pos, load))
                 .map(state -> state.getValue(RepeaterBlock.POWERED))
@@ -272,21 +281,24 @@ public final class DungeonPuzzleRooms {
      * {@code TicketType.UNKNOWN} (ServerChunkCache.java:235); {@code getChunkNow} returns the
      * loaded chunk or null and adds no ticket (ServerChunkCache.java:175).
      */
-    private static Optional<BlockState> blockState(
-            final ServerLevel level, final BlockPos pos, final boolean load) {
+    private static @NotNull Optional<BlockState> blockState(
+            final @NotNull ServerLevel level, final @NotNull BlockPos pos, final boolean load) {
         if (load) {
             return Optional.of(level.getBlockState(pos));
         }
         final LevelChunk chunk =
-                level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
+                level.getChunkSource()
+                        .getChunkNow(
+                                SectionPos.blockToSectionCoord(pos.getX()),
+                                SectionPos.blockToSectionCoord(pos.getZ()));
         return chunk == null ? Optional.empty() : Optional.of(chunk.getBlockState(pos));
     }
 
     /** The repeater that outputs into the block under {@code chest}. */
-    private static Optional<BlockPos> mechanismRepeater(
-            final ServerLevel level, final BlockPos chest, final boolean load) {
+    private static @NotNull Optional<BlockPos> mechanismRepeater(
+            final @NotNull ServerLevel level, final @NotNull BlockPos chest, final boolean load) {
         final BlockPos signal = chest.below();
-        for (Direction direction : Direction.Plane.HORIZONTAL) {
+        for (final Direction direction : Direction.Plane.HORIZONTAL) {
             final BlockPos pos = signal.relative(direction);
             final Optional<BlockState> state = blockState(level, pos, load);
             if (state.isEmpty()) {
@@ -303,7 +315,8 @@ public final class DungeonPuzzleRooms {
         return Optional.empty();
     }
 
-    private static boolean isPuzzleChest(final ServerLevel level, final BlockPos pos) {
+    private static boolean isPuzzleChest(
+            final @NotNull ServerLevel level, final @NotNull BlockPos pos) {
         if (!(level.getBlockEntity(pos) instanceof RandomizableContainer container)) {
             return false;
         }
@@ -313,7 +326,7 @@ public final class DungeonPuzzleRooms {
                 && lootTable.identifier().getPath().startsWith(LOOT_TABLE);
     }
 
-    private static boolean isRedstone(final BlockState state) {
+    private static boolean isRedstone(final @NotNull BlockState state) {
         final Block block = state.getBlock();
         return block instanceof RedstoneWireBlock
                 || block instanceof DiodeBlock

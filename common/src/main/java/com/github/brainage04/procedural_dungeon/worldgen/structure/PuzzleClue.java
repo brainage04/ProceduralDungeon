@@ -5,6 +5,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.Random;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * A puzzle room's clue and answer, as machine-readable statements over its lanes.
@@ -27,15 +29,17 @@ import java.util.Random;
  * procedural_dungeon:puzzle_clue/<clause>} and {@code procedural_dungeon:puzzle_domain/<size>}.
  * Only datagen and tests read them.
  */
-public final class PuzzleClue {
+public enum PuzzleClue {
+    ;
+
     /** Marker prefix of one lane's answer. */
-    public static final String ANSWER_MARKER = "procedural_dungeon:puzzle_answer/";
+    public static final @NotNull String ANSWER_MARKER = "procedural_dungeon:puzzle_answer/";
 
     /** Marker prefix of one clause of a room's clue. */
-    public static final String CLUE_MARKER = "procedural_dungeon:puzzle_clue/";
+    public static final @NotNull String CLUE_MARKER = "procedural_dungeon:puzzle_clue/";
 
     /** Marker prefix of the number of distinct answers a lane takes (2, or 4 for arrows). */
-    public static final String DOMAIN_MARKER = "procedural_dungeon:puzzle_domain/";
+    public static final @NotNull String DOMAIN_MARKER = "procedural_dungeon:puzzle_domain/";
 
     /** What a clause states about its lanes. */
     public enum EnumKind {
@@ -58,8 +62,16 @@ public final class PuzzleClue {
      * @param c the third lane, or -1 when unused
      * @param value the pinned answer of an {@link EnumKind#ANCHOR}, or -1
      */
-    public record Clause(EnumKind kind, int a, int b, int c, int value) {
-        public boolean holds(final int[] answers) {
+    public record Clause(@NotNull EnumKind kind, int a, int b, int c, int value) {
+        private static final int MAX_LANES_PER_CLAUSE = 3;
+        private static final int ENCODED_PART_COUNT = 5;
+        private static final int PART_KIND = 0;
+        private static final int PART_FIRST_LANE = 1;
+        private static final int PART_SECOND_LANE = 2;
+        private static final int PART_THIRD_LANE = 3;
+        private static final int PART_VALUE = 4;
+
+        public boolean holds(final int @NotNull [] answers) {
             return switch (this.kind) {
                 case SAME -> answers[this.a] == answers[this.b];
                 case DIFFER -> answers[this.a] != answers[this.b];
@@ -73,8 +85,8 @@ public final class PuzzleClue {
         }
 
         /** The lane indexes this clause names, in order. */
-        public List<Integer> lanes() {
-            final List<Integer> lanes = new ArrayList<>(3);
+        public @NotNull List<Integer> lanes() {
+            final List<Integer> lanes = new ArrayList<>(MAX_LANES_PER_CLAUSE);
             lanes.add(this.a);
             if (this.b >= 0) {
                 lanes.add(this.b);
@@ -86,7 +98,7 @@ public final class PuzzleClue {
         }
 
         /** This clause as marker text, e.g. {@code same/0/2/-1/-1}. */
-        public String encode() {
+        public @NotNull String encode() {
             return this.kind.name().toLowerCase(Locale.ROOT)
                     + "/"
                     + this.a
@@ -99,47 +111,45 @@ public final class PuzzleClue {
         }
 
         /** The clause {@code text} states, or empty when it is not a clause marker. */
-        public static Optional<Clause> decode(final String text) {
+        public static @NotNull Optional<Clause> decode(final @NotNull String text) {
             final String[] parts = text.split("/");
-            if (parts.length != 5) {
+            if (parts.length != ENCODED_PART_COUNT) {
                 return Optional.empty();
             }
             try {
-                final EnumKind kind = EnumKind.valueOf(parts[0].toUpperCase(Locale.ROOT));
+                final EnumKind kind = EnumKind.valueOf(parts[PART_KIND].toUpperCase(Locale.ROOT));
                 return Optional.of(
                         new Clause(
                                 kind,
-                                Integer.parseInt(parts[1]),
-                                Integer.parseInt(parts[2]),
-                                Integer.parseInt(parts[3]),
-                                Integer.parseInt(parts[4])));
+                                Integer.parseInt(parts[PART_FIRST_LANE]),
+                                Integer.parseInt(parts[PART_SECOND_LANE]),
+                                Integer.parseInt(parts[PART_THIRD_LANE]),
+                                Integer.parseInt(parts[PART_VALUE])));
             } catch (IllegalArgumentException notAClause) {
                 return Optional.empty();
             }
         }
 
-        static Clause same(final int a, final int b) {
+        static @NotNull Clause same(final int a, final int b) {
             return new Clause(EnumKind.SAME, a, b, -1, -1);
         }
 
-        static Clause differ(final int a, final int b) {
+        static @NotNull Clause differ(final int a, final int b) {
             return new Clause(EnumKind.DIFFER, a, b, -1, -1);
         }
 
-        static Clause oneOf3(final int a, final int b, final int c) {
+        static @NotNull Clause oneOf3(final int a, final int b, final int c) {
             return new Clause(EnumKind.ONE_OF3, a, b, c, -1);
         }
 
-        static Clause anchor(final int a, final int value) {
+        static @NotNull Clause anchor(final int a, final int value) {
             return new Clause(EnumKind.ANCHOR, a, -1, -1, value);
         }
     }
 
-    private PuzzleClue() {}
-
     /** Every answer of {@code lanes} lanes over {@code domain} values that satisfies the clue. */
-    public static List<int[]> solutions(
-            final List<Clause> clue, final int lanes, final int domain) {
+    public static @NotNull List<int[]> solutions(
+            final @NotNull List<Clause> clue, final int lanes, final int domain) {
         final List<int[]> solutions = new ArrayList<>();
         final int[] answer = new int[lanes];
         collect(clue, answer, 0, domain, solutions);
@@ -147,13 +157,13 @@ public final class PuzzleClue {
     }
 
     private static void collect(
-            final List<Clause> clue,
-            final int[] answer,
+            final @NotNull List<Clause> clue,
+            final int @NotNull [] answer,
             final int index,
             final int domain,
-            final List<int[]> solutions) {
+            final @NotNull List<int[]> solutions) {
         if (index == answer.length) {
-            for (Clause clause : clue) {
+            for (final Clause clause : clue) {
                 if (!clause.holds(answer)) {
                     return;
                 }
@@ -172,7 +182,8 @@ public final class PuzzleClue {
      * A room with two or more controls never gets "every control on" or "every control off": those
      * are the answers a player reaches without reading a sign.
      */
-    public static int[] drawAnswers(final Random random, final int lanes, final int minOnes) {
+    public static int @NotNull [] drawAnswers(
+            final @NotNull Random random, final int lanes, final int minOnes) {
         if (minOnes > lanes || (lanes >= 2 && minOnes >= lanes)) {
             // Asking for every lane on leaves only "every control on", which is never drawn: the
             // loop below would never end.
@@ -200,8 +211,8 @@ public final class PuzzleClue {
      * to room; anchors are added only when no relation can narrow the answer further. Every clause
      * holds for {@code answers}, so the one answer the set leaves is the room's own.
      */
-    public static List<Clause> randomClues(
-            final Random random, final int[] answers, final int domain) {
+    public static @NotNull List<Clause> randomClues(
+            final @NotNull Random random, final int @NotNull [] answers, final int domain) {
         final List<Clause> relations = new ArrayList<>();
         for (int a = 0; a < answers.length; a++) {
             for (int b = a + 1; b < answers.length; b++) {
@@ -244,15 +255,15 @@ public final class PuzzleClue {
      * A random candidate that narrows the clue's answer set while still holding for the room's own
      * answer, or {@code null} when no candidate narrows it.
      */
-    private static Clause narrowing(
-            final Random random,
-            final List<Clause> candidates,
-            final List<Clause> chosen,
-            final int[] answers,
+    private static @Nullable Clause narrowing(
+            final @NotNull Random random,
+            final @NotNull List<Clause> candidates,
+            final @NotNull List<Clause> chosen,
+            final int @NotNull [] answers,
             final int domain) {
         final int current = solutions(chosen, answers.length, domain).size();
         final List<Clause> narrowing = new ArrayList<>();
-        for (Clause candidate : candidates) {
+        for (final Clause candidate : candidates) {
             if (chosen.contains(candidate) || !candidate.holds(answers)) {
                 continue;
             }

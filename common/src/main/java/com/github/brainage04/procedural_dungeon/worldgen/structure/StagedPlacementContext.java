@@ -9,7 +9,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.AABB;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * The staged job and piece a placement belongs to. Entities the placement spawns carry {@link
@@ -31,31 +32,33 @@ import org.jspecify.annotations.Nullable;
  * @param tier the job's {@link StagedDungeonGenerationManager.JobOptions#tier}
  */
 public record StagedPlacementContext(
-        UUID job,
+        @NotNull UUID job,
         int piece,
-        AABB search,
+        @NotNull AABB search,
         @Nullable DungeonBlockRecords records,
         boolean puzzleRoom,
         boolean protectedRoom,
-        List<BlockPos> functional,
+        @NotNull List<BlockPos> functional,
         int tier) {
-    public static final String JOB_TAG = "procedural_dungeon.job=";
-    public static final String PIECE_TAG = "procedural_dungeon.piece=";
-    public static final String MARKER_TAG = "procedural_dungeon.marker=";
+    public static final @NotNull String JOB_TAG = "procedural_dungeon.job=";
+    public static final @NotNull String PIECE_TAG = "procedural_dungeon.piece=";
+    public static final @NotNull String MARKER_TAG = "procedural_dungeon.marker=";
 
-    private static final ThreadLocal<StagedPlacementContext> CURRENT = new ThreadLocal<>();
+    private static final @NotNull ThreadLocal<StagedPlacementContext> CURRENT = new ThreadLocal<>();
 
     /** How many templates placed whole this thread is placing: one, or none. */
-    private static final ThreadLocal<Integer> WHOLE_TEMPLATES = ThreadLocal.withInitial(() -> 0);
+    private static final @NotNull ThreadLocal<Integer> WHOLE_TEMPLATES =
+            ThreadLocal.withInitial(() -> 0);
 
     /** How many puzzle room templates this thread is placing: one, or none. */
-    private static final ThreadLocal<Integer> PUZZLE_TEMPLATES = ThreadLocal.withInitial(() -> 0);
+    private static final @NotNull ThreadLocal<Integer> PUZZLE_TEMPLATES =
+            ThreadLocal.withInitial(() -> 0);
 
     public static @Nullable StagedPlacementContext current() {
         return CURRENT.get();
     }
 
-    static void set(@Nullable final StagedPlacementContext context) {
+    static void set(final @Nullable StagedPlacementContext context) {
         if (context == null) {
             CURRENT.remove();
         } else {
@@ -95,7 +98,7 @@ public record StagedPlacementContext(
      * staged job runs it: nothing in it rots. That is a puzzle room, whose machine only works
      * complete, and a piece {@link EnumDungeonPieceKind#placedWhole}.
      */
-    public static <T> T placingWholeTemplate(final Supplier<T> placement) {
+    public static <T> T placingWholeTemplate(final @NotNull Supplier<T> placement) {
         WHOLE_TEMPLATES.set(WHOLE_TEMPLATES.get() + 1);
         try {
             return placement.get();
@@ -114,7 +117,7 @@ public record StagedPlacementContext(
      * or not a staged job runs it. {@code /generatedungeon} and the tests place without a job, so
      * {@link #placingInPuzzleRoom} alone misses their puzzle rooms.
      */
-    public static <T> T placingPuzzleTemplate(final Supplier<T> placement) {
+    public static <T> T placingPuzzleTemplate(final @NotNull Supplier<T> placement) {
         PUZZLE_TEMPLATES.set(PUZZLE_TEMPLATES.get() + 1);
         try {
             return placement.get();
@@ -135,7 +138,7 @@ public record StagedPlacementContext(
     }
 
     /** Notes a workstation or container of the piece being placed, for the lock plan. */
-    public static void noteFunctional(final BlockPos pos) {
+    public static void noteFunctional(final @NotNull BlockPos pos) {
         final StagedPlacementContext context = CURRENT.get();
         if (context != null) {
             context.functional.add(pos.immutable());
@@ -145,7 +148,7 @@ public record StagedPlacementContext(
     /**
      * Whether an entity spawned for data marker {@code marker} of this placement already exists.
      */
-    boolean spawned(final ServerLevel level, final int marker) {
+    boolean spawned(final @NotNull ServerLevel level, final int marker) {
         final Set<String> wanted =
                 Set.of(JOB_TAG + this.job, PIECE_TAG + this.piece, MARKER_TAG + marker);
         return !level.getEntities(
@@ -155,7 +158,7 @@ public record StagedPlacementContext(
                 .isEmpty();
     }
 
-    void tag(final Entity entity, final int marker) {
+    void tag(final @NotNull Entity entity, final int marker) {
         entity.addTag(JOB_TAG + this.job);
         entity.addTag(PIECE_TAG + this.piece);
         entity.addTag(MARKER_TAG + marker);

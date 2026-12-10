@@ -11,6 +11,7 @@ import net.minecraft.server.level.TicketType;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.TicketStorage;
+import org.jetbrains.annotations.NotNull;
 
 /**
  * Chunk tickets of staged dungeon jobs. PD owns its ticket type: it only loads chunks (no block or
@@ -20,20 +21,20 @@ import net.minecraft.world.level.TicketStorage;
  */
 public final class DungeonChunkTickets {
     /** Name the loaders register {@link #TICKET_TYPE} under. */
-    public static final String TICKET_NAME = "staged_generation";
+    public static final @NotNull String TICKET_NAME = "staged_generation";
 
     /** Load only, not persistent, no timeout. */
-    public static final TicketType TICKET_TYPE =
+    public static final @NotNull TicketType TICKET_TYPE =
             new TicketType(TicketType.NO_TIMEOUT, TicketType.FLAG_LOADING);
 
     private static final int RADIUS = 0;
 
-    private static final Map<ResourceKey<Level>, Long2IntOpenHashMap> REFERENCES =
+    private static final @NotNull Map<ResourceKey<Level>, Long2IntOpenHashMap> REFERENCES =
             new IdentityHashMap<>();
 
     private DungeonChunkTickets() {}
 
-    static void acquire(final ServerLevel level, final long chunk) {
+    static void acquire(final @NotNull ServerLevel level, final long chunk) {
         final Long2IntOpenHashMap references =
                 REFERENCES.computeIfAbsent(level.dimension(), ignored -> new Long2IntOpenHashMap());
         if (references.addTo(chunk, 1) == 0) {
@@ -41,7 +42,7 @@ public final class DungeonChunkTickets {
         }
     }
 
-    static void release(final ServerLevel level, final long chunk) {
+    static void release(final @NotNull ServerLevel level, final long chunk) {
         final Long2IntOpenHashMap references = REFERENCES.get(level.dimension());
         if (references == null) {
             return;
@@ -55,14 +56,14 @@ public final class DungeonChunkTickets {
     }
 
     /** Number of jobs holding {@code chunk} in {@code level}. */
-    public static int references(final ServerLevel level, final long chunk) {
+    public static int references(final @NotNull ServerLevel level, final long chunk) {
         final Long2IntOpenHashMap references = REFERENCES.get(level.dimension());
         return references == null ? 0 : references.get(chunk);
     }
 
     /** Whether the chunk has PD's ticket in the level's ticket storage. */
-    public static boolean hasTicket(final ServerLevel level, final long chunk) {
-        for (Ticket ticket : ticketStorage(level).getTickets(chunk)) {
+    public static boolean hasTicket(final @NotNull ServerLevel level, final long chunk) {
+        for (final Ticket ticket : ticketStorage(level).getTickets(chunk)) {
             if (ticket.getType() == TICKET_TYPE) {
                 return true;
             }
@@ -83,7 +84,7 @@ public final class DungeonChunkTickets {
         REFERENCES.clear();
     }
 
-    private static TicketStorage ticketStorage(final ServerLevel level) {
+    private static @NotNull TicketStorage ticketStorage(final @NotNull ServerLevel level) {
         return level.getDataStorage().computeIfAbsent(TicketStorage.TYPE);
     }
 }

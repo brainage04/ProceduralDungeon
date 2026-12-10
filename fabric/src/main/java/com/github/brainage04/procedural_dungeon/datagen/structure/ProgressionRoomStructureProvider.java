@@ -18,6 +18,7 @@ import net.minecraft.data.PackOutput;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityTypeIds;
+import org.jetbrains.annotations.NotNull;
 
 /**
  * Generates the boss room, boss key vault, miniboss room and phantom roost templates. Each room is
@@ -26,19 +27,78 @@ import net.minecraft.world.entity.EntityTypeIds;
  * vault to free room sockets or hallway ends. Their interiors and doorways are cave air, which the
  * placement processor never rots, so a room buried in solid ground is carved out completely.
  */
-public class ProgressionRoomStructureProvider implements DataProvider {
-    private static final String WALL = "minecraft:cobblestone";
-    private static final String AIR = "minecraft:cave_air";
+public final class ProgressionRoomStructureProvider implements DataProvider {
+    private static final @NotNull String WALL = "minecraft:cobblestone";
+    private static final @NotNull String AIR = "minecraft:cave_air";
+    private static final int DOORWAY_TOP_Y = 3;
 
-    private final PackOutput.PathProvider structureResolver;
+    private static final int BOSS_ROOM_SIZE = 17;
+    private static final int BOSS_ROOM_HEIGHT = 9;
+    private static final int BOSS_ROOM_INTERIOR_MAX = BOSS_ROOM_SIZE - 2;
+    private static final int BOSS_ROOM_CENTER = BOSS_ROOM_SIZE / 2;
+    private static final int BOSS_LANTERN_Y = BOSS_ROOM_HEIGHT - 2;
+    private static final int BOSS_DAIS_MIN_X = 6;
+    private static final int BOSS_DAIS_MAX_X = 10;
+    private static final int BOSS_DAIS_FRONT_Z = 14;
+    private static final int BOSS_LEFT_CHEST_X = BOSS_ROOM_CENTER - 1;
+    private static final int BOSS_RIGHT_CHEST_X = BOSS_ROOM_CENTER + 1;
+    private static final int @NotNull [][] BOSS_PILLAR_POSITIONS = {
+        {3, 3},
+        {13, 3},
+        {3, 13},
+        {13, 13}
+    };
+    private static final int @NotNull [][] BOSS_LANTERN_POSITIONS = {
+        {8, 4},
+        {8, 12},
+        {4, 8},
+        {12, 8}
+    };
 
-    public ProgressionRoomStructureProvider(final FabricPackOutput output) {
+    private static final int VAULT_SIZE = 7;
+    private static final int VAULT_HEIGHT = 7;
+    private static final int VAULT_CENTER = VAULT_SIZE / 2;
+    private static final int VAULT_PLINTH_Z = 4;
+    private static final int VAULT_RIGHT_LANTERN_X = VAULT_SIZE - 2;
+    private static final int VAULT_LANTERN_Y = VAULT_HEIGHT - 2;
+
+    private static final int MINIBOSS_ROOM_SIZE = 15;
+    private static final int MINIBOSS_ROOM_HEIGHT = 7;
+    private static final int MINIBOSS_ROOM_CENTER = MINIBOSS_ROOM_SIZE / 2;
+    private static final int MINIBOSS_ROOM_INTERIOR_MAX = MINIBOSS_ROOM_SIZE - 2;
+    private static final int MINIBOSS_LANTERN_Y = MINIBOSS_ROOM_HEIGHT - 2;
+    private static final int MINIBOSS_NEAR_LANTERN_Z = 4;
+    private static final int MINIBOSS_FAR_LANTERN_Z = 10;
+    private static final int @NotNull [][] MINIBOSS_PILLAR_POSITIONS = {
+        {3, 3},
+        {11, 3},
+        {3, 11},
+        {11, 11}
+    };
+
+    private static final int PHANTOM_ROOST_SIZE = 21;
+    private static final int PHANTOM_ROOST_HEIGHT = 24;
+    private static final int PHANTOM_ROOST_INTERIOR_MAX = PHANTOM_ROOST_SIZE - 2;
+    private static final int PHANTOM_ROOST_CENTER = PHANTOM_ROOST_SIZE / 2;
+    private static final int PHANTOM_ROOST_LANTERN_Y = PHANTOM_ROOST_HEIGHT - 2;
+    private static final int PHANTOM_ROOST_SPAWNER_Z = 14;
+    private static final int @NotNull [][] PHANTOM_ROOST_LANTERN_POSITIONS = {
+        {5, 5},
+        {15, 5},
+        {5, 15},
+        {15, 15}
+    };
+    private static final @NotNull List<Integer> PHANTOM_ROOST_SPAWNER_COLUMNS = List.of(6, 14);
+
+    private final PackOutput.@NotNull PathProvider structureResolver;
+
+    public ProgressionRoomStructureProvider(final @NotNull FabricPackOutput output) {
         this.structureResolver =
                 output.createPathProvider(PackOutput.Target.DATA_PACK, "structure");
     }
 
     @Override
-    public CompletableFuture<?> run(final CachedOutput writer) {
+    public @NotNull CompletableFuture<?> run(final @NotNull CachedOutput writer) {
         final List<CompletableFuture<?>> futures =
                 new ArrayList<>(
                         List.of(
@@ -60,84 +120,99 @@ public class ProgressionRoomStructureProvider implements DataProvider {
         return CompletableFuture.allOf(futures.toArray(CompletableFuture[]::new));
     }
 
-    private CompletableFuture<?> save(
-            final CachedOutput writer, final Identifier template, final CompoundTag nbt) {
+    private @NotNull CompletableFuture<?> save(
+            final @NotNull CachedOutput writer,
+            final @NotNull Identifier template,
+            final @NotNull CompoundTag nbt) {
         return StructureBuilder.save(writer, nbt, this.structureResolver.file(template, "nbt"));
     }
 
-    private static CompoundTag bossRoom() {
-        final StructureBuilder builder = shell(17, 9, 17);
-        for (int x = 1; x <= 15; x++) {
-            for (int z = 1; z <= 15; z++) {
+    private static @NotNull CompoundTag bossRoom() {
+        final StructureBuilder builder = shell(BOSS_ROOM_SIZE, BOSS_ROOM_HEIGHT, BOSS_ROOM_SIZE);
+        for (int x = 1; x <= BOSS_ROOM_INTERIOR_MAX; x++) {
+            for (int z = 1; z <= BOSS_ROOM_INTERIOR_MAX; z++) {
                 builder.block(x, 0, z, (x + z) % 2 == 0 ? "minecraft:stone_bricks" : WALL);
             }
         }
-        builder.block(8, 0, 8, "minecraft:chiseled_stone_bricks");
+        builder.block(BOSS_ROOM_CENTER, 0, BOSS_ROOM_CENTER, "minecraft:chiseled_stone_bricks");
         // Two blocks high, so a player can step over them and no pillar makes a full-height dead
         // corner: the fight stays about the guardian, not about the room's geometry.
-        for (int[] pillar :
-                List.of(
-                        new int[] {3, 3},
-                        new int[] {13, 3},
-                        new int[] {3, 13},
-                        new int[] {13, 13})) {
+        for (final int[] pillar : BOSS_PILLAR_POSITIONS) {
             builder.fill(
                     pillar[0], 1, pillar[1], pillar[0], 2, pillar[1], "minecraft:stone_bricks");
             builder.block(pillar[0], 1, pillar[1], "minecraft:chiseled_stone_bricks");
         }
-        for (int[] lantern :
-                List.of(new int[] {8, 4}, new int[] {8, 12}, new int[] {4, 8}, new int[] {12, 8})) {
-            hangingLantern(builder, lantern[0], 7, lantern[1], "minecraft:soul_lantern");
+        for (final int[] lantern : BOSS_LANTERN_POSITIONS) {
+            hangingLantern(
+                    builder, lantern[0], BOSS_LANTERN_Y, lantern[1], "minecraft:soul_lantern");
         }
 
-        builder.fill(6, 1, 14, 10, 1, 15, "minecraft:chiseled_stone_bricks");
-        chest(builder, 7, 2, 15, "boss_room");
-        builder.block(8, 2, 15, "minecraft:gold_block");
-        chest(builder, 9, 2, 15, "boss_room");
+        builder.fill(
+                BOSS_DAIS_MIN_X,
+                1,
+                BOSS_DAIS_FRONT_Z,
+                BOSS_DAIS_MAX_X,
+                1,
+                BOSS_ROOM_INTERIOR_MAX,
+                "minecraft:chiseled_stone_bricks");
+        chest(builder, BOSS_LEFT_CHEST_X, 2, BOSS_ROOM_INTERIOR_MAX, "boss_room");
+        builder.block(BOSS_ROOM_CENTER, 2, BOSS_ROOM_INTERIOR_MAX, "minecraft:gold_block");
+        chest(builder, BOSS_RIGHT_CHEST_X, 2, BOSS_ROOM_INTERIOR_MAX, "boss_room");
 
-        builder.dataMarker(8, 1, 8, EnumDungeonGuardian.BOSS.marker());
-        guardedEntrance(builder, 8);
+        builder.dataMarker(
+                BOSS_ROOM_CENTER, 1, BOSS_ROOM_CENTER, EnumDungeonGuardian.BOSS.marker());
+        guardedEntrance(builder, BOSS_ROOM_CENTER);
         return builder.build();
     }
 
-    private static CompoundTag bossKeyVault() {
-        final StructureBuilder builder = shell(7, 7, 7);
-        builder.fill(2, 1, 0, 4, 3, 0, AIR);
-        builder.block(3, 1, 4, "minecraft:chiseled_stone_bricks");
-        chest(builder, 3, 2, 4, "boss_key_vault");
+    private static @NotNull CompoundTag bossKeyVault() {
+        final StructureBuilder builder = shell(VAULT_SIZE, VAULT_HEIGHT, VAULT_SIZE);
+        builder.fill(VAULT_CENTER - 1, 1, 0, VAULT_CENTER + 1, DOORWAY_TOP_Y, 0, AIR);
+        builder.block(VAULT_CENTER, 1, VAULT_PLINTH_Z, "minecraft:chiseled_stone_bricks");
+        chest(builder, VAULT_CENTER, 2, VAULT_PLINTH_Z, "boss_key_vault");
         builder.block(
                 1,
                 1,
-                4,
+                VAULT_PLINTH_Z,
                 "minecraft:lantern",
                 properties("hanging", "false", "waterlogged", "false"));
         builder.block(
-                5,
+                VAULT_RIGHT_LANTERN_X,
                 1,
-                4,
+                VAULT_PLINTH_Z,
                 "minecraft:lantern",
                 properties("hanging", "false", "waterlogged", "false"));
-        hangingLantern(builder, 3, 5, 2, "minecraft:lantern");
-        entranceJigsaw(builder, 3);
+        hangingLantern(builder, VAULT_CENTER, VAULT_LANTERN_Y, 2, "minecraft:lantern");
+        entranceJigsaw(builder, VAULT_CENTER);
         return builder.build();
     }
 
-    private static CompoundTag minibossRoom() {
-        final StructureBuilder builder = shell(15, 7, 15);
-        for (int[] pillar :
-                List.of(
-                        new int[] {3, 3},
-                        new int[] {11, 3},
-                        new int[] {3, 11},
-                        new int[] {11, 11})) {
+    private static @NotNull CompoundTag minibossRoom() {
+        final StructureBuilder builder =
+                shell(MINIBOSS_ROOM_SIZE, MINIBOSS_ROOM_HEIGHT, MINIBOSS_ROOM_SIZE);
+        for (final int[] pillar : MINIBOSS_PILLAR_POSITIONS) {
             builder.fill(
                     pillar[0], 1, pillar[1], pillar[0], 2, pillar[1], "minecraft:stone_bricks");
         }
-        hangingLantern(builder, 7, 5, 4, "minecraft:lantern");
-        hangingLantern(builder, 7, 5, 10, "minecraft:lantern");
-        chest(builder, 7, 1, 13, "miniboss_room");
-        builder.dataMarker(7, 1, 7, EnumDungeonGuardian.MINIBOSS.marker());
-        guardedEntrance(builder, 7);
+        hangingLantern(
+                builder,
+                MINIBOSS_ROOM_CENTER,
+                MINIBOSS_LANTERN_Y,
+                MINIBOSS_NEAR_LANTERN_Z,
+                "minecraft:lantern");
+        hangingLantern(
+                builder,
+                MINIBOSS_ROOM_CENTER,
+                MINIBOSS_LANTERN_Y,
+                MINIBOSS_FAR_LANTERN_Z,
+                "minecraft:lantern");
+        chest(builder, MINIBOSS_ROOM_CENTER, 1, MINIBOSS_ROOM_INTERIOR_MAX, "miniboss_room");
+        builder.dataMarker(
+                MINIBOSS_ROOM_CENTER,
+                1,
+                MINIBOSS_ROOM_CENTER,
+                EnumDungeonGuardian.MINIBOSS.marker());
+        guardedEntrance(builder, MINIBOSS_ROOM_CENTER);
         return builder.build();
     }
 
@@ -146,36 +221,37 @@ public class ProgressionRoomStructureProvider implements DataProvider {
      * in its far half, low enough for a player to walk up to them and break them; they share the
      * tier's room cap and release the tier's spawn count each cycle.
      */
-    private static CompoundTag phantomRoost(final int tier) {
-        final StructureBuilder builder = shell(21, 24, 21);
-        for (int x = 1; x <= 19; x++) {
-            for (int z = 1; z <= 19; z++) {
+    private static @NotNull CompoundTag phantomRoost(final int tier) {
+        final StructureBuilder builder =
+                shell(PHANTOM_ROOST_SIZE, PHANTOM_ROOST_HEIGHT, PHANTOM_ROOST_SIZE);
+        for (int x = 1; x <= PHANTOM_ROOST_INTERIOR_MAX; x++) {
+            for (int z = 1; z <= PHANTOM_ROOST_INTERIOR_MAX; z++) {
                 builder.block(x, 0, z, (x + z) % 2 == 0 ? "minecraft:stone_bricks" : WALL);
             }
         }
-        for (int[] lantern :
-                List.of(
-                        new int[] {5, 5},
-                        new int[] {15, 5},
-                        new int[] {5, 15},
-                        new int[] {15, 15})) {
-            hangingLantern(builder, lantern[0], 22, lantern[1], "minecraft:lantern");
+        for (final int[] lantern : PHANTOM_ROOST_LANTERN_POSITIONS) {
+            hangingLantern(
+                    builder, lantern[0], PHANTOM_ROOST_LANTERN_Y, lantern[1], "minecraft:lantern");
         }
-        final List<Integer> spawnerColumns = List.of(6, 14);
         final CompoundTag spawner =
                 DungeonSpawners.spawnerTag(
-                        EntityTypeIds.PHANTOM.identifier(), tier, spawnerColumns.size());
-        for (int x : spawnerColumns) {
-            builder.block(x, 1, 14, "minecraft:chiseled_stone_bricks");
-            builder.blockEntity(x, 2, 14, "minecraft:spawner", Map.of(), spawner.copy());
+                        EntityTypeIds.PHANTOM.identifier(),
+                        tier,
+                        PHANTOM_ROOST_SPAWNER_COLUMNS.size());
+        for (final int x : PHANTOM_ROOST_SPAWNER_COLUMNS) {
+            builder.block(x, 1, PHANTOM_ROOST_SPAWNER_Z, "minecraft:chiseled_stone_bricks");
+            builder.blockEntity(
+                    x, 2, PHANTOM_ROOST_SPAWNER_Z, "minecraft:spawner", Map.of(), spawner.copy());
         }
-        builder.fill(9, 1, 0, 11, 3, 0, AIR);
-        entranceJigsaw(builder, 10);
+        builder.fill(
+                PHANTOM_ROOST_CENTER - 1, 1, 0, PHANTOM_ROOST_CENTER + 1, DOORWAY_TOP_Y, 0, AIR);
+        entranceJigsaw(builder, PHANTOM_ROOST_CENTER);
         return builder.build();
     }
 
     /** A closed room: solid walls, floor, and ceiling around a cave air interior. */
-    private static StructureBuilder shell(final int xSize, final int ySize, final int zSize) {
+    private static @NotNull StructureBuilder shell(
+            final int xSize, final int ySize, final int zSize) {
         final StructureBuilder builder = new StructureBuilder(xSize, ySize, zSize);
         builder.fill(0, 0, 0, xSize - 1, ySize - 1, zSize - 1, WALL);
         builder.fill(1, 1, 1, xSize - 2, ySize - 2, zSize - 2, AIR);
@@ -186,16 +262,19 @@ public class ProgressionRoomStructureProvider implements DataProvider {
      * Fills the 3x3 doorway above the entrance jigsaw with a reinforced deepslate frame around a
      * locked iron door.
      */
-    private static void guardedEntrance(final StructureBuilder builder, final int centerX) {
-        builder.fill(centerX - 1, 1, 0, centerX - 1, 3, 0, "minecraft:reinforced_deepslate");
-        builder.fill(centerX + 1, 1, 0, centerX + 1, 3, 0, "minecraft:reinforced_deepslate");
-        builder.block(centerX, 3, 0, "minecraft:reinforced_deepslate");
+    private static void guardedEntrance(
+            final @NotNull StructureBuilder builder, final int centerX) {
+        builder.fill(
+                centerX - 1, 1, 0, centerX - 1, DOORWAY_TOP_Y, 0, "minecraft:reinforced_deepslate");
+        builder.fill(
+                centerX + 1, 1, 0, centerX + 1, DOORWAY_TOP_Y, 0, "minecraft:reinforced_deepslate");
+        builder.block(centerX, DOORWAY_TOP_Y, 0, "minecraft:reinforced_deepslate");
         builder.block(centerX, 1, 0, "minecraft:iron_door", door("lower"));
         builder.block(centerX, 2, 0, "minecraft:iron_door", door("upper"));
         entranceJigsaw(builder, centerX);
     }
 
-    private static void entranceJigsaw(final StructureBuilder builder, final int centerX) {
+    private static void entranceJigsaw(final @NotNull StructureBuilder builder, final int centerX) {
         builder.jigsaw(
                 centerX,
                 0,
@@ -209,11 +288,11 @@ public class ProgressionRoomStructureProvider implements DataProvider {
     }
 
     private static void chest(
-            final StructureBuilder builder,
+            final @NotNull StructureBuilder builder,
             final int x,
             final int y,
             final int z,
-            final String lootTable) {
+            final @NotNull String lootTable) {
         final CompoundTag nbt = new CompoundTag();
         nbt.putString("LootTable", "procedural_dungeon:" + lootTable);
         nbt.put("components", new CompoundTag());
@@ -228,22 +307,22 @@ public class ProgressionRoomStructureProvider implements DataProvider {
     }
 
     private static void hangingLantern(
-            final StructureBuilder builder,
+            final @NotNull StructureBuilder builder,
             final int x,
             final int y,
             final int z,
-            final String lantern) {
+            final @NotNull String lantern) {
         builder.block(x, y, z, lantern, properties("hanging", "true", "waterlogged", "false"));
     }
 
-    private static Map<String, String> door(final String half) {
+    private static @NotNull Map<String, String> door(final @NotNull String half) {
         return properties(
                 "facing", "south", "half", half, "hinge", "left", "open", "false", "powered",
                 "false");
     }
 
     @Override
-    public String getName() {
+    public @NotNull String getName() {
         return "Procedural Dungeon Progression Rooms";
     }
 }

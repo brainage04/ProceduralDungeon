@@ -4,14 +4,16 @@ import java.util.Objects;
 import java.util.function.BiConsumer;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 public final class ModStructureTypes {
-    public static final String STAGED_DUNGEON_MARKER_NAME = "staged_dungeon_marker";
-    public static final String STAGED_DUNGEON_BOUNDS_NAME = "staged_dungeon_bounds";
+    public static final @NotNull String STAGED_DUNGEON_MARKER_NAME = "staged_dungeon_marker";
+    public static final @NotNull String STAGED_DUNGEON_BOUNDS_NAME = "staged_dungeon_bounds";
 
-    public static StructureType<StagedDungeonStructure> stagedDungeon;
-    public static StructurePieceType stagedDungeonMarker;
-    public static StructurePieceType stagedDungeonBounds;
+    public static @Nullable StructureType<StagedDungeonStructure> stagedDungeon;
+    public static @Nullable StructurePieceType stagedDungeonMarker;
+    public static @Nullable StructurePieceType stagedDungeonBounds;
 
     private ModStructureTypes() {}
 
@@ -20,8 +22,9 @@ public final class ModStructureTypes {
      * registered piece type.
      */
     public static void registerAll(
-            final BiConsumer<String, StructureType<StagedDungeonStructure>> structureRegistrar,
-            final IPieceRegistrar pieceRegistrar) {
+            final @NotNull BiConsumer<String, StructureType<StagedDungeonStructure>>
+                            structureRegistrar,
+            final @NotNull IPieceRegistrar pieceRegistrar) {
         structureRegistrar.accept("staged_dungeon", () -> StagedDungeonStructure.CODEC);
         setStagedDungeonMarker(
                 pieceRegistrar.register(STAGED_DUNGEON_MARKER_NAME, StagedDungeonMarkerPiece::new));
@@ -29,20 +32,21 @@ public final class ModStructureTypes {
                 pieceRegistrar.register(STAGED_DUNGEON_BOUNDS_NAME, StagedDungeonBoundsPiece::new));
     }
 
-    public static void setStagedDungeon(final StructureType<StagedDungeonStructure> type) {
+    public static void setStagedDungeon(final @NotNull StructureType<StagedDungeonStructure> type) {
         stagedDungeon = Objects.requireNonNull(type);
     }
 
-    public static void setStagedDungeonMarker(final StructurePieceType type) {
+    public static void setStagedDungeonMarker(final @NotNull StructurePieceType type) {
         stagedDungeonMarker = Objects.requireNonNull(type);
     }
 
-    public static void setStagedDungeonBounds(final StructurePieceType type) {
+    public static void setStagedDungeonBounds(final @NotNull StructurePieceType type) {
         stagedDungeonBounds = Objects.requireNonNull(type);
     }
 
     @FunctionalInterface
     public interface IPieceRegistrar {
-        StructurePieceType register(String name, StructurePieceType type);
+        @NotNull
+        StructurePieceType register(@NotNull String name, @NotNull StructurePieceType type);
     }
 }

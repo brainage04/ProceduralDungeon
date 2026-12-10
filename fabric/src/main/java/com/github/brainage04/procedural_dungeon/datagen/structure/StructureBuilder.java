@@ -15,17 +15,20 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.IntTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtIo;
+import net.minecraft.world.level.block.entity.StructureBlockEntity;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 /** Builds structure template NBT block by block for generated dungeon pieces. */
 final class StructureBuilder {
-    static final int MAX_STRUCTURE_BLOCK_AXIS = 48;
+    static final int MAX_STRUCTURE_BLOCK_AXIS = StructureBlockEntity.MAX_SIZE_PER_AXIS;
 
     private final int xSize;
     private final int ySize;
     private final int zSize;
-    private final List<PaletteState> palette = new ArrayList<>();
-    private final Map<PaletteState, Integer> paletteIndexes = new LinkedHashMap<>();
-    private final Map<String, CompoundTag> blocks = new LinkedHashMap<>();
+    private final @NotNull List<PaletteState> palette = new ArrayList<>();
+    private final @NotNull Map<PaletteState, Integer> paletteIndexes = new LinkedHashMap<>();
+    private final @NotNull Map<String, CompoundTag> blocks = new LinkedHashMap<>();
 
     StructureBuilder(final int xSize, final int ySize, final int zSize) {
         if (xSize > MAX_STRUCTURE_BLOCK_AXIS
@@ -40,7 +43,7 @@ final class StructureBuilder {
         this.zSize = zSize;
     }
 
-    void block(final int x, final int y, final int z, final String name) {
+    void block(final int x, final int y, final int z, final @NotNull String name) {
         this.block(x, y, z, name, Map.of());
     }
 
@@ -48,8 +51,8 @@ final class StructureBuilder {
             final int x,
             final int y,
             final int z,
-            final String name,
-            final Map<String, String> properties) {
+            final @NotNull String name,
+            final @NotNull Map<String, String> properties) {
         this.blockEntity(x, y, z, name, properties, null);
     }
 
@@ -57,9 +60,9 @@ final class StructureBuilder {
             final int x,
             final int y,
             final int z,
-            final String name,
-            final Map<String, String> properties,
-            final CompoundTag nbt) {
+            final @NotNull String name,
+            final @NotNull Map<String, String> properties,
+            final @Nullable CompoundTag nbt) {
         if (x < 0 || x >= this.xSize || y < 0 || y >= this.ySize || z < 0 || z >= this.zSize) {
             return;
         }
@@ -74,7 +77,7 @@ final class StructureBuilder {
             final int maxX,
             final int maxY,
             final int maxZ,
-            final String name) {
+            final @NotNull String name) {
         for (int x = minX; x <= maxX; x++) {
             for (int y = minY; y <= maxY; y++) {
                 for (int z = minZ; z <= maxZ; z++) {
@@ -88,12 +91,12 @@ final class StructureBuilder {
             final int x,
             final int y,
             final int z,
-            final String orientation,
-            final String name,
-            final String pool,
-            final String target,
-            final String finalState,
-            final String joint) {
+            final @NotNull String orientation,
+            final @NotNull String name,
+            final @NotNull String pool,
+            final @NotNull String target,
+            final @NotNull String finalState,
+            final @NotNull String joint) {
         final CompoundTag nbt = new CompoundTag();
         nbt.put("components", new CompoundTag());
         nbt.putString("joint", joint);
@@ -111,7 +114,7 @@ final class StructureBuilder {
      * A data structure block; the placement processors remove it and the metadata is handled in
      * code.
      */
-    void dataMarker(final int x, final int y, final int z, final String metadata) {
+    void dataMarker(final int x, final int y, final int z, final @NotNull String metadata) {
         final CompoundTag nbt = new CompoundTag();
         nbt.put("components", new CompoundTag());
         nbt.putString("id", "minecraft:structure_block");
@@ -120,6 +123,7 @@ final class StructureBuilder {
         this.blockEntity(x, y, z, "minecraft:structure_block", properties("mode", "data"), nbt);
     }
 
+    @NotNull
     CompoundTag build() {
         final CompoundTag structure = new CompoundTag();
         structure.putInt(
@@ -128,7 +132,7 @@ final class StructureBuilder {
         structure.put("entities", new ListTag());
 
         final ListTag paletteTag = new ListTag();
-        for (PaletteState state : this.palette) {
+        for (final PaletteState state : this.palette) {
             paletteTag.add(state.toTag());
         }
         structure.put("palette", paletteTag);
@@ -138,7 +142,7 @@ final class StructureBuilder {
         return structure;
     }
 
-    static Map<String, String> properties(final String... values) {
+    static @NotNull Map<String, String> properties(final @NotNull String... values) {
         if (values.length % 2 != 0) {
             throw new IllegalArgumentException("Properties must be provided as key/value pairs.");
         }
@@ -150,8 +154,10 @@ final class StructureBuilder {
         return properties;
     }
 
-    static CompletableFuture<?> save(
-            final CachedOutput writer, final CompoundTag nbt, final Path path) {
+    static @NotNull CompletableFuture<?> save(
+            final @NotNull CachedOutput writer,
+            final @NotNull CompoundTag nbt,
+            final @NotNull Path path) {
         return CompletableFuture.runAsync(
                 () -> {
                     try {
@@ -166,7 +172,7 @@ final class StructureBuilder {
                 });
     }
 
-    private int paletteIndex(final PaletteState state) {
+    private int paletteIndex(final @NotNull PaletteState state) {
         final Integer existing = this.paletteIndexes.get(state);
         if (existing != null) {
             return existing;
@@ -179,7 +185,11 @@ final class StructureBuilder {
     }
 
     private void putBlock(
-            final int x, final int y, final int z, final int state, final CompoundTag nbt) {
+            final int x,
+            final int y,
+            final int z,
+            final int state,
+            final @Nullable CompoundTag nbt) {
         final CompoundTag block = new CompoundTag();
         block.put("pos", intList(x, y, z));
         block.putInt("state", state);
@@ -189,22 +199,22 @@ final class StructureBuilder {
         this.blocks.put("%d,%d,%d".formatted(x, y, z), block);
     }
 
-    private static ListTag intList(final int... values) {
+    private static @NotNull ListTag intList(final int... values) {
         final ListTag list = new ListTag();
-        for (int value : values) {
+        for (final int value : values) {
             list.add(IntTag.valueOf(value));
         }
         return list;
     }
 
-    private record PaletteState(String name, Map<String, String> properties) {
+    private record PaletteState(@NotNull String name, @NotNull Map<String, String> properties) {
         /**
          * A block state as 26.3 writes it: {@code id} and {@code properties} (the block state
          * codec's own names). A template that carries the current data version is not run through
          * the field-name datafixer, so the older {@code Name}/{@code Properties} spelling would
          * load as air.
          */
-        private CompoundTag toTag() {
+        private @NotNull CompoundTag toTag() {
             final CompoundTag tag = new CompoundTag();
             tag.putString("id", this.name);
             if (!this.properties.isEmpty()) {

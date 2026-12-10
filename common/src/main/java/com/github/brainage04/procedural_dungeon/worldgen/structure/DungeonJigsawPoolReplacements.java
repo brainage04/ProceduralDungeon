@@ -6,14 +6,17 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import net.minecraft.resources.Identifier;
+import org.jetbrains.annotations.NotNull;
 
-public final class DungeonJigsawPoolReplacements {
-    private static final String DUNGEON_PREFIX = "dungeon/";
-    private static final String START_POOL = "dungeon/start";
-    private static final String SHAFT_START_POOL = "dungeon/shaft_start";
-    private static final String HALLWAY_PREFIX = "dungeon/hallway";
+public enum DungeonJigsawPoolReplacements {
+    ;
 
-    private static final List<Identifier> BASE_POOLS =
+    private static final @NotNull String DUNGEON_PREFIX = "dungeon/";
+    private static final @NotNull String START_POOL = "dungeon/start";
+    private static final @NotNull String SHAFT_START_POOL = "dungeon/shaft_start";
+    private static final @NotNull String HALLWAY_PREFIX = "dungeon/hallway";
+
+    private static final @NotNull List<Identifier> BASE_POOLS =
             List.of(
                     ProceduralDungeon.of(START_POOL),
                     ProceduralDungeon.of(SHAFT_START_POOL),
@@ -23,9 +26,8 @@ public final class DungeonJigsawPoolReplacements {
                     ProceduralDungeon.of("dungeon/hallway/room"),
                     ProceduralDungeon.of("dungeon/hallway/trap"));
 
-    private DungeonJigsawPoolReplacements() {}
-
-    public static Map<Identifier, Identifier> create(final String key, final EnumDungeonTier tier) {
+    public static @NotNull Map<Identifier, Identifier> create(
+            final @NotNull String key, final @NotNull EnumDungeonTier tier) {
         return BASE_POOLS.stream()
                 .collect(
                         Collectors.toUnmodifiableMap(
@@ -35,8 +37,10 @@ public final class DungeonJigsawPoolReplacements {
                                                 pool, ProceduralDungeon.of(key), tier.tier)));
     }
 
-    static Identifier getReplacement(
-            final Identifier pool, final Identifier variant, final int spawnerTier) {
+    static @NotNull Identifier getReplacement(
+            final @NotNull Identifier pool,
+            final @NotNull Identifier variant,
+            final int spawnerTier) {
         if (!pool.getNamespace().equals(ProceduralDungeon.MOD_ID)) {
             return pool;
         }

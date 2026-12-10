@@ -19,6 +19,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.UUIDUtil;
@@ -30,7 +31,8 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSettings;
 import net.minecraft.world.phys.AABB;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * One staged dungeon: the immutable layout, stored once, and a cursor over its pieces. The unit of
@@ -53,12 +55,12 @@ final class StagedDungeonJob {
      * alone: players may have built there while the job waited (restart, stall or a starved
      * budget).
      */
-    static final long PLAYER_PRESENCE_LIMIT_TICKS = 1200L;
+    static final long PLAYER_PRESENCE_LIMIT_TICKS = SharedConstants.TICKS_PER_MINUTE;
 
     /** Placement attempts of one part that end in an exception before the job is marked failed. */
     static final int MAX_ATTEMPTS = 3;
 
-    private static final Codec<Long2LongOpenHashMap> BASELINE_CODEC =
+    private static final @NotNull Codec<Long2LongOpenHashMap> BASELINE_CODEC =
             Codec.LONG
                     .listOf()
                     .xmap(
@@ -81,7 +83,7 @@ final class StagedDungeonJob {
                                 return flat;
                             });
 
-    static final Codec<StagedDungeonJob> CODEC =
+    static final @NotNull Codec<StagedDungeonJob> CODEC =
             RecordCodecBuilder.create(
                     instance ->
                             instance.group(
@@ -138,11 +140,11 @@ final class StagedDungeonJob {
                                                                                     job.presenceBaselines)))
                                     .apply(instance, StagedDungeonJob::decoded));
 
-    final UUID id;
-    final ChunkPos startChunk;
-    final List<StagedDungeonPieceSpec> pieces;
-    final LiquidSettings liquidSettings;
-    final DungeonLockPlan lockPlan;
+    final @NotNull UUID id;
+    final @NotNull ChunkPos startChunk;
+    final @NotNull List<StagedDungeonPieceSpec> pieces;
+    final @NotNull LiquidSettings liquidSettings;
+    final @NotNull DungeonLockPlan lockPlan;
     final boolean tracked;
 
     /**
@@ -151,28 +153,28 @@ final class StagedDungeonJob {
      */
     final boolean retain;
 
-    final JobOptions options;
-    final BoundingBox bounds;
+    final @NotNull JobOptions options;
+    final @NotNull BoundingBox bounds;
     private int cursor;
-    private EnumJobState state;
+    private @NotNull EnumJobState state;
     private @Nullable String failure;
     private int skippedParts;
 
     /** Inhabited time of each chunk when it entered the job's window. */
-    private final Long2LongOpenHashMap presenceBaselines;
+    private final @NotNull Long2LongOpenHashMap presenceBaselines;
 
     /**
      * What this build's placement made of each position. Collected as the pieces are placed and
      * kept in memory only, so a build read back after a restart has an empty record.
      */
-    private final DungeonBlockRecords blockRecords = new DungeonBlockRecords();
+    private final @NotNull DungeonBlockRecords blockRecords = new DungeonBlockRecords();
 
-    private final LongSet heldChunks = new LongOpenHashSet();
-    private final LongSet unbaselinedChunks = new LongOpenHashSet();
-    private final LongSet currentPieceDone = new LongOpenHashSet();
+    private final @NotNull LongSet heldChunks = new LongOpenHashSet();
+    private final @NotNull LongSet unbaselinedChunks = new LongOpenHashSet();
+    private final @NotNull LongSet currentPieceDone = new LongOpenHashSet();
     private int windowCursor = -1;
     private int attempts;
-    private final RandomSource placementRandom = RandomSource.create(0L);
+    private final @NotNull RandomSource placementRandom = RandomSource.create(0L);
 
     /**
      * Each piece's closures ({@link DungeonDoorways}), worked out from the layout when the first
@@ -181,14 +183,14 @@ final class StagedDungeonJob {
     private @Nullable List<List<BlockPos>> closures;
 
     StagedDungeonJob(
-            final UUID id,
-            final ChunkPos startChunk,
-            final List<StagedDungeonPieceSpec> pieces,
-            final LiquidSettings liquidSettings,
-            final DungeonLockPlan lockPlan,
+            final @NotNull UUID id,
+            final @NotNull ChunkPos startChunk,
+            final @NotNull List<StagedDungeonPieceSpec> pieces,
+            final @NotNull LiquidSettings liquidSettings,
+            final @NotNull DungeonLockPlan lockPlan,
             final boolean tracked,
             final boolean retain,
-            final JobOptions options) {
+            final @NotNull JobOptions options) {
         this(
                 id,
                 startChunk,
@@ -206,19 +208,19 @@ final class StagedDungeonJob {
     }
 
     private StagedDungeonJob(
-            final UUID id,
-            final ChunkPos startChunk,
-            final List<StagedDungeonPieceSpec> pieces,
-            final LiquidSettings liquidSettings,
-            final DungeonLockPlan lockPlan,
+            final @NotNull UUID id,
+            final @NotNull ChunkPos startChunk,
+            final @NotNull List<StagedDungeonPieceSpec> pieces,
+            final @NotNull LiquidSettings liquidSettings,
+            final @NotNull DungeonLockPlan lockPlan,
             final boolean tracked,
             final boolean retain,
-            final JobOptions options,
+            final @NotNull JobOptions options,
             final int cursor,
-            final EnumJobState state,
-            @Nullable final String failure,
+            final @NotNull EnumJobState state,
+            final @Nullable String failure,
             final int skippedParts,
-            final Long2LongOpenHashMap presenceBaselines) {
+            final @NotNull Long2LongOpenHashMap presenceBaselines) {
         if (pieces.isEmpty()) {
             throw new IllegalArgumentException("A staged dungeon job needs at least one piece");
         }
@@ -243,20 +245,20 @@ final class StagedDungeonJob {
         this.presenceBaselines = presenceBaselines;
     }
 
-    private static StagedDungeonJob decoded(
-            final UUID id,
+    private static @NotNull StagedDungeonJob decoded(
+            final @NotNull UUID id,
             final long startChunk,
-            final List<StagedDungeonPieceSpec> pieces,
-            final LiquidSettings liquidSettings,
-            final DungeonLockPlan lockPlan,
+            final @NotNull List<StagedDungeonPieceSpec> pieces,
+            final @NotNull LiquidSettings liquidSettings,
+            final @NotNull DungeonLockPlan lockPlan,
             final boolean tracked,
             final boolean retain,
-            final JobOptions options,
+            final @NotNull JobOptions options,
             final int cursor,
-            final EnumJobState state,
-            final Optional<String> failure,
+            final @NotNull EnumJobState state,
+            final @NotNull Optional<String> failure,
             final int skippedParts,
-            final Optional<Long2LongOpenHashMap> presenceBaselines) {
+            final @NotNull Optional<Long2LongOpenHashMap> presenceBaselines) {
         return new StagedDungeonJob(
                 id,
                 ChunkPos.unpack(startChunk),
@@ -273,6 +275,7 @@ final class StagedDungeonJob {
                 presenceBaselines.orElseGet(Long2LongOpenHashMap::new));
     }
 
+    @NotNull
     EnumJobState state() {
         return this.state;
     }
@@ -281,7 +284,8 @@ final class StagedDungeonJob {
         return this.cursor;
     }
 
-    @Nullable String failure() {
+    @Nullable
+    String failure() {
         return this.failure;
     }
 
@@ -293,6 +297,7 @@ final class StagedDungeonJob {
         return this.state == EnumJobState.RUNNING ? this.pieces.size() - this.cursor : 0;
     }
 
+    @NotNull
     JobView view() {
         return new JobView(
                 this.id,
@@ -305,16 +310,17 @@ final class StagedDungeonJob {
                 this.retain);
     }
 
+    @NotNull
     DungeonBlockRecords blockRecords() {
         return this.blockRecords;
     }
 
-    private static boolean isPuzzleRoom(final StagedDungeonPieceSpec piece) {
+    private static boolean isPuzzleRoom(final @NotNull StagedDungeonPieceSpec piece) {
         return piece.element() instanceof VariantSinglePoolElement variant
                 && DungeonPuzzleRooms.isPuzzle(variant.templateLocation());
     }
 
-    private static boolean isProgressionRoom(final StagedDungeonPieceSpec piece) {
+    private static boolean isProgressionRoom(final @NotNull StagedDungeonPieceSpec piece) {
         if (!(piece.element() instanceof VariantSinglePoolElement variant)) {
             return false;
         }
@@ -339,7 +345,8 @@ final class StagedDungeonJob {
     }
 
     /** Places at most one (piece, chunk) part. */
-    EnumStepResult step(final ServerLevel level) {
+    @NotNull
+    EnumStepResult step(final @NotNull ServerLevel level) {
         if (this.state != EnumJobState.RUNNING) {
             return EnumStepResult.IDLE;
         }
@@ -399,7 +406,9 @@ final class StagedDungeonJob {
     }
 
     private static boolean spawnsEntities(
-            final ServerLevel level, final StagedDungeonPieceSpec piece, final BoundingBox part) {
+            final @NotNull ServerLevel level,
+            final @NotNull StagedDungeonPieceSpec piece,
+            final @NotNull BoundingBox part) {
         // Elements other than PD's own may place template entities PD cannot recognise: wait.
         return !(piece.element() instanceof VariantSinglePoolElement variant)
                 || variant.spawnsEntitiesIn(
@@ -414,8 +423,10 @@ final class StagedDungeonJob {
      * chunk is loaded. After a crash that kept only some of the room's chunks, the missing parts
      * are placed and the whole room is settled again.
      */
-    private EnumStepResult stepWholePiece(
-            final ServerLevel level, final StagedDungeonPieceSpec piece, final BoundingBox box) {
+    private @NotNull EnumStepResult stepWholePiece(
+            final @NotNull ServerLevel level,
+            final @NotNull StagedDungeonPieceSpec piece,
+            final @NotNull BoundingBox box) {
         final List<LevelChunk> chunks = new ArrayList<>();
         final int minChunkX = SectionPos.blockToSectionCoord(box.minX());
         final int maxChunkX = SectionPos.blockToSectionCoord(box.maxX());
@@ -432,7 +443,7 @@ final class StagedDungeonJob {
         }
 
         final List<LevelChunk> missing = new ArrayList<>(chunks.size());
-        for (LevelChunk chunk : chunks) {
+        for (final LevelChunk chunk : chunks) {
             final long packed = chunk.getPos().pack();
             if (!DungeonChunkLedger.isPlaced(chunk, this.id, this.cursor)) {
                 if (this.playersChanged(chunk, packed)) {
@@ -450,7 +461,7 @@ final class StagedDungeonJob {
             return this.placePart(level, piece, null, box, missing);
         }
 
-        for (LevelChunk chunk : missing) {
+        for (final LevelChunk chunk : missing) {
             final EnumStepResult result =
                     this.placePart(
                             level,
@@ -477,12 +488,12 @@ final class StagedDungeonJob {
         return EnumStepResult.PLACED;
     }
 
-    private EnumStepResult placePart(
-            final ServerLevel level,
-            final StagedDungeonPieceSpec piece,
-            @Nullable final LevelChunk single,
-            final BoundingBox box,
-            final List<LevelChunk> chunks) {
+    private @NotNull EnumStepResult placePart(
+            final @NotNull ServerLevel level,
+            final @NotNull StagedDungeonPieceSpec piece,
+            final @Nullable LevelChunk single,
+            final @NotNull BoundingBox box,
+            final @NotNull List<LevelChunk> chunks) {
         final boolean placed;
         final boolean puzzle = isPuzzleRoom(piece);
         final boolean protectedRoom = puzzle || isProgressionRoom(piece);
@@ -536,12 +547,12 @@ final class StagedDungeonJob {
         DungeonLockManager.applyPlanForPiece(level, this.lockPlan, box);
         // A container the lock plan protects (loot, key, scroll or encounter chest) is part of the
         // dungeon even where a free-standing workstation would be a decoration.
-        for (BlockPos pos : functional) {
+        for (final BlockPos pos : functional) {
             if (DungeonLockManager.isProtectedContainer(level, pos)) {
                 this.blockRecords.protect(pos);
             }
         }
-        for (LevelChunk chunk : chunks) {
+        for (final LevelChunk chunk : chunks) {
             final long packed = chunk.getPos().pack();
             DungeonChunkLedger.markPlaced(chunk, this.id, this.cursor);
             this.currentPieceDone.add(packed);
@@ -555,7 +566,7 @@ final class StagedDungeonJob {
         return EnumStepResult.PLACED;
     }
 
-    private List<List<BlockPos>> closures(final ServerLevel level) {
+    private @NotNull List<List<BlockPos>> closures(final @NotNull ServerLevel level) {
         if (this.closures == null) {
             this.closures =
                     DungeonDoorways.closures(this.pieces, level.getStructureTemplateManager());
@@ -563,7 +574,7 @@ final class StagedDungeonJob {
         return this.closures;
     }
 
-    private void advance(final ServerLevel level) {
+    private void advance(final @NotNull ServerLevel level) {
         this.cursor++;
         this.currentPieceDone.clear();
         StagedDungeonGenerationManager.progressed(level, this);
@@ -577,7 +588,7 @@ final class StagedDungeonJob {
      * chunk entered the window is left alone. The baseline is taken when the chunk is first seen
      * loaded inside the window, which in normal operation is shortly before the job writes into it.
      */
-    private boolean playersChanged(final LevelChunk chunk, final long packed) {
+    private boolean playersChanged(final @NotNull LevelChunk chunk, final long packed) {
         final long baseline = this.presenceBaselines.getOrDefault(packed, Long.MIN_VALUE);
         if (baseline == Long.MIN_VALUE) {
             this.presenceBaselines.put(packed, chunk.getInhabitedTime());
@@ -586,7 +597,7 @@ final class StagedDungeonJob {
         return chunk.getInhabitedTime() - baseline > PLAYER_PRESENCE_LIMIT_TICKS;
     }
 
-    private void recordPendingBaselines(final ServerLevel level) {
+    private void recordPendingBaselines(final @NotNull ServerLevel level) {
         if (this.unbaselinedChunks.isEmpty()) {
             return;
         }
@@ -614,13 +625,13 @@ final class StagedDungeonJob {
                 ChunkPos.unpack(packed));
     }
 
-    private void complete(final ServerLevel level) {
+    private void complete(final @NotNull ServerLevel level) {
         this.state = EnumJobState.COMPLETE;
         this.releaseTickets(level);
         StagedDungeonGenerationManager.finished(level, this);
     }
 
-    void fail(final ServerLevel level, final String reason) {
+    void fail(final @NotNull ServerLevel level, final @NotNull String reason) {
         this.state = EnumJobState.FAILED;
         this.failure = reason;
         this.releaseTickets(level);
@@ -628,7 +639,7 @@ final class StagedDungeonJob {
         StagedDungeonGenerationManager.finished(level, this);
     }
 
-    void cancel(final ServerLevel level) {
+    void cancel(final @NotNull ServerLevel level) {
         if (this.state != EnumJobState.RUNNING) {
             return;
         }
@@ -653,7 +664,7 @@ final class StagedDungeonJob {
      * Holds the chunks of the current piece and of following pieces up to {@link #WINDOW_CHUNKS};
      * releases the rest.
      */
-    private void updateWindow(final ServerLevel level) {
+    private void updateWindow(final @NotNull ServerLevel level) {
         if (this.windowCursor == this.cursor) {
             return;
         }
@@ -693,7 +704,7 @@ final class StagedDungeonJob {
         }
     }
 
-    void releaseTickets(final ServerLevel level) {
+    void releaseTickets(final @NotNull ServerLevel level) {
         final LongIterator iterator = this.heldChunks.iterator();
         while (iterator.hasNext()) {
             DungeonChunkTickets.release(level, iterator.nextLong());
@@ -703,20 +714,22 @@ final class StagedDungeonJob {
         this.windowCursor = -1;
     }
 
+    @NotNull
     LongSet heldChunks() {
         return this.heldChunks;
     }
 
     /** Every chunk this job's pieces touch. */
+    @NotNull
     LongSet footprint() {
         final LongSet chunks = new LongOpenHashSet();
-        for (StagedDungeonPieceSpec piece : this.pieces) {
+        for (final StagedDungeonPieceSpec piece : this.pieces) {
             addChunks(chunks, piece.boundingBox());
         }
         return chunks;
     }
 
-    private static void addChunks(final LongSet chunks, final BoundingBox box) {
+    private static void addChunks(final @NotNull LongSet chunks, final @NotNull BoundingBox box) {
         for (int chunkX = SectionPos.blockToSectionCoord(box.minX());
                 chunkX <= SectionPos.blockToSectionCoord(box.maxX());
                 chunkX++) {
@@ -728,24 +741,25 @@ final class StagedDungeonJob {
         }
     }
 
-    private static BoundingBox clip(final BoundingBox box, final int chunkX, final int chunkZ) {
+    private static @NotNull BoundingBox clip(
+            final @NotNull BoundingBox box, final int chunkX, final int chunkZ) {
         final int minX = SectionPos.sectionToBlockCoord(chunkX);
         final int minZ = SectionPos.sectionToBlockCoord(chunkZ);
         return new BoundingBox(
                 Math.max(box.minX(), minX),
                 box.minY(),
                 Math.max(box.minZ(), minZ),
-                Math.min(box.maxX(), minX + 15),
+                Math.min(box.maxX(), minX + SectionPos.SECTION_MASK),
                 box.maxY(),
-                Math.min(box.maxZ(), minZ + 15));
+                Math.min(box.maxZ(), minZ + SectionPos.SECTION_MASK));
     }
 
-    private static boolean isPuzzle(final StagedDungeonPieceSpec piece) {
+    private static boolean isPuzzle(final @NotNull StagedDungeonPieceSpec piece) {
         return piece.element() instanceof VariantSinglePoolElement variant
                 && DungeonPuzzleRooms.isPuzzle(variant.templateLocation());
     }
 
-    static String templateName(final StagedDungeonPieceSpec piece) {
+    static @NotNull String templateName(final @NotNull StagedDungeonPieceSpec piece) {
         return piece.element() instanceof VariantSinglePoolElement variant
                 ? variant.templateLocation().toString()
                 : piece.element().toString();

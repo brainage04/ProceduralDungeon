@@ -21,20 +21,21 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
+import org.jetbrains.annotations.NotNull;
 
 /**
  * Staged dungeon jobs of one level. Each job's layout is encoded once per save, through {@link
  * StagedDungeonJob#CODEC}; placing a piece only moves the job's cursor and marks this data dirty.
  */
-public class StagedDungeonSaveData extends SavedData {
+public final class StagedDungeonSaveData extends SavedData {
     static final int FORMAT_VERSION = 2;
 
     /** The codec {@link #TYPE} saves with; NeoForge deprecates {@code SavedDataType#codec()}. */
-    public static final Codec<StagedDungeonSaveData> CODEC =
+    public static final @NotNull Codec<StagedDungeonSaveData> CODEC =
             new Codec<>() {
                 @Override
-                public <T> DataResult<Pair<StagedDungeonSaveData, T>> decode(
-                        final DynamicOps<T> ops, final T input) {
+                public <T> @NotNull DataResult<Pair<StagedDungeonSaveData, T>> decode(
+                        final @NotNull DynamicOps<T> ops, final @NotNull T input) {
                     return DataResult.success(
                             Pair.of(
                                     StagedDungeonSaveData.decode(new Dynamic<>(ops, input)),
@@ -42,8 +43,10 @@ public class StagedDungeonSaveData extends SavedData {
                 }
 
                 @Override
-                public <T> DataResult<T> encode(
-                        final StagedDungeonSaveData data, final DynamicOps<T> ops, final T prefix) {
+                public <T> @NotNull DataResult<T> encode(
+                        final @NotNull StagedDungeonSaveData data,
+                        final @NotNull DynamicOps<T> ops,
+                        final @NotNull T prefix) {
                     return data.encode(ops, prefix);
                 }
             };
@@ -52,21 +55,21 @@ public class StagedDungeonSaveData extends SavedData {
      * {@code command_storage} holds arbitrary NBT, so no vanilla data fix will rewrite PD's
      * records; PD versions its own format with {@code format_version}.
      */
-    public static final SavedDataType<StagedDungeonSaveData> TYPE =
+    public static final @NotNull SavedDataType<StagedDungeonSaveData> TYPE =
             new SavedDataType<>(
                     ProceduralDungeon.of("staged_dungeon_generation"),
                     StagedDungeonSaveData::new,
                     CODEC,
                     DataFixTypes.SAVED_DATA_COMMAND_STORAGE);
 
-    private final LongSet completedStartChunks = new LongOpenHashSet();
-    private final Map<UUID, StagedDungeonJob> jobs = new LinkedHashMap<>();
+    private final @NotNull LongSet completedStartChunks = new LongOpenHashSet();
+    private final @NotNull Map<UUID, StagedDungeonJob> jobs = new LinkedHashMap<>();
 
     /**
      * Job records that could not be read, kept verbatim so nothing is lost; each counts as a failed
      * job.
      */
-    private final List<UnreadableJob> unreadableJobs = new ArrayList<>();
+    private final @NotNull List<UnreadableJob> unreadableJobs = new ArrayList<>();
 
     /** Whether the last save was the final save of a clean stop. */
     private final boolean loadedAfterCleanShutdown;
@@ -79,12 +82,12 @@ public class StagedDungeonSaveData extends SavedData {
     }
 
     private StagedDungeonSaveData(
-            final List<Long> completedStartChunks,
-            final List<StagedDungeonJob> jobs,
-            final List<UnreadableJob> unreadableJobs,
+            final @NotNull List<Long> completedStartChunks,
+            final @NotNull List<StagedDungeonJob> jobs,
+            final @NotNull List<UnreadableJob> unreadableJobs,
             final boolean cleanShutdown) {
         this.completedStartChunks.addAll(completedStartChunks);
-        for (StagedDungeonJob job : jobs) {
+        for (final StagedDungeonJob job : jobs) {
             this.jobs.putIfAbsent(job.id, job);
         }
         this.unreadableJobs.addAll(unreadableJobs);
@@ -96,18 +99,18 @@ public class StagedDungeonSaveData extends SavedData {
         }
     }
 
-    private static <T> StagedDungeonSaveData decode(final Dynamic<T> input) {
+    private static <T> @NotNull StagedDungeonSaveData decode(final @NotNull Dynamic<T> input) {
         final List<Long> completed =
                 input.get("completed_start_chunks").asList(chunk -> chunk.asLong(0L));
         final List<StagedDungeonJob> jobs = new ArrayList<>();
         final List<UnreadableJob> unreadable = new ArrayList<>();
-        for (Dynamic<T> entry : input.get("jobs").asList(Function.identity())) {
+        for (final Dynamic<T> entry : input.get("jobs").asList(Function.identity())) {
             StagedDungeonJob.CODEC
                     .parse(entry)
                     .ifSuccess(jobs::add)
                     .ifError(error -> unreadable.add(UnreadableJob.of(entry, error.message())));
         }
-        for (Dynamic<T> entry : input.get("unreadable_jobs").asList(Function.identity())) {
+        for (final Dynamic<T> entry : input.get("unreadable_jobs").asList(Function.identity())) {
             unreadable.add(
                     new UnreadableJob(
                             entry.get("record")
@@ -116,7 +119,7 @@ public class StagedDungeonSaveData extends SavedData {
                                     .getValue(),
                             entry.get("error").asString("")));
         }
-        for (UnreadableJob job : unreadable) {
+        for (final UnreadableJob job : unreadable) {
             ProceduralDungeon.LOGGER.error(
                     "Kept an unreadable staged dungeon job as failed: {}", job.error());
         }
@@ -124,7 +127,8 @@ public class StagedDungeonSaveData extends SavedData {
         return new StagedDungeonSaveData(completed, jobs, unreadable, clean);
     }
 
-    private <T> DataResult<T> encode(final DynamicOps<T> ops, final T prefix) {
+    private <T> @NotNull DataResult<T> encode(
+            final @NotNull DynamicOps<T> ops, final @NotNull T prefix) {
         final RecordBuilder<T> builder = ops.mapBuilder();
         builder.add("format_version", ops.createInt(FORMAT_VERSION));
         builder.add("clean_shutdown", ops.createBoolean(this.stopping));
@@ -132,7 +136,7 @@ public class StagedDungeonSaveData extends SavedData {
                 "completed_start_chunks",
                 ops.createLongList(this.completedStartChunks.longStream()));
         final List<T> encodedJobs = new ArrayList<>(this.jobs.size());
-        for (StagedDungeonJob job : this.jobs.values()) {
+        for (final StagedDungeonJob job : this.jobs.values()) {
             if (!job.options.persistent()) {
                 continue;
             }
@@ -176,14 +180,17 @@ public class StagedDungeonSaveData extends SavedData {
         }
     }
 
+    @NotNull
     Map<UUID, StagedDungeonJob> jobs() {
         return this.jobs;
     }
 
+    @NotNull
     Collection<StagedDungeonJob> jobList() {
         return this.jobs.values();
     }
 
+    @NotNull
     List<UnreadableJob> unreadableJobs() {
         return this.unreadableJobs;
     }
@@ -201,15 +208,16 @@ public class StagedDungeonSaveData extends SavedData {
         this.setDirty();
     }
 
-    void jobChanged(final StagedDungeonJob job) {
+    void jobChanged(final @NotNull StagedDungeonJob job) {
         if (job.options.persistent()) {
             this.setDirty();
         }
     }
 
     /** A record that failed to decode, with the raw tag and the decoder's message. */
-    record UnreadableJob(Tag record, String error) {
-        static <T> UnreadableJob of(final Dynamic<T> record, final String error) {
+    record UnreadableJob(@NotNull Tag record, @NotNull String error) {
+        static <T> @NotNull UnreadableJob of(
+                final @NotNull Dynamic<T> record, final @NotNull String error) {
             return new UnreadableJob(record.convert(NbtOps.INSTANCE).getValue(), error);
         }
     }

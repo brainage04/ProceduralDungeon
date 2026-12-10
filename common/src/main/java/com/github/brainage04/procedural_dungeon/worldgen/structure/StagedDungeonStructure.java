@@ -22,11 +22,19 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilde
 import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 import net.minecraft.world.level.levelgen.structure.structures.JigsawStructure;
 import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSettings;
+import org.jetbrains.annotations.NotNull;
 
-public class StagedDungeonStructure extends Structure {
+public final class StagedDungeonStructure extends Structure {
     private static final int START_AREA_RADIUS = 16;
+    private static final int DEFAULT_SOLID_DENSITY_MIN_Y = 24;
+    private static final int DEFAULT_SOLID_DENSITY_MAX_Y = 104;
+    private static final int DEFAULT_SOLID_DENSITY_WINDOW = 24;
+    private static final int DEFAULT_SOLID_DENSITY_STEP = 4;
+    private static final int DEFAULT_SOLID_DENSITY_HORIZONTAL_RADIUS = 16;
+    private static final int SOLID_DENSITY_VERTICAL_MARGIN = 8;
+    private static final int MIN_SOLID_DENSITY_COLUMN_STEP = 4;
 
-    public static final MapCodec<StagedDungeonStructure> CODEC =
+    public static final @NotNull MapCodec<StagedDungeonStructure> CODEC =
             RecordCodecBuilder.mapCodec(
                     instance ->
                             instance.group(
@@ -38,7 +46,7 @@ public class StagedDungeonStructure extends Structure {
                                                     .optionalFieldOf("start_jigsaw_name")
                                                     .forGetter(
                                                             structure -> structure.startJigsawName),
-                                            Codec.intRange(0, 20)
+                                            Codec.intRange(0, JigsawStructure.MAX_DEPTH)
                                                     .fieldOf("size")
                                                     .forGetter(structure -> structure.maxDepth),
                                             HeightProvider.CODEC
@@ -62,28 +70,37 @@ public class StagedDungeonStructure extends Structure {
                                                             structure ->
                                                                     structure.placementHeightMode),
                                             Codec.INT
-                                                    .optionalFieldOf("solid_density_min_y", 24)
+                                                    .optionalFieldOf(
+                                                            "solid_density_min_y",
+                                                            DEFAULT_SOLID_DENSITY_MIN_Y)
                                                     .forGetter(
                                                             structure ->
                                                                     structure.solidDensityMinY),
                                             Codec.INT
-                                                    .optionalFieldOf("solid_density_max_y", 104)
+                                                    .optionalFieldOf(
+                                                            "solid_density_max_y",
+                                                            DEFAULT_SOLID_DENSITY_MAX_Y)
                                                     .forGetter(
                                                             structure ->
                                                                     structure.solidDensityMaxY),
                                             Codec.INT
-                                                    .optionalFieldOf("solid_density_window", 24)
+                                                    .optionalFieldOf(
+                                                            "solid_density_window",
+                                                            DEFAULT_SOLID_DENSITY_WINDOW)
                                                     .forGetter(
                                                             structure ->
                                                                     structure.solidDensityWindow),
                                             Codec.INT
-                                                    .optionalFieldOf("solid_density_step", 4)
+                                                    .optionalFieldOf(
+                                                            "solid_density_step",
+                                                            DEFAULT_SOLID_DENSITY_STEP)
                                                     .forGetter(
                                                             structure ->
                                                                     structure.solidDensityStep),
                                             Codec.INT
                                                     .optionalFieldOf(
-                                                            "solid_density_horizontal_radius", 16)
+                                                            "solid_density_horizontal_radius",
+                                                            DEFAULT_SOLID_DENSITY_HORIZONTAL_RADIUS)
                                                     .forGetter(
                                                             structure ->
                                                                     structure
@@ -102,37 +119,37 @@ public class StagedDungeonStructure extends Structure {
                                                             structure -> structure.liquidSettings))
                                     .apply(instance, StagedDungeonStructure::new));
 
-    private final Holder<StructureTemplatePool> startPool;
-    private final Optional<Identifier> startJigsawName;
+    private final @NotNull Holder<StructureTemplatePool> startPool;
+    private final @NotNull Optional<Identifier> startJigsawName;
     private final int maxDepth;
-    private final HeightProvider startHeight;
-    private final Optional<Integer> minSurfaceY;
-    private final Optional<Heightmap.Types> projectStartToHeightmap;
-    private final EnumPlacementHeightMode placementHeightMode;
+    private final @NotNull HeightProvider startHeight;
+    private final @NotNull Optional<Integer> minSurfaceY;
+    private final @NotNull Optional<Heightmap.Types> projectStartToHeightmap;
+    private final @NotNull EnumPlacementHeightMode placementHeightMode;
     private final int solidDensityMinY;
     private final int solidDensityMaxY;
     private final int solidDensityWindow;
     private final int solidDensityStep;
     private final int solidDensityHorizontalRadius;
-    private final JigsawStructure.MaxDistance maxDistanceFromCenter;
-    private final LiquidSettings liquidSettings;
+    private final JigsawStructure.@NotNull MaxDistance maxDistanceFromCenter;
+    private final @NotNull LiquidSettings liquidSettings;
 
     public StagedDungeonStructure(
-            final StructureSettings settings,
-            final Holder<StructureTemplatePool> startPool,
-            final Optional<Identifier> startJigsawName,
+            final @NotNull StructureSettings settings,
+            final @NotNull Holder<StructureTemplatePool> startPool,
+            final @NotNull Optional<Identifier> startJigsawName,
             final int maxDepth,
-            final HeightProvider startHeight,
-            final Optional<Integer> minSurfaceY,
-            final Optional<Heightmap.Types> projectStartToHeightmap,
-            final EnumPlacementHeightMode placementHeightMode,
+            final @NotNull HeightProvider startHeight,
+            final @NotNull Optional<Integer> minSurfaceY,
+            final @NotNull Optional<Heightmap.Types> projectStartToHeightmap,
+            final @NotNull EnumPlacementHeightMode placementHeightMode,
             final int solidDensityMinY,
             final int solidDensityMaxY,
             final int solidDensityWindow,
             final int solidDensityStep,
             final int solidDensityHorizontalRadius,
-            final JigsawStructure.MaxDistance maxDistanceFromCenter,
-            final LiquidSettings liquidSettings) {
+            final JigsawStructure.@NotNull MaxDistance maxDistanceFromCenter,
+            final @NotNull LiquidSettings liquidSettings) {
         super(settings);
         this.startPool = startPool;
         this.startJigsawName = startJigsawName;
@@ -159,7 +176,8 @@ public class StagedDungeonStructure extends Structure {
      * thousands of layouts.
      */
     @Override
-    protected Optional<GenerationStub> findGenerationPoint(final GenerationContext context) {
+    protected @NotNull Optional<GenerationStub> findGenerationPoint(
+            final @NotNull GenerationContext context) {
         final ChunkPos chunkPos = context.chunkPos();
         final int sampledY =
                 this.startHeight.sample(
@@ -220,7 +238,9 @@ public class StagedDungeonStructure extends Structure {
     }
 
     private int solidDensityY(
-            final GenerationContext context, final ChunkPos chunkPos, final int sampledY) {
+            final @NotNull GenerationContext context,
+            final @NotNull ChunkPos chunkPos,
+            final int sampledY) {
         final long solidDensityStart = DungeonGenerationProfiler.start();
         final int y =
                 this.selectSolidDensityY(
@@ -248,9 +268,9 @@ public class StagedDungeonStructure extends Structure {
      * flat slab across the layout's footprint.
      */
     private void addPieces(
-            final StructurePiecesBuilder builder,
-            final ChunkPos chunkPos,
-            final StagedDungeonLayout layout) {
+            final @NotNull StructurePiecesBuilder builder,
+            final @NotNull ChunkPos chunkPos,
+            final @NotNull StagedDungeonLayout layout) {
         final List<StagedDungeonPieceSpec> pieces = layout.pieces();
         builder.addPiece(
                 new StagedDungeonMarkerPiece(
@@ -270,7 +290,7 @@ public class StagedDungeonStructure extends Structure {
      * over the void.
      */
     private static int lowestSurfaceAroundStart(
-            final GenerationContext context, final ChunkPos chunkPos) {
+            final @NotNull GenerationContext context, final @NotNull ChunkPos chunkPos) {
         return getLowestY(
                 context,
                 chunkPos.getMinBlockX() - START_AREA_RADIUS,
@@ -280,7 +300,7 @@ public class StagedDungeonStructure extends Structure {
     }
 
     @Override
-    public StructureType<?> type() {
+    public @NotNull StructureType<?> type() {
         return ModStructureTypes.stagedDungeon;
     }
 
@@ -291,22 +311,27 @@ public class StagedDungeonStructure extends Structure {
      * the rows the windows cover.
      */
     public int selectSolidDensityY(
-            final LevelHeightAccessor heightAccessor,
-            final IColumnSampler sampler,
+            final @NotNull LevelHeightAccessor heightAccessor,
+            final @NotNull IColumnSampler sampler,
             final int centerX,
             final int centerZ,
             final int fallbackY) {
-        final int minY = Math.max(heightAccessor.getMinY() + 8, this.solidDensityMinY);
+        final int minY =
+                Math.max(
+                        heightAccessor.getMinY() + SOLID_DENSITY_VERTICAL_MARGIN,
+                        this.solidDensityMinY);
         final int maxY =
                 Math.min(
-                        heightAccessor.getMaxY() - this.solidDensityWindow - 8,
+                        heightAccessor.getMaxY()
+                                - this.solidDensityWindow
+                                - SOLID_DENSITY_VERTICAL_MARGIN,
                         this.solidDensityMaxY);
         if (minY > maxY) {
             return fallbackY;
         }
 
         final int radius = Math.max(0, this.solidDensityHorizontalRadius);
-        final int columnStep = Math.max(4, radius / 2);
+        final int columnStep = Math.max(MIN_SOLID_DENSITY_COLUMN_STEP, radius / 2);
         final int yStep = Math.max(1, this.solidDensityStep);
         final int window = Math.max(0, this.solidDensityWindow);
 
@@ -346,6 +371,7 @@ public class StagedDungeonStructure extends Structure {
     /** The terrain column at a block position, before structures and features. */
     @FunctionalInterface
     public interface IColumnSampler {
+        @NotNull
         NoiseColumn column(int x, int z);
     }
 
@@ -353,21 +379,21 @@ public class StagedDungeonStructure extends Structure {
         HEIGHTMAP_OFFSET("heightmap_offset"),
         SOLID_DENSITY("solid_density");
 
-        public static final Codec<EnumPlacementHeightMode> CODEC =
+        public static final @NotNull Codec<EnumPlacementHeightMode> CODEC =
                 Codec.STRING.xmap(EnumPlacementHeightMode::fromId, EnumPlacementHeightMode::id);
 
-        private final String id;
+        private final @NotNull String id;
 
-        EnumPlacementHeightMode(final String id) {
+        EnumPlacementHeightMode(final @NotNull String id) {
             this.id = id;
         }
 
-        private String id() {
+        private @NotNull String id() {
             return this.id;
         }
 
-        private static EnumPlacementHeightMode fromId(final String id) {
-            for (EnumPlacementHeightMode mode : values()) {
+        private static @NotNull EnumPlacementHeightMode fromId(final @NotNull String id) {
+            for (final EnumPlacementHeightMode mode : values()) {
                 if (mode.id.equals(id)) {
                     return mode;
                 }

@@ -21,6 +21,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
+import org.jetbrains.annotations.NotNull;
 
 /**
  * The cells a layout closes with its theme's rock so that no doorway opens onto nothing and no
@@ -33,10 +34,10 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
  * outermost open doorways along its length, at either end, so it stops at the last turn a player
  * can take instead of running on into a wall.
  */
-public final class DungeonDoorways {
-    private static final Identifier EMPTY_POOL = Identifier.withDefaultNamespace("empty");
+public enum DungeonDoorways {
+    ;
 
-    private DungeonDoorways() {}
+    private static final @NotNull Identifier EMPTY_POOL = Identifier.withDefaultNamespace("empty");
 
     /**
      * For each piece of {@code pieces}, in the same order, the world cells to fill with its theme's
@@ -44,14 +45,15 @@ public final class DungeonDoorways {
      * doorway. The first piece's own entrance stays open, since the layout is entered there. A
      * piece that is not one of the dungeon's own templates gets none.
      */
-    public static List<List<BlockPos>> closures(
-            final List<StagedDungeonPieceSpec> pieces, final StructureTemplateManager templates) {
+    public static @NotNull List<List<BlockPos>> closures(
+            final @NotNull List<StagedDungeonPieceSpec> pieces,
+            final @NotNull StructureTemplateManager templates) {
         final Map<BlockPos, Direction> facings = new HashMap<>();
         final List<List<Socket>> sockets = new ArrayList<>(pieces.size());
-        for (StagedDungeonPieceSpec piece : pieces) {
+        for (final StagedDungeonPieceSpec piece : pieces) {
             final List<Socket> pieceSockets = sockets(piece, templates);
             sockets.add(pieceSockets);
-            for (Socket socket : pieceSockets) {
+            for (final Socket socket : pieceSockets) {
                 facings.put(socket.world(), socket.facing());
             }
         }
@@ -74,7 +76,7 @@ public final class DungeonDoorways {
             final Set<BlockPos> open = new HashSet<>();
             final List<Socket> joined = new ArrayList<>();
             final List<Socket> unjoined = new ArrayList<>();
-            for (Socket socket : pieceSockets) {
+            for (final Socket socket : pieceSockets) {
                 final Direction partner = facings.get(socket.world().relative(socket.facing()));
                 // The first piece is entered through its own entrance, which nothing in the layout
                 // joins: a lone piece's doorway, or the root's way in from outside.
@@ -88,8 +90,8 @@ public final class DungeonDoorways {
             }
 
             final Set<BlockPos> closed = new HashSet<>();
-            for (Socket socket : unjoined) {
-                for (BlockPos cell : doorway(socket, air, size)) {
+            for (final Socket socket : unjoined) {
+                for (final BlockPos cell : doorway(socket, air, size)) {
                     if (!open.contains(cell)) {
                         closed.add(cell);
                     }
@@ -103,7 +105,7 @@ public final class DungeonDoorways {
             final StructurePlaceSettings settings =
                     new StructurePlaceSettings().setRotation(piece.rotation());
             final List<BlockPos> world = new ArrayList<>(closed.size());
-            for (BlockPos local : closed) {
+            for (final BlockPos local : closed) {
                 world.add(
                         StructureTemplate.calculateRelativePosition(settings, local)
                                 .offset(piece.position()));
@@ -117,7 +119,7 @@ public final class DungeonDoorways {
      * The block a piece's closures are made of: its theme's own rock (the theme's shape fallback),
      * or cobblestone for a template of no theme.
      */
-    public static BlockState closingBlock(final StagedDungeonPieceSpec piece) {
+    public static @NotNull BlockState closingBlock(final @NotNull StagedDungeonPieceSpec piece) {
         if (piece.element() instanceof VariantSinglePoolElement variant) {
             final Optional<EnumDungeonTheme> theme =
                     EnumDungeonTheme.find(EnumDungeonTheme.variantTheme(variant.variant()));
@@ -136,8 +138,10 @@ public final class DungeonDoorways {
      * or a side doorway, so either end can be the one that leads nowhere. None when fewer than two
      * doorways are joined.
      */
-    private static Set<BlockPos> stub(
-            final List<Socket> joined, final Set<BlockPos> air, final Vec3i size) {
+    private static @NotNull Set<BlockPos> stub(
+            final @NotNull List<Socket> joined,
+            final @NotNull Set<BlockPos> air,
+            final @NotNull Vec3i size) {
         if (joined.size() < 2) {
             return Set.of();
         }
@@ -145,8 +149,8 @@ public final class DungeonDoorways {
                 size.getX() > size.getZ() ? Direction.Axis.X : Direction.Axis.Z;
         int from = Integer.MAX_VALUE;
         int to = Integer.MIN_VALUE;
-        for (Socket socket : joined) {
-            for (BlockPos cell : doorway(socket, air, size)) {
+        for (final Socket socket : joined) {
+            for (final BlockPos cell : doorway(socket, air, size)) {
                 from = Math.min(from, cell.get(length));
                 to = Math.max(to, cell.get(length));
             }
@@ -173,8 +177,10 @@ public final class DungeonDoorways {
      * The template air connected to the cell above {@code socket}'s jigsaw within the plane of the
      * wall it faces: the doorway's opening.
      */
-    private static Set<BlockPos> doorway(
-            final Socket socket, final Set<BlockPos> air, final Vec3i size) {
+    private static @NotNull Set<BlockPos> doorway(
+            final @NotNull Socket socket,
+            final @NotNull Set<BlockPos> air,
+            final @NotNull Vec3i size) {
         final Direction.Axis normal = socket.localFacing().getAxis();
         final Set<BlockPos> cells = new HashSet<>();
         final ArrayDeque<BlockPos> frontier = new ArrayDeque<>();
@@ -185,7 +191,7 @@ public final class DungeonDoorways {
         }
         while (!frontier.isEmpty()) {
             final BlockPos cell = frontier.poll();
-            for (Direction step : Direction.values()) {
+            for (final Direction step : Direction.values()) {
                 if (step.getAxis() == normal) {
                     continue;
                 }
@@ -206,14 +212,14 @@ public final class DungeonDoorways {
         return cells;
     }
 
-    private static Set<BlockPos> airCells(final StructureTemplate template) {
+    private static @NotNull Set<BlockPos> airCells(final @NotNull StructureTemplate template) {
         final Set<BlockPos> air = new HashSet<>();
         final StructurePlaceSettings settings = new StructurePlaceSettings();
-        for (StructureTemplate.StructureBlockInfo info :
+        for (final StructureTemplate.StructureBlockInfo info :
                 template.filterBlocks(BlockPos.ZERO, settings, Blocks.AIR, false)) {
             air.add(info.pos());
         }
-        for (StructureTemplate.StructureBlockInfo info :
+        for (final StructureTemplate.StructureBlockInfo info :
                 template.filterBlocks(BlockPos.ZERO, settings, Blocks.CAVE_AIR, false)) {
             air.add(info.pos());
         }
@@ -221,8 +227,9 @@ public final class DungeonDoorways {
     }
 
     /** The horizontal sockets of a piece, in template and in world coordinates. */
-    private static List<Socket> sockets(
-            final StagedDungeonPieceSpec piece, final StructureTemplateManager templates) {
+    private static @NotNull List<Socket> sockets(
+            final @NotNull StagedDungeonPieceSpec piece,
+            final @NotNull StructureTemplateManager templates) {
         if (!(piece.element() instanceof VariantSinglePoolElement variant)) {
             return List.of();
         }
@@ -231,7 +238,7 @@ public final class DungeonDoorways {
                 new StructurePlaceSettings().setRotation(piece.rotation());
         final Rotation rotation = piece.rotation();
         final List<Socket> sockets = new ArrayList<>();
-        for (StructureTemplate.JigsawBlockInfo jigsaw :
+        for (final StructureTemplate.JigsawBlockInfo jigsaw :
                 template.getJigsaws(BlockPos.ZERO, Rotation.NONE)) {
             final Direction localFacing = JigsawBlock.getFrontFacing(jigsaw.state());
             if (!localFacing.getAxis().isHorizontal()) {
@@ -250,9 +257,9 @@ public final class DungeonDoorways {
     }
 
     private record Socket(
-            BlockPos local,
-            Direction localFacing,
-            BlockPos world,
-            Direction facing,
+            @NotNull BlockPos local,
+            @NotNull Direction localFacing,
+            @NotNull BlockPos world,
+            @NotNull Direction facing,
             boolean expandable) {}
 }

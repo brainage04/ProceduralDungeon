@@ -7,28 +7,31 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
+import org.jetbrains.annotations.NotNull;
 
 /**
  * Templates and pools of the dungeon progression: the guaranteed boss room and boss key vault that
  * the layout compiler attaches to every dungeon, and the optional miniboss rooms that appear
  * through the ordinary room pool.
  */
-public final class DungeonProgressionRooms {
-    public static final Identifier BOSS_ROOM = ProceduralDungeon.of("dungeon/critical/boss_room");
-    public static final Identifier BOSS_KEY_VAULT =
+public enum DungeonProgressionRooms {
+    ;
+
+    public static final @NotNull Identifier BOSS_ROOM =
+            ProceduralDungeon.of("dungeon/critical/boss_room");
+    public static final @NotNull Identifier BOSS_KEY_VAULT =
             ProceduralDungeon.of("dungeon/critical/boss_key_vault");
-    public static final Identifier MINIBOSS_ROOM =
+    public static final @NotNull Identifier MINIBOSS_ROOM =
             ProceduralDungeon.of("dungeon/hallway/room/miniboss");
 
-    public static final String BOSS_ROOM_POOL = "critical/boss_room";
-    public static final String BOSS_KEY_VAULT_POOL = "critical/boss_key_vault";
-
-    private DungeonProgressionRooms() {}
+    public static final @NotNull String BOSS_ROOM_POOL = "critical/boss_room";
+    public static final @NotNull String BOSS_KEY_VAULT_POOL = "critical/boss_key_vault";
 
     /**
      * The key that opens the door of a guarded room template, or empty for every other template.
      */
-    public static Optional<EnumDungeonKeyType> guardedRoomKey(final Identifier template) {
+    public static @NotNull Optional<EnumDungeonKeyType> guardedRoomKey(
+            final @NotNull Identifier template) {
         if (template.equals(BOSS_ROOM)) {
             return Optional.of(EnumDungeonKeyType.BOSS);
         }
@@ -42,8 +45,8 @@ public final class DungeonProgressionRooms {
      * The pool of a dungeon variant, e.g. {@code
      * procedural_dungeon:dungeon/overworld/cobblestone/tier_1/critical/boss_room}.
      */
-    public static ResourceKey<StructureTemplatePool> pool(
-            final Identifier variant, final String pool) {
+    public static @NotNull ResourceKey<StructureTemplatePool> pool(
+            final @NotNull Identifier variant, final @NotNull String pool) {
         return ResourceKey.create(
                 Registries.TEMPLATE_POOL,
                 Identifier.fromNamespaceAndPath(

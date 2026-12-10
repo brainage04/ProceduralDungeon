@@ -5,9 +5,11 @@ import java.util.List;
 import java.util.Map;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 public final class DungeonGenerationProfiler {
-    private static final ThreadLocal<Run> CURRENT = new ThreadLocal<>();
+    private static final @NotNull ThreadLocal<Run> CURRENT = new ThreadLocal<>();
     private static volatile int activeRuns;
 
     private DungeonGenerationProfiler() {}
@@ -31,7 +33,7 @@ public final class DungeonGenerationProfiler {
         return isActive() ? System.nanoTime() : 0L;
     }
 
-    public static synchronized Snapshot finish() {
+    public static synchronized @NotNull Snapshot finish() {
         final Run run = CURRENT.get();
         if (run != null) {
             CURRENT.remove();
@@ -124,35 +126,37 @@ public final class DungeonGenerationProfiler {
         }
     }
 
-    public static void recordGraphCandidateTemplate(final String template) {
+    public static void recordGraphCandidateTemplate(final @NotNull String template) {
         final GraphCandidateCount.Mutable count = graphCandidateCount(template);
         if (count != null) {
             count.attempts++;
         }
     }
 
-    public static void recordGraphCandidateTemplateAttachMatch(final String template) {
+    public static void recordGraphCandidateTemplateAttachMatch(final @NotNull String template) {
         final GraphCandidateCount.Mutable count = graphCandidateCount(template);
         if (count != null) {
             count.attachMatches++;
         }
     }
 
-    public static void recordGraphCandidateTemplateRejectedOutOfBounds(final String template) {
+    public static void recordGraphCandidateTemplateRejectedOutOfBounds(
+            final @NotNull String template) {
         final GraphCandidateCount.Mutable count = graphCandidateCount(template);
         if (count != null) {
             count.outOfBounds++;
         }
     }
 
-    public static void recordGraphCandidateTemplateRejectedCollision(final String template) {
+    public static void recordGraphCandidateTemplateRejectedCollision(
+            final @NotNull String template) {
         final GraphCandidateCount.Mutable count = graphCandidateCount(template);
         if (count != null) {
             count.collision++;
         }
     }
 
-    public static void recordGraphCandidateTemplateAccepted(final String template) {
+    public static void recordGraphCandidateTemplateAccepted(final @NotNull String template) {
         final GraphCandidateCount.Mutable count = graphCandidateCount(template);
         if (count != null) {
             count.accepted++;
@@ -230,9 +234,9 @@ public final class DungeonGenerationProfiler {
     }
 
     public static void recordPiece(
-            final Identifier variant,
-            final Identifier template,
-            final BoundingBox boundingBox,
+            final @NotNull Identifier variant,
+            final @NotNull Identifier template,
+            final @NotNull BoundingBox boundingBox,
             final boolean placed,
             final long placementNanos) {
         final Run run = CURRENT.get();
@@ -260,7 +264,7 @@ public final class DungeonGenerationProfiler {
         }
     }
 
-    public static void recordProcessor(final String id, final long nanos) {
+    public static void recordProcessor(final @NotNull String id, final long nanos) {
         final Run run = CURRENT.get();
         if (run == null) {
             return;
@@ -273,7 +277,8 @@ public final class DungeonGenerationProfiler {
         timing.nanos += nanos;
     }
 
-    private static GraphCandidateCount.Mutable graphCandidateCount(final String template) {
+    private static GraphCandidateCount.@Nullable Mutable graphCandidateCount(
+            final @NotNull String template) {
         final Run run = CURRENT.get();
         if (run == null) {
             return null;
@@ -281,7 +286,7 @@ public final class DungeonGenerationProfiler {
         return run.graphCandidateCounts.computeIfAbsent(template, GraphCandidateCount.Mutable::new);
     }
 
-    private static long volume(final BoundingBox boundingBox) {
+    private static long volume(final @NotNull BoundingBox boundingBox) {
         return (long) boundingBox.getXSpan() * boundingBox.getYSpan() * boundingBox.getZSpan();
     }
 
@@ -316,12 +321,13 @@ public final class DungeonGenerationProfiler {
         private long piecePlacementNanos;
         private long maxPiecePlacementNanos;
         private int pieceEncodes;
-        private final Map<String, ProcessorTiming.Mutable> processorTimings = new LinkedHashMap<>();
-        private final Map<String, PieceCount.Mutable> pieceCounts = new LinkedHashMap<>();
-        private final Map<String, GraphCandidateCount.Mutable> graphCandidateCounts =
+        private final @NotNull Map<String, ProcessorTiming.Mutable> processorTimings =
+                new LinkedHashMap<>();
+        private final @NotNull Map<String, PieceCount.Mutable> pieceCounts = new LinkedHashMap<>();
+        private final @NotNull Map<String, GraphCandidateCount.Mutable> graphCandidateCounts =
                 new LinkedHashMap<>();
 
-        private Snapshot snapshot() {
+        private @NotNull Snapshot snapshot() {
             return new Snapshot(
                     this.pieces,
                     this.placedPieces,
@@ -394,10 +400,10 @@ public final class DungeonGenerationProfiler {
             long piecePlacementNanos,
             long maxPiecePlacementNanos,
             int pieceEncodes,
-            List<ProcessorTiming> processorTimings,
-            List<PieceCount> pieceCounts,
-            List<GraphCandidateCount> graphCandidateCounts) {
-        public static final Snapshot EMPTY =
+            @NotNull List<ProcessorTiming> processorTimings,
+            @NotNull List<PieceCount> pieceCounts,
+            @NotNull List<GraphCandidateCount> graphCandidateCounts) {
+        public static final @NotNull Snapshot EMPTY =
                 new Snapshot(
                         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
                         0, 0, 0, 0, 0, List.of(), List.of(), List.of());
@@ -411,59 +417,59 @@ public final class DungeonGenerationProfiler {
         }
     }
 
-    public record ProcessorTiming(String id, int calls, long nanos) {
+    public record ProcessorTiming(@NotNull String id, int calls, long nanos) {
         private static final class Mutable {
-            private final String id;
+            private final @NotNull String id;
             private int calls;
             private long nanos;
 
-            private Mutable(final String id) {
+            private Mutable(final @NotNull String id) {
                 this.id = id;
             }
 
-            private ProcessorTiming snapshot() {
+            private @NotNull ProcessorTiming snapshot() {
                 return new ProcessorTiming(this.id, this.calls, this.nanos);
             }
         }
     }
 
-    public record PieceCount(String template, int total, int placed, int failed) {
+    public record PieceCount(@NotNull String template, int total, int placed, int failed) {
         private static final class Mutable {
-            private final String template;
+            private final @NotNull String template;
             private int total;
             private int placed;
             private int failed;
 
-            private Mutable(final String template) {
+            private Mutable(final @NotNull String template) {
                 this.template = template;
             }
 
-            private PieceCount snapshot() {
+            private @NotNull PieceCount snapshot() {
                 return new PieceCount(this.template, this.total, this.placed, this.failed);
             }
         }
     }
 
     public record GraphCandidateCount(
-            String template,
+            @NotNull String template,
             int attempts,
             int attachMatches,
             int outOfBounds,
             int collision,
             int accepted) {
         private static final class Mutable {
-            private final String template;
+            private final @NotNull String template;
             private int attempts;
             private int attachMatches;
             private int outOfBounds;
             private int collision;
             private int accepted;
 
-            private Mutable(final String template) {
+            private Mutable(final @NotNull String template) {
                 this.template = template;
             }
 
-            private GraphCandidateCount snapshot() {
+            private @NotNull GraphCandidateCount snapshot() {
                 return new GraphCandidateCount(
                         this.template,
                         this.attempts,
