@@ -4,8 +4,8 @@ import com.github.brainage04.procedural_dungeon.dungeon.DungeonChampions;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonMobEffects;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonMobTiers;
 import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTheme;
-import com.github.brainage04.procedural_dungeon.mixin.LivingEntityAccessMixin;
-import com.github.brainage04.procedural_dungeon.mixin.VexAccessMixin;
+import com.github.brainage04.procedural_dungeon.platform.mixin.world.entity.LivingEntityAccessMixin;
+import com.github.brainage04.procedural_dungeon.platform.mixin.world.entity.monster.VexAccessMixin;
 import io.netty.channel.embedded.EmbeddedChannel;
 import java.util.ArrayList;
 import java.util.List;
@@ -333,11 +333,11 @@ public enum ChampionGameTests {
     }
 
     private static float lastHurt(final @NotNull LivingEntity entity) {
-        return ((LivingEntityAccessMixin) entity).proceduralDungeon$lastHurt();
+        return ((LivingEntityAccessMixin) entity).procedural_dungeon$lastHurt();
     }
 
     private static void setLastHurt(final @NotNull LivingEntity entity, final float value) {
-        ((LivingEntityAccessMixin) entity).proceduralDungeon$setLastHurt(value);
+        ((LivingEntityAccessMixin) entity).procedural_dungeon$setLastHurt(value);
     }
 
     private static void slamBoth(
@@ -602,8 +602,8 @@ public enum ChampionGameTests {
                 DungeonMobEffects.tierOf(marked) == 5,
                 "A tier-5 evoker's vex must carry tier 5, carries "
                         + DungeonMobEffects.tierOf(marked));
-        final int life = ((VexAccessMixin) marked).proceduralDungeon$limitedLifeTicks();
-        final int plainLife = ((VexAccessMixin) plain).proceduralDungeon$limitedLifeTicks();
+        final int life = ((VexAccessMixin) marked).procedural_dungeon$limitedLifeTicks();
+        final int plainLife = ((VexAccessMixin) plain).procedural_dungeon$limitedLifeTicks();
         helper.assertTrue(
                 life == 900 && plainLife == 600,
                 "A tier-5 evoker's vex must live half again as long (900 of 600 ticks), lives "
@@ -611,7 +611,7 @@ public enum ChampionGameTests {
                         + "; one with no dungeon owner must keep 600, keeps "
                         + plainLife);
         final Mob back = DungeonGameTestSuite.reloaded(level, marked);
-        final int backLife = ((VexAccessMixin) back).proceduralDungeon$limitedLifeTicks();
+        final int backLife = ((VexAccessMixin) back).procedural_dungeon$limitedLifeTicks();
         helper.assertTrue(
                 back.getAttributeValue(Attributes.ARMOR) == armour
                         && backLife == 900

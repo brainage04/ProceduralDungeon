@@ -2,7 +2,7 @@ package com.github.brainage04.procedural_dungeon.dungeon;
 
 import com.github.brainage04.procedural_dungeon.ProceduralDungeon;
 import com.github.brainage04.procedural_dungeon.api.ProceduralDungeonApi;
-import com.github.brainage04.procedural_dungeon.mixin.LivingEntityAccessMixin;
+import com.github.brainage04.procedural_dungeon.platform.mixin.world.entity.LivingEntityAccessMixin;
 import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.List;
@@ -709,8 +709,8 @@ public final class DungeonChampions {
         // The riptide spin a vanilla client draws for any living entity with this synced flag
         // (LivingEntityRenderer.java:170); its ticks let vanilla end it on a wall or a touch.
         final LivingEntityAccessMixin spinning = (LivingEntityAccessMixin) mob;
-        spinning.proceduralDungeon$setAutoSpinAttackTicks(POUNCE_SPIN_TICKS);
-        spinning.proceduralDungeon$setLivingEntityFlag(SPIN_FLAG, true);
+        spinning.procedural_dungeon$setAutoSpinAttackTicks(POUNCE_SPIN_TICKS);
+        spinning.procedural_dungeon$setLivingEntityFlag(SPIN_FLAG, true);
         level.playSound(
                 null,
                 mob.getX(),
@@ -755,8 +755,8 @@ public final class DungeonChampions {
         }
         if (state.spin == 0) {
             final LivingEntityAccessMixin spinning = (LivingEntityAccessMixin) mob;
-            spinning.proceduralDungeon$setAutoSpinAttackTicks(0);
-            spinning.proceduralDungeon$setLivingEntityFlag(SPIN_FLAG, false);
+            spinning.procedural_dungeon$setAutoSpinAttackTicks(0);
+            spinning.procedural_dungeon$setLivingEntityFlag(SPIN_FLAG, false);
         }
     }
 

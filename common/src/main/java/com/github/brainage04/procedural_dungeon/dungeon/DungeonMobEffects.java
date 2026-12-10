@@ -3,7 +3,7 @@ package com.github.brainage04.procedural_dungeon.dungeon;
 import com.github.brainage04.procedural_dungeon.ProceduralDungeon;
 import com.github.brainage04.procedural_dungeon.api.ProceduralDungeonApi;
 import com.github.brainage04.procedural_dungeon.guardian.EnumDungeonGuardian;
-import com.github.brainage04.procedural_dungeon.mixin.VexAccessMixin;
+import com.github.brainage04.procedural_dungeon.platform.mixin.world.entity.monster.VexAccessMixin;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -280,8 +280,8 @@ public enum DungeonMobEffects {
         }
         addHealth(vex, healthFor(tier));
         final VexAccessMixin life = (VexAccessMixin) vex;
-        life.proceduralDungeon$setLimitedLifeTicks(
-                vexLifeFor(life.proceduralDungeon$limitedLifeTicks(), tier));
+        life.procedural_dungeon$setLimitedLifeTicks(
+                vexLifeFor(life.procedural_dungeon$limitedLifeTicks(), tier));
     }
 
     /** A summoned vex's life in ticks at {@code tier}, from the life vanilla gave it. */

@@ -2,7 +2,7 @@ package com.github.brainage04.procedural_dungeon.reward;
 
 import com.github.brainage04.procedural_dungeon.ProceduralDungeon;
 import com.github.brainage04.procedural_dungeon.api.ProceduralDungeonApi;
-import com.github.brainage04.procedural_dungeon.mixin.LootTableAccessMixin;
+import com.github.brainage04.procedural_dungeon.platform.mixin.world.level.storage.loot.LootTableAccessMixin;
 import com.mojang.serialization.MapCodec;
 import java.util.Optional;
 import net.minecraft.core.Holder;
@@ -77,11 +77,11 @@ public enum DeepBossTables {
             return null;
         }
         final LootTableAccessMixin parts = (LootTableAccessMixin) built;
-        return LootTableAccessMixin.proceduralDungeon$create(
-                parts.proceduralDungeon$paramSet(),
-                parts.proceduralDungeon$randomSequence(),
-                parts.proceduralDungeon$pools(),
-                Optional.of(Holder.direct(new Deepen(tier, parts.proceduralDungeon$modifier()))));
+        return LootTableAccessMixin.procedural_dungeon$create(
+                parts.procedural_dungeon$paramSet(),
+                parts.procedural_dungeon$randomSequence(),
+                parts.procedural_dungeon$pools(),
+                Optional.of(Holder.direct(new Deepen(tier, parts.procedural_dungeon$modifier()))));
     }
 
     /**

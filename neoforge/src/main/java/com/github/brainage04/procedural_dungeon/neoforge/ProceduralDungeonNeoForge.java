@@ -35,11 +35,10 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.minecraft.world.level.levelgen.structure.pools.StructurePoolElementType;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.attachment.AttachmentType;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.level.ChunkEvent;
@@ -56,7 +55,6 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 @Mod(ProceduralDungeon.MOD_ID)
-@EventBusSubscriber(modid = ProceduralDungeon.MOD_ID)
 public final class ProceduralDungeonNeoForge {
     private static final @NotNull DeferredRegister<MapCodec<? extends StructureProcessor>>
             PROCESSORS =
@@ -72,22 +70,22 @@ public final class ProceduralDungeonNeoForge {
             DeferredRegister.create(Registries.GAME_RULE, ProceduralDungeon.MOD_ID);
     private static final @NotNull DeferredHolder<
                     StructurePoolElementType<?>, StructurePoolElementType<VariantSinglePoolElement>>
-            variantSinglePoolElement =
+            VARIANT_SINGLE_POOL_ELEMENT =
                     POOL_ELEMENTS.<StructurePoolElementType<VariantSinglePoolElement>>register(
                             "variant_single_pool_element",
                             () -> () -> VariantSinglePoolElement.CODEC);
     private static final @NotNull DeferredHolder<
                     StructureType<?>, StructureType<StagedDungeonStructure>>
-            stagedDungeon =
+            STAGED_DUNGEON =
                     STRUCTURES.<StructureType<StagedDungeonStructure>>register(
                             "staged_dungeon", () -> () -> StagedDungeonStructure.CODEC);
     private static final @NotNull DeferredHolder<StructurePieceType, StructurePieceType>
-            stagedDungeonMarker =
+            STAGED_DUNGEON_MARKER =
                     PIECES.register(
                             ModStructureTypes.STAGED_DUNGEON_MARKER_NAME,
                             () -> StagedDungeonMarkerPiece::new);
     private static final @NotNull DeferredHolder<StructurePieceType, StructurePieceType>
-            stagedDungeonBounds =
+            STAGED_DUNGEON_BOUNDS =
                     PIECES.register(
                             ModStructureTypes.STAGED_DUNGEON_BOUNDS_NAME,
                             () -> StagedDungeonBoundsPiece::new);
@@ -144,33 +142,39 @@ public final class ProceduralDungeonNeoForge {
                         event.enqueueWork(
                                 () -> {
                                     ModStructurePoolElementTypes.setVariantSinglePoolElement(
-                                            variantSinglePoolElement.get());
-                                    ModStructureTypes.setStagedDungeon(stagedDungeon.get());
+                                            VARIANT_SINGLE_POOL_ELEMENT.get());
+                                    ModStructureTypes.setStagedDungeon(STAGED_DUNGEON.get());
                                     ModStructureTypes.setStagedDungeonMarker(
-                                            stagedDungeonMarker.get());
+                                            STAGED_DUNGEON_MARKER.get());
                                     ModStructureTypes.setStagedDungeonBounds(
-                                            stagedDungeonBounds.get());
+                                            STAGED_DUNGEON_BOUNDS.get());
                                     ProceduralDungeon.initialize();
                                 }));
+        NeoForge.EVENT_BUS.addListener(ProceduralDungeonNeoForge::registerCommands);
+        NeoForge.EVENT_BUS.addListener(ProceduralDungeonNeoForge::serverAboutToStart);
+        NeoForge.EVENT_BUS.addListener(ProceduralDungeonNeoForge::serverStopped);
+        NeoForge.EVENT_BUS.addListener(ProceduralDungeonNeoForge::useBlock);
+        NeoForge.EVENT_BUS.addListener(ProceduralDungeonNeoForge::chunkLoad);
+        NeoForge.EVENT_BUS.addListener(ProceduralDungeonNeoForge::breakBlock);
+        NeoForge.EVENT_BUS.addListener(ProceduralDungeonNeoForge::serverTickPre);
+        NeoForge.EVENT_BUS.addListener(ProceduralDungeonNeoForge::serverTickPost);
+        NeoForge.EVENT_BUS.addListener(ProceduralDungeonNeoForge::serverStarted);
+        NeoForge.EVENT_BUS.addListener(ProceduralDungeonNeoForge::serverStopping);
     }
 
-    @SubscribeEvent
-    public static void registerCommands(final @NotNull RegisterCommandsEvent event) {
+    private static void registerCommands(final @NotNull RegisterCommandsEvent event) {
         ModCommands.register(event.getDispatcher());
     }
 
-    @SubscribeEvent
-    public static void serverAboutToStart(final @NotNull ServerAboutToStartEvent event) {
+    private static void serverAboutToStart(final @NotNull ServerAboutToStartEvent event) {
         DungeonSwitches.serverStarting(event.getServer());
     }
 
-    @SubscribeEvent
-    public static void serverStopped(final @NotNull ServerStoppedEvent event) {
+    private static void serverStopped(final @NotNull ServerStoppedEvent event) {
         DungeonSwitches.serverStopped(event.getServer());
     }
 
-    @SubscribeEvent
-    public static void useBlock(final PlayerInteractEvent.@NotNull RightClickBlock event) {
+    private static void useBlock(final PlayerInteractEvent.@NotNull RightClickBlock event) {
         if (event.getLevel() instanceof ServerLevel level) {
             final InteractionResult result =
                     DungeonLockManager.useBlock(
@@ -184,15 +188,13 @@ public final class ProceduralDungeonNeoForge {
         }
     }
 
-    @SubscribeEvent
-    public static void chunkLoad(final ChunkEvent.@NotNull Load event) {
+    private static void chunkLoad(final ChunkEvent.@NotNull Load event) {
         if (event.getLevel() instanceof ServerLevel level) {
             DungeonLockManager.onChunkLoad(level, event.getChunk());
         }
     }
 
-    @SubscribeEvent
-    public static void breakBlock(final @NotNull BreakBlockEvent event) {
+    private static void breakBlock(final @NotNull BreakBlockEvent event) {
         if (event.getLevel() instanceof ServerLevel level
                 && !DungeonLockManager.canBreak(event.getPlayer(), level, event.getPos())) {
             event.setNotifyClient(true);
@@ -200,13 +202,11 @@ public final class ProceduralDungeonNeoForge {
         }
     }
 
-    @SubscribeEvent
-    public static void serverTick(final ServerTickEvent.@NotNull Pre event) {
+    private static void serverTickPre(final ServerTickEvent.@NotNull Pre event) {
         StagedDungeonGenerationManager.beginServerTick();
     }
 
-    @SubscribeEvent
-    public static void serverTick(final ServerTickEvent.@NotNull Post event) {
+    private static void serverTickPost(final ServerTickEvent.@NotNull Post event) {
         StagedDungeonGenerationManager.runServerTick(event.getServer());
         DungeonLocksCommand.tickRevealMarkers();
         DungeonBossKeys.tick(event.getServer());
@@ -215,14 +215,12 @@ public final class ProceduralDungeonNeoForge {
         PuzzleWrongAnswers.tick(event.getServer());
     }
 
-    @SubscribeEvent
-    public static void serverStarted(final @NotNull ServerStartedEvent event) {
+    private static void serverStarted(final @NotNull ServerStartedEvent event) {
         StagedDungeonGenerationManager.resetSession();
         StructureGalleryCommand.initializeAutobuild(event.getServer());
     }
 
-    @SubscribeEvent
-    public static void serverStopping(final @NotNull ServerStoppingEvent event) {
+    private static void serverStopping(final @NotNull ServerStoppingEvent event) {
         DungeonLocksCommand.clearRevealMarkers();
         DungeonBossKeys.clear();
         GuardianBossBar.clear();
