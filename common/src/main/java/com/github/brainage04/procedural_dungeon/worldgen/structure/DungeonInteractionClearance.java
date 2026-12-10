@@ -49,7 +49,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlac
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import org.jetbrains.annotations.NotNull;
 
-public enum DungeonInteractionClearance {
+enum DungeonInteractionClearance {
     ;
 
     private static final int HORIZONTAL_NEIGHBOUR_CELL_COUNT = 5;
@@ -184,7 +184,7 @@ public enum DungeonInteractionClearance {
         }
     }
 
-    public static boolean interactive(final @NotNull BlockState state) {
+    private static boolean interactive(final @NotNull BlockState state) {
         final Block block = state.getBlock();
         return block instanceof ChestBlock
                 || block instanceof BarrelBlock

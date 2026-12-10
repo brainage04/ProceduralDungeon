@@ -9,7 +9,6 @@ import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTheme;
 import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTier;
 import com.github.brainage04.procedural_dungeon.util.RegistryKeyUtils;
 import com.github.brainage04.procedural_dungeon.worldgen.processor.FusedDungeonProcessor;
-import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonInteractionClearance;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonProgressionRooms;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonPuzzleRooms;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.EnumDungeonPieceKind;
@@ -49,12 +48,40 @@ import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.monster.Phantom;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.AbstractFurnaceBlock;
+import net.minecraft.world.level.block.AnvilBlock;
+import net.minecraft.world.level.block.BarrelBlock;
+import net.minecraft.world.level.block.BasePressurePlateBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.BrewingStandBlock;
+import net.minecraft.world.level.block.ButtonBlock;
+import net.minecraft.world.level.block.CartographyTableBlock;
+import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.ChiseledBookShelfBlock;
+import net.minecraft.world.level.block.ComparatorBlock;
+import net.minecraft.world.level.block.CrafterBlock;
+import net.minecraft.world.level.block.CraftingTableBlock;
+import net.minecraft.world.level.block.DecoratedPotBlock;
+import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.EnchantingTableBlock;
+import net.minecraft.world.level.block.GrindstoneBlock;
+import net.minecraft.world.level.block.HopperBlock;
+import net.minecraft.world.level.block.JukeboxBlock;
+import net.minecraft.world.level.block.LecternBlock;
+import net.minecraft.world.level.block.LeverBlock;
+import net.minecraft.world.level.block.LoomBlock;
+import net.minecraft.world.level.block.NoteBlock;
+import net.minecraft.world.level.block.RepeaterBlock;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.ShulkerBoxBlock;
+import net.minecraft.world.level.block.SmithingTableBlock;
+import net.minecraft.world.level.block.StonecutterBlock;
+import net.minecraft.world.level.block.TargetBlock;
+import net.minecraft.world.level.block.TripWireHookBlock;
 import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
+import net.minecraft.world.level.block.piston.PistonBaseBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.entity.EntityTypeTest;
@@ -853,7 +880,7 @@ public final class GeneratorSanityGameTests {
                 BlockPos.betweenClosed(
                         box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
             final BlockState state = level.getBlockState(pos);
-            if (!DungeonInteractionClearance.interactive(state)) {
+            if (!interactive(state)) {
                 continue;
             }
             checked++;
@@ -1159,6 +1186,40 @@ public final class GeneratorSanityGameTests {
             }
         }
         return false;
+    }
+
+    private static boolean interactive(final @NotNull BlockState state) {
+        final Block block = state.getBlock();
+        return block instanceof ChestBlock
+                || block instanceof BarrelBlock
+                || block instanceof AbstractFurnaceBlock
+                || block instanceof BrewingStandBlock
+                || block instanceof HopperBlock
+                || block instanceof DispenserBlock
+                || block instanceof ShulkerBoxBlock
+                || block instanceof CrafterBlock
+                || block instanceof ChiseledBookShelfBlock
+                || block instanceof LecternBlock
+                || block instanceof DecoratedPotBlock
+                || block instanceof CraftingTableBlock
+                || block instanceof SmithingTableBlock
+                || block instanceof CartographyTableBlock
+                || block instanceof LoomBlock
+                || block instanceof StonecutterBlock
+                || block instanceof GrindstoneBlock
+                || block instanceof AnvilBlock
+                || block instanceof EnchantingTableBlock
+                || block instanceof DoorBlock
+                || block instanceof LeverBlock
+                || block instanceof ButtonBlock
+                || block instanceof BasePressurePlateBlock
+                || block instanceof RepeaterBlock
+                || block instanceof ComparatorBlock
+                || block instanceof TargetBlock
+                || block instanceof NoteBlock
+                || block instanceof JukeboxBlock
+                || block instanceof PistonBaseBlock
+                || block instanceof TripWireHookBlock;
     }
 
     private static @NotNull Identifier templateId(final @NotNull StagedDungeonPieceSpec piece) {

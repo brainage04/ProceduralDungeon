@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(Vex.class)
 public abstract class VexMixin {
-    // Evoker calls setLimitedLife last after setOwner (Evoker.java:260-262).
+    // Evoker calls setLimitedLife last after setOwner (Evoker.java:264-266).
     @Inject(method = "setLimitedLife", at = @At("TAIL"))
     private void setLimitedLife$markSummoned(final int lifeTicks, final @NotNull CallbackInfo ci) {
         DungeonMobEffects.markSummoned((Vex) (Object) this);
