@@ -48,7 +48,7 @@ jobs:
   build:
     needs: nightly
     if: ${{ !cancelled() && (github.event_name != 'schedule' || needs.nightly.outputs.due == 'true') }}
-    uses: brainage04/MinecraftModConventions/.github/workflows/reusable-mod-build.yml@v3.1.0
+    uses: brainage04/MinecraftModConventions/.github/workflows/reusable-mod-build.yml@v3.8.1
     with:
       runner: '["self-hosted","minecraft"]'
       # :fabric:runGameTest belongs to production-gametests (runAllGameTests runs it), not to a push.
@@ -60,7 +60,7 @@ jobs:
     if: >-
       ${{ !cancelled() && (startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
       || (github.event_name == 'schedule' && needs.nightly.outputs.due == 'true')) }}
-    uses: brainage04/MinecraftModConventions/.github/workflows/reusable-production-gametests.yml@v3.1.0
+    uses: brainage04/MinecraftModConventions/.github/workflows/reusable-production-gametests.yml@v3.8.1
     with:
       runner: '["self-hosted","minecraft"]'
       # Each Gradle step has 20 minutes, and the full Fabric tier (~32 min of tests on 8 threads, measured by DietPd)
