@@ -10,6 +10,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.ServerExplosion;
+import org.jetbrains.annotations.NotNull;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -18,8 +19,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(ServerExplosion.class)
 public class ServerExplosionMixin {
     @Inject(method = "interactWithBlocks", at = @At("HEAD"))
-    private void proceduralDungeon$protectLockedBlocks(
-            final List<BlockPos> blocks, final CallbackInfo ci) {
+    private void interactWithBlocks$protectLockedBlocks(
+            final @NotNull List<BlockPos> blocks, final @NotNull CallbackInfo ci) {
         final ServerLevel level = ((ServerExplosion) (Object) this).level();
         blocks.removeIf(pos -> DungeonLockManager.isExplosionProtected(level, pos));
     }
@@ -32,8 +33,10 @@ public class ServerExplosionMixin {
                             value = "INVOKE",
                             target =
                                     "Lnet/minecraft/world/entity/Entity;ignoreExplosion(Lnet/minecraft/world/level/Explosion;)Z"))
-    private boolean proceduralDungeon$spareAllies(
-            final Entity entity, final Explosion explosion, final Operation<Boolean> original) {
+    private boolean hurtEntities$spareAllies(
+            final @NotNull Entity entity,
+            final @NotNull Explosion explosion,
+            final @NotNull Operation<Boolean> original) {
         return original.call(entity, explosion) || DungeonAllies.sparedByCurrentBlast(entity);
     }
 }

@@ -30,17 +30,23 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 import net.minecraft.world.level.levelgen.structure.structures.JigsawStructure;
 import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSettings;
+import org.jetbrains.annotations.NotNull;
 
 /**
  * Compiles {@link DungeonRequest}s off the server thread. A plan is compiled at {@link
  * #CANONICAL_ORIGIN} in a height range no world has, so its layout depends only on the request;
  * {@code build} moves it and checks that it fits the target level.
  */
-public final class DungeonPlanner {
-    public static final BlockPos CANONICAL_ORIGIN = BlockPos.ZERO;
-    private static final LevelHeightAccessor CANONICAL_HEIGHT =
-            LevelHeightAccessor.create(-2048, 4096);
-    private static final Identifier START_JIGSAW = Identifier.withDefaultNamespace("start");
+public enum DungeonPlanner {
+    ;
+
+    public static final @NotNull BlockPos CANONICAL_ORIGIN = BlockPos.ZERO;
+    private static final int CANONICAL_MIN_Y = -2048;
+    private static final int CANONICAL_HEIGHT_BLOCKS = 4096;
+    private static final @NotNull LevelHeightAccessor CANONICAL_HEIGHT =
+            LevelHeightAccessor.create(CANONICAL_MIN_Y, CANONICAL_HEIGHT_BLOCKS);
+    private static final @NotNull Identifier START_JIGSAW =
+            Identifier.withDefaultNamespace("start");
 
     /** Seeds an untargeted request tries before it plans nothing: its own and three derived. */
     public static final int PLAN_ATTEMPTS = 4;
@@ -51,8 +57,6 @@ public final class DungeonPlanner {
      */
     private static final long RETRY_SEED_STEP = 0x9E3779B97F4A7C15L;
 
-    private DungeonPlanner() {}
-
     /**
      * Resolves the request's pool on the server thread, compiles it on a worldgen worker as natural
      * generation does, and completes the future on the server thread.
@@ -60,8 +64,8 @@ public final class DungeonPlanner {
      * @throws IllegalArgumentException for an unknown theme or an out-of-range tier, depth or room
      *     target
      */
-    public static CompletableFuture<Optional<IDungeonPlan>> plan(
-            final MinecraftServer server, final DungeonRequest request) {
+    public static @NotNull CompletableFuture<Optional<IDungeonPlan>> plan(
+            final @NotNull MinecraftServer server, final @NotNull DungeonRequest request) {
         return onServer(
                 server,
                 CompletableFuture.supplyAsync(prepare(server, request), Util.backgroundExecutor()));
@@ -72,16 +76,16 @@ public final class DungeonPlanner {
      * GameTests and benchmarks that build a plan and must not race a worker against a tick
      * deadline; it stalls the tick for the whole compile.
      */
-    public static Optional<IDungeonPlan> planNow(
-            final MinecraftServer server, final DungeonRequest request) {
+    public static @NotNull Optional<IDungeonPlan> planNow(
+            final @NotNull MinecraftServer server, final @NotNull DungeonRequest request) {
         return prepare(server, request).get();
     }
 
     /**
      * Checks the request and resolves its pool on the server thread; the result compiles anywhere.
      */
-    private static Supplier<Optional<IDungeonPlan>> prepare(
-            final MinecraftServer server, final DungeonRequest request) {
+    private static @NotNull Supplier<Optional<IDungeonPlan>> prepare(
+            final @NotNull MinecraftServer server, final @NotNull DungeonRequest request) {
         if (!server.isSameThread()) {
             throw new IllegalStateException(
                     "ProceduralDungeonApi.plan must run on the server thread");
@@ -211,13 +215,13 @@ public final class DungeonPlanner {
      * used again: its random belongs to this compile. {@code /generatedungeon} and {@link #plan}
      * both compile here.
      */
-    public static CompletableFuture<Optional<StagedDungeonLayout>> compileOffThread(
-            final MinecraftServer server,
-            final Structure.GenerationContext context,
-            final Holder<StructureTemplatePool> pool,
+    public static @NotNull CompletableFuture<Optional<StagedDungeonLayout>> compileOffThread(
+            final @NotNull MinecraftServer server,
+            final Structure.@NotNull GenerationContext context,
+            final @NotNull Holder<StructureTemplatePool> pool,
             final int depth,
-            final BlockPos start,
-            final JigsawStructure.MaxDistance maxDistance) {
+            final @NotNull BlockPos start,
+            final JigsawStructure.@NotNull MaxDistance maxDistance) {
         return onServer(
                 server,
                 CompletableFuture.supplyAsync(
@@ -225,21 +229,21 @@ public final class DungeonPlanner {
                         Util.backgroundExecutor()));
     }
 
-    private static Optional<StagedDungeonLayout> compile(
-            final Structure.GenerationContext context,
-            final Holder<StructureTemplatePool> pool,
+    private static @NotNull Optional<StagedDungeonLayout> compile(
+            final Structure.@NotNull GenerationContext context,
+            final @NotNull Holder<StructureTemplatePool> pool,
             final int depth,
-            final BlockPos start,
-            final JigsawStructure.MaxDistance maxDistance) {
+            final @NotNull BlockPos start,
+            final JigsawStructure.@NotNull MaxDistance maxDistance) {
         return compile(context, pool, depth, start, maxDistance, 0);
     }
 
-    private static Optional<StagedDungeonLayout> compile(
-            final Structure.GenerationContext context,
-            final Holder<StructureTemplatePool> pool,
+    private static @NotNull Optional<StagedDungeonLayout> compile(
+            final Structure.@NotNull GenerationContext context,
+            final @NotNull Holder<StructureTemplatePool> pool,
             final int depth,
-            final BlockPos start,
-            final JigsawStructure.MaxDistance maxDistance,
+            final @NotNull BlockPos start,
+            final JigsawStructure.@NotNull MaxDistance maxDistance,
             final int rooms) {
         return StagedDungeonLayoutCompiler.compile(
                 context,
@@ -258,8 +262,8 @@ public final class DungeonPlanner {
      * runs a task at once on the server thread, which would complete the future inside the caller's
      * tick when the worker finishes before this stage is attached.
      */
-    private static <T> CompletableFuture<T> onServer(
-            final MinecraftServer server, final CompletableFuture<T> worker) {
+    private static <T> @NotNull CompletableFuture<T> onServer(
+            final @NotNull MinecraftServer server, final @NotNull CompletableFuture<T> worker) {
         return worker.thenApplyAsync(
                 result -> result, task -> server.schedule(server.wrapRunnable(task)));
     }

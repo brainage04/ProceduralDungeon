@@ -1,6 +1,7 @@
 package com.github.brainage04.procedural_dungeon.api;
 
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import org.jetbrains.annotations.NotNull;
 
 /**
  * A compiled dungeon layout, not yet placed anywhere. Immutable and position-independent: one plan
@@ -8,6 +9,7 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
  * Only {@link ProceduralDungeonApi#plan} makes plans.
  */
 public interface IDungeonPlan {
+    @NotNull
     DungeonRequest request();
 
     int totalPieces();
@@ -23,5 +25,6 @@ public interface IDungeonPlan {
      * The blocks the dungeon occupies relative to its origin: {@code bounds().moved(origin)} is the
      * built dungeon's bounds.
      */
+    @NotNull
     BoundingBox bounds();
 }

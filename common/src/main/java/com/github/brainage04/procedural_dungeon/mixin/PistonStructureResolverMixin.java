@@ -7,6 +7,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.piston.PistonStructureResolver;
+import org.jetbrains.annotations.NotNull;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -20,18 +21,18 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  */
 @Mixin(PistonStructureResolver.class)
 public class PistonStructureResolverMixin {
-    @Shadow @Final private Level level;
-    @Shadow @Final private BlockPos pistonPos;
-    @Shadow @Final private Direction pushDirection;
-    @Shadow @Final private List<BlockPos> toPush;
-    @Shadow @Final private List<BlockPos> toDestroy;
+    @Shadow @Final private @NotNull Level level;
+    @Shadow @Final private @NotNull BlockPos pistonPos;
+    @Shadow @Final private @NotNull Direction pushDirection;
+    @Shadow @Final private @NotNull List<BlockPos> toPush;
+    @Shadow @Final private @NotNull List<BlockPos> toDestroy;
 
     @Inject(method = "resolve", at = @At("RETURN"), cancellable = true)
-    private void proceduralDungeon$spareProtectedRooms(final CallbackInfoReturnable<Boolean> cir) {
+    private void resolve$spareProtectedRooms(final @NotNull CallbackInfoReturnable<Boolean> cir) {
         if (!cir.getReturnValueZ() || !(this.level instanceof ServerLevel serverLevel)) {
             return;
         }
-        for (BlockPos pos : this.toPush) {
+        for (final BlockPos pos : this.toPush) {
             if (DungeonLockManager.isProtectedFrom(serverLevel, pos, this.pistonPos)
                     || DungeonLockManager.isProtectedFrom(
                             serverLevel, pos.relative(this.pushDirection), this.pistonPos)) {
@@ -39,7 +40,7 @@ public class PistonStructureResolverMixin {
                 return;
             }
         }
-        for (BlockPos pos : this.toDestroy) {
+        for (final BlockPos pos : this.toDestroy) {
             if (DungeonLockManager.isProtectedFrom(serverLevel, pos, this.pistonPos)) {
                 cir.setReturnValue(false);
                 return;

@@ -34,6 +34,8 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.level.chunk.LevelChunk;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 public final class ProceduralDungeonFabric implements ModInitializer {
     @Override
@@ -74,12 +76,14 @@ public final class ProceduralDungeonFabric implements ModInitializer {
         DungeonChunkLedger.setBackend(
                 new DungeonChunkLedger.IBackend() {
                     @Override
-                    public DungeonChunkLedger.Data get(final LevelChunk chunk) {
+                    public DungeonChunkLedger.@Nullable Data get(final @NotNull LevelChunk chunk) {
                         return ((AttachmentTarget) chunk).getAttached(placed);
                     }
 
                     @Override
-                    public void set(final LevelChunk chunk, final DungeonChunkLedger.Data data) {
+                    public void set(
+                            final @NotNull LevelChunk chunk,
+                            final DungeonChunkLedger.@Nullable Data data) {
                         ((AttachmentTarget) chunk).setAttached(placed, data);
                     }
                 });

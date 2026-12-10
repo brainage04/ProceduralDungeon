@@ -21,6 +21,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Rotation;
+import org.jetbrains.annotations.NotNull;
 
 /**
  * Placeholder guardians of the boss and miniboss rooms: a vanilla mob with tier-scaled health and
@@ -31,38 +32,41 @@ public enum EnumDungeonGuardian {
     BOSS("boss", EntityTypes.WITHER_SKELETON, "Dungeon Warden", 60.0, 40.0, true, 1.0),
     MINIBOSS("miniboss", EntityTypes.VINDICATOR, "Dungeon Sentinel", 30.0, 15.0, false, 0.8);
 
-    public static final String TAG = ProceduralDungeon.MOD_ID + ".guardian";
+    public static final @NotNull String TAG = ProceduralDungeon.MOD_ID + ".guardian";
 
     /**
      * Prefix of the tag holding the guardian's spawn point (a packed block position), which ties it
      * to its room.
      */
-    public static final String HOME_TAG_PREFIX = ProceduralDungeon.MOD_ID + ".guardian_home=";
+    public static final @NotNull String HOME_TAG_PREFIX =
+            ProceduralDungeon.MOD_ID + ".guardian_home=";
 
     /**
      * Prefix of the tag holding the tier a guardian spawned at, so what it does with its own
      * strength (a shockwave's damage, an enrage) scales with the dungeon it guards.
      */
-    public static final String TIER_TAG_PREFIX = ProceduralDungeon.MOD_ID + ".guardian_tier=";
+    public static final @NotNull String TIER_TAG_PREFIX =
+            ProceduralDungeon.MOD_ID + ".guardian_tier=";
 
     /** Attack damage a guardian gains for each tier past the deepest built tier. */
     public static final double ATTACK_PER_DEEP_TIER = 1.0;
 
-    private static final Identifier DEEP_ATTACK_ID =
+    private static final double BLOCK_CENTER_OFFSET = 0.5;
+    private static final @NotNull Identifier DEEP_ATTACK_ID =
             ProceduralDungeon.of("guardian_deep_tier_attack");
 
-    private final String name;
-    private final EntityType<? extends Mob> type;
-    private final String displayName;
+    private final @NotNull String name;
+    private final @NotNull EntityType<? extends Mob> type;
+    private final @NotNull String displayName;
     private final double baseHealth;
     private final double healthPerTier;
     private final boolean armored;
     private final double knockbackResistance;
 
     EnumDungeonGuardian(
-            final String name,
-            final EntityType<? extends Mob> type,
-            final String displayName,
+            final @NotNull String name,
+            final @NotNull EntityType<? extends Mob> type,
+            final @NotNull String displayName,
             final double baseHealth,
             final double healthPerTier,
             final boolean armored,
@@ -86,12 +90,13 @@ public enum EnumDungeonGuardian {
         return this.knockbackResistance;
     }
 
-    public String marker() {
+    public @NotNull String marker() {
         return ProceduralDungeon.of(this.name).toString();
     }
 
-    public static Optional<EnumDungeonGuardian> fromMarker(final String metadata) {
-        for (EnumDungeonGuardian guardian : values()) {
+    public static @NotNull Optional<EnumDungeonGuardian> fromMarker(
+            final @NotNull String metadata) {
+        for (final EnumDungeonGuardian guardian : values()) {
             if (guardian.marker().equals(metadata)) {
                 return Optional.of(guardian);
             }
@@ -100,11 +105,11 @@ public enum EnumDungeonGuardian {
     }
 
     /** The guardian {@code mob} is, judged by its tag and type. */
-    public static Optional<EnumDungeonGuardian> of(final Mob mob) {
+    public static @NotNull Optional<EnumDungeonGuardian> of(final @NotNull Mob mob) {
         if (!mob.entityTags().contains(TAG)) {
             return Optional.empty();
         }
-        for (EnumDungeonGuardian guardian : values()) {
+        for (final EnumDungeonGuardian guardian : values()) {
             if (guardian.type == mob.getType()) {
                 return Optional.of(guardian);
             }
@@ -129,7 +134,7 @@ public enum EnumDungeonGuardian {
     }
 
     /** The attack bonus {@code guardian} carries from its tier, or 0. */
-    public static double attackBonus(final Mob guardian) {
+    public static double attackBonus(final @NotNull Mob guardian) {
         final AttributeInstance damage = guardian.getAttribute(Attributes.ATTACK_DAMAGE);
         final AttributeModifier modifier =
                 damage == null ? null : damage.getModifier(DEEP_ATTACK_ID);
@@ -141,10 +146,10 @@ public enum EnumDungeonGuardian {
      *
      * @return the spawned guardian, or empty if its entity type could not be created
      */
-    public Optional<Mob> spawn(
-            final ServerLevelAccessor level,
-            final BlockPos pos,
-            final Rotation rotation,
+    public @NotNull Optional<Mob> spawn(
+            final @NotNull ServerLevelAccessor level,
+            final @NotNull BlockPos pos,
+            final @NotNull Rotation rotation,
             final int requestedTier) {
         final Mob mob = this.type.create(level.getLevel(), EntitySpawnReason.STRUCTURE);
         if (mob == null) {
@@ -156,7 +161,12 @@ public enum EnumDungeonGuardian {
         final EnumDungeonTier gear =
                 EnumDungeonTier.values()[Math.min(tierNumber, EnumDungeonTier.values().length) - 1];
         final float yaw = rotation.rotate(Direction.NORTH).toYRot();
-        mob.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, yaw, 0.0F);
+        mob.snapTo(
+                pos.getX() + BLOCK_CENTER_OFFSET,
+                pos.getY(),
+                pos.getZ() + BLOCK_CENTER_OFFSET,
+                yaw,
+                0.0F);
         mob.setYHeadRot(yaw);
         mob.finalizeSpawn(
                 level, level.getCurrentDifficultyAt(pos), EntitySpawnReason.STRUCTURE, null);
@@ -207,11 +217,11 @@ public enum EnumDungeonGuardian {
      * The spawn point of a guardian, or empty for any other mob and for guardians spawned before
      * homes were tagged.
      */
-    public static Optional<BlockPos> home(final Mob mob) {
+    public static @NotNull Optional<BlockPos> home(final @NotNull Mob mob) {
         if (!mob.entityTags().contains(TAG)) {
             return Optional.empty();
         }
-        for (String tag : mob.entityTags()) {
+        for (final String tag : mob.entityTags()) {
             if (tag.startsWith(HOME_TAG_PREFIX)) {
                 try {
                     return Optional.of(
@@ -228,11 +238,11 @@ public enum EnumDungeonGuardian {
      * The tier a guardian spawned at, or 1 for a guardian tagged before tiers were recorded, so its
      * own answers scale with its dungeon.
      */
-    public static int tier(final Mob mob) {
+    public static int tier(final @NotNull Mob mob) {
         if (!mob.entityTags().contains(TAG)) {
             return 1;
         }
-        for (String tag : mob.entityTags()) {
+        for (final String tag : mob.entityTags()) {
             if (tag.startsWith(TIER_TAG_PREFIX)) {
                 try {
                     return Integer.parseInt(tag.substring(TIER_TAG_PREFIX.length()));
@@ -244,7 +254,8 @@ public enum EnumDungeonGuardian {
         return 1;
     }
 
-    private static void equip(final Mob mob, final EquipmentSlot slot, final Item item) {
+    private static void equip(
+            final @NotNull Mob mob, final @NotNull EquipmentSlot slot, final @NotNull Item item) {
         mob.setItemSlot(slot, new ItemStack(item));
         mob.setDropChance(slot, 0.0F);
     }

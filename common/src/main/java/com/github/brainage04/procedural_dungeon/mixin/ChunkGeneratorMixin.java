@@ -13,6 +13,7 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
+import org.jetbrains.annotations.NotNull;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -22,18 +23,18 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(ChunkGenerator.class)
 public class ChunkGeneratorMixin {
     @Inject(method = "tryGenerateStructure", at = @At("HEAD"), cancellable = true)
-    private void proceduralDungeon$naturalGeneration(
-            final StructureSet.StructureSelectionEntry entry,
-            final StructureManager structureManager,
-            final RegistryAccess registryAccess,
-            final RandomState randomState,
-            final StructureTemplateManager templateManager,
+    private void tryGenerateStructure$naturalGeneration(
+            final StructureSet.@NotNull StructureSelectionEntry entry,
+            final @NotNull StructureManager structureManager,
+            final @NotNull RegistryAccess registryAccess,
+            final @NotNull RandomState randomState,
+            final @NotNull StructureTemplateManager templateManager,
             final long seed,
-            final ChunkAccess chunk,
-            final ChunkPos chunkPos,
-            final ResourceKey<Level> dimension,
-            final Climate.Sampler climateSampler,
-            final CallbackInfoReturnable<Boolean> cir) {
+            final @NotNull ChunkAccess chunk,
+            final @NotNull ChunkPos chunkPos,
+            final @NotNull ResourceKey<Level> dimension,
+            final Climate.@NotNull Sampler climateSampler,
+            final @NotNull CallbackInfoReturnable<Boolean> cir) {
         if (entry.structure().value() instanceof StagedDungeonStructure
                 && !DungeonSwitches.naturalGeneration(dimension)) {
             cir.setReturnValue(false);

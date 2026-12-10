@@ -5,6 +5,7 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
+import org.jetbrains.annotations.NotNull;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -17,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.At;
  */
 @Mixin(MeleeAttackGoal.class)
 public abstract class MeleeAttackGoalMixin {
-    @Shadow @Final protected PathfinderMob mob;
+    @Shadow @Final protected @NotNull PathfinderMob mob;
 
     @ModifyExpressionValue(
             method = {"start", "tick"},
@@ -26,7 +27,7 @@ public abstract class MeleeAttackGoalMixin {
                             value = "FIELD",
                             target =
                                     "Lnet/minecraft/world/entity/ai/goal/MeleeAttackGoal;speedModifier:D"))
-    private double proceduralDungeon$chase(final double speedModifier) {
+    private double start$chase(final double speedModifier) {
         return DungeonMobEffects.chaseModifier(this.mob, speedModifier);
     }
 
@@ -37,12 +38,12 @@ public abstract class MeleeAttackGoalMixin {
                             value = "INVOKE",
                             target =
                                     "Lnet/minecraft/world/entity/ai/goal/MeleeAttackGoal;adjustedTickDelay(I)I"))
-    private int proceduralDungeon$swingSooner(final int ticks) {
+    private int resetAttackCooldown$swingSooner(final int ticks) {
         return DungeonMobEffects.attackInterval(this.mob, ticks);
     }
 
     @ModifyReturnValue(method = "getAttackInterval", at = @At("RETURN"))
-    private int proceduralDungeon$attackInterval(final int ticks) {
+    private int getAttackInterval$swingSooner(final int ticks) {
         return DungeonMobEffects.attackInterval(this.mob, ticks);
     }
 }

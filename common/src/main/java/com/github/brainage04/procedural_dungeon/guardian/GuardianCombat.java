@@ -21,6 +21,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
+import org.jetbrains.annotations.NotNull;
 
 /**
  * How a guardian answers a party that hits it from outside its own melee reach.
@@ -81,11 +82,18 @@ public final class GuardianCombat {
     /** Ticks an enraged guardian waits before it answers again. */
     public static final int ENRAGED_ANSWER_COOLDOWN_TICKS = 50;
 
-    private static final Identifier ENRAGE_SPEED_ID = ProceduralDungeon.of("guardian_enrage_speed");
-    private static final Identifier ENRAGE_DAMAGE_ID =
+    private static final int SHOCKWAVE_PARTICLE_COUNT = 40;
+    private static final double SHOCKWAVE_PARTICLE_HORIZONTAL_SPREAD_FACTOR = 0.5;
+    private static final double SHOCKWAVE_PARTICLE_VERTICAL_SPREAD = 0.5;
+    private static final double SHOCKWAVE_PARTICLE_SPEED = 0.05;
+    private static final double MIN_CHARGE_DIRECTION_LENGTH = 1.0E-4;
+
+    private static final @NotNull Identifier ENRAGE_SPEED_ID =
+            ProceduralDungeon.of("guardian_enrage_speed");
+    private static final @NotNull Identifier ENRAGE_DAMAGE_ID =
             ProceduralDungeon.of("guardian_enrage_damage");
 
-    private static final Map<UUID, State> STATES = new HashMap<>();
+    private static final @NotNull Map<UUID, State> STATES = new HashMap<>();
 
     private GuardianCombat() {}
 
@@ -95,7 +103,9 @@ public final class GuardianCombat {
      * inside its reach clears what was counted: a party that closes in is not answered.
      */
     public static void recordHit(
-            final ServerLevel level, final Mob guardian, final LivingEntity attacker) {
+            final @NotNull ServerLevel level,
+            final @NotNull Mob guardian,
+            final @NotNull LivingEntity attacker) {
         final Optional<EnumDungeonGuardian> kind = EnumDungeonGuardian.of(guardian);
         if (kind.isEmpty() || guardian.isRemoved() || !guardian.isAlive()) {
             return;
@@ -144,7 +154,7 @@ public final class GuardianCombat {
      * raised by its own attack bonus ({@link EnumDungeonGuardian#attackBonus(Mob)}), so it enrages
      * as much as a tier-5 one and its deep-tier hits stay harder.
      */
-    public static void updateEnrage(final Mob guardian) {
+    public static void updateEnrage(final @NotNull Mob guardian) {
         final AttributeInstance speed = guardian.getAttribute(Attributes.MOVEMENT_SPEED);
         final AttributeInstance damage = guardian.getAttribute(Attributes.ATTACK_DAMAGE);
         if (speed == null || damage == null) {
@@ -173,7 +183,7 @@ public final class GuardianCombat {
      * its hand and its deep-tier bonus whether or not it has ticked since it was armed (the sword's
      * modifier only applies on the guardian's next tick).
      */
-    private static double hitDamage(final Mob guardian) {
+    private static double hitDamage(final @NotNull Mob guardian) {
         final double[] sword = {0.0};
         guardian.getMainHandItem()
                 .forEachModifier(
@@ -193,13 +203,13 @@ public final class GuardianCombat {
     }
 
     /** Whether a guardian is enraged, read from the modifier the enrage applies. */
-    public static boolean enraged(final Mob guardian) {
+    public static boolean enraged(final @NotNull Mob guardian) {
         final AttributeInstance speed = guardian.getAttribute(Attributes.MOVEMENT_SPEED);
         return speed != null && speed.hasModifier(ENRAGE_SPEED_ID);
     }
 
     /** Drops what was recorded for a guardian that is gone. */
-    public static void forget(final Mob guardian) {
+    public static void forget(final @NotNull Mob guardian) {
         STATES.remove(guardian.getUUID());
     }
 
@@ -217,7 +227,7 @@ public final class GuardianCombat {
      * The boss's answer: every player within {@link #SHOCKWAVE_RADIUS} blocks takes {@code 2 +
      * tier} damage through the normal hurt path and is knocked away from the boss.
      */
-    private static void shockwave(final ServerLevel level, final Mob guardian) {
+    private static void shockwave(final @NotNull ServerLevel level, final @NotNull Mob guardian) {
         final float damage = SHOCKWAVE_DAMAGE + EnumDungeonGuardian.tier(guardian);
         final DamageSource source = level.damageSources().mobAttack(guardian);
         final List<Player> victims =
@@ -226,7 +236,7 @@ public final class GuardianCombat {
                                 Player.class,
                                 guardian.getBoundingBox().inflate(SHOCKWAVE_RADIUS),
                                 player -> player.isAlive() && !player.isSpectator()));
-        for (Player player : victims) {
+        for (final Player player : victims) {
             // Vanilla's knockback pushes its victim along the negative of the vector it is given,
             // which is meant to point from the victim to the attacker, as an attack's own does.
             final double dx = guardian.getX() - player.getX();
@@ -239,15 +249,15 @@ public final class GuardianCombat {
                 guardian.getX(),
                 guardian.getY() + 1.0,
                 guardian.getZ(),
-                40,
-                SHOCKWAVE_RADIUS * 0.5,
-                0.5,
-                SHOCKWAVE_RADIUS * 0.5,
-                0.05);
+                SHOCKWAVE_PARTICLE_COUNT,
+                SHOCKWAVE_RADIUS * SHOCKWAVE_PARTICLE_HORIZONTAL_SPREAD_FACTOR,
+                SHOCKWAVE_PARTICLE_VERTICAL_SPREAD,
+                SHOCKWAVE_RADIUS * SHOCKWAVE_PARTICLE_HORIZONTAL_SPREAD_FACTOR,
+                SHOCKWAVE_PARTICLE_SPEED);
     }
 
     /** The miniboss's answer: Speed and a short leap toward its target. */
-    private static void charge(final Mob guardian) {
+    private static void charge(final @NotNull Mob guardian) {
         final LivingEntity target = guardian.getTarget();
         if (target == null) {
             return;
@@ -255,7 +265,7 @@ public final class GuardianCombat {
         guardian.addEffect(new MobEffectInstance(MobEffects.SPEED, CHARGE_TICKS, 1));
         final double dx = target.getX() - guardian.getX();
         final double dz = target.getZ() - guardian.getZ();
-        final double length = Math.max(1.0E-4, Math.sqrt(dx * dx + dz * dz));
+        final double length = Math.max(MIN_CHARGE_DIRECTION_LENGTH, Math.sqrt(dx * dx + dz * dz));
         guardian.setDeltaMovement(
                 guardian.getDeltaMovement().x + dx / length * CHARGE_IMPULSE,
                 CHARGE_LIFT,
@@ -265,7 +275,7 @@ public final class GuardianCombat {
 
     /** One guardian's unanswered hits from outside its reach and when it last answered. */
     private static final class State {
-        private final ArrayDeque<Long> outOfReach = new ArrayDeque<>();
+        private final @NotNull ArrayDeque<Long> outOfReach = new ArrayDeque<>();
         private long lastAnswer;
         private boolean answered;
     }

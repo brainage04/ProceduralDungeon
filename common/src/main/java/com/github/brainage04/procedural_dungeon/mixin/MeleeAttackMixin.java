@@ -7,6 +7,7 @@ import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.behavior.MeleeAttack;
 import net.minecraft.world.entity.ai.behavior.declarative.MemoryAccessor;
+import org.jetbrains.annotations.NotNull;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
@@ -24,12 +25,12 @@ public abstract class MeleeAttackMixin {
                             value = "INVOKE",
                             target =
                                     "Lnet/minecraft/world/entity/ai/behavior/declarative/MemoryAccessor;setWithExpiry(Ljava/lang/Object;J)V"))
-    private static void proceduralDungeon$swingSooner(
-            final MemoryAccessor<?, ?> cooldown,
-            final Object value,
+    private static void create$swingSooner(
+            final @NotNull MemoryAccessor<?, ?> cooldown,
+            final @NotNull Object value,
             final long ticks,
-            final Operation<Void> original,
-            final @Local(argsOnly = true) Mob body) {
+            final @NotNull Operation<Void> original,
+            @Local(argsOnly = true) final @NotNull Mob body) {
         original.call(cooldown, value, (long) DungeonMobEffects.attackInterval(body, (int) ticks));
     }
 }

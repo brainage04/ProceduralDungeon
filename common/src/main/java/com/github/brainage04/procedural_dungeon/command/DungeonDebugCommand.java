@@ -9,6 +9,7 @@ import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTier;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonGenerationManager;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonGenerationManager.JobOptions;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonGenerationManager.JobView;
+import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonLayout;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonSaveData;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonVerifier;
 import com.mojang.brigadier.CommandDispatcher;
@@ -17,6 +18,7 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -27,17 +29,19 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.dimension.DimensionType;
+import net.minecraft.world.level.levelgen.structure.structures.JigsawStructure;
 import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSettings;
 import net.minecraft.world.level.storage.LevelResource;
+import org.jetbrains.annotations.NotNull;
 
 /**
  * Operator and soak-test tools for staged dungeon jobs: {@code /dungeondebug jobs|retry|cancel} and
  * the crash-window helpers {@code build|saveprogress|savechunks|verify}.
  */
-public final class DungeonDebugCommand {
-    private DungeonDebugCommand() {}
+public enum DungeonDebugCommand {
+    ;
 
-    public static void initialize(final CommandDispatcher<CommandSourceStack> dispatcher) {
+    public static void initialize(final @NotNull CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
                 literal("dungeondebug")
                         .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
@@ -74,14 +78,17 @@ public final class DungeonDebugCommand {
                                                                                 IntegerArgumentType
                                                                                         .integer(
                                                                                                 1,
-                                                                                                5))
+                                                                                                EnumDungeonTier
+                                                                                                        .values()
+                                                                                                        .length))
                                                                         .then(
                                                                                 argument(
                                                                                                 "depth",
                                                                                                 IntegerArgumentType
                                                                                                         .integer(
                                                                                                                 1,
-                                                                                                                20))
+                                                                                                                JigsawStructure
+                                                                                                                        .MAX_DEPTH))
                                                                                         .executes(
                                                                                                 context ->
                                                                                                         build(
@@ -108,11 +115,11 @@ public final class DungeonDebugCommand {
                         .then(literal("verify").executes(context -> verify(context.getSource()))));
     }
 
-    private static UUID job(final CommandContext<CommandSourceStack> context) {
+    private static @NotNull UUID job(final @NotNull CommandContext<CommandSourceStack> context) {
         return UUID.fromString(StringArgumentType.getString(context, "job"));
     }
 
-    private static int jobs(final CommandSourceStack source) {
+    private static int jobs(final @NotNull CommandSourceStack source) {
         final ServerLevel level = source.getLevel();
         final List<JobView> jobs = StagedDungeonGenerationManager.jobs(level);
         final List<String> unreadable = StagedDungeonGenerationManager.unreadableJobs(level);
@@ -122,7 +129,7 @@ public final class DungeonDebugCommand {
                                 "Staged dungeon jobs: %d, unreadable records: %d."
                                         .formatted(jobs.size(), unreadable.size())),
                 false);
-        for (JobView job : jobs) {
+        for (final JobView job : jobs) {
             source.sendSuccess(
                     () ->
                             Component.literal(
@@ -138,13 +145,13 @@ public final class DungeonDebugCommand {
                                                             : " - " + job.failure())),
                     false);
         }
-        for (String error : unreadable) {
+        for (final String error : unreadable) {
             source.sendSuccess(() -> Component.literal("unreadable: " + error), false);
         }
         return jobs.size() + unreadable.size();
     }
 
-    private static int retry(final CommandSourceStack source, final UUID id) {
+    private static int retry(final @NotNull CommandSourceStack source, final @NotNull UUID id) {
         if (!StagedDungeonGenerationManager.retry(source.getLevel(), id)) {
             source.sendFailure(Component.literal("No failed job " + id + " in this level."));
             return 0;
@@ -153,7 +160,7 @@ public final class DungeonDebugCommand {
         return 1;
     }
 
-    private static int cancel(final CommandSourceStack source, final UUID id) {
+    private static int cancel(final @NotNull CommandSourceStack source, final @NotNull UUID id) {
         if (!StagedDungeonGenerationManager.cancel(source.getLevel(), id)) {
             source.sendFailure(Component.literal("No running job " + id + " in this level."));
             return 0;
@@ -166,8 +173,8 @@ public final class DungeonDebugCommand {
 
     /** Schedules a dungeon whose record stays after completion, so {@code verify} can check it. */
     private static int build(
-            final CommandSourceStack source,
-            final Identifier themeId,
+            final @NotNull CommandSourceStack source,
+            final @NotNull Identifier themeId,
             final int tierNumber,
             final int depth) {
         final EnumDungeonTheme theme = GenerateDungeonCommand.getTheme(themeId);
@@ -177,13 +184,13 @@ public final class DungeonDebugCommand {
         }
         final EnumDungeonTier tier = GenerateDungeonCommand.getTier(tierNumber);
         final BlockPos pos = BlockPos.containing(source.getPosition());
-        final var layout =
+        final Optional<StagedDungeonLayout> layout =
                 GenerateDungeonCommand.compileLayout(source.getLevel(), theme, tier, depth, pos);
         if (layout.isEmpty()) {
             source.sendFailure(Component.literal("Failed to compile dungeon layout."));
             return 0;
         }
-        final var result =
+        final StagedDungeonGenerationManager.EnqueueResult result =
                 StagedDungeonGenerationManager.enqueue(
                         source.getLevel(),
                         layout.get(),
@@ -210,7 +217,7 @@ public final class DungeonDebugCommand {
      * record is ahead of the chunks on disk. It goes through the level's data storage, which orders
      * the write after any autosave still in flight.
      */
-    private static int saveProgress(final CommandSourceStack source) {
+    private static int saveProgress(final @NotNull CommandSourceStack source) {
         final ServerLevel level = source.getLevel();
         final StagedDungeonSaveData data = level.getDataStorage().get(StagedDungeonSaveData.TYPE);
         if (data == null) {
@@ -236,7 +243,7 @@ public final class DungeonDebugCommand {
      * Saves this level's chunks only (not the staged job record), so the chunks are ahead of the
      * record on disk.
      */
-    private static int saveChunks(final CommandSourceStack source) {
+    private static int saveChunks(final @NotNull CommandSourceStack source) {
         source.getLevel().getChunkSource().save(true);
         source.sendSuccess(
                 () ->
@@ -248,11 +255,11 @@ public final class DungeonDebugCommand {
         return 1;
     }
 
-    private static int verify(final CommandSourceStack source) {
+    private static int verify(final @NotNull CommandSourceStack source) {
         final List<StagedDungeonVerifier.Report> reports =
                 StagedDungeonVerifier.verifyAll(source.getLevel());
         int failures = 0;
-        for (StagedDungeonVerifier.Report report : reports) {
+        for (final StagedDungeonVerifier.Report report : reports) {
             if (!report.ok()) {
                 failures++;
             }

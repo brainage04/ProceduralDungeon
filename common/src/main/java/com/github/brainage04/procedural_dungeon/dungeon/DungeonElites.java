@@ -19,6 +19,7 @@ import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import org.jetbrains.annotations.NotNull;
 
 /**
  * What an elite leaves behind: twice the experience, and an extra roll of its theme's hallway loot
@@ -41,7 +42,8 @@ public final class DungeonElites {
     public static final int LOOT_KILLS_PER_SPAWNER = 3;
 
     /** The loot kills each spawner has paid, by the level it is in. */
-    private static final Map<ResourceKey<Level>, Map<Long, Integer>> PAID = new HashMap<>();
+    private static final @NotNull Map<ResourceKey<Level>, Map<Long, Integer>> PAID =
+            new HashMap<>();
 
     private DungeonElites() {}
 
@@ -49,7 +51,10 @@ public final class DungeonElites {
      * Pays out an elite's extra experience and loot, as vanilla pays a mob's own: only when a
      * player killed it, and only while mob drops are on. Called from the death hook.
      */
-    public static void onDeath(final ServerLevel level, final Mob mob, final DamageSource source) {
+    public static void onDeath(
+            final @NotNull ServerLevel level,
+            final @NotNull Mob mob,
+            final @NotNull DamageSource source) {
         final String tag = DungeonMobEffects.eliteTag(mob);
         if (tag == null
                 || mob.getLastHurtByPlayerMemoryTime() <= 0
@@ -78,7 +83,7 @@ public final class DungeonElites {
         final LootTable loot = level.getServer().reloadableRegistries().getLootTable(table);
         final LootParams params = new LootParams.Builder(level).create(LootContextParamSets.EMPTY);
         for (int roll = 0; roll < lootRolls(tier); roll++) {
-            for (ItemStack stack : loot.getRandomItems(params)) {
+            for (final ItemStack stack : loot.getRandomItems(params)) {
                 if (!stack.isEmpty()) {
                     Block.popResource(level, mob.blockPosition(), stack);
                 }
@@ -108,7 +113,9 @@ public final class DungeonElites {
      * soon as another level starts one and the first no longer exists. Public for the tests.
      */
     public static boolean takeLootKill(
-            final MinecraftServer server, final ResourceKey<Level> dimension, final long spawner) {
+            final @NotNull MinecraftServer server,
+            final @NotNull ResourceKey<Level> dimension,
+            final long spawner) {
         if (spawner == Long.MIN_VALUE) {
             return false;
         }
@@ -129,7 +136,7 @@ public final class DungeonElites {
         return PAID.size();
     }
 
-    private static int parseInt(final String text, final int fallback) {
+    private static int parseInt(final @NotNull String text, final int fallback) {
         try {
             return Integer.parseInt(text);
         } catch (NumberFormatException ignored) {
@@ -137,7 +144,7 @@ public final class DungeonElites {
         }
     }
 
-    private static long parseLong(final String text, final long fallback) {
+    private static long parseLong(final @NotNull String text, final long fallback) {
         try {
             return Long.parseLong(text);
         } catch (NumberFormatException ignored) {

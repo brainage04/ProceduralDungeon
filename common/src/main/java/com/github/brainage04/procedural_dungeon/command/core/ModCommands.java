@@ -9,9 +9,12 @@ import com.github.brainage04.procedural_dungeon.command.StructureGalleryCommand;
 import com.github.brainage04.procedural_dungeon.command.TestDungeonVariantsCommand;
 import com.mojang.brigadier.CommandDispatcher;
 import net.minecraft.commands.CommandSourceStack;
+import org.jetbrains.annotations.NotNull;
 
-public class ModCommands {
-    public static void register(final CommandDispatcher<CommandSourceStack> dispatcher) {
+public enum ModCommands {
+    ;
+
+    public static void register(final @NotNull CommandDispatcher<CommandSourceStack> dispatcher) {
         GenerateDungeonCommand.initialize(dispatcher);
         TestDungeonVariantsCommand.initialize(dispatcher);
         BenchmarkDungeonCommand.initialize(dispatcher);

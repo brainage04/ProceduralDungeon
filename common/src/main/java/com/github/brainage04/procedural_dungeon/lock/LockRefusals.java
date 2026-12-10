@@ -3,11 +3,13 @@ package com.github.brainage04.procedural_dungeon.lock;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Which of a click's use packets announces a refusal, so one click says it once.
@@ -24,10 +26,10 @@ final class LockRefusals {
      * How long a use can follow another at one lock and still be the same click. Both uses of one
      * click are written in the same client tick; a held click repeats every four ticks.
      */
-    private static final int SAME_CLICK_TICKS = 20;
+    private static final int SAME_CLICK_TICKS = SharedConstants.TICKS_PER_SECOND;
 
     /** The last refused use of each player, by id. Only recent entries are kept. */
-    private static final Map<UUID, LastUse> LAST_USE = new HashMap<>();
+    private static final @NotNull Map<UUID, LastUse> LAST_USE = new HashMap<>();
 
     private LockRefusals() {}
 
@@ -36,7 +38,9 @@ final class LockRefusals {
      * {@code hand} is null for an action that has no hand of its own, such as a break attempt.
      */
     static boolean announces(
-            final Player player, final BlockPos pos, @Nullable final InteractionHand hand) {
+            final @NotNull Player player,
+            final @NotNull BlockPos pos,
+            final @Nullable InteractionHand hand) {
         if (!(player instanceof ServerPlayer listener)) {
             return true;
         }
@@ -49,5 +53,5 @@ final class LockRefusals {
                 || !previous.pos().equals(pos);
     }
 
-    private record LastUse(BlockPos pos, @Nullable InteractionHand hand, long tick) {}
+    private record LastUse(@NotNull BlockPos pos, @Nullable InteractionHand hand, long tick) {}
 }

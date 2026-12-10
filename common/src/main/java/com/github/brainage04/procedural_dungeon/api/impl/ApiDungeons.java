@@ -24,7 +24,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSettings;
 import net.minecraft.world.phys.AABB;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Builds plans as retained jobs of {@link StagedDungeonGenerationManager} and turns that manager's
@@ -32,8 +33,8 @@ import org.jspecify.annotations.Nullable;
  * IDungeonListener} calls for API builds.
  */
 public final class ApiDungeons {
-    private static final List<IDungeonListener> LISTENERS = new CopyOnWriteArrayList<>();
-    private static final String TAG_PREFIX = ProceduralDungeon.MOD_ID + ".";
+    private static final @NotNull List<IDungeonListener> LISTENERS = new CopyOnWriteArrayList<>();
+    private static final @NotNull String TAG_PREFIX = ProceduralDungeon.MOD_ID + ".";
 
     private ApiDungeons() {}
 
@@ -41,15 +42,15 @@ public final class ApiDungeons {
         StagedDungeonGenerationManager.setListener(new JobEvents());
     }
 
-    public static void listen(final IDungeonListener listener) {
+    public static void listen(final @NotNull IDungeonListener listener) {
         LISTENERS.add(Objects.requireNonNull(listener));
     }
 
-    public static IDungeonHandle build(
-            final ServerLevel level,
-            final IDungeonPlan plan,
-            final BlockPos origin,
-            final BuildOptions options) {
+    public static @NotNull IDungeonHandle build(
+            final @NotNull ServerLevel level,
+            final @NotNull IDungeonPlan plan,
+            final @NotNull BlockPos origin,
+            final @NotNull BuildOptions options) {
         requireServerThread(level);
         if (!(plan instanceof CompiledPlan compiled)) {
             throw new IllegalArgumentException(
@@ -81,7 +82,8 @@ public final class ApiDungeons {
                         compiled.request().tier()));
     }
 
-    public static Optional<IDungeonHandle> handle(final ServerLevel level, final UUID id) {
+    public static @NotNull Optional<IDungeonHandle> handle(
+            final @NotNull ServerLevel level, final @NotNull UUID id) {
         requireServerThread(level);
         return StagedDungeonGenerationManager.job(level, id)
                 .filter(JobView::retained)
@@ -95,11 +97,11 @@ public final class ApiDungeons {
      * a player or another mod tagged by hand. Blocks stay. Entities are only found in loaded
      * chunks.
      */
-    public static void forget(final ServerLevel level, final BoundingBox box) {
+    public static void forget(final @NotNull ServerLevel level, final @NotNull BoundingBox box) {
         requireServerThread(level);
         StagedDungeonGenerationManager.forget(level, box);
         DungeonLockManager.forget(level, box);
-        for (Entity entity :
+        for (final Entity entity :
                 level.getEntities(
                         (Entity) null,
                         AABB.of(box),
@@ -110,7 +112,7 @@ public final class ApiDungeons {
         }
     }
 
-    public static IDungeonHandle reset(final IDungeonHandle handle) {
+    public static @NotNull IDungeonHandle reset(final @NotNull IDungeonHandle handle) {
         final ServerLevel level = handle.level();
         requireServerThread(level);
         final JobView view =
@@ -129,7 +131,8 @@ public final class ApiDungeons {
         return enqueue(level, layout, view.options());
     }
 
-    static EnumDungeonState state(final StagedDungeonGenerationManager.EnumJobState state) {
+    static @NotNull EnumDungeonState state(
+            final StagedDungeonGenerationManager.@NotNull EnumJobState state) {
         return switch (state) {
             case RUNNING -> EnumDungeonState.RUNNING;
             case FAILED -> EnumDungeonState.FAILED;
@@ -138,15 +141,16 @@ public final class ApiDungeons {
         };
     }
 
-    static void requireServerThread(final ServerLevel level) {
+    static void requireServerThread(final @NotNull ServerLevel level) {
         if (!level.getServer().isSameThread()) {
             throw new IllegalStateException("Procedural Dungeon builds run on the server thread");
         }
     }
 
     /** The API build whose bounds hold {@code pos}, for the lock and guardian events. */
-    static Optional<IDungeonHandle> at(final ServerLevel level, final BlockPos pos) {
-        for (JobView view : StagedDungeonGenerationManager.jobs(level)) {
+    static @NotNull Optional<IDungeonHandle> at(
+            final @NotNull ServerLevel level, final @NotNull BlockPos pos) {
+        for (final JobView view : StagedDungeonGenerationManager.jobs(level)) {
             if (view.retained() && view.bounds().isInside(pos)) {
                 return Optional.of(new ApiDungeonHandle(level, view.id()));
             }
@@ -154,13 +158,13 @@ public final class ApiDungeons {
         return Optional.empty();
     }
 
-    static Optional<JobOptions> options(final IDungeonHandle handle) {
+    static @NotNull Optional<JobOptions> options(final @NotNull IDungeonHandle handle) {
         return StagedDungeonGenerationManager.job(handle.level(), handle.id())
                 .map(JobView::options);
     }
 
-    static void dispatch(final Consumer<IDungeonListener> event) {
-        for (IDungeonListener listener : LISTENERS) {
+    static void dispatch(final @NotNull Consumer<IDungeonListener> event) {
+        for (final IDungeonListener listener : LISTENERS) {
             try {
                 event.accept(listener);
             } catch (RuntimeException exception) {
@@ -169,8 +173,10 @@ public final class ApiDungeons {
         }
     }
 
-    private static IDungeonHandle enqueue(
-            final ServerLevel level, final StagedDungeonLayout layout, final JobOptions options) {
+    private static @NotNull IDungeonHandle enqueue(
+            final @NotNull ServerLevel level,
+            final @NotNull StagedDungeonLayout layout,
+            final @NotNull JobOptions options) {
         final StagedDungeonGenerationManager.EnqueueResult result =
                 StagedDungeonGenerationManager.enqueue(
                         level, layout, LiquidSettings.IGNORE_WATERLOGGING, options);
@@ -183,7 +189,10 @@ public final class ApiDungeons {
     private static final class JobEvents implements IStagedJobListener {
         @Override
         public void progressed(
-                final ServerLevel level, final UUID id, final int placed, final int total) {
+                final @NotNull ServerLevel level,
+                final @NotNull UUID id,
+                final int placed,
+                final int total) {
             retained(level, id)
                     .ifPresent(
                             handle ->
@@ -193,25 +202,29 @@ public final class ApiDungeons {
         }
 
         @Override
-        public void completed(final ServerLevel level, final UUID id) {
+        public void completed(final @NotNull ServerLevel level, final @NotNull UUID id) {
             retained(level, id)
                     .ifPresent(handle -> dispatch(listener -> listener.completed(handle)));
         }
 
         @Override
-        public void failed(final ServerLevel level, final UUID id, @Nullable final String reason) {
+        public void failed(
+                final @NotNull ServerLevel level,
+                final @NotNull UUID id,
+                final @Nullable String reason) {
             final String cause = reason == null ? "unknown" : reason;
             retained(level, id)
                     .ifPresent(handle -> dispatch(listener -> listener.failed(handle, cause)));
         }
 
         @Override
-        public void cancelled(final ServerLevel level, final UUID id) {
+        public void cancelled(final @NotNull ServerLevel level, final @NotNull UUID id) {
             retained(level, id)
                     .ifPresent(handle -> dispatch(listener -> listener.cancelled(handle)));
         }
 
-        private static Optional<IDungeonHandle> retained(final ServerLevel level, final UUID id) {
+        private static @NotNull Optional<IDungeonHandle> retained(
+                final @NotNull ServerLevel level, final @NotNull UUID id) {
             if (LISTENERS.isEmpty()) {
                 return Optional.empty();
             }

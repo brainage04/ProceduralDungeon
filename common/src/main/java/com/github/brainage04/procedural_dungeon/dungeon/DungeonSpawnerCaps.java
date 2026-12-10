@@ -1,6 +1,7 @@
 package com.github.brainage04.procedural_dungeon.dungeon;
 
 import com.github.brainage04.procedural_dungeon.worldgen.processor.FusedDungeonProcessor;
+import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Mob;
@@ -8,6 +9,8 @@ import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.SpawnData;
 import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.phys.AABB;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * The mob cap of a dungeon area, checked by a dungeon spawner before it spawns.
@@ -23,7 +26,9 @@ import net.minecraft.world.phys.AABB;
  * save and reload because it sits in the spawner's own spawn data, so no per-level bookkeeping is
  * needed.
  */
-public final class DungeonSpawnerCaps {
+public enum DungeonSpawnerCaps {
+    ;
+
     /**
      * Blocks around a spawner inside which the area cap counts mobs. A dungeon room is at most 17
      * blocks across, so this covers the spawner's room, the hallway or trap piece joining it, and
@@ -32,15 +37,13 @@ public final class DungeonSpawnerCaps {
     public static final int AREA_RADIUS = 24;
 
     /** Ticks a spawner waits before it checks the area again while the cap is reached. */
-    public static final int RECHECK_TICKS = 20;
-
-    private DungeonSpawnerCaps() {}
+    public static final int RECHECK_TICKS = SharedConstants.TICKS_PER_SECOND;
 
     /**
      * The dungeon tier of a spawner's spawn data, or 0 for a spawner Procedural Dungeon did not
      * configure.
      */
-    public static int dungeonTier(final SpawnData spawnData) {
+    public static int dungeonTier(final @Nullable SpawnData spawnData) {
         if (spawnData == null) {
             return 0;
         }
@@ -52,7 +55,10 @@ public final class DungeonSpawnerCaps {
      * refused before it starts, so the cap holds even when a spawner spawns several mobs at once.
      */
     public static boolean atAreaCap(
-            final ServerLevel level, final BlockPos pos, final int tier, final int spawnCount) {
+            final @NotNull ServerLevel level,
+            final @NotNull BlockPos pos,
+            final int tier,
+            final int spawnCount) {
         if (tier < 1) {
             return false;
         }
@@ -65,7 +71,7 @@ public final class DungeonSpawnerCaps {
      * dungeon guardians.
      */
     public static int monstersWithin(
-            final ServerLevel level, final BlockPos pos, final int radius) {
+            final @NotNull ServerLevel level, final @NotNull BlockPos pos, final int radius) {
         final AABB area =
                 new AABB(
                         pos.getX() - radius,
@@ -81,7 +87,7 @@ public final class DungeonSpawnerCaps {
                 .size();
     }
 
-    private static boolean countsTowardsCap(final Mob mob) {
+    private static boolean countsTowardsCap(final @NotNull Mob mob) {
         return mob.getType().getCategory() == MobCategory.MONSTER && !mob.isPersistenceRequired();
     }
 }

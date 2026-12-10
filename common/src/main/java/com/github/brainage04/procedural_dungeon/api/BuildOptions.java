@@ -1,5 +1,7 @@
 package com.github.brainage04.procedural_dungeon.api;
 
+import org.jetbrains.annotations.NotNull;
+
 /**
  * How {@link ProceduralDungeonApi#build} places a plan.
  *
@@ -13,7 +15,7 @@ package com.github.brainage04.procedural_dungeon.api;
 public record BuildOptions(
         boolean callerDrivesBudget, double guardianHealthScale, boolean persistent) {
     /** Procedural Dungeon's budget, tier health, survives restarts: what natural dungeons get. */
-    public static final BuildOptions DEFAULT = new BuildOptions(false, 1.0, true);
+    public static final @NotNull BuildOptions DEFAULT = new BuildOptions(false, 1.0, true);
 
     public BuildOptions {
         if (!(guardianHealthScale > 0.0) || Double.isInfinite(guardianHealthScale)) {

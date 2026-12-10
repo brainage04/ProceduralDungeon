@@ -28,6 +28,8 @@ import net.minecraft.world.entity.monster.Vex;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * What a dungeon floor's tier does to the mobs a spawner rolls.
@@ -38,7 +40,9 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper;
  * The roll is seeded by the mob's UUID, so the same mob keeps the same effect across a reload and a
  * test can reason about a batch of them.
  */
-public final class DungeonMobEffects {
+public enum DungeonMobEffects {
+    ;
+
     /** The first tier whose mobs gain their family's armour and speed. */
     public static final int TRAIT_TIER = 3;
 
@@ -143,7 +147,8 @@ public final class DungeonMobEffects {
     public static final int ELITE_ONE_IN_PAST_BUILT = 10;
 
     /** The tag an elite carries: its theme, tier and spawner as {@code theme|tier|spawner}. */
-    public static final String ELITE_TAG_PREFIX = ProceduralDungeon.MOD_ID + ".dungeon_elite=";
+    public static final @NotNull String ELITE_TAG_PREFIX =
+            ProceduralDungeon.MOD_ID + ".dungeon_elite=";
 
     /** Health an elite adds, as a share of its maximum. */
     public static final double ELITE_HEALTH = 0.5;
@@ -156,7 +161,8 @@ public final class DungeonMobEffects {
      * the damage the mob deals, {@link #chaseModifier} and {@link #attackInterval} for its body,
      * and a summoned vex takes its summoner's tier from it once.
      */
-    public static final String TIER_TAG_PREFIX = ProceduralDungeon.MOD_ID + ".dungeon_tier=";
+    public static final @NotNull String TIER_TAG_PREFIX =
+            ProceduralDungeon.MOD_ID + ".dungeon_tier=";
 
     /**
      * The share of its vanilla life a summoned vex gains per tier above {@link #TRAIT_TIER}:
@@ -164,17 +170,25 @@ public final class DungeonMobEffects {
      */
     public static final double VEX_LIFE_PER_TIER = 0.25;
 
-    private static final Identifier ELITE_HEALTH_ID = ProceduralDungeon.of("dungeon_elite_health");
-    private static final Identifier ELITE_ARMOUR_ID = ProceduralDungeon.of("dungeon_elite_armour");
+    private static final float ARMOUR_TOUGHNESS_DIVISOR = 4.0F;
+    private static final long ELITE_KIND_SEED_MULTIPLIER = 31L;
+    private static final long ELITE_KIND_SEED_OFFSET = 7L;
+    private static final long ELITE_CHANCE_SEED_MULTIPLIER = 17L;
+    private static final long ELITE_CHANCE_SEED_OFFSET = 3L;
 
-    private static final Identifier ARMOUR_ID = ProceduralDungeon.of("dungeon_armour");
-    private static final Identifier SPEED_ID = ProceduralDungeon.of("dungeon_speed");
-    private static final Identifier JUMP_ID = ProceduralDungeon.of("dungeon_jump");
-    private static final Identifier STEP_ID = ProceduralDungeon.of("dungeon_step");
-    private static final Identifier HEALTH_ID = ProceduralDungeon.of("dungeon_health");
+    private static final @NotNull Identifier ELITE_HEALTH_ID =
+            ProceduralDungeon.of("dungeon_elite_health");
+    private static final @NotNull Identifier ELITE_ARMOUR_ID =
+            ProceduralDungeon.of("dungeon_elite_armour");
+
+    private static final @NotNull Identifier ARMOUR_ID = ProceduralDungeon.of("dungeon_armour");
+    private static final @NotNull Identifier SPEED_ID = ProceduralDungeon.of("dungeon_speed");
+    private static final @NotNull Identifier JUMP_ID = ProceduralDungeon.of("dungeon_jump");
+    private static final @NotNull Identifier STEP_ID = ProceduralDungeon.of("dungeon_step");
+    private static final @NotNull Identifier HEALTH_ID = ProceduralDungeon.of("dungeon_health");
 
     /** The undead: zombies and skeletons of every kind, which wear armour and move faster. */
-    private static final Set<EntityType<?>> UNDEAD =
+    private static final @NotNull Set<EntityType<?>> UNDEAD =
             Set.of(
                     EntityTypes.ZOMBIE,
                     EntityTypes.HUSK,
@@ -186,14 +200,14 @@ public final class DungeonMobEffects {
                     EntityTypes.BOGGED,
                     EntityTypes.WITHER_SKELETON);
 
-    private static final Set<EntityType<?>> SKELETONS =
+    private static final @NotNull Set<EntityType<?>> SKELETONS =
             Set.of(
                     EntityTypes.SKELETON,
                     EntityTypes.STRAY,
                     EntityTypes.BOGGED,
                     EntityTypes.WITHER_SKELETON);
 
-    private static final Set<EntityType<?>> ZOMBIES =
+    private static final @NotNull Set<EntityType<?>> ZOMBIES =
             Set.of(
                     EntityTypes.ZOMBIE,
                     EntityTypes.HUSK,
@@ -201,10 +215,8 @@ public final class DungeonMobEffects {
                     EntityTypes.ZOMBIFIED_PIGLIN,
                     EntityTypes.ZOMBIE_VILLAGER);
 
-    private static final Set<EntityType<?>> SPIDERS =
+    private static final @NotNull Set<EntityType<?>> SPIDERS =
             Set.of(EntityTypes.SPIDER, EntityTypes.CAVE_SPIDER);
-
-    private DungeonMobEffects() {}
 
     /**
      * Applies {@code tier}'s mark to a mob a dungeon spawner has just finalized. A spawner that
@@ -213,7 +225,10 @@ public final class DungeonMobEffects {
      * ({@link #scaledDamage}); a summoner carries it so what it summons can take the mark too.
      */
     public static void apply(
-            final Mob mob, final int tier, final EnumDungeonTheme theme, final BlockPos spawner) {
+            final @NotNull Mob mob,
+            final int tier,
+            final @Nullable EnumDungeonTheme theme,
+            final @NotNull BlockPos spawner) {
         if (tier < 1) {
             return;
         }
@@ -250,7 +265,7 @@ public final class DungeonMobEffects {
      * the vex's owner and life ({@code Evoker.java:260-262}); a vex read back from its data has no
      * owner yet at that point, and a marked one carries its tier tag, so neither is marked twice.
      */
-    public static void markSummoned(final Vex vex) {
+    public static void markSummoned(final @NotNull Vex vex) {
         if (!(vex.getOwner() instanceof Mob owner) || tierTag(vex) > 0) {
             return;
         }
@@ -275,7 +290,7 @@ public final class DungeonMobEffects {
     }
 
     /** The floor tier {@code mob} carries in its tier tag or elite tag, or 0 for none. */
-    public static int tierOf(final Mob mob) {
+    public static int tierOf(final @NotNull Mob mob) {
         final int tier = tierTag(mob);
         if (tier > 0) {
             return tier;
@@ -285,8 +300,8 @@ public final class DungeonMobEffects {
         return parts.length > 1 ? parseTier(parts[1]) : 0;
     }
 
-    private static int tierTag(final Mob mob) {
-        for (String tag : mob.entityTags()) {
+    private static int tierTag(final @NotNull Mob mob) {
+        for (final String tag : mob.entityTags()) {
             if (tag.startsWith(TIER_TAG_PREFIX)) {
                 return parseTier(tag.substring(TIER_TAG_PREFIX.length()));
             }
@@ -294,7 +309,7 @@ public final class DungeonMobEffects {
         return 0;
     }
 
-    private static int parseTier(final String text) {
+    private static int parseTier(final @NotNull String text) {
         try {
             return Integer.parseInt(text);
         } catch (NumberFormatException ignored) {
@@ -347,7 +362,7 @@ public final class DungeonMobEffects {
     }
 
     /** What {@code mob}'s own step height lacks of {@link #stepHeightFor} at {@code tier}. */
-    private static double stepHeightMark(final Mob mob, final int tier) {
+    private static double stepHeightMark(final @NotNull Mob mob, final int tier) {
         final AttributeInstance step = mob.getAttribute(Attributes.STEP_HEIGHT);
         return step == null ? 0.0 : Math.max(0.0, stepHeightFor(tier) - step.getBaseValue());
     }
@@ -356,7 +371,7 @@ public final class DungeonMobEffects {
      * The speed modifier {@code mob} chases a target at, for its goal's own {@code speedModifier}:
      * {@link #CHASE_PER_DEEP_TIER} more for each tier past the built tiers.
      */
-    public static double chaseModifier(final Mob mob, final double speedModifier) {
+    public static double chaseModifier(final @NotNull Mob mob, final double speedModifier) {
         return speedModifier * (1.0 + CHASE_PER_DEEP_TIER * deepTiers(tierOf(mob)));
     }
 
@@ -364,7 +379,7 @@ public final class DungeonMobEffects {
      * The ticks {@code mob} waits between attacks where vanilla waits {@code ticks}: vanilla's over
      * its {@link #attackRate}, but never less than {@link #MIN_ATTACK_INTERVAL_SHARE} of it.
      */
-    public static int attackInterval(final Mob mob, final int ticks) {
+    public static int attackInterval(final @NotNull Mob mob, final int ticks) {
         final double rate = attackRate(tierOf(mob));
         if (rate == 1.0) {
             return ticks;
@@ -449,7 +464,7 @@ public final class DungeonMobEffects {
      * <p>Every dungeon mob carries its tier from tier 1, so tiers 1-5 hit harder than vanilla too
      * ({@link #LOW_TIER_PER_TIER}).
      */
-    public static float scaledDamage(final DamageSource source, final float damage) {
+    public static float scaledDamage(final @NotNull DamageSource source, final float damage) {
         if (!(source.getEntity() instanceof Mob mob)) {
             return damage;
         }
@@ -473,7 +488,7 @@ public final class DungeonMobEffects {
      * full health would, and a boss bar still shows the share it has left. It applies to every hit,
      * whatever its source.
      */
-    public static float damageTakenScale(final Mob mob) {
+    public static float damageTakenScale(final @NotNull Mob mob) {
         // Only a guardian and a mob past the built tiers can ask for more health than vanilla
         // allows. The final value is what must stay under the cap of 1024 (Attributes.java:69), and
         // for the mobs a dungeon spawner rolls it does: the largest vanilla base is the warden's
@@ -501,7 +516,7 @@ public final class DungeonMobEffects {
      * Whether {@code mob}'s armour is counted by {@link #damageAfterArmour} instead of vanilla: a
      * mob of a tier past the built tiers. Tiers 1-5 keep vanilla's armour exactly.
      */
-    public static boolean deepArmour(final Mob mob) {
+    public static boolean deepArmour(final @NotNull Mob mob) {
         return deepTiers(tierOf(mob)) > 0;
     }
 
@@ -513,10 +528,14 @@ public final class DungeonMobEffects {
      * (LivingEntity.java:1907-1910), so magic, fire, a fall and the like keep their full damage.
      */
     public static float damageAfterArmour(
-            final Mob mob, final float damage, final DamageSource source, final float toughness) {
+            final @NotNull Mob mob,
+            final float damage,
+            final @NotNull DamageSource source,
+            final float toughness) {
         final AttributeInstance instance = mob.getAttribute(Attributes.ARMOR);
         final double armour = instance == null ? 0.0 : unclampedValue(instance);
-        final double resisted = damage / (CombatRules.BASE_ARMOR_TOUGHNESS + toughness / 4.0F);
+        final double resisted =
+                damage / (CombatRules.BASE_ARMOR_TOUGHNESS + toughness / ARMOUR_TOUGHNESS_DIVISOR);
         final double real = Math.max(armour - resisted, armour * CombatRules.MIN_ARMOR_RATIO);
         float fraction = (float) (1.0 - armourShare(real));
         final ItemStack weapon = source.getWeaponItem();
@@ -556,20 +575,20 @@ public final class DungeonMobEffects {
      * (AttributeInstance.java:148-165) without its last step, sanitizeValue, since vanilla offers
      * no unclamped value.
      */
-    private static double unclampedValue(final AttributeInstance instance) {
+    private static double unclampedValue(final @NotNull AttributeInstance instance) {
         double base = instance.getBaseValue();
-        for (AttributeModifier modifier : instance.getModifiers()) {
+        for (final AttributeModifier modifier : instance.getModifiers()) {
             if (modifier.operation() == AttributeModifier.Operation.ADD_VALUE) {
                 base += modifier.amount();
             }
         }
         double value = base;
-        for (AttributeModifier modifier : instance.getModifiers()) {
+        for (final AttributeModifier modifier : instance.getModifiers()) {
             if (modifier.operation() == AttributeModifier.Operation.ADD_MULTIPLIED_BASE) {
                 value += base * modifier.amount();
             }
         }
-        for (AttributeModifier modifier : instance.getModifiers()) {
+        for (final AttributeModifier modifier : instance.getModifiers()) {
             if (modifier.operation() == AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL) {
                 value *= 1.0 + modifier.amount();
             }
@@ -582,7 +601,7 @@ public final class DungeonMobEffects {
         return Math.max(0, tier - ProceduralDungeonApi.MAX_BUILT_TIER);
     }
 
-    private static void addArmour(final Mob mob, final double armour) {
+    private static void addArmour(final @NotNull Mob mob, final double armour) {
         final AttributeInstance instance = mob.getAttribute(Attributes.ARMOR);
         if (armour <= 0.0 || instance == null) {
             return;
@@ -591,7 +610,7 @@ public final class DungeonMobEffects {
                 new AttributeModifier(ARMOUR_ID, armour, AttributeModifier.Operation.ADD_VALUE));
     }
 
-    private static void addSpeed(final Mob mob, final double speed) {
+    private static void addSpeed(final @NotNull Mob mob, final double speed) {
         final AttributeInstance instance = mob.getAttribute(Attributes.MOVEMENT_SPEED);
         if (speed <= 0.0 || instance == null) {
             return;
@@ -602,9 +621,9 @@ public final class DungeonMobEffects {
     }
 
     private static void addFlat(
-            final Mob mob,
-            final Holder<Attribute> attribute,
-            final Identifier id,
+            final @NotNull Mob mob,
+            final @NotNull Holder<Attribute> attribute,
+            final @NotNull Identifier id,
             final double amount) {
         final AttributeInstance instance = mob.getAttribute(attribute);
         if (amount <= 0.0 || instance == null) {
@@ -614,7 +633,7 @@ public final class DungeonMobEffects {
                 new AttributeModifier(id, amount, AttributeModifier.Operation.ADD_VALUE));
     }
 
-    private static void addHealth(final Mob mob, final double share) {
+    private static void addHealth(final @NotNull Mob mob, final double share) {
         final AttributeInstance instance = mob.getAttribute(Attributes.MAX_HEALTH);
         if (share <= 0.0 || instance == null) {
             return;
@@ -625,18 +644,18 @@ public final class DungeonMobEffects {
         mob.setHealth(mob.getMaxHealth());
     }
 
-    private static void addEffect(final Mob mob, final Holder<MobEffect> effect) {
+    private static void addEffect(final @NotNull Mob mob, final @NotNull Holder<MobEffect> effect) {
         addEffect(mob, effect, 0);
     }
 
     private static void addEffect(
-            final Mob mob, final Holder<MobEffect> effect, final int amplifier) {
+            final @NotNull Mob mob, final @NotNull Holder<MobEffect> effect, final int amplifier) {
         mob.addEffect(
                 new MobEffectInstance(effect, MobEffectInstance.INFINITE_DURATION, amplifier));
     }
 
     /** Gives {@code mob} its tier's {@link #strengthLevel}, if it has one. */
-    private static void addStrength(final Mob mob, final int tier) {
+    private static void addStrength(final @NotNull Mob mob, final int tier) {
         final int level = strengthLevel(tier);
         if (level > 0) {
             addEffect(mob, MobEffects.STRENGTH, level - 1);
@@ -644,13 +663,13 @@ public final class DungeonMobEffects {
     }
 
     /** Whether {@code mob} is an elite, from the tag {@link #makeElite} gives it. */
-    public static boolean elite(final Mob mob) {
+    public static boolean elite(final @NotNull Mob mob) {
         return eliteTag(mob) != null;
     }
 
     /** The {@code theme|tier|spawner} an elite carries, or null for an ordinary mob. */
-    public static String eliteTag(final Mob mob) {
-        for (String tag : mob.entityTags()) {
+    public static @Nullable String eliteTag(final @NotNull Mob mob) {
+        for (final String tag : mob.entityTags()) {
             if (tag.startsWith(ELITE_TAG_PREFIX)) {
                 return tag.substring(ELITE_TAG_PREFIX.length());
             }
@@ -663,7 +682,10 @@ public final class DungeonMobEffects {
      * rolls (see {@link DungeonChampions}). Public for the tests.
      */
     public static void makeElite(
-            final Mob mob, final int tier, final EnumDungeonTheme theme, final BlockPos spawner) {
+            final @NotNull Mob mob,
+            final int tier,
+            final @NotNull EnumDungeonTheme theme,
+            final @NotNull BlockPos spawner) {
         mob.addTag(
                 ELITE_TAG_PREFIX + theme.getSerializedName() + "|" + tier + "|" + spawner.asLong());
         final DungeonChampions.EnumKind kind = eliteKind(mob);
@@ -687,27 +709,30 @@ public final class DungeonMobEffects {
     }
 
     /** The champion kind {@code mob}'s own UUID rolls, the same every time. */
-    public static DungeonChampions.EnumKind eliteKind(final Mob mob) {
+    public static @NotNull DungeonChampions.EnumKind eliteKind(final @NotNull Mob mob) {
         final DungeonChampions.EnumKind[] kinds = DungeonChampions.EnumKind.values();
         return kinds[eliteRoll(mob, kinds.length)];
     }
 
     /** A roll from the mob's own UUID, so the same mob always makes the same roll. */
-    private static float roll(final Mob mob) {
+    private static float roll(final @NotNull Mob mob) {
         return RandomSource.create(seed(mob)).nextFloat();
     }
 
     /** One of {@code sides} from the mob's own UUID. */
-    private static int eliteRoll(final Mob mob, final int sides) {
-        return RandomSource.create(seed(mob) * 31L + 7L).nextInt(sides);
+    private static int eliteRoll(final @NotNull Mob mob, final int sides) {
+        return RandomSource.create(seed(mob) * ELITE_KIND_SEED_MULTIPLIER + ELITE_KIND_SEED_OFFSET)
+                .nextInt(sides);
     }
 
     /** Whether the mob's own UUID makes it an elite: 0 for one mob in {@code oneIn}. */
-    private static int eliteChanceRoll(final Mob mob, final int oneIn) {
-        return RandomSource.create(seed(mob) * 17L + 3L).nextInt(oneIn);
+    private static int eliteChanceRoll(final @NotNull Mob mob, final int oneIn) {
+        return RandomSource.create(
+                        seed(mob) * ELITE_CHANCE_SEED_MULTIPLIER + ELITE_CHANCE_SEED_OFFSET)
+                .nextInt(oneIn);
     }
 
-    private static long seed(final Mob mob) {
+    private static long seed(final @NotNull Mob mob) {
         return mob.getUUID().getMostSignificantBits() ^ mob.getUUID().getLeastSignificantBits();
     }
 }

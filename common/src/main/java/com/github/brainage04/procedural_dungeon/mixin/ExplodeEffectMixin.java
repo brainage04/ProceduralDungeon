@@ -7,6 +7,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.enchantment.EnchantedItemInUse;
 import net.minecraft.world.item.enchantment.effects.ExplodeEffect;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.NotNull;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -19,13 +20,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(ExplodeEffect.class)
 public class ExplodeEffectMixin {
     @Inject(method = "apply", at = @At("HEAD"))
-    private void proceduralDungeon$markOwner(
-            final ServerLevel level,
+    private void apply$markOwner(
+            final @NotNull ServerLevel level,
             final int enchantmentLevel,
-            final EnchantedItemInUse item,
-            final Entity entity,
-            final Vec3 position,
-            final CallbackInfo ci) {
+            final @NotNull EnchantedItemInUse item,
+            final @NotNull Entity entity,
+            final @NotNull Vec3 position,
+            final @NotNull CallbackInfo ci) {
         final boolean sparesAllies =
                 ((ExplodeEffect) (Object) this)
                         .damageType()
@@ -37,13 +38,13 @@ public class ExplodeEffectMixin {
     }
 
     @Inject(method = "apply", at = @At("RETURN"))
-    private void proceduralDungeon$clearOwner(
-            final ServerLevel level,
+    private void apply$clearOwner(
+            final @NotNull ServerLevel level,
             final int enchantmentLevel,
-            final EnchantedItemInUse item,
-            final Entity entity,
-            final Vec3 position,
-            final CallbackInfo ci) {
+            final @NotNull EnchantedItemInUse item,
+            final @NotNull Entity entity,
+            final @NotNull Vec3 position,
+            final @NotNull CallbackInfo ci) {
         DungeonAllies.endBlast();
     }
 }

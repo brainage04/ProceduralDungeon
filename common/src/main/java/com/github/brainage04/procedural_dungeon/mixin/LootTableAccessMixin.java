@@ -8,6 +8,7 @@ import net.minecraft.util.context.ContextKeySet;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
+import org.jetbrains.annotations.NotNull;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 import org.spongepowered.asm.mixin.gen.Invoker;
@@ -16,23 +17,27 @@ import org.spongepowered.asm.mixin.gen.Invoker;
 @Mixin(LootTable.class)
 public interface LootTableAccessMixin {
     @Invoker("<init>")
-    static LootTable proceduralDungeon$create(
-            ContextKeySet paramSet,
-            Optional<Identifier> randomSequence,
-            List<LootPool> pools,
-            Optional<Holder<LootItemFunction>> modifier) {
+    static @NotNull LootTable proceduralDungeon$create(
+            @NotNull ContextKeySet paramSet,
+            @NotNull Optional<Identifier> randomSequence,
+            @NotNull List<LootPool> pools,
+            @NotNull Optional<Holder<LootItemFunction>> modifier) {
         throw new AssertionError();
     }
 
     @Accessor("paramSet")
+    @NotNull
     ContextKeySet proceduralDungeon$paramSet();
 
     @Accessor("randomSequence")
+    @NotNull
     Optional<Identifier> proceduralDungeon$randomSequence();
 
     @Accessor("pools")
+    @NotNull
     List<LootPool> proceduralDungeon$pools();
 
     @Accessor("modifier")
+    @NotNull
     Optional<Holder<LootItemFunction>> proceduralDungeon$modifier();
 }

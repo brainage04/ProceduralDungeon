@@ -11,6 +11,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
+import org.jetbrains.annotations.NotNull;
 
 /**
  * The sounds of a lock, heard only by the player who tried it: a refusal knock when a lock stays
@@ -23,11 +24,13 @@ import net.minecraft.world.entity.player.Player;
  * a click reaches the server once per hand.
  */
 final class LockSounds {
+    private static final double BLOCK_CENTER_OFFSET = 0.5;
+
     /**
      * When each player last heard a refusal, by id, as the level's game time. Only recent entries
      * are kept.
      */
-    private static final Map<UUID, Long> LAST_DENIAL = new HashMap<>();
+    private static final @NotNull Map<UUID, Long> LAST_DENIAL = new HashMap<>();
 
     private LockSounds() {}
 
@@ -35,7 +38,7 @@ final class LockSounds {
      * Knocks at {@code pos} for {@code player}, unless they heard a refusal within the last half
      * second.
      */
-    static void denied(final Player player, final BlockPos pos) {
+    static void denied(final @NotNull Player player, final @NotNull BlockPos pos) {
         if (!(player instanceof ServerPlayer listener)) {
             return;
         }
@@ -51,7 +54,7 @@ final class LockSounds {
     }
 
     /** The clunk of a key turning, at {@code pos}, for {@code player}. */
-    static void unlocked(final Player player, final BlockPos pos) {
+    static void unlocked(final @NotNull Player player, final @NotNull BlockPos pos) {
         if (player instanceof ServerPlayer listener) {
             play(listener, pos, SoundEvents.VAULT_OPEN_SHUTTER, 1.0F, 1.0F);
         }
@@ -59,18 +62,18 @@ final class LockSounds {
 
     /** Plays {@code sound} at {@code pos} to {@code player} only: nobody else hears the lock. */
     private static void play(
-            final ServerPlayer player,
-            final BlockPos pos,
-            final SoundEvent sound,
+            final @NotNull ServerPlayer player,
+            final @NotNull BlockPos pos,
+            final @NotNull SoundEvent sound,
             final float volume,
             final float pitch) {
         player.connection.send(
                 new ClientboundSoundPacket(
                         BuiltInRegistries.SOUND_EVENT.wrapAsHolder(sound),
                         SoundSource.BLOCKS,
-                        pos.getX() + 0.5,
-                        pos.getY() + 0.5,
-                        pos.getZ() + 0.5,
+                        pos.getX() + BLOCK_CENTER_OFFSET,
+                        pos.getY() + BLOCK_CENTER_OFFSET,
+                        pos.getZ() + BLOCK_CENTER_OFFSET,
                         volume,
                         pitch,
                         player.level().getRandom().nextLong()));

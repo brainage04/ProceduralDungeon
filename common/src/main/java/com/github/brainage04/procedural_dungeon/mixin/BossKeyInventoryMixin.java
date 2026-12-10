@@ -9,6 +9,7 @@ import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import org.jetbrains.annotations.NotNull;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -20,38 +21,38 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 /** {@code /clear} deletes items from a player's inventory; a Boss Key it deletes is destroyed. */
 @Mixin(Inventory.class)
 public class BossKeyInventoryMixin {
-    @Shadow @Final public Player player;
+    @Shadow @Final public @NotNull Player player;
 
-    @Unique private Set<UUID> proceduralDungeon$keysBeforeClear = Set.of();
+    @Unique private @NotNull Set<UUID> procedural_dungeon$keysBeforeClear = Set.of();
 
     @Inject(method = "clearOrCountMatchingItems", at = @At("HEAD"))
-    private void proceduralDungeon$noteKeys(
-            final Predicate<ItemStack> predicate,
+    private void clearOrCountMatchingItems$noteKeys(
+            final @NotNull Predicate<ItemStack> predicate,
             final boolean countingOnly,
             final int maxCount,
-            final Container craftSlots,
-            final CallbackInfoReturnable<Integer> cir) {
+            final @NotNull Container craftSlots,
+            final @NotNull CallbackInfoReturnable<Integer> cir) {
         // /clear without a count only counts.
-        this.proceduralDungeon$keysBeforeClear =
+        this.procedural_dungeon$keysBeforeClear =
                 !countingOnly && this.player.level() instanceof ServerLevel
                         ? DungeonBossKeys.boundIds((Inventory) (Object) this)
                         : Set.of();
     }
 
     @Inject(method = "clearOrCountMatchingItems", at = @At("RETURN"))
-    private void proceduralDungeon$reissueClearedKeys(
-            final Predicate<ItemStack> predicate,
+    private void clearOrCountMatchingItems$reissueClearedKeys(
+            final @NotNull Predicate<ItemStack> predicate,
             final boolean countingOnly,
             final int maxCount,
-            final Container craftSlots,
-            final CallbackInfoReturnable<Integer> cir) {
-        if (!this.proceduralDungeon$keysBeforeClear.isEmpty()
+            final @NotNull Container craftSlots,
+            final @NotNull CallbackInfoReturnable<Integer> cir) {
+        if (!this.procedural_dungeon$keysBeforeClear.isEmpty()
                 && this.player.level() instanceof ServerLevel level) {
             DungeonBossKeys.deletedFrom(
                     level.getServer(),
-                    this.proceduralDungeon$keysBeforeClear,
+                    this.procedural_dungeon$keysBeforeClear,
                     (Inventory) (Object) this);
         }
-        this.proceduralDungeon$keysBeforeClear = Set.of();
+        this.procedural_dungeon$keysBeforeClear = Set.of();
     }
 }

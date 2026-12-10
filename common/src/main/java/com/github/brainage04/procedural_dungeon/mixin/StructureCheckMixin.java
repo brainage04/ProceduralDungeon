@@ -7,6 +7,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureCheck;
+import org.jetbrains.annotations.NotNull;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -20,13 +21,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  */
 @Mixin(StructureCheck.class)
 public class StructureCheckMixin {
-    @Shadow @Final private ResourceKey<Level> dimension;
+    @Shadow @Final private @NotNull ResourceKey<Level> dimension;
 
     @Inject(method = "canCreateStructure", at = @At("HEAD"), cancellable = true)
-    private void proceduralDungeon$naturalGeneration(
-            final ChunkPos pos,
-            final Structure structure,
-            final CallbackInfoReturnable<Boolean> cir) {
+    private void canCreateStructure$naturalGeneration(
+            final @NotNull ChunkPos pos,
+            final @NotNull Structure structure,
+            final @NotNull CallbackInfoReturnable<Boolean> cir) {
         if (structure instanceof StagedDungeonStructure
                 && !DungeonSwitches.naturalGeneration(this.dimension)) {
             cir.setReturnValue(false);

@@ -4,6 +4,7 @@ import com.github.brainage04.procedural_dungeon.dungeon.DungeonMobEffects;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.RangedAttackGoal;
+import org.jetbrains.annotations.NotNull;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -16,12 +17,12 @@ import org.spongepowered.asm.mixin.injection.At;
  */
 @Mixin(RangedAttackGoal.class)
 public abstract class RangedAttackGoalMixin {
-    @Shadow @Final private Mob mob;
+    @Shadow @Final private @NotNull Mob mob;
 
     @ModifyExpressionValue(
             method = "tick",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/util/Mth;floor(F)I"))
-    private int proceduralDungeon$throwSooner(final int ticks) {
+    private int tick$throwSooner(final int ticks) {
         return DungeonMobEffects.attackInterval(this.mob, ticks);
     }
 }

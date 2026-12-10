@@ -4,6 +4,7 @@ import com.github.brainage04.procedural_dungeon.reward.DeepBossTables;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.ReloadableServerRegistries;
 import net.minecraft.world.level.storage.loot.LootTable;
+import org.jetbrains.annotations.NotNull;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -17,8 +18,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(ReloadableServerRegistries.Holder.class)
 public abstract class ReloadableServerRegistriesHolderMixin {
     @Inject(method = "getLootTable", at = @At("RETURN"), cancellable = true)
-    private void proceduralDungeon$deepBossTable(
-            final ResourceKey<LootTable> id, final CallbackInfoReturnable<LootTable> cir) {
+    private void getLootTable$deepBossTable(
+            final @NotNull ResourceKey<LootTable> id,
+            final @NotNull CallbackInfoReturnable<LootTable> cir) {
         if (cir.getReturnValue() != LootTable.EMPTY) {
             return;
         }

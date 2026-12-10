@@ -22,6 +22,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.storage.loot.LootTable;
+import org.jetbrains.annotations.NotNull;
 
 /**
  * The entry point for other mods: plan a dungeon, build it, follow and control the build, and keep
@@ -33,7 +34,9 @@ import net.minecraft.world.level.storage.loot.LootTable;
  * in a compatible change, so callers must not implement them ({@link IDungeonListener} is the
  * caller's to implement and keeps default methods).
  */
-public final class ProceduralDungeonApi {
+public enum ProceduralDungeonApi {
+    ;
+
     /** The API version this jar implements. */
     public static final int VERSION = 1;
 
@@ -73,15 +76,13 @@ public final class ProceduralDungeonApi {
      * seeds 0-3 and on about 90% of fresh seeds; on fresh seeds every tier meets its cap 83-90% of
      * the time.
      */
-    private static final int[] MAX_ROOMS_BY_TIER = {30, 50, 80, 100, 100};
+    private static final int @NotNull [] MAX_ROOMS_BY_TIER = {30, 50, 80, 100, 100};
 
-    private static final List<String> THEMES =
+    private static final @NotNull List<String> THEMES =
             Arrays.stream(EnumDungeonTheme.values())
                     .filter(theme -> !theme.hidden)
                     .map(EnumDungeonTheme::getSerializedName)
                     .toList();
-
-    private ProceduralDungeonApi() {}
 
     /**
      * The largest room target a tier accepts: a built tier's own, and none past {@link
@@ -129,7 +130,7 @@ public final class ProceduralDungeonApi {
      * the End and is styled for it, but any theme can be built in any level. An unfinished theme
      * ({@code drowned_depths}) is left out, though {@link #plan} builds it when a request names it.
      */
-    public static List<String> themes() {
+    public static @NotNull List<String> themes() {
         return THEMES;
     }
 
@@ -138,14 +139,14 @@ public final class ProceduralDungeonApi {
      * "nether_wastes"}: the theme's shape fallback, which a dungeon carved into a world of another
      * rock keeps its floors in. Empty for an unknown theme or one that declares no shapes.
      */
-    public static Optional<BlockState> themeGround(final String theme) {
+    public static @NotNull Optional<BlockState> themeGround(final @NotNull String theme) {
         return EnumDungeonTheme.find(theme)
                 .map(found -> found.shapeReplacements)
                 .map(EnumDungeonTheme.ShapeReplacementSpec::fallback)
                 .flatMap(ProceduralDungeonApi::block);
     }
 
-    private static Optional<BlockState> block(final String id) {
+    private static @NotNull Optional<BlockState> block(final @NotNull String id) {
         final Identifier identifier = Identifier.tryParse(id);
         return identifier == null
                 ? Optional.empty()
@@ -160,8 +161,8 @@ public final class ProceduralDungeonApi {
      * @throws IllegalArgumentException for an unknown theme or an out-of-range tier, depth or room
      *     target
      */
-    public static CompletableFuture<Optional<IDungeonPlan>> plan(
-            final MinecraftServer server, final DungeonRequest request) {
+    public static @NotNull CompletableFuture<Optional<IDungeonPlan>> plan(
+            final @NotNull MinecraftServer server, final @NotNull DungeonRequest request) {
         return DungeonPlanner.plan(server, request);
     }
 
@@ -174,11 +175,11 @@ public final class ProceduralDungeonApi {
      *
      * @throws IllegalArgumentException when the moved plan does not fit the level's height
      */
-    public static IDungeonHandle build(
-            final ServerLevel level,
-            final IDungeonPlan plan,
-            final BlockPos origin,
-            final BuildOptions options) {
+    public static @NotNull IDungeonHandle build(
+            final @NotNull ServerLevel level,
+            final @NotNull IDungeonPlan plan,
+            final @NotNull BlockPos origin,
+            final @NotNull BuildOptions options) {
         return ApiDungeons.build(level, plan, origin, options);
     }
 
@@ -186,7 +187,8 @@ public final class ProceduralDungeonApi {
      * The build with this id, also after a restart for {@link BuildOptions#persistent()} builds,
      * until {@link #forget} drops it.
      */
-    public static Optional<IDungeonHandle> handle(final ServerLevel level, final UUID id) {
+    public static @NotNull Optional<IDungeonHandle> handle(
+            final @NotNull ServerLevel level, final @NotNull UUID id) {
         return ApiDungeons.handle(level, id);
     }
 
@@ -197,7 +199,7 @@ public final class ProceduralDungeonApi {
      * tier, since each mob carries its tier tag ({@code DungeonMobEffects#apply}). Placed blocks
      * stay, so call this before clearing or reusing the area.
      */
-    public static void forget(final ServerLevel level, final BoundingBox box) {
+    public static void forget(final @NotNull ServerLevel level, final @NotNull BoundingBox box) {
         ApiDungeons.forget(level, box);
     }
 
@@ -206,12 +208,12 @@ public final class ProceduralDungeonApi {
      * every piece afresh under a new id with the same options. Costs a full placement, not a
      * compile. The old handle is forgotten.
      */
-    public static IDungeonHandle reset(final IDungeonHandle handle) {
+    public static @NotNull IDungeonHandle reset(final @NotNull IDungeonHandle handle) {
         return ApiDungeons.reset(handle);
     }
 
     /** Adds a listener for the events of every API build. Listeners cannot be removed. */
-    public static void listen(final IDungeonListener listener) {
+    public static void listen(final @NotNull IDungeonListener listener) {
         ApiDungeons.listen(listener);
     }
 
@@ -222,7 +224,7 @@ public final class ProceduralDungeonApi {
      * worldgen threads, so it must be thread-safe. Chunks that already hold a dungeon start keep
      * it.
      */
-    public static void naturalGeneration(final Predicate<ResourceKey<Level>> enabled) {
+    public static void naturalGeneration(final @NotNull Predicate<ResourceKey<Level>> enabled) {
         DungeonSwitches.setNaturalGeneration(enabled);
     }
 
@@ -232,7 +234,7 @@ public final class ProceduralDungeonApi {
      * needs the {@code procedural_dungeon:grindstone_salvage} game rule. The default accepts every
      * level; the last call wins.
      */
-    public static void globalMechanics(final Predicate<ServerLevel> enabled) {
+    public static void globalMechanics(final @NotNull Predicate<ServerLevel> enabled) {
         DungeonSwitches.setGlobalMechanics(enabled);
     }
 
@@ -245,8 +247,8 @@ public final class ProceduralDungeonApi {
      * The default rolls the proposal; the last call wins.
      */
     public static void eliteLoot(
-            final BiFunction<ServerLevel, ResourceKey<LootTable>, ResourceKey<LootTable>>
-                    redirect) {
+            final @NotNull BiFunction<ServerLevel, ResourceKey<LootTable>, ResourceKey<LootTable>>
+                            redirect) {
         DungeonSwitches.setEliteLoot(redirect);
     }
 }

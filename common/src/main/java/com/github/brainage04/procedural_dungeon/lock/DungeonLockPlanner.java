@@ -23,27 +23,32 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
-public final class DungeonLockPlanner {
-    private static final Identifier HALLWAY_LOOT = ProceduralDungeon.of("hallway_loot");
-    private static final Identifier HALLWAY_END = ProceduralDungeon.of("hallway_end");
-    private static final Identifier BOSS_KEY_VAULT = ProceduralDungeon.of("boss_key_vault");
-    private static final Block[] CONTAINER_BLOCKS = {
+public enum DungeonLockPlanner {
+    ;
+
+    private static final @NotNull Identifier HALLWAY_LOOT = ProceduralDungeon.of("hallway_loot");
+    private static final @NotNull Identifier HALLWAY_END = ProceduralDungeon.of("hallway_end");
+    private static final @NotNull Identifier BOSS_KEY_VAULT =
+            ProceduralDungeon.of("boss_key_vault");
+    private static final @NotNull Block[] CONTAINER_BLOCKS = {
         Blocks.CHEST, Blocks.TRAPPED_CHEST, Blocks.BARREL
     };
+    private static final int MAX_RUSTED_LOCKS = 3;
+    private static final int CHESTS_PER_RUSTED_LOCK = 4;
 
-    private DungeonLockPlanner() {}
-
-    public static DungeonLockPlan create(
-            final StagedDungeonLayout layout,
-            final StructureTemplateManager templateManager,
-            final RandomSource random) {
+    public static @NotNull DungeonLockPlan create(
+            final @NotNull StagedDungeonLayout layout,
+            final @NotNull StructureTemplateManager templateManager,
+            final @NotNull RandomSource random) {
         final List<ChestTarget> chests = findChestTargets(layout, templateManager);
         final Set<Long> usedPositions = new HashSet<>();
         final List<DungeonLockPlan.KeySource> keySources = new ArrayList<>();
         final List<DungeonLockPlan.Door> doors = new ArrayList<>();
 
-        for (ChestTarget chest : chests) {
+        for (final ChestTarget chest : chests) {
             if (BOSS_KEY_VAULT.equals(chest.lootTable())) {
                 usedPositions.add(chest.pos().asLong());
                 keySources.add(
@@ -64,7 +69,7 @@ public final class DungeonLockPlanner {
                                                 || HALLWAY_END.equals(chest.lootTable()))
                         .toList();
         final List<GuardedDoor> guardedDoors = findGuardedDoors(layout, templateManager);
-        for (GuardedDoor door : guardedDoors) {
+        for (final GuardedDoor door : guardedDoors) {
             if (door.key() == EnumDungeonKeyType.BOSS) {
                 doors.add(
                         new DungeonLockPlan.Door(
@@ -108,11 +113,11 @@ public final class DungeonLockPlanner {
         return new DungeonLockPlan(lockedChests, keySources, doors, rooms);
     }
 
-    private static List<Long> planRustedLocks(
-            final List<ChestTarget> lootChests,
-            final Set<Long> usedPositions,
-            final List<DungeonLockPlan.KeySource> keySources,
-            final RandomSource random) {
+    private static @NotNull List<Long> planRustedLocks(
+            final @NotNull List<ChestTarget> lootChests,
+            final @NotNull Set<Long> usedPositions,
+            final @NotNull List<DungeonLockPlan.KeySource> keySources,
+            final @NotNull RandomSource random) {
         final List<ChestTarget> chests =
                 lootChests.stream()
                         .filter(chest -> !usedPositions.contains(chest.pos().asLong()))
@@ -121,7 +126,8 @@ public final class DungeonLockPlanner {
             return List.of();
         }
 
-        final int lockCount = Math.max(1, Math.min(3, chests.size() / 4));
+        final int lockCount =
+                Math.max(1, Math.min(MAX_RUSTED_LOCKS, chests.size() / CHESTS_PER_RUSTED_LOCK));
         List<ChestTarget> lockCandidates =
                 shuffled(
                         chests.stream()
@@ -134,7 +140,7 @@ public final class DungeonLockPlanner {
 
         final Set<Long> rustedPositions = new HashSet<>();
         final List<Long> lockedChests = new ArrayList<>(lockCount);
-        for (ChestTarget chest : lockCandidates) {
+        for (final ChestTarget chest : lockCandidates) {
             if (lockedChests.size() >= lockCount) {
                 break;
             }
@@ -163,7 +169,7 @@ public final class DungeonLockPlanner {
 
         final List<DungeonLockPlan.KeySource> rustedKeySources =
                 new ArrayList<>(lockedChests.size());
-        for (ChestTarget chest : keyCandidates) {
+        for (final ChestTarget chest : keyCandidates) {
             if (rustedKeySources.size() >= lockedChests.size()) {
                 break;
             }
@@ -183,10 +189,11 @@ public final class DungeonLockPlanner {
         return lockedChests;
     }
 
-    private static List<ChestTarget> findChestTargets(
-            final StagedDungeonLayout layout, final StructureTemplateManager templateManager) {
+    private static @NotNull List<ChestTarget> findChestTargets(
+            final @NotNull StagedDungeonLayout layout,
+            final @NotNull StructureTemplateManager templateManager) {
         final ArrayList<ChestTarget> targets = new ArrayList<>();
-        for (StagedDungeonPieceSpec piece : layout.pieces()) {
+        for (final StagedDungeonPieceSpec piece : layout.pieces()) {
             if (!(piece.element() instanceof VariantSinglePoolElement variantElement)) {
                 continue;
             }
@@ -194,8 +201,8 @@ public final class DungeonLockPlanner {
             final StructureTemplate template =
                     templateManager.getOrCreate(variantElement.templateLocation());
             final StructurePlaceSettings settings = placeSettings(piece);
-            for (Block block : CONTAINER_BLOCKS) {
-                for (StructureTemplate.StructureBlockInfo info :
+            for (final Block block : CONTAINER_BLOCKS) {
+                for (final StructureTemplate.StructureBlockInfo info :
                         template.filterBlocks(piece.position(), settings, block)) {
                     final Identifier lootTable = lootTable(info);
                     if (lootTable == null
@@ -216,10 +223,11 @@ public final class DungeonLockPlanner {
         return targets;
     }
 
-    private static List<GuardedDoor> findGuardedDoors(
-            final StagedDungeonLayout layout, final StructureTemplateManager templateManager) {
+    private static @NotNull List<GuardedDoor> findGuardedDoors(
+            final @NotNull StagedDungeonLayout layout,
+            final @NotNull StructureTemplateManager templateManager) {
         final ArrayList<GuardedDoor> doors = new ArrayList<>();
-        for (StagedDungeonPieceSpec piece : layout.pieces()) {
+        for (final StagedDungeonPieceSpec piece : layout.pieces()) {
             if (!(piece.element() instanceof VariantSinglePoolElement variantElement)) {
                 continue;
             }
@@ -234,13 +242,13 @@ public final class DungeonLockPlanner {
                     templateManager.getOrCreate(variantElement.templateLocation());
             final StructurePlaceSettings settings = placeSettings(piece);
             final List<Long> rewardChests = new ArrayList<>();
-            for (Block block : CONTAINER_BLOCKS) {
-                for (StructureTemplate.StructureBlockInfo info :
+            for (final Block block : CONTAINER_BLOCKS) {
+                for (final StructureTemplate.StructureBlockInfo info :
                         template.filterBlocks(piece.position(), settings, block)) {
                     rewardChests.add(info.pos().asLong());
                 }
             }
-            for (StructureTemplate.StructureBlockInfo info :
+            for (final StructureTemplate.StructureBlockInfo info :
                     template.filterBlocks(piece.position(), settings, Blocks.IRON_DOOR)) {
                 if (info.state().getValue(DoorBlock.HALF) == DoubleBlockHalf.LOWER) {
                     doors.add(
@@ -252,26 +260,28 @@ public final class DungeonLockPlanner {
         return doors;
     }
 
-    private static StructurePlaceSettings placeSettings(final StagedDungeonPieceSpec piece) {
+    private static @NotNull StructurePlaceSettings placeSettings(
+            final @NotNull StagedDungeonPieceSpec piece) {
         return new StructurePlaceSettings()
                 .setRotation(piece.rotation())
                 .setRotationPivot(BlockPos.ZERO)
                 .setBoundingBox(piece.boundingBox());
     }
 
-    private static Identifier lootTable(final StructureTemplate.StructureBlockInfo info) {
+    private static @Nullable Identifier lootTable(
+            final StructureTemplate.@NotNull StructureBlockInfo info) {
         if (info.nbt() == null) {
             return null;
         }
         return info.nbt().getString("LootTable").map(Identifier::parse).orElse(null);
     }
 
-    private static String themeName(final Identifier variant) {
+    private static @NotNull String themeName(final @NotNull Identifier variant) {
         return EnumDungeonTheme.variantTheme(variant);
     }
 
-    private static Identifier keySourceLootTable(
-            final ChestTarget chest, final EnumDungeonKeyType key) {
+    private static @NotNull Identifier keySourceLootTable(
+            final @NotNull ChestTarget chest, final @NotNull EnumDungeonKeyType key) {
         final String keySource =
                 switch (key) {
                     case RUSTED -> "key_source";
@@ -289,14 +299,22 @@ public final class DungeonLockPlanner {
                                 chest.tier()));
     }
 
-    private static <T> List<T> shuffled(final List<T> input, final RandomSource random) {
+    private static <T> @NotNull List<T> shuffled(
+            final @NotNull List<T> input, final @NotNull RandomSource random) {
         final ArrayList<T> output = new ArrayList<>(input);
         Util.shuffle(output, random);
         return output;
     }
 
-    private record ChestTarget(BlockPos pos, Identifier lootTable, String theme, int tier) {}
+    private record ChestTarget(
+            @NotNull BlockPos pos,
+            @NotNull Identifier lootTable,
+            @NotNull String theme,
+            int tier) {}
 
     private record GuardedDoor(
-            BlockPos pos, EnumDungeonKeyType key, BoundingBox room, List<Long> rewardChests) {}
+            @NotNull BlockPos pos,
+            @NotNull EnumDungeonKeyType key,
+            @NotNull BoundingBox room,
+            @NotNull List<Long> rewardChests) {}
 }

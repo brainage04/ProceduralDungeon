@@ -3,6 +3,7 @@ package com.github.brainage04.procedural_dungeon.mixin;
 import com.github.brainage04.procedural_dungeon.enchantment.DungeonSoulbound;
 import com.github.brainage04.procedural_dungeon.rule.DungeonSwitches;
 import net.minecraft.server.level.ServerPlayer;
+import org.jetbrains.annotations.NotNull;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -15,8 +16,10 @@ public class ServerPlayerMixin {
      * items the dead player kept.
      */
     @Inject(method = "restoreFrom", at = @At("TAIL"))
-    private void proceduralDungeon$restoreSoulbound(
-            final ServerPlayer oldPlayer, final boolean restoreAll, final CallbackInfo ci) {
+    private void restoreFrom$restoreSoulbound(
+            final @NotNull ServerPlayer oldPlayer,
+            final boolean restoreAll,
+            final @NotNull CallbackInfo ci) {
         if (!restoreAll && DungeonSwitches.globalMechanics(oldPlayer.level())) {
             DungeonSoulbound.transfer(
                     oldPlayer.getInventory(), ((ServerPlayer) (Object) this).getInventory());

@@ -9,6 +9,8 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.BaseSpawner;
 import net.minecraft.world.level.SpawnData;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -30,11 +32,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class BaseSpawnerMixin {
     @Shadow private int spawnDelay;
     @Shadow private int spawnCount;
-    @Shadow private SpawnData nextSpawnData;
+    @Shadow private @Nullable SpawnData nextSpawnData;
 
     @Inject(method = "serverTick", at = @At("HEAD"), cancellable = true)
-    private void proceduralDungeon$areaCap(
-            final ServerLevel level, final BlockPos pos, final CallbackInfo ci) {
+    private void serverTick$areaCap(
+            final @NotNull ServerLevel level,
+            final @NotNull BlockPos pos,
+            final @NotNull CallbackInfo ci) {
         // Leave the vanilla countdown alone: the cap is only worth a check when a spawn is due.
         if (this.spawnDelay > 0 || this.nextSpawnData == null) {
             return;
@@ -58,8 +62,8 @@ public class BaseSpawnerMixin {
     @WrapOperation(
             method = "serverTick",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/nbt/CompoundTag;size()I"))
-    private int proceduralDungeon$dungeonTagIsNoConfiguration(
-            final CompoundTag entityTag, final Operation<Integer> original) {
+    private int serverTick$dungeonTagIsNoConfiguration(
+            final @NotNull CompoundTag entityTag, final @NotNull Operation<Integer> original) {
         return DungeonSpawners.markerOnlyEntityTag(entityTag) ? 1 : original.call(entityTag);
     }
 }

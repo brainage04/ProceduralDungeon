@@ -1,11 +1,15 @@
 package com.github.brainage04.procedural_dungeon.util;
 
-public class StringUtils {
+import org.jetbrains.annotations.NotNull;
+
+public enum StringUtils {
+    ;
+
     /** {@code nether_wastes} becomes {@code Nether Wastes}. */
-    public static String snakeCaseToHumanReadable(final String input) {
+    public static @NotNull String snakeCaseToHumanReadable(final @NotNull String input) {
         final StringBuilder output = new StringBuilder(input.length());
         boolean capitalizeNext = true;
-        for (char c : input.toCharArray()) {
+        for (final char c : input.toCharArray()) {
             if (c == '_') {
                 if (!output.isEmpty()) {
                     output.append(' ');

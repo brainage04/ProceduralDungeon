@@ -11,10 +11,19 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
+import org.jetbrains.annotations.NotNull;
 
-public class TestDungeonVariantsCommand {
+public enum TestDungeonVariantsCommand {
+    ;
+
+    private static final int MIN_SPACING = 64;
+    private static final int MAX_SPACING = 1024;
+
     public static int execute(
-            final CommandSourceStack source, final int count, final int spacing, final long seed)
+            final @NotNull CommandSourceStack source,
+            final int count,
+            final int spacing,
+            final long seed)
             throws CommandSyntaxException {
         final DungeonVariantSmokeTester.Result result =
                 DungeonVariantSmokeTester.placeRandomVariants(
@@ -30,7 +39,7 @@ public class TestDungeonVariantsCommand {
         return result.attempted();
     }
 
-    public static void initialize(final CommandDispatcher<CommandSourceStack> dispatcher) {
+    public static void initialize(final @NotNull CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
                 literal("testdungeonvariants")
                         .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
@@ -62,7 +71,7 @@ public class TestDungeonVariantsCommand {
                                                 argument(
                                                                 "spacing",
                                                                 IntegerArgumentType.integer(
-                                                                        64, 1024))
+                                                                        MIN_SPACING, MAX_SPACING))
                                                         .executes(
                                                                 context ->
                                                                         execute(

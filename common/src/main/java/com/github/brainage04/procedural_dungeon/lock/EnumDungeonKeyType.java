@@ -18,6 +18,7 @@ import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.level.Level;
+import org.jetbrains.annotations.NotNull;
 
 /**
  * Dungeon keys are vanilla trial keys carrying a name and a hidden {@value #KEY_TAG} tag, so
@@ -39,24 +40,24 @@ public enum EnumDungeonKeyType implements StringRepresentable {
             Rarity.RARE),
     BOSS("boss_key", "Boss Key", "Opens the boss room door", Items.OMINOUS_TRIAL_KEY, Rarity.EPIC);
 
-    public static final StringRepresentable.EnumCodec<EnumDungeonKeyType> CODEC =
+    public static final StringRepresentable.@NotNull EnumCodec<EnumDungeonKeyType> CODEC =
             StringRepresentable.fromEnum(EnumDungeonKeyType::values);
-    private static final String KEY_TAG = "procedural_dungeon_key";
-    private static final String KEY_ID_TAG = "procedural_dungeon_key_id";
-    private static final String DUNGEON_TAG = "procedural_dungeon_key_dungeon";
+    private static final @NotNull String KEY_TAG = "procedural_dungeon_key";
+    private static final @NotNull String KEY_ID_TAG = "procedural_dungeon_key_id";
+    private static final @NotNull String DUNGEON_TAG = "procedural_dungeon_key_dungeon";
 
-    private final String name;
-    private final String displayName;
-    private final String description;
-    private final Item item;
-    private final Rarity rarity;
+    private final @NotNull String name;
+    private final @NotNull String displayName;
+    private final @NotNull String description;
+    private final @NotNull Item item;
+    private final @NotNull Rarity rarity;
 
     EnumDungeonKeyType(
-            final String name,
-            final String displayName,
-            final String description,
-            final Item item,
-            final Rarity rarity) {
+            final @NotNull String name,
+            final @NotNull String displayName,
+            final @NotNull String description,
+            final @NotNull Item item,
+            final @NotNull Rarity rarity) {
         this.name = name;
         this.displayName = displayName;
         this.description = description;
@@ -64,16 +65,16 @@ public enum EnumDungeonKeyType implements StringRepresentable {
         this.rarity = rarity;
     }
 
-    public String displayName() {
+    public @NotNull String displayName() {
         return this.displayName;
     }
 
-    public Item item() {
+    public @NotNull Item item() {
         return this.item;
     }
 
     /** The components that turn a plain {@link #item()} into this key. */
-    public DataComponentMap components() {
+    public @NotNull DataComponentMap components() {
         return DataComponentMap.builder()
                 .set(DataComponents.ITEM_NAME, Component.literal(this.displayName))
                 .set(DataComponents.RARITY, this.rarity)
@@ -92,7 +93,7 @@ public enum EnumDungeonKeyType implements StringRepresentable {
                 .build();
     }
 
-    public ItemStack createStack() {
+    public @NotNull ItemStack createStack() {
         final ItemStack stack = new ItemStack(this.item);
         stack.applyComponents(this.components());
         return stack;
@@ -102,7 +103,8 @@ public enum EnumDungeonKeyType implements StringRepresentable {
      * A key bound to one lock record: {@code id} is the record's current key id and {@code dungeon}
      * the dimension that holds the record, so the key can be traced back wherever it is destroyed.
      */
-    public ItemStack createStack(final UUID id, final ResourceKey<Level> dungeon) {
+    public @NotNull ItemStack createStack(
+            final @NotNull UUID id, final @NotNull ResourceKey<Level> dungeon) {
         final ItemStack stack = this.createStack();
         bind(stack, id, dungeon);
         return stack;
@@ -110,7 +112,9 @@ public enum EnumDungeonKeyType implements StringRepresentable {
 
     /** Stamps {@code stack} with a key id and the dimension of its lock record. */
     public static void bind(
-            final ItemStack stack, final UUID id, final ResourceKey<Level> dungeon) {
+            final @NotNull ItemStack stack,
+            final @NotNull UUID id,
+            final @NotNull ResourceKey<Level> dungeon) {
         CustomData.update(
                 DataComponents.CUSTOM_DATA,
                 stack,
@@ -120,7 +124,7 @@ public enum EnumDungeonKeyType implements StringRepresentable {
                 });
     }
 
-    public boolean matches(final ItemStack stack) {
+    public boolean matches(final @NotNull ItemStack stack) {
         if (!stack.is(this.item)) {
             return false;
         }
@@ -129,27 +133,27 @@ public enum EnumDungeonKeyType implements StringRepresentable {
     }
 
     /** The id {@link #bind} stamped on a key, or empty for an unbound key or any other item. */
-    public static Optional<UUID> keyId(final ItemStack stack) {
+    public static @NotNull Optional<UUID> keyId(final @NotNull ItemStack stack) {
         final CustomData data = stack.get(DataComponents.CUSTOM_DATA);
         return data == null ? Optional.empty() : data.copyTag().read(KEY_ID_TAG, UUIDUtil.CODEC);
     }
 
     /** The dimension whose lock record a bound key belongs to. */
-    public static Optional<ResourceKey<Level>> keyDungeon(final ItemStack stack) {
+    public static @NotNull Optional<ResourceKey<Level>> keyDungeon(final @NotNull ItemStack stack) {
         final CustomData data = stack.get(DataComponents.CUSTOM_DATA);
         return data == null
                 ? Optional.empty()
                 : data.copyTag().read(DUNGEON_TAG, Level.RESOURCE_KEY_CODEC);
     }
 
-    private CompoundTag identityTag() {
+    private @NotNull CompoundTag identityTag() {
         final CompoundTag tag = new CompoundTag();
         tag.putString(KEY_TAG, this.name);
         return tag;
     }
 
     @Override
-    public String getSerializedName() {
+    public @NotNull String getSerializedName() {
         return this.name;
     }
 }

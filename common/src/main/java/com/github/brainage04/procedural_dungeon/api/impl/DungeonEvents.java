@@ -8,18 +8,19 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Hooks the lock, puzzle and guardian code calls on the server thread. Each finds the API build
  * that contains the position and tells the listeners; positions outside API builds do nothing.
  */
-public final class DungeonEvents {
-    private DungeonEvents() {}
+public enum DungeonEvents {
+    ;
 
     /** Applies the build's guardian health scale, then reports the spawn. */
     public static void guardianSpawned(
-            final ServerLevel level, final Mob guardian, final boolean boss) {
+            final @NotNull ServerLevel level, final @NotNull Mob guardian, final boolean boss) {
         ApiDungeons.at(level, guardian.blockPosition())
                 .ifPresent(
                         dungeon -> {
@@ -30,9 +31,9 @@ public final class DungeonEvents {
     }
 
     public static void guardianKilled(
-            final ServerLevel level,
-            final Mob guardian,
-            @Nullable final ServerPlayer killer,
+            final @NotNull ServerLevel level,
+            final @NotNull Mob guardian,
+            final @Nullable ServerPlayer killer,
             final boolean boss) {
         ApiDungeons.at(level, guardian.blockPosition())
                 .ifPresent(
@@ -44,7 +45,10 @@ public final class DungeonEvents {
     }
 
     public static void unlocked(
-            final ServerLevel level, final Player player, final String key, final BlockPos pos) {
+            final @NotNull ServerLevel level,
+            final @NotNull Player player,
+            final @NotNull String key,
+            final @NotNull BlockPos pos) {
         if (!(player instanceof ServerPlayer serverPlayer)) {
             return;
         }
@@ -57,7 +61,8 @@ public final class DungeonEvents {
                                                         dungeon, serverPlayer, key, pos)));
     }
 
-    public static void puzzleSolved(final ServerLevel level, final BlockPos chest) {
+    public static void puzzleSolved(
+            final @NotNull ServerLevel level, final @NotNull BlockPos chest) {
         ApiDungeons.at(level, chest)
                 .ifPresent(
                         dungeon ->
@@ -66,7 +71,10 @@ public final class DungeonEvents {
     }
 
     /** {@code pos} is where the key was lost, which finds the dungeon it belonged to. */
-    public static void keyDestroyed(final ServerLevel level, final BlockPos pos, final String key) {
+    public static void keyDestroyed(
+            final @NotNull ServerLevel level,
+            final @NotNull BlockPos pos,
+            final @NotNull String key) {
         ApiDungeons.at(level, pos)
                 .ifPresent(
                         dungeon ->
@@ -74,7 +82,8 @@ public final class DungeonEvents {
                                         listener -> listener.keyDestroyed(dungeon, key)));
     }
 
-    private static void scaleHealth(final IDungeonHandle dungeon, final Mob guardian) {
+    private static void scaleHealth(
+            final @NotNull IDungeonHandle dungeon, final @NotNull Mob guardian) {
         final double scale =
                 ApiDungeons.options(dungeon)
                         .map(options -> options.guardianHealthScale())

@@ -52,46 +52,52 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 @Mod(ProceduralDungeon.MOD_ID)
 @EventBusSubscriber(modid = ProceduralDungeon.MOD_ID)
 public final class ProceduralDungeonNeoForge {
-    private static final DeferredRegister<MapCodec<? extends StructureProcessor>> PROCESSORS =
-            DeferredRegister.create(Registries.STRUCTURE_PROCESSOR, ProceduralDungeon.MOD_ID);
-    private static final DeferredRegister<StructurePoolElementType<?>> POOL_ELEMENTS =
+    private static final @NotNull DeferredRegister<MapCodec<? extends StructureProcessor>>
+            PROCESSORS =
+                    DeferredRegister.create(
+                            Registries.STRUCTURE_PROCESSOR, ProceduralDungeon.MOD_ID);
+    private static final @NotNull DeferredRegister<StructurePoolElementType<?>> POOL_ELEMENTS =
             DeferredRegister.create(Registries.STRUCTURE_POOL_ELEMENT, ProceduralDungeon.MOD_ID);
-    private static final DeferredRegister<StructureType<?>> STRUCTURES =
+    private static final @NotNull DeferredRegister<StructureType<?>> STRUCTURES =
             DeferredRegister.create(Registries.STRUCTURE_TYPE, ProceduralDungeon.MOD_ID);
-    private static final DeferredRegister<StructurePieceType> PIECES =
+    private static final @NotNull DeferredRegister<StructurePieceType> PIECES =
             DeferredRegister.create(Registries.STRUCTURE_PIECE, ProceduralDungeon.MOD_ID);
-    private static final DeferredRegister<GameRule<?>> GAME_RULES =
+    private static final @NotNull DeferredRegister<GameRule<?>> GAME_RULES =
             DeferredRegister.create(Registries.GAME_RULE, ProceduralDungeon.MOD_ID);
-    private static final DeferredHolder<
+    private static final @NotNull DeferredHolder<
                     StructurePoolElementType<?>, StructurePoolElementType<VariantSinglePoolElement>>
             variantSinglePoolElement =
                     POOL_ELEMENTS.<StructurePoolElementType<VariantSinglePoolElement>>register(
                             "variant_single_pool_element",
                             () -> () -> VariantSinglePoolElement.CODEC);
-    private static final DeferredHolder<StructureType<?>, StructureType<StagedDungeonStructure>>
+    private static final @NotNull DeferredHolder<
+                    StructureType<?>, StructureType<StagedDungeonStructure>>
             stagedDungeon =
                     STRUCTURES.<StructureType<StagedDungeonStructure>>register(
                             "staged_dungeon", () -> () -> StagedDungeonStructure.CODEC);
-    private static final DeferredHolder<StructurePieceType, StructurePieceType>
+    private static final @NotNull DeferredHolder<StructurePieceType, StructurePieceType>
             stagedDungeonMarker =
                     PIECES.register(
                             ModStructureTypes.STAGED_DUNGEON_MARKER_NAME,
                             () -> StagedDungeonMarkerPiece::new);
-    private static final DeferredHolder<StructurePieceType, StructurePieceType>
+    private static final @NotNull DeferredHolder<StructurePieceType, StructurePieceType>
             stagedDungeonBounds =
                     PIECES.register(
                             ModStructureTypes.STAGED_DUNGEON_BOUNDS_NAME,
                             () -> StagedDungeonBoundsPiece::new);
-    private static final DeferredRegister<TicketType> TICKET_TYPES =
+    private static final @NotNull DeferredRegister<TicketType> TICKET_TYPES =
             DeferredRegister.create(Registries.TICKET_TYPE, ProceduralDungeon.MOD_ID);
-    private static final DeferredRegister<AttachmentType<?>> ATTACHMENT_TYPES =
+    private static final @NotNull DeferredRegister<AttachmentType<?>> ATTACHMENT_TYPES =
             DeferredRegister.create(
                     NeoForgeRegistries.Keys.ATTACHMENT_TYPES, ProceduralDungeon.MOD_ID);
-    private static final DeferredHolder<AttachmentType<?>, AttachmentType<DungeonChunkLedger.Data>>
+    private static final @NotNull DeferredHolder<
+                    AttachmentType<?>, AttachmentType<DungeonChunkLedger.Data>>
             PLACED =
                     ATTACHMENT_TYPES.register(
                             DungeonChunkLedger.ATTACHMENT_NAME,
@@ -102,7 +108,7 @@ public final class ProceduralDungeonNeoForge {
                                                     data -> !data.isEmpty())
                                             .build());
 
-    public ProceduralDungeonNeoForge(final IEventBus modBus) {
+    public ProceduralDungeonNeoForge(final @NotNull IEventBus modBus) {
         PROCESSORS.register(modBus);
         POOL_ELEMENTS.register(modBus);
         STRUCTURES.register(modBus);
@@ -114,12 +120,14 @@ public final class ProceduralDungeonNeoForge {
         DungeonChunkLedger.setBackend(
                 new DungeonChunkLedger.IBackend() {
                     @Override
-                    public DungeonChunkLedger.Data get(final LevelChunk chunk) {
+                    public DungeonChunkLedger.@Nullable Data get(final @NotNull LevelChunk chunk) {
                         return chunk.getExistingDataOrNull(PLACED.get());
                     }
 
                     @Override
-                    public void set(final LevelChunk chunk, final DungeonChunkLedger.Data data) {
+                    public void set(
+                            final @NotNull LevelChunk chunk,
+                            final DungeonChunkLedger.@Nullable Data data) {
                         if (data == null) {
                             chunk.removeData(PLACED.get());
                         } else {
@@ -147,24 +155,24 @@ public final class ProceduralDungeonNeoForge {
     }
 
     @SubscribeEvent
-    public static void registerCommands(final RegisterCommandsEvent event) {
+    public static void registerCommands(final @NotNull RegisterCommandsEvent event) {
         ModCommands.register(event.getDispatcher());
     }
 
     @SubscribeEvent
-    public static void serverAboutToStart(final ServerAboutToStartEvent event) {
+    public static void serverAboutToStart(final @NotNull ServerAboutToStartEvent event) {
         DungeonSwitches.serverStarting(event.getServer());
     }
 
     @SubscribeEvent
-    public static void serverStopped(final ServerStoppedEvent event) {
+    public static void serverStopped(final @NotNull ServerStoppedEvent event) {
         DungeonSwitches.serverStopped(event.getServer());
     }
 
     @SubscribeEvent
-    public static void useBlock(final PlayerInteractEvent.RightClickBlock event) {
+    public static void useBlock(final PlayerInteractEvent.@NotNull RightClickBlock event) {
         if (event.getLevel() instanceof ServerLevel level) {
-            final var result =
+            final InteractionResult result =
                     DungeonLockManager.useBlock(
                             event.getEntity(), level, event.getPos(), event.getHand());
             // A refusal is FAIL, which does not consume the action; any non-PASS result must stop
@@ -177,14 +185,14 @@ public final class ProceduralDungeonNeoForge {
     }
 
     @SubscribeEvent
-    public static void chunkLoad(final ChunkEvent.Load event) {
+    public static void chunkLoad(final ChunkEvent.@NotNull Load event) {
         if (event.getLevel() instanceof ServerLevel level) {
             DungeonLockManager.onChunkLoad(level, event.getChunk());
         }
     }
 
     @SubscribeEvent
-    public static void breakBlock(final BreakBlockEvent event) {
+    public static void breakBlock(final @NotNull BreakBlockEvent event) {
         if (event.getLevel() instanceof ServerLevel level
                 && !DungeonLockManager.canBreak(event.getPlayer(), level, event.getPos())) {
             event.setNotifyClient(true);
@@ -193,12 +201,12 @@ public final class ProceduralDungeonNeoForge {
     }
 
     @SubscribeEvent
-    public static void serverTick(final ServerTickEvent.Pre event) {
+    public static void serverTick(final ServerTickEvent.@NotNull Pre event) {
         StagedDungeonGenerationManager.beginServerTick();
     }
 
     @SubscribeEvent
-    public static void serverTick(final ServerTickEvent.Post event) {
+    public static void serverTick(final ServerTickEvent.@NotNull Post event) {
         StagedDungeonGenerationManager.runServerTick(event.getServer());
         DungeonLocksCommand.tickRevealMarkers();
         DungeonBossKeys.tick(event.getServer());
@@ -208,13 +216,13 @@ public final class ProceduralDungeonNeoForge {
     }
 
     @SubscribeEvent
-    public static void serverStarted(final ServerStartedEvent event) {
+    public static void serverStarted(final @NotNull ServerStartedEvent event) {
         StagedDungeonGenerationManager.resetSession();
         StructureGalleryCommand.initializeAutobuild(event.getServer());
     }
 
     @SubscribeEvent
-    public static void serverStopping(final ServerStoppingEvent event) {
+    public static void serverStopping(final @NotNull ServerStoppingEvent event) {
         DungeonLocksCommand.clearRevealMarkers();
         DungeonBossKeys.clear();
         GuardianBossBar.clear();

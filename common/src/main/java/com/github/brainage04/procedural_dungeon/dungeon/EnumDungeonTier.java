@@ -8,6 +8,7 @@ import java.util.function.ToIntFunction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
+import org.jetbrains.annotations.NotNull;
 
 public enum EnumDungeonTier {
     TIER_1,
@@ -16,7 +17,7 @@ public enum EnumDungeonTier {
     TIER_4,
     TIER_5;
 
-    private static final int[][] LOOT_TIER_WEIGHTS = {
+    private static final @NotNull int[][] LOOT_TIER_WEIGHTS = {
         {80, 16, 4, 0, 0},
         {12, 70, 15, 3, 0},
         {3, 12, 70, 12, 3},
@@ -31,16 +32,16 @@ public enum EnumDungeonTier {
     public int maxDistanceFromCenter;
     public int spacing;
     public int separation;
-    public Item[] resourceItems;
-    public Item helmet;
-    public Item chestplate;
-    public Item leggings;
-    public Item boots;
-    public Item sword;
-    public Item axe;
-    public Item shovel;
-    public Item pickaxe;
-    public Item hoe;
+    public @NotNull Item[] resourceItems;
+    public @NotNull Item helmet;
+    public @NotNull Item chestplate;
+    public @NotNull Item leggings;
+    public @NotNull Item boots;
+    public @NotNull Item sword;
+    public @NotNull Item axe;
+    public @NotNull Item shovel;
+    public @NotNull Item pickaxe;
+    public @NotNull Item hoe;
     public int goodRolls;
     public int badRolls;
     public int levels;
@@ -101,7 +102,7 @@ public enum EnumDungeonTier {
             throw new IllegalStateException("Tier spec count does not match DungeonTier count");
         }
 
-        for (JsonElement element : tiers) {
+        for (final JsonElement element : tiers) {
             final JsonObject spec = element.getAsJsonObject();
             final EnumDungeonTier tier = getById(spec.get("id").getAsInt());
             tier.load(spec);
@@ -118,7 +119,8 @@ public enum EnumDungeonTier {
      * past it, with no top. Vanilla saves a spawner's numbers as shorts (BaseSpawner.java:228-233),
      * so the value stops at {@link Short#MAX_VALUE}.
      */
-    public static int spawnerValue(final int tier, final ToIntFunction<EnumDungeonTier> value) {
+    public static int spawnerValue(
+            final int tier, final @NotNull ToIntFunction<EnumDungeonTier> value) {
         final EnumDungeonTier[] tiers = values();
         if (tier <= tiers.length) {
             return value.applyAsInt(tiers[Math.max(1, tier) - 1]);
@@ -133,7 +135,8 @@ public enum EnumDungeonTier {
      * #spawnerValue} up to {@link #MOB_BUDGET_TIER}, and that tier's value past it. A floor past
      * the budget keeps the budget tier's crowd and scales its mobs' strength instead.
      */
-    public static int countValue(final int tier, final ToIntFunction<EnumDungeonTier> value) {
+    public static int countValue(
+            final int tier, final @NotNull ToIntFunction<EnumDungeonTier> value) {
         return spawnerValue(Math.min(Math.max(1, tier), MOB_BUDGET_TIER), value);
     }
 
@@ -160,8 +163,8 @@ public enum EnumDungeonTier {
         return Math.min(grown, Short.MAX_VALUE) / (double) budget;
     }
 
-    private static EnumDungeonTier getById(final int id) {
-        for (EnumDungeonTier tier : values()) {
+    private static @NotNull EnumDungeonTier getById(final int id) {
+        for (final EnumDungeonTier tier : values()) {
             if (tier.ordinal() + 1 == id) {
                 return tier;
             }
@@ -170,10 +173,10 @@ public enum EnumDungeonTier {
         throw new IllegalArgumentException("Unsupported dungeon tier: " + id);
     }
 
-    public WeightedTier[] weightedLootTiers() {
+    public @NotNull WeightedTier[] weightedLootTiers() {
         final int[] weights = LOOT_TIER_WEIGHTS[this.ordinal()];
         int count = 0;
-        for (int weight : weights) {
+        for (final int weight : weights) {
             if (weight > 0) {
                 count++;
             }
@@ -189,10 +192,10 @@ public enum EnumDungeonTier {
         return weightedTiers;
     }
 
-    public EnumDungeonTier randomLootTier(final Random random) {
+    public @NotNull EnumDungeonTier randomLootTier(final @NotNull Random random) {
         final int[] weights = LOOT_TIER_WEIGHTS[this.ordinal()];
         int total = 0;
-        for (int weight : weights) {
+        for (final int weight : weights) {
             total += weight;
         }
 
@@ -206,7 +209,7 @@ public enum EnumDungeonTier {
         return this;
     }
 
-    private void load(final JsonObject spec) {
+    private void load(final @NotNull JsonObject spec) {
         this.tier = spec.get("id").getAsInt();
         this.size = spec.get("size").getAsInt();
         this.worldgenSize = spec.get("worldgenSize").getAsInt();
@@ -243,7 +246,7 @@ public enum EnumDungeonTier {
         this.spawnerAreaMobCap = spawner.get("areaMobCap").getAsInt();
     }
 
-    private static Item[] items(final JsonArray ids) {
+    private static @NotNull Item[] items(final @NotNull JsonArray ids) {
         final Item[] items = new Item[ids.size()];
         for (int i = 0; i < ids.size(); i++) {
             items[i] = item(ids.get(i).getAsString());
@@ -251,7 +254,7 @@ public enum EnumDungeonTier {
         return items;
     }
 
-    private static Item item(final String id) {
+    private static @NotNull Item item(final @NotNull String id) {
         final Identifier identifier = Identifier.parse(id);
         if (!BuiltInRegistries.ITEM.containsKey(identifier)) {
             throw new IllegalArgumentException("Unknown tier item: " + id);
@@ -259,5 +262,5 @@ public enum EnumDungeonTier {
         return BuiltInRegistries.ITEM.getValue(identifier);
     }
 
-    public record WeightedTier(EnumDungeonTier tier, int weight) {}
+    public record WeightedTier(@NotNull EnumDungeonTier tier, int weight) {}
 }

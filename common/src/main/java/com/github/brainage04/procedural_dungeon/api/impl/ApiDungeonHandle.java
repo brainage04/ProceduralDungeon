@@ -13,21 +13,23 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import org.jetbrains.annotations.NotNull;
 
 /** A live view of one API build's job record in {@link StagedDungeonGenerationManager}. */
-public record ApiDungeonHandle(ServerLevel level, UUID id) implements IDungeonHandle {
+public record ApiDungeonHandle(@NotNull ServerLevel level, @NotNull UUID id)
+        implements IDungeonHandle {
     @Override
-    public BoundingBox bounds() {
+    public @NotNull BoundingBox bounds() {
         return this.view().bounds();
     }
 
     @Override
-    public BoundingBox startRoom() {
+    public @NotNull BoundingBox startRoom() {
         return startPiece(this.layout()).boundingBox();
     }
 
     @Override
-    public BlockPos startSpawn() {
+    public @NotNull BlockPos startSpawn() {
         final BoundingBox box = startPiece(this.layout()).boundingBox();
         final BlockPos middle = box.getCenter();
         if (this.state() == EnumDungeonState.COMPLETE) {
@@ -42,7 +44,7 @@ public record ApiDungeonHandle(ServerLevel level, UUID id) implements IDungeonHa
     }
 
     @Override
-    public Optional<BlockPos> bossDoor() {
+    public @NotNull Optional<BlockPos> bossDoor() {
         return this.layout().lockPlan().doors().stream()
                 .filter(door -> door.lock().equals(Optional.of(EnumDungeonKeyType.BOSS)))
                 .map(door -> BlockPos.of(door.pos()))
@@ -60,22 +62,22 @@ public record ApiDungeonHandle(ServerLevel level, UUID id) implements IDungeonHa
     }
 
     @Override
-    public EnumDungeonState state() {
+    public @NotNull EnumDungeonState state() {
         return ApiDungeons.state(this.view().state());
     }
 
     @Override
-    public Optional<String> failure() {
+    public @NotNull Optional<String> failure() {
         return Optional.ofNullable(this.view().failure());
     }
 
     @Override
-    public boolean isBreakable(final BlockPos pos) {
+    public boolean isBreakable(final @NotNull BlockPos pos) {
         return StagedDungeonGenerationManager.blockRecords(this.level, this.id).isBreakable(pos);
     }
 
     @Override
-    public boolean blocksBuilding(final BlockPos pos) {
+    public boolean blocksBuilding(final @NotNull BlockPos pos) {
         // A record that is gone with its job says nothing about the cell: refuse, as the
         // interface's
         // default does, rather than open a forgotten build's whole volume to building.
@@ -89,7 +91,7 @@ public record ApiDungeonHandle(ServerLevel level, UUID id) implements IDungeonHa
     }
 
     @Override
-    public void forgetBreakable(final BlockPos pos) {
+    public void forgetBreakable(final @NotNull BlockPos pos) {
         StagedDungeonGenerationManager.blockRecords(this.level, this.id).forget(pos);
     }
 
@@ -108,26 +110,27 @@ public record ApiDungeonHandle(ServerLevel level, UUID id) implements IDungeonHa
         StagedDungeonGenerationManager.cancel(this.level, this.id);
     }
 
-    private StagedDungeonGenerationManager.JobView view() {
+    private StagedDungeonGenerationManager.@NotNull JobView view() {
         return StagedDungeonGenerationManager.job(this.level, this.id)
                 .orElseThrow(
                         () -> new IllegalStateException("Dungeon " + this.id + " was forgotten"));
     }
 
-    private StagedDungeonLayout layout() {
+    private @NotNull StagedDungeonLayout layout() {
         return StagedDungeonGenerationManager.layout(this.level, this.id)
                 .orElseThrow(
                         () -> new IllegalStateException("Dungeon " + this.id + " was forgotten"));
     }
 
-    private static StagedDungeonPieceSpec startPiece(final StagedDungeonLayout layout) {
+    private static @NotNull StagedDungeonPieceSpec startPiece(
+            final @NotNull StagedDungeonLayout layout) {
         return layout.pieces().stream()
                 .filter(StagedDungeonPieceSpec::startPiece)
                 .findFirst()
                 .orElse(layout.pieces().getFirst());
     }
 
-    private boolean standable(final BlockPos feet) {
+    private boolean standable(final @NotNull BlockPos feet) {
         final BlockPos floor = feet.below();
         return this.level.getBlockState(floor).isFaceSturdy(this.level, floor, Direction.UP)
                 && this.level.getBlockState(feet).getCollisionShape(this.level, feet).isEmpty()

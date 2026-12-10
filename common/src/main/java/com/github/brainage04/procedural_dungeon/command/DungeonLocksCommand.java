@@ -14,6 +14,7 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
+import net.minecraft.SharedConstants;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
@@ -27,20 +28,28 @@ import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 public final class DungeonLocksCommand {
-    private static final String REVEAL_MARKER_TAG = "procedural_dungeon.lock_reveal";
-    private static final long REVEAL_TICKS = 20L * 30L;
+    private static final @NotNull String REVEAL_MARKER_TAG = "procedural_dungeon.lock_reveal";
+    private static final long REVEAL_DURATION_SECONDS = 30L;
+    private static final long REVEAL_TICKS =
+            REVEAL_DURATION_SECONDS * SharedConstants.TICKS_PER_SECOND;
+    private static final int DEFAULT_LIST_LIMIT = 10;
+    private static final int MAX_LIST_LIMIT = 100;
+    private static final int DEFAULT_REVEAL_RADIUS = 128;
+    private static final int MAX_REVEAL_RADIUS = 512;
     private static final float MARKER_SCALE = 0.94F;
     private static final float MARKER_INSET = (1.0F - MARKER_SCALE) * 0.5F;
-    private static final List<RevealMarker> REVEAL_MARKERS = new ArrayList<>();
+    private static final @NotNull List<RevealMarker> REVEAL_MARKERS = new ArrayList<>();
     private static boolean revealTickRegistered;
 
     private DungeonLocksCommand() {}
 
-    public static void initialize(final CommandDispatcher<CommandSourceStack> dispatcher) {
+    public static void initialize(final @NotNull CommandDispatcher<CommandSourceStack> dispatcher) {
         registerRevealLifecycle();
 
         dispatcher.register(
@@ -53,11 +62,12 @@ public final class DungeonLocksCommand {
                                                         list(
                                                                 context.getSource(),
                                                                 EnumTarget.LOCKED_CHEST,
-                                                                10))
+                                                                DEFAULT_LIST_LIMIT))
                                         .then(
                                                 argument(
                                                                 "limit",
-                                                                IntegerArgumentType.integer(1, 100))
+                                                                IntegerArgumentType.integer(
+                                                                        1, MAX_LIST_LIMIT))
                                                         .executes(
                                                                 context ->
                                                                         list(
@@ -82,11 +92,12 @@ public final class DungeonLocksCommand {
                                                         reveal(
                                                                 context.getSource(),
                                                                 EnumTarget.LOCKED_CHEST,
-                                                                128))
+                                                                DEFAULT_REVEAL_RADIUS))
                                         .then(
                                                 argument(
                                                                 "radius",
-                                                                IntegerArgumentType.integer(1, 512))
+                                                                IntegerArgumentType.integer(
+                                                                        1, MAX_REVEAL_RADIUS))
                                                         .executes(
                                                                 context ->
                                                                         reveal(
@@ -107,14 +118,14 @@ public final class DungeonLocksCommand {
                                                                                 context.getSource(),
                                                                                 EnumTarget
                                                                                         .LOCKED_DOOR,
-                                                                                10))
+                                                                                DEFAULT_LIST_LIMIT))
                                                         .then(
                                                                 argument(
                                                                                 "limit",
                                                                                 IntegerArgumentType
                                                                                         .integer(
                                                                                                 1,
-                                                                                                100))
+                                                                                                MAX_LIST_LIMIT))
                                                                         .executes(
                                                                                 context ->
                                                                                         list(
@@ -142,14 +153,14 @@ public final class DungeonLocksCommand {
                                                                                 context.getSource(),
                                                                                 EnumTarget
                                                                                         .LOCKED_DOOR,
-                                                                                128))
+                                                                                DEFAULT_REVEAL_RADIUS))
                                                         .then(
                                                                 argument(
                                                                                 "radius",
                                                                                 IntegerArgumentType
                                                                                         .integer(
                                                                                                 1,
-                                                                                                512))
+                                                                                                MAX_REVEAL_RADIUS))
                                                                         .executes(
                                                                                 context ->
                                                                                         reveal(
@@ -171,14 +182,14 @@ public final class DungeonLocksCommand {
                                                                                 context.getSource(),
                                                                                 EnumTarget
                                                                                         .KEY_SOURCE_CHEST,
-                                                                                10))
+                                                                                DEFAULT_LIST_LIMIT))
                                                         .then(
                                                                 argument(
                                                                                 "limit",
                                                                                 IntegerArgumentType
                                                                                         .integer(
                                                                                                 1,
-                                                                                                100))
+                                                                                                MAX_LIST_LIMIT))
                                                                         .executes(
                                                                                 context ->
                                                                                         list(
@@ -206,14 +217,14 @@ public final class DungeonLocksCommand {
                                                                                 context.getSource(),
                                                                                 EnumTarget
                                                                                         .KEY_SOURCE_CHEST,
-                                                                                128))
+                                                                                DEFAULT_REVEAL_RADIUS))
                                                         .then(
                                                                 argument(
                                                                                 "radius",
                                                                                 IntegerArgumentType
                                                                                         .integer(
                                                                                                 1,
-                                                                                                512))
+                                                                                                MAX_REVEAL_RADIUS))
                                                                         .executes(
                                                                                 context ->
                                                                                         reveal(
@@ -228,7 +239,9 @@ public final class DungeonLocksCommand {
     }
 
     private static int list(
-            final CommandSourceStack source, final EnumTarget target, final int limit) {
+            final @NotNull CommandSourceStack source,
+            final @NotNull EnumTarget target,
+            final int limit) {
         final List<BlockPos> positions =
                 sortedPositions(source.getLevel(), source.getPosition(), target);
         final int shown = Math.min(limit, positions.size());
@@ -263,7 +276,8 @@ public final class DungeonLocksCommand {
         return positions.size();
     }
 
-    private static int nearest(final CommandSourceStack source, final EnumTarget target) {
+    private static int nearest(
+            final @NotNull CommandSourceStack source, final @NotNull EnumTarget target) {
         final BlockPos nearest = nearest(source.getLevel(), source.getPosition(), target);
         if (nearest == null) {
             source.sendFailure(
@@ -290,14 +304,16 @@ public final class DungeonLocksCommand {
     }
 
     private static int reveal(
-            final CommandSourceStack source, final EnumTarget target, final int radius) {
+            final @NotNull CommandSourceStack source,
+            final @NotNull EnumTarget target,
+            final int radius) {
         final ServerLevel level = source.getLevel();
         final Vec3 origin = source.getPosition();
         final double maxDistanceSqr = radius * radius;
         int matched = 0;
         int spawned = 0;
         clearTaggedRevealMarkers(level);
-        for (BlockPos pos : positions(level, target)) {
+        for (final BlockPos pos : positions(level, target)) {
             if (pos.distToCenterSqr(origin) > maxDistanceSqr) {
                 continue;
             }
@@ -328,19 +344,24 @@ public final class DungeonLocksCommand {
         return matched;
     }
 
-    private static List<BlockPos> sortedPositions(
-            final ServerLevel level, final Vec3 origin, final EnumTarget target) {
+    private static @NotNull List<BlockPos> sortedPositions(
+            final @NotNull ServerLevel level,
+            final @NotNull Vec3 origin,
+            final @NotNull EnumTarget target) {
         return positions(level, target).stream()
                 .sorted(Comparator.comparingDouble(pos -> pos.distToCenterSqr(origin)))
                 .toList();
     }
 
-    private static BlockPos nearest(
-            final ServerLevel level, final Vec3 origin, final EnumTarget target) {
+    private static @Nullable BlockPos nearest(
+            final @NotNull ServerLevel level,
+            final @NotNull Vec3 origin,
+            final @NotNull EnumTarget target) {
         return sortedPositions(level, origin, target).stream().findFirst().orElse(null);
     }
 
-    private static List<BlockPos> positions(final ServerLevel level, final EnumTarget target) {
+    private static @NotNull List<BlockPos> positions(
+            final @NotNull ServerLevel level, final @NotNull EnumTarget target) {
         final DungeonLockSaveData data = level.getDataStorage().get(DungeonLockSaveData.TYPE);
         if (data == null) {
             return List.of();
@@ -354,7 +375,7 @@ public final class DungeonLocksCommand {
         return positions.stream().map(BlockPos::of).toList();
     }
 
-    private static boolean mark(final ServerLevel level, final BlockPos pos) {
+    private static boolean mark(final @NotNull ServerLevel level, final @NotNull BlockPos pos) {
         removeExistingMarker(level, pos);
 
         final Display.BlockDisplay marker =
@@ -383,12 +404,13 @@ public final class DungeonLocksCommand {
     }
 
     /** Locked doors are stored per block; list each door once, by its lower half. */
-    private static List<Long> lockedDoorLowerHalves(final DungeonLockSaveData data) {
+    private static @NotNull List<Long> lockedDoorLowerHalves(
+            final @NotNull DungeonLockSaveData data) {
         final List<Long> doors = new ArrayList<>();
-        for (EnumDungeonKeyType key : EnumDungeonKeyType.values()) {
+        for (final EnumDungeonKeyType key : EnumDungeonKeyType.values()) {
             final List<Long> halves = data.getLockedDoors(key);
             final Set<Long> positions = new HashSet<>(halves);
-            for (long pos : halves) {
+            for (final long pos : halves) {
                 if (!positions.contains(BlockPos.of(pos).below().asLong())) {
                     doors.add(pos);
                 }
@@ -397,7 +419,8 @@ public final class DungeonLocksCommand {
         return doors;
     }
 
-    private static BlockState markerBlockState(final ServerLevel level, final BlockPos pos) {
+    private static @NotNull BlockState markerBlockState(
+            final @NotNull ServerLevel level, final @NotNull BlockPos pos) {
         final BlockState state = level.getBlockState(pos);
         if (state.getBlock() instanceof ChestBlock || state.getBlock() instanceof DoorBlock) {
             return state;
@@ -420,7 +443,8 @@ public final class DungeonLocksCommand {
         }
     }
 
-    private static void removeExistingMarker(final ServerLevel level, final BlockPos pos) {
+    private static void removeExistingMarker(
+            final @NotNull ServerLevel level, final @NotNull BlockPos pos) {
         final Iterator<RevealMarker> iterator = REVEAL_MARKERS.iterator();
         while (iterator.hasNext()) {
             final RevealMarker marker = iterator.next();
@@ -432,20 +456,20 @@ public final class DungeonLocksCommand {
     }
 
     public static void clearRevealMarkers() {
-        for (RevealMarker marker : REVEAL_MARKERS) {
+        for (final RevealMarker marker : REVEAL_MARKERS) {
             marker.entity().discard();
         }
         REVEAL_MARKERS.clear();
     }
 
-    private static void clearTaggedRevealMarkers(final ServerLevel level) {
+    private static void clearTaggedRevealMarkers(final @NotNull ServerLevel level) {
         final List<Entity> existingMarkers = new ArrayList<>();
-        for (Entity entity : level.getAllEntities()) {
+        for (final Entity entity : level.getAllEntities()) {
             if (entity.entityTags().contains(REVEAL_MARKER_TAG)) {
                 existingMarkers.add(entity);
             }
         }
-        for (Entity entity : existingMarkers) {
+        for (final Entity entity : existingMarkers) {
             entity.discard();
         }
         REVEAL_MARKERS.removeIf(marker -> marker.level() == level);
@@ -456,22 +480,26 @@ public final class DungeonLocksCommand {
         LOCKED_DOOR("Locked doors", "locked door"),
         KEY_SOURCE_CHEST("Key chests", "key chest");
 
-        private final String label;
-        private final String singularLabel;
+        private final @NotNull String label;
+        private final @NotNull String singularLabel;
 
-        EnumTarget(final String label, final String singularLabel) {
+        EnumTarget(final @NotNull String label, final @NotNull String singularLabel) {
             this.label = label;
             this.singularLabel = singularLabel;
         }
 
-        private String label() {
+        private @NotNull String label() {
             return this.label;
         }
 
-        private String singularLabel() {
+        private @NotNull String singularLabel() {
             return this.singularLabel;
         }
     }
 
-    private record RevealMarker(ServerLevel level, BlockPos pos, Entity entity, long expiresAt) {}
+    private record RevealMarker(
+            @NotNull ServerLevel level,
+            @NotNull BlockPos pos,
+            @NotNull Entity entity,
+            long expiresAt) {}
 }

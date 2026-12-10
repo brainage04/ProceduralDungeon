@@ -10,16 +10,17 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import org.jetbrains.annotations.NotNull;
 
 /**
  * Operator tools for a dungeon's running state. {@code /dungeon bosskey reissue <pos>} replaces the
  * Boss Key of the dungeon whose boss door is nearest to {@code pos}: the remedy for a key lost
  * where no hook could see it, such as a crash rollback or a corrupted player file.
  */
-public final class DungeonCommand {
-    private DungeonCommand() {}
+public enum DungeonCommand {
+    ;
 
-    public static void initialize(final CommandDispatcher<CommandSourceStack> dispatcher) {
+    public static void initialize(final @NotNull CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
                 literal("dungeon")
                         .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
@@ -43,7 +44,8 @@ public final class DungeonCommand {
                                                                                                                 "dungeon")))))));
     }
 
-    private static int reissue(final CommandSourceStack source, final BlockPos near) {
+    private static int reissue(
+            final @NotNull CommandSourceStack source, final @NotNull BlockPos near) {
         return DungeonBossKeys.reissueNear(source.getLevel(), near)
                 .map(
                         vault -> {

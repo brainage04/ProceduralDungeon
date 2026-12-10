@@ -24,6 +24,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.ARGB;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffect;
@@ -41,6 +42,7 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.MaceItem;
 import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.level.block.LevelEvent;
@@ -48,7 +50,8 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.scores.Scoreboard;
 import net.minecraft.world.scores.TeamColor;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * How a champion (an elite, see {@link DungeonMobEffects}) looks and fights.
@@ -125,8 +128,8 @@ public final class DungeonChampions {
     /** Blocks between a crushing champion and its target that make it slam. */
     public static final double SLAM_TRIGGER = 3.0;
 
-    /** The slam's radius: the mace smash's ({@code MaceItem.java:113}). */
-    public static final double SLAM_RADIUS = 3.5;
+    /** The slam's radius: the mace smash's ({@code MaceItem.java:32,117}). */
+    public static final double SLAM_RADIUS = MaceItem.SMASH_ATTACK_KNOCKBACK_RADIUS;
 
     /** The wind-up tick a crushing champion hops on, so it comes down as the slam lands. */
     public static final int SLAM_HOP_TICK = WIND_UP_TICKS - 10;
@@ -151,22 +154,42 @@ public final class DungeonChampions {
     /** The living-entity flag of a riptide spin ({@code LivingEntity.java:183}). */
     private static final int SPIN_FLAG = 4;
 
-    private static final Identifier KNOCKBACK_RESISTANCE_ID =
+    private static final double BODY_MIDPOINT_FACTOR = 0.5;
+    private static final int DUST_PARTICLE_COUNT = 4;
+    private static final double DUST_HORIZONTAL_SPREAD_FACTOR = 0.5;
+    private static final double DUST_VERTICAL_SPREAD_FACTOR = 0.4;
+    private static final float DUST_PARTICLE_SCALE = 1.5F;
+    private static final float ABILITY_SOUND_VOLUME = 1.5F;
+    private static final float PULL_SOUND_PITCH = 0.8F;
+    private static final float WIND_UP_TURN_SPEED = 30.0F;
+    private static final int TELEGRAPH_INTERVAL_TICKS = 4;
+    private static final double GROUND_TELEGRAPH_LIFT = 0.1;
+    private static final int SLAM_RING_POINTS = 24;
+    private static final double MIN_POUNCE_HORIZONTAL_DISTANCE = 1.0E-3;
+    private static final int POUNCE_CLOUD_COUNT = 8;
+    private static final double POUNCE_CLOUD_HORIZONTAL_SPREAD = 0.3;
+    private static final double POUNCE_CLOUD_VERTICAL_SPREAD = 0.1;
+    private static final double POUNCE_CLOUD_SPEED = 0.02;
+    private static final int SLAM_SMASH_PARTICLE_COUNT = 750;
+    private static final float SLAM_KNOCKBACK_POWER = 0.7F;
+
+    private static final @NotNull Identifier KNOCKBACK_RESISTANCE_ID =
             ProceduralDungeon.of("dungeon_champion_knockback_resistance");
-    private static final Identifier WIND_UP_ID = ProceduralDungeon.of("dungeon_champion_wind_up");
+    private static final @NotNull Identifier WIND_UP_ID =
+            ProceduralDungeon.of("dungeon_champion_wind_up");
 
     /** The champion whose pounce or slam is landing, and how many times as hard it hits. */
     private static @Nullable Mob striking;
 
     private static double strikingScale = 1.0;
 
-    private static final List<EquipmentSlot> ARMOUR_SLOTS =
+    private static final @NotNull List<EquipmentSlot> ARMOUR_SLOTS =
             List.of(
                     EquipmentSlot.HEAD,
                     EquipmentSlot.CHEST,
                     EquipmentSlot.LEGS,
                     EquipmentSlot.FEET);
-    private static final List<Item> LEATHER =
+    private static final @NotNull List<Item> LEATHER =
             List.of(
                     Items.LEATHER_HELMET,
                     Items.LEATHER_CHESTPLATE,
@@ -174,7 +197,7 @@ public final class DungeonChampions {
                     Items.LEATHER_BOOTS);
 
     /** The glow colour of a mob type that has none of its own: vanilla's untinted outline. */
-    public static final TeamColor DEFAULT_GLOW = TeamColor.WHITE;
+    public static final @NotNull TeamColor DEFAULT_GLOW = TeamColor.WHITE;
 
     /**
      * Each mob type's glow colour, from its 26.3 texture ({@code
@@ -184,7 +207,7 @@ public final class DungeonChampions {
      * enderman) glow dark grey instead, since a black outline does not show in a dark dungeon.
      * Vanilla has no colour per mob to ask: a 26.3 spawn egg is a texture of its own.
      */
-    private static final Map<EntityType<?>, TeamColor> GLOW_COLOURS =
+    private static final @NotNull Map<EntityType<?>, TeamColor> GLOW_COLOURS =
             Map.ofEntries(
                     Map.entry(EntityTypes.ZOMBIE, TeamColor.DARK_GREEN),
                     Map.entry(EntityTypes.ZOMBIE_VILLAGER, TeamColor.DARK_GREEN),
@@ -224,14 +247,14 @@ public final class DungeonChampions {
      * One glow team per colour, sent to players only: the server's scoreboard never holds them, so
      * nothing is saved and no server team rule (allies, collisions) touches a champion.
      */
-    private static final Map<TeamColor, PlayerTeam> GLOW_TEAMS = glowTeams();
+    private static final @NotNull Map<TeamColor, PlayerTeam> GLOW_TEAMS = glowTeams();
 
     /**
      * The glow teams each client already has, by its game connection: a client keeps its scoreboard
      * for as long as that connection lives ({@code ClientPacketListener.java:428}) and warns on a
      * second creation of a team ({@code Scoreboard.java:249-253}). Server thread only.
      */
-    private static final Map<Object, EnumSet<TeamColor>> SENT_TEAMS = new WeakHashMap<>();
+    private static final @NotNull Map<Object, EnumSet<TeamColor>> SENT_TEAMS = new WeakHashMap<>();
 
     /** A champion's kind: its title, colours, effect and special attack. */
     public enum EnumKind {
@@ -254,18 +277,18 @@ public final class DungeonChampions {
                 MobEffects.RESISTANCE,
                 SoundEvents.BREEZE_INHALE);
 
-        public final String title;
-        public final ChatFormatting nameColour;
-        public final DyeColor dye;
-        public final Holder<MobEffect> effect;
-        private final SoundEvent windUpSound;
+        public final @NotNull String title;
+        public final @NotNull ChatFormatting nameColour;
+        public final @NotNull DyeColor dye;
+        public final @NotNull Holder<MobEffect> effect;
+        private final @NotNull SoundEvent windUpSound;
 
         EnumKind(
-                final String title,
-                final ChatFormatting nameColour,
-                final DyeColor dye,
-                final Holder<MobEffect> effect,
-                final SoundEvent windUpSound) {
+                final @NotNull String title,
+                final @NotNull ChatFormatting nameColour,
+                final @NotNull DyeColor dye,
+                final @NotNull Holder<MobEffect> effect,
+                final @NotNull SoundEvent windUpSound) {
             this.title = title;
             this.nameColour = nameColour;
             this.dye = dye;
@@ -276,23 +299,24 @@ public final class DungeonChampions {
 
     /** Implemented by every {@link Mob} (see {@code MobMixin}): the champion's fight state. */
     public interface StateHolderExtension {
+        @Nullable
         State procedural_dungeon$champion();
 
-        void procedural_dungeon$champion(State state);
+        void procedural_dungeon$champion(@Nullable State state);
     }
 
     /** What a champion is doing; kept on the mob in memory only, so a reload starts it afresh. */
     public static final class State {
-        private final EnumKind kind;
+        private final @NotNull EnumKind kind;
         private final int tier;
         private int age;
         private int cooldown;
         private int windUp = -1;
-        private Player target;
-        private Vec3 mark;
+        private @Nullable Player target;
+        private @Nullable Vec3 mark;
         private int spin;
 
-        private State(final EnumKind kind, final int tier) {
+        private State(final @NotNull EnumKind kind, final int tier) {
             this.kind = kind;
             this.tier = tier;
         }
@@ -310,7 +334,10 @@ public final class DungeonChampions {
      * armour and its knockback resistance. Called once, when the mob becomes an elite.
      */
     public static void dress(
-            final Mob mob, final EnumKind kind, final int tier, final Component theme) {
+            final @NotNull Mob mob,
+            final @NotNull EnumKind kind,
+            final int tier,
+            final @NotNull Component theme) {
         mob.setCustomName(
                 Component.literal(kind.title + " ")
                         .append(theme.copy())
@@ -346,7 +373,7 @@ public final class DungeonChampions {
     }
 
     /** The knockback resistance a champion of {@code kind} gains at {@code tier}. */
-    public static double knockbackResistanceFor(final EnumKind kind, final int tier) {
+    public static double knockbackResistanceFor(final @NotNull EnumKind kind, final int tier) {
         final double resistance = KNOCKBACK_RESISTANCE_PER_TIER * tier;
         return kind == EnumKind.CRUSHING ? resistance + CRUSHING_KNOCKBACK_RESISTANCE : resistance;
     }
@@ -383,7 +410,8 @@ public final class DungeonChampions {
      * The scale goes on the hit itself ({@link DungeonMobEffects#scaledDamage}), not on the
      * champion's attack damage, which vanilla stops at 2048 (Attributes.java:17).
      */
-    private static void strike(final Mob mob, final State state, final Runnable attack) {
+    private static void strike(
+            final @NotNull Mob mob, final @NotNull State state, final @NotNull Runnable attack) {
         final Mob outer = striking;
         final double outerScale = strikingScale;
         striking = mob;
@@ -400,23 +428,23 @@ public final class DungeonChampions {
      * How many times as hard a hit from {@code attacker} lands: {@link #rateDamage} while it is a
      * champion's pounce or slam, and 1 for any other hit.
      */
-    public static double strikeScale(final Mob attacker) {
+    public static double strikeScale(final @NotNull Mob attacker) {
         return attacker == striking ? strikingScale : 1.0;
     }
 
-    private static float attackDamage(final Mob mob) {
+    private static float attackDamage(final @NotNull Mob mob) {
         return mob.getAttribute(Attributes.ATTACK_DAMAGE) != null
                 ? (float) mob.getAttributeValue(Attributes.ATTACK_DAMAGE)
-                : 2.0F;
+                : (float) Attributes.ATTACK_DAMAGE.value().getDefaultValue();
     }
 
     /** The colour a champion of {@code type} glows in. */
-    public static TeamColor glowColour(final EntityType<?> type) {
+    public static @NotNull TeamColor glowColour(final @NotNull EntityType<?> type) {
         return GLOW_COLOURS.getOrDefault(type, DEFAULT_GLOW);
     }
 
     /** The name of the glow team a client is sent for {@code colour}. */
-    public static String glowTeam(final TeamColor colour) {
+    public static @NotNull String glowTeam(final @NotNull TeamColor colour) {
         return GLOW_TEAMS.get(colour).getName();
     }
 
@@ -427,7 +455,7 @@ public final class DungeonChampions {
      * scoreboard by the entity's UUID ({@code Entity.java:2848-2849}), so the team and its member
      * need reach only the client.
      */
-    public static void seenBy(final Mob mob, final ServerPlayer player) {
+    public static void seenBy(final @NotNull Mob mob, final @NotNull ServerPlayer player) {
         if (DungeonMobEffects.eliteTag(mob) == null) {
             return;
         }
@@ -445,10 +473,10 @@ public final class DungeonChampions {
                         team, mob.getScoreboardName(), ClientboundSetPlayerTeamPacket.Action.ADD));
     }
 
-    private static Map<TeamColor, PlayerTeam> glowTeams() {
+    private static @NotNull Map<TeamColor, PlayerTeam> glowTeams() {
         final Scoreboard detached = new Scoreboard();
         final Map<TeamColor, PlayerTeam> teams = new EnumMap<>(TeamColor.class);
-        for (TeamColor colour : TeamColor.values()) {
+        for (final TeamColor colour : TeamColor.values()) {
             final PlayerTeam team =
                     new PlayerTeam(detached, "pd_glow_" + colour.getSerializedName());
             team.setColor(Optional.of(colour));
@@ -458,7 +486,7 @@ public final class DungeonChampions {
     }
 
     /** The fight state of a champion, or null for any other mob. Public for the tests. */
-    public static State state(final Mob mob) {
+    public static @Nullable State state(final @NotNull Mob mob) {
         if (mob.entityTags().isEmpty()) {
             return null;
         }
@@ -487,7 +515,7 @@ public final class DungeonChampions {
     }
 
     /** One tick of a champion's fight, from the end of the mob's AI step. */
-    public static void tick(final ServerLevel level, final Mob mob) {
+    public static void tick(final @NotNull ServerLevel level, final @NotNull Mob mob) {
         final State state = state(mob);
         if (state == null || !mob.isAlive()) {
             return;
@@ -497,12 +525,12 @@ public final class DungeonChampions {
             level.sendParticles(
                     dust(state.kind),
                     mob.getX(),
-                    mob.getY() + mob.getBbHeight() * 0.5,
+                    mob.getY() + mob.getBbHeight() * BODY_MIDPOINT_FACTOR,
                     mob.getZ(),
-                    4,
-                    mob.getBbWidth() * 0.5,
-                    mob.getBbHeight() * 0.4,
-                    mob.getBbWidth() * 0.5,
+                    DUST_PARTICLE_COUNT,
+                    mob.getBbWidth() * DUST_HORIZONTAL_SPREAD_FACTOR,
+                    mob.getBbHeight() * DUST_VERTICAL_SPREAD_FACTOR,
+                    mob.getBbWidth() * DUST_HORIZONTAL_SPREAD_FACTOR,
                     0.0);
         }
         if (state.spin > 0) {
@@ -517,7 +545,8 @@ public final class DungeonChampions {
         }
     }
 
-    private static void tryStart(final ServerLevel level, final Mob mob, final State state) {
+    private static void tryStart(
+            final @NotNull ServerLevel level, final @NotNull Mob mob, final @NotNull State state) {
         if (!(mob.getTarget() instanceof Player target) || !valid(mob, target)) {
             return;
         }
@@ -554,7 +583,7 @@ public final class DungeonChampions {
                 mob.getZ(),
                 state.kind.windUpSound,
                 SoundSource.HOSTILE,
-                1.5F,
+                ABILITY_SOUND_VOLUME,
                 1.0F);
         // DATA_POSE is synced (Entity.java:273); a humanoid mob's model crouches on it
         // (HumanoidMobRenderer.java:60).
@@ -564,21 +593,22 @@ public final class DungeonChampions {
         telegraph(level, mob, state);
     }
 
-    private static void windUp(final ServerLevel level, final Mob mob, final State state) {
+    private static void windUp(
+            final @NotNull ServerLevel level, final @NotNull Mob mob, final @NotNull State state) {
         final Player target = state.target;
         if (target == null || !valid(mob, target)) {
             endWindUp(mob, state);
             return;
         }
         state.windUp++;
-        mob.getLookControl().setLookAt(target, 30.0F, 30.0F);
+        mob.getLookControl().setLookAt(target, WIND_UP_TURN_SPEED, WIND_UP_TURN_SPEED);
         if (state.kind == EnumKind.CRUSHING && state.windUp == SLAM_HOP_TICK) {
             final Vec3 movement = mob.getDeltaMovement();
             mob.setDeltaMovement(
                     movement.x, mob.getAttributeValue(Attributes.JUMP_STRENGTH), movement.z);
             mob.needsSync = true;
         }
-        if (state.windUp % 4 == 0) {
+        if (state.windUp % TELEGRAPH_INTERVAL_TICKS == 0) {
             telegraph(level, mob, state);
         }
         if (state.windUp < WIND_UP_TICKS) {
@@ -592,7 +622,7 @@ public final class DungeonChampions {
         }
     }
 
-    private static void endWindUp(final Mob mob, final State state) {
+    private static void endWindUp(final @NotNull Mob mob, final @NotNull State state) {
         state.windUp = -1;
         state.cooldown = cooldownFor(state.tier);
         final AttributeInstance speed = mob.getAttribute(Attributes.MOVEMENT_SPEED);
@@ -605,16 +635,23 @@ public final class DungeonChampions {
     }
 
     /** The particle shape of a wind-up: the pounce's path, the slam's ring, the pull's line. */
-    private static void telegraph(final ServerLevel level, final Mob mob, final State state) {
+    private static void telegraph(
+            final @NotNull ServerLevel level, final @NotNull Mob mob, final @NotNull State state) {
         switch (state.kind) {
-            case LEAPING -> line(level, ParticleTypes.CLOUD, mob.position(), state.mark, 0.1);
+            case LEAPING ->
+                    line(
+                            level,
+                            ParticleTypes.CLOUD,
+                            mob.position(),
+                            state.mark,
+                            GROUND_TELEGRAPH_LIFT);
             case CRUSHING -> {
-                for (int step = 0; step < 24; step++) {
-                    final double angle = Math.PI * 2.0 * step / 24;
+                for (int step = 0; step < SLAM_RING_POINTS; step++) {
+                    final double angle = Math.PI * 2.0 * step / SLAM_RING_POINTS;
                     level.sendParticles(
                             dust(state.kind),
                             mob.getX() + Math.cos(angle) * SLAM_RADIUS,
-                            mob.getY() + 0.1,
+                            mob.getY() + GROUND_TELEGRAPH_LIFT,
                             mob.getZ() + Math.sin(angle) * SLAM_RADIUS,
                             1,
                             0.0,
@@ -628,16 +665,21 @@ public final class DungeonChampions {
                             level,
                             dust(state.kind),
                             mob.getEyePosition(),
-                            state.target.position().add(0.0, state.target.getBbHeight() * 0.5, 0.0),
+                            state.target
+                                    .position()
+                                    .add(
+                                            0.0,
+                                            state.target.getBbHeight() * BODY_MIDPOINT_FACTOR,
+                                            0.0),
                             0.0);
         }
     }
 
     private static void line(
-            final ServerLevel level,
-            final ParticleOptions particle,
-            final Vec3 from,
-            final Vec3 to,
+            final @NotNull ServerLevel level,
+            final @NotNull ParticleOptions particle,
+            final @NotNull Vec3 from,
+            final @NotNull Vec3 to,
             final double lift) {
         final Vec3 step = to.subtract(from);
         final int points = Math.max(2, (int) Math.ceil(step.length() * 2.0));
@@ -648,14 +690,15 @@ public final class DungeonChampions {
     }
 
     /** The leaping champion's attack: a riptide spin toward the spot it marked. */
-    private static void pounce(final ServerLevel level, final Mob mob, final State state) {
+    private static void pounce(
+            final @NotNull ServerLevel level, final @NotNull Mob mob, final @NotNull State state) {
         if (!mob.onGround()) {
             return;
         }
         final Vec3 offset = state.mark.subtract(mob.position());
         final Vec3 flat = new Vec3(offset.x, 0.0, offset.z);
         final double distance = flat.length();
-        if (distance < 1.0E-3) {
+        if (distance < MIN_POUNCE_HORIZONTAL_DISTANCE) {
             return;
         }
         final Vec3 velocity =
@@ -675,14 +718,23 @@ public final class DungeonChampions {
                 mob.getZ(),
                 SoundEvents.GOAT_LONG_JUMP,
                 SoundSource.HOSTILE,
-                1.5F,
+                ABILITY_SOUND_VOLUME,
                 1.0F);
         level.sendParticles(
-                ParticleTypes.CLOUD, mob.getX(), mob.getY(), mob.getZ(), 8, 0.3, 0.1, 0.3, 0.02);
+                ParticleTypes.CLOUD,
+                mob.getX(),
+                mob.getY(),
+                mob.getZ(),
+                POUNCE_CLOUD_COUNT,
+                POUNCE_CLOUD_HORIZONTAL_SPREAD,
+                POUNCE_CLOUD_VERTICAL_SPREAD,
+                POUNCE_CLOUD_HORIZONTAL_SPREAD,
+                POUNCE_CLOUD_SPEED);
     }
 
     /** A pounce in flight: the first time it reaches its target it swings and hits it. */
-    private static void spin(final ServerLevel level, final Mob mob, final State state) {
+    private static void spin(
+            final @NotNull ServerLevel level, final @NotNull Mob mob, final @NotNull State state) {
         state.spin--;
         final Player target = state.target;
         final boolean hits =
@@ -713,9 +765,10 @@ public final class DungeonChampions {
      * #SLAM_RADIUS} takes the champion's own attack damage and is thrown as a mace smash throws
      * ({@code MaceItem.java:110-125}).
      */
-    private static void slam(final ServerLevel level, final Mob mob) {
+    private static void slam(final @NotNull ServerLevel level, final @NotNull Mob mob) {
         mob.swingForAttack(InteractionHand.MAIN_HAND);
-        level.levelEvent(LevelEvent.PARTICLES_SMASH_ATTACK, mob.getOnPos(), 750);
+        level.levelEvent(
+                LevelEvent.PARTICLES_SMASH_ATTACK, mob.getOnPos(), SLAM_SMASH_PARTICLE_COUNT);
         level.playSound(
                 null,
                 mob.getX(),
@@ -727,7 +780,7 @@ public final class DungeonChampions {
                 1.0F);
         final float damage = attackDamage(mob);
         final DamageSource source = level.damageSources().mobAttack(mob);
-        for (Player player :
+        for (final Player player :
                 level.getEntitiesOfClass(
                         Player.class,
                         mob.getBoundingBox().inflate(SLAM_RADIUS),
@@ -740,11 +793,11 @@ public final class DungeonChampions {
             final Vec3 direction = player.position().subtract(mob.position());
             final double power =
                     (SLAM_RADIUS - direction.length())
-                            * 0.7F
+                            * SLAM_KNOCKBACK_POWER
                             * (1.0 - player.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE));
             if (power > 0.0) {
                 final Vec3 push = direction.normalize().scale(power);
-                player.push(push.x, 0.7F, push.z);
+                player.push(push.x, SLAM_KNOCKBACK_POWER, push.z);
                 sendMotion(player);
             }
         }
@@ -757,7 +810,10 @@ public final class DungeonChampions {
      * target closer than the first.
      */
     private static void pull(
-            final ServerLevel level, final Mob mob, final State state, final Player target) {
+            final @NotNull ServerLevel level,
+            final @NotNull Mob mob,
+            final @NotNull State state,
+            final @NotNull Player target) {
         if (mob.distanceTo(target) > PULL_MAX || !mob.getSensing().hasLineOfSight(target)) {
             return;
         }
@@ -783,21 +839,21 @@ public final class DungeonChampions {
                 target.getZ(),
                 SoundEvents.FISHING_BOBBER_RETRIEVE,
                 SoundSource.HOSTILE,
-                1.5F,
-                0.8F);
+                ABILITY_SOUND_VOLUME,
+                PULL_SOUND_PITCH);
     }
 
     /**
      * A player moves itself, so a push from the server reaches it only as a motion packet, as the
      * mace's smash sends one ({@code MaceItem.java:124}).
      */
-    private static void sendMotion(final Player player) {
+    private static void sendMotion(final @NotNull Player player) {
         if (player instanceof ServerPlayer serverPlayer) {
             serverPlayer.connection.send(new ClientboundSetEntityMotionPacket(serverPlayer));
         }
     }
 
-    private static boolean valid(final Mob mob, final Player target) {
+    private static boolean valid(final @NotNull Mob mob, final @NotNull Player target) {
         return target.isAlive()
                 && !target.isRemoved()
                 && !target.isSpectator()
@@ -805,12 +861,12 @@ public final class DungeonChampions {
                 && target.level() == mob.level();
     }
 
-    private static DustParticleOptions dust(final EnumKind kind) {
-        return new DustParticleOptions(rgb(kind), 1.5F);
+    private static @NotNull DustParticleOptions dust(final @NotNull EnumKind kind) {
+        return new DustParticleOptions(rgb(kind), DUST_PARTICLE_SCALE);
     }
 
     /** The kind's dye colour without its alpha, as dyed leather and dust take it. */
-    private static int rgb(final EnumKind kind) {
-        return kind.dye.getTextureDiffuseColor() & 0xFFFFFF;
+    private static int rgb(final @NotNull EnumKind kind) {
+        return ARGB.transparent(kind.dye.getTextureDiffuseColor());
     }
 }

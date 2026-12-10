@@ -4,6 +4,8 @@ import com.github.brainage04.procedural_dungeon.dungeon.DungeonMobEffects;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.RangedBowAttackGoal;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -17,16 +19,16 @@ public abstract class RangedBowAttackGoalMixin {
     // The goal's own mob field is Monster-typed in vanilla and Mob-typed in NeoForge's patched
     // game, so it cannot be shadowed for both loaders. The constructor's first parameter coerces
     // to either.
-    @Unique private Mob proceduralDungeon$mob;
+    @Unique private @Nullable Mob procedural_dungeon$mob;
 
     @Inject(method = "<init>", at = @At("TAIL"))
     private void init$tail(
-            @Coerce final Mob mob,
+            @Coerce final @NotNull Mob mob,
             final double speedModifier,
             final int attackIntervalMin,
             final float attackRadius,
-            final CallbackInfo ci) {
-        this.proceduralDungeon$mob = mob;
+            final @NotNull CallbackInfo ci) {
+        this.procedural_dungeon$mob = mob;
     }
 
     @ModifyExpressionValue(
@@ -36,7 +38,7 @@ public abstract class RangedBowAttackGoalMixin {
                             value = "FIELD",
                             target =
                                     "Lnet/minecraft/world/entity/ai/goal/RangedBowAttackGoal;attackIntervalMin:I"))
-    private int proceduralDungeon$shootSooner(final int ticks) {
-        return DungeonMobEffects.attackInterval(this.proceduralDungeon$mob, ticks);
+    private int tick$shootSooner(final int ticks) {
+        return DungeonMobEffects.attackInterval(this.procedural_dungeon$mob, ticks);
     }
 }

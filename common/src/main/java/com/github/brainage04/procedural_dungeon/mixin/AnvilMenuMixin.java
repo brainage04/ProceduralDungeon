@@ -4,11 +4,14 @@ import com.github.brainage04.procedural_dungeon.reward.RelicEssence;
 import com.github.brainage04.procedural_dungeon.rule.DungeonSwitches;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import it.unimi.dsi.fastutil.objects.Object2IntMap;
+import net.minecraft.core.Holder;
 import net.minecraft.world.inventory.AnvilMenu;
 import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import org.jetbrains.annotations.NotNull;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -25,7 +28,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(AnvilMenu.class)
 public class AnvilMenuMixin {
-    @Shadow @Final private DataSlot cost;
+    @Shadow @Final private @NotNull DataSlot cost;
 
     @Shadow private int repairItemCountCost;
 
@@ -37,22 +40,27 @@ public class AnvilMenuMixin {
                             value = "INVOKE",
                             target =
                                     "Lnet/minecraft/world/item/enchantment/Enchantment;getMaxLevel()I"))
-    private int proceduralDungeon$keepOverMaxLevels(
-            final Enchantment enchantment, final Operation<Integer> original) {
+    private int createResult$keepOverMaxLevels(
+            final @NotNull Enchantment enchantment, final @NotNull Operation<Integer> original) {
         final AnvilMenu menu = (AnvilMenu) (Object) this;
-        if (!this.proceduralDungeon$enabled()) {
+        if (!this.procedural_dungeon$enabled()) {
             return original.call(enchantment);
         }
         return Math.max(
                 original.call(enchantment),
                 Math.max(
-                        levelOn(menu.getSlot(0).getItem(), enchantment),
-                        levelOn(menu.getSlot(1).getItem(), enchantment)));
+                        procedural_dungeon$levelOn(
+                                menu.getSlot(AnvilMenu.INPUT_SLOT).getItem(), enchantment),
+                        procedural_dungeon$levelOn(
+                                menu.getSlot(AnvilMenu.ADDITIONAL_SLOT).getItem(), enchantment)));
     }
 
-    private static int levelOn(final ItemStack stack, final Enchantment enchantment) {
+    @Unique
+    private static int procedural_dungeon$levelOn(
+            final @NotNull ItemStack stack, final @NotNull Enchantment enchantment) {
         int level = 0;
-        for (var entry : EnchantmentHelper.getEnchantmentsForCrafting(stack).entrySet()) {
+        for (final Object2IntMap.Entry<Holder<Enchantment>> entry :
+                EnchantmentHelper.getEnchantmentsForCrafting(stack).entrySet()) {
             if (entry.getKey().value() == enchantment) {
                 level = entry.getIntValue();
             }
@@ -65,22 +73,24 @@ public class AnvilMenuMixin {
     @Inject(
             method = {"createResult", "createResultInternal"},
             at = @At("RETURN"))
-    private void proceduralDungeon$applyEssence(final CallbackInfo ci) {
+    private void createResult$applyEssence(final @NotNull CallbackInfo ci) {
         final AnvilMenu menu = (AnvilMenu) (Object) this;
-        if (!this.proceduralDungeon$enabled()) {
+        if (!this.procedural_dungeon$enabled()) {
             return;
         }
-        RelicEssence.applyTo(menu.getSlot(0).getItem(), menu.getSlot(1).getItem())
+        RelicEssence.applyTo(
+                        menu.getSlot(AnvilMenu.INPUT_SLOT).getItem(),
+                        menu.getSlot(AnvilMenu.ADDITIONAL_SLOT).getItem())
                 .ifPresent(
                         result -> {
-                            menu.getSlot(2).set(result);
+                            menu.getSlot(AnvilMenu.RESULT_SLOT).set(result);
                             this.cost.set(RelicEssence.APPLY_COST);
                             this.repairItemCountCost = 0;
                         });
     }
 
     @Unique
-    private boolean proceduralDungeon$enabled() {
+    private boolean procedural_dungeon$enabled() {
         return DungeonSwitches.globalMechanics(
                 ((ItemCombinerMenuAccessMixin) this).proceduralDungeon$player().level());
     }

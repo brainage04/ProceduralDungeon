@@ -10,6 +10,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
+import org.jetbrains.annotations.NotNull;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -23,8 +24,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(Entity.class)
 public class EntityMixin {
     @Inject(method = "setRemoved", at = @At("HEAD"))
-    private void proceduralDungeon$onRemoved(
-            final Entity.RemovalReason reason, final CallbackInfo ci) {
+    private void setRemoved$onRemoved(
+            final Entity.@NotNull RemovalReason reason, final @NotNull CallbackInfo ci) {
         final Entity entity = (Entity) (Object) this;
         if (entity instanceof Mob mob && mob.entityTags().contains(EnumDungeonGuardian.TAG)) {
             // Every way out, an unload too: a guardian's unanswered hits are not worth keeping.
@@ -44,7 +45,8 @@ public class EntityMixin {
     }
 
     @Inject(method = "startSeenByPlayer", at = @At("HEAD"))
-    private void proceduralDungeon$onSeen(final ServerPlayer player, final CallbackInfo ci) {
+    private void startSeenByPlayer$onSeen(
+            final @NotNull ServerPlayer player, final @NotNull CallbackInfo ci) {
         if ((Object) this instanceof Mob mob) {
             DungeonChampions.seenBy(mob, player);
         }

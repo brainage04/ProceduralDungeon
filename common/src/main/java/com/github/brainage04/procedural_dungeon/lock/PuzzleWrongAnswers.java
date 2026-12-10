@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -36,6 +37,8 @@ import net.minecraft.world.level.block.ButtonBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * The price of a wrong answer: every machine room carries one submit button, and pressing it while
@@ -67,10 +70,10 @@ import net.minecraft.world.phys.AABB;
  */
 public final class PuzzleWrongAnswers {
     /** The scoreboard tag every wave mob carries, so its death can be kept lootless. */
-    public static final String TAG = ProceduralDungeon.of("wrong_answer_wave").toString();
+    public static final @NotNull String TAG = ProceduralDungeon.of("wrong_answer_wave").toString();
 
     /** Ticks a room must wait between two wrong-answer waves: one minute. */
-    public static final int COOLDOWN_TICKS = 20 * 60;
+    public static final int COOLDOWN_TICKS = SharedConstants.TICKS_PER_MINUTE;
 
     /**
      * Ticks a press waits before it is judged: five seconds, about twice the slowest room's circuit
@@ -87,14 +90,21 @@ public final class PuzzleWrongAnswers {
      */
     private static final int LIVE_WAVES = 2;
 
+    private static final long DEBUFF_BASE_SECONDS = 5L;
+    private static final long DEBUFF_SECONDS_PER_TIER = 5L;
+    private static final int DEBUFF_LEVEL_TIER_STEP = 4;
+    private static final double BLOCK_CENTER_OFFSET = 0.5;
+    private static final float FULL_YAW_DEGREES = 360.0F;
+    private static final double LIVE_WAVE_SEARCH_PADDING = 16.0;
+
     /**
      * The button's pressed state as the last tick saw it, by {@code dimension:chest}. A release and
      * a second press is two edges; holding the state is none.
      */
-    private static final Map<String, Boolean> PRESSED = new HashMap<>();
+    private static final @NotNull Map<String, Boolean> PRESSED = new HashMap<>();
 
     /** The game time a pressed room is judged at, by {@code dimension:chest}. */
-    private static final Map<String, Long> PENDING = new HashMap<>();
+    private static final @NotNull Map<String, Long> PENDING = new HashMap<>();
 
     /** The volume vanilla rings a bell at (BellBlock.java:136). */
     private static final float BELL_VOLUME = 2.0F;
@@ -142,7 +152,11 @@ public final class PuzzleWrongAnswers {
      * outlasts the room's one-minute cooldown.
      */
     public static int debuffTicks(final int tier) {
-        return (int) Math.min(Integer.MAX_VALUE, 20L * (5 + 5L * tier));
+        return (int)
+                Math.min(
+                        Integer.MAX_VALUE,
+                        (long) SharedConstants.TICKS_PER_SECOND
+                                * (DEBUFF_BASE_SECONDS + DEBUFF_SECONDS_PER_TIER * tier));
     }
 
     /**
@@ -150,12 +164,12 @@ public final class PuzzleWrongAnswers {
      * 4, II at 5 to 8, III at 9 to 12, one more every four tiers, with no top.
      */
     public static int debuffLevel(final int tier) {
-        return 1 + (tier - 1) / 4;
+        return 1 + (tier - 1) / DEBUFF_LEVEL_TIER_STEP;
     }
 
     /** Reads every recorded puzzle room once: removes solved buttons and answers presses. */
-    public static void tick(final MinecraftServer server) {
-        for (ServerLevel level : server.getAllLevels()) {
+    public static void tick(final @NotNull MinecraftServer server) {
+        for (final ServerLevel level : server.getAllLevels()) {
             final DungeonLockSaveData data = DungeonLockManager.existingData(level);
             if (data == null) {
                 continue;
@@ -166,7 +180,7 @@ public final class PuzzleWrongAnswers {
             }
             final String dimension = level.dimension().identifier().toString();
             final Set<String> live = new HashSet<>();
-            for (DungeonLockSaveData.PuzzleRoom room : rooms) {
+            for (final DungeonLockSaveData.PuzzleRoom room : rooms) {
                 if (room.submit().isEmpty()) {
                     continue;
                 }
@@ -238,7 +252,10 @@ public final class PuzzleWrongAnswers {
     }
 
     /** A right answer was submitted: the room's chest may open, and its button goes. */
-    private static void accept(final ServerLevel level, final String key, final BlockPos chest) {
+    private static void accept(
+            final @NotNull ServerLevel level,
+            final @NotNull String key,
+            final @NotNull BlockPos chest) {
         PRESSED.remove(key);
         PENDING.remove(key);
         DungeonLockManager.acceptSubmission(level, chest);
@@ -251,9 +268,11 @@ public final class PuzzleWrongAnswers {
      * the hostile channel the shrieker plays its warning on (SculkShriekerBlockEntity.java:158).
      */
     private static void alarm(
-            final ServerLevel level, final BoundingBox box, final BlockPos submit) {
+            final @NotNull ServerLevel level,
+            final @NotNull BoundingBox box,
+            final @NotNull BlockPos submit) {
         final long seed = level.getRandom().nextLong();
-        for (ServerPlayer player : PuzzleSolveFanfare.listeners(level, box)) {
+        for (final ServerPlayer player : PuzzleSolveFanfare.listeners(level, box)) {
             sound(player, submit, SoundEvents.BELL_BLOCK, BELL_VOLUME, BELL_PITCH, seed);
             sound(player, submit, SoundEvents.WARDEN_NEARBY_CLOSEST, WARNING_VOLUME, 1.0F, seed);
         }
@@ -264,13 +283,14 @@ public final class PuzzleWrongAnswers {
      * Slowness at {@link #debuffLevel} for {@link #debuffTicks} of the room's tier (owner, 15 Nov
      * 2026, A-1101).
      */
-    private static void debuff(final ServerLevel level, final DungeonLockSaveData.PuzzleRoom room) {
+    private static void debuff(
+            final @NotNull ServerLevel level, final DungeonLockSaveData.@NotNull PuzzleRoom room) {
         if (room.tier() < 1) {
             return;
         }
         final int ticks = debuffTicks(room.tier());
         final int amplifier = debuffLevel(room.tier()) - 1;
-        for (ServerPlayer player : level.players()) {
+        for (final ServerPlayer player : level.players()) {
             if (player.isSpectator() || !room.box().isInside(player.blockPosition())) {
                 continue;
             }
@@ -280,9 +300,9 @@ public final class PuzzleWrongAnswers {
     }
 
     private static void sound(
-            final ServerPlayer player,
-            final BlockPos pos,
-            final SoundEvent sound,
+            final @NotNull ServerPlayer player,
+            final @NotNull BlockPos pos,
+            final @NotNull SoundEvent sound,
             final float volume,
             final float pitch,
             final long seed) {
@@ -290,9 +310,9 @@ public final class PuzzleWrongAnswers {
                 new ClientboundSoundPacket(
                         BuiltInRegistries.SOUND_EVENT.wrapAsHolder(sound),
                         SoundSource.HOSTILE,
-                        pos.getX() + 0.5,
-                        pos.getY() + 0.5,
-                        pos.getZ() + 0.5,
+                        pos.getX() + BLOCK_CENTER_OFFSET,
+                        pos.getY() + BLOCK_CENTER_OFFSET,
+                        pos.getZ() + BLOCK_CENTER_OFFSET,
                         volume,
                         pitch,
                         seed));
@@ -306,10 +326,10 @@ public final class PuzzleWrongAnswers {
      * #strength} on top.
      */
     private static void spawn(
-            final ServerLevel level,
-            final DungeonLockSaveData.PuzzleRoom room,
-            final BlockPos submit,
-            final BlockState button) {
+            final @NotNull ServerLevel level,
+            final DungeonLockSaveData.@NotNull PuzzleRoom room,
+            final @NotNull BlockPos submit,
+            final @NotNull BlockState button) {
         final EnumDungeonTheme theme = EnumDungeonTheme.find(room.theme()).orElse(null);
         if (theme == null || room.tier() < 1) {
             return;
@@ -330,10 +350,10 @@ public final class PuzzleWrongAnswers {
             }
             final BlockPos spot = spots.get(random.nextInt(spots.size()));
             mob.snapTo(
-                    spot.getX() + 0.5,
+                    spot.getX() + BLOCK_CENTER_OFFSET,
                     spot.getY(),
-                    spot.getZ() + 0.5,
-                    random.nextFloat() * 360.0F,
+                    spot.getZ() + BLOCK_CENTER_OFFSET,
+                    random.nextFloat() * FULL_YAW_DEGREES,
                     0.0F);
             mob.finalizeSpawn(
                     level, level.getCurrentDifficultyAt(spot), EntitySpawnReason.TRIGGERED, null);
@@ -343,7 +363,7 @@ public final class PuzzleWrongAnswers {
                 mob.stopRiding();
                 mount.discard();
             }
-            for (Entity rider : List.copyOf(mob.getPassengers())) {
+            for (final Entity rider : List.copyOf(mob.getPassengers())) {
                 rider.discard();
             }
             DungeonMobEffects.apply(mob, room.tier(), null, spot);
@@ -365,7 +385,8 @@ public final class PuzzleWrongAnswers {
      * The wave mobs alive in or near the room: those of the room's box and sixteen blocks around
      * it, since the doorway opens on the dungeon and a mob may wander out.
      */
-    public static int liveWaveMobs(final ServerLevel level, final BoundingBox box) {
+    public static int liveWaveMobs(
+            final @NotNull ServerLevel level, final @NotNull BoundingBox box) {
         final AABB area =
                 new AABB(
                                 box.minX(),
@@ -374,12 +395,13 @@ public final class PuzzleWrongAnswers {
                                 box.maxX() + 1,
                                 box.maxY() + 1,
                                 box.maxZ() + 1)
-                        .inflate(16.0);
+                        .inflate(LIVE_WAVE_SEARCH_PADDING);
         return level.getEntitiesOfClass(Mob.class, area, mob -> mob.entityTags().contains(TAG))
                 .size();
     }
 
-    private static Mob create(final ServerLevel level, final String id) {
+    private static @Nullable Mob create(
+            final @NotNull ServerLevel level, final @NotNull String id) {
         final EntityType<?> type =
                 BuiltInRegistries.ENTITY_TYPE
                         .getOptional(Identifier.parse(id))
@@ -394,14 +416,15 @@ public final class PuzzleWrongAnswers {
         return null;
     }
 
-    private static String pick(
-            final List<EnumDungeonTheme.WeightedEntitySpec> mobs, final RandomSource random) {
+    private static @NotNull String pick(
+            final @NotNull List<EnumDungeonTheme.WeightedEntitySpec> mobs,
+            final @NotNull RandomSource random) {
         int total = 0;
-        for (EnumDungeonTheme.WeightedEntitySpec mob : mobs) {
+        for (final EnumDungeonTheme.WeightedEntitySpec mob : mobs) {
             total += mob.weight();
         }
         int roll = random.nextInt(total);
-        for (EnumDungeonTheme.WeightedEntitySpec mob : mobs) {
+        for (final EnumDungeonTheme.WeightedEntitySpec mob : mobs) {
             roll -= mob.weight();
             if (roll < 0) {
                 return mob.entity();
@@ -416,8 +439,10 @@ public final class PuzzleWrongAnswers {
      * above and a sturdy floor below. Walking the room's own air keeps the wave out of the sealed
      * machine behind its wall and works for a room placed in any rotation.
      */
-    private static List<BlockPos> spots(
-            final ServerLevel level, final BoundingBox box, final BlockPos start) {
+    private static @NotNull List<BlockPos> spots(
+            final @NotNull ServerLevel level,
+            final @NotNull BoundingBox box,
+            final @NotNull BlockPos start) {
         final List<BlockPos> spots = new ArrayList<>();
         final Set<BlockPos> seen = new HashSet<>();
         final ArrayDeque<BlockPos> open = new ArrayDeque<>();
@@ -430,7 +455,7 @@ public final class PuzzleWrongAnswers {
                             .isFaceSturdy(level, pos.below(), Direction.UP)) {
                 spots.add(pos);
             }
-            for (Direction direction : Direction.values()) {
+            for (final Direction direction : Direction.values()) {
                 final BlockPos next = pos.relative(direction);
                 if (box.isInside(next) && seen.add(next) && level.getBlockState(next).isAir()) {
                     open.add(next);

@@ -15,6 +15,7 @@ import net.minecraft.world.level.block.NoteBlock;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.NotNull;
 
 /**
  * The short rising chiptune a puzzle room plays the moment its mechanism solves it - the tick the
@@ -40,19 +41,19 @@ public final class PuzzleSolveFanfare {
     public static final int HEARING_RADIUS = 12;
 
     /** The chip voice of the run. */
-    private static final NoteBlockInstrument CHIP = NoteBlockInstrument.BIT;
+    private static final @NotNull NoteBlockInstrument CHIP = NoteBlockInstrument.BIT;
 
     /** The bell on the last note. */
-    private static final NoteBlockInstrument BELL = NoteBlockInstrument.PLING;
+    private static final @NotNull NoteBlockInstrument BELL = NoteBlockInstrument.PLING;
 
     /** One note of the fanfare: a note-block instrument and a note-block index (0-24). */
-    private record Note(NoteBlockInstrument instrument, int note) {}
+    private record Note(@NotNull NoteBlockInstrument instrument, int note) {}
 
     /**
      * The phrase, in order: a run up C4, D4, E4, G4, A4, C5, D5 on the bit instrument, then E5 on
      * the bell.
      */
-    private static final List<Note> NOTES =
+    private static final @NotNull List<Note> NOTES =
             List.of(
                     new Note(CHIP, 6),
                     new Note(CHIP, 8),
@@ -67,7 +68,7 @@ public final class PuzzleSolveFanfare {
     public static final int TICKS_PER_NOTE = 3;
 
     /** Fanfares still to finish, in the order they started. */
-    private static final List<Pending> PENDING = new ArrayList<>();
+    private static final @NotNull List<Pending> PENDING = new ArrayList<>();
 
     private PuzzleSolveFanfare() {}
 
@@ -81,7 +82,10 @@ public final class PuzzleSolveFanfare {
      * within {@link #HEARING_RADIUS} blocks of it. Every one of them hears every note; the sound
      * comes from the room's reward chest at {@code origin}.
      */
-    static void play(final ServerLevel level, final BoundingBox room, final BlockPos origin) {
+    static void play(
+            final @NotNull ServerLevel level,
+            final @NotNull BoundingBox room,
+            final @NotNull BlockPos origin) {
         final List<ServerPlayer> listeners = listeners(level, room);
         if (listeners.isEmpty()) {
             return;
@@ -90,10 +94,11 @@ public final class PuzzleSolveFanfare {
     }
 
     /** The players in {@code room} and within {@link #HEARING_RADIUS} blocks of it. */
-    static List<ServerPlayer> listeners(final ServerLevel level, final BoundingBox room) {
+    static @NotNull List<ServerPlayer> listeners(
+            final @NotNull ServerLevel level, final @NotNull BoundingBox room) {
         final BoundingBox hearing = room.inflatedBy(HEARING_RADIUS);
         final List<ServerPlayer> listeners = new ArrayList<>();
-        for (ServerPlayer player : level.players()) {
+        for (final ServerPlayer player : level.players()) {
             if (hearing.isInside(player.blockPosition())) {
                 listeners.add(player);
             }
@@ -105,7 +110,7 @@ public final class PuzzleSolveFanfare {
      * Detects the puzzle chests that just became solved ({@link PuzzleSolveWatcher}) and plays the
      * notes that are due this tick. Called from the loaders' end-of-server-tick hooks.
      */
-    public static void tick(final MinecraftServer server) {
+    public static void tick(final @NotNull MinecraftServer server) {
         PuzzleSolveWatcher.tick(server);
         if (PENDING.isEmpty()) {
             return;
@@ -134,26 +139,28 @@ public final class PuzzleSolveFanfare {
 
     /** A fanfare being played out, note by note, over its {@link #lengthTicks()} ticks. */
     private static final class Pending {
-        private final ServerLevel level;
+        private final @NotNull ServerLevel level;
 
         /** The players who could hear the room at the solve; the fanfare is for them alone. */
-        private final List<ServerPlayer> listeners;
+        private final @NotNull List<ServerPlayer> listeners;
 
-        private final Vec3 origin;
+        private final @NotNull Vec3 origin;
         private int age;
 
         private Pending(
-                final ServerLevel level, final List<ServerPlayer> listeners, final Vec3 origin) {
+                final @NotNull ServerLevel level,
+                final @NotNull List<ServerPlayer> listeners,
+                final @NotNull Vec3 origin) {
             this.level = level;
             this.listeners = List.copyOf(listeners);
             this.origin = origin;
         }
 
-        private void play(final Note note) {
+        private void play(final @NotNull Note note) {
             final Holder<SoundEvent> sound = note.instrument().getSoundEvent();
             final float pitch = NoteBlock.getPitchFromNote(note.note());
             final long seed = this.level.getRandom().nextLong();
-            for (ServerPlayer player : this.listeners) {
+            for (final ServerPlayer player : this.listeners) {
                 if (player.level() != this.level) {
                     continue;
                 }

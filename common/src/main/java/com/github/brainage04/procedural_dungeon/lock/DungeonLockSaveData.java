@@ -17,6 +17,7 @@ import java.util.UUID;
 import java.util.function.LongConsumer;
 import java.util.function.LongPredicate;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.datafix.DataFixTypes;
@@ -24,6 +25,8 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Lock state of one level. Per-position state (locked chests and doors, key sources, puzzle and
@@ -35,15 +38,15 @@ import net.minecraft.world.level.saveddata.SavedDataType;
  * branch on; nothing reads it yet. A save leaves out a field that holds its default value, so an
  * absent field loads as that default.
  */
-public class DungeonLockSaveData extends SavedData {
+public final class DungeonLockSaveData extends SavedData {
     public static final int FORMAT_VERSION = 2;
-    private static final String LEDGER_RUSTED = "rusted_chest";
-    private static final String LEDGER_DOOR = "door";
-    private static final String LEDGER_KEY_SOURCE = "key_source";
-    private static final String LEDGER_PUZZLE = "puzzle_chest";
-    private static final String LEDGER_ENCOUNTER = "encounter_chest";
+    private static final @NotNull String LEDGER_RUSTED = "rusted_chest";
+    private static final @NotNull String LEDGER_DOOR = "door";
+    private static final @NotNull String LEDGER_KEY_SOURCE = "key_source";
+    private static final @NotNull String LEDGER_PUZZLE = "puzzle_chest";
+    private static final @NotNull String LEDGER_ENCOUNTER = "encounter_chest";
 
-    private static final Codec<LockedDoor> LOCKED_DOOR_CODEC =
+    private static final @NotNull Codec<LockedDoor> LOCKED_DOOR_CODEC =
             RecordCodecBuilder.create(
                     instance ->
                             instance.group(
@@ -53,7 +56,7 @@ public class DungeonLockSaveData extends SavedData {
                                                     .forGetter(LockedDoor::key))
                                     .apply(instance, LockedDoor::new));
 
-    private static final Codec<Room> ROOM_CODEC =
+    private static final @NotNull Codec<Room> ROOM_CODEC =
             RecordCodecBuilder.create(
                     instance ->
                             instance.group(
@@ -83,7 +86,7 @@ public class DungeonLockSaveData extends SavedData {
                                     .apply(instance, Room::new));
 
     /** One room's wrong-answer cooldown: the chest it belongs to and the tick it was last set. */
-    private static final Codec<WaveRecord> WAVE_CODEC =
+    private static final @NotNull Codec<WaveRecord> WAVE_CODEC =
             RecordCodecBuilder.create(
                     instance ->
                             instance.group(
@@ -93,7 +96,7 @@ public class DungeonLockSaveData extends SavedData {
                                             Codec.LONG.fieldOf("time").forGetter(WaveRecord::time))
                                     .apply(instance, WaveRecord::new));
 
-    private static final Codec<BossKey> BOSS_KEY_CODEC =
+    private static final @NotNull Codec<BossKey> BOSS_KEY_CODEC =
             RecordCodecBuilder.create(
                     instance ->
                             instance.group(
@@ -105,7 +108,7 @@ public class DungeonLockSaveData extends SavedData {
                                     .apply(instance, BossKey::new));
 
     /** The codec {@link #TYPE} saves with; NeoForge deprecates {@code SavedDataType#codec()}. */
-    public static final Codec<DungeonLockSaveData> CODEC =
+    public static final @NotNull Codec<DungeonLockSaveData> CODEC =
             RecordCodecBuilder.create(
                     instance ->
                             instance.group(
@@ -178,48 +181,50 @@ public class DungeonLockSaveData extends SavedData {
 
     // PD's own format_version versions this data; no vanilla fixer touches command storage
     // contents.
-    public static final SavedDataType<DungeonLockSaveData> TYPE =
+    public static final @NotNull SavedDataType<DungeonLockSaveData> TYPE =
             new SavedDataType<>(
                     ProceduralDungeon.of("dungeon_locks"),
                     DungeonLockSaveData::new,
                     CODEC,
                     DataFixTypes.SAVED_DATA_COMMAND_STORAGE);
 
-    private final LongSet lockedChests = new LongOpenHashSet();
-    private final Long2ObjectMap<EnumDungeonKeyType> lockedDoors = new Long2ObjectOpenHashMap<>();
-    private final LongSet keySourceChests = new LongOpenHashSet();
-    private final LongSet puzzleChests = new LongOpenHashSet();
-    private final Long2ObjectMap<Room> rooms = new Long2ObjectOpenHashMap<>();
-    private final LongSet completedRooms = new LongOpenHashSet();
-    private final LongSet encounterChests = new LongOpenHashSet();
-    private final Long2ObjectMap<BossKey> bossKeys = new Long2ObjectOpenHashMap<>();
+    private final @NotNull LongSet lockedChests = new LongOpenHashSet();
+    private final @NotNull Long2ObjectMap<EnumDungeonKeyType> lockedDoors =
+            new Long2ObjectOpenHashMap<>();
+    private final @NotNull LongSet keySourceChests = new LongOpenHashSet();
+    private final @NotNull LongSet puzzleChests = new LongOpenHashSet();
+    private final @NotNull Long2ObjectMap<Room> rooms = new Long2ObjectOpenHashMap<>();
+    private final @NotNull LongSet completedRooms = new LongOpenHashSet();
+    private final @NotNull LongSet encounterChests = new LongOpenHashSet();
+    private final @NotNull Long2ObjectMap<BossKey> bossKeys = new Long2ObjectOpenHashMap<>();
     // When each puzzle room last sent a wrong-answer wave, by reward chest.
-    private final Long2LongMap waveCooldowns = new Long2LongOpenHashMap();
+    private final @NotNull Long2LongMap waveCooldowns = new Long2LongOpenHashMap();
     // The puzzle rooms whose submit button a player has pressed with the mechanism set, by reward
     // chest: their chest opens on use.
-    private final LongSet submittedChests = new LongOpenHashSet();
+    private final @NotNull LongSet submittedChests = new LongOpenHashSet();
     // Derived: positions with any lock state, by chunk, for reconciling a chunk with its ledger
     // entries on load.
-    private final Long2ObjectMap<LongSet> positionsByChunk = new Long2ObjectOpenHashMap<>();
+    private final @NotNull Long2ObjectMap<LongSet> positionsByChunk =
+            new Long2ObjectOpenHashMap<>();
     // Positions changed since the lock manager last copied them into their chunks' ledgers.
-    private final LongSet changedPositions = new LongOpenHashSet();
+    private final @NotNull LongSet changedPositions = new LongOpenHashSet();
     // Derived: rooms by every chunk their box touches, so per-block checks stay a hash lookup.
-    private final Long2ObjectMap<List<Room>> roomsByChunk = new Long2ObjectOpenHashMap<>();
+    private final @NotNull Long2ObjectMap<List<Room>> roomsByChunk = new Long2ObjectOpenHashMap<>();
 
     public DungeonLockSaveData() {}
 
     private DungeonLockSaveData(
             final int formatVersion,
-            final List<Long> lockedChests,
-            final List<LockedDoor> lockedDoors,
-            final List<Long> keySourceChests,
-            final List<Long> puzzleChests,
-            final List<Room> rooms,
-            final List<Long> completedRooms,
-            final List<Long> encounterChests,
-            final List<BossKey> bossKeys,
-            final List<WaveRecord> waveRecords,
-            final List<Long> submittedChests) {
+            final @NotNull List<Long> lockedChests,
+            final @NotNull List<LockedDoor> lockedDoors,
+            final @NotNull List<Long> keySourceChests,
+            final @NotNull List<Long> puzzleChests,
+            final @NotNull List<Room> rooms,
+            final @NotNull List<Long> completedRooms,
+            final @NotNull List<Long> encounterChests,
+            final @NotNull List<BossKey> bossKeys,
+            final @NotNull List<WaveRecord> waveRecords,
+            final @NotNull List<Long> submittedChests) {
         this.lockedChests.addAll(lockedChests);
         lockedDoors.forEach(door -> this.lockedDoors.put(door.pos(), door.key()));
         this.keySourceChests.addAll(keySourceChests);
@@ -230,7 +235,7 @@ public class DungeonLockSaveData extends SavedData {
         bossKeys.forEach(record -> this.bossKeys.put(record.door(), record));
         waveRecords.forEach(record -> this.waveCooldowns.put(record.chest(), record.time()));
         this.submittedChests.addAll(submittedChests);
-        for (LongSet set :
+        for (final LongSet set :
                 List.of(
                         this.lockedChests,
                         this.lockedDoors.keySet(),
@@ -254,7 +259,7 @@ public class DungeonLockSaveData extends SavedData {
     }
 
     /** Hands every puzzle reward chest still held shut to {@code consumer}. */
-    public void forEachPuzzleChest(final LongConsumer consumer) {
+    public void forEachPuzzleChest(final @NotNull LongConsumer consumer) {
         this.puzzleChests.forEach(consumer);
     }
 
@@ -278,7 +283,7 @@ public class DungeonLockSaveData extends SavedData {
     }
 
     /** The key needed to open the block at {@code pos}, or empty when it is not locked. */
-    public Optional<EnumDungeonKeyType> requiredKey(final long pos) {
+    public @NotNull Optional<EnumDungeonKeyType> requiredKey(final long pos) {
         if (this.lockedChests.contains(pos)) {
             return Optional.of(EnumDungeonKeyType.RUSTED);
         }
@@ -309,18 +314,18 @@ public class DungeonLockSaveData extends SavedData {
         return this.keySourceChests.contains(pos);
     }
 
-    public List<Long> getLockedChests() {
+    public @NotNull List<Long> getLockedChests() {
         return List.copyOf(this.lockedChests);
     }
 
-    public List<Long> getLockedDoors(final EnumDungeonKeyType key) {
+    public @NotNull List<Long> getLockedDoors(final @NotNull EnumDungeonKeyType key) {
         return this.lockedDoors.long2ObjectEntrySet().stream()
                 .filter(entry -> entry.getValue() == key)
                 .map(Long2ObjectMap.Entry::getLongKey)
                 .toList();
     }
 
-    public List<Long> getKeySourceChests() {
+    public @NotNull List<Long> getKeySourceChests() {
         return List.copyOf(this.keySourceChests);
     }
 
@@ -330,7 +335,7 @@ public class DungeonLockSaveData extends SavedData {
         }
     }
 
-    public void addLockedDoor(final long pos, final EnumDungeonKeyType key) {
+    public void addLockedDoor(final long pos, final @NotNull EnumDungeonKeyType key) {
         if (this.lockedDoors.put(pos, key) != key) {
             this.touched(pos);
         }
@@ -375,7 +380,7 @@ public class DungeonLockSaveData extends SavedData {
      * The lock state at {@code pos} as a chunk ledger entry, or {@code null} when nothing is locked
      * or kept there.
      */
-    public CompoundTag ledgerEntry(final long pos) {
+    public @Nullable CompoundTag ledgerEntry(final long pos) {
         if (!this.hasPosition(pos)) {
             return null;
         }
@@ -404,13 +409,13 @@ public class DungeonLockSaveData extends SavedData {
      * ledger entries, which were saved together with the chunk's blocks. Rooms whose last lock is
      * gone stop being protected.
      */
-    public void replaceChunk(final long chunk, final Map<Long, CompoundTag> entries) {
+    public void replaceChunk(final long chunk, final @NotNull Map<Long, CompoundTag> entries) {
         final LongSet stale = this.positionsByChunk.get(chunk);
         final LongOpenHashSet affected =
                 stale == null ? new LongOpenHashSet() : new LongOpenHashSet(stale);
         entries.keySet().forEach(pos -> affected.add(pos.longValue()));
         boolean changed = false;
-        for (long pos : affected) {
+        for (final long pos : affected) {
             final CompoundTag entry = entries.get(pos);
             final boolean rusted = entry != null && entry.getBooleanOr(LEDGER_RUSTED, false);
             final Optional<EnumDungeonKeyType> door =
@@ -443,19 +448,19 @@ public class DungeonLockSaveData extends SavedData {
         return positions != null && !positions.isEmpty();
     }
 
-    public LongSet positionsIn(final long chunk) {
+    public @NotNull LongSet positionsIn(final long chunk) {
         final LongSet positions = this.positionsByChunk.get(chunk);
         return positions == null ? new LongOpenHashSet() : new LongOpenHashSet(positions);
     }
 
     /** The positions changed since the last call, for copying into their chunks' ledgers. */
-    public LongSet drainChangedPositions() {
+    public @NotNull LongSet drainChangedPositions() {
         final LongSet drained = new LongOpenHashSet(this.changedPositions);
         this.changedPositions.clear();
         return drained;
     }
 
-    private static boolean set(final LongSet set, final long pos, final boolean present) {
+    private static boolean set(final @NotNull LongSet set, final long pos, final boolean present) {
         return present ? set.add(pos) : set.remove(pos);
     }
 
@@ -475,7 +480,10 @@ public class DungeonLockSaveData extends SavedData {
 
     private void index(final long pos) {
         final BlockPos block = BlockPos.of(pos);
-        final long chunk = ChunkPos.pack(block.getX() >> 4, block.getZ() >> 4);
+        final long chunk =
+                ChunkPos.pack(
+                        SectionPos.blockToSectionCoord(block.getX()),
+                        SectionPos.blockToSectionCoord(block.getZ()));
         if (this.hasPosition(pos)) {
             this.positionsByChunk.computeIfAbsent(chunk, ignored -> new LongOpenHashSet()).add(pos);
         } else {
@@ -493,7 +501,9 @@ public class DungeonLockSaveData extends SavedData {
      * lives.
      */
     public void addGuardedRoom(
-            final BoundingBox box, final long door, final List<Long> rewardChests) {
+            final @NotNull BoundingBox box,
+            final long door,
+            final @NotNull List<Long> rewardChests) {
         final long key = roomKey(box);
         if (this.rooms.containsKey(key) || this.completedRooms.contains(key)) {
             return;
@@ -517,11 +527,11 @@ public class DungeonLockSaveData extends SavedData {
      * asks for the wave.
      */
     public void addPuzzleRoom(
-            final BoundingBox box,
+            final @NotNull BoundingBox box,
             final long chest,
             final int tier,
-            final String theme,
-            final Optional<Long> submit) {
+            final @NotNull String theme,
+            final @NotNull Optional<Long> submit) {
         final long key = roomKey(box);
         if (this.rooms.containsKey(key)) {
             return;
@@ -543,9 +553,9 @@ public class DungeonLockSaveData extends SavedData {
      * Every protected room that has a puzzle chest, as the wrong-answer tick sees it: its box, its
      * reward chest, its tier, its theme and its submit button.
      */
-    public List<PuzzleRoom> puzzleRooms() {
+    public @NotNull List<PuzzleRoom> puzzleRooms() {
         final List<PuzzleRoom> found = new ArrayList<>();
-        for (Room room : this.rooms.values()) {
+        for (final Room room : this.rooms.values()) {
             room.puzzleChest()
                     .ifPresent(
                             chest ->
@@ -565,8 +575,8 @@ public class DungeonLockSaveData extends SavedData {
      * placed piece by piece can be recorded more than once, and only the record that holds the
      * button names it.
      */
-    public Optional<Long> submitFor(final long chest) {
-        for (Room room : this.rooms.values()) {
+    public @NotNull Optional<Long> submitFor(final long chest) {
+        for (final Room room : this.rooms.values()) {
             if (room.puzzleChest().filter(candidate -> candidate == chest).isPresent()
                     && room.submit().isPresent()) {
                 return room.submit();
@@ -613,14 +623,14 @@ public class DungeonLockSaveData extends SavedData {
         }
     }
 
-    private List<WaveRecord> waveRecords() {
+    private @NotNull List<WaveRecord> waveRecords() {
         final List<WaveRecord> records = new ArrayList<>();
         this.waveCooldowns.forEach(
                 (long chest, long time) -> records.add(new WaveRecord(chest, time)));
         return records;
     }
 
-    public boolean isRoomCompleted(final BoundingBox box) {
+    public boolean isRoomCompleted(final @NotNull BoundingBox box) {
         return this.completedRooms.contains(roomKey(box));
     }
 
@@ -629,8 +639,8 @@ public class DungeonLockSaveData extends SavedData {
      * must stand in to hear its puzzle's fanfare. Read before the chest's lock is released, which
      * stops the room being protected and drops its record.
      */
-    public Optional<BoundingBox> puzzleRoomBox(final long chest) {
-        for (Room room : this.rooms.values()) {
+    public @NotNull Optional<BoundingBox> puzzleRoomBox(final long chest) {
+        for (final Room room : this.rooms.values()) {
             if (room.puzzleChest().filter(candidate -> candidate == chest).isPresent()) {
                 return Optional.of(room.box());
             }
@@ -643,8 +653,8 @@ public class DungeonLockSaveData extends SavedData {
      * reward chests unlock. Returns the reward chests released, or an empty list when no living
      * encounter holds that point.
      */
-    public List<Long> endEncounter(final BlockPos home) {
-        for (Room room : this.roomsAt(home)) {
+    public @NotNull List<Long> endEncounter(final @NotNull BlockPos home) {
+        for (final Room room : this.roomsAt(home)) {
             if (room.guardianAlive() && room.box().isInside(home)) {
                 final long key = roomKey(room.box());
                 this.putRoom(
@@ -677,8 +687,8 @@ public class DungeonLockSaveData extends SavedData {
      * The box of the guarded room holding {@code pos} while its guardian lives, or empty. The box
      * is the room's interior, which a boss room's boss bar scans for its viewers.
      */
-    public Optional<BoundingBox> roomBoxAt(final BlockPos pos) {
-        for (Room room : this.roomsAt(pos)) {
+    public @NotNull Optional<BoundingBox> roomBoxAt(final @NotNull BlockPos pos) {
+        for (final Room room : this.roomsAt(pos)) {
             if (room.guardianAlive() && room.box().isInside(pos)) {
                 return Optional.of(room.box());
             }
@@ -691,8 +701,8 @@ public class DungeonLockSaveData extends SavedData {
      * hold {@code from} (a piston or a fluid source moving something inside one room is that room's
      * own business).
      */
-    public boolean isProtectedFrom(final BlockPos pos, final BlockPos from) {
-        for (Room room : this.roomsAt(pos)) {
+    public boolean isProtectedFrom(final @NotNull BlockPos pos, final @Nullable BlockPos from) {
+        for (final Room room : this.roomsAt(pos)) {
             if (room.box().isInside(pos)
                     && (from == null || !room.box().isInside(from))
                     && this.isProtected(room)) {
@@ -706,13 +716,16 @@ public class DungeonLockSaveData extends SavedData {
         return !this.rooms.isEmpty();
     }
 
-    private List<Room> roomsAt(final BlockPos pos) {
+    private @NotNull List<Room> roomsAt(final @NotNull BlockPos pos) {
         final List<Room> found =
-                this.roomsByChunk.get(ChunkPos.pack(pos.getX() >> 4, pos.getZ() >> 4));
+                this.roomsByChunk.get(
+                        ChunkPos.pack(
+                                SectionPos.blockToSectionCoord(pos.getX()),
+                                SectionPos.blockToSectionCoord(pos.getZ())));
         return found == null ? List.of() : found;
     }
 
-    private boolean isProtected(final Room room) {
+    private boolean isProtected(final @NotNull Room room) {
         return room.guardianAlive()
                 || room.door()
                         .filter(door -> this.lockedDoors.containsKey(door.longValue()))
@@ -724,7 +737,7 @@ public class DungeonLockSaveData extends SavedData {
 
     private void pruneRooms() {
         final List<Room> released = new ArrayList<>();
-        for (Room room : this.rooms.values()) {
+        for (final Room room : this.rooms.values()) {
             if (!this.isProtected(room)) {
                 released.add(room);
             }
@@ -732,7 +745,7 @@ public class DungeonLockSaveData extends SavedData {
         released.forEach(this::removeRoom);
     }
 
-    private void putRoom(final Room room) {
+    private void putRoom(final @NotNull Room room) {
         final long key = roomKey(room.box());
         final Room previous = this.rooms.put(key, room);
         if (previous != null) {
@@ -746,7 +759,7 @@ public class DungeonLockSaveData extends SavedData {
                                 .add(room));
     }
 
-    private void removeRoom(final Room room) {
+    private void removeRoom(final @NotNull Room room) {
         this.rooms.remove(roomKey(room.box()));
         room.puzzleChest()
                 .ifPresent(
@@ -766,30 +779,35 @@ public class DungeonLockSaveData extends SavedData {
         this.setDirty();
     }
 
-    private static void forEachChunk(final BoundingBox box, final LongConsumer action) {
-        for (int x = box.minX() >> 4; x <= box.maxX() >> 4; x++) {
-            for (int z = box.minZ() >> 4; z <= box.maxZ() >> 4; z++) {
+    private static void forEachChunk(
+            final @NotNull BoundingBox box, final @NotNull LongConsumer action) {
+        for (int x = SectionPos.blockToSectionCoord(box.minX());
+                x <= SectionPos.blockToSectionCoord(box.maxX());
+                x++) {
+            for (int z = SectionPos.blockToSectionCoord(box.minZ());
+                    z <= SectionPos.blockToSectionCoord(box.maxZ());
+                    z++) {
                 action.accept(ChunkPos.pack(x, z));
             }
         }
     }
 
-    private static long roomKey(final BoundingBox box) {
+    private static long roomKey(final @NotNull BoundingBox box) {
         return BlockPos.asLong(box.minX(), box.minY(), box.minZ());
     }
 
     // ---- Boss keys
 
-    public Optional<BossKey> bossKey(final long door) {
+    public @NotNull Optional<BossKey> bossKey(final long door) {
         return Optional.ofNullable(this.bossKeys.get(door));
     }
 
-    public List<BossKey> bossKeys() {
+    public @NotNull List<BossKey> bossKeys() {
         return List.copyOf(this.bossKeys.values());
     }
 
     /** The boss-key record whose current key carries {@code id}. */
-    public Optional<BossKey> bossKeyById(final UUID id) {
+    public @NotNull Optional<BossKey> bossKeyById(final @NotNull UUID id) {
         return this.bossKeys.values().stream()
                 .filter(record -> record.keyId().equals(Optional.of(id)))
                 .findFirst();
@@ -810,7 +828,7 @@ public class DungeonLockSaveData extends SavedData {
      * Gives the boss door at {@code door} a key from {@code vault} with a new id, retiring any
      * earlier one.
      */
-    public UUID issueBossKey(final long door, final long vault) {
+    public @NotNull UUID issueBossKey(final long door, final long vault) {
         final UUID id = UUID.randomUUID();
         this.bossKeys.put(door, new BossKey(door, vault, Optional.of(id)));
         this.setDirty();
@@ -823,10 +841,10 @@ public class DungeonLockSaveData extends SavedData {
      * Drops every record inside {@code box}: locks, key sources, puzzle and encounter chests, rooms
      * and boss keys.
      */
-    public void forget(final BoundingBox box) {
+    public void forget(final @NotNull BoundingBox box) {
         final LongPredicate inside = pos -> box.isInside(BlockPos.of(pos));
         final LongOpenHashSet removed = new LongOpenHashSet();
-        for (LongSet positions : this.positionsByChunk.values()) {
+        for (final LongSet positions : this.positionsByChunk.values()) {
             positions.forEach(
                     (long pos) -> {
                         if (inside.test(pos)) {
@@ -853,27 +871,27 @@ public class DungeonLockSaveData extends SavedData {
         }
     }
 
-    private List<LockedDoor> lockedDoors() {
+    private @NotNull List<LockedDoor> lockedDoors() {
         return this.lockedDoors.long2ObjectEntrySet().stream()
                 .map(entry -> new LockedDoor(entry.getLongKey(), entry.getValue()))
                 .toList();
     }
 
-    private record LockedDoor(long pos, EnumDungeonKeyType key) {}
+    private record LockedDoor(long pos, @NotNull EnumDungeonKeyType key) {}
 
     /**
      * A protected room: a guarded room has a door (and reward chests until its guardian is gone), a
      * puzzle room has its reward chest.
      */
     private record Room(
-            BoundingBox box,
-            Optional<Long> door,
-            Optional<Long> puzzleChest,
-            List<Long> rewardChests,
+            @NotNull BoundingBox box,
+            @NotNull Optional<Long> door,
+            @NotNull Optional<Long> puzzleChest,
+            @NotNull List<Long> rewardChests,
             boolean guardianAlive,
             int puzzleTier,
-            String puzzleTheme,
-            Optional<Long> submit) {}
+            @NotNull String puzzleTheme,
+            @NotNull Optional<Long> submit) {}
 
     /** One puzzle room's wrong-answer cooldown record, as saved. */
     private record WaveRecord(long chest, long time) {}
@@ -883,12 +901,16 @@ public class DungeonLockSaveData extends SavedData {
      * the submit button the room placed, if any.
      */
     public record PuzzleRoom(
-            BoundingBox box, long chest, int tier, String theme, Optional<Long> submit) {}
+            @NotNull BoundingBox box,
+            long chest,
+            int tier,
+            @NotNull String theme,
+            @NotNull Optional<Long> submit) {}
 
     /**
      * The boss door at {@code door} opens only for the key carrying {@code keyId}; the vault chest
      * at {@code vault} gets a fresh key when that one is destroyed. An empty id means the vault has
      * not been placed yet.
      */
-    public record BossKey(long door, long vault, Optional<UUID> keyId) {}
+    public record BossKey(long door, long vault, @NotNull Optional<UUID> keyId) {}
 }

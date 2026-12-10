@@ -8,6 +8,8 @@ import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Reads the theme and tier specs from the mod jar. A development checkout can set the {@value
@@ -15,21 +17,23 @@ import java.nio.file.Path;
  * common/src/main/resources/procedural_dungeon/} folder above the working directory instead, so
  * spec edits apply without rebuilding the jar.
  */
-public final class DungeonSpecLoader {
-    public static final String SOURCE_SPECS_PROPERTY = "procedural_dungeon.source_specs";
+public enum DungeonSpecLoader {
+    ;
 
-    private static final Gson GSON = new Gson();
-    private static final String RESOURCE_ROOT = "/procedural_dungeon/";
-    private static final Path SOURCE_ROOT = Path.of("common/src/main/resources/procedural_dungeon");
+    public static final @NotNull String SOURCE_SPECS_PROPERTY = "procedural_dungeon.source_specs";
 
-    private DungeonSpecLoader() {}
+    private static final @NotNull Gson GSON = new Gson();
+    private static final @NotNull String RESOURCE_ROOT = "/procedural_dungeon/";
+    private static final @NotNull Path SOURCE_ROOT =
+            Path.of("common/src/main/resources/procedural_dungeon");
 
-    static JsonObject load(final String fileName) {
+    static @NotNull JsonObject load(final @NotNull String fileName) {
         return load(fileName, Path.of("").toAbsolutePath());
     }
 
     /** Loads {@code fileName} as a server started in {@code workingDirectory} would. */
-    public static JsonObject load(final String fileName, final Path workingDirectory) {
+    public static @NotNull JsonObject load(
+            final @NotNull String fileName, final @NotNull Path workingDirectory) {
         final Path specPath =
                 Boolean.getBoolean(SOURCE_SPECS_PROPERTY)
                         ? resolveSourcePath(fileName, workingDirectory)
@@ -57,7 +61,8 @@ public final class DungeonSpecLoader {
         }
     }
 
-    private static Path resolveSourcePath(final String fileName, final Path workingDirectory) {
+    private static @Nullable Path resolveSourcePath(
+            final @NotNull String fileName, final @NotNull Path workingDirectory) {
         Path currentDirectory = workingDirectory.toAbsolutePath();
         while (currentDirectory != null) {
             final Path specPath = currentDirectory.resolve(SOURCE_ROOT).resolve(fileName);

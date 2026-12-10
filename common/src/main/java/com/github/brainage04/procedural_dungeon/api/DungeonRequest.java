@@ -1,5 +1,7 @@
 package com.github.brainage04.procedural_dungeon.api;
 
+import org.jetbrains.annotations.NotNull;
+
 /**
  * What to plan. The layout depends only on these values, never on where the dungeon is built.
  *
@@ -27,10 +29,10 @@ package com.github.brainage04.procedural_dungeon.api;
  *     ProceduralDungeonApi#MAX_DEPTH}.
  */
 public record DungeonRequest(
-        String theme, int tier, int depth, long seed, boolean surfaceEntrance, int rooms) {
+        @NotNull String theme, int tier, int depth, long seed, boolean surfaceEntrance, int rooms) {
     /** A request without a room target: the layout grows until {@code depth}. */
     public DungeonRequest(
-            final String theme,
+            final @NotNull String theme,
             final int tier,
             final int depth,
             final long seed,

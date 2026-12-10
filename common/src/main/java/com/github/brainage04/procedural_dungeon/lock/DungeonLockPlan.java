@@ -13,9 +13,11 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import org.jetbrains.annotations.NotNull;
 
 /**
  * Lock layout of one compiled dungeon.
@@ -28,15 +30,15 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
  *     lives, and holding reward chests that open only once the guardian is gone
  */
 public record DungeonLockPlan(
-        List<Long> lockedChests,
-        List<KeySource> keySources,
-        List<Door> doors,
-        List<GuardedRoom> rooms) {
-    public static final DungeonLockPlan EMPTY =
+        @NotNull List<Long> lockedChests,
+        @NotNull List<KeySource> keySources,
+        @NotNull List<Door> doors,
+        @NotNull List<GuardedRoom> rooms) {
+    public static final @NotNull DungeonLockPlan EMPTY =
             new DungeonLockPlan(List.of(), List.of(), List.of(), List.of());
-    private static final String BOSS_KEY_VAULT_LOOT = "boss_key_vault/";
+    private static final @NotNull String BOSS_KEY_VAULT_LOOT = "boss_key_vault/";
 
-    public static final Codec<KeySource> KEY_SOURCE_CODEC =
+    public static final @NotNull Codec<KeySource> KEY_SOURCE_CODEC =
             RecordCodecBuilder.create(
                     instance ->
                             instance.group(
@@ -46,7 +48,7 @@ public record DungeonLockPlan(
                                                     .forGetter(KeySource::lootTable))
                                     .apply(instance, KeySource::new));
 
-    public static final Codec<Door> DOOR_CODEC =
+    public static final @NotNull Codec<Door> DOOR_CODEC =
             RecordCodecBuilder.create(
                     instance ->
                             instance.group(
@@ -56,7 +58,7 @@ public record DungeonLockPlan(
                                                     .forGetter(Door::lock))
                                     .apply(instance, Door::new));
 
-    public static final Codec<GuardedRoom> ROOM_CODEC =
+    public static final @NotNull Codec<GuardedRoom> ROOM_CODEC =
             RecordCodecBuilder.create(
                     instance ->
                             instance.group(
@@ -70,7 +72,7 @@ public record DungeonLockPlan(
                                                     .forGetter(GuardedRoom::rewardChests))
                                     .apply(instance, GuardedRoom::new));
 
-    public static final Codec<DungeonLockPlan> CODEC =
+    public static final @NotNull Codec<DungeonLockPlan> CODEC =
             RecordCodecBuilder.create(
                     instance ->
                             instance.group(
@@ -106,7 +108,7 @@ public record DungeonLockPlan(
                 && this.rooms.isEmpty();
     }
 
-    public long lockedDoorCount(final EnumDungeonKeyType type) {
+    public long lockedDoorCount(final @NotNull EnumDungeonKeyType type) {
         return this.doors.stream().filter(door -> door.lock().equals(Optional.of(type))).count();
     }
 
@@ -114,7 +116,7 @@ public record DungeonLockPlan(
      * This plan shifted by ({@code dx}, {@code dy}, {@code dz}), for a plan compiled at one origin
      * and built at another.
      */
-    public DungeonLockPlan moved(final int dx, final int dy, final int dz) {
+    public @NotNull DungeonLockPlan moved(final int dx, final int dy, final int dz) {
         return new DungeonLockPlan(
                 this.lockedChests.stream().map(pos -> offset(pos, dx, dy, dz)).toList(),
                 this.keySources.stream()
@@ -144,14 +146,14 @@ public record DungeonLockPlan(
     }
 
     /** The boss door's lower half, if this plan locks one with the boss key. */
-    public Optional<Long> bossDoor() {
+    public @NotNull Optional<Long> bossDoor() {
         return this.doors.stream()
                 .filter(door -> door.lock().equals(Optional.of(EnumDungeonKeyType.BOSS)))
                 .map(Door::pos)
                 .findFirst();
     }
 
-    public static boolean isBossKeyVault(final KeySource source) {
+    public static boolean isBossKeyVault(final @NotNull KeySource source) {
         return source.lootTable().getNamespace().equals(ProceduralDungeon.MOD_ID)
                 && source.lootTable().getPath().startsWith(BOSS_KEY_VAULT_LOOT);
     }
@@ -161,10 +163,15 @@ public record DungeonLockPlan(
      * plan once per piece (or per piece and chunk), so scanning the whole plan each time would cost
      * pieces × entries.
      */
-    public void forEachInChunks(final BoundingBox box, final Consumer<IEntry> visitor) {
+    public void forEachInChunks(
+            final @NotNull BoundingBox box, final @NotNull Consumer<IEntry> visitor) {
         final Long2ObjectMap<List<IEntry>> index = CHUNK_INDEX.getUnchecked(this);
-        for (int x = box.minX() >> 4; x <= box.maxX() >> 4; x++) {
-            for (int z = box.minZ() >> 4; z <= box.maxZ() >> 4; z++) {
+        for (int x = SectionPos.blockToSectionCoord(box.minX());
+                x <= SectionPos.blockToSectionCoord(box.maxX());
+                x++) {
+            for (int z = SectionPos.blockToSectionCoord(box.minZ());
+                    z <= SectionPos.blockToSectionCoord(box.maxZ());
+                    z++) {
                 final List<IEntry> entries = index.get(ChunkPos.pack(x, z));
                 if (entries != null) {
                     entries.forEach(visitor);
@@ -176,26 +183,32 @@ public record DungeonLockPlan(
     // Records cannot hold derived state, so the index lives beside the plan. Weak keys compare by
     // identity, so a lookup
     // never hashes the plan's lists.
-    private static final LoadingCache<DungeonLockPlan, Long2ObjectMap<List<IEntry>>> CHUNK_INDEX =
-            CacheBuilder.newBuilder()
-                    .weakKeys()
-                    .build(CacheLoader.from(DungeonLockPlan::buildChunkIndex));
+    private static final @NotNull LoadingCache<DungeonLockPlan, Long2ObjectMap<List<IEntry>>>
+            CHUNK_INDEX =
+                    CacheBuilder.newBuilder()
+                            .weakKeys()
+                            .build(CacheLoader.from(DungeonLockPlan::buildChunkIndex));
 
-    private static Long2ObjectMap<List<IEntry>> buildChunkIndex(final DungeonLockPlan plan) {
+    private static @NotNull Long2ObjectMap<List<IEntry>> buildChunkIndex(
+            final @NotNull DungeonLockPlan plan) {
         final Long2ObjectMap<List<IEntry>> index = new Long2ObjectOpenHashMap<>();
-        for (long chest : plan.lockedChests) {
+        for (final long chest : plan.lockedChests) {
             addToChunk(index, chest, new LockedChest(chest));
         }
-        for (KeySource source : plan.keySources) {
+        for (final KeySource source : plan.keySources) {
             addToChunk(index, source.pos(), source);
         }
-        for (Door door : plan.doors) {
+        for (final Door door : plan.doors) {
             addToChunk(index, door.pos(), door);
         }
-        for (GuardedRoom room : plan.rooms) {
+        for (final GuardedRoom room : plan.rooms) {
             final BoundingBox box = room.box();
-            for (int x = box.minX() >> 4; x <= box.maxX() >> 4; x++) {
-                for (int z = box.minZ() >> 4; z <= box.maxZ() >> 4; z++) {
+            for (int x = SectionPos.blockToSectionCoord(box.minX());
+                    x <= SectionPos.blockToSectionCoord(box.maxX());
+                    x++) {
+                for (int z = SectionPos.blockToSectionCoord(box.minZ());
+                        z <= SectionPos.blockToSectionCoord(box.maxZ());
+                        z++) {
                     index.computeIfAbsent(ChunkPos.pack(x, z), key -> new ArrayList<>()).add(room);
                 }
             }
@@ -204,10 +217,15 @@ public record DungeonLockPlan(
     }
 
     private static void addToChunk(
-            final Long2ObjectMap<List<IEntry>> index, final long packedPos, final IEntry entry) {
+            final @NotNull Long2ObjectMap<List<IEntry>> index,
+            final long packedPos,
+            final @NotNull IEntry entry) {
         final BlockPos pos = BlockPos.of(packedPos);
         index.computeIfAbsent(
-                        ChunkPos.pack(pos.getX() >> 4, pos.getZ() >> 4), key -> new ArrayList<>())
+                        ChunkPos.pack(
+                                SectionPos.blockToSectionCoord(pos.getX()),
+                                SectionPos.blockToSectionCoord(pos.getZ())),
+                        key -> new ArrayList<>())
                 .add(entry);
     }
 
@@ -216,9 +234,9 @@ public record DungeonLockPlan(
 
     public record LockedChest(long pos) implements IEntry {}
 
-    public record KeySource(long pos, Identifier lootTable) implements IEntry {}
+    public record KeySource(long pos, @NotNull Identifier lootTable) implements IEntry {}
 
-    public record Door(long pos, Optional<EnumDungeonKeyType> lock) implements IEntry {}
+    public record Door(long pos, @NotNull Optional<EnumDungeonKeyType> lock) implements IEntry {}
 
     /**
      * A boss or miniboss room.
@@ -227,7 +245,7 @@ public record DungeonLockPlan(
      * @param door the lower half of the room's door
      * @param rewardChests chests inside the room, locked until the room's guardian is gone
      */
-    public record GuardedRoom(BoundingBox box, long door, List<Long> rewardChests)
+    public record GuardedRoom(@NotNull BoundingBox box, long door, @NotNull List<Long> rewardChests)
             implements IEntry {
         public GuardedRoom {
             rewardChests = List.copyOf(rewardChests);

@@ -15,6 +15,8 @@ import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.level.BaseSpawner;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.SpawnData;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -27,7 +29,7 @@ import org.spongepowered.asm.mixin.injection.At;
  */
 @Mixin(BaseSpawner.class)
 public class BaseSpawnerFinalizeMixin {
-    @Shadow private SpawnData nextSpawnData;
+    @Shadow private @Nullable SpawnData nextSpawnData;
 
     @WrapOperation(
             method = "serverTick",
@@ -36,14 +38,14 @@ public class BaseSpawnerFinalizeMixin {
                             value = "INVOKE",
                             target =
                                     "Lnet/minecraft/world/entity/Mob;finalizeSpawn(Lnet/minecraft/world/level/ServerLevelAccessor;Lnet/minecraft/world/DifficultyInstance;Lnet/minecraft/world/entity/EntitySpawnReason;Lnet/minecraft/world/entity/SpawnGroupData;)Lnet/minecraft/world/entity/SpawnGroupData;"))
-    private SpawnGroupData proceduralDungeon$tierDifficulty(
-            final Mob mob,
-            final ServerLevelAccessor level,
-            final DifficultyInstance difficulty,
-            final EntitySpawnReason reason,
-            final SpawnGroupData groupData,
-            final Operation<SpawnGroupData> original,
-            @Local(argsOnly = true) final BlockPos spawner) {
+    private @Nullable SpawnGroupData serverTick$tierDifficulty(
+            final @NotNull Mob mob,
+            final @NotNull ServerLevelAccessor level,
+            final @NotNull DifficultyInstance difficulty,
+            final @NotNull EntitySpawnReason reason,
+            final @Nullable SpawnGroupData groupData,
+            final @NotNull Operation<SpawnGroupData> original,
+            @Local(argsOnly = true) final @NotNull BlockPos spawner) {
         final int tier = DungeonSpawnerCaps.dungeonTier(this.nextSpawnData);
         final EnumDungeonTheme theme = DungeonSpawners.spawnerTheme(this.nextSpawnData);
         final DifficultyInstance tierDifficulty = DungeonSpawners.difficultyFor(difficulty, tier);

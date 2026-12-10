@@ -30,16 +30,21 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 import net.minecraft.world.level.levelgen.structure.structures.JigsawStructure;
 import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSettings;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
-public class GenerateDungeonCommand {
+public enum GenerateDungeonCommand {
+    ;
+
     public static int execute(
-            final CommandSourceStack source,
-            final Identifier themeId,
+            final @NotNull CommandSourceStack source,
+            final @NotNull Identifier themeId,
             final int tierNumber,
             final int depth)
             throws CommandSyntaxException {
@@ -91,12 +96,12 @@ public class GenerateDungeonCommand {
     }
 
     private static void schedule(
-            final CommandSourceStack source,
-            final ServerLevel level,
-            final String key,
-            final BlockPos pos,
-            final ChunkPos chunkPos,
-            final StagedDungeonLayout layout) {
+            final @NotNull CommandSourceStack source,
+            final @NotNull ServerLevel level,
+            final @NotNull String key,
+            final @NotNull BlockPos pos,
+            final @NotNull ChunkPos chunkPos,
+            final @NotNull StagedDungeonLayout layout) {
         final StagedDungeonGenerationManager.EnqueueResult result =
                 StagedDungeonGenerationManager.enqueue(
                         level,
@@ -133,12 +138,12 @@ public class GenerateDungeonCommand {
      * Compiles the layout {@code /generatedungeon} would place from {@code pos}, without an
      * entrance, on the calling thread.
      */
-    public static Optional<StagedDungeonLayout> compileLayout(
-            final ServerLevel level,
-            final EnumDungeonTheme theme,
-            final EnumDungeonTier tier,
+    public static @NotNull Optional<StagedDungeonLayout> compileLayout(
+            final @NotNull ServerLevel level,
+            final @NotNull EnumDungeonTheme theme,
+            final @NotNull EnumDungeonTier tier,
             final int depth,
-            final BlockPos pos) {
+            final @NotNull BlockPos pos) {
         return StagedDungeonLayoutCompiler.compile(
                 generationContext(level, pos),
                 startPool(level, theme, tier),
@@ -150,8 +155,10 @@ public class GenerateDungeonCommand {
                 LiquidSettings.IGNORE_WATERLOGGING);
     }
 
-    private static Holder<StructureTemplatePool> startPool(
-            final ServerLevel level, final EnumDungeonTheme theme, final EnumDungeonTier tier) {
+    private static @NotNull Holder<StructureTemplatePool> startPool(
+            final @NotNull ServerLevel level,
+            final @NotNull EnumDungeonTheme theme,
+            final @NotNull EnumDungeonTier tier) {
         final ResourceKey<StructureTemplatePool> poolKey =
                 RegistryKeyUtils.create(
                         Registries.TEMPLATE_POOL,
@@ -162,9 +169,9 @@ public class GenerateDungeonCommand {
     /**
      * The context the command compiles in: the level's seed and the start chunk give the random.
      */
-    private static Structure.GenerationContext generationContext(
-            final ServerLevel level, final BlockPos pos) {
-        final var chunkGenerator = level.getChunkSource().getGenerator();
+    private static Structure.@NotNull GenerationContext generationContext(
+            final @NotNull ServerLevel level, final @NotNull BlockPos pos) {
+        final ChunkGenerator chunkGenerator = level.getChunkSource().getGenerator();
         return new Structure.GenerationContext(
                 level.registryAccess(),
                 chunkGenerator,
@@ -180,7 +187,7 @@ public class GenerateDungeonCommand {
                 ignored -> true);
     }
 
-    public static void initialize(final CommandDispatcher<CommandSourceStack> dispatcher) {
+    public static void initialize(final @NotNull CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
                 literal("generatedungeon")
                         .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
@@ -190,14 +197,20 @@ public class GenerateDungeonCommand {
                                                 SuggestionProviders.cast(
                                                         ModSuggestionProviders.DUNGEON_THEMES))
                                         .then(
-                                                argument("tier", IntegerArgumentType.integer(1, 5))
+                                                argument(
+                                                                "tier",
+                                                                IntegerArgumentType.integer(
+                                                                        1,
+                                                                        EnumDungeonTier.values()
+                                                                                .length))
                                                         .then(
                                                                 argument(
                                                                                 "depth",
                                                                                 IntegerArgumentType
                                                                                         .integer(
                                                                                                 1,
-                                                                                                20))
+                                                                                                JigsawStructure
+                                                                                                        .MAX_DEPTH))
                                                                         .executes(
                                                                                 context ->
                                                                                         execute(
@@ -221,7 +234,7 @@ public class GenerateDungeonCommand {
                         .executes(context -> status(context.getSource())));
     }
 
-    private static int status(final CommandSourceStack source) {
+    private static int status(final @NotNull CommandSourceStack source) {
         final StagedDungeonGenerationManager.Status status =
                 StagedDungeonGenerationManager.status(source.getLevel());
         source.sendSuccess(
@@ -236,8 +249,8 @@ public class GenerateDungeonCommand {
         return status.pendingPieces();
     }
 
-    static EnumDungeonTheme getTheme(final Identifier id) {
-        for (EnumDungeonTheme theme : EnumDungeonTheme.values()) {
+    static @Nullable EnumDungeonTheme getTheme(final @NotNull Identifier id) {
+        for (final EnumDungeonTheme theme : EnumDungeonTheme.values()) {
             if (theme.getId().equals(id)
                     || theme.getSerializedName().equals(id.getPath())
                     || theme.name().equalsIgnoreCase(id.getPath())) {
@@ -248,8 +261,8 @@ public class GenerateDungeonCommand {
         return null;
     }
 
-    static EnumDungeonTier getTier(final int tierNumber) {
-        for (EnumDungeonTier tier : EnumDungeonTier.values()) {
+    static @NotNull EnumDungeonTier getTier(final int tierNumber) {
+        for (final EnumDungeonTier tier : EnumDungeonTier.values()) {
             if (tier.tier == tierNumber) {
                 return tier;
             }

@@ -36,14 +36,22 @@ import net.minecraft.world.level.storage.loot.functions.SetPotionFunction;
 import net.minecraft.world.level.storage.loot.providers.number.floats.ContextFloatProviders;
 import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProvider;
 import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProviders;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
-public class LootTableUtils {
-    public static LootTable.Builder addEnchantedItemPool(
-            final LootTable.Builder input,
-            final Item item,
-            final TagKey<Enchantment> options,
+public enum LootTableUtils {
+    ;
+
+    private static final float WEIGHT_SCALE = 1000.0F;
+    private static final int RANDOM_BOOK_ENCHANT_LEVELS_PER_TIER = 10;
+    private static final int CHANCE_WEIGHT_PRECISION = 10_000;
+
+    public static LootTable.@NotNull Builder addEnchantedItemPool(
+            final LootTable.@NotNull Builder input,
+            final @NotNull Item item,
+            final @NotNull TagKey<Enchantment> options,
             final int levels,
-            final CompletableFuture<HolderLookup.Provider> registryLookup) {
+            final @NotNull CompletableFuture<HolderLookup.Provider> registryLookup) {
         return addWeightedEnchantedItemPool(
                 input,
                 new WeightedItem[] {new WeightedItem(item, 1)},
@@ -52,12 +60,12 @@ public class LootTableUtils {
                 registryLookup);
     }
 
-    public static LootTable.Builder addWeightedEnchantedItemPool(
-            final LootTable.Builder input,
-            final WeightedItem[] items,
-            final TagKey<Enchantment> options,
+    public static LootTable.@NotNull Builder addWeightedEnchantedItemPool(
+            final LootTable.@NotNull Builder input,
+            final @NotNull WeightedItem[] items,
+            final @NotNull TagKey<Enchantment> options,
             final int levels,
-            final CompletableFuture<HolderLookup.Provider> registryLookup) {
+            final @NotNull CompletableFuture<HolderLookup.Provider> registryLookup) {
         final WeightedEnchantedItem[] enchantedItems = new WeightedEnchantedItem[items.length];
         for (int i = 0; i < items.length; i++) {
             enchantedItems[i] = new WeightedEnchantedItem(items[i].item, items[i].weight, options);
@@ -65,13 +73,13 @@ public class LootTableUtils {
         return addWeightedEnchantedItemPool(input, enchantedItems, levels, 1, 1, registryLookup);
     }
 
-    public static LootTable.Builder addWeightedEnchantedItemPool(
-            final LootTable.Builder input,
-            final WeightedEnchantedItem[] items,
+    public static LootTable.@NotNull Builder addWeightedEnchantedItemPool(
+            final LootTable.@NotNull Builder input,
+            final @NotNull WeightedEnchantedItem[] items,
             final int levels,
             final int minRolls,
             final int maxRolls,
-            final CompletableFuture<HolderLookup.Provider> registryLookup) {
+            final @NotNull CompletableFuture<HolderLookup.Provider> registryLookup) {
         final HolderLookup.Provider registries;
         try {
             registries = registryLookup.get();
@@ -89,7 +97,7 @@ public class LootTableUtils {
                                 minRolls == maxRolls
                                         ? ContextIntProviders.exactly(minRolls)
                                         : ContextIntProviders.between(minRolls, maxRolls));
-        for (WeightedEnchantedItem item : items) {
+        for (final WeightedEnchantedItem item : items) {
             final HolderSet<Enchantment> options;
             try {
                 options =
@@ -117,23 +125,23 @@ public class LootTableUtils {
         return input.withPool(builder);
     }
 
-    public static LootTable.Builder addDistinctWeightedEnchantedItemPool(
-            final LootTable.Builder input,
-            final WeightedEnchantedItem[] items,
+    public static LootTable.@NotNull Builder addDistinctWeightedEnchantedItemPool(
+            final LootTable.@NotNull Builder input,
+            final @NotNull WeightedEnchantedItem[] items,
             final int levels,
-            final CompletableFuture<HolderLookup.Provider> registryLookup) {
+            final @NotNull CompletableFuture<HolderLookup.Provider> registryLookup) {
         final List<WeightedEnchantedItem[]> itemGroups = new ArrayList<>();
-        for (WeightedEnchantedItem item : items) {
+        for (final WeightedEnchantedItem item : items) {
             itemGroups.add(new WeightedEnchantedItem[] {item});
         }
         return addDistinctWeightedEnchantedItemGroups(input, itemGroups, levels, registryLookup);
     }
 
-    public static LootTable.Builder addDistinctWeightedEnchantedItemGroups(
-            final LootTable.Builder input,
-            final List<WeightedEnchantedItem[]> itemGroups,
+    public static LootTable.@NotNull Builder addDistinctWeightedEnchantedItemGroups(
+            final LootTable.@NotNull Builder input,
+            final @NotNull List<WeightedEnchantedItem[]> itemGroups,
             final int levels,
-            final CompletableFuture<HolderLookup.Provider> registryLookup) {
+            final @NotNull CompletableFuture<HolderLookup.Provider> registryLookup) {
         final HolderLookup.Provider registries;
         try {
             registries = registryLookup.get();
@@ -151,15 +159,15 @@ public class LootTableUtils {
         final Map<TagKey<Enchantment>, HolderSet<Enchantment>> enchantmentOptions = new HashMap<>();
         int singleWeightTotal = 0;
         int pairWeightTotal = 0;
-        for (WeightedEnchantedItem[] group : itemGroups) {
-            for (WeightedEnchantedItem item : group) {
+        for (final WeightedEnchantedItem[] group : itemGroups) {
+            for (final WeightedEnchantedItem item : group) {
                 singleWeightTotal += item.weight;
             }
         }
         for (int firstGroup = 0; firstGroup < itemGroups.size(); firstGroup++) {
             for (int secondGroup = firstGroup + 1; secondGroup < itemGroups.size(); secondGroup++) {
-                for (WeightedEnchantedItem first : itemGroups.get(firstGroup)) {
-                    for (WeightedEnchantedItem second : itemGroups.get(secondGroup)) {
+                for (final WeightedEnchantedItem first : itemGroups.get(firstGroup)) {
+                    for (final WeightedEnchantedItem second : itemGroups.get(secondGroup)) {
                         pairWeightTotal += first.weight * second.weight;
                     }
                 }
@@ -167,8 +175,8 @@ public class LootTableUtils {
         }
 
         LootPool.Builder builder = LootPool.lootPool().setRolls(ContextIntProviders.exactly(1));
-        for (WeightedEnchantedItem[] group : itemGroups) {
-            for (WeightedEnchantedItem item : group) {
+        for (final WeightedEnchantedItem[] group : itemGroups) {
+            for (final WeightedEnchantedItem item : group) {
                 final LootTable table = inlineTable(enchantmentOptions, registries, levels, item);
                 if (table == null) {
                     return input;
@@ -185,8 +193,8 @@ public class LootTableUtils {
                 for (int secondGroup = firstGroup + 1;
                         secondGroup < itemGroups.size();
                         secondGroup++) {
-                    for (WeightedEnchantedItem first : itemGroups.get(firstGroup)) {
-                        for (WeightedEnchantedItem second : itemGroups.get(secondGroup)) {
+                    for (final WeightedEnchantedItem first : itemGroups.get(firstGroup)) {
+                        for (final WeightedEnchantedItem second : itemGroups.get(secondGroup)) {
                             final LootTable table =
                                     inlineTable(
                                             enchantmentOptions, registries, levels, first, second);
@@ -213,16 +221,16 @@ public class LootTableUtils {
         if (total <= 0) {
             return 1;
         }
-        return Math.max(1, Math.round(weight * 1000.0F / total));
+        return Math.max(1, Math.round(weight * WEIGHT_SCALE / total));
     }
 
-    private static LootTable inlineTable(
-            final Map<TagKey<Enchantment>, HolderSet<Enchantment>> enchantmentOptions,
-            final HolderLookup.Provider registries,
+    private static @Nullable LootTable inlineTable(
+            final @NotNull Map<TagKey<Enchantment>, HolderSet<Enchantment>> enchantmentOptions,
+            final HolderLookup.@NotNull Provider registries,
             final int levels,
-            final WeightedEnchantedItem... items) {
+            final @NotNull WeightedEnchantedItem... items) {
         LootTable.Builder table = LootTable.lootTable();
-        for (WeightedEnchantedItem item : items) {
+        for (final WeightedEnchantedItem item : items) {
             final LootPoolEntryContainer.Builder<?> entry =
                     enchantedEntry(enchantmentOptions, registries, levels, item);
             if (entry == null) {
@@ -237,11 +245,11 @@ public class LootTableUtils {
         return table.build();
     }
 
-    private static LootPoolEntryContainer.Builder<?> enchantedEntry(
-            final Map<TagKey<Enchantment>, HolderSet<Enchantment>> enchantmentOptions,
-            final HolderLookup.Provider registries,
+    private static LootPoolEntryContainer.@Nullable Builder<?> enchantedEntry(
+            final @NotNull Map<TagKey<Enchantment>, HolderSet<Enchantment>> enchantmentOptions,
+            final HolderLookup.@NotNull Provider registries,
             final int levels,
-            final WeightedEnchantedItem item) {
+            final @NotNull WeightedEnchantedItem item) {
         final HolderSet<Enchantment> options;
         try {
             options =
@@ -262,14 +270,14 @@ public class LootTableUtils {
                                 .withOptions(options));
     }
 
-    public static LootTable.Builder addEnchantedBookPool(
-            final LootTable.Builder input,
-            final WeightedEnchantment[] enchantments,
+    public static LootTable.@NotNull Builder addEnchantedBookPool(
+            final LootTable.@NotNull Builder input,
+            final @NotNull WeightedEnchantment[] enchantments,
             final int tier,
             final int tierCount,
             final int minRolls,
             final int maxRolls,
-            final CompletableFuture<HolderLookup.Provider> registryLookup) {
+            final @NotNull CompletableFuture<HolderLookup.Provider> registryLookup) {
         final HolderLookup.Provider registries;
         final HolderLookup.RegistryLookup<Enchantment> registry;
         try {
@@ -284,7 +292,7 @@ public class LootTableUtils {
 
         LootPool.Builder builder = LootPool.lootPool().setRolls(rolls(minRolls, maxRolls));
         int curatedWeight = 0;
-        for (WeightedEnchantment enchantment : enchantments) {
+        for (final WeightedEnchantment enchantment : enchantments) {
             final Holder<Enchantment> holder =
                     registry.getOrThrow(ResourceKey.create(Registries.ENCHANTMENT, enchantment.id));
             curatedWeight += enchantment.weight;
@@ -308,24 +316,27 @@ public class LootTableUtils {
                                 .setWeight(curatedWeight)
                                 .apply(
                                         EnchantWithLevelsFunction.enchantWithLevels(
-                                                registry, ContextIntProviders.exactly(tier * 10))));
+                                                registry,
+                                                ContextIntProviders.exactly(
+                                                        tier
+                                                                * RANDOM_BOOK_ENCHANT_LEVELS_PER_TIER))));
 
         return input.withPool(builder);
     }
 
-    public static LootTable.Builder addEnchantedBookPool(
-            final LootTable.Builder input,
-            final WeightedEnchantment[] enchantments,
+    public static LootTable.@NotNull Builder addEnchantedBookPool(
+            final LootTable.@NotNull Builder input,
+            final @NotNull WeightedEnchantment[] enchantments,
             final int tier,
             final int tierCount,
             final int rolls,
-            final CompletableFuture<HolderLookup.Provider> registryLookup) {
+            final @NotNull CompletableFuture<HolderLookup.Provider> registryLookup) {
         return addEnchantedBookPool(
                 input, enchantments, tier, tierCount, rolls, rolls, registryLookup);
     }
 
     private static int bookLevel(
-            final Enchantment enchantment, final int tier, final int tierCount) {
+            final @NotNull Enchantment enchantment, final int tier, final int tierCount) {
         if (tierCount <= 1 || enchantment.getMinLevel() == enchantment.getMaxLevel()) {
             return enchantment.getMinLevel();
         }
@@ -339,14 +350,14 @@ public class LootTableUtils {
      * one level above the vanilla maximum, the rest scale with tier like {@link
      * #addEnchantedBookPool}.
      */
-    public static LootTable.Builder addExclusiveBookPool(
-            final LootTable.Builder input,
-            final List<ExclusiveBook> books,
+    public static LootTable.@NotNull Builder addExclusiveBookPool(
+            final LootTable.@NotNull Builder input,
+            final @NotNull List<ExclusiveBook> books,
             final int tier,
             final int tierCount,
             final int minRolls,
             final int maxRolls,
-            final CompletableFuture<HolderLookup.Provider> registryLookup) {
+            final @NotNull CompletableFuture<HolderLookup.Provider> registryLookup) {
         final HolderLookup.RegistryLookup<Enchantment> registry;
         try {
             registry = registryLookup.get().lookupOrThrow(Registries.ENCHANTMENT);
@@ -358,7 +369,7 @@ public class LootTableUtils {
         }
 
         LootPool.Builder builder = LootPool.lootPool().setRolls(rolls(minRolls, maxRolls));
-        for (ExclusiveBook book : books) {
+        for (final ExclusiveBook book : books) {
             final Holder<Enchantment> holder =
                     registry.getOrThrow(ResourceKey.create(Registries.ENCHANTMENT, book.id()));
             final int level =
@@ -382,18 +393,18 @@ public class LootTableUtils {
      * Picks one of {@code rewards} per roll by weight, as {@code minCount}–{@code maxCount} of its
      * item with its components.
      */
-    public static LootTable.Builder addRewardPool(
-            final LootTable.Builder input,
-            final List<Reward> rewards,
+    public static LootTable.@NotNull Builder addRewardPool(
+            final LootTable.@NotNull Builder input,
+            final @NotNull List<Reward> rewards,
             final int minCount,
             final int maxCount,
             final int minRolls,
             final int maxRolls) {
         LootPool.Builder builder = LootPool.lootPool().setRolls(rolls(minRolls, maxRolls));
-        for (Reward reward : rewards) {
+        for (final Reward reward : rewards) {
             final UniformContainerBase.Builder<?> entry =
                     LootItem.lootTableItem(reward.item()).setWeight(reward.weight());
-            for (TypedDataComponent<?> component : reward.components()) {
+            for (final TypedDataComponent<?> component : reward.components()) {
                 entry.apply(setComponent(component));
             }
             if (!reward.bonuses().isEmpty()) {
@@ -401,7 +412,7 @@ public class LootTableUtils {
                 // damage.
                 final SetAttributesFunction.Builder attributes =
                         new SetAttributesFunction.Builder(false);
-                for (Reward.AttributeBonus bonus : reward.bonuses()) {
+                for (final Reward.AttributeBonus bonus : reward.bonuses()) {
                     attributes.withModifier(
                             new SetAttributesFunction.ModifierBuilder(
                                             bonus.id(),
@@ -422,25 +433,25 @@ public class LootTableUtils {
         return input.withPool(builder);
     }
 
-    public static LootTable.Builder addWeightedPool(
-            final LootTable.Builder input,
-            final WeightedItem[] items,
+    public static LootTable.@NotNull Builder addWeightedPool(
+            final LootTable.@NotNull Builder input,
+            final @NotNull WeightedItem[] items,
             final int min,
             final int max,
             final int rolls) {
         return addWeightedPool(input, items, min, max, rolls, rolls);
     }
 
-    public static LootTable.Builder addWeightedPool(
-            final LootTable.Builder input,
-            final WeightedItem[] items,
+    public static LootTable.@NotNull Builder addWeightedPool(
+            final LootTable.@NotNull Builder input,
+            final @NotNull WeightedItem[] items,
             final int min,
             final int max,
             final int minRolls,
             final int maxRolls) {
         LootPool.Builder builder = LootPool.lootPool().setRolls(rolls(minRolls, maxRolls));
 
-        for (WeightedItem item : items) {
+        for (final WeightedItem item : items) {
             builder =
                     builder.add(
                             LootItem.lootTableItem(item.item)
@@ -453,30 +464,30 @@ public class LootTableUtils {
         return input.withPool(builder);
     }
 
-    public static LootTable.Builder addPool(
-            final LootTable.Builder input,
-            final Item[] items,
+    public static LootTable.@NotNull Builder addPool(
+            final LootTable.@NotNull Builder input,
+            final @NotNull Item[] items,
             final int min,
             final int max,
             final int rolls) {
         return addPool(input, items, min, max, rolls, rolls);
     }
 
-    private static <T> LootItemFunction.Builder setComponent(
-            final TypedDataComponent<T> component) {
+    private static <T> LootItemFunction.@NotNull Builder setComponent(
+            final @NotNull TypedDataComponent<T> component) {
         return SetComponentsFunction.setComponent(component.type(), component.value());
     }
 
-    public static LootTable.Builder addPool(
-            final LootTable.Builder input,
-            final Item[] items,
+    public static LootTable.@NotNull Builder addPool(
+            final LootTable.@NotNull Builder input,
+            final @NotNull Item[] items,
             final int min,
             final int max,
             final int minRolls,
             final int maxRolls) {
         LootPool.Builder builder = LootPool.lootPool().setRolls(rolls(minRolls, maxRolls));
 
-        for (Item item : items) {
+        for (final Item item : items) {
             builder =
                     builder.add(
                             LootItem.lootTableItem(item)
@@ -488,18 +499,18 @@ public class LootTableUtils {
         return input.withPool(builder);
     }
 
-    public static LootTable.Builder addPool(
-            final LootTable.Builder input,
-            final Item item,
+    public static LootTable.@NotNull Builder addPool(
+            final LootTable.@NotNull Builder input,
+            final @NotNull Item item,
             final int min,
             final int max,
             final int rolls) {
         return addPool(input, item, min, max, rolls, rolls);
     }
 
-    public static LootTable.Builder addPool(
-            final LootTable.Builder input,
-            final Item item,
+    public static LootTable.@NotNull Builder addPool(
+            final LootTable.@NotNull Builder input,
+            final @NotNull Item item,
             final int min,
             final int max,
             final int minRolls,
@@ -514,14 +525,13 @@ public class LootTableUtils {
                                                         ContextIntProviders.between(min, max)))));
     }
 
-    public static LootTable.Builder addChancePool(
-            final LootTable.Builder input, final Item item, final double chance) {
-        final int precision = 10000;
-        final int itemWeight = (int) Math.round(chance * precision);
+    public static LootTable.@NotNull Builder addChancePool(
+            final LootTable.@NotNull Builder input, final @NotNull Item item, final double chance) {
+        final int itemWeight = (int) Math.round(chance * CHANCE_WEIGHT_PRECISION);
         if (itemWeight <= 0) {
             return input;
         }
-        if (itemWeight >= precision) {
+        if (itemWeight >= CHANCE_WEIGHT_PRECISION) {
             return addPool(input, item, 1, 1, 1);
         }
 
@@ -529,20 +539,23 @@ public class LootTableUtils {
                 LootPool.lootPool()
                         .setRolls(ContextIntProviders.exactly(1))
                         .add(LootItem.lootTableItem(item).setWeight(itemWeight))
-                        .add(EmptyLootItem.emptyItem().setWeight(precision - itemWeight)));
+                        .add(
+                                EmptyLootItem.emptyItem()
+                                        .setWeight(CHANCE_WEIGHT_PRECISION - itemWeight)));
     }
 
-    private static Holder<ContextIntProvider> rolls(final int minRolls, final int maxRolls) {
+    private static @NotNull Holder<ContextIntProvider> rolls(
+            final int minRolls, final int maxRolls) {
         return minRolls == maxRolls
                 ? ContextIntProviders.exactly(minRolls)
                 : ContextIntProviders.between(minRolls, maxRolls);
     }
 
-    public static LootTable.Builder addPotionPool(
-            final LootTable.Builder input,
-            final Item item,
-            final Identifier potionId,
-            final CompletableFuture<HolderLookup.Provider> registryLookup) {
+    public static LootTable.@NotNull Builder addPotionPool(
+            final LootTable.@NotNull Builder input,
+            final @NotNull Item item,
+            final @NotNull Identifier potionId,
+            final @NotNull CompletableFuture<HolderLookup.Provider> registryLookup) {
         final Holder<Potion> potion;
         try {
             potion =
@@ -564,11 +577,12 @@ public class LootTableUtils {
                                         .apply(SetPotionFunction.setPotion(potion))));
     }
 
-    public record ExclusiveBook(Identifier id, int weight, boolean overMax) {}
+    public record ExclusiveBook(@NotNull Identifier id, int weight, boolean overMax) {}
 
-    public record WeightedItem(Item item, int weight) {}
+    public record WeightedItem(@NotNull Item item, int weight) {}
 
-    public record WeightedEnchantedItem(Item item, int weight, TagKey<Enchantment> enchantments) {}
+    public record WeightedEnchantedItem(
+            @NotNull Item item, int weight, @NotNull TagKey<Enchantment> enchantments) {}
 
-    public record WeightedEnchantment(Identifier id, int weight) {}
+    public record WeightedEnchantment(@NotNull Identifier id, int weight) {}
 }

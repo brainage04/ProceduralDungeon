@@ -8,6 +8,7 @@ import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import org.jetbrains.annotations.NotNull;
 
 /**
  * Watches every puzzle reward chest that a room's mechanism still holds shut, and starts the
@@ -27,13 +28,14 @@ import net.minecraft.server.level.ServerLevel;
  */
 final class PuzzleSolveWatcher {
     /** What each level's live checks remember, by chest position; dropped when the level stops. */
-    private static final Map<ServerLevel, Long2ObjectMap<Watch>> WATCHES = new IdentityHashMap<>();
+    private static final @NotNull Map<ServerLevel, Long2ObjectMap<Watch>> WATCHES =
+            new IdentityHashMap<>();
 
     private PuzzleSolveWatcher() {}
 
     /** Checks every locked puzzle chest of every level for a solve that has just happened. */
-    static void tick(final MinecraftServer server) {
-        for (ServerLevel level : server.getAllLevels()) {
+    static void tick(final @NotNull MinecraftServer server) {
+        for (final ServerLevel level : server.getAllLevels()) {
             watchLevel(level);
         }
     }
@@ -43,7 +45,7 @@ final class PuzzleSolveWatcher {
         WATCHES.clear();
     }
 
-    private static void watchLevel(final ServerLevel level) {
+    private static void watchLevel(final @NotNull ServerLevel level) {
         final DungeonLockSaveData data = DungeonLockManager.existingData(level);
         if (data == null || !data.hasPuzzleChests()) {
             WATCHES.remove(level);
@@ -56,9 +58,9 @@ final class PuzzleSolveWatcher {
     }
 
     private static void watch(
-            final ServerLevel level,
-            final DungeonLockSaveData data,
-            final Long2ObjectMap<Watch> watches,
+            final @NotNull ServerLevel level,
+            final @NotNull DungeonLockSaveData data,
+            final @NotNull Long2ObjectMap<Watch> watches,
             final long pos) {
         final BlockPos chest = BlockPos.of(pos);
         if (!level.isLoaded(chest)) {
