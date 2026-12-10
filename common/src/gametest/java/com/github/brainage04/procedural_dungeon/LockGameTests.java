@@ -17,8 +17,11 @@ import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeon
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonLayout;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonPieceSpec;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.VariantSinglePoolElement;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;
 import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
 import java.util.ArrayList;
@@ -27,6 +30,7 @@ import java.util.Optional;
 import java.util.Random;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.LongConsumer;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -36,6 +40,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundSetCreativeModeSlotPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.TicketType;
@@ -74,6 +79,7 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.NotNull;
 
 /**
  * Lock, protection and encounter tests. They drive the same entry points a real player reaches (the
@@ -81,7 +87,7 @@ import net.minecraft.world.phys.Vec3;
  * removal), so a hook that lets an action through fails here.
  */
 public final class LockGameTests {
-    private static final ResourceKey<LootTable> CHEST_LOOT =
+    private static final @NotNull ResourceKey<LootTable> CHEST_LOOT =
             ResourceKey.create(
                     Registries.LOOT_TABLE,
                     ProceduralDungeon.of("hallway_end/key_source/cobblestone/tier_1"));
@@ -89,11 +95,11 @@ public final class LockGameTests {
     // world is kept between
     // runs and lock records persist with it, so every run builds somewhere new.
     private static final int RUN_X = -40960 - 1024 * new Random().nextInt(4096);
-    private static final AtomicInteger SLOTS = new AtomicInteger();
+    private static final @NotNull AtomicInteger SLOTS = new AtomicInteger();
 
     private LockGameTests() {}
 
-    public static List<DungeonGameTestSuite.TestCase> tests() {
+    public static @NotNull List<DungeonGameTestSuite.TestCase> tests() {
         return List.of(
                 new DungeonGameTestSuite.TestCase(
                         "locked_chests_stay_shut_through_the_loader_use_hook",
@@ -152,11 +158,12 @@ public final class LockGameTests {
      * use hook (Fabric's {@code UseBlockCallback}, NeoForge's {@code RightClickBlock}). A refused
      * lock must keep vanilla from opening it.
      */
-    public static void lockedChestsStayShutThroughTheLoaderUseHook(final GameTestHelper helper) {
+    public static void lockedChestsStayShutThroughTheLoaderUseHook(
+            final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final BlockPos rusted = helper.absolutePos(new BlockPos(1, 1, 1));
         final BlockPos puzzle = helper.absolutePos(new BlockPos(3, 1, 1));
-        for (BlockPos pos : List.of(rusted, puzzle)) {
+        for (final BlockPos pos : List.of(rusted, puzzle)) {
             level.setBlock(pos, Blocks.CHEST.defaultBlockState(), 3);
             ((ChestBlockEntity) level.getBlockEntity(pos)).setLootTable(CHEST_LOOT, 1L);
         }
@@ -169,7 +176,7 @@ public final class LockGameTests {
 
         final ServerPlayer player = survivalPlayer(helper);
         try {
-            for (BlockPos pos : List.of(rusted, puzzle)) {
+            for (final BlockPos pos : List.of(rusted, puzzle)) {
                 rightClick(player, level, pos);
                 helper.assertTrue(
                         player.containerMenu == player.inventoryMenu,
@@ -198,7 +205,8 @@ public final class LockGameTests {
      * P05: a survival player cannot mine into a locked boss room, nor under its door; and a door
      * losing its support by any other means stays standing while locked.
      */
-    public static void sealedBossRoomsResistDiggingAndKeepTheirDoor(final GameTestHelper helper) {
+    public static void sealedBossRoomsResistDiggingAndKeepTheirDoor(
+            final @NotNull GameTestHelper helper) {
         final PlacedBoss boss = placeBoss(helper);
         final ServerLevel level = boss.level();
         final ServerPlayer player = survivalPlayer(helper);
@@ -234,7 +242,8 @@ public final class LockGameTests {
      * P05: a piston outside a sealed room cannot push its wall, water outside cannot flow through a
      * gap, and a blast outside cannot break the wall.
      */
-    public static void pistonsFluidsAndBlastsCannotOpenASealedRoom(final GameTestHelper helper) {
+    public static void pistonsFluidsAndBlastsCannotOpenASealedRoom(
+            final @NotNull GameTestHelper helper) {
         final PlacedBoss boss = placeBoss(helper);
         final ServerLevel level = boss.level();
         final List<BlockPos> walls = boss.walls();
@@ -296,7 +305,8 @@ public final class LockGameTests {
      * P05: a machine puzzle's room, mechanism included, cannot be mined while its chest is held
      * shut.
      */
-    public static void puzzleMachineryResistsDiggingUntilSolved(final GameTestHelper helper) {
+    public static void puzzleMachineryResistsDiggingUntilSolved(
+            final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final ResourceKey<StructureTemplatePool> poolKey =
                 RegistryKeyUtils.create(
@@ -390,7 +400,8 @@ public final class LockGameTests {
      * chunk at the edge of a player's view distance is: the neighbour must stay short of FULL while
      * the watcher runs, and the room must still read as solved once its mechanism is powered.
      */
-    public static void puzzleWatcherLeavesTheNeighbourChunkUnloaded(final GameTestHelper helper) {
+    public static void puzzleWatcherLeavesTheNeighbourChunkUnloaded(
+            final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final BlockPos slot = nextOrigin(100);
         final int chunkX = slot.getX() >> 4;
@@ -450,12 +461,12 @@ public final class LockGameTests {
      * room still reads as solved and releases the test's own records.
      */
     private static void awaitNeighbourShortOfFull(
-            final GameTestHelper helper,
-            final ServerLevel level,
-            final ChunkPos own,
-            final ChunkPos neighbour,
-            final BlockPos chest,
-            final BoundingBox box,
+            final @NotNull GameTestHelper helper,
+            final @NotNull ServerLevel level,
+            final @NotNull ChunkPos own,
+            final @NotNull ChunkPos neighbour,
+            final @NotNull BlockPos chest,
+            final @NotNull BoundingBox box,
             final int ticksLeft) {
         helper.assertTrue(
                 !level.getChunkSource().hasChunk(neighbour.x(), neighbour.z()),
@@ -492,7 +503,7 @@ public final class LockGameTests {
      * the room must not be judged at all while its mechanism is unreadable.
      */
     public static void puzzleWrongAnswerLeavesTheMechanismChunkUnloaded(
-            final GameTestHelper helper) {
+            final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final BlockPos slot = nextOrigin(100);
         final int chunkX = slot.getX() >> 4;
@@ -535,12 +546,12 @@ public final class LockGameTests {
      * no wave, and releases the test's own records.
      */
     private static void awaitMechanismChunkUntouched(
-            final GameTestHelper helper,
-            final ServerLevel level,
-            final ChunkPos own,
-            final ChunkPos neighbour,
-            final BlockPos chest,
-            final BoundingBox box,
+            final @NotNull GameTestHelper helper,
+            final @NotNull ServerLevel level,
+            final @NotNull ChunkPos own,
+            final @NotNull ChunkPos neighbour,
+            final @NotNull BlockPos chest,
+            final @NotNull BoundingBox box,
             final int ticksLeft) {
         if (level.getChunkSource().hasChunk(neighbour.x(), neighbour.z())) {
             helper.assertTrue(
@@ -563,12 +574,12 @@ public final class LockGameTests {
      * ticksLeft} ticks, then releases the test's own records.
      */
     private static void awaitNoWave(
-            final GameTestHelper helper,
-            final ServerLevel level,
-            final ChunkPos own,
-            final ChunkPos neighbour,
-            final BlockPos chest,
-            final BoundingBox box,
+            final @NotNull GameTestHelper helper,
+            final @NotNull ServerLevel level,
+            final @NotNull ChunkPos own,
+            final @NotNull ChunkPos neighbour,
+            final @NotNull BlockPos chest,
+            final @NotNull BoundingBox box,
             final int ticksLeft) {
         helper.assertTrue(
                 !level.getChunkSource().hasChunk(neighbour.x(), neighbour.z()),
@@ -596,7 +607,8 @@ public final class LockGameTests {
     }
 
     /** The wrong-answer wave mobs inside {@code box}. */
-    private static List<Mob> waveMobs(final ServerLevel level, final BoundingBox box) {
+    private static @NotNull List<Mob> waveMobs(
+            final @NotNull ServerLevel level, final @NotNull BoundingBox box) {
         return level.getEntitiesOfClass(
                 Mob.class,
                 new AABB(
@@ -610,7 +622,7 @@ public final class LockGameTests {
     }
 
     /** Presses the submit button at {@code submit} the way a player does. */
-    private static void press(final ServerLevel level, final BlockPos submit) {
+    private static void press(final @NotNull ServerLevel level, final @NotNull BlockPos submit) {
         level.getBlockState(submit)
                 .useWithoutItem(
                         level,
@@ -624,7 +636,9 @@ public final class LockGameTests {
      * chunk, and every placement is a client update only, so no neighbour update loads it.
      */
     private static void placeEdgeMechanism(
-            final ServerLevel level, final BlockPos submit, final BlockPos chest) {
+            final @NotNull ServerLevel level,
+            final @NotNull BlockPos submit,
+            final @NotNull BlockPos chest) {
         final BlockPos signal = chest.below();
         final BlockPos repeater = signal.west();
         level.setBlock(submit, DungeonPuzzleRooms.SUBMIT_BUTTON.defaultBlockState(), 2);
@@ -641,8 +655,9 @@ public final class LockGameTests {
     }
 
     /** The reward chest a placed puzzle room holds. */
-    private static BlockPos chestIn(final ServerLevel level, final BoundingBox box) {
-        for (BlockPos pos :
+    private static @NotNull BlockPos chestIn(
+            final @NotNull ServerLevel level, final @NotNull BoundingBox box) {
+        for (final BlockPos pos :
                 BlockPos.betweenClosed(
                         box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
             if (level.getBlockState(pos).getBlock() instanceof ChestBlock) {
@@ -656,7 +671,8 @@ public final class LockGameTests {
      * P05: a hopper under a locked chest pulls nothing (and does not roll its loot), and a chest
      * placed beside a locked chest does not open the locked half.
      */
-    public static void hoppersAndJoinedChestsCannotDrainLockedChests(final GameTestHelper helper) {
+    public static void hoppersAndJoinedChestsCannotDrainLockedChests(
+            final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final BlockPos locked = helper.absolutePos(new BlockPos(1, 2, 1));
         level.setBlock(
@@ -702,7 +718,7 @@ public final class LockGameTests {
                             ((ChestBlockEntity) level.getBlockEntity(locked)).getLootTable()
                                     != null,
                             "A hopper must not roll a locked chest's loot");
-                    for (BlockPos hopper : List.of(locked.below(), joined.below())) {
+                    for (final BlockPos hopper : List.of(locked.below(), joined.below())) {
                         helper.assertTrue(
                                 ((HopperBlockEntity) level.getBlockEntity(hopper)).isEmpty(),
                                 "A hopper must not pull from a locked chest or its joined half at "
@@ -713,7 +729,8 @@ public final class LockGameTests {
     }
 
     /** P07: once a key chest is broken, its position is no longer protected from explosions. */
-    public static void brokenKeyChestsLoseExplosionProtection(final GameTestHelper helper) {
+    public static void brokenKeyChestsLoseExplosionProtection(
+            final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final BlockPos keyChest = helper.absolutePos(new BlockPos(2, 1, 2));
         level.setBlock(keyChest, Blocks.CHEST.defaultBlockState(), 3);
@@ -756,7 +773,7 @@ public final class LockGameTests {
      * P08: lock queries in a dimension that never held a dungeon must not create (and dirty) lock
      * data there.
      */
-    public static void lockReadsDoNotCreateLockData(final GameTestHelper helper) {
+    public static void lockReadsDoNotCreateLockData(final @NotNull GameTestHelper helper) {
         final ServerLevel nether = helper.getLevel().getServer().getLevel(Level.NETHER);
         final boolean existed = nether.getDataStorage().get(DungeonLockSaveData.TYPE) != null;
         final BlockPos pos = new BlockPos(0, 64, 0);
@@ -777,7 +794,7 @@ public final class LockGameTests {
      * P09: lock data carries PD's own format version under a neutral datafix type, and its locks
      * survive a save and a load.
      */
-    public static void lockDataIsVersionedAndRoundTrips(final GameTestHelper helper) {
+    public static void lockDataIsVersionedAndRoundTrips(final @NotNull GameTestHelper helper) {
         helper.assertTrue(
                 DungeonLockSaveData.TYPE.dataFixType() != DataFixTypes.SAVED_DATA_MAP_DATA,
                 "Lock data must not claim the vanilla map datafix type");
@@ -786,7 +803,7 @@ public final class LockGameTests {
         final DungeonLockSaveData data = new DungeonLockSaveData();
         data.addLockedChest(chest);
         data.addLockedDoor(door, EnumDungeonKeyType.BOSS);
-        final var codec = DungeonLockSaveData.CODEC;
+        final Codec<DungeonLockSaveData> codec = DungeonLockSaveData.CODEC;
         final JsonObject saved =
                 codec.encodeStart(JsonOps.INSTANCE, data).getOrThrow().getAsJsonObject();
         helper.assertTrue(
@@ -806,7 +823,7 @@ public final class LockGameTests {
      * P20: applying a plan piece by piece visits only the entries in the chunks each piece touches,
      * not the whole plan for every piece.
      */
-    public static void lockPlansApplyByChunk(final GameTestHelper helper) {
+    public static void lockPlansApplyByChunk(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final BlockPos origin = nextOrigin(0);
         final StagedDungeonLayout layout =
@@ -835,7 +852,7 @@ public final class LockGameTests {
                         + plan.keySources().size()
                         + plan.doors().size()
                         + plan.rooms().size();
-        for (StagedDungeonPieceSpec piece : layout.pieces()) {
+        for (final StagedDungeonPieceSpec piece : layout.pieces()) {
             final long[] sum = {0};
             forEachChunk(piece.boundingBox(), chunk -> sum[0] += perChunk.get(chunk));
             expected += sum[0];
@@ -843,7 +860,7 @@ public final class LockGameTests {
 
         final long before = DungeonLockManager.planEntriesVisited();
         try {
-            for (StagedDungeonPieceSpec piece : layout.pieces()) {
+            for (final StagedDungeonPieceSpec piece : layout.pieces()) {
                 DungeonLockManager.applyPlanForPiece(level, plan, piece.boundingBox());
             }
             final long visited = DungeonLockManager.planEntriesVisited() - before;
@@ -865,7 +882,7 @@ public final class LockGameTests {
      * P29: opening the boss room with its key does not open the reward chests; the guardian's death
      * does.
      */
-    public static void bossLootWaitsForTheGuardian(final GameTestHelper helper) {
+    public static void bossLootWaitsForTheGuardian(final @NotNull GameTestHelper helper) {
         final PlacedBoss boss = placeBoss(helper);
         final ServerLevel level = boss.level();
         final ServerPlayer player = survivalPlayer(helper);
@@ -922,7 +939,8 @@ public final class LockGameTests {
      * P30: a Boss Key burnt in lava is replaced by exactly one new key in the vault, and the burnt
      * key's copy no longer opens the door; the new key does.
      */
-    public static void bossKeyBurntInLavaIsReissuedAndRetired(final GameTestHelper helper) {
+    public static void bossKeyBurntInLavaIsReissuedAndRetired(
+            final @NotNull GameTestHelper helper) {
         final PlacedBoss boss = placeBoss(helper);
         final ServerLevel level = boss.level();
         final ItemStack key = boss.takeKey();
@@ -976,7 +994,7 @@ public final class LockGameTests {
     }
 
     /** P30: a key put in a chest, or picked up by a hopper, still exists and is not reissued. */
-    public static void storedAndMovedBossKeysAreNotReissued(final GameTestHelper helper) {
+    public static void storedAndMovedBossKeysAreNotReissued(final @NotNull GameTestHelper helper) {
         final PlacedBoss boss = placeBoss(helper);
         final ServerLevel level = boss.level();
         final BlockPos chest = helper.absolutePos(new BlockPos(1, 1, 1));
@@ -1023,7 +1041,8 @@ public final class LockGameTests {
      * P30: {@code /clear} and deleting the key from a creative inventory both reissue it; a
      * creative player moving the key to another slot does not.
      */
-    public static void clearedAndCreativeDeletedBossKeysAreReissued(final GameTestHelper helper) {
+    public static void clearedAndCreativeDeletedBossKeysAreReissued(
+            final @NotNull GameTestHelper helper) {
         final PlacedBoss cleared = placeBoss(helper);
         final PlacedBoss deleted = placeBoss(helper);
         final PlacedBoss moved = placeBoss(helper);
@@ -1092,18 +1111,20 @@ public final class LockGameTests {
      * A key lost where no hook sees it (a crash rollback, a corrupted file) is reissued by an
      * operator command; the lost key's id retires like any other.
      */
-    public static void operatorsCanReissueALostBossKey(final GameTestHelper helper) {
+    public static void operatorsCanReissueALostBossKey(final @NotNull GameTestHelper helper) {
         final PlacedBoss boss = placeBoss(helper);
         final ServerLevel level = boss.level();
         final ItemStack lost = boss.takeKey();
-        final var server = level.getServer();
-        final var dispatcher = server.getCommands().getDispatcher();
+        final MinecraftServer server = level.getServer();
+        final CommandDispatcher<CommandSourceStack> dispatcher =
+                server.getCommands().getDispatcher();
         final String command =
                 "dungeon bosskey reissue %d %d %d"
                         .formatted(boss.door().getX(), boss.door().getY(), boss.door().getZ());
-        final var operator =
+        final CommandSourceStack operator =
                 server.createCommandSourceStack().withLevel(level).withSuppressedOutput();
-        final var unprivileged = operator.withPermission(PermissionSet.NO_PERMISSIONS);
+        final CommandSourceStack unprivileged =
+                operator.withPermission(PermissionSet.NO_PERMISSIONS);
         final ServerPlayer player = survivalPlayer(helper);
         try {
             helper.assertTrue(
@@ -1144,7 +1165,8 @@ public final class LockGameTests {
      * unlock and the chunk after it (a crash between the two), the reloaded chunk keeps the door
      * unlocked; if the chunk is the older one, its door comes back locked.
      */
-    public static void doorLocksFollowTheirChunkNotTheLockIndex(final GameTestHelper helper) {
+    public static void doorLocksFollowTheirChunkNotTheLockIndex(
+            final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final BlockPos lower = nextOrigin(100);
         final BlockPos upper = lower.above();
@@ -1173,8 +1195,8 @@ public final class LockGameTests {
                                     new DungeonLockPlan.Door(
                                             lower.asLong(), Optional.of(EnumDungeonKeyType.BOSS)))),
                     box);
-            final var codec = DungeonLockSaveData.CODEC;
-            final var indexBeforeUnlock =
+            final Codec<DungeonLockSaveData> codec = DungeonLockSaveData.CODEC;
+            final JsonElement indexBeforeUnlock =
                     codec.encodeStart(
                                     JsonOps.INSTANCE,
                                     level.getDataStorage().get(DungeonLockSaveData.TYPE))
@@ -1234,10 +1256,10 @@ public final class LockGameTests {
      * number of ticks.
      */
     private static void whenGuardian(
-            final GameTestHelper helper,
-            final PlacedBoss boss,
+            final @NotNull GameTestHelper helper,
+            final @NotNull PlacedBoss boss,
             final int ticksLeft,
-            final Runnable then) {
+            final @NotNull Runnable then) {
         if (boss.hasGuardian()) {
             then.run();
             return;
@@ -1253,7 +1275,7 @@ public final class LockGameTests {
      * A tier-1 boss room and its key vault, placed far away with their locks applied and chunks
      * forced.
      */
-    private static PlacedBoss placeBoss(final GameTestHelper helper) {
+    private static @NotNull PlacedBoss placeBoss(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final BlockPos origin = nextOrigin(0);
         final StagedDungeonLayout layout =
@@ -1279,7 +1301,7 @@ public final class LockGameTests {
         // can outrun by the whole test.
         loadNeighbours(level, room.boundingBox());
         loadNeighbours(level, vault.boundingBox());
-        for (StagedDungeonPieceSpec piece : List.of(room, vault)) {
+        for (final StagedDungeonPieceSpec piece : List.of(room, vault)) {
             StagedDungeonGenerationManager.placeSynchronously(
                     level, List.of(piece), LiquidSettings.IGNORE_WATERLOGGING);
             DungeonLockManager.applyPlanForPiece(level, layout.lockPlan(), piece.boundingBox());
@@ -1312,12 +1334,13 @@ public final class LockGameTests {
     }
 
     private record PlacedBoss(
-            GameTestHelper helper,
-            ServerLevel level,
-            BoundingBox room,
-            BoundingBox vault,
-            BlockPos door,
-            BlockPos vaultChest) {
+            @NotNull GameTestHelper helper,
+            @NotNull ServerLevel level,
+            @NotNull BoundingBox room,
+            @NotNull BoundingBox vault,
+            @NotNull BlockPos door,
+            @NotNull BlockPos vaultChest) {
+        @NotNull
         ChestBlockEntity vaultEntity() {
             final ChestBlockEntity chest =
                     (ChestBlockEntity) this.level.getBlockEntity(this.vaultChest);
@@ -1327,6 +1350,7 @@ public final class LockGameTests {
             return chest;
         }
 
+        @NotNull
         List<ItemStack> vaultKeys() {
             final ChestBlockEntity chest = this.vaultEntity();
             final List<ItemStack> keys = new ArrayList<>();
@@ -1339,6 +1363,7 @@ public final class LockGameTests {
         }
 
         /** Takes the Boss Key out of the vault chest. */
+        @NotNull
         ItemStack takeKey() {
             final ChestBlockEntity chest = this.vaultEntity();
             for (int slot = 0; slot < chest.getContainerSize(); slot++) {
@@ -1350,9 +1375,10 @@ public final class LockGameTests {
                     Component.literal("The vault must hold a Boss Key"));
         }
 
+        @NotNull
         List<BlockPos> rewardChests() {
             final List<BlockPos> chests = new ArrayList<>();
-            for (BlockPos pos :
+            for (final BlockPos pos :
                     BlockPos.betweenClosed(
                             this.room.minX(),
                             this.room.minY(),
@@ -1372,13 +1398,14 @@ public final class LockGameTests {
             return this.guardians().size() == 1;
         }
 
-        private List<Mob> guardians() {
+        private @NotNull List<Mob> guardians() {
             return this.level.getEntitiesOfClass(
                     Mob.class,
                     AABB.of(this.room),
                     mob -> mob.entityTags().contains(EnumDungeonGuardian.TAG));
         }
 
+        @NotNull
         Mob guardian() {
             final List<Mob> guardians =
                     this.level.getEntitiesOfClass(
@@ -1394,7 +1421,8 @@ public final class LockGameTests {
         }
 
         /** The direction from a wall block into the room. */
-        Direction inward(final BlockPos wall) {
+        @NotNull
+        Direction inward(final @NotNull BlockPos wall) {
             if (wall.getX() == this.room.minX()) {
                 return Direction.EAST;
             }
@@ -1408,9 +1436,10 @@ public final class LockGameTests {
         }
 
         /** Pushable side-wall blocks with air behind them, away from the door. */
+        @NotNull
         List<BlockPos> walls() {
             final List<BlockPos> walls = new ArrayList<>();
-            for (BlockPos pos :
+            for (final BlockPos pos :
                     BlockPos.betweenClosed(
                             this.room.minX(),
                             this.room.minY() + 1,
@@ -1465,10 +1494,10 @@ public final class LockGameTests {
         }
     }
 
-    private static StagedDungeonPieceSpec piece(
-            final GameTestHelper helper,
-            final StagedDungeonLayout layout,
-            final Identifier template) {
+    private static @NotNull StagedDungeonPieceSpec piece(
+            final @NotNull GameTestHelper helper,
+            final @NotNull StagedDungeonLayout layout,
+            final @NotNull Identifier template) {
         return layout.pieces().stream()
                 .filter(
                         piece ->
@@ -1481,25 +1510,25 @@ public final class LockGameTests {
                                         Component.literal("The layout must hold " + template)));
     }
 
-    private static BlockPos nextOrigin(final int y) {
+    private static @NotNull BlockPos nextOrigin(final int y) {
         final int slot = SLOTS.getAndIncrement();
         return new BlockPos(RUN_X - 512 * (slot % 8), y == 0 ? 32 : y, -40960 - 512 * (slot / 8));
     }
 
-    private static DungeonLockPlan plan(
-            final List<Long> lockedChests,
-            final List<DungeonLockPlan.KeySource> keySources,
-            final List<DungeonLockPlan.Door> doors) {
+    private static @NotNull DungeonLockPlan plan(
+            final @NotNull List<Long> lockedChests,
+            final @NotNull List<DungeonLockPlan.KeySource> keySources,
+            final @NotNull List<DungeonLockPlan.Door> doors) {
         return new DungeonLockPlan(lockedChests, keySources, doors, List.of());
     }
 
-    private static ServerPlayer survivalPlayer(final GameTestHelper helper) {
+    private static @NotNull ServerPlayer survivalPlayer(final @NotNull GameTestHelper helper) {
         final ServerPlayer player = GameTestPlayers.mockServerPlayerInLevel(helper);
         player.setGameMode(GameType.SURVIVAL);
         return player;
     }
 
-    private static void remove(final ServerPlayer player) {
+    private static void remove(final @NotNull ServerPlayer player) {
         player.level().getServer().getPlayerList().remove(player);
     }
 
@@ -1507,7 +1536,8 @@ public final class LockGameTests {
      * Loads the chunks around {@code box}, the neighbours its own chunks need before they tick
      * entities.
      */
-    private static void loadNeighbours(final ServerLevel level, final BoundingBox box) {
+    private static void loadNeighbours(
+            final @NotNull ServerLevel level, final @NotNull BoundingBox box) {
         for (int x = (box.minX() >> 4) - 1; x <= (box.maxX() >> 4) + 1; x++) {
             for (int z = (box.minZ() >> 4) - 1; z <= (box.maxZ() >> 4) + 1; z++) {
                 level.getChunk(x, z);
@@ -1516,13 +1546,16 @@ public final class LockGameTests {
     }
 
     private static void forceChunks(
-            final ServerLevel level, final BoundingBox box, final boolean forced) {
+            final @NotNull ServerLevel level,
+            final @NotNull BoundingBox box,
+            final boolean forced) {
         forEachChunk(
                 box,
                 chunk -> level.setChunkForced(ChunkPos.getX(chunk), ChunkPos.getZ(chunk), forced));
     }
 
-    private static void forEachChunk(final BoundingBox box, final LongConsumer action) {
+    private static void forEachChunk(
+            final @NotNull BoundingBox box, final @NotNull LongConsumer action) {
         for (int x = box.minX() >> 4; x <= box.maxX() >> 4; x++) {
             for (int z = box.minZ() >> 4; z <= box.maxZ() >> 4; z++) {
                 action.accept(ChunkPos.pack(x, z));
@@ -1530,7 +1563,10 @@ public final class LockGameTests {
         }
     }
 
-    static void rightClick(final ServerPlayer player, final ServerLevel level, final BlockPos pos) {
+    static void rightClick(
+            final @NotNull ServerPlayer player,
+            final @NotNull ServerLevel level,
+            final @NotNull BlockPos pos) {
         player.closeContainer();
         player.gameMode.useItemOn(
                 player,

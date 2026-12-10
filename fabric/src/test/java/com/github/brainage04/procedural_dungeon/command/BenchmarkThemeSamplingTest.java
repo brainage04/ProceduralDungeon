@@ -18,6 +18,7 @@ import java.util.Set;
 import java.util.TreeSet;
 import net.minecraft.SharedConstants;
 import net.minecraft.server.Bootstrap;
+import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -31,9 +32,11 @@ import org.junit.jupiter.api.Test;
  * <p>The theme names are read from {@code themes.json}, which is also the file {@code DungeonTheme}
  * reads, and {@link EnumDungeonTheme} itself is used for the sampler under test.
  */
-class BenchmarkThemeSamplingTest {
-    private static final Path THEMES =
+final class BenchmarkThemeSamplingTest {
+    private static final @NotNull Path THEMES =
             Path.of("common/src/main/resources/procedural_dungeon/themes.json");
+    private static final long TEST_SEED_COUNT = 32L;
+    private static final int MAX_REPORTED_FAULTS = 8;
 
     @BeforeAll
     static void bootstrap() {
@@ -41,17 +44,17 @@ class BenchmarkThemeSamplingTest {
         Bootstrap.bootStrap();
     }
 
-    private static Path root() {
+    private static @NotNull Path root() {
         return Path.of(System.getProperty("procedural_dungeon.repo_root", ".."))
                 .toAbsolutePath()
                 .normalize();
     }
 
-    private static Set<String> themes(final boolean hidden) throws IOException {
+    private static @NotNull Set<String> themes(final boolean hidden) throws IOException {
         final Set<String> names = new TreeSet<>();
         try (Reader reader = Files.newBufferedReader(root().resolve(THEMES))) {
             final JsonObject spec = JsonParser.parseReader(reader).getAsJsonObject();
-            for (JsonElement element : spec.getAsJsonArray("themes")) {
+            for (final JsonElement element : spec.getAsJsonArray("themes")) {
                 final JsonObject theme = element.getAsJsonObject();
                 final boolean isHidden = theme.has("hidden") && theme.get("hidden").getAsBoolean();
                 if (isHidden == hidden) {
@@ -78,7 +81,7 @@ class BenchmarkThemeSamplingTest {
                 "a theme is both released and hidden: " + released + " / " + hidden);
 
         final List<String> faults = new ArrayList<>();
-        for (long seed = 0; seed < 32; seed++) {
+        for (long seed = 0; seed < TEST_SEED_COUNT; seed++) {
             for (int samples = 1; samples <= released.size(); samples++) {
                 final List<BenchmarkDungeonCommand.GenerationSample> picked =
                         BenchmarkDungeonCommand.tierFiveSamples(samples, seed);
@@ -86,7 +89,7 @@ class BenchmarkThemeSamplingTest {
                     faults.add("seed %d asked %d, got %d".formatted(seed, samples, picked.size()));
                     continue;
                 }
-                for (BenchmarkDungeonCommand.GenerationSample sample : picked) {
+                for (final BenchmarkDungeonCommand.GenerationSample sample : picked) {
                     final String name = sample.theme().getSerializedName();
                     if (hidden.contains(name)) {
                         faults.add(
@@ -102,7 +105,7 @@ class BenchmarkThemeSamplingTest {
                 faults.isEmpty(),
                 faults.size()
                         + " benchmark samples are wrong: "
-                        + faults.subList(0, Math.min(8, faults.size())));
+                        + faults.subList(0, Math.min(MAX_REPORTED_FAULTS, faults.size())));
     }
 
     /** The most themes one run can sample: every released theme, and no hidden one. */

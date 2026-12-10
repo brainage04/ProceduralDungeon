@@ -25,6 +25,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlac
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 import net.minecraft.world.level.storage.loot.LootTable;
+import org.jetbrains.annotations.NotNull;
 
 /**
  * Each dungeon chest rolls its own loot. The owner's report of 29 Oct (two enchanter chests holding
@@ -32,20 +33,21 @@ import net.minecraft.world.level.storage.loot.LootTable;
  * part per chunk, and every part restarts the placement RNG from the piece's seed, so two chests of
  * one room in different parts drew the same first value.
  */
-public final class LootSeedGameTests {
-    private LootSeedGameTests() {}
+public enum LootSeedGameTests {
+    ;
 
-    public static List<DungeonGameTestSuite.TestCase> tests() {
+    public static @NotNull List<DungeonGameTestSuite.TestCase> tests() {
         return List.of(
                 new DungeonGameTestSuite.TestCase(
                         "loot_seeds_are_independent_of_placement_parts",
                         LootSeedGameTests::lootSeedsAreIndependentOfPlacementParts));
     }
 
-    public static void lootSeedsAreIndependentOfPlacementParts(final GameTestHelper helper) {
+    public static void lootSeedsAreIndependentOfPlacementParts(
+            final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         int checked = 0;
-        for (Placement placement : placements(helper)) {
+        for (final Placement placement : placements(helper)) {
             final String label = placement.label();
             final StagedDungeonLayout layout =
                     GenerateDungeonCommand.compileLayout(
@@ -62,7 +64,7 @@ public final class LootSeedGameTests {
                     "A dungeon must hold several chests: " + label + ", found " + chests.size());
 
             final Map<Long, List<Chest>> bySeed = new LinkedHashMap<>();
-            for (Chest chest : chests) {
+            for (final Chest chest : chests) {
                 bySeed.computeIfAbsent(chest.seed(), seed -> new ArrayList<>()).add(chest);
             }
             final List<String> shared = new ArrayList<>();
@@ -79,7 +81,7 @@ public final class LootSeedGameTests {
                             + shared.size()
                             + " seed(s) are shared: "
                             + shared);
-            for (Chest chest : chests) {
+            for (final Chest chest : chests) {
                 helper.assertTrue(
                         chest.seed() != 0L,
                         "A chest must carry its own seed, not the 0 that rerolls on open: "
@@ -105,7 +107,7 @@ public final class LootSeedGameTests {
      * The dungeon the owner reported (crimson, floor 4 of 5) at three origins, so the rooms land in
      * different places within their chunks, and a second, smaller one.
      */
-    private static List<Placement> placements(final GameTestHelper helper) {
+    private static @NotNull List<Placement> placements(final @NotNull GameTestHelper helper) {
         final BlockPos base = helper.absolutePos(BlockPos.ZERO);
         return List.of(
                 new Placement(
@@ -137,8 +139,8 @@ public final class LootSeedGameTests {
      * random from the piece's seed.
      */
     private static void placeAsTheJobDoes(
-            final ServerLevel level, final StagedDungeonLayout layout) {
-        for (StagedDungeonPieceSpec piece : layout.pieces()) {
+            final @NotNull ServerLevel level, final @NotNull StagedDungeonLayout layout) {
+        for (final StagedDungeonPieceSpec piece : layout.pieces()) {
             final BoundingBox box = piece.boundingBox();
             if (isPuzzleRoom(piece)) {
                 placePart(level, piece, box);
@@ -157,7 +159,9 @@ public final class LootSeedGameTests {
     }
 
     private static void placePart(
-            final ServerLevel level, final StagedDungeonPieceSpec piece, final BoundingBox part) {
+            final @NotNull ServerLevel level,
+            final @NotNull StagedDungeonPieceSpec piece,
+            final @NotNull BoundingBox part) {
         final RandomSource random =
                 RandomSource.create(level.getSeed() ^ piece.position().asLong());
         piece.element()
@@ -175,12 +179,13 @@ public final class LootSeedGameTests {
                         false);
     }
 
-    private static boolean isPuzzleRoom(final StagedDungeonPieceSpec piece) {
+    private static boolean isPuzzleRoom(final @NotNull StagedDungeonPieceSpec piece) {
         return piece.element() instanceof VariantSinglePoolElement variant
                 && DungeonPuzzleRooms.isPuzzle(variant.templateLocation());
     }
 
-    private static BoundingBox clip(final BoundingBox box, final int chunkX, final int chunkZ) {
+    private static @NotNull BoundingBox clip(
+            final @NotNull BoundingBox box, final int chunkX, final int chunkZ) {
         final int minX = SectionPos.sectionToBlockCoord(chunkX);
         final int minZ = SectionPos.sectionToBlockCoord(chunkZ);
         return new BoundingBox(
@@ -195,18 +200,19 @@ public final class LootSeedGameTests {
     /**
      * Every container the layout places, read from the templates so nothing in the area is missed.
      */
-    private static List<Chest> chests(final ServerLevel level, final StagedDungeonLayout layout) {
+    private static @NotNull List<Chest> chests(
+            final @NotNull ServerLevel level, final @NotNull StagedDungeonLayout layout) {
         final Map<BlockPos, Chest> chests = new LinkedHashMap<>();
         final StructureTemplateManager templates = level.getStructureTemplateManager();
-        for (StagedDungeonPieceSpec piece : layout.pieces()) {
+        for (final StagedDungeonPieceSpec piece : layout.pieces()) {
             if (!(piece.element() instanceof VariantSinglePoolElement variant)) {
                 continue;
             }
             final StructureTemplate template = templates.getOrCreate(variant.templateLocation());
             final StructurePlaceSettings settings =
                     new StructurePlaceSettings().setRotation(piece.rotation());
-            for (StructureTemplate.Palette palette : template.palettes) {
-                for (StructureTemplate.StructureBlockInfo block : palette.blocks()) {
+            for (final StructureTemplate.Palette palette : template.palettes) {
+                for (final StructureTemplate.StructureBlockInfo block : palette.blocks()) {
                     if (block.nbt() == null || !block.nbt().contains("LootTable")) {
                         continue;
                     }
@@ -232,16 +238,20 @@ public final class LootSeedGameTests {
         return List.copyOf(chests.values());
     }
 
-    private static Map<BlockPos, Long> seedsByPos(final List<Chest> chests) {
+    private static @NotNull Map<BlockPos, Long> seedsByPos(final @NotNull List<Chest> chests) {
         final Map<BlockPos, Long> seeds = new LinkedHashMap<>();
-        for (Chest chest : chests) {
+        for (final Chest chest : chests) {
             seeds.put(chest.pos(), chest.seed());
         }
         return seeds;
     }
 
     private record Placement(
-            EnumDungeonTheme theme, EnumDungeonTier tier, int depth, BlockPos origin) {
+            @NotNull EnumDungeonTheme theme,
+            @NotNull EnumDungeonTier tier,
+            int depth,
+            @NotNull BlockPos origin) {
+        @NotNull
         String label() {
             return "%s tier %d at %s"
                     .formatted(
@@ -252,5 +262,8 @@ public final class LootSeedGameTests {
     }
 
     private record Chest(
-            BlockPos pos, Identifier template, ResourceKey<LootTable> table, long seed) {}
+            @NotNull BlockPos pos,
+            @NotNull Identifier template,
+            @NotNull ResourceKey<LootTable> table,
+            long seed) {}
 }

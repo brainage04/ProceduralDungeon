@@ -27,6 +27,7 @@ import net.minecraft.server.Bootstrap;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.util.datafix.DataFixers;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -40,7 +41,9 @@ import org.junit.jupiter.api.Test;
  * -Pstructure_upgrade=true}); with {@code -Pstructure_baseline=DIR}, a copy of the templates before
  * the upgrade, it proves each upgraded file holds exactly what the game made of the old one.
  */
-class BundledStructureDataVersionTest {
+final class BundledStructureDataVersionTest {
+    private static final int LEGACY_STRUCTURE_DATA_VERSION = 500;
+
     @BeforeAll
     static void bootstrap() {
         SharedConstants.tryDetectVersion();
@@ -48,12 +51,12 @@ class BundledStructureDataVersionTest {
     }
 
     /** The mod's structure templates, relative to the repository. */
-    private static final List<Path> TEMPLATES =
+    private static final @NotNull List<Path> TEMPLATES =
             List.of(
                     Path.of("common/src/main/generated/data/procedural_dungeon/structure"),
                     Path.of("common/src/main/resources/data/procedural_dungeon/structure"));
 
-    private static Path root() {
+    private static @NotNull Path root() {
         return Path.of(System.getProperty("procedural_dungeon.repo_root", ".."))
                 .toAbsolutePath()
                 .normalize();
@@ -64,9 +67,9 @@ class BundledStructureDataVersionTest {
     }
 
     /** Every bundled template, relative to the repository, sorted. */
-    private static List<Path> templates() throws IOException {
+    private static @NotNull List<Path> templates() throws IOException {
         final List<Path> found = new ArrayList<>();
-        for (Path folder : TEMPLATES) {
+        for (final Path folder : TEMPLATES) {
             try (Stream<Path> files = Files.walk(root().resolve(folder))) {
                 files.filter(path -> path.toString().endsWith(".nbt"))
                         .map(root()::relativize)
@@ -76,7 +79,7 @@ class BundledStructureDataVersionTest {
         return found.stream().sorted().toList();
     }
 
-    private static CompoundTag read(final Path file) throws IOException {
+    private static @NotNull CompoundTag read(final @NotNull Path file) throws IOException {
         return NbtIo.readCompressed(file, NbtAccounter.unlimitedHeap());
     }
 
@@ -84,18 +87,18 @@ class BundledStructureDataVersionTest {
      * The template's DataVersion, read without building the rest of the tag: reading every template
      * as a whole tag only to look at its version costs more than the check is worth.
      */
-    private static int dataVersion(final Path file) throws IOException {
+    private static int dataVersion(final @NotNull Path file) throws IOException {
         final CollectFields version =
                 new CollectFields(new FieldSelector(IntTag.TYPE, "DataVersion"));
         NbtIo.parseCompressed(file, version, NbtAccounter.unlimitedHeap());
         return version.getResult() instanceof CompoundTag tag
-                ? NbtUtils.getDataVersion(tag, 500)
-                : 500;
+                ? NbtUtils.getDataVersion(tag, LEGACY_STRUCTURE_DATA_VERSION)
+                : LEGACY_STRUCTURE_DATA_VERSION;
     }
 
     /** What the game loads from {@code tag}: the template tag after the structure datafixer. */
-    private static CompoundTag fixed(final CompoundTag tag) {
-        final int version = NbtUtils.getDataVersion(tag, 500);
+    private static @NotNull CompoundTag fixed(final @NotNull CompoundTag tag) {
+        final int version = NbtUtils.getDataVersion(tag, LEGACY_STRUCTURE_DATA_VERSION);
         final CompoundTag upgraded =
                 DataFixTypes.STRUCTURE.updateToCurrentVersion(
                         DataFixers.getDataFixer(), tag.copy(), version);
@@ -107,7 +110,7 @@ class BundledStructureDataVersionTest {
         final List<Path> templates = templates();
         assertFalse(templates.isEmpty(), "no bundled templates under " + TEMPLATES);
         final List<String> old = new ArrayList<>();
-        for (Path template : templates) {
+        for (final Path template : templates) {
             final int version = dataVersion(root().resolve(template));
             if (version != current()) {
                 old.add(template + " (DataVersion " + version + ")");
@@ -132,10 +135,10 @@ class BundledStructureDataVersionTest {
         }
         final Map<String, Integer> changed = new TreeMap<>();
         int upgraded = 0;
-        for (Path template : templates()) {
+        for (final Path template : templates()) {
             final Path file = root().resolve(template);
             final CompoundTag tag = read(file);
-            if (NbtUtils.getDataVersion(tag, 500) == current()) {
+            if (NbtUtils.getDataVersion(tag, LEGACY_STRUCTURE_DATA_VERSION) == current()) {
                 continue;
             }
             final CompoundTag fixed = fixed(tag);
@@ -163,7 +166,7 @@ class BundledStructureDataVersionTest {
         final Path before = Path.of(baseline);
         final List<Path> templates = templates();
         int compared = 0;
-        for (Path template : templates) {
+        for (final Path template : templates) {
             final Path old = before.resolve(template);
             assertTrue(Files.isRegularFile(old), "no baseline for " + template);
             final CompoundTag oldFixed = fixed(read(old));
@@ -197,16 +200,19 @@ class BundledStructureDataVersionTest {
 
     /** Counts the differing paths of two tags, with list indexes folded to {@code []}. */
     private static void differences(
-            final String path, final Tag a, final Tag b, final Map<String, Integer> out) {
+            final @NotNull String path,
+            final @NotNull Tag a,
+            final @NotNull Tag b,
+            final @NotNull Map<String, Integer> out) {
         if (a instanceof CompoundTag left && b instanceof CompoundTag right) {
-            for (String key : left.keySet()) {
+            for (final String key : left.keySet()) {
                 if (!right.contains(key)) {
                     out.merge(path + "/" + key + " removed", 1, Integer::sum);
                 } else {
                     differences(path + "/" + key, left.get(key), right.get(key), out);
                 }
             }
-            for (String key : right.keySet()) {
+            for (final String key : right.keySet()) {
                 if (!left.contains(key)) {
                     out.merge(path + "/" + key + " added", 1, Integer::sum);
                 }

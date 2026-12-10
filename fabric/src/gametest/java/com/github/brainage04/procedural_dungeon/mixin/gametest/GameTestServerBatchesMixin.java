@@ -5,6 +5,7 @@ import java.util.List;
 import net.minecraft.gametest.framework.GameTestBatch;
 import net.minecraft.gametest.framework.GameTestServer;
 import net.minecraft.server.MinecraftServer;
+import org.jetbrains.annotations.NotNull;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -22,8 +23,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(GameTestServer.class)
 abstract class GameTestServerBatchesMixin {
     @Inject(method = "evaluateTestsToRun", at = @At("RETURN"), cancellable = true)
-    private void proceduralDungeon$arrangeBatches(
-            final MinecraftServer server, final CallbackInfoReturnable<List<GameTestBatch>> cir) {
+    private void evaluateTestsToRun$arrangeBatches(
+            final @NotNull MinecraftServer server,
+            final @NotNull CallbackInfoReturnable<List<GameTestBatch>> cir) {
         cir.setReturnValue(GameTestBatching.arrange(cir.getReturnValue()));
     }
 }

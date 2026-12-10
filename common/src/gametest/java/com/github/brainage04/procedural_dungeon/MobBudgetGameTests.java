@@ -25,6 +25,7 @@ import net.minecraft.world.entity.animal.cow.Cow;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
+import org.jetbrains.annotations.NotNull;
 
 /**
  * The mob budget (A-1047, Thomas 16 Nov 2026: grow the count a little, stop it before a floor takes
@@ -34,10 +35,10 @@ import net.minecraft.world.phys.AABB;
  * <p>Every count a floor's crowd comes from stops at the budget tier, and every tier past it
  * multiplies the mobs' health and damage by that tier's own {@link EnumDungeonTier#crowdGrowth}.
  */
-public final class MobBudgetGameTests {
-    private MobBudgetGameTests() {}
+public enum MobBudgetGameTests {
+    ;
 
-    public static List<DungeonGameTestSuite.TestCase> tests() {
+    public static @NotNull List<DungeonGameTestSuite.TestCase> tests() {
         return List.of(
                 new DungeonGameTestSuite.TestCase(
                         "mob_counts_stop_at_the_budget_tier",
@@ -59,17 +60,17 @@ public final class MobBudgetGameTests {
      * wave's size and live cap. The delays and the reach a spawner needs still grow, so a deep
      * floor's spawners are not left waiting longer than a shallow one's.
      */
-    public static void mobCountsStopAtTheBudgetTier(final GameTestHelper helper) {
+    public static void mobCountsStopAtTheBudgetTier(final @NotNull GameTestHelper helper) {
         final int budget = EnumDungeonTier.MOB_BUDGET_TIER;
         final EnumDungeonTheme theme = EnumDungeonTheme.find("cobblestone").orElseThrow();
         final CompoundTag atBudget =
                 DungeonSpawners.spawnerTag(theme, budget, 1, RandomSource.create(47L));
         // Past the budget, never at it: the budget tier is where the growth stops, so it must still
         // differ from the tier before it.
-        for (int tier : new int[] {budget + 1, 50, 100, 150}) {
+        for (final int tier : new int[] {budget + 1, 50, 100, 150}) {
             final CompoundTag deep =
                     DungeonSpawners.spawnerTag(theme, tier, 1, RandomSource.create(47L));
-            for (String count : List.of("SpawnCount", "MaxNearbyEntities", "SpawnRange")) {
+            for (final String count : List.of("SpawnCount", "MaxNearbyEntities", "SpawnRange")) {
                 helper.assertTrue(
                         deep.getIntOr(count, -1) == atBudget.getIntOr(count, -2),
                         "A tier %d spawner's %s must stay at tier %d's %d, got %d"
@@ -98,7 +99,7 @@ public final class MobBudgetGameTests {
                         .formatted(budget, budget - 1, atBudget, below));
         final int budgetCap = EnumDungeonTier.countValue(budget, t -> t.spawnerAreaMobCap);
         final int budgetWave = PuzzleWrongAnswers.waveSize(budget);
-        for (int tier : new int[] {budget, budget + 1, 50, 100}) {
+        for (final int tier : new int[] {budget, budget + 1, 50, 100}) {
             final int cap = EnumDungeonTier.countValue(tier, t -> t.spawnerAreaMobCap);
             final int wave = PuzzleWrongAnswers.waveSize(tier);
             helper.assertTrue(
@@ -125,10 +126,11 @@ public final class MobBudgetGameTests {
      * damage it deals rise with every tier, by {@link EnumDungeonTier#crowdGrowth} on top of the
      * built tiers' 10% a tier, and the area cap a spawner checks is the budget's.
      */
-    public static void mobStrengthKeepsGrowingPastTheBudgetTier(final GameTestHelper helper) {
+    public static void mobStrengthKeepsGrowingPastTheBudgetTier(
+            final @NotNull GameTestHelper helper) {
         final int budget = EnumDungeonTier.MOB_BUDGET_TIER;
         double last = 0.0;
-        for (int tier : new int[] {budget, budget + 1, 50, 100, 150}) {
+        for (final int tier : new int[] {budget, budget + 1, 50, 100, 150}) {
             final double share = DungeonMobEffects.strengthShare(tier);
             helper.assertTrue(
                     share > last,
@@ -185,7 +187,7 @@ public final class MobBudgetGameTests {
      * Tiers 1-5 gain a little strength, not a different fight: 4% a tier, so 0% at tier 1, 4% at 2,
      * 8% at 3, 12% at 4 and 16% at 5. A 4-damage hit at tier 5 deals 4.64.
      */
-    public static void tiersOneToFiveGainALittleStrength(final GameTestHelper helper) {
+    public static void tiersOneToFiveGainALittleStrength(final @NotNull GameTestHelper helper) {
         final double[] share = {1.0, 1.04, 1.08, 1.12, 1.16};
         for (int tier = 1; tier <= 5; tier++) {
             helper.assertTrue(
@@ -276,7 +278,7 @@ public final class MobBudgetGameTests {
      * spawner mob as it drops a guardian: the tag is what its predicate reads, and before the
      * budget change only summoners and mobs past the built tiers carried one.
      */
-    public static void forgetDropsATierOneSpawnerMobToo(final GameTestHelper helper) {
+    public static void forgetDropsATierOneSpawnerMobToo(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final BlockPos spawner = DungeonGameTestSuite.darkSpawnerRoom(level, helper);
         final ServerPlayer player =
@@ -312,8 +314,9 @@ public final class MobBudgetGameTests {
      * area cap of whichever test runs next on the grid, which then cannot place the mob it waits
      * for.
      */
-    private static void clearSpawnerRoom(final ServerLevel level, final BlockPos spawner) {
-        for (Mob leftover :
+    private static void clearSpawnerRoom(
+            final @NotNull ServerLevel level, final @NotNull BlockPos spawner) {
+        for (final Mob leftover :
                 level.getEntitiesOfClass(
                         Mob.class, new AABB(spawner).inflate(DungeonSpawnerCaps.AREA_RADIUS))) {
             leftover.discard();
@@ -322,7 +325,10 @@ public final class MobBudgetGameTests {
     }
 
     /** The damage a {@code mob}'s 4-damage hit deals a cow that cannot die of it. */
-    private static float hitOnACow(final ServerLevel level, final BlockPos spawner, final Mob mob) {
+    private static float hitOnACow(
+            final @NotNull ServerLevel level,
+            final @NotNull BlockPos spawner,
+            final @NotNull Mob mob) {
         final Cow cow = EntityTypes.COW.create(level, EntitySpawnReason.COMMAND);
         cow.snapTo(spawner.getX() + 0.5, spawner.getY() + 8, spawner.getZ() + 0.5, 0.0F, 0.0F);
         cow.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000.0);

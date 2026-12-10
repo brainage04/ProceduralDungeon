@@ -71,6 +71,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.phys.AABB;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Tiers past 5 (Dungeon Crawl's deep floors, A-1047): the mobs, champions, spawners, puzzle waves
@@ -78,16 +80,17 @@ import net.minecraft.world.phys.AABB;
  * ~/agent-work/DcTierScale/DESIGN.md section 3.2 and Thomas's +10% health and damage per tier (15
  * Nov 2026). Tiers 1-5 stay as {@link TierPinGameTests} pins them.
  */
-public final class DeepTierGameTests {
-    private static final Identifier ARMOUR = ProceduralDungeon.of("dungeon_armour");
-    private static final Identifier SPEED = ProceduralDungeon.of("dungeon_speed");
-    private static final Identifier JUMP = ProceduralDungeon.of("dungeon_jump");
-    private static final Identifier HEALTH = ProceduralDungeon.of("dungeon_health");
-    private static final Identifier ENRAGE_DAMAGE = ProceduralDungeon.of("guardian_enrage_damage");
+public enum DeepTierGameTests {
+    ;
 
-    private DeepTierGameTests() {}
+    private static final @NotNull Identifier ARMOUR = ProceduralDungeon.of("dungeon_armour");
+    private static final @NotNull Identifier SPEED = ProceduralDungeon.of("dungeon_speed");
+    private static final @NotNull Identifier JUMP = ProceduralDungeon.of("dungeon_jump");
+    private static final @NotNull Identifier HEALTH = ProceduralDungeon.of("dungeon_health");
+    private static final @NotNull Identifier ENRAGE_DAMAGE =
+            ProceduralDungeon.of("guardian_enrage_damage");
 
-    public static List<DungeonGameTestSuite.TestCase> tests() {
+    public static @NotNull List<DungeonGameTestSuite.TestCase> tests() {
         return List.of(
                 new DungeonGameTestSuite.TestCase(
                         "deep_tier_spawner_mobs_keep_growing_past_tier_five",
@@ -121,7 +124,7 @@ public final class DeepTierGameTests {
      * effect at tiers 5, 10 and 50 has Strength I, II and X. At tier 50 every plain zombie rolls
      * it.
      */
-    public static void deepTierStrengthStartsAtTierFive(final GameTestHelper helper) {
+    public static void deepTierStrengthStartsAtTierFive(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final BlockPos spawner = DungeonGameTestSuite.darkSpawnerRoom(level, helper);
         final ServerPlayer player =
@@ -133,7 +136,7 @@ public final class DeepTierGameTests {
                 () -> {
                     // A spawner that names no theme rolls no elites, so every zombie is plain.
                     final int[][] rows = {{4, 0, 200}, {5, 1, 200}, {10, 2, 80}, {50, 10, 20}};
-                    for (int[] row : rows) {
+                    for (final int[] row : rows) {
                         final int tier = row[0];
                         int strong = 0;
                         for (int index = 0; index < row[2]; index++) {
@@ -169,7 +172,7 @@ public final class DeepTierGameTests {
      * A deep tier's room target has no top (Thomas, 16 Nov 2026: no caps on floors): tiers 8 and
      * 500 accept a 201-room target, and a 150-room target plans exactly 150 rooms within seeds 0-7.
      */
-    public static void deepTierRoomTargetPassesOneHundred(final GameTestHelper helper) {
+    public static void deepTierRoomTargetPassesOneHundred(final @NotNull GameTestHelper helper) {
         final int tier = 8;
         final int rooms = 150;
         helper.assertTrue(
@@ -179,7 +182,7 @@ public final class DeepTierGameTests {
                                 tier,
                                 ProceduralDungeonApi.MAX_ROOMS,
                                 ProceduralDungeonApi.maxRooms(tier)));
-        for (int deep : new int[] {8, 500}) {
+        for (final int deep : new int[] {8, 500}) {
             boolean refused = false;
             try {
                 DungeonPlanner.planNow(
@@ -224,7 +227,7 @@ public final class DeepTierGameTests {
      * Values that stopped at a cap past tier 5 keep growing (Thomas, 16 Nov 2026: no caps on
      * scaling for anything). Each number named here was the old cap.
      */
-    public static void deepTierScalingHasNoCaps(final GameTestHelper helper) {
+    public static void deepTierScalingHasNoCaps(final @NotNull GameTestHelper helper) {
         helper.assertTrue(
                 PuzzleWrongAnswers.waveSize(10) == 20
                         && PuzzleWrongAnswers.maxLive(10) == 40
@@ -270,7 +273,7 @@ public final class DeepTierGameTests {
         final CompoundTag ten = DungeonSpawners.spawnerTag(theme, 10, 1, RandomSource.create(47L));
         final CompoundTag thirty =
                 DungeonSpawners.spawnerTag(theme, 30, 1, RandomSource.create(47L));
-        for (String key : List.of("SpawnCount", "MaxNearbyEntities", "RequiredPlayerRange")) {
+        for (final String key : List.of("SpawnCount", "MaxNearbyEntities", "RequiredPlayerRange")) {
             helper.assertTrue(
                     ten.getIntOr(key, -1) > five.getIntOr(key, -1),
                     "A tier 10 spawner's %s passes tier 5's %d, got %d"
@@ -325,7 +328,7 @@ public final class DeepTierGameTests {
                     final BlockPos chestPos = helper.absolutePos(new BlockPos(1, 1, 1));
                     int stormstrings = 0;
                     for (long seed = 1; seed <= 64 && stormstrings == 0; seed++) {
-                        for (ItemStack stack :
+                        for (final ItemStack stack :
                                 rollChest(level, chestPos, "boss_room/cobblestone/tier_20", seed)) {
                             final int stormcaller = stormcallerLevel(stack);
                             if (stormcaller == 0) {
@@ -345,10 +348,10 @@ public final class DeepTierGameTests {
     }
 
     /** The level of Stormcaller on {@code stack}, or 0. */
-    private static int stormcallerLevel(final ItemStack stack) {
+    private static int stormcallerLevel(final @NotNull ItemStack stack) {
         final ItemEnchantments enchantments =
                 stack.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
-        for (Holder<Enchantment> enchantment : enchantments.keySet()) {
+        for (final Holder<Enchantment> enchantment : enchantments.keySet()) {
             if (enchantment.is(DungeonEnchantments.STORMCALLER)) {
                 return enchantments.getLevel(enchantment);
             }
@@ -364,7 +367,8 @@ public final class DeepTierGameTests {
      * and 2.625, chase speed x1.1875 and x1.5625, and every attack interval at vanilla's over 1.25
      * and 1.75 (a 20-tick melee swing 16 and 11 ticks).
      */
-    public static void deepTierMobsMoveJumpStepAndAttackFaster(final GameTestHelper helper) {
+    public static void deepTierMobsMoveJumpStepAndAttackFaster(
+            final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final BlockPos spawner = DungeonGameTestSuite.darkSpawnerRoom(level, helper);
         final ServerPlayer player =
@@ -412,16 +416,16 @@ public final class DeepTierGameTests {
      * not name stays vanilla's.
      */
     private static void deepBody(
-            final GameTestHelper helper,
-            final ServerLevel level,
-            final BlockPos spawner,
-            final BlockPos arena,
+            final @NotNull GameTestHelper helper,
+            final @NotNull ServerLevel level,
+            final @NotNull BlockPos spawner,
+            final @NotNull BlockPos arena,
             final int tier,
             final double walk,
             final double jump,
             final double step,
             final double chase,
-            final Map<Integer, Integer> intervals) {
+            final @NotNull Map<Integer, Integer> intervals) {
         final String at = "tier " + tier + " ";
         final Cow target = stillCow(level, arena.offset(2, 0, 0));
 
@@ -547,7 +551,7 @@ public final class DeepTierGameTests {
                         .formatted(at, intervals.getOrDefault(20, 20), cooldown));
         brute.discard();
 
-        for (Entity left : level.getEntities((Entity) null, new AABB(arena).inflate(6.0))) {
+        for (final Entity left : level.getEntities((Entity) null, new AABB(arena).inflate(6.0))) {
             if (!(left instanceof ServerPlayer)) {
                 left.discard();
             }
@@ -559,9 +563,11 @@ public final class DeepTierGameTests {
      * at 50. A tier-20 zombie that rolls its family's effect gets Strength IV.
      */
     private static void deepStrength(
-            final GameTestHelper helper, final ServerLevel level, final BlockPos spawner) {
+            final @NotNull GameTestHelper helper,
+            final @NotNull ServerLevel level,
+            final @NotNull BlockPos spawner) {
         final int[][] levels = {{4, 0}, {5, 1}, {9, 1}, {10, 2}, {14, 2}, {20, 4}, {50, 10}};
-        for (int[] row : levels) {
+        for (final int[] row : levels) {
             helper.assertTrue(
                     DungeonMobEffects.strengthLevel(row[0]) == row[1],
                     "A tier %d mob's Strength level is %d, got %d"
@@ -590,7 +596,8 @@ public final class DeepTierGameTests {
     }
 
     /** A 5x5 stone floor at {@code center} with four blocks of air above it, out of any room. */
-    private static BlockPos openFloor(final ServerLevel level, final BlockPos center) {
+    private static @NotNull BlockPos openFloor(
+            final @NotNull ServerLevel level, final @NotNull BlockPos center) {
         for (int x = -2; x <= 2; x++) {
             for (int z = -2; z <= 2; z++) {
                 level.setBlock(center.offset(x, 0, z), Blocks.STONE.defaultBlockState(), 3);
@@ -603,7 +610,7 @@ public final class DeepTierGameTests {
     }
 
     /** Puts {@code mob} on the open floor, two blocks west of its middle. */
-    private static void toArena(final Mob mob, final BlockPos arena) {
+    private static void toArena(final @NotNull Mob mob, final @NotNull BlockPos arena) {
         mob.snapTo(arena.getX() - 1.5, arena.getY(), arena.getZ() + 0.5, 0.0F, 0.0F);
         // A ground mob only paths from the ground (GroundPathNavigation.java:34-35), and a moved
         // mob counts as airborne until it next ticks.
@@ -611,7 +618,8 @@ public final class DeepTierGameTests {
     }
 
     /** A cow with no AI at {@code pos}, for a mob to aim at. */
-    private static Cow stillCow(final ServerLevel level, final BlockPos pos) {
+    private static @NotNull Cow stillCow(
+            final @NotNull ServerLevel level, final @NotNull BlockPos pos) {
         final Cow cow = EntityTypes.COW.create(level, EntitySpawnReason.COMMAND);
         cow.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 0.0F, 0.0F);
         cow.setNoAi(true);
@@ -620,26 +628,28 @@ public final class DeepTierGameTests {
     }
 
     private static double markOf(
-            final Mob mob, final Holder<Attribute> attribute, final Identifier id) {
+            final @NotNull Mob mob,
+            final @NotNull Holder<Attribute> attribute,
+            final @NotNull Identifier id) {
         final AttributeInstance instance = mob.getAttribute(attribute);
         final AttributeModifier modifier = instance == null ? null : instance.getModifier(id);
         return modifier == null ? 0.0 : modifier.amount();
     }
 
     private static void assertClose(
-            final GameTestHelper helper,
+            final @NotNull GameTestHelper helper,
             final double actual,
             final double expected,
-            final String what) {
+            final @NotNull String what) {
         helper.assertTrue(
                 Math.abs(actual - expected) < 1.0E-4,
                 "%s must be %s, got %s".formatted(what, expected, actual));
     }
 
     /** The goal of {@code type} in {@code mob}'s goal selector. */
-    private static <G> G goal(final Mob mob, final Class<G> type) {
+    private static <G> @NotNull G goal(final @NotNull Mob mob, final @NotNull Class<G> type) {
         final GoalSelector goals = (GoalSelector) field(mob, Mob.class, "goalSelector");
-        for (WrappedGoal wrapped : goals.getAvailableGoals()) {
+        for (final WrappedGoal wrapped : goals.getAvailableGoals()) {
             if (type.isInstance(wrapped.getGoal())) {
                 return type.cast(wrapped.getGoal());
             }
@@ -647,7 +657,7 @@ public final class DeepTierGameTests {
         throw new IllegalStateException(mob.getType() + " has no " + type.getSimpleName());
     }
 
-    private static Class<?> blazeAttackGoal() {
+    private static @NotNull Class<?> blazeAttackGoal() {
         try {
             return Class.forName("net.minecraft.world.entity.monster.Blaze$BlazeAttackGoal");
         } catch (ClassNotFoundException e) {
@@ -657,7 +667,8 @@ public final class DeepTierGameTests {
 
     // 26.3's names are vanilla's own at run time, so the tests read a goal's private state by
     // name rather than through accessors the mod itself would never use.
-    private static Object field(final Object owner, final Class<?> type, final String name) {
+    private static @Nullable Object field(
+            final @NotNull Object owner, final @NotNull Class<?> type, final @NotNull String name) {
         try {
             final Field field = type.getDeclaredField(name);
             field.setAccessible(true);
@@ -668,7 +679,10 @@ public final class DeepTierGameTests {
     }
 
     private static void setField(
-            final Object owner, final Class<?> type, final String name, final Object value) {
+            final @NotNull Object owner,
+            final @NotNull Class<?> type,
+            final @NotNull String name,
+            final @Nullable Object value) {
         try {
             final Field field = type.getDeclaredField(name);
             field.setAccessible(true);
@@ -678,7 +692,8 @@ public final class DeepTierGameTests {
         }
     }
 
-    private static Object call(final Object owner, final Class<?> type, final String name) {
+    private static @Nullable Object call(
+            final @NotNull Object owner, final @NotNull Class<?> type, final @NotNull String name) {
         try {
             final Method method = type.getDeclaredMethod(name);
             method.setAccessible(true);
@@ -696,7 +711,7 @@ public final class DeepTierGameTests {
      * lands in, is tier 5's roll of the same seed.
      */
     public static void deepTierBossChestsRollStrongerRelicsAndLongerFeasts(
-            final GameTestHelper helper) {
+            final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final BlockPos fivePos = helper.absolutePos(new BlockPos(1, 1, 1));
         final BlockPos eightPos = helper.absolutePos(new BlockPos(3, 1, 1));
@@ -743,8 +758,11 @@ public final class DeepTierGameTests {
     /**
      * The stacks a chest at {@code pos} rolls from ProceduralDungeon's {@code path}, slot by slot.
      */
-    private static List<ItemStack> rollChest(
-            final ServerLevel level, final BlockPos pos, final String path, final long seed) {
+    private static @NotNull List<ItemStack> rollChest(
+            final @NotNull ServerLevel level,
+            final @NotNull BlockPos pos,
+            final @NotNull String path,
+            final long seed) {
         level.setBlock(pos, Blocks.CHEST.defaultBlockState(), 3);
         if (!(level.getBlockEntity(pos) instanceof ChestBlockEntity chest)) {
             throw new IllegalStateException("No chest at " + pos);
@@ -764,9 +782,9 @@ public final class DeepTierGameTests {
      * The total size of a relic's own bonuses (attribute modifiers whose id names a relic), or 0. A
      * size, since some affixes grow by shrinking a multiplier (fall damage, burning time).
      */
-    private static double relicBonusTotal(final ItemStack stack) {
+    private static double relicBonusTotal(final @NotNull ItemStack stack) {
         double total = 0;
-        for (ItemAttributeModifiers.Entry entry :
+        for (final ItemAttributeModifiers.Entry entry :
                 stack.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY)
                         .modifiers()) {
             final Identifier id = entry.modifier().id();
@@ -778,25 +796,25 @@ public final class DeepTierGameTests {
         return total;
     }
 
-    private static int enchantmentTotal(final ItemStack stack) {
+    private static int enchantmentTotal(final @NotNull ItemStack stack) {
         final ItemEnchantments enchantments =
                 stack.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
         int total = 0;
-        for (Holder<Enchantment> enchantment : enchantments.keySet()) {
+        for (final Holder<Enchantment> enchantment : enchantments.keySet()) {
             total += enchantments.getLevel(enchantment);
         }
         return total;
     }
 
     /** How many ticks of Strength eating {@code stack} gives, or 0. */
-    private static int strengthTicks(final ItemStack stack) {
+    private static int strengthTicks(final @NotNull ItemStack stack) {
         final Consumable consumable = stack.get(DataComponents.CONSUMABLE);
         if (consumable == null) {
             return 0;
         }
-        for (ConsumeEffect effect : consumable.onConsumeEffects()) {
+        for (final ConsumeEffect effect : consumable.onConsumeEffects()) {
             if (effect instanceof ApplyStatusEffectsConsumeEffect apply) {
-                for (MobEffectInstance instance : apply.effects()) {
+                for (final MobEffectInstance instance : apply.effects()) {
                     if (instance.getEffect().equals(MobEffects.STRENGTH)) {
                         return instance.getDuration();
                     }
@@ -811,7 +829,8 @@ public final class DeepTierGameTests {
      * again their health and hit half again as hard, about one in six of them is an elite (tier 5:
      * one in twelve) and about 35% of the plain ones spawn with Strength II.
      */
-    public static void deepTierSpawnerMobsKeepGrowingPastTierFive(final GameTestHelper helper) {
+    public static void deepTierSpawnerMobsKeepGrowingPastTierFive(
+            final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final BlockPos spawner = DungeonGameTestSuite.darkSpawnerRoom(level, helper);
         final ServerPlayer player =
@@ -832,8 +851,8 @@ public final class DeepTierGameTests {
      * Protection and Fire Protection cut a hit after armour
      * (CombatRules.getDamageAfterMagicAbsorb), which would blur the share armour alone leaves.
      */
-    private static Mob bare(final Mob mob) {
-        for (EquipmentSlot slot : EquipmentSlot.values()) {
+    private static @NotNull Mob bare(final @NotNull Mob mob) {
+        for (final EquipmentSlot slot : EquipmentSlot.values()) {
             if (slot.getType() == EquipmentSlot.Type.HUMANOID_ARMOR) {
                 mob.setItemSlot(slot, ItemStack.EMPTY);
             }
@@ -842,7 +861,9 @@ public final class DeepTierGameTests {
     }
 
     private static void spawnerMobs(
-            final GameTestHelper helper, final ServerLevel level, final BlockPos spawner) {
+            final @NotNull GameTestHelper helper,
+            final @NotNull ServerLevel level,
+            final @NotNull BlockPos spawner) {
         final EnumDungeonTheme theme = EnumDungeonTheme.find("cobblestone").orElseThrow();
         final Mob five = plainZombie(level, spawner, 5);
         assertMark(helper, five, Attributes.ARMOR, ARMOUR, 2.0, "tier 5 armour");
@@ -898,7 +919,7 @@ public final class DeepTierGameTests {
                 "tier 40 armour mark");
         armoured.discard();
         final Cow hitter = stillCow(level, spawner.offset(0, 8, 0));
-        for (DamageSource bypassing :
+        for (final DamageSource bypassing :
                 List.of(
                         level.damageSources().magic(),
                         level.damageSources().onFire(),
@@ -1021,13 +1042,14 @@ public final class DeepTierGameTests {
      * level a tier; the veteran and heavyweight weigh more; armour keeps rising; and a guardian
      * hits one more per tier and still enrages.
      */
-    public static void deepTierNumbersKeepGrowingPastTierFive(final GameTestHelper helper) {
+    public static void deepTierNumbersKeepGrowingPastTierFive(
+            final @NotNull GameTestHelper helper) {
         final EnumDungeonTheme theme = EnumDungeonTheme.find("cobblestone").orElseThrow();
         final CompoundTag five = DungeonSpawners.spawnerTag(theme, 5, 1, RandomSource.create(47L));
         final int[][] delays = {
             {6, 86, 171}, {10, 68, 135}, {15, 45, 90}, {20, 23, 45}, {40, 0, 0}
         };
-        for (int[] row : delays) {
+        for (final int[] row : delays) {
             final CompoundTag deep =
                     DungeonSpawners.spawnerTag(theme, row[0], 1, RandomSource.create(47L));
             helper.assertTrue(
@@ -1056,7 +1078,7 @@ public final class DeepTierGameTests {
                 },
                 {five.getIntOr("SpawnRange", -1) + steps, deep.getIntOr("SpawnRange", -2)}
             };
-            for (int[] pair : grown) {
+            for (final int[] pair : grown) {
                 helper.assertTrue(
                         pair[0] == pair[1],
                         "A tier %d spawner's counts follow the budget and its ranges grow: %s"
@@ -1065,7 +1087,7 @@ public final class DeepTierGameTests {
         }
 
         final int[][] cooldowns = {{5, 60}, {6, 55}, {10, 35}, {13, 20}, {17, 0}, {50, 0}};
-        for (int[] row : cooldowns) {
+        for (final int[] row : cooldowns) {
             helper.assertTrue(
                     DungeonChampions.cooldownFor(row[0]) == row[1],
                     "A tier %d champion waits %d ticks, got %d"
@@ -1075,7 +1097,7 @@ public final class DeepTierGameTests {
         // A wave mob's Strength follows the tier over 5 like every other mob's (Thomas, 16 Nov
         // 2026: I at tier 5, II at 10, III at 15): none at tier 4. The wave's own size stops at the
         // budget tier (MobBudgetGameTests).
-        for (int tier : new int[] {4, 5, 10, 15, 30}) {
+        for (final int tier : new int[] {4, 5, 10, 15, 30}) {
             final int sized = 2 * Math.min(tier, EnumDungeonTier.MOB_BUDGET_TIER);
             helper.assertTrue(
                     PuzzleWrongAnswers.waveSize(tier) == sized
@@ -1192,7 +1214,8 @@ public final class DeepTierGameTests {
     }
 
     /** A zombie with no AI at {@code pos}, which counts towards a spawner's area cap. */
-    private static Mob stillZombie(final ServerLevel level, final BlockPos pos) {
+    private static @NotNull Mob stillZombie(
+            final @NotNull ServerLevel level, final @NotNull BlockPos pos) {
         final Mob zombie = EntityTypes.ZOMBIE.create(level, EntitySpawnReason.COMMAND);
         zombie.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 0.0F, 0.0F);
         zombie.setNoAi(true);
@@ -1206,9 +1229,9 @@ public final class DeepTierGameTests {
      * must stay at vanilla's 1024.
      */
     private static float bossHealthLost(
-            final GameTestHelper helper,
-            final ServerLevel level,
-            final BlockPos at,
+            final @NotNull GameTestHelper helper,
+            final @NotNull ServerLevel level,
+            final @NotNull BlockPos at,
             final int tier,
             final double scale) {
         final Mob boss =
@@ -1231,19 +1254,19 @@ public final class DeepTierGameTests {
      * A spawner mob of {@code tier} that is not an elite: one from a spawner that names no theme,
      * which rolls none (from tier 15 every themed mob is one).
      */
-    private static Mob plainZombie(
-            final ServerLevel level, final BlockPos spawner, final int tier) {
+    private static @NotNull Mob plainZombie(
+            final @NotNull ServerLevel level, final @NotNull BlockPos spawner, final int tier) {
         return DungeonGameTestSuite.spawnFromSpawner(
                 level, spawner, "minecraft:zombie", tier, null);
     }
 
     private static void assertMark(
-            final GameTestHelper helper,
-            final Mob mob,
-            final Holder<Attribute> attribute,
-            final Identifier id,
+            final @NotNull GameTestHelper helper,
+            final @NotNull Mob mob,
+            final @NotNull Holder<Attribute> attribute,
+            final @NotNull Identifier id,
             final double expected,
-            final String what) {
+            final @NotNull String what) {
         final AttributeInstance instance = mob.getAttribute(attribute);
         final AttributeModifier modifier = instance == null ? null : instance.getModifier(id);
         final double amount = modifier == null ? 0.0 : modifier.amount();
@@ -1257,7 +1280,9 @@ public final class DeepTierGameTests {
      * {@code attacker}.
      */
     private static float hitOnACow(
-            final ServerLevel level, final BlockPos spawner, final Mob attacker) {
+            final @NotNull ServerLevel level,
+            final @NotNull BlockPos spawner,
+            final @NotNull Mob attacker) {
         final Cow cow = EntityTypes.COW.create(level, EntitySpawnReason.COMMAND);
         cow.snapTo(spawner.getX() + 0.5, spawner.getY() + 8, spawner.getZ() + 0.5, 0.0F, 0.0F);
         cow.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000.0);
@@ -1272,24 +1297,27 @@ public final class DeepTierGameTests {
 
     /** The health {@code mob} loses to a fresh {@code damage} hit of {@code source}. */
     private static float lost(
-            final ServerLevel level, final Mob mob, final DamageSource source, final float damage) {
+            final @NotNull ServerLevel level,
+            final @NotNull Mob mob,
+            final @NotNull DamageSource source,
+            final float damage) {
         final float before = mob.getHealth();
         mob.hurtServer(level, source, damage);
         return before - mob.getHealth();
     }
 
     /** The armour {@code mob}'s attribute asks for, before vanilla's range clamps it. */
-    private static double askedArmour(final Mob mob) {
+    private static double askedArmour(final @NotNull Mob mob) {
         final AttributeInstance armour = mob.getAttribute(Attributes.ARMOR);
         double asked = armour.getBaseValue();
-        for (AttributeModifier modifier : armour.getModifiers()) {
+        for (final AttributeModifier modifier : armour.getModifiers()) {
             asked += modifier.amount();
         }
         return asked;
     }
 
     /** The attack damage {@code guardian}'s enrage adds once it is at 40% of its health. */
-    private static double enrageBonus(final Mob guardian) {
+    private static double enrageBonus(final @NotNull Mob guardian) {
         guardian.setHealth(guardian.getMaxHealth() * 0.4F);
         GuardianCombat.updateEnrage(guardian);
         final AttributeModifier modifier =
@@ -1297,10 +1325,10 @@ public final class DeepTierGameTests {
         return modifier == null ? 0.0 : modifier.amount();
     }
 
-    private static Map<String, Integer> weights(
-            final List<EnumDungeonTheme.WeightedEntitySpec> pool) {
+    private static @NotNull Map<String, Integer> weights(
+            final @NotNull List<EnumDungeonTheme.WeightedEntitySpec> pool) {
         final Map<String, Integer> weights = new HashMap<>();
-        for (EnumDungeonTheme.WeightedEntitySpec mob : pool) {
+        for (final EnumDungeonTheme.WeightedEntitySpec mob : pool) {
             weights.merge(mob.entity(), mob.weight(), Integer::sum);
         }
         return weights;

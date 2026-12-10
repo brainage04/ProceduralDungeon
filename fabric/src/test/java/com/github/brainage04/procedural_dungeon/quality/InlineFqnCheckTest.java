@@ -13,6 +13,7 @@ import java.util.Comparator;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Stream;
+import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -23,11 +24,12 @@ import org.junit.jupiter.api.Test;
  * <p>{@code inlineFqnCheck} runs the same command over the tree whenever the build runs with {@code
  * -PstrictQuality=true}; this test proves that it fires.
  */
-class InlineFqnCheckTest {
-    private static final Path REPO =
+final class InlineFqnCheckTest {
+    private static final @NotNull Path REPO =
             Path.of(System.getProperty("procedural_dungeon.repo_root", "..")).toAbsolutePath();
+    private static final long CHECK_TIMEOUT_SECONDS = 120L;
 
-    private static final String CLASH_FREE =
+    private static final @NotNull String CLASH_FREE =
             "package plain;\n"
                     + "\n"
                     + "class Clean {\n"
@@ -122,7 +124,8 @@ class InlineFqnCheckTest {
         }
     }
 
-    private static Result run(final Path directory, final String mode) throws Exception {
+    private static @NotNull Result run(final @NotNull Path directory, final @NotNull String mode)
+            throws Exception {
         final ProcessBuilder builder =
                 new ProcessBuilder(
                         "bash",
@@ -137,11 +140,16 @@ class InlineFqnCheckTest {
         final Process process = builder.start();
         final String output =
                 new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
-        assertTrue(process.waitFor(120, TimeUnit.SECONDS), "the check did not finish: " + output);
+        assertTrue(
+                process.waitFor(CHECK_TIMEOUT_SECONDS, TimeUnit.SECONDS),
+                "the check did not finish: " + output);
         return new Result(process.exitValue(), output);
     }
 
-    private static Path write(final Path directory, final String relative, final String content)
+    private static @NotNull Path write(
+            final @NotNull Path directory,
+            final @NotNull String relative,
+            final @NotNull String content)
             throws IOException {
         final Path file = directory.resolve(relative);
         Files.createDirectories(file.getParent());
@@ -149,11 +157,11 @@ class InlineFqnCheckTest {
         return file;
     }
 
-    private static void delete(final Path directory) throws IOException {
+    private static void delete(final @NotNull Path directory) throws IOException {
         try (Stream<Path> walk = Files.walk(directory)) {
             walk.sorted(Comparator.reverseOrder()).forEach(path -> path.toFile().delete());
         }
     }
 
-    private record Result(int exit, String output) {}
+    private record Result(int exit, @NotNull String output) {}
 }

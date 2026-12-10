@@ -10,6 +10,7 @@ import net.minecraft.world.level.chunk.storage.SimpleRegionStorage;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
+import org.jetbrains.annotations.NotNull;
 
 /**
  * Lets the NeoForge GameTest server write chunk region files without {@code DSYNC}, as the Fabric
@@ -29,11 +30,11 @@ import net.neoforged.neoforge.event.server.ServerStartingEvent;
  * the first test. Region files the storage opens from then on are opened without {@code DSYNC}.
  */
 @EventBusSubscriber(modid = ProceduralDungeon.MOD_ID)
-public final class NeoForgeGameTestChunkWrites {
-    private NeoForgeGameTestChunkWrites() {}
+public enum NeoForgeGameTestChunkWrites {
+    ;
 
     @SubscribeEvent
-    public static void serverStarting(final ServerStartingEvent event) {
+    public static void serverStarting(final @NotNull ServerStartingEvent event) {
         if (!(event.getServer() instanceof GameTestServer)) {
             return;
         }
@@ -44,7 +45,7 @@ public final class NeoForgeGameTestChunkWrites {
             worker.setAccessible(true);
             storage.setAccessible(true);
             sync.setAccessible(true);
-            for (ServerLevel level : event.getServer().getAllLevels()) {
+            for (final ServerLevel level : event.getServer().getAllLevels()) {
                 sync.setBoolean(storage.get(worker.get(level.getChunkSource().chunkMap)), false);
             }
         } catch (ReflectiveOperationException e) {

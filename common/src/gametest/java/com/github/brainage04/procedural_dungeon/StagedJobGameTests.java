@@ -91,6 +91,7 @@ import net.minecraft.world.level.saveddata.SavedDataType;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.level.storage.SavedDataStorage;
 import net.minecraft.world.phys.AABB;
+import org.jetbrains.annotations.NotNull;
 
 /**
  * Staged generation and persistence: job records, tickets, failures, budget, chunk-wise placement
@@ -98,16 +99,16 @@ import net.minecraft.world.phys.AABB;
  * running together never share chunks.
  */
 public final class StagedJobGameTests {
-    private static final AtomicInteger REGIONS = new AtomicInteger();
+    private static final @NotNull AtomicInteger REGIONS = new AtomicInteger();
     private static final int REGION_X = -16384 - 2048 * new Random().nextInt(2048);
     private static final int REGION_SPACING = 1024;
-    private static final JobOptions KEPT = JobOptions.DEFAULT;
+    private static final @NotNull JobOptions KEPT = JobOptions.DEFAULT;
     private static final int UPDATE_SILENTLY =
             Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS;
 
     private StagedJobGameTests() {}
 
-    public static List<TestCase> tests() {
+    public static @NotNull List<TestCase> tests() {
         return List.of(
                 new TestCase(
                         "job_records_encode_each_piece_once_per_save",
@@ -173,7 +174,7 @@ public final class StagedJobGameTests {
      * both look blocks up by type in the template's palette. Fresh copies of a dungeon template are
      * queried by several threads at once; none may throw.
      */
-    public static void templateBlockLookupsAreThreadSafe(final GameTestHelper helper) {
+    public static void templateBlockLookupsAreThreadSafe(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final StagedDungeonPieceSpec piece = smallPiece(level, region(level, 64));
         final Identifier id = ((VariantSinglePoolElement) piece.element()).templateLocation();
@@ -206,7 +207,7 @@ public final class StagedJobGameTests {
                                     }));
                 }
                 start.countDown();
-                for (Future<?> lookup : lookups) {
+                for (final Future<?> lookup : lookups) {
                     try {
                         lookup.get();
                     } catch (ExecutionException exception) {
@@ -228,7 +229,8 @@ public final class StagedJobGameTests {
      * A new job's record is on disk when {@code enqueue} returns, before the job places anything: a
      * crash before the next autosave must not leave a half-built dungeon no job knows about.
      */
-    public static void newJobRecordsReachTheDiskBeforeAnyPiece(final GameTestHelper helper) {
+    public static void newJobRecordsReachTheDiskBeforeAnyPiece(
+            final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final StagedDungeonPieceSpec piece = smallPiece(level, region(level, 64));
         final JobOptions callerDriven = new JobOptions(true, true, 0L, 1.0, 0);
@@ -262,7 +264,7 @@ public final class StagedJobGameTests {
     }
 
     /** P13: placing pieces only moves the cursor; the layout is encoded when the level saves. */
-    public static void jobRecordsEncodeEachPieceOncePerSave(final GameTestHelper helper) {
+    public static void jobRecordsEncodeEachPieceOncePerSave(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final BlockPos origin = region(level, 64);
         final StagedDungeonPieceSpec piece = smallPiece(level, origin);
@@ -293,7 +295,8 @@ public final class StagedJobGameTests {
      * P02 (a): a chunk two jobs need keeps PD's ticket until the second one is done. The long job
      * starts first and holds the chunk; the short one then shares it and finishes.
      */
-    public static void sharedChunksKeepTheirTicketUntilTheLastJob(final GameTestHelper helper) {
+    public static void sharedChunksKeepTheirTicketUntilTheLastJob(
+            final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final BlockPos origin = region(level, 64);
         final StagedDungeonPieceSpec piece = smallPiece(level, origin);
@@ -359,7 +362,7 @@ public final class StagedJobGameTests {
      * StagedDungeonGenerationManager#advance} room for one step. The test body runs synchronously
      * on the server thread, so no other job sees the fake clock.
      */
-    private static void stepOnce(final ServerLevel level, final UUID id) {
+    private static void stepOnce(final @NotNull ServerLevel level, final @NotNull UUID id) {
         final AtomicLong clock = new AtomicLong();
         StagedDungeonGenerationManager.setNanoClock(() -> clock.addAndGet(1_000_000L));
         try {
@@ -374,7 +377,7 @@ public final class StagedJobGameTests {
      * none behind. The test holds the pieces' chunks itself (see {@link #holdChunks}); PD still
      * takes its own tickets on them.
      */
-    public static void stagedJobsNeverForceLoadChunks(final GameTestHelper helper) {
+    public static void stagedJobsNeverForceLoadChunks(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final BlockPos origin = region(level, 64);
         final StagedDungeonPieceSpec piece = smallPiece(level, origin);
@@ -382,7 +385,7 @@ public final class StagedJobGameTests {
         for (int i = 0; i < 6; i++) {
             pieces.add(moved(piece, 40 * i, 0, 0));
         }
-        for (StagedDungeonPieceSpec each : pieces) {
+        for (final StagedDungeonPieceSpec each : pieces) {
             holdChunks(level, each.boundingBox());
         }
         final BoundingBox bounds = bounds(pieces);
@@ -391,7 +394,7 @@ public final class StagedJobGameTests {
         final AtomicReference<String> forced = new AtomicReference<>();
         helper.succeedWhen(
                 () -> {
-                    for (long chunk : chunks(bounds)) {
+                    for (final long chunk : chunks(bounds)) {
                         if (level.getForceLoadedChunks().contains(chunk)) {
                             forced.compareAndSet(
                                     null,
@@ -403,20 +406,21 @@ public final class StagedJobGameTests {
                     helper.assertTrue(
                             state(level, id) == EnumJobState.COMPLETE,
                             "The job must finish" + describeJobs(level));
-                    for (long chunk : chunks(bounds)) {
+                    for (final long chunk : chunks(bounds)) {
                         helper.assertTrue(
                                 !hasStagedTicket(level, chunk),
                                 "A finished job must leave no ticket at " + ChunkPos.unpack(chunk));
                     }
                     StagedDungeonGenerationManager.forget(level, bounds);
-                    for (StagedDungeonPieceSpec each : pieces) {
+                    for (final StagedDungeonPieceSpec each : pieces) {
                         releaseChunks(level, each.boundingBox());
                     }
                 });
     }
 
     /** P03: a piece whose template is missing fails the job, and its locks are not applied. */
-    public static void aFailedPieceFailsTheJobAndSkipsItsLocks(final GameTestHelper helper) {
+    public static void aFailedPieceFailsTheJobAndSkipsItsLocks(
+            final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final BlockPos origin = region(level, 64);
         final StagedDungeonPieceSpec first = smallPiece(level, origin);
@@ -494,7 +498,7 @@ public final class StagedJobGameTests {
      * P03: a record that cannot be read stays in the level's file and counts as a failed job, also
      * after another job in the same level runs and the records are written again.
      */
-    public static void unreadableJobRecordsAreKeptAsFailed(final GameTestHelper helper) {
+    public static void unreadableJobRecordsAreKeptAsFailed(final @NotNull GameTestHelper helper) {
         final ServerLevel nether = helper.getLevel().getServer().getLevel(Level.NETHER);
         final RegistryOps<Tag> ops =
                 nether.registryAccess().createSerializationContext(NbtOps.INSTANCE);
@@ -543,7 +547,7 @@ public final class StagedJobGameTests {
     }
 
     /** P12: jobs are keyed by id, so a second dungeon scheduled in the same chunk is built too. */
-    public static void twoJobsInOneChunkBothRun(final GameTestHelper helper) {
+    public static void twoJobsInOneChunkBothRun(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final BlockPos origin = region(level, 64);
         final StagedDungeonPieceSpec first = smallPiece(level, origin);
@@ -580,7 +584,8 @@ public final class StagedJobGameTests {
      * tick. The overworld always has more ready work than the budget covers (eight jobs), so a loop
      * that starts from the first level each tick never reaches the Nether.
      */
-    public static void roundRobinServesEveryLevelUnderATightBudget(final GameTestHelper helper) {
+    public static void roundRobinServesEveryLevelUnderATightBudget(
+            final @NotNull GameTestHelper helper) {
         final ServerLevel overworld = helper.getLevel();
         final ServerLevel nether = overworld.getServer().getLevel(Level.NETHER);
         final BlockPos origin = region(overworld, 64);
@@ -643,7 +648,7 @@ public final class StagedJobGameTests {
      * three. The job is caller-driven, so the check runs right after the one step that took the
      * other chunks' tickets: they cannot have loaded yet, and only the loaded part may be in.
      */
-    public static void aPiecePlacesTheChunksThatAreLoaded(final GameTestHelper helper) {
+    public static void aPiecePlacesTheChunksThatAreLoaded(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final BlockPos origin = region(level, 64);
         final StagedDungeonPieceSpec template = smallPiece(level, origin);
@@ -678,7 +683,7 @@ public final class StagedJobGameTests {
                         checked.set(true);
                         StagedDungeonGenerationManager.advance(level, id, 50_000_000L);
                         int otherParts = 0;
-                        for (long other : chunks(piece.boundingBox())) {
+                        for (final long other : chunks(piece.boundingBox())) {
                             final LevelChunk otherChunk =
                                     level.getChunkSource()
                                             .getChunkNow(
@@ -719,7 +724,8 @@ public final class StagedJobGameTests {
      * every part already in the world, so nothing a player did is reverted and nothing spawns
      * twice.
      */
-    public static void replayAfterChunksSavedFirstRevertsNothing(final GameTestHelper helper) {
+    public static void replayAfterChunksSavedFirstRevertsNothing(
+            final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final Fixture fixture = Fixture.build(helper);
         final Tag atStart = StagedDungeonGenerationManager.snapshot(level, fixture.id);
@@ -769,7 +775,8 @@ public final class StagedJobGameTests {
      * guardian). An unclean restart walks every part and places the lost room again, guardian
      * included.
      */
-    public static void replayAfterProgressSavedFirstRestoresLostRooms(final GameTestHelper helper) {
+    public static void replayAfterProgressSavedFirstRestoresLostRooms(
+            final @NotNull GameTestHelper helper) {
         replayAfterLostBossRoom(helper, true);
     }
 
@@ -778,12 +785,12 @@ public final class StagedJobGameTests {
      * second guardian.
      */
     public static void replayAfterProgressSavedFirstKeepsASavedGuardian(
-            final GameTestHelper helper) {
+            final @NotNull GameTestHelper helper) {
         replayAfterLostBossRoom(helper, false);
     }
 
     private static void replayAfterLostBossRoom(
-            final GameTestHelper helper, final boolean guardianLost) {
+            final @NotNull GameTestHelper helper, final boolean guardianLost) {
         final ServerLevel level = helper.getLevel();
         final Fixture fixture = Fixture.build(helper);
         final AtomicInteger phase = new AtomicInteger();
@@ -820,7 +827,8 @@ public final class StagedJobGameTests {
      * P04 T3: a piece over a chunk border whose marker survived in one chunk only. The replay
      * places the missing half and leaves the present half, with a player's edit, alone.
      */
-    public static void replayPlacesOnlyTheMissingHalfOfAPiece(final GameTestHelper helper) {
+    public static void replayPlacesOnlyTheMissingHalfOfAPiece(
+            final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final BlockPos origin = region(level, 64);
         final StagedDungeonPieceSpec template = largestPiece(level, origin, 6);
@@ -890,7 +898,8 @@ public final class StagedJobGameTests {
      * P04 T4: the guardian was saved but the boss room's markers were not. The room is placed
      * again; the tagged guardian is found, so no second one spawns.
      */
-    public static void replayWithATaggedGuardianSpawnsNoSecond(final GameTestHelper helper) {
+    public static void replayWithATaggedGuardianSpawnsNoSecond(
+            final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final Fixture fixture = Fixture.build(helper);
         final AtomicInteger phase = new AtomicInteger();
@@ -932,7 +941,7 @@ public final class StagedJobGameTests {
      * first piece sits in a chunk that still has to generate, so the job waits there while the
      * second piece's (loaded) chunk is already in its window.
      */
-    public static void delayedJobsLeavePlayerBuildsAlone(final GameTestHelper helper) {
+    public static void delayedJobsLeavePlayerBuildsAlone(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final BlockPos origin = region(level, 64);
         final StagedDungeonPieceSpec first = smallPiece(level, origin);
@@ -978,7 +987,7 @@ public final class StagedJobGameTests {
      * world is shared and slice C's natural-start tests build in the End, so the test makes the End
      * look fresh: it swaps the storage's cached entry for "no data" and restores it after.
      */
-    public static void levelsWithoutJobsKeepNoStagedData(final GameTestHelper helper) {
+    public static void levelsWithoutJobsKeepNoStagedData(final @NotNull GameTestHelper helper) {
         final ServerLevel end = helper.getLevel().getServer().getLevel(Level.END);
         final Map<SavedDataType<?>, Optional<SavedData>> cache = savedDataCache(end);
         final Optional<SavedData> previous =
@@ -1000,8 +1009,8 @@ public final class StagedJobGameTests {
     }
 
     @SuppressWarnings("unchecked")
-    private static Map<SavedDataType<?>, Optional<SavedData>> savedDataCache(
-            final ServerLevel level) {
+    private static @NotNull Map<SavedDataType<?>, Optional<SavedData>> savedDataCache(
+            final @NotNull ServerLevel level) {
         try {
             final Field field = SavedDataStorage.class.getDeclaredField("cache");
             field.setAccessible(true);
@@ -1015,7 +1024,7 @@ public final class StagedJobGameTests {
     /**
      * P04: the shutdown flag decides between resuming from the cursor and walking every part again.
      */
-    public static void onlyACleanStopResumesFromTheCursor(final GameTestHelper helper) {
+    public static void onlyACleanStopResumesFromTheCursor(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final RegistryOps<Tag> ops =
                 level.registryAccess().createSerializationContext(NbtOps.INSTANCE);
@@ -1026,7 +1035,7 @@ public final class StagedJobGameTests {
         job.store(
                 "pieces", StagedDungeonPieceSpec.CODEC.listOf(), ops, List.of(piece, piece, piece));
         job.putInt("cursor", 2);
-        for (boolean clean : List.of(true, false)) {
+        for (final boolean clean : List.of(true, false)) {
             final CompoundTag data = new CompoundTag();
             data.putInt("format_version", 2);
             data.putBoolean("clean_shutdown", clean);
@@ -1060,7 +1069,7 @@ public final class StagedJobGameTests {
      * loaders call {@link StagedDungeonGenerationManager#resetSession} on start and stop, which
      * empties it).
      */
-    public static void aNewSessionRestartsTheTickWindow(final GameTestHelper helper) {
+    public static void aNewSessionRestartsTheTickWindow(final @NotNull GameTestHelper helper) {
         helper.runAfterDelay(
                 2,
                 () -> {
@@ -1079,14 +1088,14 @@ public final class StagedJobGameTests {
      * A tier-3 cobblestone layout's boss room and vault plus a frame puzzle room, as one kept job.
      */
     private record Fixture(
-            UUID id,
-            StagedDungeonLayout layout,
-            StagedDungeonPieceSpec bossRoom,
-            StagedDungeonPieceSpec vault,
-            StagedDungeonPieceSpec puzzle,
-            Map<BlockPos, BlockState> bossRoomBefore,
-            BlockPos door) {
-        static Fixture build(final GameTestHelper helper) {
+            @NotNull UUID id,
+            @NotNull StagedDungeonLayout layout,
+            @NotNull StagedDungeonPieceSpec bossRoom,
+            @NotNull StagedDungeonPieceSpec vault,
+            @NotNull StagedDungeonPieceSpec puzzle,
+            @NotNull Map<BlockPos, BlockState> bossRoomBefore,
+            @NotNull BlockPos door) {
+        static @NotNull Fixture build(final @NotNull GameTestHelper helper) {
             final ServerLevel level = helper.getLevel();
             final BlockPos origin = region(level, 40);
             final EnumDungeonTier tier = EnumDungeonTier.TIER_3;
@@ -1102,7 +1111,7 @@ public final class StagedJobGameTests {
             final List<StagedDungeonPieceSpec> pieces = List.of(vault, bossRoom, puzzle);
             // The pieces lie far apart, so hold only their own chunks: the guardian and frames must
             // stay loaded after the job releases its tickets.
-            for (StagedDungeonPieceSpec piece : pieces) {
+            for (final StagedDungeonPieceSpec piece : pieces) {
                 holdChunks(level, piece.boundingBox());
             }
             final BlockPos door =
@@ -1128,7 +1137,8 @@ public final class StagedJobGameTests {
             return new Fixture(id, layout, bossRoom, vault, puzzle, before, door);
         }
 
-        List<Mob> guardians(final ServerLevel level) {
+        @NotNull
+        List<Mob> guardians(final @NotNull ServerLevel level) {
             return level.getEntitiesOfClass(
                     Mob.class,
                     AABB.of(this.layout.boundingBox()).inflate(16.0),
@@ -1139,7 +1149,8 @@ public final class StagedJobGameTests {
          * The job records its puzzle room with the tier of its template, the theme of its variant
          * and its submit button, so the room can send a wrong-answer wave.
          */
-        void assertWaveRecorded(final GameTestHelper helper, final ServerLevel level) {
+        void assertWaveRecorded(
+                final @NotNull GameTestHelper helper, final @NotNull ServerLevel level) {
             final DungeonLockSaveData data = level.getDataStorage().get(DungeonLockSaveData.TYPE);
             final long button = this.puzzle.position().offset(1, 3, 9).asLong();
             helper.assertTrue(
@@ -1153,7 +1164,7 @@ public final class StagedJobGameTests {
                             + data.puzzleRooms());
         }
 
-        int taggedFrames(final ServerLevel level) {
+        int taggedFrames(final @NotNull ServerLevel level) {
             return level.getEntitiesOfClass(
                             ItemFrame.class,
                             AABB.of(this.puzzle.boundingBox()).inflate(1.0),
@@ -1163,14 +1174,14 @@ public final class StagedJobGameTests {
                     .size();
         }
 
-        void lootChest(final ServerLevel level) {
+        void lootChest(final @NotNull ServerLevel level) {
             final ChestBlockEntity chest = this.bossChest(level);
             chest.setLootTable(null);
             chest.clearContent();
             chest.setChanged();
         }
 
-        void assertLooted(final GameTestHelper helper, final ServerLevel level) {
+        void assertLooted(final @NotNull GameTestHelper helper, final @NotNull ServerLevel level) {
             final List<ChestBlockEntity> chests = chests(level, this.bossRoom.boundingBox());
             helper.assertTrue(
                     chests.stream()
@@ -1178,7 +1189,7 @@ public final class StagedJobGameTests {
                     "A looted chest must stay empty, not refill");
         }
 
-        void unlockDoor(final GameTestHelper helper, final ServerLevel level) {
+        void unlockDoor(final @NotNull GameTestHelper helper, final @NotNull ServerLevel level) {
             final Player player = helper.makeMockPlayer(GameType.SURVIVAL);
             // The door opens only for the Boss Key bound to it, which the vault holds.
             final BlockPos vaultChest =
@@ -1200,7 +1211,8 @@ public final class StagedJobGameTests {
                     "The boss key must open the door");
         }
 
-        void assertDoorOpen(final GameTestHelper helper, final ServerLevel level) {
+        void assertDoorOpen(
+                final @NotNull GameTestHelper helper, final @NotNull ServerLevel level) {
             helper.assertTrue(
                     level.getBlockState(this.door).is(Blocks.IRON_DOOR)
                             && level.getBlockState(this.door).getValue(DoorBlock.OPEN)
@@ -1208,9 +1220,10 @@ public final class StagedJobGameTests {
                     "An unlocked door must stay open and unlocked");
         }
 
-        BlockPos wallPos(final ServerLevel level) {
+        @NotNull
+        BlockPos wallPos(final @NotNull ServerLevel level) {
             final BoundingBox box = this.bossRoom.boundingBox();
-            for (BlockPos pos :
+            for (final BlockPos pos :
                     BlockPos.betweenClosed(
                             box.minX(),
                             box.minY(),
@@ -1228,13 +1241,14 @@ public final class StagedJobGameTests {
             throw new AssertionError("The boss room must have a stone wall");
         }
 
-        BlockPos breakWall(final ServerLevel level) {
+        @NotNull
+        BlockPos breakWall(final @NotNull ServerLevel level) {
             final BlockPos pos = this.wallPos(level);
             level.setBlock(pos, Blocks.AIR.defaultBlockState(), UPDATE_SILENTLY);
             return pos;
         }
 
-        void revertBossRoom(final ServerLevel level) {
+        void revertBossRoom(final @NotNull ServerLevel level) {
             this.bossRoomBefore.forEach(
                     (pos, state) -> {
                         level.removeBlockEntity(pos);
@@ -1243,15 +1257,16 @@ public final class StagedJobGameTests {
             this.unmarkBossRoom(level);
         }
 
-        void unmarkBossRoom(final ServerLevel level) {
+        void unmarkBossRoom(final @NotNull ServerLevel level) {
             final int index = this.layout.pieces().indexOf(this.bossRoom);
-            for (long chunk : chunks(this.bossRoom.boundingBox())) {
+            for (final long chunk : chunks(this.bossRoom.boundingBox())) {
                 DungeonChunkLedger.unmark(
                         level.getChunk(ChunkPos.getX(chunk), ChunkPos.getZ(chunk)), this.id, index);
             }
         }
 
-        void assertBossRoomPlaced(final GameTestHelper helper, final ServerLevel level) {
+        void assertBossRoomPlaced(
+                final @NotNull GameTestHelper helper, final @NotNull ServerLevel level) {
             helper.assertTrue(
                     level.getBlockState(this.door).is(Blocks.IRON_DOOR)
                             && DungeonLockManager.isDoorLocked(level, this.door),
@@ -1264,26 +1279,28 @@ public final class StagedJobGameTests {
                     "The lost boss room must get its two loot chests back");
         }
 
-        void assertNoTickets(final GameTestHelper helper, final ServerLevel level) {
+        void assertNoTickets(
+                final @NotNull GameTestHelper helper, final @NotNull ServerLevel level) {
             helper.assertTrue(
                     StagedDungeonGenerationManager.heldChunks(level, this.id) == 0,
                     "The finished job must hold no tickets");
-            for (long chunk : chunks(this.layout.boundingBox())) {
+            for (final long chunk : chunks(this.layout.boundingBox())) {
                 helper.assertTrue(
                         !hasStagedTicket(level, chunk),
                         "No PD ticket may remain at " + ChunkPos.unpack(chunk));
             }
         }
 
-        void clear(final ServerLevel level) {
+        void clear(final @NotNull ServerLevel level) {
             this.guardians(level).forEach(Entity::discard);
             StagedDungeonGenerationManager.forget(level, this.layout.boundingBox());
-            for (StagedDungeonPieceSpec piece : List.of(this.vault, this.bossRoom, this.puzzle)) {
+            for (final StagedDungeonPieceSpec piece :
+                    List.of(this.vault, this.bossRoom, this.puzzle)) {
                 releaseChunks(level, piece.boundingBox());
             }
         }
 
-        private ChestBlockEntity bossChest(final ServerLevel level) {
+        private @NotNull ChestBlockEntity bossChest(final @NotNull ServerLevel level) {
             return chests(level, this.bossRoom.boundingBox()).stream()
                     .filter(chest -> chest.getLootTable() != null)
                     .findFirst()
@@ -1291,8 +1308,8 @@ public final class StagedJobGameTests {
         }
     }
 
-    private static StagedDungeonPieceSpec framePuzzle(
-            final ServerLevel level, final BlockPos origin) {
+    private static @NotNull StagedDungeonPieceSpec framePuzzle(
+            final @NotNull ServerLevel level, final @NotNull BlockPos origin) {
         final ResourceKey<StructureTemplatePool> poolKey =
                 RegistryKeyUtils.create(
                         Registries.TEMPLATE_POOL,
@@ -1324,8 +1341,8 @@ public final class StagedJobGameTests {
         return new StagedDungeonPieceSpec(element, origin, Rotation.NONE, box, 0);
     }
 
-    private static List<StagedDungeonPieceSpec> pieces(
-            final StagedDungeonLayout layout, final Identifier template) {
+    private static @NotNull List<StagedDungeonPieceSpec> pieces(
+            final @NotNull StagedDungeonLayout layout, final @NotNull Identifier template) {
         return layout.pieces().stream()
                 .filter(
                         piece ->
@@ -1334,9 +1351,10 @@ public final class StagedJobGameTests {
                 .toList();
     }
 
-    private static List<ChestBlockEntity> chests(final ServerLevel level, final BoundingBox box) {
+    private static @NotNull List<ChestBlockEntity> chests(
+            final @NotNull ServerLevel level, final @NotNull BoundingBox box) {
         final List<ChestBlockEntity> chests = new ArrayList<>();
-        for (BlockPos pos :
+        for (final BlockPos pos :
                 BlockPos.betweenClosed(
                         box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
             if (level.getBlockEntity(pos) instanceof ChestBlockEntity chest) {
@@ -1347,16 +1365,16 @@ public final class StagedJobGameTests {
     }
 
     /** A fresh region for one test, far from the test grid and from other tests. */
-    private static BlockPos region(final ServerLevel level, final int y) {
+    private static @NotNull BlockPos region(final @NotNull ServerLevel level, final int y) {
         final int slot = REGIONS.getAndIncrement();
         return new BlockPos(REGION_X - REGION_SPACING * slot, y, 20480 + 512 * (slot % 8));
     }
 
-    private static UUID enqueue(
-            final GameTestHelper helper,
-            final ServerLevel level,
-            final List<StagedDungeonPieceSpec> pieces,
-            final DungeonLockPlan plan) {
+    private static @NotNull UUID enqueue(
+            final @NotNull GameTestHelper helper,
+            final @NotNull ServerLevel level,
+            final @NotNull List<StagedDungeonPieceSpec> pieces,
+            final @NotNull DungeonLockPlan plan) {
         final EnqueueResult result =
                 StagedDungeonGenerationManager.enqueue(
                         level, layout(pieces, plan), LiquidSettings.IGNORE_WATERLOGGING, KEPT);
@@ -1364,8 +1382,9 @@ public final class StagedJobGameTests {
         return result.id();
     }
 
-    private static StagedDungeonLayout layout(
-            final List<StagedDungeonPieceSpec> pieces, final DungeonLockPlan plan) {
+    private static @NotNull StagedDungeonLayout layout(
+            final @NotNull List<StagedDungeonPieceSpec> pieces,
+            final @NotNull DungeonLockPlan plan) {
         final BoundingBox bounds = bounds(pieces);
         return new StagedDungeonLayout(
                 ChunkPos.containing(pieces.getFirst().position()),
@@ -1377,9 +1396,9 @@ public final class StagedJobGameTests {
     }
 
     /** The level's unfinished jobs, for failure messages: which job holds up which. */
-    private static String describeJobs(final ServerLevel level) {
+    private static @NotNull String describeJobs(final @NotNull ServerLevel level) {
         final StringBuilder text = new StringBuilder(" [jobs:");
-        for (JobView job : StagedDungeonGenerationManager.jobs(level)) {
+        for (final JobView job : StagedDungeonGenerationManager.jobs(level)) {
             if (job.state() == EnumJobState.COMPLETE) {
                 continue;
             }
@@ -1401,7 +1420,8 @@ public final class StagedJobGameTests {
         return text.append(']').toString();
     }
 
-    private static EnumJobState state(final ServerLevel level, final UUID id) {
+    private static @NotNull EnumJobState state(
+            final @NotNull ServerLevel level, final @NotNull UUID id) {
         return StagedDungeonGenerationManager.job(level, id)
                 .map(JobView::state)
                 .orElse(EnumJobState.CANCELLED);
@@ -1411,8 +1431,8 @@ public final class StagedJobGameTests {
      * The smallest piece of a tier-1 cobblestone layout that fits in one chunk, moved to {@code
      * origin}.
      */
-    private static StagedDungeonPieceSpec smallPiece(
-            final ServerLevel level, final BlockPos origin) {
+    private static @NotNull StagedDungeonPieceSpec smallPiece(
+            final @NotNull ServerLevel level, final @NotNull BlockPos origin) {
         final StagedDungeonPieceSpec piece =
                 tier1Pieces(level).stream()
                         .filter(
@@ -1442,8 +1462,8 @@ public final class StagedJobGameTests {
      * The largest tier-1 piece at least {@code minXSpan} wide that fits in one chunk along z, moved
      * to {@code origin}.
      */
-    private static StagedDungeonPieceSpec largestPiece(
-            final ServerLevel level, final BlockPos origin, final int minXSpan) {
+    private static @NotNull StagedDungeonPieceSpec largestPiece(
+            final @NotNull ServerLevel level, final @NotNull BlockPos origin, final int minXSpan) {
         final StagedDungeonPieceSpec piece =
                 tier1Pieces(level).stream()
                         .filter(
@@ -1470,7 +1490,8 @@ public final class StagedJobGameTests {
                 chunkMinZ - box.minZ());
     }
 
-    private static List<StagedDungeonPieceSpec> tier1Pieces(final ServerLevel level) {
+    private static @NotNull List<StagedDungeonPieceSpec> tier1Pieces(
+            final @NotNull ServerLevel level) {
         return GenerateDungeonCommand.compileLayout(
                         level,
                         EnumDungeonTheme.COBBLESTONE,
@@ -1481,8 +1502,8 @@ public final class StagedJobGameTests {
                 .pieces();
     }
 
-    private static StagedDungeonPieceSpec moved(
-            final StagedDungeonPieceSpec piece, final int dx, final int dy, final int dz) {
+    private static @NotNull StagedDungeonPieceSpec moved(
+            final @NotNull StagedDungeonPieceSpec piece, final int dx, final int dy, final int dz) {
         return new StagedDungeonPieceSpec(
                 piece.element(),
                 piece.position().offset(dx, dy, dz),
@@ -1492,13 +1513,13 @@ public final class StagedJobGameTests {
                 piece.startPiece());
     }
 
-    private static BoundingBox bounds(final List<StagedDungeonPieceSpec> pieces) {
+    private static @NotNull BoundingBox bounds(final @NotNull List<StagedDungeonPieceSpec> pieces) {
         return BoundingBox.encapsulatingBoxes(
                         pieces.stream().map(StagedDungeonPieceSpec::boundingBox).toList())
                 .orElseThrow();
     }
 
-    private static List<Long> chunks(final BoundingBox box) {
+    private static @NotNull List<Long> chunks(final @NotNull BoundingBox box) {
         final List<Long> chunks = new ArrayList<>();
         for (int x = SectionPos.blockToSectionCoord(box.minX());
                 x <= SectionPos.blockToSectionCoord(box.maxX());
@@ -1512,8 +1533,9 @@ public final class StagedJobGameTests {
         return chunks;
     }
 
-    private static void loadChunks(final ServerLevel level, final BoundingBox box) {
-        for (long chunk : chunks(box)) {
+    private static void loadChunks(
+            final @NotNull ServerLevel level, final @NotNull BoundingBox box) {
+        for (final long chunk : chunks(box)) {
             level.getChunk(ChunkPos.getX(chunk), ChunkPos.getZ(chunk));
         }
     }
@@ -1524,8 +1546,8 @@ public final class StagedJobGameTests {
      * chunk loading must not wait for asynchronous loads against its tick deadline. The ticket is
      * neither forced nor PD's, so the ticket assertions still see only PD's own.
      */
-    static void holdChunks(final ServerLevel level, final BoundingBox box) {
-        for (long chunk : chunks(box)) {
+    static void holdChunks(final @NotNull ServerLevel level, final @NotNull BoundingBox box) {
+        for (final long chunk : chunks(box)) {
             level.getChunkSource()
                     .addTicketWithRadius(TicketType.PLAYER_LOADING, ChunkPos.unpack(chunk), 1);
         }
@@ -1542,17 +1564,17 @@ public final class StagedJobGameTests {
         LockSupport.parkNanos(50_000_000L);
     }
 
-    static void releaseChunks(final ServerLevel level, final BoundingBox box) {
-        for (long chunk : chunks(box)) {
+    static void releaseChunks(final @NotNull ServerLevel level, final @NotNull BoundingBox box) {
+        for (final long chunk : chunks(box)) {
             level.getChunkSource()
                     .removeTicketWithRadius(TicketType.PLAYER_LOADING, ChunkPos.unpack(chunk), 1);
         }
     }
 
-    private static Map<BlockPos, BlockState> states(
-            final ServerLevel level, final BoundingBox box) {
+    private static @NotNull Map<BlockPos, BlockState> states(
+            final @NotNull ServerLevel level, final @NotNull BoundingBox box) {
         final Map<BlockPos, BlockState> states = new HashMap<>();
-        for (BlockPos pos :
+        for (final BlockPos pos :
                 BlockPos.betweenClosed(
                         box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
             states.put(pos.immutable(), level.getBlockState(pos));
@@ -1564,13 +1586,13 @@ public final class StagedJobGameTests {
      * A position inside {@code piece} that its template fills with a solid block, found by pasting
      * a copy 96 blocks higher.
      */
-    private static BlockPos writtenPos(
-            final ServerLevel level, final StagedDungeonPieceSpec piece) {
+    private static @NotNull BlockPos writtenPos(
+            final @NotNull ServerLevel level, final @NotNull StagedDungeonPieceSpec piece) {
         final StagedDungeonPieceSpec copy = moved(piece, 0, 96, 0);
         StagedDungeonGenerationManager.placeSynchronously(
                 level, List.of(copy), LiquidSettings.IGNORE_WATERLOGGING);
         final BoundingBox box = copy.boundingBox();
-        for (BlockPos pos :
+        for (final BlockPos pos :
                 BlockPos.betweenClosed(
                         box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
             if (!level.getBlockState(pos).isAir()) {
@@ -1580,7 +1602,7 @@ public final class StagedJobGameTests {
         throw new AssertionError("The piece's template must place a solid block");
     }
 
-    private static boolean hasStagedTicket(final ServerLevel level, final long chunk) {
+    private static boolean hasStagedTicket(final @NotNull ServerLevel level, final long chunk) {
         return DungeonChunkTickets.hasTicket(level, chunk);
     }
 }

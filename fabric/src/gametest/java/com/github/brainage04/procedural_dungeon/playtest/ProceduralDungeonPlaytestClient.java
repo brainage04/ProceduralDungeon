@@ -13,14 +13,15 @@ import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.level.storage.LevelStorageSource;
+import org.jetbrains.annotations.NotNull;
 
 /**
  * On the first title screen, replaces the playtest world with a fresh one and opens it, so
  * launching the playtest client goes straight into the game. Inactive outside the {@code
  * runPlaytest} launch, like {@link ProceduralDungeonPlaytest}.
  */
-public class ProceduralDungeonPlaytestClient implements ClientModInitializer {
-    private static final String WORLD_ID = "procedural_dungeon_playtest";
+public final class ProceduralDungeonPlaytestClient implements ClientModInitializer {
+    private static final @NotNull String WORLD_ID = "procedural_dungeon_playtest";
     private static boolean opened;
 
     @Override
@@ -37,7 +38,7 @@ public class ProceduralDungeonPlaytestClient implements ClientModInitializer {
                 });
     }
 
-    private static void openFreshWorld(final Minecraft client) {
+    private static void openFreshWorld(final @NotNull Minecraft client) {
         final LevelStorageSource levels = client.getLevelSource();
         if (levels.levelExists(WORLD_ID)) {
             try (LevelStorageSource.LevelStorageAccess access = levels.createAccess(WORLD_ID)) {

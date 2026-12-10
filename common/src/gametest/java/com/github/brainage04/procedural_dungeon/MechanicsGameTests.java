@@ -56,17 +56,18 @@ import net.minecraft.world.level.levelgen.structure.StructureSet;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.NotNull;
 
 /**
  * The switches that keep Procedural Dungeon's world-wide behaviour out of places that should not
  * have it: natural generation, grindstone salvage, the anvil changes and Soulbound.
  */
-public final class MechanicsGameTests {
+public enum MechanicsGameTests {
+    ;
+
     private static final int NATURAL_START_SEARCH_REGIONS = 16;
 
-    private MechanicsGameTests() {}
-
-    public static List<DungeonGameTestSuite.TestCase> tests() {
+    public static @NotNull List<DungeonGameTestSuite.TestCase> tests() {
         return List.of(
                 new DungeonGameTestSuite.TestCase(
                         "natural_generation_switches_stop_new_dungeon_starts",
@@ -86,7 +87,8 @@ public final class MechanicsGameTests {
      * An Overworld chunk that starts a natural dungeon starts none while the game rule is off, or
      * while the API predicate rejects the dimension, and starts it again once both allow it.
      */
-    public static void naturalGenerationSwitchesStopNewDungeonStarts(final GameTestHelper helper) {
+    public static void naturalGenerationSwitchesStopNewDungeonStarts(
+            final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final MinecraftServer server = level.getServer();
         final RegistryAccess access = level.registryAccess();
@@ -159,7 +161,7 @@ public final class MechanicsGameTests {
 
     /** With the game rule off, a grindstone is vanilla again: no book salvage, no essence. */
     public static void grindstoneSalvageGameRuleRestoresTheVanillaGrindstone(
-            final GameTestHelper helper) {
+            final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final MinecraftServer server = level.getServer();
         final HolderLookup.RegistryLookup<Enchantment> enchantments =
@@ -204,7 +206,7 @@ public final class MechanicsGameTests {
      * cap, no relic essence on anvils and no Soulbound.
      */
     public static void globalMechanicsScopeTurnsOffSalvageAnvilsAndSoulbound(
-            final GameTestHelper helper) {
+            final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final HolderLookup.RegistryLookup<Enchantment> enchantments =
                 level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
@@ -284,7 +286,7 @@ public final class MechanicsGameTests {
      * boss room from 64 blocks away, through walls. With the rule on, the tag comes back.
      */
     public static void guardianNameTagsAreOffUntilTheGameRuleShowsThem(
-            final GameTestHelper helper) {
+            final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final MinecraftServer server = level.getServer();
         final boolean ruleBefore = server.getGameRules().get(DungeonGameRules.GUARDIAN_NAME_TAGS);
@@ -340,11 +342,11 @@ public final class MechanicsGameTests {
     }
 
     private static boolean startsDungeon(
-            final ServerLevel level,
-            final ChunkGenerator generator,
-            final ChunkGeneratorStructureState state,
-            final ChunkPos pos,
-            final ResourceKey<Level> dimension) {
+            final @NotNull ServerLevel level,
+            final @NotNull ChunkGenerator generator,
+            final @NotNull ChunkGeneratorStructureState state,
+            final @NotNull ChunkPos pos,
+            final @NotNull ResourceKey<Level> dimension) {
         final ProtoChunk chunk =
                 new ProtoChunk(
                         pos,
@@ -366,16 +368,20 @@ public final class MechanicsGameTests {
                                         && entry.getValue().isValid());
     }
 
-    private static ItemStack grind(
-            final Player player, final ContainerLevelAccess access, final ItemStack enchantedItem) {
+    private static @NotNull ItemStack grind(
+            final @NotNull Player player,
+            final @NotNull ContainerLevelAccess access,
+            final @NotNull ItemStack enchantedItem) {
         final GrindstoneMenu menu = new GrindstoneMenu(0, player.getInventory(), access);
         menu.getSlot(0).set(enchantedItem);
         menu.getSlot(1).set(new ItemStack(Items.BOOK));
         return menu.getSlot(2).getItem();
     }
 
-    private static ItemStack anvil(
-            final Player player, final ItemStack input, final ItemStack addition) {
+    private static @NotNull ItemStack anvil(
+            final @NotNull Player player,
+            final @NotNull ItemStack input,
+            final @NotNull ItemStack addition) {
         final AnvilMenu menu = new AnvilMenu(0, player.getInventory(), ContainerLevelAccess.NULL);
         menu.getSlot(0).set(input);
         menu.getSlot(1).set(addition);
@@ -383,7 +389,7 @@ public final class MechanicsGameTests {
         return menu.getSlot(2).getItem();
     }
 
-    private static ItemStack relic() {
+    private static @NotNull ItemStack relic() {
         final ItemStack relic = new ItemStack(Items.IRON_CHESTPLATE);
         relic.set(
                 DataComponents.ATTRIBUTE_MODIFIERS,
@@ -398,17 +404,17 @@ public final class MechanicsGameTests {
         return relic;
     }
 
-    private static ItemStack enchanted(
-            final HolderLookup.RegistryLookup<Enchantment> enchantments,
-            final Item item,
+    private static @NotNull ItemStack enchanted(
+            final HolderLookup.@NotNull RegistryLookup<Enchantment> enchantments,
+            final @NotNull Item item,
             final int sharpness) {
         return enchanted(enchantments, item, Enchantments.SHARPNESS, sharpness);
     }
 
-    private static ItemStack enchanted(
-            final HolderLookup.RegistryLookup<Enchantment> enchantments,
-            final Item item,
-            final ResourceKey<Enchantment> key,
+    private static @NotNull ItemStack enchanted(
+            final HolderLookup.@NotNull RegistryLookup<Enchantment> enchantments,
+            final @NotNull Item item,
+            final @NotNull ResourceKey<Enchantment> key,
             final int level) {
         final ItemStack stack = new ItemStack(item);
         stack.enchant(enchantments.getOrThrow(key), level);

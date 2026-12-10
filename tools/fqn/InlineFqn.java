@@ -14,21 +14,15 @@ import com.sun.source.util.SourcePositions;
 import com.sun.source.util.TreeScanner;
 import com.sun.source.util.Trees;
 
-import javax.tools.Diagnostic;
-import javax.tools.DiagnosticCollector;
-import javax.tools.JavaCompiler;
-import javax.tools.JavaFileObject;
-import javax.tools.StandardJavaFileManager;
-import javax.tools.ToolProvider;
 import java.io.IOException;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.nio.file.SimpleFileVisitor;
 import java.nio.file.attribute.BasicFileAttributes;
-import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -40,6 +34,12 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.stream.Stream;
+import javax.tools.Diagnostic;
+import javax.tools.DiagnosticCollector;
+import javax.tools.JavaCompiler;
+import javax.tools.JavaFileObject;
+import javax.tools.StandardJavaFileManager;
+import javax.tools.ToolProvider;
 
 /**
  * Rewrites inline fully-qualified type names into imports, using javac's own parser (no type
@@ -70,7 +70,11 @@ import java.util.stream.Stream;
  * <p>With no ROOT the current directory is scanned. A root may be a project directory (every {@code
  * {@code src/<set>/java} below it is used) or a source root itself.
  */
-public final class InlineFqn {
+public enum InlineFqn {
+    ;
+
+    private static final int MIN_FQN_SEGMENTS = 3;
+
     /** Package roots whose inline use this tool shortens. */
     private static final Set<String> ROOTS = Set.of("net", "com", "org", "io", "java", "javax", "jakarta");
 
@@ -85,15 +89,14 @@ public final class InlineFqn {
             "super", "switch", "synchronized", "this", "throw", "throws", "transient", "try", "void",
             "volatile", "while", "true", "false", "null", "var", "record", "yield", "sealed", "permits");
 
-    private InlineFqn() {
-    }
-
-    public static void main(String[] args) {
+    public static void main(final String[] args) {
         String mode = null;
-        List<String> roots = new ArrayList<>();
-        for (String arg : args) {
+        final List<String> roots = new ArrayList<>();
+        for (final String arg : args) {
             if (arg.equals("--write") || arg.equals("--check") || arg.equals("--self-test")) {
-                if (mode != null) usage("only one mode at a time");
+                if (mode != null) {
+                    usage("only one mode at a time");
+                }
                 mode = arg.substring(2);
             } else if (arg.startsWith("-")) {
                 usage("unknown option " + arg);
@@ -120,22 +123,22 @@ public final class InlineFqn {
         System.exit(code);
     }
 
-    private static void usage(String problem) {
+    private static void usage(final String problem) {
         System.err.println("fqn-imports: " + problem);
         System.err.println("usage: InlineFqn --write|--check [ROOT...] | --self-test");
         System.exit(2);
     }
 
-    private static int run(String mode, List<String> roots) throws IOException {
-        boolean write = mode.equals("write");
-        List<Path> sourceRoots = discoverSourceRoots(roots);
+    private static int run(final String mode, final List<String> roots) throws IOException {
+        final boolean write = mode.equals("write");
+        final List<Path> sourceRoots = discoverSourceRoots(roots);
         if (sourceRoots.isEmpty()) {
             System.err.println("fqn-imports: no src/*/java directory under " + roots);
             return 2;
         }
-        List<Path> files = new ArrayList<>();
-        for (Path sourceRoot : sourceRoots) {
-            for (Path path : walkPruned(sourceRoot, false)) {
+        final List<Path> files = new ArrayList<>();
+        for (final Path sourceRoot : sourceRoots) {
+            for (final Path path : walkPruned(sourceRoot, false)) {
                 if (path.getFileName().toString().endsWith(".java")) {
                     files.add(path);
                 }
@@ -147,11 +150,11 @@ public final class InlineFqn {
         int failures = 0;
         int rewrittenFiles = 0;
         int rewrittenNames = 0;
-        Map<String, Integer> keptReasons = new TreeMap<>();
-        StringBuilder report = new StringBuilder();
-        for (Path file : files) {
-            Path sourceRoot = rootOf(sourceRoots, file);
-            Analysis analysis;
+        final Map<String, Integer> keptReasons = new TreeMap<>();
+        final StringBuilder report = new StringBuilder();
+        for (final Path file : files) {
+            final Path sourceRoot = rootOf(sourceRoots, file);
+            final Analysis analysis;
             try {
                 analysis = analyse(file, sourceRoot);
             } catch (ParseFailure failure) {
@@ -159,7 +162,7 @@ public final class InlineFqn {
                 failures++;
                 continue;
             }
-            for (Kept kept : analysis.kept) {
+            for (final Kept kept : analysis.kept) {
                 keptReasons.merge(kept.reason, 1, Integer::sum);
                 report.append(analysis.display).append(':').append(kept.line).append(": kept ")
                         .append(kept.fqn).append(" (").append(kept.reason).append(")\n");
@@ -169,7 +172,7 @@ public final class InlineFqn {
             }
             if (!write) {
                 for (int i = 0; i < analysis.violations.size(); i++) {
-                    Violation violation = analysis.violations.get(i);
+                    final Violation violation = analysis.violations.get(i);
                     report.append(analysis.display).append(':').append(violation.line).append(": inline ")
                             .append(violation.fqn).append(" has no clash; import it\n");
                 }
@@ -184,13 +187,13 @@ public final class InlineFqn {
             rewrittenNames += analysis.violations.size();
             Files.writeString(file, analysis.rewritten, StandardCharsets.UTF_8);
         }
-        PrintStream out = report.toString().isEmpty() ? System.out : System.out;
+        final PrintStream out = report.toString().isEmpty() ? System.out : System.out;
         out.print(report);
         System.out.println("FQN_SUMMARY mode=" + mode + " files=" + files.size()
                 + " clashFree=" + (write ? rewrittenNames : violations)
                 + " rewrittenFiles=" + rewrittenFiles
                 + " kept=" + keptReasons.values().stream().mapToInt(Integer::intValue).sum());
-        for (Map.Entry<String, Integer> entry : keptReasons.entrySet()) {
+        for (final Map.Entry<String, Integer> entry : keptReasons.entrySet()) {
             System.out.println("FQN_KEPT " + entry.getValue() + " " + entry.getKey());
         }
         if (failures > 0) {
@@ -200,9 +203,9 @@ public final class InlineFqn {
         return violations > 0 ? 1 : 0;
     }
 
-    private static Path rootOf(List<Path> sourceRoots, Path file) {
+    private static Path rootOf(final List<Path> sourceRoots, final Path file) {
         Path best = sourceRoots.get(0);
-        for (Path candidate : sourceRoots) {
+        for (final Path candidate : sourceRoots) {
             if (file.startsWith(candidate) && candidate.getNameCount() > best.getNameCount()) {
                 best = candidate;
             }
@@ -211,14 +214,14 @@ public final class InlineFqn {
     }
 
     /** Every {@code src/<set>/java} directory below the given roots, plus roots that are source roots themselves. */
-    static List<Path> discoverSourceRoots(List<String> roots) throws IOException {
-        Set<Path> found = new LinkedHashSet<>();
-        for (String root : roots) {
-            Path start = Paths.get(root).toAbsolutePath().normalize();
+    static List<Path> discoverSourceRoots(final List<String> roots) throws IOException {
+        final Set<Path> found = new LinkedHashSet<>();
+        for (final String root : roots) {
+            final Path start = Paths.get(root).toAbsolutePath().normalize();
             if (!Files.isDirectory(start)) {
                 continue;
             }
-            for (Path path : walkPruned(start, true)) {
+            for (final Path path : walkPruned(start, true)) {
                 if (isSourceRoot(path)) {
                     found.add(path);
                 }
@@ -226,25 +229,25 @@ public final class InlineFqn {
         }
         if (found.isEmpty()) {
             // No gradle source set: every directory that directly holds Java files is a source root.
-            for (String root : roots) {
-                Path start = Paths.get(root).toAbsolutePath().normalize();
+            for (final String root : roots) {
+                final Path start = Paths.get(root).toAbsolutePath().normalize();
                 if (!Files.isDirectory(start)) {
                     continue;
                 }
-                for (Path path : walkPruned(start, true)) {
+                for (final Path path : walkPruned(start, true)) {
                     if (containsJava(path)) {
                         found.add(path);
                     }
                 }
             }
         }
-        List<Path> sorted = new ArrayList<>(found);
+        final List<Path> sorted = new ArrayList<>(found);
         sorted.sort(Comparator.comparing(Path::toString));
         // Drop nested source roots: a root that contains another one is only its parent directory.
-        List<Path> minimal = new ArrayList<>();
-        for (Path candidate : sorted) {
+        final List<Path> minimal = new ArrayList<>();
+        for (final Path candidate : sorted) {
             boolean nested = false;
-            for (Path other : sorted) {
+            for (final Path other : sorted) {
                 if (!other.equals(candidate) && candidate.startsWith(other)) {
                     nested = true;
                     break;
@@ -263,11 +266,12 @@ public final class InlineFqn {
      * lane runs this next to processResources, which deletes and rewrites build/resources while a walk inside it
      * lists it, and the walk then fails with NoSuchFileException.
      */
-    private static List<Path> walkPruned(Path start, boolean directories) throws IOException {
-        List<Path> found = new ArrayList<>();
+    private static List<Path> walkPruned(final Path start, final boolean directories) throws IOException {
+        final List<Path> found = new ArrayList<>();
         Files.walkFileTree(start, new SimpleFileVisitor<>() {
             @Override
-            public FileVisitResult preVisitDirectory(Path directory, BasicFileAttributes attributes) {
+            public FileVisitResult preVisitDirectory(
+                    final Path directory, final BasicFileAttributes attributes) {
                 if (!directory.equals(start) && SKIP_DIRS.contains(directory.getFileName().toString())) {
                     return FileVisitResult.SKIP_SUBTREE;
                 }
@@ -278,7 +282,8 @@ public final class InlineFqn {
             }
 
             @Override
-            public FileVisitResult visitFile(Path file, BasicFileAttributes attributes) {
+            public FileVisitResult visitFile(
+                    final Path file, final BasicFileAttributes attributes) {
                 // A symbolic link arrives here without being entered; Files.is* follows it, so a linked directory
                 // still counts as one.
                 if (!file.equals(start) && SKIP_DIRS.contains(file.getFileName().toString())) {
@@ -293,15 +298,15 @@ public final class InlineFqn {
         return found;
     }
 
-    private static boolean isSourceRoot(Path path) {
-        Path parent = path.getParent();
-        Path grandparent = parent == null ? null : parent.getParent();
+    private static boolean isSourceRoot(final Path path) {
+        final Path parent = path.getParent();
+        final Path grandparent = parent == null ? null : parent.getParent();
         return path.getFileName().toString().equals("java")
                 && grandparent != null && grandparent.getFileName().toString().equals("src");
     }
 
     /** True when {@code path} is a directory that directly holds Java files (a source root given on the command line). */
-    private static boolean containsJava(Path path) {
+    private static boolean containsJava(final Path path) {
         try (Stream<Path> list = Files.list(path)) {
             return list.anyMatch(child -> Files.isRegularFile(child)
                     && child.getFileName().toString().endsWith(".java"));
@@ -321,7 +326,11 @@ public final class InlineFqn {
         final List<Kept> kept = new ArrayList<>();
         String rewritten;
 
-        Analysis(Path file, Path sourceRoot, String original, String filePackage) {
+        Analysis(
+                final Path file,
+                final Path sourceRoot,
+                final String original,
+                final String filePackage) {
             this.file = file;
             String relative;
             try {
@@ -342,7 +351,12 @@ public final class InlineFqn {
         final int end;
         final int line;
 
-        Violation(String fqn, String simpleName, int start, int end, int line) {
+        Violation(
+                final String fqn,
+                final String simpleName,
+                final int start,
+                final int end,
+                final int line) {
             this.fqn = fqn;
             this.simpleName = simpleName;
             this.start = start;
@@ -356,7 +370,7 @@ public final class InlineFqn {
         final int line;
         final String reason;
 
-        Kept(String fqn, int line, String reason) {
+        Kept(final String fqn, final int line, final String reason) {
             this.fqn = fqn;
             this.line = line;
             this.reason = reason;
@@ -364,7 +378,7 @@ public final class InlineFqn {
     }
 
     private static final class ParseFailure extends Exception {
-        ParseFailure(String message) {
+        ParseFailure(final String message) {
             super(message);
         }
     }
@@ -377,7 +391,12 @@ public final class InlineFqn {
         final int end;
         final int line;
 
-        Candidate(String fqn, String simpleName, int start, int end, int line) {
+        Candidate(
+                final String fqn,
+                final String simpleName,
+                final int start,
+                final int end,
+                final int line) {
             this.fqn = fqn;
             this.simpleName = simpleName;
             this.start = start;
@@ -386,35 +405,35 @@ public final class InlineFqn {
         }
     }
 
-    private static Analysis analyse(Path file, Path sourceRoot) throws ParseFailure {
-        String original;
+    private static Analysis analyse(final Path file, final Path sourceRoot) throws ParseFailure {
+        final String original;
         try {
             original = Files.readString(file, StandardCharsets.UTF_8);
         } catch (IOException failure) {
             throw new ParseFailure(file + ": " + failure.getMessage());
         }
-        JavaCompiler compiler = ToolProvider.getSystemJavaCompiler();
+        final JavaCompiler compiler = ToolProvider.getSystemJavaCompiler();
         if (compiler == null) {
             throw new ParseFailure("no system Java compiler; run this with a JDK");
         }
-        DiagnosticCollector<JavaFileObject> diagnostics = new DiagnosticCollector<>();
-        StandardJavaFileManager fileManager =
+        final DiagnosticCollector<JavaFileObject> diagnostics = new DiagnosticCollector<>();
+        final StandardJavaFileManager fileManager =
                 compiler.getStandardFileManager(diagnostics, Locale.ROOT, StandardCharsets.UTF_8);
         CompilationUnitTree unit;
         SourcePositions positions;
-        Set<String> declaredTypes = new LinkedHashSet<>();
-        Set<String> declaredValues = new LinkedHashSet<>();
-        Map<String, String> boundTypes = new LinkedHashMap<>();
-        List<Candidate> candidates = new ArrayList<>();
+        final Set<String> declaredTypes = new LinkedHashSet<>();
+        final Set<String> declaredValues = new LinkedHashSet<>();
+        final Map<String, String> boundTypes = new LinkedHashMap<>();
+        final List<Candidate> candidates = new ArrayList<>();
         String filePackage;
         try (StandardJavaFileManager fm = fileManager) {
-            JavacTask task = (JavacTask) compiler.getTask(
+            final JavacTask task = (JavacTask) compiler.getTask(
                     null, fm, diagnostics,
                     List.of("-proc:none", "-encoding", "UTF-8", "-Xlint:none", "-nowarn"),
                     null, fm.getJavaFileObjects(file.toFile()));
-            TreeScanner<Void, Void> collecting = new TreeScanner<>() {
+            final TreeScanner<Void, Void> collecting = new TreeScanner<>() {
                 @Override
-                public Void visitClass(ClassTree node, Void unused) {
+                public Void visitClass(final ClassTree node, final Void unused) {
                     if (node.getSimpleName() != null && !node.getSimpleName().toString().isEmpty()) {
                         declaredTypes.add(node.getSimpleName().toString());
                     }
@@ -422,37 +441,38 @@ public final class InlineFqn {
                 }
 
                 @Override
-                public Void visitVariable(VariableTree node, Void unused) {
+                public Void visitVariable(final VariableTree node, final Void unused) {
                     declaredValues.add(node.getName().toString());
                     return super.visitVariable(node, unused);
                 }
 
                 @Override
-                public Void visitBindingPattern(BindingPatternTree node, Void unused) {
+                public Void visitBindingPattern(final BindingPatternTree node, final Void unused) {
                     declaredValues.add(node.getVariable().getName().toString());
                     return super.visitBindingPattern(node, unused);
                 }
 
                 @Override
-                public Void visitTypeParameter(TypeParameterTree node, Void unused) {
+                public Void visitTypeParameter(final TypeParameterTree node, final Void unused) {
                     declaredValues.add(node.getName().toString());
                     return super.visitTypeParameter(node, unused);
                 }
 
                 @Override
-                public Void visitLambdaExpression(LambdaExpressionTree node, Void unused) {
+                public Void visitLambdaExpression(
+                        final LambdaExpressionTree node, final Void unused) {
                     return super.visitLambdaExpression(node, unused);
                 }
             };
-            Iterable<? extends CompilationUnitTree> parsed = task.parse();
-            List<CompilationUnitTree> units = new ArrayList<>();
+            final Iterable<? extends CompilationUnitTree> parsed = task.parse();
+            final List<CompilationUnitTree> units = new ArrayList<>();
             parsed.forEach(units::add);
             if (units.size() != 1) {
                 throw new ParseFailure(file + ": parsed " + units.size() + " compilation units");
             }
             unit = units.get(0);
             boolean errors = false;
-            for (Diagnostic<? extends JavaFileObject> diagnostic : diagnostics.getDiagnostics()) {
+            for (final Diagnostic<? extends JavaFileObject> diagnostic : diagnostics.getDiagnostics()) {
                 if (diagnostic.getKind() == Diagnostic.Kind.ERROR) {
                     errors = true;
                     System.err.println("fqn-imports: " + file + ":" + diagnostic.getLineNumber() + ": "
@@ -465,37 +485,37 @@ public final class InlineFqn {
             positions = Trees.instance(task).getSourcePositions();
             collecting.scan(unit, null);
             filePackage = unit.getPackageName() == null ? "" : unit.getPackageName().toString();
-            for (ImportTree importTree : unit.getImports()) {
-                String name = importTree.getQualifiedIdentifier().toString();
-                String simple = name.substring(name.lastIndexOf('.') + 1);
+            for (final ImportTree importTree : unit.getImports()) {
+                final String name = importTree.getQualifiedIdentifier().toString();
+                final String simple = name.substring(name.lastIndexOf('.') + 1);
                 if (!importTree.isStatic()) {
                     boundTypes.put(simple, name);
                 } else if (!simple.isEmpty() && Character.isUpperCase(simple.charAt(0))) {
                     boundTypes.putIfAbsent(simple, name);
                 }
             }
-            for (String type : declaredTypes) {
+            for (final String type : declaredTypes) {
                 boundTypes.putIfAbsent(type, filePackage.isEmpty() ? type : filePackage + "." + type);
             }
-            for (String type : samePackageTypes(sourceRoot, filePackage)) {
+            for (final String type : samePackageTypes(sourceRoot, filePackage)) {
                 boundTypes.putIfAbsent(type, filePackage.isEmpty() ? type : filePackage + "." + type);
             }
             collectCandidates(unit, positions, candidates);
         } catch (IOException failure) {
             throw new ParseFailure(file + ": " + failure.getMessage());
         }
-        Analysis analysis = new Analysis(file, sourceRoot, original, filePackage);
+        final Analysis analysis = new Analysis(file, sourceRoot, original, filePackage);
         if (candidates.isEmpty()) {
             return analysis;
         }
         // Two distinct inline FQNs sharing a simple name in one file stay inline: importing one would make
         // the other's meaning depend on which was chosen.
-        Map<String, Set<String>> bySimple = new LinkedHashMap<>();
-        for (Candidate candidate : candidates) {
+        final Map<String, Set<String>> bySimple = new LinkedHashMap<>();
+        for (final Candidate candidate : candidates) {
             bySimple.computeIfAbsent(candidate.simpleName, key -> new LinkedHashSet<>()).add(candidate.fqn);
         }
-        Set<String> newImports = new LinkedHashSet<>();
-        for (Candidate candidate : candidates) {
+        final Set<String> newImports = new LinkedHashSet<>();
+        for (final Candidate candidate : candidates) {
             String reason = null;
             if (isPrimitiveLike(candidate.simpleName)) {
                 reason = "not a type name";
@@ -504,8 +524,8 @@ public final class InlineFqn {
             } else if (declaredValues.contains(candidate.simpleName)) {
                 reason = "a variable or type parameter is named " + candidate.simpleName;
             } else {
-                String packageName = packageOf(candidate.fqn);
-                String bound = boundTypes.get(candidate.simpleName);
+                final String packageName = packageOf(candidate.fqn);
+                final String bound = boundTypes.get(candidate.simpleName);
                 if (bound != null && !bound.equals(candidate.fqn)) {
                     reason = bound + " is already bound to that name";
                 }
@@ -516,7 +536,7 @@ public final class InlineFqn {
             }
             analysis.violations.add(new Violation(
                     candidate.fqn, candidate.simpleName, candidate.start, candidate.end, candidate.line));
-            String packageName = packageOf(candidate.fqn);
+            final String packageName = packageOf(candidate.fqn);
             if (!packageName.equals(filePackage) && !packageName.equals("java.lang")) {
                 newImports.add(candidate.fqn);
             }
@@ -534,28 +554,28 @@ public final class InlineFqn {
         return analysis;
     }
 
-    private static boolean isPrimitiveLike(String name) {
+    private static boolean isPrimitiveLike(final String name) {
         return KEYWORDS.contains(name) || name.isEmpty();
     }
 
-    private static String packageOf(String fqn) {
-        int dot = fqn.lastIndexOf('.');
+    private static String packageOf(final String fqn) {
+        final int dot = fqn.lastIndexOf('.');
         return dot < 0 ? "" : fqn.substring(0, dot);
     }
 
-    private static Set<String> samePackageTypes(Path sourceRoot, String filePackage) {
-        Set<String> types = new LinkedHashSet<>();
+    private static Set<String> samePackageTypes(final Path sourceRoot, final String filePackage) {
+        final Set<String> types = new LinkedHashSet<>();
         if (filePackage.isEmpty()) {
             return types;
         }
-        Path directory = sourceRoot.resolve(filePackage.replace('.', '/'));
+        final Path directory = sourceRoot.resolve(filePackage.replace('.', '/'));
         if (!Files.isDirectory(directory)) {
             return types;
         }
         try (Stream<Path> list = Files.list(directory)) {
             list.filter(path -> Files.isRegularFile(path) && path.getFileName().toString().endsWith(".java"))
                     .forEach(path -> {
-                        String name = path.getFileName().toString();
+                        final String name = path.getFileName().toString();
                         types.add(name.substring(0, name.length() - ".java".length()));
                     });
         } catch (IOException ignored) {
@@ -564,29 +584,31 @@ public final class InlineFqn {
         return types;
     }
 
-    private static void collectCandidates(CompilationUnitTree unit, SourcePositions positions,
-                                          List<Candidate> candidates) {
-        Map<Long, Candidate> byStart = new LinkedHashMap<>();
+    private static void collectCandidates(
+            final CompilationUnitTree unit,
+            final SourcePositions positions,
+            final List<Candidate> candidates) {
+        final Map<Long, Candidate> byStart = new LinkedHashMap<>();
         new TreeScanner<Void, Void>() {
             @Override
-            public Void visitImport(ImportTree node, Void ignored) {
+            public Void visitImport(final ImportTree node, final Void ignored) {
                 // An import's qualified identifier is a member select too; it is not an inline name.
                 return null;
             }
 
             @Override
-            public Void visitMemberSelect(MemberSelectTree node, Void ignored) {
-                List<String> segments = new ArrayList<>();
-                List<Tree> nodes = new ArrayList<>();
+            public Void visitMemberSelect(final MemberSelectTree node, final Void ignored) {
+                final List<String> segments = new ArrayList<>();
+                final List<Tree> nodes = new ArrayList<>();
                 if (decompose(node, segments, nodes)) {
-                    int index = typeIndex(segments);
+                    final int index = typeIndex(segments);
                     if (index > 0) {
-                        Tree target = nodes.get(index);
-                        long start = positions.getStartPosition(unit, target);
-                        long end = positions.getEndPosition(unit, target);
+                        final Tree target = nodes.get(index);
+                        final long start = positions.getStartPosition(unit, target);
+                        final long end = positions.getEndPosition(unit, target);
                         if (start >= 0 && end > start) {
-                            String fqn = String.join(".", segments.subList(0, index + 1));
-                            int line = (int) unit.getLineMap().getLineNumber(start);
+                            final String fqn = String.join(".", segments.subList(0, index + 1));
+                            final int line = (int) unit.getLineMap().getLineNumber(start);
                             byStart.putIfAbsent(start, new Candidate(
                                     fqn, segments.get(index), (int) start, (int) end, line));
                         }
@@ -600,9 +622,10 @@ public final class InlineFqn {
     }
 
     /** Splits a plain {@code a.b.C} chain into segments and the tree node ending at each segment. */
-    private static boolean decompose(ExpressionTree tree, List<String> segments, List<Tree> nodes) {
+    private static boolean decompose(
+            final ExpressionTree tree, final List<String> segments, final List<Tree> nodes) {
         if (tree instanceof IdentifierTree identifier) {
-            String name = identifier.getName().toString();
+            final String name = identifier.getName().toString();
             if (name.isEmpty()) {
                 return false;
             }
@@ -611,8 +634,8 @@ public final class InlineFqn {
             return true;
         }
         if (tree instanceof MemberSelectTree select) {
-            List<String> innerSegments = new ArrayList<>();
-            List<Tree> innerNodes = new ArrayList<>();
+            final List<String> innerSegments = new ArrayList<>();
+            final List<Tree> innerNodes = new ArrayList<>();
             if (!decompose(select.getExpression(), innerSegments, innerNodes)) {
                 return false;
             }
@@ -629,8 +652,8 @@ public final class InlineFqn {
      * The index of the first capitalised segment of a chain whose leading segments are a known package root
      * and at least one further lower-case package segment, or -1.
      */
-    private static int typeIndex(List<String> segments) {
-        if (segments.size() < 3 || !ROOTS.contains(segments.get(0))) {
+    private static int typeIndex(final List<String> segments) {
+        if (segments.size() < MIN_FQN_SEGMENTS || !ROOTS.contains(segments.get(0))) {
             return -1;
         }
         int index = 1;
@@ -640,7 +663,7 @@ public final class InlineFqn {
         if (index < 2 || index > segments.size() - 1) {
             return -1;
         }
-        String type = segments.get(index);
+        final String type = segments.get(index);
         if (!isTypeName(type)) {
             return -1;
         }
@@ -648,12 +671,12 @@ public final class InlineFqn {
         return index;
     }
 
-    private static boolean isPackageSegment(String segment) {
+    private static boolean isPackageSegment(final String segment) {
         if (segment.isEmpty() || !Character.isLowerCase(segment.charAt(0))) {
             return false;
         }
         for (int i = 0; i < segment.length(); i++) {
-            char c = segment.charAt(i);
+            final char c = segment.charAt(i);
             if (!(Character.isLetterOrDigit(c) || c == '_' || c == '$')) {
                 return false;
             }
@@ -661,12 +684,12 @@ public final class InlineFqn {
         return !KEYWORDS.contains(segment);
     }
 
-    private static boolean isTypeName(String segment) {
+    private static boolean isTypeName(final String segment) {
         if (segment.isEmpty() || !Character.isUpperCase(segment.charAt(0))) {
             return false;
         }
         for (int i = 0; i < segment.length(); i++) {
-            char c = segment.charAt(i);
+            final char c = segment.charAt(i);
             if (!(Character.isLetterOrDigit(c) || c == '_' || c == '$')) {
                 return false;
             }
@@ -677,11 +700,11 @@ public final class InlineFqn {
     // --------------------------------------------------------------- rewriting
 
     /** Replaces each violation with its simple name and folds the new imports into the import block. */
-    private static String apply(Analysis analysis, Set<String> newImports) {
-        List<Violation> ordered = new ArrayList<>(analysis.violations);
+    private static String apply(final Analysis analysis, final Set<String> newImports) {
+        final List<Violation> ordered = new ArrayList<>(analysis.violations);
         ordered.sort(Comparator.comparingInt((Violation violation) -> violation.start).reversed());
-        StringBuilder text = new StringBuilder(analysis.original);
-        for (Violation violation : ordered) {
+        final StringBuilder text = new StringBuilder(analysis.original);
+        for (final Violation violation : ordered) {
             text.replace(violation.start, violation.end, violation.simpleName);
         }
         if (newImports.isEmpty()) {
@@ -690,14 +713,14 @@ public final class InlineFqn {
         return mergeImports(text.toString(), newImports);
     }
 
-    private static String mergeImports(String text, Set<String> newImports) {
-        String[] lines = text.split("\n", -1);
-        TreeSet<String> staticImports = new TreeSet<>();
-        TreeSet<String> normalImports = new TreeSet<>();
+    private static String mergeImports(final String text, final Set<String> newImports) {
+        final String[] lines = text.split("\n", -1);
+        final TreeSet<String> staticImports = new TreeSet<>();
+        final TreeSet<String> normalImports = new TreeSet<>();
         int first = -1;
         int last = -1;
         for (int i = 0; i < lines.length; i++) {
-            String stripped = lines[i].strip();
+            final String stripped = lines[i].strip();
             if (!isImportLine(stripped)) {
                 continue;
             }
@@ -714,12 +737,12 @@ public final class InlineFqn {
                     break;
                 }
             }
-            List<String> block = new ArrayList<>();
-            for (String fqn : new TreeSet<>(newImports)) {
+            final List<String> block = new ArrayList<>();
+            for (final String fqn : new TreeSet<>(newImports)) {
                 block.add("import " + fqn + ";");
             }
-            int at = packageLine + 1;
-            List<String> result = new ArrayList<>();
+            final int at = packageLine + 1;
+            final List<String> result = new ArrayList<>();
             boolean inserted = false;
             for (int i = 0; i < lines.length; i++) {
                 if (!inserted && (i == at || (packageLine < 0 && i == 0))) {
@@ -748,14 +771,14 @@ public final class InlineFqn {
             return String.join("\n", result);
         }
         for (int i = first; i <= last; i++) {
-            String stripped = lines[i].strip();
+            final String stripped = lines[i].strip();
             if (stripped.isEmpty() || isImportLine(stripped)) {
                 continue;
             }
             throw new IllegalStateException("a non-import line sits inside the import block: " + stripped);
         }
         for (int i = first; i <= last; i++) {
-            String stripped = lines[i].strip();
+            final String stripped = lines[i].strip();
             if (!isImportLine(stripped)) {
                 continue;
             }
@@ -765,19 +788,19 @@ public final class InlineFqn {
                 normalImports.add(stripped);
             }
         }
-        for (String fqn : new TreeSet<>(newImports)) {
+        for (final String fqn : new TreeSet<>(newImports)) {
             normalImports.add("import " + fqn + ";");
         }
-        List<String> result = new ArrayList<>();
+        final List<String> result = new ArrayList<>();
         for (int i = 0; i < lines.length; i++) {
             if (i == first) {
-                for (String line : staticImports) {
+                for (final String line : staticImports) {
                     result.add(line);
                 }
                 if (!staticImports.isEmpty() && !normalImports.isEmpty()) {
                     result.add("");
                 }
-                for (String line : normalImports) {
+                for (final String line : normalImports) {
                     result.add(line);
                 }
             } else if (i >= first && i <= last) {
@@ -789,7 +812,7 @@ public final class InlineFqn {
         return String.join("\n", result);
     }
 
-    private static boolean isImportLine(String stripped) {
+    private static boolean isImportLine(final String stripped) {
         if (!stripped.startsWith("import ") || !stripped.endsWith(";")) {
             return false;
         }
@@ -803,7 +826,7 @@ public final class InlineFqn {
         if (body.isEmpty()) {
             return false;
         }
-        for (String segment : body.split("\\.", -1)) {
+        for (final String segment : body.split("\\.", -1)) {
             if (segment.isEmpty() || KEYWORDS.contains(segment)) {
                 return false;
             }
@@ -823,7 +846,7 @@ public final class InlineFqn {
 
     /** Fixtures that prove the check fires, keeps a clash, and that the rewrite is idempotent. */
     private static int selfTest() {
-        Path directory;
+        final Path directory;
         try {
             directory = Files.createTempDirectory("fqn-selftest");
         } catch (IOException failure) {
@@ -832,12 +855,12 @@ public final class InlineFqn {
         }
         try {
             int failures = 0;
-            Path plain = write(directory, "plain/Clean.java",
+            final Path plain = write(directory, "plain/Clean.java",
                     "package plain;\n\nclass Clean {\n    Object field = net.minecraft.world.item.ItemStack.EMPTY;\n}\n");
             failures += expect("check fires on a clash-free inline FQN", run("check",
                     List.of(directory.toString())) == 1);
             failures += expect("write rewrites the file", run("write", List.of(directory.toString())) == 0);
-            String afterWrite = Files.readString(plain, StandardCharsets.UTF_8);
+            final String afterWrite = Files.readString(plain, StandardCharsets.UTF_8);
             failures += expect("write inserted the import", afterWrite.contains("import net.minecraft.world.item.ItemStack;"));
             failures += expect("write removed the qualifier", afterWrite.contains("ItemStack.EMPTY"));
             failures += expect("check passes after the write", run("check", List.of(directory.toString())) == 0);
@@ -845,29 +868,29 @@ public final class InlineFqn {
                     run("write", List.of(directory.toString())) == 0
                             && Files.readString(plain, StandardCharsets.UTF_8).equals(afterWrite));
 
-            Path clash = write(directory, "clash/Clash.java",
+            final Path clash = write(directory, "clash/Clash.java",
                     "package clash;\n\nimport com.example.ItemStack;\n\nclass Clash {\n"
                             + "    Object field = net.minecraft.world.item.ItemStack.EMPTY;\n"
                             + "    Object other = new ItemStack();\n}\n");
-            String clashBefore = Files.readString(clash, StandardCharsets.UTF_8);
+            final String clashBefore = Files.readString(clash, StandardCharsets.UTF_8);
             failures += expect("a clash is not reported", run("check", List.of(directory.toString())) == 0);
             failures += expect("a clash is left inline", run("write", List.of(directory.toString())) == 0
                     && Files.readString(clash, StandardCharsets.UTF_8).equals(clashBefore));
 
-            Path two = write(directory, "two/Two.java",
+            final Path two = write(directory, "two/Two.java",
                     "package two;\n\nclass Two {\n"
                             + "    Object field = net.minecraft.world.item.ItemStack.EMPTY;\n"
                             + "    Object other = com.example.ItemStack.EMPTY;\n}\n");
-            String twoBefore = Files.readString(two, StandardCharsets.UTF_8);
+            final String twoBefore = Files.readString(two, StandardCharsets.UTF_8);
             failures += expect("two types sharing a simple name are kept", run("write",
                     List.of(directory.toString())) == 0
                     && Files.readString(two, StandardCharsets.UTF_8).equals(twoBefore));
 
-            Path shadow = write(directory, "shadow/Shadow.java",
+            final Path shadow = write(directory, "shadow/Shadow.java",
                     "package shadow;\n\nclass Shadow {\n"
                             + "    Object field = net.minecraft.world.item.ItemStack.EMPTY;\n}\n")
                     .toAbsolutePath();
-            String shadowSource = "package shadow;\n\nclass Shadow {\n"
+            final String shadowSource = "package shadow;\n\nclass Shadow {\n"
                     + "    static final Holder ItemStack = new Holder();\n"
                     + "    Object field = net.minecraft.world.item.ItemStack.EMPTY;\n"
                     + "    static final class Holder {\n        static final Object EMPTY = null;\n    }\n}\n";
@@ -896,14 +919,14 @@ public final class InlineFqn {
         }
     }
 
-    private static Path write(Path directory, String relative, String content) throws IOException {
-        Path file = directory.resolve(relative);
+    private static Path write(final Path directory, final String relative, final String content) throws IOException {
+        final Path file = directory.resolve(relative);
         Files.createDirectories(file.getParent());
         Files.writeString(file, content, StandardCharsets.UTF_8);
         return file;
     }
 
-    private static int expect(String description, boolean ok) {
+    private static int expect(final String description, final boolean ok) {
         System.out.println((ok ? "FQN_SELFTEST_OK " : "FQN_SELFTEST_FAIL ") + description);
         return ok ? 0 : 1;
     }

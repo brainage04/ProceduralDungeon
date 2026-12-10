@@ -19,6 +19,8 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Development-only playtest mode. The first time a player joins a world, it builds a dungeon of a
@@ -29,8 +31,8 @@ import net.minecraft.server.level.ServerPlayer;
  * <p>It ships in the GameTest mod and stays inactive unless the {@code procedural_dungeon.playtest}
  * system property is {@code true}, which only the {@code runPlaytest} launch sets.
  */
-public class ProceduralDungeonPlaytest implements ModInitializer {
-    private static final String STARTED_TAG = "procedural_dungeon_playtest";
+public final class ProceduralDungeonPlaytest implements ModInitializer {
+    private static final @NotNull String STARTED_TAG = "procedural_dungeon_playtest";
 
     static boolean enabled() {
         return Boolean.getBoolean("procedural_dungeon.playtest");
@@ -127,9 +129,9 @@ public class ProceduralDungeonPlaytest implements ModInitializer {
     }
 
     private static int run(
-            final CommandSourceStack source,
-            final Optional<String> theme,
-            final Optional<Integer> tier)
+            final @NotNull CommandSourceStack source,
+            final @NotNull Optional<String> theme,
+            final @NotNull Optional<Integer> tier)
             throws CommandSyntaxException {
         final ServerPlayer player = source.getPlayerOrException();
         final Optional<EnumDungeonTheme> chosenTheme = theme.map(ProceduralDungeonPlaytest::theme);
@@ -143,14 +145,14 @@ public class ProceduralDungeonPlaytest implements ModInitializer {
                 : 0;
     }
 
-    private static EnumDungeonTheme theme(final String name) {
+    private static @Nullable EnumDungeonTheme theme(final @NotNull String name) {
         return Arrays.stream(EnumDungeonTheme.values())
                 .filter(theme -> theme.getSerializedName().equalsIgnoreCase(name))
                 .findFirst()
                 .orElse(null);
     }
 
-    private static Optional<String> property(final String name) {
+    private static @NotNull Optional<String> property(final @NotNull String name) {
         return Optional.ofNullable(System.getProperty("procedural_dungeon.playtest." + name))
                 .filter(value -> !value.isBlank());
     }

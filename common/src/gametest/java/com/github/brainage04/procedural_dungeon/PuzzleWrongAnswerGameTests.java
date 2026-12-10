@@ -24,6 +24,7 @@ import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.NbtOps;
@@ -37,6 +38,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -49,6 +51,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -63,6 +66,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.NotNull;
 
 /**
  * The price of a wrong answer. Every machine room carries a submit button; pressing it while the
@@ -70,7 +74,9 @@ import net.minecraft.world.phys.Vec3;
  * the first tier up to ten at the fifth, at most one wave a minute per room. The wave drops no loot
  * and awards no experience, and the button is gone once the room is solved.
  */
-public final class PuzzleWrongAnswerGameTests {
+public enum PuzzleWrongAnswerGameTests {
+    ;
+
     /** The index of the nether room in the wave-size test: after the five sculk tiers. */
     private static final int NETHER_ROOM = DungeonPuzzleRooms.TIERS;
 
@@ -81,7 +87,7 @@ public final class PuzzleWrongAnswerGameTests {
     private static final int JUDGED = PuzzleWrongAnswers.JUDGE_TICKS + 5;
 
     /** The families whose rooms carry a submit button. */
-    private static final List<EnumPuzzle> MACHINES =
+    private static final @NotNull List<EnumPuzzle> MACHINES =
             List.of(
                     EnumPuzzle.FRAMES,
                     EnumPuzzle.BOOKSHELVES,
@@ -90,9 +96,7 @@ public final class PuzzleWrongAnswerGameTests {
                     EnumPuzzle.SLUICE,
                     EnumPuzzle.CRAFTER);
 
-    private PuzzleWrongAnswerGameTests() {}
-
-    public static List<DungeonGameTestSuite.TestCase> tests() {
+    public static @NotNull List<DungeonGameTestSuite.TestCase> tests() {
         final List<DungeonGameTestSuite.TestCase> tests = new ArrayList<>();
         tests.add(
                 new DungeonGameTestSuite.TestCase(
@@ -185,7 +189,7 @@ public final class PuzzleWrongAnswerGameTests {
      * the tier of its template and the theme of its variant, so a room placed by production sends
      * the right wave without a test telling it which.
      */
-    public static void waveGrowsWithTheTier(final GameTestHelper helper) {
+    public static void waveGrowsWithTheTier(final @NotNull GameTestHelper helper) {
         // The sculk rooms are tiers 1 to 5, in order; the room after them is a nether one.
         final ServerLevel level = helper.getLevel();
         final List<Placed> rooms = new ArrayList<>();
@@ -236,13 +240,13 @@ public final class PuzzleWrongAnswerGameTests {
                                     helper.runAfterDelay(
                                             JUDGED,
                                             () -> {
-                                                for (Placed room : rooms) {
+                                                for (final Placed room : rooms) {
                                                     checkWave(helper, level, room);
                                                 }
                                                 helper.runAfterDelay(
                                                         PuzzleLadderGameTests.SETTLE_TICKS,
                                                         () -> {
-                                                            for (Placed room : rooms) {
+                                                            for (final Placed room : rooms) {
                                                                 helper.assertTrue(
                                                                         !room.solved(),
                                                                         "Pressing submit must"
@@ -257,11 +261,14 @@ public final class PuzzleWrongAnswerGameTests {
     }
 
     private static void checkWave(
-            final GameTestHelper helper, final ServerLevel level, final Placed room) {
+            final @NotNull GameTestHelper helper,
+            final @NotNull ServerLevel level,
+            final @NotNull Placed room) {
         final DungeonLockSaveData.PuzzleRoom record = record(helper, level, room);
         final EnumDungeonTheme theme = EnumDungeonTheme.find(record.theme()).orElseThrow();
         final List<String> allowed = new ArrayList<>();
-        for (EnumDungeonTheme.WeightedEntitySpec spec : DungeonMobTiers.pool(theme, room.tier())) {
+        for (final EnumDungeonTheme.WeightedEntitySpec spec :
+                DungeonMobTiers.pool(theme, room.tier())) {
             allowed.add(spec.entity());
         }
         final List<Mob> wave = waves(level, room);
@@ -278,7 +285,7 @@ public final class PuzzleWrongAnswerGameTests {
                         + " (difficulty "
                         + level.getDifficulty()
                         + ")");
-        for (Mob mob : wave) {
+        for (final Mob mob : wave) {
             final String id = BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).toString();
             helper.assertTrue(
                     allowed.contains(id),
@@ -293,12 +300,12 @@ public final class PuzzleWrongAnswerGameTests {
 
     /** The wave mobs a test has counted already, so a wave is measured by its new mobs alone. */
     private static final class Seen {
-        private final Set<UUID> counted = new HashSet<>();
+        private final @NotNull Set<UUID> counted = new HashSet<>();
 
         /** How many wave mobs of {@code room} appeared since the last look. */
-        int fresh(final ServerLevel level, final Placed room) {
+        int fresh(final @NotNull ServerLevel level, final @NotNull Placed room) {
             int fresh = 0;
-            for (Mob mob : waves(level, room)) {
+            for (final Mob mob : waves(level, room)) {
                 if (this.counted.add(mob.getUUID())) {
                     fresh++;
                 }
@@ -314,7 +321,7 @@ public final class PuzzleWrongAnswerGameTests {
      * another room's cooldown is its own. Mobs wander out of the doorway in a minute, so a wave is
      * counted by the mobs that appear, not by the mobs that stay.
      */
-    public static void coolsDownPerRoom(final GameTestHelper helper) {
+    public static void coolsDownPerRoom(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         helper.assertTrue(
                 PuzzleWrongAnswers.COOLDOWN_TICKS == 20 * 60,
@@ -341,11 +348,11 @@ public final class PuzzleWrongAnswerGameTests {
     }
 
     private static void afterFirstWave(
-            final GameTestHelper helper,
-            final ServerLevel level,
-            final Placed a,
-            final Placed b,
-            final Seen seen) {
+            final @NotNull GameTestHelper helper,
+            final @NotNull ServerLevel level,
+            final @NotNull Placed a,
+            final @NotNull Placed b,
+            final @NotNull Seen seen) {
         final long first = DungeonLockManager.wrongAnswerWaveTime(level, a.chest());
         final int sentA = seen.fresh(level, a);
         final int sentB = seen.fresh(level, b);
@@ -400,11 +407,11 @@ public final class PuzzleWrongAnswerGameTests {
     }
 
     private static void afterShortPress(
-            final GameTestHelper helper,
-            final ServerLevel level,
-            final Placed a,
-            final Placed b,
-            final Seen seen,
+            final @NotNull GameTestHelper helper,
+            final @NotNull ServerLevel level,
+            final @NotNull Placed a,
+            final @NotNull Placed b,
+            final @NotNull Seen seen,
             final long first) {
         final int early = seen.fresh(level, a);
         helper.assertTrue(
@@ -444,11 +451,11 @@ public final class PuzzleWrongAnswerGameTests {
     }
 
     private static void afterSecondPress(
-            final GameTestHelper helper,
-            final ServerLevel level,
-            final Placed a,
-            final Placed b,
-            final Seen seen,
+            final @NotNull GameTestHelper helper,
+            final @NotNull ServerLevel level,
+            final @NotNull Placed a,
+            final @NotNull Placed b,
+            final @NotNull Seen seen,
             final long first) {
         final long second = DungeonLockManager.wrongAnswerWaveTime(level, a.chest());
         final int sentA = seen.fresh(level, a);
@@ -473,7 +480,7 @@ public final class PuzzleWrongAnswerGameTests {
      * test saves the level's data the way the game does and loads it again, and loads older data
      * that has no cooldown or room tier.
      */
-    public static void cooldownIsSaved(final GameTestHelper helper) {
+    public static void cooldownIsSaved(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final Placed room =
                 PuzzleLadderGameTests.place(helper, EnumPuzzle.FRAMES, 3, EnumDungeonTheme.SCULK);
@@ -496,7 +503,9 @@ public final class PuzzleWrongAnswerGameTests {
     }
 
     private static void savedAndLoaded(
-            final GameTestHelper helper, final ServerLevel level, final Placed room) {
+            final @NotNull GameTestHelper helper,
+            final @NotNull ServerLevel level,
+            final @NotNull Placed room) {
         final long chest = room.chest().asLong();
         final DungeonLockSaveData data = level.getDataStorage().get(DungeonLockSaveData.TYPE);
         final long last = data.waveTime(chest);
@@ -531,10 +540,10 @@ public final class PuzzleWrongAnswerGameTests {
      * room has opened. Every machine family is solved and pressed in one tick; none may send a
      * wave, and every one must open well inside the judging time, or the constant is too short.
      */
-    public static void correctAnswerIsNotPunished(final GameTestHelper helper) {
+    public static void correctAnswerIsNotPunished(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final List<Placed> rooms = new ArrayList<>();
-        for (EnumPuzzle puzzle : MACHINES) {
+        for (final EnumPuzzle puzzle : MACHINES) {
             rooms.add(PuzzleLadderGameTests.place(helper, puzzle, 3, EnumDungeonTheme.COBBLESTONE));
         }
         PuzzleLadderGameTests.waitTicking(
@@ -544,7 +553,7 @@ public final class PuzzleWrongAnswerGameTests {
                         helper.runAfterDelay(
                                 PuzzleLadderGameTests.SETTLE_TICKS,
                                 () -> {
-                                    for (Placed room : rooms) {
+                                    for (final Placed room : rooms) {
                                         helper.assertTrue(
                                                 !room.solved(),
                                                 "A room must start unsolved: " + room.puzzle());
@@ -559,11 +568,11 @@ public final class PuzzleWrongAnswerGameTests {
     }
 
     private static void awaitJudging(
-            final GameTestHelper helper,
-            final ServerLevel level,
-            final List<Placed> rooms,
+            final @NotNull GameTestHelper helper,
+            final @NotNull ServerLevel level,
+            final @NotNull List<Placed> rooms,
             final long pressedAt,
-            final long[] openedAfter) {
+            final long @NotNull [] openedAfter) {
         final long elapsed = level.getGameTime() - pressedAt;
         for (int i = 0; i < rooms.size(); i++) {
             if (openedAfter[i] < 0 && rooms.get(i).solved()) {
@@ -609,10 +618,10 @@ public final class PuzzleWrongAnswerGameTests {
      * is solved and left alone: the mechanism is set, yet the chest stays shut, the button stays,
      * and nothing happens however long it waits. Then the button is pressed: the chest opens.
      */
-    public static void rightAnswerOpensOnlyOnSubmit(final GameTestHelper helper) {
+    public static void rightAnswerOpensOnlyOnSubmit(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final List<Placed> rooms = new ArrayList<>();
-        for (EnumPuzzle puzzle : MACHINES) {
+        for (final EnumPuzzle puzzle : MACHINES) {
             rooms.add(PuzzleLadderGameTests.place(helper, puzzle, 2, EnumDungeonTheme.COBBLESTONE));
         }
         PuzzleLadderGameTests.waitTicking(
@@ -622,7 +631,7 @@ public final class PuzzleWrongAnswerGameTests {
                         helper.runAfterDelay(
                                 PuzzleLadderGameTests.SETTLE_TICKS,
                                 () -> {
-                                    for (Placed room : rooms) {
+                                    for (final Placed room : rooms) {
                                         PuzzleLadderGameTests.solve(level, room);
                                     }
                                     awaitAllSolved(
@@ -635,11 +644,11 @@ public final class PuzzleWrongAnswerGameTests {
     }
 
     private static void awaitAllSolved(
-            final GameTestHelper helper,
-            final ServerLevel level,
-            final List<Placed> rooms,
+            final @NotNull GameTestHelper helper,
+            final @NotNull ServerLevel level,
+            final @NotNull List<Placed> rooms,
             final long since,
-            final Runnable then) {
+            final @NotNull Runnable then) {
         if (rooms.stream().allMatch(Placed::solved)) {
             then.run();
             return;
@@ -652,13 +661,15 @@ public final class PuzzleWrongAnswerGameTests {
     }
 
     private static void afterSetting(
-            final GameTestHelper helper, final ServerLevel level, final List<Placed> rooms) {
+            final @NotNull GameTestHelper helper,
+            final @NotNull ServerLevel level,
+            final @NotNull List<Placed> rooms) {
         // Wait out the judging time: a mechanism that is set must not open anything on its own.
         helper.runAfterDelay(
                 JUDGED,
                 () -> {
                     final List<String> faults = new ArrayList<>();
-                    for (Placed room : rooms) {
+                    for (final Placed room : rooms) {
                         if (DungeonLockManager.useBlock(room.player(), level, room.chest())
                                         != InteractionResult.FAIL
                                 || !DungeonLockManager.isPuzzleLocked(level, room.chest())) {
@@ -675,14 +686,14 @@ public final class PuzzleWrongAnswerGameTests {
                     helper.assertTrue(
                             faults.isEmpty(),
                             "A right answer nobody submitted must change nothing: " + faults);
-                    for (Placed room : rooms) {
+                    for (final Placed room : rooms) {
                         press(helper, level, room);
                     }
                     helper.runAfterDelay(
                             SUBMITTED,
                             () -> {
                                 final List<String> opened = new ArrayList<>();
-                                for (Placed room : rooms) {
+                                for (final Placed room : rooms) {
                                     if (DungeonLockManager.useBlock(
                                                             room.player(), level, room.chest())
                                                     != InteractionResult.PASS
@@ -707,7 +718,7 @@ public final class PuzzleWrongAnswerGameTests {
      * its button, solved at the same time, stays shut, so the test tells the fallback from a rule
      * that opens everything.
      */
-    public static void roomWithoutAButtonOpensOnItsMechanism(final GameTestHelper helper) {
+    public static void roomWithoutAButtonOpensOnItsMechanism(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final Placed bare =
                 PuzzleLadderGameTests.place(helper, EnumPuzzle.FRAMES, 1, EnumDungeonTheme.SCULK);
@@ -727,7 +738,7 @@ public final class PuzzleWrongAnswerGameTests {
                                             "The room must start with its button");
                                     level.setBlockAndUpdate(
                                             bare.submit(), Blocks.AIR.defaultBlockState());
-                                    for (Placed room : rooms) {
+                                    for (final Placed room : rooms) {
                                         PuzzleLadderGameTests.solve(level, room);
                                     }
                                     awaitAllSolved(
@@ -740,10 +751,10 @@ public final class PuzzleWrongAnswerGameTests {
     }
 
     private static void afterBareSolve(
-            final GameTestHelper helper,
-            final ServerLevel level,
-            final Placed bare,
-            final Placed withButton) {
+            final @NotNull GameTestHelper helper,
+            final @NotNull ServerLevel level,
+            final @NotNull Placed bare,
+            final @NotNull Placed withButton) {
         final InteractionResult opened =
                 DungeonLockManager.useBlock(bare.player(), level, bare.chest());
         helper.assertTrue(
@@ -767,7 +778,7 @@ public final class PuzzleWrongAnswerGameTests {
      * a wrong answer arrives {@link PuzzleWrongAnswers#JUDGE_TICKS} after the first press, so
      * pressing again cannot buy time. The room's cooldown record carries the judging tick.
      */
-    public static void repeatPressKeepsTheJudgingTime(final GameTestHelper helper) {
+    public static void repeatPressKeepsTheJudgingTime(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final Placed room =
                 PuzzleLadderGameTests.place(
@@ -797,9 +808,9 @@ public final class PuzzleWrongAnswerGameTests {
     }
 
     private static void afterRepeatPress(
-            final GameTestHelper helper,
-            final ServerLevel level,
-            final Placed room,
+            final @NotNull GameTestHelper helper,
+            final @NotNull ServerLevel level,
+            final @NotNull Placed room,
             final long first) {
         final long judged = DungeonLockManager.wrongAnswerWaveTime(level, room.chest());
         helper.assertTrue(
@@ -821,7 +832,7 @@ public final class PuzzleWrongAnswerGameTests {
      * The room's own wave mobs are counted within sixteen blocks of its box, since its doorway
      * opens on the dungeon: a mob fifteen blocks out counts, one twenty-four blocks out does not.
      */
-    public static void liveCountReachesSixteenBlocks(final GameTestHelper helper) {
+    public static void liveCountReachesSixteenBlocks(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final BlockPos origin = PuzzleLadderGameTests.freshOrigin();
         final BoundingBox box =
@@ -839,8 +850,8 @@ public final class PuzzleWrongAnswerGameTests {
             }
         }
         final List<Mob> mobs = new ArrayList<>();
-        for (int distance : new int[] {15, 24}) {
-            final var zombie = EntityTypes.ZOMBIE.create(level, EntitySpawnReason.TRIGGERED);
+        for (final int distance : new int[] {15, 24}) {
+            final Zombie zombie = EntityTypes.ZOMBIE.create(level, EntitySpawnReason.TRIGGERED);
             zombie.snapTo(
                     box.maxX() + 0.5 + distance, box.minY() + 1, box.minZ() + 4.5, 0.0F, 0.0F);
             zombie.setNoAi(true);
@@ -874,11 +885,11 @@ public final class PuzzleWrongAnswerGameTests {
     }
 
     private static void awaitMobs(
-            final GameTestHelper helper,
-            final ServerLevel level,
-            final List<Mob> mobs,
+            final @NotNull GameTestHelper helper,
+            final @NotNull ServerLevel level,
+            final @NotNull List<Mob> mobs,
             final int ticksLeft,
-            final Runnable then) {
+            final @NotNull Runnable then) {
         if (mobs.stream().allMatch(mob -> level.getEntity(mob.getUUID()) != null)) {
             then.run();
             return;
@@ -895,7 +906,7 @@ public final class PuzzleWrongAnswerGameTests {
      * anywhere else: liquids come only from the templates' traps and features. The rule here turns
      * every cobblestone cell into lava, and the processor leaves the theme's rock instead.
      */
-    public static void noRuleTurnsABlockIntoAFluid(final GameTestHelper helper) {
+    public static void noRuleTurnsABlockIntoAFluid(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final Identifier cobblestone = Identifier.parse("minecraft:cobblestone");
         final FusedDungeonProcessor lava =
@@ -944,7 +955,7 @@ public final class PuzzleWrongAnswerGameTests {
      * second press (the minute forgotten) that doubles it to four, a third press that adds nothing,
      * and, after one dies, a fourth that tops the room up by exactly the one missing.
      */
-    public static void liveWaveIsCapped(final GameTestHelper helper) {
+    public static void liveWaveIsCapped(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final Placed room =
                 PuzzleLadderGameTests.place(
@@ -965,10 +976,10 @@ public final class PuzzleWrongAnswerGameTests {
     }
 
     private static void pressAndCount(
-            final GameTestHelper helper,
-            final ServerLevel level,
-            final Placed room,
-            final int[] expected,
+            final @NotNull GameTestHelper helper,
+            final @NotNull ServerLevel level,
+            final @NotNull Placed room,
+            final int @NotNull [] expected,
             final int step) {
         if (step == expected.length) {
             // One dies; the next press sends exactly the one that is missing.
@@ -1015,7 +1026,7 @@ public final class PuzzleWrongAnswerGameTests {
      * to drop, and no experience. The control is an ordinary zombie given the same gear and killed
      * the same way: it does drop and does award, so the check can see a drop at all.
      */
-    public static void waveDropsNothing(final GameTestHelper helper) {
+    public static void waveDropsNothing(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         // Not the sculk theme: a sculk catalyst near a death swallows the experience, and the
         // sculk theme's walls are one catalyst in ten.
@@ -1036,10 +1047,12 @@ public final class PuzzleWrongAnswerGameTests {
     }
 
     private static void killWave(
-            final GameTestHelper helper, final ServerLevel level, final Placed room) {
+            final @NotNull GameTestHelper helper,
+            final @NotNull ServerLevel level,
+            final @NotNull Placed room) {
         final List<Mob> wave = waves(level, room);
         helper.assertTrue(wave.size() == 2, "The wave must be there to kill: " + wave.size());
-        for (Mob mob : wave) {
+        for (final Mob mob : wave) {
             carryDiamond(mob);
             mob.hurtServer(level, level.damageSources().playerAttack(room.player()), 1000.0F);
         }
@@ -1053,7 +1066,7 @@ public final class PuzzleWrongAnswerGameTests {
                     helper.assertTrue(
                             level.getEntitiesOfClass(ExperienceOrb.class, area).isEmpty(),
                             "A wave mob must award no experience");
-                    final var control =
+                    final Zombie control =
                             EntityTypes.ZOMBIE.create(level, EntitySpawnReason.TRIGGERED);
                     final BlockPos spot = room.submit().relative(Direction.DOWN);
                     control.snapTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, 0.0F, 0.0F);
@@ -1083,7 +1096,7 @@ public final class PuzzleWrongAnswerGameTests {
                 });
     }
 
-    private static void carryDiamond(final Mob mob) {
+    private static void carryDiamond(final @NotNull Mob mob) {
         mob.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.DIAMOND));
         mob.setDropChance(EquipmentSlot.MAINHAND, 1.0F);
     }
@@ -1095,7 +1108,7 @@ public final class PuzzleWrongAnswerGameTests {
      * Pressing it submits the answer, and then the button goes, with the room's cooldown, and the
      * chest opens. A room nobody has pressed keeps its chest shut, however right its controls are.
      */
-    public static void buttonLeavesASolvedRoom(final GameTestHelper helper) {
+    public static void buttonLeavesASolvedRoom(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final Placed a =
                 PuzzleLadderGameTests.place(helper, EnumPuzzle.FRAMES, 1, EnumDungeonTheme.SCULK);
@@ -1109,7 +1122,7 @@ public final class PuzzleWrongAnswerGameTests {
                         helper.runAfterDelay(
                                 PuzzleLadderGameTests.SETTLE_TICKS,
                                 () -> {
-                                    for (Placed room : rooms) {
+                                    for (final Placed room : rooms) {
                                         helper.assertTrue(
                                                 level.getBlockState(room.submit())
                                                         .is(DungeonPuzzleRooms.SUBMIT_BUTTON),
@@ -1135,7 +1148,10 @@ public final class PuzzleWrongAnswerGameTests {
     }
 
     private static void afterSolving(
-            final GameTestHelper helper, final ServerLevel level, final Placed a, final Placed b) {
+            final @NotNull GameTestHelper helper,
+            final @NotNull ServerLevel level,
+            final @NotNull Placed a,
+            final @NotNull Placed b) {
         helper.assertTrue(a.solved() && b.solved(), "Both rooms must be solved by now");
         helper.assertTrue(
                 level.getBlockState(a.submit()).is(DungeonPuzzleRooms.SUBMIT_BUTTON)
@@ -1178,7 +1194,7 @@ public final class PuzzleWrongAnswerGameTests {
      * An arrow presses a wooden button and does not press the submit button: a stray arrow in the
      * targets room must not wake the room. The wooden control proves the arrow can press at all.
      */
-    public static void buttonIgnoresArrows(final GameTestHelper helper) {
+    public static void buttonIgnoresArrows(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final Placed room =
                 PuzzleLadderGameTests.place(helper, EnumPuzzle.FRAMES, 1, EnumDungeonTheme.SCULK);
@@ -1233,7 +1249,7 @@ public final class PuzzleWrongAnswerGameTests {
                                 }));
     }
 
-    private static void shootAt(final ServerLevel level, final Placed room) {
+    private static void shootAt(final @NotNull ServerLevel level, final @NotNull Placed room) {
         final Vec3 from = Vec3.atCenterOf(room.at(4, 3, 9));
         final Vec3 to = Vec3.atCenterOf(room.submit());
         final Arrow arrow =
@@ -1250,7 +1266,7 @@ public final class PuzzleWrongAnswerGameTests {
      * answer is the same on every run: the submit button survives, a plain wooden button does not,
      * and the room's own stone button survives as it always did.
      */
-    public static void buttonNeverRots(final GameTestHelper helper) {
+    public static void buttonNeverRots(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final FusedDungeonProcessor everythingRots =
                 new FusedDungeonProcessor(
@@ -1258,7 +1274,7 @@ public final class PuzzleWrongAnswerGameTests {
         final BlockPos pos = new BlockPos(1, 3, 9);
         final StructurePlaceSettings settings = new StructurePlaceSettings();
         final List<String> faults = new ArrayList<>();
-        for (Block block :
+        for (final Block block :
                 List.of(DungeonPuzzleRooms.SUBMIT_BUTTON, Blocks.STONE_BUTTON, Blocks.OAK_BUTTON)) {
             final StructureTemplate.StructureBlockInfo info =
                     new StructureTemplate.StructureBlockInfo(pos, block.defaultBlockState(), null);
@@ -1280,10 +1296,10 @@ public final class PuzzleWrongAnswerGameTests {
      * for, with its sign, both on reinforced deepslate that no theme rewrites, and no wooden
      * button; the parkour and stealth rooms have none, since they have no mechanism to submit to.
      */
-    public static void templatesCarryOneButton(final GameTestHelper helper) {
+    public static void templatesCarryOneButton(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final List<String> faults = new ArrayList<>();
-        for (EnumPuzzle puzzle : EnumPuzzle.values()) {
+        for (final EnumPuzzle puzzle : EnumPuzzle.values()) {
             final boolean machine = puzzle != EnumPuzzle.PARKOUR && puzzle != EnumPuzzle.STEALTH;
             for (int tier = 1; tier <= DungeonPuzzleRooms.TIERS; tier++) {
                 final StructureTemplate template =
@@ -1291,8 +1307,8 @@ public final class PuzzleWrongAnswerGameTests {
                 int buttons = 0;
                 boolean placedRight = false;
                 boolean signed = false;
-                for (StructureTemplate.Palette palette : template.palettes) {
-                    for (StructureTemplate.StructureBlockInfo info : palette.blocks()) {
+                for (final StructureTemplate.Palette palette : template.palettes) {
+                    for (final StructureTemplate.StructureBlockInfo info : palette.blocks()) {
                         final BlockState state = info.state();
                         if (state.is(BlockTags.WOODEN_BUTTONS)) {
                             faults.add(puzzle + " tier " + tier + " has a wooden button");
@@ -1349,21 +1365,21 @@ public final class PuzzleWrongAnswerGameTests {
      * Every theme has a wave to send: spawner mobs that are all mobs, and a variant id of every
      * tier whose theme segment names the theme again, which is how a placed room learns its theme.
      */
-    public static void everyThemeHasWaveMobs(final GameTestHelper helper) {
+    public static void everyThemeHasWaveMobs(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final List<String> faults = new ArrayList<>();
-        for (EnumDungeonTheme theme : EnumDungeonTheme.values()) {
+        for (final EnumDungeonTheme theme : EnumDungeonTheme.values()) {
             if (theme.profile.spawnerMobs().isEmpty()) {
                 faults.add(theme + " has no spawner mobs");
             }
-            for (EnumDungeonTheme.WeightedEntitySpec spec : theme.profile.spawnerMobs()) {
+            for (final EnumDungeonTheme.WeightedEntitySpec spec : theme.profile.spawnerMobs()) {
                 final EntityType<?> type =
                         BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.parse(spec.entity()));
                 if (!(type.create(level, EntitySpawnReason.TRIGGERED) instanceof Mob)) {
                     faults.add(theme + " lists " + spec.entity() + ", which is not a mob");
                 }
             }
-            for (EnumDungeonTier tier : EnumDungeonTier.values()) {
+            for (final EnumDungeonTier tier : EnumDungeonTier.values()) {
                 final Identifier variant =
                         ProceduralDungeon.of(RegistryKeyUtils.getKeyString(theme, tier));
                 final String named = EnumDungeonTheme.variantTheme(variant);
@@ -1386,7 +1402,7 @@ public final class PuzzleWrongAnswerGameTests {
      * spawner mobs, and none with Strength yet; the fifth sends ten, each with Strength I: a wave
      * mob's Strength is the tier over 5, like every dungeon mob's (Thomas, 16 Nov 2026).
      */
-    public static void wakeHardensWithTheTier(final GameTestHelper helper) {
+    public static void wakeHardensWithTheTier(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final Placed shallow =
                 PuzzleLadderGameTests.place(
@@ -1426,13 +1442,13 @@ public final class PuzzleWrongAnswerGameTests {
      * armour when it is undead and Strength at {@code strength} (-1 for none).
      */
     private static void checkWake(
-            final GameTestHelper helper,
-            final ServerLevel level,
-            final Placed room,
+            final @NotNull GameTestHelper helper,
+            final @NotNull ServerLevel level,
+            final @NotNull Placed room,
             final int size,
             final int strength) {
         final List<String> pool = new ArrayList<>();
-        for (EnumDungeonTheme.WeightedEntitySpec spec :
+        for (final EnumDungeonTheme.WeightedEntitySpec spec :
                 DungeonMobTiers.pool(EnumDungeonTheme.COBBLESTONE, room.tier())) {
             pool.add(spec.entity());
         }
@@ -1442,7 +1458,7 @@ public final class PuzzleWrongAnswerGameTests {
         if (wave.size() != size) {
             faults.add("sent " + wave.size() + " mobs, not " + size);
         }
-        for (Mob mob : wave) {
+        for (final Mob mob : wave) {
             final String id = BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).toString();
             if (!pool.contains(id)) {
                 faults.add(id + " is not in the pool " + pool);
@@ -1472,7 +1488,8 @@ public final class PuzzleWrongAnswerGameTests {
      * answer is submitted, so clicking the chest never tells a party whether its controls are right
      * without the risk of the wake.
      */
-    public static void chestRefusesRightAndWrongAlikeBeforeSubmit(final GameTestHelper helper) {
+    public static void chestRefusesRightAndWrongAlikeBeforeSubmit(
+            final @NotNull GameTestHelper helper) {
         final Placed right =
                 PuzzleLadderGameTests.place(
                         helper, EnumPuzzle.FRAMES, 2, EnumDungeonTheme.COBBLESTONE);
@@ -1489,7 +1506,9 @@ public final class PuzzleWrongAnswerGameTests {
     }
 
     private static void solveAndClick(
-            final GameTestHelper helper, final Placed right, final Placed wrong) {
+            final @NotNull GameTestHelper helper,
+            final @NotNull Placed right,
+            final @NotNull Placed wrong) {
         PuzzleLadderGameTests.solve(helper.getLevel(), right);
         helper.runAfterDelay(
                 PuzzleLadderGameTests.SETTLE_TICKS,
@@ -1507,7 +1526,8 @@ public final class PuzzleWrongAnswerGameTests {
     }
 
     /** What a player who clicks the room's chest is told; the chest must stay shut. */
-    private static List<String> refusal(final GameTestHelper helper, final Placed room) {
+    private static @NotNull List<String> refusal(
+            final @NotNull GameTestHelper helper, final @NotNull Placed room) {
         final ServerPlayer player = DungeonGameTestSuite.joinMockPlayer(helper, room.at(4, 2, 5));
         final EmbeddedChannel channel = DungeonGameTestSuite.channelOf(player);
         DungeonGameTestSuite.clear(channel);
@@ -1527,7 +1547,7 @@ public final class PuzzleWrongAnswerGameTests {
      * hears nothing, and a player whose own room took a right answer at the same moment hears
      * nothing either.
      */
-    public static void wrongAnswerTollsTheRoomAwake(final GameTestHelper helper) {
+    public static void wrongAnswerTollsTheRoomAwake(final @NotNull GameTestHelper helper) {
         final Placed wrong =
                 PuzzleLadderGameTests.place(
                         helper, EnumPuzzle.FRAMES, 4, EnumDungeonTheme.COBBLESTONE);
@@ -1544,14 +1564,16 @@ public final class PuzzleWrongAnswerGameTests {
     }
 
     private static void pressWrongAndRight(
-            final GameTestHelper helper, final Placed wrong, final Placed right) {
+            final @NotNull GameTestHelper helper,
+            final @NotNull Placed wrong,
+            final @NotNull Placed right) {
         final ServerLevel level = helper.getLevel();
         final ServerPlayer insider = DungeonGameTestSuite.joinMockPlayer(helper, wrong.at(4, 2, 5));
         final BlockPos high = wrong.at(4, 2, 5).above(40);
         final ServerPlayer outsider = DungeonGameTestSuite.joinMockPlayer(helper, high);
         final ServerPlayer solver = DungeonGameTestSuite.joinMockPlayer(helper, right.at(4, 2, 5));
         final List<EmbeddedChannel> channels = new ArrayList<>();
-        for (ServerPlayer player : List.of(insider, outsider, solver)) {
+        for (final ServerPlayer player : List.of(insider, outsider, solver)) {
             final EmbeddedChannel channel = DungeonGameTestSuite.channelOf(player);
             DungeonGameTestSuite.clear(channel);
             channels.add(channel);
@@ -1580,9 +1602,9 @@ public final class PuzzleWrongAnswerGameTests {
     }
 
     /** The alarm's sounds among everything {@code channel} has been sent. */
-    private static List<SoundEvent> alarm(final EmbeddedChannel channel) {
+    private static @NotNull List<SoundEvent> alarm(final @NotNull EmbeddedChannel channel) {
         final List<SoundEvent> alarm = new ArrayList<>();
-        for (ClientboundSoundPacket sound : DungeonGameTestSuite.sounds(channel)) {
+        for (final ClientboundSoundPacket sound : DungeonGameTestSuite.sounds(channel)) {
             final SoundEvent event = sound.getSound().value();
             if (event == SoundEvents.BELL_BLOCK || event == SoundEvents.WARDEN_NEARBY_CLOSEST) {
                 alarm.add(event);
@@ -1599,7 +1621,7 @@ public final class PuzzleWrongAnswerGameTests {
      * Slowness II for 30 seconds at the fifth. A player outside the room and one in a room that
      * took a right answer at the same moment keep their speed and strength.
      */
-    public static void wrongAnswerWeakensAndSlowsTheRoom(final GameTestHelper helper) {
+    public static void wrongAnswerWeakensAndSlowsTheRoom(final @NotNull GameTestHelper helper) {
         final Placed shallow =
                 PuzzleLadderGameTests.place(
                         helper, EnumPuzzle.FRAMES, 1, EnumDungeonTheme.COBBLESTONE);
@@ -1619,10 +1641,10 @@ public final class PuzzleWrongAnswerGameTests {
     }
 
     private static void pressAndDebuff(
-            final GameTestHelper helper,
-            final Placed shallow,
-            final Placed deep,
-            final Placed right) {
+            final @NotNull GameTestHelper helper,
+            final @NotNull Placed shallow,
+            final @NotNull Placed deep,
+            final @NotNull Placed right) {
         final ServerLevel level = helper.getLevel();
         final ServerPlayer inShallow =
                 DungeonGameTestSuite.joinMockPlayer(helper, shallow.at(4, 2, 5));
@@ -1640,7 +1662,7 @@ public final class PuzzleWrongAnswerGameTests {
                     final List<String> faults = new ArrayList<>();
                     debuffed(faults, "tier 1 room", inShallow, 0, 10);
                     debuffed(faults, "tier 5 room", inDeep, 1, 30);
-                    for (ServerPlayer spared : List.of(outside, solver)) {
+                    for (final ServerPlayer spared : List.of(outside, solver)) {
                         if (spared.hasEffect(MobEffects.WEAKNESS)
                                 || spared.hasEffect(MobEffects.SLOWNESS)) {
                             faults.add(spared.getScoreboardName() + " was debuffed");
@@ -1663,12 +1685,12 @@ public final class PuzzleWrongAnswerGameTests {
      * {@code seconds} left and no more than the few ticks since the room woke spent.
      */
     private static void debuffed(
-            final List<String> faults,
-            final String where,
-            final ServerPlayer player,
+            final @NotNull List<String> faults,
+            final @NotNull String where,
+            final @NotNull ServerPlayer player,
             final int amplifier,
             final int seconds) {
-        for (var effect : List.of(MobEffects.WEAKNESS, MobEffects.SLOWNESS)) {
+        for (final Holder<MobEffect> effect : List.of(MobEffects.WEAKNESS, MobEffects.SLOWNESS)) {
             final MobEffectInstance instance = player.getEffect(effect);
             if (instance == null) {
                 faults.add(where + ": no " + effect.getRegisteredName());
@@ -1696,8 +1718,10 @@ public final class PuzzleWrongAnswerGameTests {
 
     // ---- reading a room -----------------------------------------------------------------------
 
-    private static DungeonLockSaveData.PuzzleRoom record(
-            final GameTestHelper helper, final ServerLevel level, final Placed room) {
+    private static DungeonLockSaveData.@NotNull PuzzleRoom record(
+            final @NotNull GameTestHelper helper,
+            final @NotNull ServerLevel level,
+            final @NotNull Placed room) {
         final DungeonLockSaveData data = level.getDataStorage().get(DungeonLockSaveData.TYPE);
         final long chest = room.chest().asLong();
         return data.puzzleRooms().stream()
@@ -1712,7 +1736,8 @@ public final class PuzzleWrongAnswerGameTests {
                                                         + " room records no puzzle chest")));
     }
 
-    private static String describe(final ServerLevel level, final Placed room) {
+    private static @NotNull String describe(
+            final @NotNull ServerLevel level, final @NotNull Placed room) {
         return room.puzzle()
                 + " tier "
                 + room.tier()
@@ -1733,7 +1758,8 @@ public final class PuzzleWrongAnswerGameTests {
      * box in a minute; rooms are placed ninety-six blocks apart, so thirty-two blocks around the
      * box still hold only this room's mobs.
      */
-    private static List<Mob> waves(final ServerLevel level, final Placed room) {
+    private static @NotNull List<Mob> waves(
+            final @NotNull ServerLevel level, final @NotNull Placed room) {
         return level.getEntitiesOfClass(
                 Mob.class,
                 area(room.box()).inflate(32.0),
@@ -1742,7 +1768,9 @@ public final class PuzzleWrongAnswerGameTests {
 
     /** Presses the room's submit button the way a player does. */
     private static void press(
-            final GameTestHelper helper, final ServerLevel level, final Placed room) {
+            final @NotNull GameTestHelper helper,
+            final @NotNull ServerLevel level,
+            final @NotNull Placed room) {
         final BlockPos pos = room.submit();
         final InteractionResult result =
                 level.getBlockState(pos)
@@ -1755,7 +1783,7 @@ public final class PuzzleWrongAnswerGameTests {
                 "The submit button refused the press: " + describe(level, room));
     }
 
-    private static AABB area(final BoundingBox box) {
+    private static @NotNull AABB area(final @NotNull BoundingBox box) {
         return new AABB(
                 box.minX(), box.minY(), box.minZ(), box.maxX() + 1, box.maxY() + 1, box.maxZ() + 1);
     }

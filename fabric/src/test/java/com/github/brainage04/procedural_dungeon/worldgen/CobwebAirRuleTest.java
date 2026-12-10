@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.stream.Stream;
+import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -26,24 +27,25 @@ import org.junit.jupiter.api.Test;
  * list the mod ships; both are read here. {@code cobwebs_hang_in_every_dimension} (a GameTest)
  * checks that placed floors of every dimension hold them.
  */
-class CobwebAirRuleTest {
-    private static final String AIR = "minecraft:air";
-    private static final String COBWEB = "minecraft:cobweb";
+final class CobwebAirRuleTest {
+    private static final @NotNull String AIR = "minecraft:air";
+    private static final @NotNull String COBWEB = "minecraft:cobweb";
     private static final double RATE = 0.005;
+    private static final int MAX_REPORTED_MISMATCHES = 10;
 
-    private static final Path THEMES =
+    private static final @NotNull Path THEMES =
             Path.of("common/src/main/resources/procedural_dungeon/themes.json");
-    private static final Path PROCESSOR_LISTS =
+    private static final @NotNull Path PROCESSOR_LISTS =
             Path.of(
                     "common/src/main/generated/data/procedural_dungeon/worldgen/processor_list/dungeon");
 
-    private static Path root() {
+    private static @NotNull Path root() {
         return Path.of(System.getProperty("procedural_dungeon.repo_root", ".."))
                 .toAbsolutePath()
                 .normalize();
     }
 
-    private static JsonObject read(final Path file) throws IOException {
+    private static @NotNull JsonObject read(final @NotNull Path file) throws IOException {
         try (Reader reader = Files.newBufferedReader(file)) {
             return JsonParser.parseReader(reader).getAsJsonObject();
         }
@@ -74,16 +76,16 @@ class CobwebAirRuleTest {
         assertFalse(files.isEmpty(), "No dungeon processor lists under " + lists);
 
         final List<String> wrong = new ArrayList<>();
-        for (Path file : files) {
+        for (final Path file : files) {
             final List<String> airRules = new ArrayList<>();
-            for (JsonElement processor : read(file).getAsJsonArray("processors")) {
+            for (final JsonElement processor : read(file).getAsJsonArray("processors")) {
                 final JsonArray groups =
                         processor.getAsJsonObject().getAsJsonArray("pre_rule_groups");
                 if (groups == null) {
                     continue;
                 }
-                for (JsonElement group : groups) {
-                    for (JsonElement element : group.getAsJsonArray()) {
+                for (final JsonElement group : groups) {
+                    for (final JsonElement element : group.getAsJsonArray()) {
                         final JsonObject rule = element.getAsJsonObject();
                         if (rule.get("input").getAsString().equals(AIR)) {
                             airRules.add(
@@ -106,18 +108,18 @@ class CobwebAirRuleTest {
                         + " processor lists lack the one cobweb air rule at "
                         + RATE
                         + ": "
-                        + wrong.subList(0, Math.min(10, wrong.size())));
+                        + wrong.subList(0, Math.min(MAX_REPORTED_MISMATCHES, wrong.size())));
     }
 
     @Test
     void everyDimensionWithAThemeHasItsProcessorLists() throws IOException {
         final Set<String> dimensions = new TreeSet<>();
-        for (JsonElement theme : read(root().resolve(THEMES)).getAsJsonArray("themes")) {
+        for (final JsonElement theme : read(root().resolve(THEMES)).getAsJsonArray("themes")) {
             final String dimension = theme.getAsJsonObject().get("dimension").getAsString();
             dimensions.add(dimension.substring(dimension.indexOf(':') + 1));
         }
         assertFalse(dimensions.isEmpty(), "themes.json names no dimension");
-        for (String dimension : dimensions) {
+        for (final String dimension : dimensions) {
             final Path folder = root().resolve(PROCESSOR_LISTS).resolve(dimension);
             assertTrue(
                     Files.isDirectory(folder),

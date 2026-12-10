@@ -14,6 +14,7 @@ import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -22,6 +23,7 @@ import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.food.FoodConstants;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -32,6 +34,7 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSettings;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.NotNull;
 
 /**
  * Builds a dungeon through the staged generator, as players get it, and drops a player into its
@@ -39,18 +42,24 @@ import net.minecraft.world.phys.Vec3;
  */
 final class PlaytestDungeon {
     /** Each build goes further along x, so dungeons never overlap. */
-    private static final AtomicInteger BUILDS = new AtomicInteger();
+    private static final @NotNull AtomicInteger BUILDS = new AtomicInteger();
 
     private static final int SPACING = 1024;
     private static final int ATTEMPTS = 8;
-    private static final List<PendingBuild> PENDING = new ArrayList<>();
+    private static final long NANOS_PER_MILLISECOND = 1_000_000L;
+    private static final int OVERWORLD_START_Y = 20;
+    private static final int OTHER_DIMENSION_START_Y = 64;
+    private static final int PLAYTEST_FOOD_COUNT = 32;
+    private static final int PLAYTEST_BOOK_COUNT = 16;
+    private static final int PLAYTEST_EXPERIENCE_LEVELS = 30;
+    private static final @NotNull List<PendingBuild> PENDING = new ArrayList<>();
 
     private PlaytestDungeon() {}
 
     static boolean start(
-            final ServerPlayer player,
-            final Optional<EnumDungeonTheme> requestedTheme,
-            final Optional<EnumDungeonTier> requestedTier) {
+            final @NotNull ServerPlayer player,
+            final @NotNull Optional<EnumDungeonTheme> requestedTheme,
+            final @NotNull Optional<EnumDungeonTier> requestedTier) {
         final RandomSource random = RandomSource.create();
         final EnumDungeonTheme theme =
                 requestedTheme.orElseGet(
@@ -155,7 +164,7 @@ final class PlaytestDungeon {
         }
     }
 
-    private static void arrive(final PendingBuild build) {
+    private static void arrive(final @NotNull PendingBuild build) {
         final ServerPlayer player = build.player();
         final ServerLevel level = build.level();
         final StagedDungeonLayout layout = build.layout();
@@ -163,7 +172,7 @@ final class PlaytestDungeon {
                 "Playtest: built {} ({} pieces) in {} ms",
                 build.label(),
                 layout.pieces().size(),
-                (System.nanoTime() - build.startNanos()) / 1_000_000);
+                (System.nanoTime() - build.startNanos()) / NANOS_PER_MILLISECOND);
 
         final BlockPos spawn = standingSpot(level, layout.pieces().getFirst().boundingBox());
         player.teleport(
@@ -191,27 +200,28 @@ final class PlaytestDungeon {
     }
 
     private record PendingBuild(
-            ServerPlayer player,
-            ServerLevel level,
-            UUID job,
-            String label,
-            EnumDungeonTier tier,
-            StagedDungeonLayout layout,
+            @NotNull ServerPlayer player,
+            @NotNull ServerLevel level,
+            @NotNull UUID job,
+            @NotNull String label,
+            @NotNull EnumDungeonTier tier,
+            @NotNull StagedDungeonLayout layout,
             long startNanos) {}
 
     /**
      * Deep enough that dungeons, which build downwards from their start room, stay above the bottom
      * of the world.
      */
-    private static int startHeight(final ServerLevel level) {
-        return level.dimension() == Level.OVERWORLD ? 20 : 64;
+    private static int startHeight(final @NotNull ServerLevel level) {
+        return level.dimension() == Level.OVERWORLD ? OVERWORLD_START_Y : OTHER_DIMENSION_START_Y;
     }
 
     /**
      * An open two-block space with solid ground inside {@code box}, searched outwards from its
      * centre.
      */
-    private static BlockPos standingSpot(final ServerLevel level, final BoundingBox box) {
+    private static @NotNull BlockPos standingSpot(
+            final @NotNull ServerLevel level, final @NotNull BoundingBox box) {
         final BlockPos center = box.getCenter();
         for (int radius = 0; radius <= Math.max(box.getXSpan(), box.getZSpan()) / 2; radius++) {
             for (int dx = -radius; dx <= radius; dx++) {
@@ -237,7 +247,9 @@ final class PlaytestDungeon {
     }
 
     private static void equip(
-            final ServerPlayer player, final EnumDungeonTier tier, final RandomSource random) {
+            final @NotNull ServerPlayer player,
+            final @NotNull EnumDungeonTier tier,
+            final @NotNull RandomSource random) {
         player.setGameMode(GameType.SURVIVAL);
         final Inventory inventory = player.getInventory();
         inventory.clearContent();
@@ -251,30 +263,30 @@ final class PlaytestDungeon {
         inventory.add(enchanted(player, Items.BOW, tier, random));
         inventory.add(enchanted(player, tier.pickaxe, tier, random));
         inventory.add(enchanted(player, tier.axe, tier, random));
-        inventory.add(new ItemStack(Items.TORCH, 64));
-        inventory.add(new ItemStack(Items.COOKED_BEEF, 32));
+        inventory.add(new ItemStack(Items.TORCH, Item.DEFAULT_MAX_STACK_SIZE));
+        inventory.add(new ItemStack(Items.COOKED_BEEF, PLAYTEST_FOOD_COUNT));
         inventory.add(new ItemStack(Items.GOLDEN_APPLE, 2 * tier.tier));
-        inventory.add(new ItemStack(Items.COBBLESTONE, 64));
-        inventory.add(new ItemStack(Items.ARROW, 64));
+        inventory.add(new ItemStack(Items.COBBLESTONE, Item.DEFAULT_MAX_STACK_SIZE));
+        inventory.add(new ItemStack(Items.ARROW, Item.DEFAULT_MAX_STACK_SIZE));
         inventory.add(new ItemStack(Items.WATER_BUCKET));
         // For trying the grindstone and anvil salvage on rewards.
         inventory.add(new ItemStack(Items.GRINDSTONE));
         inventory.add(new ItemStack(Items.ANVIL));
-        inventory.add(new ItemStack(Items.BOOK, 16));
+        inventory.add(new ItemStack(Items.BOOK, PLAYTEST_BOOK_COUNT));
 
         player.setHealth(player.getMaxHealth());
-        player.getFoodData().setFoodLevel(20);
-        player.getFoodData().setSaturation(20.0F);
-        player.setExperienceLevels(30);
+        player.getFoodData().setFoodLevel(FoodConstants.MAX_FOOD);
+        player.getFoodData().setSaturation(FoodConstants.MAX_SATURATION);
+        player.setExperienceLevels(PLAYTEST_EXPERIENCE_LEVELS);
     }
 
     /** {@code item} enchanted at the tier's enchantment level from the enchanting-table pool. */
-    private static ItemStack enchanted(
-            final ServerPlayer player,
-            final Item item,
-            final EnumDungeonTier tier,
-            final RandomSource random) {
-        final var access = player.level().registryAccess();
+    private static @NotNull ItemStack enchanted(
+            final @NotNull ServerPlayer player,
+            final @NotNull Item item,
+            final @NotNull EnumDungeonTier tier,
+            final @NotNull RandomSource random) {
+        final RegistryAccess access = player.level().registryAccess();
         return EnchantmentHelper.enchantItem(
                 random,
                 new ItemStack(item),

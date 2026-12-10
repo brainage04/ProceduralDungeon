@@ -19,8 +19,10 @@ import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeon
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonPieceSpec;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonStructure;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.VariantSinglePoolElement;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JsonOps;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -35,11 +37,16 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.Registry;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
@@ -48,6 +55,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.NoiseColumn;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.biome.MultiNoiseBiomeSource;
 import net.minecraft.world.level.biome.MultiNoiseBiomeSourceParameterLists;
@@ -57,6 +65,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Beardifier;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
@@ -74,23 +83,25 @@ import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 import net.minecraft.world.level.levelgen.structure.structures.JigsawStructure;
 import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorList;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
+import org.jetbrains.annotations.NotNull;
 
 /** Layout compilation, natural world generation, and placement-processor tests. */
 public final class LayoutGameTests {
-    private static final Identifier NETHER_STRUCTURE =
+    private static final @NotNull Identifier NETHER_STRUCTURE =
             ProceduralDungeon.of("dungeon/the_nether/soul_sand_valley/tier_2");
     private static final int LAYOUTS_PER_TIER = 50;
     // Each natural-generation run builds in fresh chunks, because the test world is kept between
     // runs.
-    private static final AtomicInteger NATURAL_RUNS = new AtomicInteger();
+    private static final @NotNull AtomicInteger NATURAL_RUNS = new AtomicInteger();
 
     private LayoutGameTests() {}
 
-    public static List<DungeonGameTestSuite.TestCase> tests() {
+    public static @NotNull List<DungeonGameTestSuite.TestCase> tests() {
         return List.of(
                 new DungeonGameTestSuite.TestCase(
                         "released_servers_read_specs_from_the_jar",
@@ -144,7 +155,7 @@ public final class LayoutGameTests {
      * checkout must still read its specs from the jar, unless development mode asks for the source
      * tree.
      */
-    public static void releasedServersReadSpecsFromTheJar(final GameTestHelper helper) {
+    public static void releasedServersReadSpecsFromTheJar(final @NotNull GameTestHelper helper) {
         final Path checkout;
         try {
             checkout = Files.createTempDirectory("procedural_dungeon_specs");
@@ -183,7 +194,7 @@ public final class LayoutGameTests {
      * start, not once per candidate height, and the chosen height must be the window with the most
      * solid ground.
      */
-    public static void solidDensitySamplesEachColumnOnce(final GameTestHelper helper) {
+    public static void solidDensitySamplesEachColumnOnce(final @NotNull GameTestHelper helper) {
         final StagedDungeonStructure structure =
                 (StagedDungeonStructure)
                         helper.getLevel()
@@ -232,8 +243,8 @@ public final class LayoutGameTests {
         helper.succeed();
     }
 
-    private static NoiseColumn syntheticColumn(
-            final LevelHeightAccessor height, final int x, final int z) {
+    private static @NotNull NoiseColumn syntheticColumn(
+            final @NotNull LevelHeightAccessor height, final int x, final int z) {
         final BlockState[] states = new BlockState[height.getHeight()];
         final int pillarTop = 70 + Math.floorMod(x * 31 + z * 17, 29);
         for (int y = 0; y < states.length; y++) {
@@ -254,7 +265,8 @@ public final class LayoutGameTests {
      * Pools list each template once per weight. A socket where nothing fits must try each template
      * once, not once per weight.
      */
-    public static void weightedTemplatesAreTriedOncePerSocket(final GameTestHelper helper) {
+    public static void weightedTemplatesAreTriedOncePerSocket(
+            final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final BlockPos origin = new BlockPos(-24576, 40, 24576);
         // Every hallway is longer than the bounds allow, so every socket of the start room fails.
@@ -277,7 +289,8 @@ public final class LayoutGameTests {
         helper.assertTrue(
                 profile.graphSourceJigsaws() > 0 && !profile.graphCandidateCounts().isEmpty(),
                 "The profiler must record the failed sockets");
-        for (DungeonGenerationProfiler.GraphCandidateCount count : profile.graphCandidateCounts()) {
+        for (final DungeonGenerationProfiler.GraphCandidateCount count :
+                profile.graphCandidateCounts()) {
             helper.assertTrue(
                     count.attempts() <= profile.graphSourceJigsaws(),
                     "%s was tried %d times for %d sockets"
@@ -294,9 +307,9 @@ public final class LayoutGameTests {
      * the hub, the first piece below the root with more than one child. Most seeds must still
      * compile.
      */
-    public static void bossKeyVaultIsOnAnotherBranch(final GameTestHelper helper) {
+    public static void bossKeyVaultIsOnAnotherBranch(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
-        for (EnumDungeonTier tier : EnumDungeonTier.values()) {
+        for (final EnumDungeonTier tier : EnumDungeonTier.values()) {
             int compiled = 0;
             for (int seed = 0; seed < LAYOUTS_PER_TIER; seed++) {
                 final BlockPos origin =
@@ -331,7 +344,8 @@ public final class LayoutGameTests {
         helper.succeed();
     }
 
-    private static int pieceIndex(final StagedDungeonLayout layout, final Identifier template) {
+    private static int pieceIndex(
+            final @NotNull StagedDungeonLayout layout, final @NotNull Identifier template) {
         for (int i = 0; i < layout.pieces().size(); i++) {
             if (layout.pieces().get(i).element() instanceof VariantSinglePoolElement variant
                     && variant.templateLocation().equals(template)) {
@@ -341,7 +355,7 @@ public final class LayoutGameTests {
         throw new AssertionError("The layout has no " + template);
     }
 
-    private static int hub(final List<Integer> parents) {
+    private static int hub(final @NotNull List<Integer> parents) {
         int hub = 0;
         while (true) {
             int onlyChild = -1;
@@ -359,7 +373,8 @@ public final class LayoutGameTests {
         }
     }
 
-    private static int branch(final List<Integer> parents, final int piece, final int hub) {
+    private static int branch(
+            final @NotNull List<Integer> parents, final int piece, final int hub) {
         int current = piece;
         while (current != -1) {
             final int parent = parents.get(current);
@@ -376,7 +391,7 @@ public final class LayoutGameTests {
      * the template is air in the world, including the guardian's spawn cell, so nothing blocks the
      * room or entombs the guardian.
      */
-    public static void buriedProgressionRoomsAreCarvedOut(final GameTestHelper helper) {
+    public static void buriedProgressionRoomsAreCarvedOut(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final int run = NATURAL_RUNS.getAndIncrement();
         final BlockPos origin = new BlockPos(-20480 - run * 512, 40, -20480);
@@ -407,10 +422,10 @@ public final class LayoutGameTests {
                         0));
 
         final StructureTemplateManager templates = level.getStructureTemplateManager();
-        for (StagedDungeonPieceSpec room : rooms) {
+        for (final StagedDungeonPieceSpec room : rooms) {
             final BoundingBox box = room.boundingBox();
             final BoundingBox solid = box.inflatedBy(1);
-            for (BlockPos pos :
+            for (final BlockPos pos :
                     BlockPos.betweenClosed(
                             solid.minX(),
                             solid.minY(),
@@ -429,7 +444,7 @@ public final class LayoutGameTests {
             final StructurePlaceSettings settings =
                     new StructurePlaceSettings().setRotation(room.rotation());
             final List<BlockPos> hollow = new ArrayList<>();
-            for (Block block : List.of(Blocks.AIR, Blocks.CAVE_AIR, Blocks.STRUCTURE_BLOCK)) {
+            for (final Block block : List.of(Blocks.AIR, Blocks.CAVE_AIR, Blocks.STRUCTURE_BLOCK)) {
                 structure
                         .filterBlocks(room.position(), settings, block)
                         .forEach(info -> hollow.add(info.pos()));
@@ -464,11 +479,11 @@ public final class LayoutGameTests {
         helper.succeed();
     }
 
-    private static StructurePoolElement roomPoolElement(
-            final ServerLevel level,
-            final EnumDungeonTheme theme,
-            final EnumDungeonTier tier,
-            final Identifier template) {
+    private static @NotNull StructurePoolElement roomPoolElement(
+            final @NotNull ServerLevel level,
+            final @NotNull EnumDungeonTheme theme,
+            final @NotNull EnumDungeonTier tier,
+            final @NotNull Identifier template) {
         final ResourceKey<StructureTemplatePool> roomPool =
                 RegistryKeyUtils.create(
                         Registries.TEMPLATE_POOL,
@@ -495,7 +510,7 @@ public final class LayoutGameTests {
      * force-loaded chunk.
      */
     public static void naturalStartsBuild(
-            final GameTestHelper helper, final ResourceKey<Level> dimension) {
+            final @NotNull GameTestHelper helper, final @NotNull ResourceKey<Level> dimension) {
         final ServerLevel level = helper.getLevel().getServer().getLevel(dimension);
         helper.assertTrue(level != null, "The test server must have " + dimension.identifier());
         final NaturalStart natural =
@@ -585,8 +600,8 @@ public final class LayoutGameTests {
      * 0f433eff's {@code dungeon/overworld/lush/tier_1/hallway/room} pool, whose template lists were
      * named by a hash of their contents; every id of the legacy map must resolve too.
      */
-    public static void savedElementsOf0f433effStillDecode(final GameTestHelper helper) {
-        final var registries = helper.getLevel().registryAccess();
+    public static void savedElementsOf0f433effStillDecode(final @NotNull GameTestHelper helper) {
+        final RegistryAccess registries = helper.getLevel().registryAccess();
         final JsonObject saved =
                 JsonParser.parseString(
                                 """
@@ -602,7 +617,7 @@ public final class LayoutGameTests {
                                 }
                                 """)
                         .getAsJsonObject();
-        final var decoded =
+        final DataResult<StructurePoolElement> decoded =
                 StructurePoolElement.CODEC.parse(
                         registries.createSerializationContext(JsonOps.INSTANCE), saved);
         helper.assertTrue(
@@ -610,7 +625,8 @@ public final class LayoutGameTests {
                 "A pool element saved under 0f433eff must decode: "
                         + decoded.error().map(error -> error.message()).orElse(""));
 
-        final var lists = registries.lookupOrThrow(Registries.PROCESSOR_LIST);
+        final Registry<StructureProcessorList> lists =
+                registries.lookupOrThrow(Registries.PROCESSOR_LIST);
         final List<String> missing =
                 DungeonSpecLoader.load("legacy_processor_lists.json", Path.of("").toAbsolutePath())
                         .getAsJsonObject("ids")
@@ -630,8 +646,9 @@ public final class LayoutGameTests {
      * first four are copied from d71c751b's (p20, p21) nether wastes tier 1 pools and are the ids
      * live's saved starts named and 0f433eff lacked; the last two come from the p16 and p11 jars.
      */
-    public static void savedElementsOfOlderReleasesStillDecode(final GameTestHelper helper) {
-        final var ops =
+    public static void savedElementsOfOlderReleasesStillDecode(
+            final @NotNull GameTestHelper helper) {
+        final RegistryOps<JsonElement> ops =
                 helper.getLevel().registryAccess().createSerializationContext(JsonOps.INSTANCE);
         final String[][] saved = {
             {"hallway/small", "f0f089debd8938fa", "the_nether/nether_wastes/tier_1", "1", "1"},
@@ -654,7 +671,7 @@ public final class LayoutGameTests {
             {"hallway/loot/small", "00278bb96ee872c2", "the_end/end_city/tier_3", "2", "3"}
         };
         final List<String> failures = new ArrayList<>();
-        for (String[] element : saved) {
+        for (final String[] element : saved) {
             final JsonObject json = new JsonObject();
             json.addProperty("branch_limit", Integer.parseInt(element[3]));
             json.addProperty("element_type", "procedural_dungeon:variant_single_pool_element");
@@ -678,8 +695,9 @@ public final class LayoutGameTests {
      * structures: the generation point, which {@code Structure.GenerationContext#isValidBiome}
      * tests, is the centre of the start piece and inside its box.
      */
-    public static void biomeIsReadAtTheStartPiece(final GameTestHelper helper) {
-        for (ResourceKey<Level> dimension : List.of(Level.OVERWORLD, Level.NETHER, Level.END)) {
+    public static void biomeIsReadAtTheStartPiece(final @NotNull GameTestHelper helper) {
+        for (final ResourceKey<Level> dimension :
+                List.of(Level.OVERWORLD, Level.NETHER, Level.END)) {
             final ServerLevel level = helper.getLevel().getServer().getLevel(dimension);
             helper.assertTrue(level != null, "The test server must have " + dimension.identifier());
             final NaturalStart natural =
@@ -713,7 +731,7 @@ public final class LayoutGameTests {
      * level: the ground density inside a room well above the lowest floor gets a burying
      * contribution.
      */
-    public static void terrainIsBuriedAroundEveryRoom(final GameTestHelper helper) {
+    public static void terrainIsBuriedAroundEveryRoom(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel().getServer().getLevel(Level.NETHER);
         helper.assertTrue(level != null, "The test server must have the Nether");
         final NaturalStart natural =
@@ -733,7 +751,7 @@ public final class LayoutGameTests {
                         .toList();
         final Beardifier beardifier =
                 new Beardifier(rigids, List.of(), natural.start().getBoundingBox().inflatedBy(24));
-        for (BoundingBox room : upperRooms) {
+        for (final BoundingBox room : upperRooms) {
             final BlockPos center = room.getCenter();
             final float density =
                     beardifier.sampleValue(
@@ -750,7 +768,8 @@ public final class LayoutGameTests {
     }
 
     /** Pieces whose floor is beyond the burying reach of the lowest floor (12 blocks). */
-    private static List<BoundingBox> upperRooms(final List<StagedDungeonPieceSpec> pieces) {
+    private static @NotNull List<BoundingBox> upperRooms(
+            final @NotNull List<StagedDungeonPieceSpec> pieces) {
         final int lowestFloor =
                 pieces.stream().mapToInt(piece -> piece.boundingBox().minY()).min().orElseThrow();
         return pieces.stream()
@@ -759,16 +778,18 @@ public final class LayoutGameTests {
                 .toList();
     }
 
-    private record NaturalStart(StructureStart start, List<StagedDungeonPieceSpec> pieces) {}
+    private record NaturalStart(
+            @NotNull StructureStart start, @NotNull List<StagedDungeonPieceSpec> pieces) {}
 
     /** A dimension's default world generator, as a default world with a fixed seed builds it. */
     private record NaturalWorld(
-            Holder<Structure> structure,
-            NoiseBasedChunkGenerator generator,
-            BiomeSource biomeSource,
-            RandomState randomState,
+            @NotNull Holder<Structure> structure,
+            @NotNull NoiseBasedChunkGenerator generator,
+            @NotNull BiomeSource biomeSource,
+            @NotNull RandomState randomState,
             long seed) {
-        Structure.GenerationContext context(final ServerLevel level, final ChunkPos chunk) {
+        Structure.@NotNull GenerationContext context(
+                final @NotNull ServerLevel level, final @NotNull ChunkPos chunk) {
             return new Structure.GenerationContext(
                     level.registryAccess(),
                     this.generator,
@@ -784,8 +805,8 @@ public final class LayoutGameTests {
     }
 
     /** The dimension's tier 2 dungeon and default world generator. */
-    private static NaturalWorld naturalWorld(
-            final ServerLevel level, final ResourceKey<Level> dimension) {
+    private static @NotNull NaturalWorld naturalWorld(
+            final @NotNull ServerLevel level, final @NotNull ResourceKey<Level> dimension) {
         final Identifier structureId;
         final ResourceKey<NoiseGeneratorSettings> settings;
         if (dimension == Level.NETHER) {
@@ -798,12 +819,12 @@ public final class LayoutGameTests {
             structureId = ProceduralDungeon.of("dungeon/overworld/cobblestone/tier_2");
             settings = NoiseGeneratorSettings.OVERWORLD;
         }
-        final var registries = level.registryAccess();
+        final RegistryAccess registries = level.registryAccess();
         final Holder<Structure> structure =
                 registries
                         .lookupOrThrow(Registries.STRUCTURE)
                         .getOrThrow(ResourceKey.create(Registries.STRUCTURE, structureId));
-        final var biomes = registries.lookupOrThrow(Registries.BIOME);
+        final Registry<Biome> biomes = registries.lookupOrThrow(Registries.BIOME);
         final BiomeSource biomeSource =
                 dimension == Level.END
                         ? TheEndBiomeSource.create(biomes)
@@ -836,11 +857,11 @@ public final class LayoutGameTests {
      * The first valid start of the dimension's tier 2 dungeon in a fresh area whose layout {@code
      * accept} takes, generated as by a default world.
      */
-    private static NaturalStart naturalStart(
-            final ServerLevel level,
-            final ResourceKey<Level> dimension,
+    private static @NotNull NaturalStart naturalStart(
+            final @NotNull ServerLevel level,
+            final @NotNull ResourceKey<Level> dimension,
             final int run,
-            final Predicate<List<StagedDungeonPieceSpec>> accept) {
+            final @NotNull Predicate<List<StagedDungeonPieceSpec>> accept) {
         final NaturalWorld world = naturalWorld(level, dimension);
         final StructurePieceSerializationContext serialization =
                 StructurePieceSerializationContext.fromLevel(level);
@@ -882,10 +903,12 @@ public final class LayoutGameTests {
     }
 
     /** The layout the start's marker queues, read back from the marker's saved form. */
-    private static List<StagedDungeonPieceSpec> markerPieces(
-            final StructureStart start, final StructurePieceSerializationContext serialization) {
+    private static @NotNull List<StagedDungeonPieceSpec> markerPieces(
+            final @NotNull StructureStart start,
+            final @NotNull StructurePieceSerializationContext serialization) {
         final StructurePiece marker = start.getPieces().getFirst();
-        final var ops = serialization.registryAccess().createSerializationContext(NbtOps.INSTANCE);
+        final RegistryOps<Tag> ops =
+                serialization.registryAccess().createSerializationContext(NbtOps.INSTANCE);
         final List<StagedDungeonPieceSpec> pieces =
                 marker.createTag(serialization)
                         .read("pieces", StagedDungeonPieceSpec.CODEC.listOf(), ops)
@@ -897,7 +920,8 @@ public final class LayoutGameTests {
     }
 
     private static int pieceIndex(
-            final List<StagedDungeonPieceSpec> pieces, final Identifier template) {
+            final @NotNull List<StagedDungeonPieceSpec> pieces,
+            final @NotNull Identifier template) {
         for (int i = 0; i < pieces.size(); i++) {
             if (pieces.get(i).element() instanceof VariantSinglePoolElement variant
                     && variant.templateLocation().equals(template)) {
@@ -911,11 +935,11 @@ public final class LayoutGameTests {
      * Pool elements cache template geometry. After a resource reload replaces a template, the next
      * lookup must read the new template's size, jigsaws, and markers instead of the cached ones.
      */
-    public static void geometryCachesFollowReloadedTemplates(final GameTestHelper helper) {
+    public static void geometryCachesFollowReloadedTemplates(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final StructureTemplateManager templates = level.getStructureTemplateManager();
         final Identifier probe = ProceduralDungeon.of("gametest/geometry_cache_probe");
-        final var blocks = level.holderLookup(Registries.BLOCK);
+        final HolderLookup<Block> blocks = level.holderLookup(Registries.BLOCK);
         final StructureTemplate vault =
                 templates.getOrCreate(DungeonProgressionRooms.BOSS_KEY_VAULT);
         final StructureTemplate bossRoom = templates.getOrCreate(DungeonProgressionRooms.BOSS_ROOM);
@@ -970,16 +994,17 @@ public final class LayoutGameTests {
      * leaves none of the 10,000 plans empty (two tries leave 9 of 2,000 on floor 5), so every floor
      * must always plan.
      */
-    public static void planFailuresStayAtTheBaseRateAsTheRoomsGrow(final GameTestHelper helper) {
+    public static void planFailuresStayAtTheBaseRateAsTheRoomsGrow(
+            final @NotNull GameTestHelper helper) {
         planFailures(helper, EnumDungeonTheme.values().length, 0, new int[5], System.nanoTime());
     }
 
     /** Plans one theme's floors, then hands the next theme to the next tick. */
     private static void planFailures(
-            final GameTestHelper helper,
+            final @NotNull GameTestHelper helper,
             final int themes,
             final int theme,
-            final int[] failed,
+            final int @NotNull [] failed,
             final long started) {
         if (theme >= themes) {
             final String rates =
@@ -1022,7 +1047,7 @@ public final class LayoutGameTests {
      * met has no plan, so a caller retries another seed; this fails if so few seeds meet it that
      * retrying stops being practical.
      */
-    public static void roomTargetsAreMetByMostSeeds(final GameTestHelper helper) {
+    public static void roomTargetsAreMetByMostSeeds(final @NotNull GameTestHelper helper) {
         targetRates(helper, 0, new int[5], new int[5]);
     }
 
@@ -1031,7 +1056,10 @@ public final class LayoutGameTests {
      * tick.
      */
     private static void targetRates(
-            final GameTestHelper helper, final int theme, final int[] met, final int[] asked) {
+            final @NotNull GameTestHelper helper,
+            final int theme,
+            final int @NotNull [] met,
+            final int @NotNull [] asked) {
         if (theme >= EnumDungeonTheme.values().length) {
             final StringBuilder rates = new StringBuilder("room targets met per tier:");
             int allMet = 0;
@@ -1076,8 +1104,9 @@ public final class LayoutGameTests {
         helper.runAfterDelay(1, () -> targetRates(helper, theme + 1, met, asked));
     }
 
-    private static List<BlockPos> jigsawPositions(
-            final VariantSinglePoolElement element, final StructureTemplateManager templates) {
+    private static @NotNull List<BlockPos> jigsawPositions(
+            final @NotNull VariantSinglePoolElement element,
+            final @NotNull StructureTemplateManager templates) {
         return element
                 .getShuffledJigsawBlocks(
                         templates, BlockPos.ZERO, Rotation.NONE, RandomSource.create(0L))
@@ -1087,17 +1116,17 @@ public final class LayoutGameTests {
                 .toList();
     }
 
-    private static Optional<StagedDungeonLayout> compile(
-            final ServerLevel level,
-            final EnumDungeonTheme theme,
-            final EnumDungeonTier tier,
-            final BlockPos origin,
-            final JigsawStructure.MaxDistance maxDistance) {
+    private static @NotNull Optional<StagedDungeonLayout> compile(
+            final @NotNull ServerLevel level,
+            final @NotNull EnumDungeonTheme theme,
+            final @NotNull EnumDungeonTier tier,
+            final @NotNull BlockPos origin,
+            final JigsawStructure.@NotNull MaxDistance maxDistance) {
         final ResourceKey<StructureTemplatePool> startPool =
                 RegistryKeyUtils.create(
                         Registries.TEMPLATE_POOL,
                         "%s/start".formatted(RegistryKeyUtils.getKeyString(theme, tier)));
-        final var generator = level.getChunkSource().getGenerator();
+        final ChunkGenerator generator = level.getChunkSource().getGenerator();
         final Structure.GenerationContext context =
                 new Structure.GenerationContext(
                         level.registryAccess(),
@@ -1125,10 +1154,10 @@ public final class LayoutGameTests {
                 LiquidSettings.IGNORE_WATERLOGGING);
     }
 
-    private static List<ResourceKey<LootTable>> chestLoot(
-            final ServerLevel level, final BoundingBox box) {
+    private static @NotNull List<ResourceKey<LootTable>> chestLoot(
+            final @NotNull ServerLevel level, final @NotNull BoundingBox box) {
         final List<ResourceKey<LootTable>> lootTables = new ArrayList<>();
-        for (BlockPos pos :
+        for (final BlockPos pos :
                 BlockPos.betweenClosed(
                         box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
             if (level.getBlockEntity(pos) instanceof ChestBlockEntity chest
@@ -1140,9 +1169,10 @@ public final class LayoutGameTests {
     }
 
     /** Boss Keys carrying a key id in the chests inside {@code box}. */
-    private static int boundBossKeys(final ServerLevel level, final BoundingBox box) {
+    private static int boundBossKeys(
+            final @NotNull ServerLevel level, final @NotNull BoundingBox box) {
         int keys = 0;
-        for (BlockPos pos :
+        for (final BlockPos pos :
                 BlockPos.betweenClosed(
                         box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
             if (level.getBlockEntity(pos) instanceof ChestBlockEntity chest) {

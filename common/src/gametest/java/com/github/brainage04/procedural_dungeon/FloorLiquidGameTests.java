@@ -25,7 +25,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Liquids appear only where a template puts them on purpose (owner, 3 Nov 2026: random lava and
@@ -34,7 +35,9 @@ import org.jspecify.annotations.Nullable;
  * the sunken courtyard entrance's pool; no theme rule adds one. A flooded theme (Drowned Depths)
  * fills its pieces with water on purpose, and {@link DrownedDepthsGameTests} checks its floors.
  */
-public final class FloorLiquidGameTests {
+public enum FloorLiquidGameTests {
+    ;
+
     /** How close to a staircase's air no liquid outside a trap may come. */
     private static final int STAIRS_DISTANCE = 2;
 
@@ -46,9 +49,7 @@ public final class FloorLiquidGameTests {
 
     private static final int SETTLE_TICKS = 100;
 
-    private FloorLiquidGameTests() {}
-
-    public static List<DungeonGameTestSuite.TestCase> tests() {
+    public static @NotNull List<DungeonGameTestSuite.TestCase> tests() {
         return List.of(
                 new DungeonGameTestSuite.TestCase(
                         "floor_liquids_only_where_templates_put_them",
@@ -67,17 +68,17 @@ public final class FloorLiquidGameTests {
      * puzzle room that keeps its own; and none, outside a trap, is within {@link #STAIRS_DISTANCE}
      * blocks of a staircase's air or {@link #CORRIDOR_DISTANCE} of a corridor's.
      */
-    public static void liquidsOnlyWhereTemplatesPutThem(final GameTestHelper helper) {
+    public static void liquidsOnlyWhereTemplatesPutThem(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
 
         // Step 1: place the floors and let their chunks tick.
         final List<StagedDungeonLayout> floors = new ArrayList<>();
-        for (EnumDungeonTheme theme : EnumDungeonTheme.values()) {
+        for (final EnumDungeonTheme theme : EnumDungeonTheme.values()) {
             if (!theme.flooded) {
                 floors.add(PlacedFloors.placeFloor(level, theme, EnumDungeonTier.TIER_2));
             }
         }
-        for (StagedDungeonLayout floor : floors) {
+        for (final StagedDungeonLayout floor : floors) {
             PlacedFloors.forceChunks(level, floor, true);
         }
 
@@ -87,13 +88,13 @@ public final class FloorLiquidGameTests {
                     final List<String> strays = new ArrayList<>();
                     final List<String> besideWalkways = new ArrayList<>();
                     int walkwayCells = 0;
-                    for (StagedDungeonLayout floor : floors) {
+                    for (final StagedDungeonLayout floor : floors) {
                         // Step 2: the cells each template fills with a liquid on purpose.
                         final Set<BlockPos> deliberate = new HashSet<>();
                         final List<BoundingBox> keepTheirOwn = new ArrayList<>();
                         final Set<BlockPos> stairsAir = new HashSet<>();
                         final Set<BlockPos> corridorAir = new HashSet<>();
-                        for (StagedDungeonPieceSpec piece : floor.pieces()) {
+                        for (final StagedDungeonPieceSpec piece : floor.pieces()) {
                             final EnumDungeonPieceKind kind =
                                     EnumDungeonPieceKind.of(piece.element());
                             if (kind == EnumDungeonPieceKind.TRAP
@@ -106,8 +107,8 @@ public final class FloorLiquidGameTests {
                                                 .getOrCreate(variant.templateLocation());
                                 final StructurePlaceSettings settings =
                                         new StructurePlaceSettings().setRotation(piece.rotation());
-                                for (Block liquid : new Block[] {Blocks.WATER, Blocks.LAVA}) {
-                                    for (StructureTemplate.StructureBlockInfo cell :
+                                for (final Block liquid : new Block[] {Blocks.WATER, Blocks.LAVA}) {
+                                    for (final StructureTemplate.StructureBlockInfo cell :
                                             template.filterBlocks(
                                                     piece.position(), settings, liquid)) {
                                         deliberate.add(cell.pos());
@@ -117,7 +118,7 @@ public final class FloorLiquidGameTests {
                             if (kind == EnumDungeonPieceKind.CORRIDOR
                                     || kind == EnumDungeonPieceKind.STAIRS) {
                                 final BoundingBox box = piece.boundingBox();
-                                for (BlockPos cell :
+                                for (final BlockPos cell :
                                         BlockPos.betweenClosed(
                                                 box.minX(),
                                                 box.minY(),
@@ -139,9 +140,9 @@ public final class FloorLiquidGameTests {
                         // Step 3: read every liquid cell of the floor's pieces (the rock between
                         // them holds none, and reading it would generate its empty chunks).
                         final Set<BlockPos> liquids = new HashSet<>();
-                        for (StagedDungeonPieceSpec piece : floor.pieces()) {
+                        for (final StagedDungeonPieceSpec piece : floor.pieces()) {
                             final BoundingBox box = piece.boundingBox();
-                            for (BlockPos cell :
+                            for (final BlockPos cell :
                                     BlockPos.betweenClosed(
                                             box.minX(),
                                             box.minY(),
@@ -154,7 +155,7 @@ public final class FloorLiquidGameTests {
                                 }
                             }
                         }
-                        for (BlockPos at : liquids) {
+                        for (final BlockPos at : liquids) {
                             final boolean ownedByTrapOrPuzzle =
                                     keepTheirOwn.stream().anyMatch(box -> box.isInside(at));
                             if (!deliberate.contains(at) && !ownedByTrapOrPuzzle) {
@@ -207,7 +208,7 @@ public final class FloorLiquidGameTests {
      * puts there, so none of them kept the water it was placed into. (Cells a template leaves out
      * lie outside its walls and keep the world's block by design.)
      */
-    public static void passagesKeepOutTheWaterAroundThem(final GameTestHelper helper) {
+    public static void passagesKeepOutTheWaterAroundThem(final @NotNull GameTestHelper helper) {
         templateCellsKeepOutTheWater(helper, EnumDungeonPieceKind::placedWhole, "passage");
     }
 
@@ -223,18 +224,18 @@ public final class FloorLiquidGameTests {
      * mod writes it when it consumes the marker. Those are a puzzle room's lane and clue markers, a
      * guardian's spawn point and the frames room's frame markers.
      */
-    public static void roomsKeepOutTheWaterAroundThem(final GameTestHelper helper) {
+    public static void roomsKeepOutTheWaterAroundThem(final @NotNull GameTestHelper helper) {
         templateCellsKeepOutTheWater(helper, kind -> !kind.placedWhole(), "room");
     }
 
     private static void templateCellsKeepOutTheWater(
-            final GameTestHelper helper,
-            final Predicate<EnumDungeonPieceKind> read,
-            final String pieces) {
+            final @NotNull GameTestHelper helper,
+            final @NotNull Predicate<EnumDungeonPieceKind> read,
+            final @NotNull String pieces) {
         final ServerLevel level = helper.getLevel();
         final List<String> faults = new ArrayList<>();
         int cells = 0;
-        for (EnumDungeonTheme theme : EnumDungeonTheme.values()) {
+        for (final EnumDungeonTheme theme : EnumDungeonTheme.values()) {
             if (theme.flooded) {
                 continue;
             }
@@ -246,14 +247,14 @@ public final class FloorLiquidGameTests {
             // templates of the pieces read define.
             final Set<BlockPos> deliberate = new HashSet<>();
             final Map<BlockPos, StagedDungeonPieceSpec> defined = new HashMap<>();
-            for (StagedDungeonPieceSpec piece : floor.pieces()) {
+            for (final StagedDungeonPieceSpec piece : floor.pieces()) {
                 if (!(piece.element() instanceof VariantSinglePoolElement variant)) {
                     continue;
                 }
                 final StructurePlaceSettings settings =
                         new StructurePlaceSettings().setRotation(piece.rotation());
                 final boolean readPiece = read.test(EnumDungeonPieceKind.of(piece.element()));
-                for (StructureTemplate.StructureBlockInfo info :
+                for (final StructureTemplate.StructureBlockInfo info :
                         level.getStructureTemplateManager()
                                 .getOrCreate(variant.templateLocation())
                                 .palettes
@@ -272,7 +273,7 @@ public final class FloorLiquidGameTests {
             }
 
             // Step 3: read those cells.
-            for (Map.Entry<BlockPos, StagedDungeonPieceSpec> entry : defined.entrySet()) {
+            for (final Map.Entry<BlockPos, StagedDungeonPieceSpec> entry : defined.entrySet()) {
                 final BlockPos cell = entry.getKey();
                 cells++;
                 if (!level.getFluidState(cell).isEmpty() && !deliberate.contains(cell)) {
@@ -296,8 +297,9 @@ public final class FloorLiquidGameTests {
     }
 
     /** The block {@code info} places: a jigsaw's final state, or its own state. */
-    private static BlockState placedState(
-            final ServerLevel level, final StructureTemplate.StructureBlockInfo info) {
+    private static @NotNull BlockState placedState(
+            final @NotNull ServerLevel level,
+            final @NotNull StructureTemplate.StructureBlockInfo info) {
         if (!info.state().is(Blocks.JIGSAW) || info.nbt() == null) {
             return info.state();
         }
@@ -314,8 +316,8 @@ public final class FloorLiquidGameTests {
 
     /** A cell of {@code cells} within {@code distance} blocks of {@code at}, or null. */
     private static @Nullable BlockPos nearest(
-            final BlockPos at, final Set<BlockPos> cells, final int distance) {
-        for (BlockPos near :
+            final @NotNull BlockPos at, final @NotNull Set<BlockPos> cells, final int distance) {
+        for (final BlockPos near :
                 BlockPos.betweenClosed(
                         at.offset(-distance, -distance, -distance),
                         at.offset(distance, distance, distance))) {

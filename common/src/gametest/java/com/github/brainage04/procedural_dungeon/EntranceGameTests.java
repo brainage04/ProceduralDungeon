@@ -20,12 +20,13 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.pools.StructurePoolElement;
 import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
+import org.jetbrains.annotations.NotNull;
 
 /** Surface entrances, the pieces natural dungeons and surface-entrance builds start from. */
-public final class EntranceGameTests {
-    private EntranceGameTests() {}
+public enum EntranceGameTests {
+    ;
 
-    public static List<DungeonGameTestSuite.TestCase> tests() {
+    public static @NotNull List<DungeonGameTestSuite.TestCase> tests() {
         return List.of(
                 new DungeonGameTestSuite.TestCase(
                         "entrance_falling_blocks_rest_on_the_entrance",
@@ -38,12 +39,12 @@ public final class EntranceGameTests {
      * live level at once. The world round each entrance is stone, so only the entrance's own air
      * can be under a falling block.
      */
-    public static void fallingBlocksRestOnTheEntrance(final GameTestHelper helper) {
+    public static void fallingBlocksRestOnTheEntrance(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final List<String> faults = new ArrayList<>();
         int entrances = 0;
         final Set<Identifier> themesWithEntrances = new HashSet<>();
-        for (EnumDungeonTheme theme : EnumDungeonTheme.values()) {
+        for (final EnumDungeonTheme theme : EnumDungeonTheme.values()) {
             final Identifier poolId =
                     ProceduralDungeon.of(
                             RegistryKeyUtils.getKeyString(theme, EnumDungeonTier.TIER_1)
@@ -55,7 +56,7 @@ public final class EntranceGameTests {
             }
             themesWithEntrances.add(poolId);
             final Set<Identifier> seen = new HashSet<>();
-            for (Pair<StructurePoolElement, Integer> entry : pool.getTemplates()) {
+            for (final Pair<StructurePoolElement, Integer> entry : pool.getTemplates()) {
                 if (!(entry.getFirst() instanceof VariantSinglePoolElement entrance)
                         || !seen.add(entrance.templateLocation())) {
                     continue;
@@ -63,7 +64,7 @@ public final class EntranceGameTests {
                 entrances++;
                 final StagedDungeonPieceSpec piece = PlacedFloors.placePiece(level, entrance);
                 final BoundingBox box = piece.boundingBox();
-                for (BlockPos pos :
+                for (final BlockPos pos :
                         BlockPos.betweenClosed(
                                 box.minX(),
                                 box.minY() + 1,

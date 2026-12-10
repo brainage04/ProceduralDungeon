@@ -10,17 +10,18 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.world.level.GameType;
+import org.jetbrains.annotations.NotNull;
 
 /** Mock players for GameTests. */
-final class GameTestPlayers {
-    private GameTestPlayers() {}
+enum GameTestPlayers {
+    ;
 
     /**
      * A creative player joined to the test level through the server's player list, on an embedded
      * connection. The same steps as 26.3's {@code GameTestHelper#makeMockServerPlayerInLevel},
      * which is deprecated for removal.
      */
-    static ServerPlayer mockServerPlayerInLevel(final GameTestHelper helper) {
+    static @NotNull ServerPlayer mockServerPlayerInLevel(final @NotNull GameTestHelper helper) {
         return joined(helper, GameType.CREATIVE);
     }
 
@@ -28,11 +29,12 @@ final class GameTestPlayers {
      * A survival player joined to the test level, so a mob may see it, path to it and hurt it: a
      * creative player is invulnerable and takes no damage.
      */
-    static ServerPlayer mockSurvivalPlayerInLevel(final GameTestHelper helper) {
+    static @NotNull ServerPlayer mockSurvivalPlayerInLevel(final @NotNull GameTestHelper helper) {
         return joined(helper, GameType.SURVIVAL);
     }
 
-    private static ServerPlayer joined(final GameTestHelper helper, final GameType mode) {
+    private static @NotNull ServerPlayer joined(
+            final @NotNull GameTestHelper helper, final @NotNull GameType mode) {
         final ServerLevel level = helper.getLevel();
         final CommonListenerCookie cookie =
                 CommonListenerCookie.createInitial(
@@ -44,7 +46,7 @@ final class GameTestPlayers {
                         cookie.gameProfile(),
                         cookie.clientInformation()) {
                     @Override
-                    public GameType gameMode() {
+                    public @NotNull GameType gameMode() {
                         return mode;
                     }
                 };

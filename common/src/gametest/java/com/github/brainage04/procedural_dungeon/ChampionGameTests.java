@@ -39,6 +39,8 @@ import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.TeamColor;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Champions (elites) read as special and fight with a telegraphed special attack (A-1033, A-1037).
@@ -46,25 +48,25 @@ import net.minecraft.world.scores.TeamColor;
  * look at every tick of a wind-up: the pose or hop a vanilla client draws must be there before the
  * attack lands, and nothing may land before it.
  */
-public final class ChampionGameTests {
-    private static final List<EquipmentSlot> ARMOUR =
+public enum ChampionGameTests {
+    ;
+
+    private static final @NotNull List<EquipmentSlot> ARMOUR =
             List.of(
                     EquipmentSlot.HEAD,
                     EquipmentSlot.CHEST,
                     EquipmentSlot.LEGS,
                     EquipmentSlot.FEET);
 
-    private ChampionGameTests() {}
-
     /**
      * Every kind wears its name over its head in its colour, glinting armour dyed in its colour
      * that nobody can loot and that adds no armour, and resists knockback by its floor's tier; all
      * of it survives a reload. Armour the mob already wore stays and glints too.
      */
-    public static void championsGlintAndShowTheirName(final GameTestHelper helper) {
+    public static void championsGlintAndShowTheirName(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final Vec3 at = floor(helper);
-        for (DungeonChampions.EnumKind kind : DungeonChampions.EnumKind.values()) {
+        for (final DungeonChampions.EnumKind kind : DungeonChampions.EnumKind.values()) {
             final Mob champion = champion(helper, kind, 3, at, null);
             String problem = lookProblem(champion, kind);
             helper.assertTrue(problem.isEmpty(), kind + ": " + problem);
@@ -126,7 +128,7 @@ public final class ChampionGameTests {
      * it marked in a riptide spin and hits its target when it reaches it. Too close, it does not
      * pounce; after a pounce it waits out its cooldown.
      */
-    public static void leapingChampionCrouchesThenPounces(final GameTestHelper helper) {
+    public static void leapingChampionCrouchesThenPounces(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final Vec3 at = floor(helper);
         final Mob champion = champion(helper, DungeonChampions.EnumKind.LEAPING, 3, at, null);
@@ -209,7 +211,7 @@ public final class ChampionGameTests {
      * A crushing champion marks its ring and hops during the wind-up, then swings down into a smash
      * that hurts and throws a player inside the ring and leaves one outside alone.
      */
-    public static void crushingChampionHopsThenSlams(final GameTestHelper helper) {
+    public static void crushingChampionHopsThenSlams(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final Vec3 at = floor(helper);
         final Mob champion = champion(helper, DungeonChampions.EnumKind.CRUSHING, 3, at, null);
@@ -232,7 +234,8 @@ public final class ChampionGameTests {
      * hit asked for is read from {@code lastHurt}, which vanilla records before armour and effects
      * (LivingEntity.java:1228).
      */
-    public static void deepTierChampionAttackRateBecomesDamage(final GameTestHelper helper) {
+    public static void deepTierChampionAttackRateBecomesDamage(
+            final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final Vec3 at = floor(helper);
         withPlayer(
@@ -279,7 +282,7 @@ public final class ChampionGameTests {
                                     + pounce);
                     leaping.discard();
 
-                    for (int tier : new int[] {17, 21}) {
+                    for (final int tier : new int[] {17, 21}) {
                         final Mob grasping =
                                 champion(
                                         helper, DungeonChampions.EnumKind.GRASPING, tier, at, null);
@@ -310,9 +313,9 @@ public final class ChampionGameTests {
      * hit, and answers the damage the hits of those ticks asked {@code player} to take.
      */
     private static float askedHit(
-            final ServerLevel level,
-            final ServerPlayer player,
-            final Mob champion,
+            final @NotNull ServerLevel level,
+            final @NotNull ServerPlayer player,
+            final @NotNull Mob champion,
             final int ticks) {
         player.damageCooldownTime = 0;
         setLastHurt(player, 0.0F);
@@ -323,27 +326,27 @@ public final class ChampionGameTests {
     }
 
     /** The hit {@code champion}'s attack damage and tier give, before its attack rate. */
-    private static float hit(final ServerLevel level, final Mob champion) {
+    private static float hit(final @NotNull ServerLevel level, final @NotNull Mob champion) {
         return DungeonMobEffects.scaledDamage(
                 level.damageSources().mobAttack(champion),
                 (float) champion.getAttributeValue(Attributes.ATTACK_DAMAGE));
     }
 
-    private static float lastHurt(final LivingEntity entity) {
+    private static float lastHurt(final @NotNull LivingEntity entity) {
         return ((LivingEntityAccessMixin) entity).proceduralDungeon$lastHurt();
     }
 
-    private static void setLastHurt(final LivingEntity entity, final float value) {
+    private static void setLastHurt(final @NotNull LivingEntity entity, final float value) {
         ((LivingEntityAccessMixin) entity).proceduralDungeon$setLastHurt(value);
     }
 
     private static void slamBoth(
-            final GameTestHelper helper,
-            final ServerLevel level,
-            final Vec3 at,
-            final Mob champion,
-            final ServerPlayer player,
-            final ServerPlayer outside) {
+            final @NotNull GameTestHelper helper,
+            final @NotNull ServerLevel level,
+            final @NotNull Vec3 at,
+            final @NotNull Mob champion,
+            final @NotNull ServerPlayer player,
+            final @NotNull ServerPlayer outside) {
         outside.teleportTo(at.x - 6.0, at.y, at.z);
         champion.setTarget(player);
         player.teleportTo(at.x + 2.0, at.y, at.z);
@@ -380,7 +383,7 @@ public final class ChampionGameTests {
      * A grasping champion stands still for the whole wind-up, then swings and pulls its target
      * toward itself. It glows throughout and after, as every champion does.
      */
-    public static void graspingChampionGlowsThenPulls(final GameTestHelper helper) {
+    public static void graspingChampionGlowsThenPulls(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final Vec3 at = floor(helper);
         final Mob champion = champion(helper, DungeonChampions.EnumKind.GRASPING, 3, at, null);
@@ -434,7 +437,7 @@ public final class ChampionGameTests {
      * champion is sent that colour's team once and the champion as its member; the server's own
      * scoreboard gets no team. An ordinary mob sends no team at all.
      */
-    public static void championsGlowInTheirMobsColour(final GameTestHelper helper) {
+    public static void championsGlowInTheirMobsColour(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final Vec3 at = floor(helper);
         final Mob first = champion(helper, DungeonChampions.EnumKind.LEAPING, 3, at, null);
@@ -473,9 +476,10 @@ public final class ChampionGameTests {
                             + ", glow "
                             + colour);
         }
-        for (EnumDungeonTheme theme : EnumDungeonTheme.values()) {
+        for (final EnumDungeonTheme theme : EnumDungeonTheme.values()) {
             for (int tier = 1; tier <= 5; tier++) {
-                for (EnumDungeonTheme.WeightedEntitySpec spec : DungeonMobTiers.pool(theme, tier)) {
+                for (final EnumDungeonTheme.WeightedEntitySpec spec :
+                        DungeonMobTiers.pool(theme, tier)) {
                     final EntityType<?> type =
                             BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.parse(spec.entity()));
                     final TeamColor colour = DungeonChampions.glowColour(type);
@@ -499,7 +503,7 @@ public final class ChampionGameTests {
         plain.startSeenByPlayer(player);
         channel.flushOutbound();
         final List<ClientboundSetPlayerTeamPacket> sent = new ArrayList<>();
-        for (Object message : channel.outboundMessages()) {
+        for (final Object message : channel.outboundMessages()) {
             if (message instanceof ClientboundSetPlayerTeamPacket packet) {
                 sent.add(packet);
             }
@@ -547,7 +551,7 @@ public final class ChampionGameTests {
      * A champion with its AI runs its attack from its own AI step: a leaping champion with a target
      * in pouncing range crouches by itself.
      */
-    public static void championsAttackOnTheirOwnTicks(final GameTestHelper helper) {
+    public static void championsAttackOnTheirOwnTicks(final @NotNull GameTestHelper helper) {
         final Vec3 at = floor(helper);
         final Mob champion = champion(helper, DungeonChampions.EnumKind.LEAPING, 3, at, null);
         withPlayer(
@@ -575,7 +579,7 @@ public final class ChampionGameTests {
      * replayed as the evoker's spell makes it ({@code Evoker.java:256-263}: create, finalize,
      * owner, bound origin, life), and a vex with no dungeon owner stays vanilla's.
      */
-    public static void evokerVexesCarryTheFloorsMark(final GameTestHelper helper) {
+    public static void evokerVexesCarryTheFloorsMark(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final Vec3 at = floor(helper);
         final BlockPos pos = BlockPos.containing(at);
@@ -623,8 +627,11 @@ public final class ChampionGameTests {
     }
 
     /** A vex summoned for {@code owner} (none if null) the way the evoker's spell summons one. */
-    private static Vex summon(
-            final ServerLevel level, final Mob owner, final BlockPos pos, final int life) {
+    private static @NotNull Vex summon(
+            final @NotNull ServerLevel level,
+            final @Nullable Mob owner,
+            final @NotNull BlockPos pos,
+            final int life) {
         final Vex vex = EntityTypes.VEX.create(level, EntitySpawnReason.MOB_SUMMONED);
         vex.snapTo(pos, 0.0F, 0.0F);
         vex.finalizeSpawn(
@@ -638,7 +645,8 @@ public final class ChampionGameTests {
     }
 
     /** Empty when {@code champion} looks as a champion of {@code kind} must, or what is wrong. */
-    private static String lookProblem(final Mob champion, final DungeonChampions.EnumKind kind) {
+    private static @NotNull String lookProblem(
+            final @NotNull Mob champion, final DungeonChampions.@NotNull EnumKind kind) {
         final Component name = champion.getCustomName();
         if (!champion.isCustomNameVisible() || name == null) {
             return "its name must always show";
@@ -650,7 +658,7 @@ public final class ChampionGameTests {
             return "its name must be its kind's title in its colour, is " + name;
         }
         final int colour = kind.dye.getTextureDiffuseColor() & 0xFFFFFF;
-        for (EquipmentSlot slot : ARMOUR) {
+        for (final EquipmentSlot slot : ARMOUR) {
             final ItemStack piece = champion.getItemBySlot(slot);
             final DyedItemColor dyed = piece.get(DataComponents.DYED_COLOR);
             final ItemAttributeModifiers modifiers = piece.get(DataComponents.ATTRIBUTE_MODIFIERS);
@@ -671,7 +679,7 @@ public final class ChampionGameTests {
     }
 
     /** A stone floor under the test's origin, and the point a mob stands on in its middle. */
-    private static Vec3 floor(final GameTestHelper helper) {
+    private static @NotNull Vec3 floor(final @NotNull GameTestHelper helper) {
         final BlockPos base = helper.absolutePos(new BlockPos(0, 1, 0));
         for (int x = -8; x <= 12; x++) {
             for (int z = -2; z <= 2; z++) {
@@ -686,12 +694,12 @@ public final class ChampionGameTests {
      * A tier-{@code tier} champion of {@code kind}, a grown zombie with no AI and no gravity, at
      * {@code at}. {@code before} runs on the zombie before it becomes a champion.
      */
-    private static Mob champion(
-            final GameTestHelper helper,
-            final DungeonChampions.EnumKind kind,
+    private static @NotNull Mob champion(
+            final @NotNull GameTestHelper helper,
+            final DungeonChampions.@NotNull EnumKind kind,
             final int tier,
-            final Vec3 at,
-            final Consumer<Mob> before) {
+            final @NotNull Vec3 at,
+            final @Nullable Consumer<Mob> before) {
         final ServerLevel level = helper.getLevel();
         for (int attempt = 0; attempt < 300; attempt++) {
             final Mob zombie = EntityTypes.ZOMBIE.create(level, EntitySpawnReason.SPAWNER);
@@ -717,7 +725,8 @@ public final class ChampionGameTests {
     }
 
     /** Runs {@code body} with a vulnerable survival player, once the world is on Normal. */
-    private static void withPlayer(final GameTestHelper helper, final Consumer<ServerPlayer> body) {
+    private static void withPlayer(
+            final @NotNull GameTestHelper helper, final @NotNull Consumer<ServerPlayer> body) {
         helper.getLevel().getServer().setDifficulty(Difficulty.NORMAL, true);
         final ServerPlayer player = GameTestPlayers.mockSurvivalPlayerInLevel(helper);
         player.getAbilities().invulnerable = false;
@@ -729,10 +738,10 @@ public final class ChampionGameTests {
      * refuses every damage source for 60 ticks, so a hit before then measures nothing.
      */
     private static void whenVulnerable(
-            final GameTestHelper helper,
-            final ServerPlayer player,
+            final @NotNull GameTestHelper helper,
+            final @NotNull ServerPlayer player,
             final int waited,
-            final Runnable action) {
+            final @NotNull Runnable action) {
         if (player.connection.hasClientLoaded()) {
             action.run();
             return;

@@ -15,13 +15,14 @@ import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.registries.RegisterEvent;
+import org.jetbrains.annotations.NotNull;
 
 @EventBusSubscriber(modid = ProceduralDungeon.MOD_ID)
-public final class NeoForgeDungeonGameTests {
-    private NeoForgeDungeonGameTests() {}
+public enum NeoForgeDungeonGameTests {
+    ;
 
     @SubscribeEvent
-    public static void registerTestFunctions(final RegisterEvent event) {
+    public static void registerTestFunctions(final @NotNull RegisterEvent event) {
         Stream.of(
                         DungeonGameTestSuite.tests(),
                         LockGameTests.tests(),

@@ -26,6 +26,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.level.storage.loot.LootTable;
+import org.jetbrains.annotations.NotNull;
 
 /**
  * Today's numbers of tiers 1-5, held before tiers 6-10 arrive (A-1047). Some of them are derived
@@ -35,12 +36,12 @@ import net.minecraft.world.level.storage.loot.LootTable;
  * DungeonSpawners#difficultyFor}). Adding a tier would change those on tiers 1-5 too, so each value
  * here is written out per tier instead of being computed from the tier count.
  */
-public final class TierPinGameTests {
+public enum TierPinGameTests {
+    ;
+
     private static final int TIERS = 5;
 
-    private TierPinGameTests() {}
-
-    public static List<DungeonGameTestSuite.TestCase> tests() {
+    public static @NotNull List<DungeonGameTestSuite.TestCase> tests() {
         return List.of(
                 new DungeonGameTestSuite.TestCase(
                         "tier_book_levels_hold_for_tiers_one_to_five",
@@ -57,7 +58,7 @@ public final class TierPinGameTests {
      * The levels of every enchanted book and of every {@code enchant_with_levels} roll in the boss
      * and miniboss chests of tiers 1-5, as the generated tables hold them on 15 Nov 2026.
      */
-    public static void tierBookLevelsHoldForTiersOneToFive(final GameTestHelper helper) {
+    public static void tierBookLevelsHoldForTiersOneToFive(final @NotNull GameTestHelper helper) {
         final Map<String, int[]> bossBooks = new LinkedHashMap<>();
         bossBooks.put("minecraft:sharpness", new int[] {1, 2, 3, 4, 5});
         bossBooks.put("minecraft:power", new int[] {1, 2, 3, 4, 5});
@@ -112,7 +113,7 @@ public final class TierPinGameTests {
      * The difficulty a tier's spawner finalizes its mobs at in an easy world: effective difficulty
      * 2.0 at tier 1, half a point more per tier, 4.0 (vanilla's hardest gear multiplier) at tier 5.
      */
-    public static void tierGearFloorHoldsForTiersOneToFive(final GameTestHelper helper) {
+    public static void tierGearFloorHoldsForTiersOneToFive(final @NotNull GameTestHelper helper) {
         final DifficultyInstance easy = new DifficultyInstance(Difficulty.EASY, 0L, 0L, 0.0F);
         final float[] effective = {2.0F, 2.5F, 3.0F, 3.5F, 4.0F};
         final float[] multiplier = {0.0F, 0.25F, 0.5F, 0.75F, 1.0F};
@@ -135,7 +136,7 @@ public final class TierPinGameTests {
      * DungeonSpawners#spawnerTag} writes), loot rolls and spread, the loot-tier mix, the undead's
      * armour and speed, guardian health, the room reach and the branch limits.
      */
-    public static void tierNumbersHoldForTiersOneToFive(final GameTestHelper helper) {
+    public static void tierNumbersHoldForTiersOneToFive(final @NotNull GameTestHelper helper) {
         final int[] maxNearby = {5, 9, 13, 15, 17};
         final int[] playerRange = {16, 20, 24, 28, 32};
         final int[] spawnCount = {1, 2, 3, 4, 5};
@@ -218,7 +219,7 @@ public final class TierPinGameTests {
             equal(helper, where + " spread", spread[at], spec.maxDistanceFromCenter);
 
             final int[] mix = new int[TIERS];
-            for (EnumDungeonTier.WeightedTier weighted : spec.weightedLootTiers()) {
+            for (final EnumDungeonTier.WeightedTier weighted : spec.weightedLootTiers()) {
                 mix[weighted.tier().ordinal()] = weighted.weight();
             }
             helper.assertTrue(
@@ -242,7 +243,8 @@ public final class TierPinGameTests {
                     minibossHealth[at],
                     EnumDungeonGuardian.MINIBOSS.maxHealth(tier));
             equal(helper, where + " room reach", maxRooms[at], ProceduralDungeonApi.maxRooms(tier));
-            for (Map.Entry<EnumDungeonPieceKind.EnumBranchRole, int[]> role : branches.entrySet()) {
+            for (final Map.Entry<EnumDungeonPieceKind.EnumBranchRole, int[]> role :
+                    branches.entrySet()) {
                 equal(
                         helper,
                         where + " " + role.getKey() + " branch limit",
@@ -254,12 +256,12 @@ public final class TierPinGameTests {
     }
 
     private static void checkTable(
-            final GameTestHelper helper,
-            final ServerLevel level,
-            final String path,
+            final @NotNull GameTestHelper helper,
+            final @NotNull ServerLevel level,
+            final @NotNull String path,
             final int tier,
-            final Map<String, int[]> books,
-            final int[][] rolls) {
+            final @NotNull Map<String, int[]> books,
+            final int @NotNull [][] rolls) {
         final LootTable table =
                 level.getServer()
                         .reloadableRegistries()
@@ -276,7 +278,7 @@ public final class TierPinGameTests {
         final Set<Integer> levelRolls = new TreeSet<>();
         collect(json, found, levelRolls);
         helper.assertTrue(!found.isEmpty(), path + " must hold enchanted books");
-        for (Map.Entry<String, int[]> book : books.entrySet()) {
+        for (final Map.Entry<String, int[]> book : books.entrySet()) {
             final Set<Integer> expected = Set.of(book.getValue()[tier - 1]);
             helper.assertTrue(
                     expected.equals(found.get(book.getKey())),
@@ -284,7 +286,7 @@ public final class TierPinGameTests {
                             .formatted(path, book.getKey(), expected, found.get(book.getKey())));
         }
         final Set<Integer> expectedRolls = new TreeSet<>();
-        for (int value : rolls[tier - 1]) {
+        for (final int value : rolls[tier - 1]) {
             expectedRolls.add(value);
         }
         helper.assertTrue(
@@ -297,11 +299,11 @@ public final class TierPinGameTests {
      * Every set_enchantments level and every enchant_with_levels value anywhere in {@code json}.
      */
     private static void collect(
-            final JsonElement json,
-            final Map<String, Set<Integer>> books,
-            final Set<Integer> levelRolls) {
+            final @NotNull JsonElement json,
+            final @NotNull Map<String, Set<Integer>> books,
+            final @NotNull Set<Integer> levelRolls) {
         if (json.isJsonArray()) {
-            for (JsonElement element : json.getAsJsonArray()) {
+            for (final JsonElement element : json.getAsJsonArray()) {
                 collect(element, books, levelRolls);
             }
             return;
@@ -315,7 +317,7 @@ public final class TierPinGameTests {
                         ? object.get("type").getAsString()
                         : "";
         if (type.equals("minecraft:set_enchantments") && object.has("enchantments")) {
-            for (Map.Entry<String, JsonElement> entry :
+            for (final Map.Entry<String, JsonElement> entry :
                     object.getAsJsonObject("enchantments").entrySet()) {
                 books.computeIfAbsent(entry.getKey(), key -> new TreeSet<>())
                         .add(constant(entry.getValue()));
@@ -324,13 +326,13 @@ public final class TierPinGameTests {
         if (type.equals("minecraft:enchant_with_levels") && object.has("levels")) {
             levelRolls.add(constant(object.get("levels")));
         }
-        for (Map.Entry<String, JsonElement> entry : object.entrySet()) {
+        for (final Map.Entry<String, JsonElement> entry : object.entrySet()) {
             collect(entry.getValue(), books, levelRolls);
         }
     }
 
     /** A constant number provider, written as a bare number or as {@code {"value": n}}. */
-    private static int constant(final JsonElement value) {
+    private static int constant(final @NotNull JsonElement value) {
         if (value.isJsonPrimitive()) {
             return value.getAsInt();
         }
@@ -339,14 +341,17 @@ public final class TierPinGameTests {
     }
 
     private static void equal(
-            final GameTestHelper helper, final String what, final int expected, final int actual) {
+            final @NotNull GameTestHelper helper,
+            final @NotNull String what,
+            final int expected,
+            final int actual) {
         helper.assertTrue(
                 expected == actual, "%s must be %d, is %d".formatted(what, expected, actual));
     }
 
     private static void close(
-            final GameTestHelper helper,
-            final String what,
+            final @NotNull GameTestHelper helper,
+            final @NotNull String what,
             final double expected,
             final double actual) {
         helper.assertTrue(

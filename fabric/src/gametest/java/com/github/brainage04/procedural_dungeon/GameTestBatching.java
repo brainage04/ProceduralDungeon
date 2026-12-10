@@ -19,6 +19,7 @@ import net.minecraft.gametest.framework.GameTestInfo;
 import net.minecraft.gametest.framework.TestEnvironmentDefinition;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
+import org.jetbrains.annotations.NotNull;
 
 /**
  * Which GameTests a run starts and how many run side by side (docs/DEVELOPMENT.md, "Test tiers").
@@ -28,12 +29,12 @@ import net.minecraft.world.level.Level;
  * so a renamed test cannot drop out of the gate unnoticed. {@code
  * -Dprocedural_dungeon.gametest.batch_size} is the most tests one batch runs at once.
  */
-public final class GameTestBatching {
-    static final String GATE_LIST = "/procedural_dungeon_gametest/gate-tests.txt";
+public enum GameTestBatching {
+    ;
 
-    private GameTestBatching() {}
+    static final @NotNull String GATE_LIST = "/procedural_dungeon_gametest/gate-tests.txt";
 
-    public static List<GameTestBatch> arrange(final List<GameTestBatch> batches) {
+    public static @NotNull List<GameTestBatch> arrange(final @NotNull List<GameTestBatch> batches) {
         final String tier = System.getProperty("procedural_dungeon.gametest.tier", "full");
         final Set<String> gate =
                 switch (tier) {
@@ -51,8 +52,8 @@ public final class GameTestBatching {
         // Vanilla has already cut each environment's tests into batches of 50; join them again
         // before cutting.
         final Map<BatchKey, List<GameTestInfo>> tests = new LinkedHashMap<>();
-        for (GameTestBatch batch : batches) {
-            for (GameTestInfo test : batch.gameTestInfos()) {
+        for (final GameTestBatch batch : batches) {
+            for (final GameTestInfo test : batch.gameTestInfos()) {
                 if (gate == null || gate.contains(test.id().toString())) {
                     tests.computeIfAbsent(
                                     new BatchKey(batch.environment(), batch.dimension()),
@@ -78,9 +79,10 @@ public final class GameTestBatching {
     }
 
     private record BatchKey(
-            Holder<TestEnvironmentDefinition<?>> environment, ResourceKey<Level> dimension) {}
+            @NotNull Holder<TestEnvironmentDefinition<?>> environment,
+            @NotNull ResourceKey<Level> dimension) {}
 
-    private static Set<String> gateTests(final List<GameTestBatch> batches) {
+    private static @NotNull Set<String> gateTests(final @NotNull List<GameTestBatch> batches) {
         final Set<String> gate = new LinkedHashSet<>();
         try (InputStream in = GameTestBatching.class.getResourceAsStream(GATE_LIST)) {
             if (in == null) {

@@ -33,14 +33,17 @@ import net.minecraft.world.level.levelgen.structure.pools.StructurePoolElement;
 import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+import org.jetbrains.annotations.NotNull;
 
 /**
  * Every theme climbs between levels on its own stairs (owner, 3 Nov 2026: the nether and basalt
  * floors had drops where the other themes have steps). A theme without stair, slab and wall blocks
  * of its own turned every step of a staircase into a full block.
  */
-public final class ThemeStairsGameTests {
-    private static final String STAIRCASE_PREFIX = "dungeon/hallway/room/staircase_";
+public enum ThemeStairsGameTests {
+    ;
+
+    private static final @NotNull String STAIRCASE_PREFIX = "dungeon/hallway/room/staircase_";
 
     /**
      * Left out of every count here: the generated up variant of the diagonal staircase has both
@@ -48,21 +51,19 @@ public final class ThemeStairsGameTests {
      * no floor ever holds it. It stays that way on purpose: making it placeable reshuffles the tier
      * 1 and 2 layouts and breaks the tier 1 room cap within four seeds.
      */
-    private static final String UNPLACEABLE_STAIRCASE = STAIRCASE_PREFIX + "diagonal_up";
+    private static final @NotNull String UNPLACEABLE_STAIRCASE = STAIRCASE_PREFIX + "diagonal_up";
 
-    private static final Block[] TEMPLATE_STAIRS = {
+    private static final @NotNull Block[] TEMPLATE_STAIRS = {
         Blocks.COBBLESTONE_STAIRS, Blocks.STONE_BRICK_STAIRS, Blocks.MOSSY_STONE_BRICK_STAIRS
     };
-    private static final Block[] TEMPLATE_SLABS = {
+    private static final @NotNull Block[] TEMPLATE_SLABS = {
         Blocks.COBBLESTONE_SLAB,
         Blocks.STONE_SLAB,
         Blocks.STONE_BRICK_SLAB,
         Blocks.MOSSY_STONE_BRICK_SLAB
     };
 
-    private ThemeStairsGameTests() {}
-
-    public static List<DungeonGameTestSuite.TestCase> tests() {
+    public static @NotNull List<DungeonGameTestSuite.TestCase> tests() {
         return List.of(
                 new DungeonGameTestSuite.TestCase(
                         "theme_stairs_every_staircase_keeps_its_steps",
@@ -81,16 +82,16 @@ public final class ThemeStairsGameTests {
      * so another piece can join it there. And all three do appear: untargeted tier 5 floors of
      * every theme, which grow the most staircases, use each of them.
      */
-    public static void everyStaircaseOpensOutOfBothEnds(final GameTestHelper helper) {
+    public static void everyStaircaseOpensOutOfBothEnds(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final List<String> faults = new ArrayList<>();
         final List<VariantSinglePoolElement> staircases =
                 staircases(level, EnumDungeonTheme.COBBLESTONE);
-        for (VariantSinglePoolElement staircase : staircases) {
+        for (final VariantSinglePoolElement staircase : staircases) {
             final StructureTemplate template =
                     level.getStructureTemplateManager().getOrCreate(staircase.templateLocation());
             int ends = 0;
-            for (StructureTemplate.JigsawBlockInfo jigsaw :
+            for (final StructureTemplate.JigsawBlockInfo jigsaw :
                     template.getJigsaws(BlockPos.ZERO, Rotation.NONE)) {
                 final Direction facing = JigsawBlock.getFrontFacing(jigsaw.state());
                 if (!facing.getAxis().isHorizontal()) {
@@ -118,7 +119,7 @@ public final class ThemeStairsGameTests {
             }
         }
         final Set<Identifier> used = new HashSet<>();
-        for (EnumDungeonTheme theme : EnumDungeonTheme.values()) {
+        for (final EnumDungeonTheme theme : EnumDungeonTheme.values()) {
             DungeonPlanner.planNow(
                             level.getServer(),
                             new DungeonRequest(
@@ -129,7 +130,7 @@ public final class ThemeStairsGameTests {
                                     false))
                     .ifPresent(
                             plan -> {
-                                for (StagedDungeonPieceSpec piece :
+                                for (final StagedDungeonPieceSpec piece :
                                         ((CompiledPlan) plan).layout().pieces()) {
                                     if (EnumDungeonPieceKind.of(piece.element())
                                                     == EnumDungeonPieceKind.STAIRS
@@ -152,11 +153,11 @@ public final class ThemeStairsGameTests {
      * template is the theme's own stair block in the world, and each slab cell a slab of the
      * theme's own slab block: none became a full block, a hole or another theme's rock.
      */
-    public static void everyStaircaseKeepsItsSteps(final GameTestHelper helper) {
+    public static void everyStaircaseKeepsItsSteps(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final List<String> faults = new ArrayList<>();
         int staircases = 0;
-        for (EnumDungeonTheme theme : EnumDungeonTheme.values()) {
+        for (final EnumDungeonTheme theme : EnumDungeonTheme.values()) {
             // Step 1: the theme declares its own shapes.
             final EnumDungeonTheme.ShapeReplacementSpec shapes = theme.shapeReplacements;
             if (shapes.stairs() == null || shapes.slab() == null || shapes.wall() == null) {
@@ -168,7 +169,7 @@ public final class ThemeStairsGameTests {
             final Block slab = BuiltInRegistries.BLOCK.getValue(Identifier.parse(shapes.slab()));
 
             // Step 2: place each staircase of its room pool and read every step back.
-            for (VariantSinglePoolElement staircase : staircases(level, theme)) {
+            for (final VariantSinglePoolElement staircase : staircases(level, theme)) {
                 staircases++;
                 final StagedDungeonPieceSpec placed = PlacedFloors.placePiece(level, staircase);
                 final StructureTemplate template =
@@ -178,8 +179,8 @@ public final class ThemeStairsGameTests {
                         new StructurePlaceSettings().setRotation(Rotation.NONE);
                 final String label =
                         theme.getSerializedName() + " " + staircase.templateLocation().getPath();
-                for (Block input : TEMPLATE_STAIRS) {
-                    for (StructureTemplate.StructureBlockInfo step :
+                for (final Block input : TEMPLATE_STAIRS) {
+                    for (final StructureTemplate.StructureBlockInfo step :
                             template.filterBlocks(placed.position(), settings, input)) {
                         final BlockState state = level.getBlockState(step.pos());
                         if (!state.is(stairs)) {
@@ -187,8 +188,8 @@ public final class ThemeStairsGameTests {
                         }
                     }
                 }
-                for (Block input : TEMPLATE_SLABS) {
-                    for (StructureTemplate.StructureBlockInfo step :
+                for (final Block input : TEMPLATE_SLABS) {
+                    for (final StructureTemplate.StructureBlockInfo step :
                             template.filterBlocks(placed.position(), settings, input)) {
                         final BlockState state = level.getBlockState(step.pos());
                         if (!state.is(slab)) {
@@ -212,10 +213,10 @@ public final class ThemeStairsGameTests {
      * always a staircase, so a party changes level only on steps, and every theme's floors do
      * change level on them.
      */
-    public static void levelsChangeOnlyOnStaircases(final GameTestHelper helper) {
+    public static void levelsChangeOnlyOnStaircases(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final List<String> faults = new ArrayList<>();
-        for (EnumDungeonTheme theme : EnumDungeonTheme.values()) {
+        for (final EnumDungeonTheme theme : EnumDungeonTheme.values()) {
             int climbs = 0;
             for (long seed = 0; seed < 3; seed++) {
                 final Optional<IDungeonPlan> plan =
@@ -231,12 +232,13 @@ public final class ThemeStairsGameTests {
                 if (plan.isEmpty()) {
                     continue;
                 }
-                for (StagedDungeonPieceSpec piece : ((CompiledPlan) plan.get()).layout().pieces()) {
+                for (final StagedDungeonPieceSpec piece :
+                        ((CompiledPlan) plan.get()).layout().pieces()) {
                     if (!(piece.element() instanceof VariantSinglePoolElement variant)) {
                         continue;
                     }
                     final Set<Integer> heights = new HashSet<>();
-                    for (StructureTemplate.JigsawBlockInfo jigsaw :
+                    for (final StructureTemplate.JigsawBlockInfo jigsaw :
                             level.getStructureTemplateManager()
                                     .getOrCreate(variant.templateLocation())
                                     .getJigsaws(BlockPos.ZERO, Rotation.NONE)) {
@@ -265,8 +267,8 @@ public final class ThemeStairsGameTests {
         helper.succeed();
     }
 
-    private static List<VariantSinglePoolElement> staircases(
-            final ServerLevel level, final EnumDungeonTheme theme) {
+    private static @NotNull List<VariantSinglePoolElement> staircases(
+            final @NotNull ServerLevel level, final @NotNull EnumDungeonTheme theme) {
         final Identifier poolId =
                 ProceduralDungeon.of(
                         RegistryKeyUtils.getKeyString(theme, EnumDungeonTier.TIER_1)
@@ -278,7 +280,7 @@ public final class ThemeStairsGameTests {
         if (pool == null) {
             return found;
         }
-        for (Pair<StructurePoolElement, Integer> entry : pool.getTemplates()) {
+        for (final Pair<StructurePoolElement, Integer> entry : pool.getTemplates()) {
             if (entry.getFirst() instanceof VariantSinglePoolElement variant
                     && variant.templateLocation().getPath().startsWith(STAIRCASE_PREFIX)
                     && !variant.templateLocation().getPath().equals(UNPLACEABLE_STAIRCASE)
