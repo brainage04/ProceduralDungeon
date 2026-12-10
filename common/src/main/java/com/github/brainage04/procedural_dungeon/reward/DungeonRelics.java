@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.ChatFormatting;
+import net.minecraft.SharedConstants;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentMap;
@@ -16,6 +17,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.util.TimeUtil;
 import net.minecraft.util.Unit;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -23,6 +25,7 @@ import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.food.FoodConstants;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -36,6 +39,7 @@ import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
+import org.jetbrains.annotations.NotNull;
 
 /**
  * Boss-room rewards found nowhere else: named, unbreakable relics whose enchantments exceed vanilla
@@ -43,12 +47,22 @@ import net.minecraft.world.item.enchantment.ItemEnchantments;
  * item components, so vanilla clients render them. Attribute bonuses are appended to the base
  * item's own modifiers when the loot rolls.
  */
-public final class DungeonRelics {
+public enum DungeonRelics {
+    ;
+
     /** The line every Victor's Feast starts its lore with. */
-    private static final String FEAST_LORE = "Eaten only by those who beat the dungeon.";
+    private static final @NotNull String FEAST_LORE = "Eaten only by those who beat the dungeon.";
+
+    private static final int FEAST_BASE_BUFF_SECONDS = 30;
+    private static final int FEAST_BUFF_SECONDS_PER_TIER = 15;
 
     /** How many seconds a Victor's Feast's Regeneration lasts, whatever the tier. */
     private static final int FEAST_REGENERATION_SECONDS = 10;
+
+    private static final int FEAST_NUTRITION = 10;
+
+    private static final @NotNull List<String> ROMAN_NUMERALS =
+            List.of("I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X");
 
     /**
      * Tiers past the built tiers for each step of relic strength: a relic grows at half slope past
@@ -56,15 +70,13 @@ public final class DungeonRelics {
      */
     public static final int DEEP_TIERS_PER_RELIC_STRENGTH = 2;
 
-    private DungeonRelics() {}
-
     /**
      * The strength a relic of a {@code tier} dungeon is made at: the tier itself up to {@link
      * ProceduralDungeonApi#MAX_BUILT_TIER}, then one more every {@link
      * #DEEP_TIERS_PER_RELIC_STRENGTH} tiers past it, with no top.
      */
-    public static int relicStrength(int tier) {
-        int built = ProceduralDungeonApi.MAX_BUILT_TIER;
+    public static int relicStrength(final int tier) {
+        final int built = ProceduralDungeonApi.MAX_BUILT_TIER;
         return tier <= built ? tier : built + (tier - built) / DEEP_TIERS_PER_RELIC_STRENGTH;
     }
 
@@ -74,7 +86,8 @@ public final class DungeonRelics {
      * relic also rolls one random affix from its pool; every relic is equally likely whatever the
      * size of its pool.
      */
-    public static List<Reward> bossRelics(DungeonTier tier, HolderLookup.Provider registries) {
+    public static @NotNull List<Reward> bossRelics(
+            final @NotNull DungeonTier tier, final @NotNull HolderLookup.Provider registries) {
         return bossRelics(tier, tier.tier, registries);
     }
 
@@ -82,12 +95,14 @@ public final class DungeonRelics {
      * As above, for a dungeon of {@code dungeonTier} whose relics are made of {@code tier}'s
      * equipment at {@link #relicStrength}.
      */
-    private static List<Reward> bossRelics(
-            DungeonTier tier, int dungeonTier, HolderLookup.Provider registries) {
-        HolderLookup.RegistryLookup<Enchantment> enchantments =
+    private static @NotNull List<Reward> bossRelics(
+            final @NotNull DungeonTier tier,
+            final int dungeonTier,
+            final @NotNull HolderLookup.Provider registries) {
+        final HolderLookup.RegistryLookup<Enchantment> enchantments =
                 registries.lookupOrThrow(Registries.ENCHANTMENT);
-        int t = relicStrength(dungeonTier);
-        List<List<Reward>> relics =
+        final int t = relicStrength(dungeonTier);
+        final List<List<Reward>> relics =
                 List.of(
                         relic(
                                 "wardens_cleaver",
@@ -211,10 +226,11 @@ public final class DungeonRelics {
                                 EquipmentSlotGroup.MAINHAND),
                         List.of(phylactery()));
 
-        int weightPerRelic = relics.stream().mapToInt(List::size).reduce(1, DungeonRelics::lcm);
-        List<Reward> weighted = new ArrayList<>();
-        for (List<Reward> variants : relics) {
-            for (Reward variant : variants) {
+        final int weightPerRelic =
+                relics.stream().mapToInt(List::size).reduce(1, DungeonRelics::lcm);
+        final List<Reward> weighted = new ArrayList<>();
+        for (final List<Reward> variants : relics) {
+            for (final Reward variant : variants) {
                 weighted.add(
                         new Reward(
                                 variant.item(),
@@ -231,34 +247,46 @@ public final class DungeonRelics {
      * that scale with tier. Its lore names the tier and repeats how long every buff lasts, read
      * from the consumable's own effects, so a feast from a deeper dungeon shows its longer buffs.
      */
-    public static Reward victorsFeast(DungeonTier tier) {
+    public static @NotNull Reward victorsFeast(final @NotNull DungeonTier tier) {
         return victorsFeast(tier.tier);
     }
 
     /** As above, for a dungeon of {@code tier}, which may be past the built tiers. */
-    public static Reward victorsFeast(int tier) {
-        int seconds = 30 + 15 * tier;
-        List<MobEffectInstance> effects =
+    public static @NotNull Reward victorsFeast(final int tier) {
+        final int seconds = FEAST_BASE_BUFF_SECONDS + FEAST_BUFF_SECONDS_PER_TIER * tier;
+        final List<MobEffectInstance> effects =
                 List.of(
-                        new MobEffectInstance(MobEffects.STRENGTH, 20 * seconds, 0),
-                        new MobEffectInstance(MobEffects.RESISTANCE, 20 * seconds, 0),
-                        new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 20 * seconds, 0),
                         new MobEffectInstance(
-                                MobEffects.REGENERATION, 20 * FEAST_REGENERATION_SECONDS, 1));
-        Consumable consumable =
+                                MobEffects.STRENGTH, SharedConstants.TICKS_PER_SECOND * seconds, 0),
+                        new MobEffectInstance(
+                                MobEffects.RESISTANCE,
+                                SharedConstants.TICKS_PER_SECOND * seconds,
+                                0),
+                        new MobEffectInstance(
+                                MobEffects.FIRE_RESISTANCE,
+                                SharedConstants.TICKS_PER_SECOND * seconds,
+                                0),
+                        new MobEffectInstance(
+                                MobEffects.REGENERATION,
+                                SharedConstants.TICKS_PER_SECOND * FEAST_REGENERATION_SECONDS,
+                                1));
+        final Consumable consumable =
                 Consumable.builder()
                         .onConsume(new ApplyStatusEffectsConsumeEffect(effects))
                         .build();
-        List<Component> lore = new ArrayList<>();
+        final List<Component> lore = new ArrayList<>();
         lore.add(lore(FEAST_LORE));
         lore.add(
                 lore("Tier %d feast".formatted(tier)).copy().withStyle(ChatFormatting.DARK_PURPLE));
         lore.addAll(feastEffectLines(effects));
         lore.add(lore("Effects do not stack with another feast."));
-        DataComponentMap components =
+        final DataComponentMap components =
                 named("Victor's Feast", FEAST_LORE, Rarity.EPIC)
                         .set(DataComponents.LORE, new ItemLore(List.copyOf(lore)))
-                        .set(DataComponents.FOOD, new FoodProperties(10, 20.0F, true))
+                        .set(
+                                DataComponents.FOOD,
+                                new FoodProperties(
+                                        FEAST_NUTRITION, FoodConstants.MAX_SATURATION, true))
                         .set(DataComponents.CONSUMABLE, consumable)
                         .build();
         return new Reward(Items.GOLDEN_CARROT, components);
@@ -270,16 +298,19 @@ public final class DungeonRelics {
      * lore with the affix it rolled, a Victor's Feast that tier's buffs. Anything else, a
      * Phylactery included, is returned as it is.
      */
-    public static ItemStack deepen(ItemStack stack, int tier, HolderLookup.Provider registries) {
+    public static @NotNull ItemStack deepen(
+            final @NotNull ItemStack stack,
+            final int tier,
+            final @NotNull HolderLookup.Provider registries) {
         if (feast(stack)) {
             stack.applyComponents(victorsFeast(tier).components());
             return stack;
         }
-        ItemAttributeModifiers modifiers =
+        final ItemAttributeModifiers modifiers =
                 stack.getOrDefault(
                         DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
         Identifier affix = null;
-        for (ItemAttributeModifiers.Entry entry : modifiers.modifiers()) {
+        for (final ItemAttributeModifiers.Entry entry : modifiers.modifiers()) {
             if (relicBonus(entry.modifier().id())
                     && entry.modifier().id().getPath().contains("/affix/")) {
                 affix = entry.modifier().id();
@@ -288,9 +319,9 @@ public final class DungeonRelics {
         if (affix == null) {
             return stack;
         }
-        DungeonTier gear = DungeonTier.values()[ProceduralDungeonApi.MAX_BUILT_TIER - 1];
-        for (Reward relic : bossRelics(gear, tier, registries)) {
-            Identifier rolled = affix;
+        final DungeonTier gear = DungeonTier.values()[ProceduralDungeonApi.MAX_BUILT_TIER - 1];
+        for (final Reward relic : bossRelics(gear, tier, registries)) {
+            final Identifier rolled = affix;
             if (!stack.is(relic.item())
                     || relic.bonuses().stream().noneMatch(bonus -> bonus.id().equals(rolled))) {
                 continue;
@@ -301,7 +332,7 @@ public final class DungeonRelics {
                             modifiers.modifiers().stream()
                                     .filter(entry -> !relicBonus(entry.modifier().id()))
                                     .toList());
-            for (Reward.AttributeBonus bonus : relic.bonuses()) {
+            for (final Reward.AttributeBonus bonus : relic.bonuses()) {
                 // As the boss table's set_attributes function adds it: its amount is a float.
                 remade =
                         remade.withModifierAdded(
@@ -317,16 +348,17 @@ public final class DungeonRelics {
     }
 
     /** Whether {@code stack} is a Victor's Feast, by the first line of its lore. */
-    private static boolean feast(ItemStack stack) {
+    private static boolean feast(final @NotNull ItemStack stack) {
         if (!stack.is(Items.GOLDEN_CARROT)) {
             return false;
         }
-        List<Component> lines = stack.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines();
+        final List<Component> lines =
+                stack.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines();
         return !lines.isEmpty() && lines.getFirst().getString().equals(FEAST_LORE);
     }
 
     /** Whether {@code id} names one of a relic's own bonuses. */
-    private static boolean relicBonus(Identifier id) {
+    private static boolean relicBonus(final @NotNull Identifier id) {
         return id.getNamespace().equals(ProceduralDungeon.MOD_ID)
                 && id.getPath().startsWith("relic/");
     }
@@ -335,13 +367,14 @@ public final class DungeonRelics {
      * One lore line per run of adjacent effects that share an amplifier and a duration, naming each
      * effect and how long it lasts, e.g. {@code Strength I, Resistance I: 1:15}.
      */
-    private static List<Component> feastEffectLines(List<MobEffectInstance> effects) {
-        List<Component> lines = new ArrayList<>();
+    private static @NotNull List<Component> feastEffectLines(
+            final @NotNull List<MobEffectInstance> effects) {
+        final List<Component> lines = new ArrayList<>();
         for (int i = 0; i < effects.size(); ) {
-            MobEffectInstance first = effects.get(i);
-            List<String> names = new ArrayList<>();
+            final MobEffectInstance first = effects.get(i);
+            final List<String> names = new ArrayList<>();
             do {
-                MobEffectInstance effect = effects.get(i++);
+                final MobEffectInstance effect = effects.get(i++);
                 names.add(effectName(effect) + " " + roman(effect.getAmplifier() + 1));
             } while (i < effects.size()
                     && effects.get(i).getAmplifier() == first.getAmplifier()
@@ -357,10 +390,10 @@ public final class DungeonRelics {
      * from the id rather than the translation, which datagen cannot resolve, so the lore keeps its
      * words whatever language the pack is generated in.
      */
-    private static String effectName(MobEffectInstance effect) {
-        String path = effect.getEffect().unwrapKey().orElseThrow().identifier().getPath();
-        StringBuilder name = new StringBuilder();
-        for (String word : path.split("_")) {
+    private static @NotNull String effectName(final @NotNull MobEffectInstance effect) {
+        final String path = effect.getEffect().unwrapKey().orElseThrow().identifier().getPath();
+        final StringBuilder name = new StringBuilder();
+        for (final String word : path.split("_")) {
             if (!name.isEmpty()) {
                 name.append(' ');
             }
@@ -370,21 +403,23 @@ public final class DungeonRelics {
     }
 
     /** Ticks as a {@code m:ss} clock, the way a tooltip states an effect's time. */
-    private static String clock(int ticks) {
-        int seconds = ticks / 20;
-        return "%d:%02d".formatted(seconds / 60, seconds % 60);
+    private static @NotNull String clock(final int ticks) {
+        final int seconds = ticks / SharedConstants.TICKS_PER_SECOND;
+        return "%d:%02d"
+                .formatted(
+                        seconds / TimeUtil.SECONDS_PER_MINUTE,
+                        seconds % TimeUtil.SECONDS_PER_MINUTE);
     }
 
     /** An amplifier as the numeral a tooltip shows: 1 is I, 2 is II, and so on. */
-    private static String roman(int number) {
-        String[] numerals = {"I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"};
-        return number >= 1 && number <= numerals.length
-                ? numerals[number - 1]
+    private static @NotNull String roman(final int number) {
+        return number >= 1 && number <= ROMAN_NUMERALS.size()
+                ? ROMAN_NUMERALS.get(number - 1)
                 : Integer.toString(number);
     }
 
-    private static Reward phylactery() {
-        DataComponentMap components =
+    private static @NotNull Reward phylactery() {
+        final DataComponentMap components =
                 named("Phylactery", "Hold it, and death lets go of you once.", Rarity.EPIC)
                         .set(DataComponents.DEATH_PROTECTION, DeathProtection.TOTEM_OF_UNDYING)
                         .set(DataComponents.MAX_STACK_SIZE, 1)
@@ -395,22 +430,22 @@ public final class DungeonRelics {
     /**
      * One variant of the relic per affix in {@code affixes} that does not repeat a signature bonus.
      */
-    private static List<Reward> relic(
-            String id,
-            String name,
-            String lore,
-            Item item,
-            int tier,
-            int dungeonTier,
-            Map<Holder.Reference<Enchantment>, Integer> enchantmentLevels,
-            List<Bonus> bonuses,
-            List<Affix> affixes,
-            EquipmentSlotGroup slot) {
-        ItemEnchantments.Mutable enchantments =
+    private static @NotNull List<Reward> relic(
+            final @NotNull String id,
+            final @NotNull String name,
+            final @NotNull String lore,
+            final @NotNull Item item,
+            final int tier,
+            final int dungeonTier,
+            final @NotNull Map<Holder.Reference<Enchantment>, Integer> enchantmentLevels,
+            final @NotNull List<Bonus> bonuses,
+            final @NotNull List<Affix> affixes,
+            final @NotNull EquipmentSlotGroup slot) {
+        final ItemEnchantments.Mutable enchantments =
                 new ItemEnchantments.Mutable(ItemEnchantments.EMPTY);
         enchantmentLevels.forEach(enchantments::set);
 
-        DataComponentMap components =
+        final DataComponentMap components =
                 named(name, lore, Rarity.EPIC)
                         .set(
                                 DataComponents.LORE,
@@ -425,7 +460,7 @@ public final class DungeonRelics {
                         .set(DataComponents.UNBREAKABLE, Unit.INSTANCE)
                         .build();
 
-        List<Reward.AttributeBonus> signature =
+        final List<Reward.AttributeBonus> signature =
                 bonuses.stream()
                         .map(
                                 bonus ->
@@ -445,7 +480,7 @@ public final class DungeonRelics {
                                                                 .equals(affix.attribute())))
                 .map(
                         affix -> {
-                            List<Reward.AttributeBonus> all = new ArrayList<>(signature);
+                            final List<Reward.AttributeBonus> all = new ArrayList<>(signature);
                             all.add(
                                     affix.at(tier, slot)
                                             .toReward(
@@ -459,64 +494,73 @@ public final class DungeonRelics {
                 .toList();
     }
 
-    private static int lcm(int a, int b) {
+    private static int lcm(final int a, final int b) {
         int x = a;
         int y = b;
         while (y != 0) {
-            int r = x % y;
+            final int r = x % y;
             x = y;
             y = r;
         }
         return a / x * b;
     }
 
-    private static DataComponentMap.Builder named(String name, String lore, Rarity rarity) {
+    private static @NotNull DataComponentMap.Builder named(
+            final @NotNull String name, final @NotNull String lore, final @NotNull Rarity rarity) {
         return DataComponentMap.builder()
                 .set(DataComponents.ITEM_NAME, Component.literal(name))
                 .set(DataComponents.RARITY, rarity)
                 .set(DataComponents.LORE, new ItemLore(List.of(lore(lore))));
     }
 
-    private static Component lore(String text) {
+    private static @NotNull Component lore(final @NotNull String text) {
         return Component.literal(text)
                 .withStyle(style -> style.withItalic(false).withColor(ChatFormatting.GRAY));
     }
 
-    private static String attributeName(Holder<Attribute> attribute) {
+    private static @NotNull String attributeName(final @NotNull Holder<Attribute> attribute) {
         return attribute.unwrapKey().map(ResourceKey::identifier).orElseThrow().getPath();
     }
 
     private record Bonus(
-            Holder<Attribute> attribute,
+            @NotNull Holder<Attribute> attribute,
             double amount,
-            AttributeModifier.Operation operation,
-            EquipmentSlotGroup slot) {
-        Reward.AttributeBonus toReward(String path) {
+            AttributeModifier.@NotNull Operation operation,
+            @NotNull EquipmentSlotGroup slot) {
+        @NotNull
+        Reward.AttributeBonus toReward(final @NotNull String path) {
             return new Reward.AttributeBonus(
-                    ProceduralDungeon.of(path), attribute, amount, operation, slot);
+                    ProceduralDungeon.of(path),
+                    this.attribute,
+                    this.amount,
+                    this.operation,
+                    this.slot);
         }
     }
 
     /** A random relic bonus worth {@code flat + perTier * tier}. */
     private record Affix(
-            Holder<Attribute> attribute,
+            @NotNull Holder<Attribute> attribute,
             double flat,
             double perTier,
-            AttributeModifier.Operation operation) {
-        Bonus at(int tier, EquipmentSlotGroup slot) {
-            return new Bonus(attribute, flat + perTier * tier, operation, slot);
+            AttributeModifier.@NotNull Operation operation) {
+        @NotNull
+        Bonus at(final int tier, final @NotNull EquipmentSlotGroup slot) {
+            return new Bonus(this.attribute, this.flat + this.perTier * tier, this.operation, slot);
         }
     }
 
-    private static Affix add(Holder<Attribute> attribute, double perTier) {
+    private static @NotNull Affix add(
+            final @NotNull Holder<Attribute> attribute, final double perTier) {
         return new Affix(attribute, 0.0, perTier, AttributeModifier.Operation.ADD_VALUE);
     }
 
-    private static Affix scale(Holder<Attribute> attribute, double perTier) {
+    private static @NotNull Affix scale(
+            final @NotNull Holder<Attribute> attribute, final double perTier) {
         return new Affix(attribute, 0.0, perTier, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
     }
 
-    private static final List<Affix> ARMOR_AFFIXES =
+    private static final @NotNull List<Affix> ARMOR_AFFIXES =
             List.of(
                     add(Attributes.MAX_HEALTH, 1.0),
                     add(Attributes.MAX_ABSORPTION, 1.0),
@@ -538,20 +582,20 @@ public final class DungeonRelics {
                     add(Attributes.OXYGEN_BONUS, 1.0),
                     scale(Attributes.BURNING_TIME, -0.1),
                     add(Attributes.LUCK, 0.5));
-    private static final List<Affix> COMBAT_AFFIXES =
+    private static final @NotNull List<Affix> COMBAT_AFFIXES =
             List.of(
                     add(Attributes.ATTACK_DAMAGE, 0.5),
                     add(Attributes.ATTACK_SPEED, 0.1),
                     add(Attributes.ATTACK_KNOCKBACK, 0.2),
                     add(Attributes.SWEEPING_DAMAGE_RATIO, 0.1),
                     add(Attributes.ENTITY_INTERACTION_RANGE, 0.25));
-    private static final List<Affix> MINING_AFFIXES =
+    private static final @NotNull List<Affix> MINING_AFFIXES =
             List.of(
                     add(Attributes.BLOCK_INTERACTION_RANGE, 0.5),
                     add(Attributes.MINING_EFFICIENCY, 2.0),
                     scale(Attributes.BLOCK_BREAK_SPEED, 0.1),
                     add(Attributes.SUBMERGED_MINING_SPEED, 0.16));
-    private static final List<Affix> MOBILITY_AFFIXES =
+    private static final @NotNull List<Affix> MOBILITY_AFFIXES =
             List.of(
                     scale(Attributes.MOVEMENT_SPEED, 0.02),
                     scale(Attributes.SNEAKING_SPEED, 0.1),

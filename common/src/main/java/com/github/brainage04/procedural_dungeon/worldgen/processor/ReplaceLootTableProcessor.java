@@ -12,9 +12,11 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
-public class ReplaceLootTableProcessor implements StructureProcessor {
-    public static final MapCodec<ReplaceLootTableProcessor> CODEC =
+public final class ReplaceLootTableProcessor implements StructureProcessor {
+    public static final @NotNull MapCodec<ReplaceLootTableProcessor> CODEC =
             RecordCodecBuilder.mapCodec(
                     instance ->
                             instance.group(
@@ -23,43 +25,43 @@ public class ReplaceLootTableProcessor implements StructureProcessor {
                                                     .forGetter(processor -> processor.replacements))
                                     .apply(instance, ReplaceLootTableProcessor::new));
 
-    private final Map<Identifier, Identifier> replacements;
+    private final @NotNull Map<Identifier, Identifier> replacements;
 
-    public ReplaceLootTableProcessor(Map<Identifier, Identifier> replacements) {
+    public ReplaceLootTableProcessor(final @NotNull Map<Identifier, Identifier> replacements) {
         this.replacements = replacements;
     }
 
     @Override
-    public StructureTemplate.StructureBlockInfo processBlock(
-            LevelReader world,
-            BlockPos pos,
-            BlockPos pivot,
-            BlockPos originalBlockPos,
-            StructureTemplate.StructureBlockInfo currentBlockInfo,
-            StructurePlaceSettings data) {
-        long start = DungeonGenerationProfiler.start();
+    public StructureTemplate.@Nullable StructureBlockInfo processBlock(
+            final @NotNull LevelReader world,
+            final @NotNull BlockPos pos,
+            final @NotNull BlockPos pivot,
+            final @NotNull BlockPos originalBlockPos,
+            final StructureTemplate.@NotNull StructureBlockInfo currentBlockInfo,
+            final @NotNull StructurePlaceSettings data) {
+        final long start = DungeonGenerationProfiler.start();
         try {
-            CompoundTag nbt = currentBlockInfo.nbt();
+            final CompoundTag nbt = currentBlockInfo.nbt();
             if (nbt == null) {
                 return currentBlockInfo;
             }
 
-            String oldLootTable = nbt.getString("LootTable").orElse(null);
+            final String oldLootTable = nbt.getString("LootTable").orElse(null);
             if (oldLootTable == null) {
                 return currentBlockInfo;
             }
 
-            Identifier oldId = Identifier.tryParse(oldLootTable);
+            final Identifier oldId = Identifier.tryParse(oldLootTable);
             if (oldId == null) {
                 return currentBlockInfo;
             }
 
-            Identifier newId = replacements.get(oldId);
+            final Identifier newId = this.replacements.get(oldId);
             if (newId == null) {
                 return currentBlockInfo;
             }
 
-            CompoundTag copy = nbt.copy();
+            final CompoundTag copy = nbt.copy();
             copy.putString("LootTable", newId.toString());
             copy.putLong("LootTableSeed", data.getRandom(currentBlockInfo.pos()).nextLong());
             return new StructureTemplate.StructureBlockInfo(
@@ -73,7 +75,7 @@ public class ReplaceLootTableProcessor implements StructureProcessor {
     }
 
     @Override
-    public MapCodec<? extends StructureProcessor> codec() {
+    public @NotNull MapCodec<? extends StructureProcessor> codec() {
         return CODEC;
     }
 }

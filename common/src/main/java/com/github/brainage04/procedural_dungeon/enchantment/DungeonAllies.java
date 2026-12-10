@@ -3,7 +3,8 @@ package com.github.brainage04.procedural_dungeon.enchantment;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Who a dungeon enchantment's area effects leave alone: the wielder, anyone the wielder is allied
@@ -16,11 +17,11 @@ public final class DungeonAllies {
      * synchronously, so a thread-local set around the effect is visible to {@code ServerExplosion}
      * while it picks its victims.
      */
-    private static final ThreadLocal<LivingEntity> BLAST_OWNER = new ThreadLocal<>();
+    private static final @NotNull ThreadLocal<LivingEntity> BLAST_OWNER = new ThreadLocal<>();
 
     private DungeonAllies() {}
 
-    public static boolean spares(LivingEntity owner, Entity target) {
+    public static boolean spares(final @NotNull LivingEntity owner, final @NotNull Entity target) {
         if (target == owner || target.isAlliedTo(owner) || owner.isAlliedTo(target)) {
             return true;
         }
@@ -29,7 +30,7 @@ public final class DungeonAllies {
                 && !attacker.canHarmPlayer(victim);
     }
 
-    public static void beginBlast(@Nullable LivingEntity owner) {
+    public static void beginBlast(final @Nullable LivingEntity owner) {
         BLAST_OWNER.set(owner);
     }
 
@@ -37,8 +38,8 @@ public final class DungeonAllies {
         BLAST_OWNER.remove();
     }
 
-    public static boolean sparedByCurrentBlast(Entity target) {
-        LivingEntity owner = BLAST_OWNER.get();
+    public static boolean sparedByCurrentBlast(final @NotNull Entity target) {
+        final LivingEntity owner = BLAST_OWNER.get();
         return owner != null && spares(owner, target);
     }
 }

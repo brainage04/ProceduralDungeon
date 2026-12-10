@@ -19,6 +19,7 @@ import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.item.equipment.Equippable;
+import org.jetbrains.annotations.NotNull;
 
 /**
  * Relic Essence: the attribute bonuses of a relic (or of an item an essence was applied to), ground
@@ -29,19 +30,19 @@ import net.minecraft.world.item.equipment.Equippable;
  * <p>An essence is a vanilla echo shard: its bonuses live in custom data so they never apply while
  * it is carried, and its lore lists them for vanilla clients.
  */
-public final class RelicEssence {
+public enum RelicEssence {
+    ;
+
     public static final int APPLY_COST = 10;
-    private static final String TAG = ProceduralDungeon.MOD_ID + "_essence";
+    private static final @NotNull String TAG = ProceduralDungeon.MOD_ID + "_essence";
 
-    private RelicEssence() {}
-
-    public enum Kind {
+    public enum EnumKind {
         ARMOR("Apply to any armour piece on an anvil"),
         HELD("Apply to any weapon or tool on an anvil");
 
-        private final String hint;
+        private final @NotNull String hint;
 
-        Kind(String hint) {
+        EnumKind(final @NotNull String hint) {
             this.hint = hint;
         }
     }
@@ -50,7 +51,8 @@ public final class RelicEssence {
      * The dungeon bonuses on {@code stack}: modifiers in the mod's namespace, which only relics and
      * essences add.
      */
-    public static List<ItemAttributeModifiers.Entry> bonuses(ItemStack stack) {
+    public static @NotNull List<ItemAttributeModifiers.Entry> bonuses(
+            final @NotNull ItemStack stack) {
         return stack
                 .getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY)
                 .modifiers()
@@ -64,11 +66,11 @@ public final class RelicEssence {
                 .toList();
     }
 
-    public static boolean hasBonuses(ItemStack stack) {
+    public static boolean hasBonuses(final @NotNull ItemStack stack) {
         return !bonuses(stack).isEmpty();
     }
 
-    public static boolean isEssence(ItemStack stack) {
+    public static boolean isEssence(final @NotNull ItemStack stack) {
         return stack.is(Items.ECHO_SHARD)
                 && stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY)
                         .copyTag()
@@ -76,31 +78,31 @@ public final class RelicEssence {
     }
 
     /** An essence holding {@code source}'s bonuses. */
-    public static ItemStack extract(ItemStack source) {
-        List<ItemAttributeModifiers.Entry> bonuses = bonuses(source);
-        Kind kind =
+    public static @NotNull ItemStack extract(final @NotNull ItemStack source) {
+        final List<ItemAttributeModifiers.Entry> bonuses = bonuses(source);
+        final EnumKind kind =
                 bonuses.stream().allMatch(entry -> isArmorGroup(entry.slot()))
-                        ? Kind.ARMOR
-                        : Kind.HELD;
+                        ? EnumKind.ARMOR
+                        : EnumKind.HELD;
 
-        CompoundTag essence = new CompoundTag();
+        final CompoundTag essence = new CompoundTag();
         essence.putString("kind", kind.name());
         essence.put(
                 "bonuses",
                 ItemAttributeModifiers.CODEC
                         .encodeStart(NbtOps.INSTANCE, new ItemAttributeModifiers(bonuses))
                         .getOrThrow());
-        CompoundTag data = new CompoundTag();
+        final CompoundTag data = new CompoundTag();
         data.put(TAG, essence);
 
-        List<Component> lore = new ArrayList<>();
+        final List<Component> lore = new ArrayList<>();
         lore.add(
                 Component.literal(kind.hint)
                         .withStyle(
                                 style -> style.withItalic(false).withColor(ChatFormatting.GRAY)));
         bonuses.forEach(entry -> lore.add(describe(entry)));
 
-        ItemStack stack = new ItemStack(Items.ECHO_SHARD);
+        final ItemStack stack = new ItemStack(Items.ECHO_SHARD);
         stack.set(DataComponents.ITEM_NAME, Component.literal("Relic Essence"));
         stack.set(DataComponents.RARITY, Rarity.EPIC);
         stack.set(DataComponents.MAX_STACK_SIZE, 1);
@@ -111,9 +113,9 @@ public final class RelicEssence {
     }
 
     /** {@code source} without its dungeon bonuses; its base stats stay. */
-    public static ItemStack strip(ItemStack source) {
-        ItemStack stripped = source.copy();
-        List<ItemAttributeModifiers.Entry> kept =
+    public static @NotNull ItemStack strip(final @NotNull ItemStack source) {
+        final ItemStack stripped = source.copy();
+        final List<ItemAttributeModifiers.Entry> kept =
                 source
                         .getOrDefault(
                                 DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY)
@@ -134,18 +136,19 @@ public final class RelicEssence {
      * {@code target} with {@code essence}'s bonuses added for the slot it is worn or held in, or
      * empty when the essence does not fit it.
      */
-    public static Optional<ItemStack> applyTo(ItemStack target, ItemStack essence) {
+    public static @NotNull Optional<ItemStack> applyTo(
+            final @NotNull ItemStack target, final @NotNull ItemStack essence) {
         if (!isEssence(essence) || target.getCount() != 1 || isEssence(target)) {
             return Optional.empty();
         }
-        CompoundTag data =
+        final CompoundTag data =
                 essence.get(DataComponents.CUSTOM_DATA).copyTag().getCompoundOrEmpty(TAG);
-        Kind kind = Kind.valueOf(data.getStringOr("kind", Kind.HELD.name()));
-        Optional<EquipmentSlotGroup> slot = targetSlot(target, kind);
+        final EnumKind kind = EnumKind.valueOf(data.getStringOr("kind", EnumKind.HELD.name()));
+        final Optional<EquipmentSlotGroup> slot = targetSlot(target, kind);
         if (slot.isEmpty()) {
             return Optional.empty();
         }
-        List<ItemAttributeModifiers.Entry> bonuses =
+        final List<ItemAttributeModifiers.Entry> bonuses =
                 data.get("bonuses") == null
                         ? List.of()
                         : ItemAttributeModifiers.CODEC
@@ -156,7 +159,7 @@ public final class RelicEssence {
         ItemAttributeModifiers modifiers =
                 target.getOrDefault(
                         DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
-        int applied =
+        final int applied =
                 (int)
                         modifiers.modifiers().stream()
                                 .filter(
@@ -173,12 +176,13 @@ public final class RelicEssence {
                                                         .startsWith("essence/"))
                                 .count();
         for (int i = 0; i < bonuses.size(); i++) {
-            ItemAttributeModifiers.Entry bonus = bonuses.get(i);
-            String attribute = bonus.attribute().unwrapKey().orElseThrow().identifier().getPath();
+            final ItemAttributeModifiers.Entry bonus = bonuses.get(i);
+            final String attribute =
+                    bonus.attribute().unwrapKey().orElseThrow().identifier().getPath();
             // Ids are unique per slot and per bonus already applied, so bonuses on two worn items,
             // or several essences
             // on one item, never collide.
-            AttributeModifier modifier =
+            final AttributeModifier modifier =
                     new AttributeModifier(
                             ProceduralDungeon.of(
                                     "essence/%s/%d_%s"
@@ -190,14 +194,15 @@ public final class RelicEssence {
                             bonus.modifier().operation());
             modifiers = modifiers.withModifierAdded(bonus.attribute(), modifier, slot.get());
         }
-        ItemStack result = target.copy();
+        final ItemStack result = target.copy();
         result.set(DataComponents.ATTRIBUTE_MODIFIERS, modifiers);
         return Optional.of(result);
     }
 
-    private static Optional<EquipmentSlotGroup> targetSlot(ItemStack target, Kind kind) {
-        Equippable equippable = target.get(DataComponents.EQUIPPABLE);
-        boolean armor =
+    private static @NotNull Optional<EquipmentSlotGroup> targetSlot(
+            final @NotNull ItemStack target, final @NotNull EnumKind kind) {
+        final Equippable equippable = target.get(DataComponents.EQUIPPABLE);
+        final boolean armor =
                 equippable != null
                         && equippable.slot().getType() == EquipmentSlot.Type.HUMANOID_ARMOR;
         return switch (kind) {
@@ -212,7 +217,7 @@ public final class RelicEssence {
         };
     }
 
-    private static boolean isArmorGroup(EquipmentSlotGroup group) {
+    private static boolean isArmorGroup(final @NotNull EquipmentSlotGroup group) {
         return group == EquipmentSlotGroup.HEAD
                 || group == EquipmentSlotGroup.CHEST
                 || group == EquipmentSlotGroup.LEGS
@@ -220,14 +225,14 @@ public final class RelicEssence {
                 || group == EquipmentSlotGroup.ARMOR;
     }
 
-    private static Component describe(ItemAttributeModifiers.Entry entry) {
-        AttributeModifier modifier = entry.modifier();
-        double amount = modifier.amount();
-        double shown =
+    private static @NotNull Component describe(final @NotNull ItemAttributeModifiers.Entry entry) {
+        final AttributeModifier modifier = entry.modifier();
+        final double amount = modifier.amount();
+        final double shown =
                 modifier.operation() == AttributeModifier.Operation.ADD_VALUE
                         ? amount
                         : amount * 100.0;
-        String key =
+        final String key =
                 "attribute.modifier.%s.%d"
                         .formatted(amount >= 0 ? "plus" : "take", modifier.operation().id());
         return Component.translatable(

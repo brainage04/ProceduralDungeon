@@ -14,9 +14,11 @@ import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
-public class LootTableAndBlockEntityProcessor implements StructureProcessor {
-    public static final MapCodec<LootTableAndBlockEntityProcessor> CODEC =
+public final class LootTableAndBlockEntityProcessor implements StructureProcessor {
+    public static final @NotNull MapCodec<LootTableAndBlockEntityProcessor> CODEC =
             RecordCodecBuilder.mapCodec(
                     instance ->
                             instance.group(
@@ -28,10 +30,11 @@ public class LootTableAndBlockEntityProcessor implements StructureProcessor {
                                                                             .lootTableReplacements))
                                     .apply(instance, LootTableAndBlockEntityProcessor::new));
 
-    private final Map<Identifier, Identifier> lootTableReplacements;
-    private final Map<String, String> lootTableReplacementStrings;
+    private final @NotNull Map<Identifier, Identifier> lootTableReplacements;
+    private final @NotNull Map<String, String> lootTableReplacementStrings;
 
-    public LootTableAndBlockEntityProcessor(Map<Identifier, Identifier> lootTableReplacements) {
+    public LootTableAndBlockEntityProcessor(
+            final @NotNull Map<Identifier, Identifier> lootTableReplacements) {
         this.lootTableReplacements = lootTableReplacements;
         this.lootTableReplacementStrings =
                 lootTableReplacements.entrySet().stream()
@@ -42,16 +45,16 @@ public class LootTableAndBlockEntityProcessor implements StructureProcessor {
     }
 
     @Override
-    public StructureTemplate.StructureBlockInfo processBlock(
-            LevelReader world,
-            BlockPos pos,
-            BlockPos pivot,
-            BlockPos originalBlockPos,
-            StructureTemplate.StructureBlockInfo currentBlockInfo,
-            StructurePlaceSettings data) {
-        long start = DungeonGenerationProfiler.start();
+    public StructureTemplate.@Nullable StructureBlockInfo processBlock(
+            final @NotNull LevelReader world,
+            final @NotNull BlockPos pos,
+            final @NotNull BlockPos pivot,
+            final @NotNull BlockPos originalBlockPos,
+            final StructureTemplate.@NotNull StructureBlockInfo currentBlockInfo,
+            final @NotNull StructurePlaceSettings data) {
+        final long start = DungeonGenerationProfiler.start();
         try {
-            CompoundTag nbt = currentBlockInfo.nbt();
+            final CompoundTag nbt = currentBlockInfo.nbt();
             if (nbt == null) {
                 return currentBlockInfo;
             }
@@ -61,17 +64,17 @@ public class LootTableAndBlockEntityProcessor implements StructureProcessor {
                         currentBlockInfo.pos(), currentBlockInfo.state(), null);
             }
 
-            String oldLootTable = nbt.getString("LootTable").orElse(null);
+            final String oldLootTable = nbt.getString("LootTable").orElse(null);
             if (oldLootTable == null) {
                 return currentBlockInfo;
             }
 
-            String newLootTable = lootTableReplacementStrings.get(oldLootTable);
+            final String newLootTable = this.lootTableReplacementStrings.get(oldLootTable);
             if (newLootTable == null) {
                 return currentBlockInfo;
             }
 
-            CompoundTag copy = nbt.copy();
+            final CompoundTag copy = nbt.copy();
             copy.putString("LootTable", newLootTable);
             copy.putLong("LootTableSeed", data.getRandom(currentBlockInfo.pos()).nextLong());
             return new StructureTemplate.StructureBlockInfo(
@@ -86,7 +89,7 @@ public class LootTableAndBlockEntityProcessor implements StructureProcessor {
     }
 
     @Override
-    public MapCodec<? extends StructureProcessor> codec() {
+    public @NotNull MapCodec<? extends StructureProcessor> codec() {
         return CODEC;
     }
 }

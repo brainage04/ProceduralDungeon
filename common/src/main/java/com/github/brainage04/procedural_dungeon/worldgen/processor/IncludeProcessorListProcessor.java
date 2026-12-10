@@ -16,9 +16,11 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlac
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorList;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
-public class IncludeProcessorListProcessor implements StructureProcessor {
-    public static final MapCodec<IncludeProcessorListProcessor> CODEC =
+public final class IncludeProcessorListProcessor implements StructureProcessor {
+    public static final @NotNull MapCodec<IncludeProcessorListProcessor> CODEC =
             RecordCodecBuilder.mapCodec(
                     instance ->
                             instance.group(
@@ -29,23 +31,24 @@ public class IncludeProcessorListProcessor implements StructureProcessor {
                                                             processor -> processor.processorLists))
                                     .apply(instance, IncludeProcessorListProcessor::new));
 
-    private final List<ResourceKey<StructureProcessorList>> processorLists;
-    private volatile List<StructureProcessor> cachedProcessors;
+    private final @NotNull List<ResourceKey<StructureProcessorList>> processorLists;
+    private volatile @Nullable List<StructureProcessor> cachedProcessors;
 
-    public IncludeProcessorListProcessor(List<ResourceKey<StructureProcessorList>> processorLists) {
+    public IncludeProcessorListProcessor(
+            final @NotNull List<ResourceKey<StructureProcessorList>> processorLists) {
         this.processorLists = List.copyOf(processorLists);
     }
 
     @Override
-    public StructureTemplate.StructureBlockInfo processBlock(
-            LevelReader world,
-            BlockPos pos,
-            BlockPos pivot,
-            BlockPos originalBlockPos,
-            StructureTemplate.StructureBlockInfo currentBlockInfo,
-            StructurePlaceSettings data) {
+    public StructureTemplate.@Nullable StructureBlockInfo processBlock(
+            final @NotNull LevelReader world,
+            final @NotNull BlockPos pos,
+            final @NotNull BlockPos pivot,
+            final @NotNull BlockPos originalBlockPos,
+            final StructureTemplate.@NotNull StructureBlockInfo currentBlockInfo,
+            final @NotNull StructurePlaceSettings data) {
         StructureTemplate.StructureBlockInfo result = currentBlockInfo;
-        for (StructureProcessor processor : resolveProcessors(world)) {
+        for (final StructureProcessor processor : this.resolveProcessors(world)) {
             if (result == null) {
                 return null;
             }
@@ -55,15 +58,15 @@ public class IncludeProcessorListProcessor implements StructureProcessor {
     }
 
     @Override
-    public List<StructureTemplate.StructureBlockInfo> finalizeProcessing(
-            ServerLevelAccessor world,
-            BlockPos pos,
-            BlockPos pivot,
-            List<StructureTemplate.StructureBlockInfo> originalBlockInfos,
-            List<StructureTemplate.StructureBlockInfo> processedBlockInfos,
-            StructurePlaceSettings data) {
+    public @NotNull List<StructureTemplate.StructureBlockInfo> finalizeProcessing(
+            final @NotNull ServerLevelAccessor world,
+            final @NotNull BlockPos pos,
+            final @NotNull BlockPos pivot,
+            final @NotNull List<StructureTemplate.StructureBlockInfo> originalBlockInfos,
+            final @NotNull List<StructureTemplate.StructureBlockInfo> processedBlockInfos,
+            final @NotNull StructurePlaceSettings data) {
         List<StructureTemplate.StructureBlockInfo> result = processedBlockInfos;
-        for (StructureProcessor processor : resolveProcessors(world)) {
+        for (final StructureProcessor processor : this.resolveProcessors(world)) {
             result =
                     processor.finalizeProcessing(
                             world, pos, pivot, originalBlockInfos, result, data);
@@ -71,26 +74,27 @@ public class IncludeProcessorListProcessor implements StructureProcessor {
         return result;
     }
 
-    private List<StructureProcessor> resolveProcessors(LevelReader world) {
-        List<StructureProcessor> processors = cachedProcessors;
+    private @NotNull List<StructureProcessor> resolveProcessors(final @NotNull LevelReader world) {
+        List<StructureProcessor> processors = this.cachedProcessors;
         if (processors == null) {
-            var registry = world.registryAccess().lookupOrThrow(Registries.PROCESSOR_LIST);
-            List<StructureProcessor> resolved = new ArrayList<>();
-            Deque<ResourceKey<StructureProcessorList>> stack = new ArrayDeque<>();
-            for (ResourceKey<StructureProcessorList> key : processorLists) {
+            final Registry<StructureProcessorList> registry =
+                    world.registryAccess().lookupOrThrow(Registries.PROCESSOR_LIST);
+            final List<StructureProcessor> resolved = new ArrayList<>();
+            final Deque<ResourceKey<StructureProcessorList>> stack = new ArrayDeque<>();
+            for (final ResourceKey<StructureProcessorList> key : this.processorLists) {
                 flatten(registry, key, stack, resolved);
             }
             processors = List.copyOf(resolved);
-            cachedProcessors = processors;
+            this.cachedProcessors = processors;
         }
         return processors;
     }
 
     private static void flatten(
-            Registry<StructureProcessorList> registry,
-            ResourceKey<StructureProcessorList> processorList,
-            Deque<ResourceKey<StructureProcessorList>> stack,
-            List<StructureProcessor> output) {
+            final @NotNull Registry<StructureProcessorList> registry,
+            final @NotNull ResourceKey<StructureProcessorList> processorList,
+            final @NotNull Deque<ResourceKey<StructureProcessorList>> stack,
+            final @NotNull List<StructureProcessor> output) {
         if (stack.contains(processorList)) {
             throw new IllegalStateException(
                     "Recursive processor list include: " + stack + " -> " + processorList);
@@ -98,9 +102,11 @@ public class IncludeProcessorListProcessor implements StructureProcessor {
 
         stack.push(processorList);
         try {
-            for (StructureProcessor processor : registry.getValueOrThrow(processorList).list()) {
+            for (final StructureProcessor processor :
+                    registry.getValueOrThrow(processorList).list()) {
                 if (processor instanceof IncludeProcessorListProcessor include) {
-                    for (ResourceKey<StructureProcessorList> nestedKey : include.processorLists) {
+                    for (final ResourceKey<StructureProcessorList> nestedKey :
+                            include.processorLists) {
                         flatten(registry, nestedKey, stack, output);
                     }
                 } else {
@@ -113,7 +119,7 @@ public class IncludeProcessorListProcessor implements StructureProcessor {
     }
 
     @Override
-    public MapCodec<? extends StructureProcessor> codec() {
+    public @NotNull MapCodec<? extends StructureProcessor> codec() {
         return CODEC;
     }
 }

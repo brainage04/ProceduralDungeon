@@ -24,11 +24,13 @@ import net.minecraft.world.level.block.state.properties.WallSide;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
-public class ThemeShapeReplacementProcessor implements StructureProcessor {
-    private static final Map<Block, Shape> INPUT_SHAPES = inputShapes();
+public final class ThemeShapeReplacementProcessor implements StructureProcessor {
+    private static final @NotNull Map<Block, EnumShape> INPUT_SHAPES = inputShapes();
 
-    public static final MapCodec<ThemeShapeReplacementProcessor> CODEC =
+    public static final @NotNull MapCodec<ThemeShapeReplacementProcessor> CODEC =
             RecordCodecBuilder.mapCodec(
                     instance ->
                             instance.group(
@@ -46,20 +48,20 @@ public class ThemeShapeReplacementProcessor implements StructureProcessor {
                                                     .forGetter(processor -> processor.wall))
                                     .apply(instance, ThemeShapeReplacementProcessor::new));
 
-    private final Identifier fallback;
-    private final Optional<Identifier> stairs;
-    private final Optional<Identifier> slab;
-    private final Optional<Identifier> wall;
-    private final BlockState fallbackState;
-    private final BlockState stairsState;
-    private final BlockState slabState;
-    private final BlockState wallState;
+    private final @NotNull Identifier fallback;
+    private final @NotNull Optional<Identifier> stairs;
+    private final @NotNull Optional<Identifier> slab;
+    private final @NotNull Optional<Identifier> wall;
+    private final @NotNull BlockState fallbackState;
+    private final @Nullable BlockState stairsState;
+    private final @Nullable BlockState slabState;
+    private final @Nullable BlockState wallState;
 
     public ThemeShapeReplacementProcessor(
-            Identifier fallback,
-            Optional<Identifier> stairs,
-            Optional<Identifier> slab,
-            Optional<Identifier> wall) {
+            final @NotNull Identifier fallback,
+            final @NotNull Optional<Identifier> stairs,
+            final @NotNull Optional<Identifier> slab,
+            final @NotNull Optional<Identifier> wall) {
         this.fallback = fallback;
         this.stairs = stairs;
         this.slab = slab;
@@ -71,26 +73,26 @@ public class ThemeShapeReplacementProcessor implements StructureProcessor {
     }
 
     @Override
-    public StructureTemplate.StructureBlockInfo processBlock(
-            LevelReader world,
-            BlockPos pos,
-            BlockPos pivot,
-            BlockPos originalBlockPos,
-            StructureTemplate.StructureBlockInfo currentBlockInfo,
-            StructurePlaceSettings data) {
-        long start = DungeonGenerationProfiler.start();
+    public StructureTemplate.@Nullable StructureBlockInfo processBlock(
+            final @NotNull LevelReader world,
+            final @NotNull BlockPos pos,
+            final @NotNull BlockPos pivot,
+            final @NotNull BlockPos originalBlockPos,
+            final StructureTemplate.@NotNull StructureBlockInfo currentBlockInfo,
+            final @NotNull StructurePlaceSettings data) {
+        final long start = DungeonGenerationProfiler.start();
         try {
-            BlockState state = currentBlockInfo.state();
-            Shape shape = INPUT_SHAPES.get(state.getBlock());
+            final BlockState state = currentBlockInfo.state();
+            final EnumShape shape = INPUT_SHAPES.get(state.getBlock());
             if (shape == null) {
                 return currentBlockInfo;
             }
 
-            BlockState replacement =
+            final BlockState replacement =
                     switch (shape) {
-                        case STAIR -> replaceStairs(state);
-                        case SLAB -> replaceSlab(state);
-                        case WALL -> replaceWall(state);
+                        case STAIR -> this.replaceStairs(state);
+                        case SLAB -> this.replaceSlab(state);
+                        case WALL -> this.replaceWall(state);
                     };
 
             return new StructureTemplate.StructureBlockInfo(
@@ -103,68 +105,79 @@ public class ThemeShapeReplacementProcessor implements StructureProcessor {
         }
     }
 
-    private BlockState replaceStairs(BlockState input) {
-        return stairsState == null ? fallbackState : copyStairProperties(input, stairsState);
+    private @NotNull BlockState replaceStairs(final @NotNull BlockState input) {
+        return this.stairsState == null
+                ? this.fallbackState
+                : copyStairProperties(input, this.stairsState);
     }
 
-    private BlockState replaceSlab(BlockState input) {
-        return slabState == null ? fallbackState : copySlabProperties(input, slabState);
+    private @NotNull BlockState replaceSlab(final @NotNull BlockState input) {
+        return this.slabState == null
+                ? this.fallbackState
+                : copySlabProperties(input, this.slabState);
     }
 
-    private BlockState replaceWall(BlockState input) {
-        return wallState == null ? fallbackState : copyWallProperties(input, wallState);
+    private @NotNull BlockState replaceWall(final @NotNull BlockState input) {
+        return this.wallState == null
+                ? this.fallbackState
+                : copyWallProperties(input, this.wallState);
     }
 
-    private static Map<Block, Shape> inputShapes() {
-        IdentityHashMap<Block, Shape> shapes = new IdentityHashMap<>();
-        shapes.put(Blocks.COBBLESTONE_STAIRS, Shape.STAIR);
-        shapes.put(Blocks.STONE_BRICK_STAIRS, Shape.STAIR);
-        shapes.put(Blocks.MOSSY_STONE_BRICK_STAIRS, Shape.STAIR);
-        shapes.put(Blocks.COBBLESTONE_SLAB, Shape.SLAB);
-        shapes.put(Blocks.STONE_SLAB, Shape.SLAB);
-        shapes.put(Blocks.STONE_BRICK_SLAB, Shape.SLAB);
-        shapes.put(Blocks.MOSSY_STONE_BRICK_SLAB, Shape.SLAB);
-        shapes.put(Blocks.COBBLESTONE_WALL, Shape.WALL);
-        shapes.put(Blocks.MOSSY_STONE_BRICK_WALL, Shape.WALL);
+    private static @NotNull Map<Block, EnumShape> inputShapes() {
+        final IdentityHashMap<Block, EnumShape> shapes = new IdentityHashMap<>();
+        shapes.put(Blocks.COBBLESTONE_STAIRS, EnumShape.STAIR);
+        shapes.put(Blocks.STONE_BRICK_STAIRS, EnumShape.STAIR);
+        shapes.put(Blocks.MOSSY_STONE_BRICK_STAIRS, EnumShape.STAIR);
+        shapes.put(Blocks.COBBLESTONE_SLAB, EnumShape.SLAB);
+        shapes.put(Blocks.STONE_SLAB, EnumShape.SLAB);
+        shapes.put(Blocks.STONE_BRICK_SLAB, EnumShape.SLAB);
+        shapes.put(Blocks.MOSSY_STONE_BRICK_SLAB, EnumShape.SLAB);
+        shapes.put(Blocks.COBBLESTONE_WALL, EnumShape.WALL);
+        shapes.put(Blocks.MOSSY_STONE_BRICK_WALL, EnumShape.WALL);
         return Collections.unmodifiableMap(shapes);
     }
 
-    private static BlockState defaultState(Identifier id) {
+    private static @NotNull BlockState defaultState(final @NotNull Identifier id) {
         return block(id).defaultBlockState();
     }
 
-    private static Block block(Identifier id) {
+    private static @NotNull Block block(final @NotNull Identifier id) {
         if (!BuiltInRegistries.BLOCK.containsKey(id)) {
             throw new IllegalArgumentException("Unknown theme shape replacement block: " + id);
         }
         return BuiltInRegistries.BLOCK.getValue(id);
     }
 
-    private static BlockState copyStairProperties(BlockState input, BlockState output) {
-        output = copyProperty(input, output, StairBlock.FACING);
-        output = copyProperty(input, output, StairBlock.HALF);
-        output = copyProperty(input, output, StairBlock.SHAPE);
-        return copyProperty(input, output, StairBlock.WATERLOGGED);
+    private static @NotNull BlockState copyStairProperties(
+            final @NotNull BlockState input, final @NotNull BlockState output) {
+        BlockState result = copyProperty(input, output, StairBlock.FACING);
+        result = copyProperty(input, result, StairBlock.HALF);
+        result = copyProperty(input, result, StairBlock.SHAPE);
+        return copyProperty(input, result, StairBlock.WATERLOGGED);
     }
 
-    private static BlockState copySlabProperties(BlockState input, BlockState output) {
-        output = copyProperty(input, output, SlabBlock.TYPE);
-        return copyProperty(input, output, SlabBlock.WATERLOGGED);
+    private static @NotNull BlockState copySlabProperties(
+            final @NotNull BlockState input, final @NotNull BlockState output) {
+        final BlockState result = copyProperty(input, output, SlabBlock.TYPE);
+        return copyProperty(input, result, SlabBlock.WATERLOGGED);
     }
 
-    private static BlockState copyWallProperties(BlockState input, BlockState output) {
-        output = copyWallSide(input, output, Direction.NORTH);
-        output = copyWallSide(input, output, Direction.EAST);
-        output = copyWallSide(input, output, Direction.SOUTH);
-        output = copyWallSide(input, output, Direction.WEST);
-        output = copyProperty(input, output, WallBlock.UP);
-        output = copyProperty(input, output, WallBlock.WATERLOGGED);
-        return copyProperty(input, output, CrossCollisionBlock.WATERLOGGED);
+    private static @NotNull BlockState copyWallProperties(
+            final @NotNull BlockState input, final @NotNull BlockState output) {
+        BlockState result = copyWallSide(input, output, Direction.NORTH);
+        result = copyWallSide(input, result, Direction.EAST);
+        result = copyWallSide(input, result, Direction.SOUTH);
+        result = copyWallSide(input, result, Direction.WEST);
+        result = copyProperty(input, result, WallBlock.UP);
+        result = copyProperty(input, result, WallBlock.WATERLOGGED);
+        return copyProperty(input, result, CrossCollisionBlock.WATERLOGGED);
     }
 
-    private static BlockState copyWallSide(
-            BlockState input, BlockState output, Direction direction) {
-        WallSide side = input.getValue(WallBlock.PROPERTY_BY_DIRECTION.get(direction));
+    private static @NotNull BlockState copyWallSide(
+            final @NotNull BlockState input,
+            final @NotNull BlockState output,
+            final @NotNull Direction direction) {
+        final WallSide side = input.getValue(WallBlock.PROPERTY_BY_DIRECTION.get(direction));
 
         if (output.hasProperty(WallBlock.PROPERTY_BY_DIRECTION.get(direction))) {
             return output.setValue(WallBlock.PROPERTY_BY_DIRECTION.get(direction), side);
@@ -179,8 +192,10 @@ public class ThemeShapeReplacementProcessor implements StructureProcessor {
         return output;
     }
 
-    private static <T extends Comparable<T>> BlockState copyProperty(
-            BlockState input, BlockState output, Property<T> property) {
+    private static <T extends Comparable<T>> @NotNull BlockState copyProperty(
+            final @NotNull BlockState input,
+            final @NotNull BlockState output,
+            final @NotNull Property<T> property) {
         if (input.hasProperty(property) && output.hasProperty(property)) {
             return output.setValue(property, input.getValue(property));
         }
@@ -189,11 +204,11 @@ public class ThemeShapeReplacementProcessor implements StructureProcessor {
     }
 
     @Override
-    public MapCodec<? extends StructureProcessor> codec() {
+    public @NotNull MapCodec<? extends StructureProcessor> codec() {
         return CODEC;
     }
 
-    private enum Shape {
+    private enum EnumShape {
         STAIR,
         SLAB,
         WALL

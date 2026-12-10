@@ -3,12 +3,13 @@ package com.github.brainage04.procedural_dungeon.worldgen.processor;
 import com.mojang.serialization.MapCodec;
 import java.util.function.BiConsumer;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor;
+import org.jetbrains.annotations.NotNull;
 
-public final class ModStructureProcessorTypes {
-    private ModStructureProcessorTypes() {}
+public enum ModStructureProcessorTypes {
+    ;
 
     public static void registerAll(
-            BiConsumer<String, MapCodec<? extends StructureProcessor>> registrar) {
+            final @NotNull BiConsumer<String, MapCodec<? extends StructureProcessor>> registrar) {
         registrar.accept("replace_jigsaw_pools", ReplaceJigsawPoolProcessor.CODEC);
         registrar.accept("replace_loot_tables", ReplaceLootTableProcessor.CODEC);
         registrar.accept("strip_invalid_block_entity", StripInvalidBlockEntityProcessor.CODEC);

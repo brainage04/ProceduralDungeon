@@ -8,6 +8,7 @@ import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.Item;
+import org.jetbrains.annotations.NotNull;
 
 /**
  * An {@code item} carrying the {@code components} that make it a dungeon reward, drawn with {@code
@@ -15,15 +16,18 @@ import net.minecraft.world.item.Item;
  * when the loot is rolled.
  */
 public record Reward(
-        Item item, DataComponentMap components, List<AttributeBonus> bonuses, int weight) {
-    public Reward(Item item, DataComponentMap components) {
+        @NotNull Item item,
+        @NotNull DataComponentMap components,
+        @NotNull List<AttributeBonus> bonuses,
+        int weight) {
+    public Reward(final @NotNull Item item, final @NotNull DataComponentMap components) {
         this(item, components, List.of(), 1);
     }
 
     public record AttributeBonus(
-            Identifier id,
-            Holder<Attribute> attribute,
+            @NotNull Identifier id,
+            @NotNull Holder<Attribute> attribute,
             double amount,
-            AttributeModifier.Operation operation,
-            EquipmentSlotGroup slot) {}
+            AttributeModifier.@NotNull Operation operation,
+            @NotNull EquipmentSlotGroup slot) {}
 }

@@ -8,23 +8,26 @@ import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
-public class StripInvalidBlockEntityProcessor implements StructureProcessor {
-    public static final StripInvalidBlockEntityProcessor INSTANCE =
+public final class StripInvalidBlockEntityProcessor implements StructureProcessor {
+    public static final @NotNull StripInvalidBlockEntityProcessor INSTANCE =
             new StripInvalidBlockEntityProcessor();
-    public static final MapCodec<StripInvalidBlockEntityProcessor> CODEC = MapCodec.unit(INSTANCE);
+    public static final @NotNull MapCodec<StripInvalidBlockEntityProcessor> CODEC =
+            MapCodec.unit(INSTANCE);
 
     private StripInvalidBlockEntityProcessor() {}
 
     @Override
-    public StructureTemplate.StructureBlockInfo processBlock(
-            LevelReader world,
-            BlockPos pos,
-            BlockPos pivot,
-            BlockPos originalBlockPos,
-            StructureTemplate.StructureBlockInfo currentBlockInfo,
-            StructurePlaceSettings data) {
-        long start = DungeonGenerationProfiler.start();
+    public StructureTemplate.@Nullable StructureBlockInfo processBlock(
+            final @NotNull LevelReader world,
+            final @NotNull BlockPos pos,
+            final @NotNull BlockPos pivot,
+            final @NotNull BlockPos originalBlockPos,
+            final StructureTemplate.@NotNull StructureBlockInfo currentBlockInfo,
+            final @NotNull StructurePlaceSettings data) {
+        final long start = DungeonGenerationProfiler.start();
         try {
             if (currentBlockInfo.nbt() == null
                     || currentBlockInfo.state().getBlock() instanceof EntityBlock) {
@@ -42,7 +45,7 @@ public class StripInvalidBlockEntityProcessor implements StructureProcessor {
     }
 
     @Override
-    public MapCodec<? extends StructureProcessor> codec() {
+    public @NotNull MapCodec<? extends StructureProcessor> codec() {
         return CODEC;
     }
 }

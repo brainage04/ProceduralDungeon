@@ -13,9 +13,11 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
-public class ReplaceJigsawPoolProcessor implements StructureProcessor {
-    public static final MapCodec<ReplaceJigsawPoolProcessor> CODEC =
+public final class ReplaceJigsawPoolProcessor implements StructureProcessor {
+    public static final @NotNull MapCodec<ReplaceJigsawPoolProcessor> CODEC =
             RecordCodecBuilder.mapCodec(
                     instance ->
                             instance.group(
@@ -24,29 +26,29 @@ public class ReplaceJigsawPoolProcessor implements StructureProcessor {
                                                     .forGetter(processor -> processor.replacements))
                                     .apply(instance, ReplaceJigsawPoolProcessor::new));
 
-    private final Map<Identifier, Identifier> replacements;
+    private final @NotNull Map<Identifier, Identifier> replacements;
 
-    public ReplaceJigsawPoolProcessor(Map<Identifier, Identifier> replacements) {
+    public ReplaceJigsawPoolProcessor(final @NotNull Map<Identifier, Identifier> replacements) {
         this.replacements = replacements;
     }
 
     @Override
-    public StructureTemplate.StructureBlockInfo processBlock(
-            LevelReader world,
-            BlockPos pos,
-            BlockPos pivot,
-            BlockPos originalBlockPos,
-            StructureTemplate.StructureBlockInfo currentBlockInfo,
-            StructurePlaceSettings data) {
-        long start = DungeonGenerationProfiler.start();
+    public StructureTemplate.@Nullable StructureBlockInfo processBlock(
+            final @NotNull LevelReader world,
+            final @NotNull BlockPos pos,
+            final @NotNull BlockPos pivot,
+            final @NotNull BlockPos originalBlockPos,
+            final StructureTemplate.@NotNull StructureBlockInfo currentBlockInfo,
+            final @NotNull StructurePlaceSettings data) {
+        final long start = DungeonGenerationProfiler.start();
         try {
             if (!currentBlockInfo.state().is(Blocks.JIGSAW) || currentBlockInfo.nbt() == null) {
                 return currentBlockInfo;
             }
 
-            CompoundTag copy = currentBlockInfo.nbt().copy();
-            boolean changed = replacePool(copy, "pool");
-            changed |= replacePool(copy, "target_pool");
+            final CompoundTag copy = currentBlockInfo.nbt().copy();
+            boolean changed = this.replacePool(copy, "pool");
+            changed |= this.replacePool(copy, "target_pool");
 
             if (!changed) {
                 return currentBlockInfo;
@@ -62,18 +64,18 @@ public class ReplaceJigsawPoolProcessor implements StructureProcessor {
         }
     }
 
-    private boolean replacePool(CompoundTag nbt, String key) {
-        String oldPool = nbt.getString(key).orElse(null);
+    private boolean replacePool(final @NotNull CompoundTag nbt, final @NotNull String key) {
+        final String oldPool = nbt.getString(key).orElse(null);
         if (oldPool == null) {
             return false;
         }
 
-        Identifier oldId = Identifier.tryParse(oldPool);
+        final Identifier oldId = Identifier.tryParse(oldPool);
         if (oldId == null) {
             return false;
         }
 
-        Identifier newId = replacements.get(oldId);
+        final Identifier newId = this.replacements.get(oldId);
         if (newId == null) {
             return false;
         }
@@ -83,7 +85,7 @@ public class ReplaceJigsawPoolProcessor implements StructureProcessor {
     }
 
     @Override
-    public MapCodec<? extends StructureProcessor> codec() {
+    public @NotNull MapCodec<? extends StructureProcessor> codec() {
         return CODEC;
     }
 }

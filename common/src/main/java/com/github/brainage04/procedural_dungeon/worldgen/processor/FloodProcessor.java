@@ -14,6 +14,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Floods a flooded theme's pieces: every air cell of a template becomes a water source, except the
@@ -26,26 +28,26 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
  * cell where the world is already air: a water cell is never dropped that way, and the pockets are
  * chosen in {@link #finalizeProcessing} from the cells the other processors kept.
  */
-public class FloodProcessor implements StructureProcessor {
-    public static final FloodProcessor INSTANCE = new FloodProcessor();
-    public static final MapCodec<FloodProcessor> CODEC = MapCodec.unit(INSTANCE);
+public final class FloodProcessor implements StructureProcessor {
+    public static final @NotNull FloodProcessor INSTANCE = new FloodProcessor();
+    public static final @NotNull MapCodec<FloodProcessor> CODEC = MapCodec.unit(INSTANCE);
 
     /** The fewest open cells a column needs before its top one stays air. */
     public static final int POCKET_MIN_HEIGHT = 4;
 
-    private static final BlockState WATER = Blocks.WATER.defaultBlockState();
-    private static final BlockState AIR = Blocks.AIR.defaultBlockState();
+    private static final @NotNull BlockState WATER = Blocks.WATER.defaultBlockState();
+    private static final @NotNull BlockState AIR = Blocks.AIR.defaultBlockState();
 
     private FloodProcessor() {}
 
     @Override
-    public StructureTemplate.StructureBlockInfo processBlock(
-            LevelReader world,
-            BlockPos pos,
-            BlockPos pivot,
-            BlockPos originalBlockPos,
-            StructureTemplate.StructureBlockInfo currentBlockInfo,
-            StructurePlaceSettings data) {
+    public StructureTemplate.@Nullable StructureBlockInfo processBlock(
+            final @NotNull LevelReader world,
+            final @NotNull BlockPos pos,
+            final @NotNull BlockPos pivot,
+            final @NotNull BlockPos originalBlockPos,
+            final StructureTemplate.@NotNull StructureBlockInfo currentBlockInfo,
+            final @NotNull StructurePlaceSettings data) {
         if (!currentBlockInfo.state().isAir() || StagedPlacementContext.placingPuzzleTemplate()) {
             return currentBlockInfo;
         }
@@ -53,22 +55,23 @@ public class FloodProcessor implements StructureProcessor {
     }
 
     @Override
-    public List<StructureTemplate.StructureBlockInfo> finalizeProcessing(
-            ServerLevelAccessor level,
-            BlockPos position,
-            BlockPos referencePos,
-            List<StructureTemplate.StructureBlockInfo> originalBlockInfoList,
-            List<StructureTemplate.StructureBlockInfo> processedBlockInfoList,
-            StructurePlaceSettings settings) {
+    public @NotNull List<StructureTemplate.StructureBlockInfo> finalizeProcessing(
+            final @NotNull ServerLevelAccessor level,
+            final @NotNull BlockPos position,
+            final @NotNull BlockPos referencePos,
+            final @NotNull List<StructureTemplate.StructureBlockInfo> originalBlockInfoList,
+            final @NotNull List<StructureTemplate.StructureBlockInfo> processedBlockInfoList,
+            final @NotNull StructurePlaceSettings settings) {
         if (StagedPlacementContext.placingPuzzleTemplate()) {
             return processedBlockInfoList;
         }
-        Map<BlockPos, Integer> indices = new HashMap<>();
+        final Map<BlockPos, Integer> indices = new HashMap<>();
         for (int i = 0; i < processedBlockInfoList.size(); i++) {
             indices.put(processedBlockInfoList.get(i).pos(), i);
         }
-        List<StructureTemplate.StructureBlockInfo> result = new ArrayList<>(processedBlockInfoList);
-        for (StructureTemplate.StructureBlockInfo cell : processedBlockInfoList) {
+        final List<StructureTemplate.StructureBlockInfo> result =
+                new ArrayList<>(processedBlockInfoList);
+        for (final StructureTemplate.StructureBlockInfo cell : processedBlockInfoList) {
             if (!cell.state().is(Blocks.WATER)
                     || open(processedBlockInfoList, indices, cell.pos().above())) {
                 continue;
@@ -89,19 +92,19 @@ public class FloodProcessor implements StructureProcessor {
     }
 
     private static boolean open(
-            List<StructureTemplate.StructureBlockInfo> cells,
-            Map<BlockPos, Integer> indices,
-            BlockPos pos) {
-        Integer index = indices.get(pos);
+            final @NotNull List<StructureTemplate.StructureBlockInfo> cells,
+            final @NotNull Map<BlockPos, Integer> indices,
+            final @NotNull BlockPos pos) {
+        final Integer index = indices.get(pos);
         if (index == null) {
             return false;
         }
-        BlockState state = cells.get(index).state();
+        final BlockState state = cells.get(index).state();
         return state.isAir() || state.is(Blocks.WATER);
     }
 
     @Override
-    public MapCodec<? extends StructureProcessor> codec() {
+    public @NotNull MapCodec<? extends StructureProcessor> codec() {
         return CODEC;
     }
 }
