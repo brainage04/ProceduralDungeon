@@ -1,5 +1,7 @@
 package com.github.brainage04.procedural_dungeon;
 
+import static com.github.brainage04.procedural_dungeon.DungeonGameTestUtil.hitOnACow;
+
 import com.github.brainage04.procedural_dungeon.api.DungeonRequest;
 import com.github.brainage04.procedural_dungeon.api.IDungeonPlan;
 import com.github.brainage04.procedural_dungeon.api.ProceduralDungeonApi;
@@ -74,12 +76,6 @@ import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-/**
- * Tiers past 5 (Dungeon Crawl's deep floors, A-1047): the mobs, champions, spawners, puzzle waves
- * and guardians keep getting harder with no top tier, on the curves of
- * ~/agent-work/DcTierScale/DESIGN.md section 3.2 and Thomas's +10% health and damage per tier (15
- * Nov 2026). Tiers 1-5 stay as {@link TierPinGameTests} pins them.
- */
 public enum DeepTierGameTests {
     ;
 
@@ -118,12 +114,6 @@ public enum DeepTierGameTests {
                         ChampionGameTests::deepTierChampionAttackRateBecomesDamage));
     }
 
-    /**
-     * Strength's level is the tier over 5 (Thomas, 16 Nov 2026: I at tier 5, II at 10, III at 15,
-     * no cap): a tier-4 zombie never spawns with it, and every zombie that rolls its family's
-     * effect at tiers 5, 10 and 50 has Strength I, II and X. At tier 50 every plain zombie rolls
-     * it.
-     */
     public static void deepTierStrengthStartsAtTierFive(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final BlockPos spawner = DungeonGameTestSuite.darkSpawnerRoom(level, helper);
@@ -134,7 +124,6 @@ public enum DeepTierGameTests {
                 level,
                 spawner,
                 () -> {
-                    // A spawner that names no theme rolls no elites, so every zombie is plain.
                     final int[][] rows = {{4, 0, 200}, {5, 1, 200}, {10, 2, 80}, {50, 10, 20}};
                     for (final int[] row : rows) {
                         final int tier = row[0];
@@ -168,10 +157,6 @@ public enum DeepTierGameTests {
                 });
     }
 
-    /**
-     * A deep tier's room target has no top (Thomas, 16 Nov 2026: no caps on floors): tiers 8 and
-     * 500 accept a 201-room target, and a 150-room target plans exactly 150 rooms within seeds 0-7.
-     */
     public static void deepTierRoomTargetPassesOneHundred(final @NotNull GameTestHelper helper) {
         final int tier = 8;
         final int rooms = 150;
@@ -223,10 +208,6 @@ public enum DeepTierGameTests {
         helper.succeed();
     }
 
-    /**
-     * Values that stopped at a cap past tier 5 keep growing (Thomas, 16 Nov 2026: no caps on
-     * scaling for anything). Each number named here was the old cap.
-     */
     public static void deepTierScalingHasNoCaps(final @NotNull GameTestHelper helper) {
         helper.assertTrue(
                 PuzzleWrongAnswers.waveSize(10) == 20
@@ -302,8 +283,6 @@ public enum DeepTierGameTests {
                 level,
                 spawner,
                 () -> {
-                    // Tier 30: the strength curve's share, and an attack rate of 2.25 where a swing
-                    // can only halve (the hurt window), so the rest, 2.25 / 2, multiplies the hit.
                     final Mob deep =
                             DungeonGameTestSuite.spawnFromSpawner(
                                     level, spawner, "minecraft:zombie", 30, null);
@@ -347,7 +326,6 @@ public enum DeepTierGameTests {
                 });
     }
 
-    /** The level of Stormcaller on {@code stack}, or 0. */
     private static int stormcallerLevel(final @NotNull ItemStack stack) {
         final ItemEnchantments enchantments =
                 stack.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
@@ -359,14 +337,6 @@ public enum DeepTierGameTests {
         return 0;
     }
 
-    /**
-     * What a deep mob's body does with its tier (Thomas, 15 Nov 2026: scale more attributes per
-     * tier past 5; 16 Nov: no caps). Each value grows by the same step every tier past 5, with no
-     * top; tier 5 keeps vanilla's numbers. Expected, from {@link DungeonMobEffects}: undead walk
-     * speed +20% at tier 10 and +48% at tier 20, jump strength +0.15 and +0.45, step height 1.275
-     * and 2.625, chase speed x1.1875 and x1.5625, and every attack interval at vanilla's over 1.25
-     * and 1.75 (a 20-tick melee swing 16 and 11 ticks).
-     */
     public static void deepTierMobsMoveJumpStepAndAttackFaster(
             final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
@@ -408,13 +378,6 @@ public enum DeepTierGameTests {
                 });
     }
 
-    /**
-     * Checks the body of tier {@code tier}'s mobs: an adult zombie's walk speed, jump, step height,
-     * chase speed and melee interval, and the rate of fire of a skeleton's bow, a witch's potions
-     * and a blaze's volleys, and a piglin brute's swing (a brain mob, which swings through {@code
-     * MeleeAttack}). {@code intervals} maps a vanilla interval in ticks to the tier's; one it does
-     * not name stays vanilla's.
-     */
     private static void deepBody(
             final @NotNull GameTestHelper helper,
             final @NotNull ServerLevel level,
@@ -450,8 +413,6 @@ public enum DeepTierGameTests {
                 "A %szombie swings every %d ticks, got %d (interval %d)"
                         .formatted(at, wantedSwing, swing, interval));
         zombie.setTarget(target);
-        // The goal looks for a path at most once every 20 game ticks from tick 0, and a test
-        // world can be younger than that.
         setField(melee, MeleeAttackGoal.class, "lastCanUseCheck", -1000L);
         helper.assertTrue(melee.canUse(), at + "zombie must find a path to its target");
         melee.start();
@@ -558,10 +519,6 @@ public enum DeepTierGameTests {
         }
     }
 
-    /**
-     * Strength's level is a fifth of the tier: none at 4, I up to tier 9, II at 10, IV at 20 and X
-     * at 50. A tier-20 zombie that rolls its family's effect gets Strength IV.
-     */
     private static void deepStrength(
             final @NotNull GameTestHelper helper,
             final @NotNull ServerLevel level,
@@ -573,7 +530,6 @@ public enum DeepTierGameTests {
                     "A tier %d mob's Strength level is %d, got %d"
                             .formatted(row[0], row[1], DungeonMobEffects.strengthLevel(row[0])));
         }
-        // A spawner that names no theme rolls no elites; every tier-20 mob of a theme is one.
         int strong = 0;
         int wrongLevel = 0;
         for (int index = 0; index < 40; index++) {
@@ -595,7 +551,6 @@ public enum DeepTierGameTests {
                         .formatted(wrongLevel, strong));
     }
 
-    /** A 5x5 stone floor at {@code center} with four blocks of air above it, out of any room. */
     private static @NotNull BlockPos openFloor(
             final @NotNull ServerLevel level, final @NotNull BlockPos center) {
         for (int x = -2; x <= 2; x++) {
@@ -609,15 +564,11 @@ public enum DeepTierGameTests {
         return center.above();
     }
 
-    /** Puts {@code mob} on the open floor, two blocks west of its middle. */
     private static void toArena(final @NotNull Mob mob, final @NotNull BlockPos arena) {
         mob.snapTo(arena.getX() - 1.5, arena.getY(), arena.getZ() + 0.5, 0.0F, 0.0F);
-        // A ground mob only paths from the ground (GroundPathNavigation.java:34-35), and a moved
-        // mob counts as airborne until it next ticks.
         mob.setOnGround(true);
     }
 
-    /** A cow with no AI at {@code pos}, for a mob to aim at. */
     private static @NotNull Cow stillCow(
             final @NotNull ServerLevel level, final @NotNull BlockPos pos) {
         final Cow cow = EntityTypes.COW.create(level, EntitySpawnReason.COMMAND);
@@ -646,7 +597,6 @@ public enum DeepTierGameTests {
                 "%s must be %s, got %s".formatted(what, expected, actual));
     }
 
-    /** The goal of {@code type} in {@code mob}'s goal selector. */
     private static <G> @NotNull G goal(final @NotNull Mob mob, final @NotNull Class<G> type) {
         final GoalSelector goals = (GoalSelector) field(mob, Mob.class, "goalSelector");
         for (final WrappedGoal wrapped : goals.getAvailableGoals()) {
@@ -665,8 +615,6 @@ public enum DeepTierGameTests {
         }
     }
 
-    // 26.3's names are vanilla's own at run time, so the tests read a goal's private state by
-    // name rather than through accessors the mod itself would never use.
     private static @Nullable Object field(
             final @NotNull Object owner, final @NotNull Class<?> type, final @NotNull String name) {
         try {
@@ -703,13 +651,6 @@ public enum DeepTierGameTests {
         }
     }
 
-    /**
-     * A tier-8 boss chest has no table of its own: it rolls tier 5's boss table with the relic and
-     * the Victor's Feast made for tier 8 (DESIGN.md 3.1). The relic is a strength-6 one (5 + (8 -
-     * 5) / 2) where tier 5's is strength 5, so its enchantments and bonuses are higher; the feast's
-     * buffs last 30 + 15 * 8 = 150 s (tier 5: 105 s). Every other stack, and the slot each stack
-     * lands in, is tier 5's roll of the same seed.
-     */
     public static void deepTierBossChestsRollStrongerRelicsAndLongerFeasts(
             final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
@@ -755,9 +696,6 @@ public enum DeepTierGameTests {
         helper.succeed();
     }
 
-    /**
-     * The stacks a chest at {@code pos} rolls from ProceduralDungeon's {@code path}, slot by slot.
-     */
     private static @NotNull List<ItemStack> rollChest(
             final @NotNull ServerLevel level,
             final @NotNull BlockPos pos,
@@ -778,10 +716,6 @@ public enum DeepTierGameTests {
         return stacks;
     }
 
-    /**
-     * The total size of a relic's own bonuses (attribute modifiers whose id names a relic), or 0. A
-     * size, since some affixes grow by shrinking a multiplier (fall damage, burning time).
-     */
     private static double relicBonusTotal(final @NotNull ItemStack stack) {
         double total = 0;
         for (final ItemAttributeModifiers.Entry entry :
@@ -806,7 +740,6 @@ public enum DeepTierGameTests {
         return total;
     }
 
-    /** How many ticks of Strength eating {@code stack} gives, or 0. */
     private static int strengthTicks(final @NotNull ItemStack stack) {
         final Consumable consumable = stack.get(DataComponents.CONSUMABLE);
         if (consumable == null) {
@@ -824,11 +757,6 @@ public enum DeepTierGameTests {
         return 0;
     }
 
-    /**
-     * A tier-10 spawner's undead wear 7 armour and move 20% faster (tier 5: 2 and 6%), have half
-     * again their health and hit half again as hard, about one in six of them is an elite (tier 5:
-     * one in twelve) and about 35% of the plain ones spawn with Strength II.
-     */
     public static void deepTierSpawnerMobsKeepGrowingPastTierFive(
             final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
@@ -846,11 +774,6 @@ public enum DeepTierGameTests {
                 });
     }
 
-    /**
-     * {@code mob} without the gear its spawner gave it: vanilla may enchant that gear, and
-     * Protection and Fire Protection cut a hit after armour
-     * (CombatRules.getDamageAfterMagicAbsorb), which would blur the share armour alone leaves.
-     */
     private static @NotNull Mob bare(final @NotNull Mob mob) {
         for (final EquipmentSlot slot : EquipmentSlot.values()) {
             if (slot.getType() == EquipmentSlot.Type.HUMANOID_ARMOR) {
@@ -904,10 +827,6 @@ public enum DeepTierGameTests {
                 "A 4-damage hit must deal 4.64 at tier 5 and 6.64 at tier 10, dealt %s and %s"
                         .formatted(fiveHits, tenHits));
 
-        // Vanilla's armour stops reducing a hit at 20 points (CombatRules.java:10,20). Past the
-        // built tiers the armour a mob asks for keeps reducing the hits armour reduces
-        // (DungeonMobEffects.armourShare), and never a hit that bypasses armour
-        // (LivingEntity.java:1907-1910): magic, fire and a fall take their full share.
         final Mob armoured =
                 DungeonGameTestSuite.spawnFromSpawner(level, spawner, "minecraft:zombie", 40, null);
         assertMark(
@@ -945,8 +864,6 @@ public enum DeepTierGameTests {
                 Math.max(
                         asked - 10.0 / (2.0 + toughness / 4.0),
                         asked * CombatRules.MIN_ARMOR_RATIO);
-        // Past 20 points the share left falls as 1/(armour - 15): at 20 it is vanilla's 1/5 and
-        // falls by vanilla's 1/25 a point, and it never reaches 0.
         final double share = 1.0 / (real - 15.0);
         final float melee = lost(level, deep, level.damageSources().mobAttack(hitter), 10.0F);
         helper.assertTrue(
@@ -959,7 +876,6 @@ public enum DeepTierGameTests {
                         + melee);
         deep.discard();
 
-        // Tiers 1-5 keep vanilla's armour exactly, even with more than 20 points.
         final Mob fifth =
                 bare(
                         DungeonGameTestSuite.spawnFromSpawner(
@@ -987,7 +903,6 @@ public enum DeepTierGameTests {
                         .formatted(fifth.getArmorValue(), vanilla, taken));
         fifth.discard();
 
-        // However much armour a deep mob asks for, a hit still hurts it.
         final Mob thousand =
                 DungeonGameTestSuite.spawnFromSpawner(
                         level, spawner, "minecraft:zombie", 1000, null);
@@ -1019,8 +934,6 @@ public enum DeepTierGameTests {
                 }
             }
         }
-        // Expected 80 elites (1 in 6) and 35% of about 400 plain zombies, 140; tier 5's rates would
-        // give 40 and 40.
         helper.assertTrue(
                 elites >= 55 && elites <= 110,
                 "About one tier 10 mob in six must be an elite, found %d of %d"
@@ -1034,14 +947,6 @@ public enum DeepTierGameTests {
                 wrongLevel + " tier 10 zombies spawned with Strength other than II");
     }
 
-    /**
-     * The per-tier numbers that are not a mob's body: spawner delays shorten by 5% of tier 5's a
-     * tier, to 68/135 ticks at tier 10 and none from tier 25, while the reach a spawner needs keeps
-     * growing and its counts stop at {@link EnumDungeonTier#MOB_BUDGET_TIER} (MobBudgetGameTests);
-     * a champion's cooldown loses 5 ticks a tier down to none; a puzzle wave keeps one Strength
-     * level a tier; the veteran and heavyweight weigh more; armour keeps rising; and a guardian
-     * hits one more per tier and still enrages.
-     */
     public static void deepTierNumbersKeepGrowingPastTierFive(
             final @NotNull GameTestHelper helper) {
         final EnumDungeonTheme theme = EnumDungeonTheme.find("cobblestone").orElseThrow();
@@ -1062,9 +967,6 @@ public enum DeepTierGameTests {
                                     row[2],
                                     deep.getIntOr("MinSpawnDelay", -1),
                                     deep.getIntOr("MaxSpawnDelay", -1)));
-            // The counts and the spawn range stop at the budget tier (MobBudgetGameTests); the
-            // reach and the delays keep growing, so a deep floor's spawners are not left waiting
-            // longer or reaching less far.
             final int steps = Math.min(row[0], EnumDungeonTier.MOB_BUDGET_TIER) - 5;
             final int[][] grown = {
                 {five.getIntOr("SpawnCount", -1) + steps, deep.getIntOr("SpawnCount", -2)},
@@ -1094,9 +996,6 @@ public enum DeepTierGameTests {
                             .formatted(row[0], row[1], DungeonChampions.cooldownFor(row[0])));
         }
 
-        // A wave mob's Strength follows the tier over 5 like every other mob's (Thomas, 16 Nov
-        // 2026: I at tier 5, II at 10, III at 15): none at tier 4. The wave's own size stops at the
-        // budget tier (MobBudgetGameTests).
         for (final int tier : new int[] {4, 5, 10, 15, 30}) {
             final int sized = 2 * Math.min(tier, EnumDungeonTier.MOB_BUDGET_TIER);
             helper.assertTrue(
@@ -1114,7 +1013,6 @@ public enum DeepTierGameTests {
                                     PuzzleWrongAnswers.strength(tier)));
         }
 
-        // A vex lives a quarter of vanilla's life longer for each tier above 3, with no top.
         helper.assertTrue(
                 DungeonMobEffects.vexLifeFor(600, 5) == 900
                         && DungeonMobEffects.vexLifeFor(600, 10) == 1650
@@ -1167,9 +1065,6 @@ public enum DeepTierGameTests {
         bossFive.discard();
         bossTen.discard();
 
-        // Past tier 5 a spawner's area cap keeps tier 4's step to tier 5 each tier: tier 8's is
-        // tier 5's and 3 steps more, so a tier 8 spawner waits where tier 5's would and tier 50's
-        // still spawns.
         final BlockPos capAt = helper.absolutePos(new BlockPos(1, 2, 1));
         final int capFive =
                 EnumDungeonTier.values()[ProceduralDungeonApi.MAX_BUILT_TIER - 1].spawnerAreaMobCap;
@@ -1197,10 +1092,6 @@ public enum DeepTierGameTests {
                         .formatted(cap));
         filler.forEach(Mob::discard);
 
-        // Vanilla stops max health at 1024 (Attributes.java:68-70). Scaled as Skyport Minigames
-        // scales floor 8's guardians (x2.75), a tier-10 boss asks for 1,265 health and a tier-20
-        // one for 2,365: both read 1,024, and each loses health in that proportion, so the
-        // tier-20 one takes 2365 / 1265 times the hits.
         final float lostTen = bossHealthLost(helper, level, at, 10, 2.75);
         final float lostTwenty = bossHealthLost(helper, level, at, 20, 2.75);
         final double wanted =
@@ -1213,7 +1104,6 @@ public enum DeepTierGameTests {
         helper.succeed();
     }
 
-    /** A zombie with no AI at {@code pos}, which counts towards a spawner's area cap. */
     private static @NotNull Mob stillZombie(
             final @NotNull ServerLevel level, final @NotNull BlockPos pos) {
         final Mob zombie = EntityTypes.ZOMBIE.create(level, EntitySpawnReason.COMMAND);
@@ -1223,11 +1113,6 @@ public enum DeepTierGameTests {
         return zombie;
     }
 
-    /**
-     * The health a fresh tier-{@code tier} boss, its health scaled by {@code scale} as {@code
-     * BuildOptions#guardianHealthScale} scales it, loses to a 20-damage hit. Its maximum health
-     * must stay at vanilla's 1024.
-     */
     private static float bossHealthLost(
             final @NotNull GameTestHelper helper,
             final @NotNull ServerLevel level,
@@ -1250,10 +1135,6 @@ public enum DeepTierGameTests {
         return lost;
     }
 
-    /**
-     * A spawner mob of {@code tier} that is not an elite: one from a spawner that names no theme,
-     * which rolls none (from tier 15 every themed mob is one).
-     */
     private static @NotNull Mob plainZombie(
             final @NotNull ServerLevel level, final @NotNull BlockPos spawner, final int tier) {
         return DungeonGameTestSuite.spawnFromSpawner(
@@ -1275,27 +1156,6 @@ public enum DeepTierGameTests {
                 "%s must be %s, got %s".formatted(what, expected, amount));
     }
 
-    /**
-     * The health a fresh cow, given 1,000 health so no hit kills it, loses to a 4-damage hit from
-     * {@code attacker}.
-     */
-    private static float hitOnACow(
-            final @NotNull ServerLevel level,
-            final @NotNull BlockPos spawner,
-            final @NotNull Mob attacker) {
-        final Cow cow = EntityTypes.COW.create(level, EntitySpawnReason.COMMAND);
-        cow.snapTo(spawner.getX() + 0.5, spawner.getY() + 8, spawner.getZ() + 0.5, 0.0F, 0.0F);
-        cow.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000.0);
-        cow.setHealth(cow.getMaxHealth());
-        level.addFreshEntity(cow);
-        final float before = cow.getHealth();
-        cow.hurtServer(level, level.damageSources().mobAttack(attacker), 4.0F);
-        final float dealt = before - cow.getHealth();
-        cow.discard();
-        return dealt;
-    }
-
-    /** The health {@code mob} loses to a fresh {@code damage} hit of {@code source}. */
     private static float lost(
             final @NotNull ServerLevel level,
             final @NotNull Mob mob,
@@ -1306,7 +1166,6 @@ public enum DeepTierGameTests {
         return before - mob.getHealth();
     }
 
-    /** The armour {@code mob}'s attribute asks for, before vanilla's range clamps it. */
     private static double askedArmour(final @NotNull Mob mob) {
         final AttributeInstance armour = mob.getAttribute(Attributes.ARMOR);
         double asked = armour.getBaseValue();
@@ -1316,7 +1175,6 @@ public enum DeepTierGameTests {
         return asked;
     }
 
-    /** The attack damage {@code guardian}'s enrage adds once it is at 40% of its health. */
     private static double enrageBonus(final @NotNull Mob guardian) {
         guardian.setHealth(guardian.getMaxHealth() * 0.4F);
         GuardianCombat.updateEnrage(guardian);

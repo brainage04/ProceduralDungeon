@@ -21,27 +21,6 @@ import net.minecraft.world.level.block.entity.CrafterBlockEntity;
 import net.minecraft.world.level.redstone.Redstone;
 import org.jetbrains.annotations.NotNull;
 
-/**
- * Generates the puzzle room templates. Every room shares one shell (11 x 9 x 17):
- *
- * <ul>
- *   <li>a room (x 1-9, y 2-7, z 1-10) entered through a doorway in the north wall, with its floor
- *       at y 1;
- *   <li>the puzzle wall at z 11, of reinforced deepslate, unbroken, with the reward chest against
- *       it at (9, 2, 10);
- *   <li>a sealed machine (x 1-9, y 1-7, z 12-15) of glass, behind reinforced deepslate, that checks
- *       the puzzle.
- * </ul>
- *
- * The machine is an AND gate over lanes. A lane is the column {@code x} of the machine; its input
- * powers the block at (x, 3, 14) when the lane is satisfied. An "on" lane hangs a torch on that
- * block, so the torch lights while the lane is unsatisfied; an "off" lane feeds its block straight
- * into the gate, so it counts as unsatisfied while powered. The torches and off lanes join on a
- * dust line at y 2, z 15, which powers the block under an output torch; the output torch lights,
- * and the final repeater under the chest powers, only while every lane is satisfied. The chest
- * stands on the room's floor, one block in front of the wall, so that repeater reaches it through
- * the wall's bottom row.
- */
 public final class PuzzleRoomStructureProvider implements DataProvider {
     private static final @NotNull String WALL = "minecraft:cobblestone";
     private static final @NotNull String AIR = "minecraft:cave_air";
@@ -115,13 +94,8 @@ public final class PuzzleRoomStructureProvider implements DataProvider {
     private static final int PARKOUR_SECOND_STONE_Z = 6;
     private static final int PARKOUR_SLIME_Z = 8;
 
-    /** Slot count of a vanilla barrel ({@code BarrelBlockEntity.java:27,79} in 26.3). */
     private static final int BARREL_SLOT_COUNT = 27;
 
-    /**
-     * Fullness multiplier in {@code AbstractContainerMenu.getRedstoneSignalFromContainer} ({@code
-     * AbstractContainerMenu.java:781} in 26.3).
-     */
     private static final double COMPARATOR_SIGNAL_SPAN = Redstone.SIGNAL_MAX - 1;
 
     private static final int SIGN_LINE_COUNT =
@@ -151,11 +125,6 @@ public final class PuzzleRoomStructureProvider implements DataProvider {
         return CompletableFuture.allOf(futures.toArray(CompletableFuture[]::new));
     }
 
-    /**
-     * The first tier's rooms, the layouts every earlier dungeon pin had. They print their answer on
-     * the room's sign instead of a clue, and they carry the same answer markers as the later tiers
-     * so the GameTests can measure them.
-     */
     static @NotNull CompoundTag build(final @NotNull EnumPuzzle puzzle) {
         final StructureBuilder builder = shell();
         switch (puzzle) {
@@ -175,16 +144,7 @@ public final class PuzzleRoomStructureProvider implements DataProvider {
         return builder.build();
     }
 
-    /**
-     * The room's submit control: a blackstone button on the room's west wall, near the back, that
-     * asks for the wave of mobs a wrong answer costs, and the sign above it that says so. The
-     * button is blackstone because arrows press wooden buttons, and an arrow shot at the targets
-     * room must never ask for a wave.
-     */
     private static void submitControl(final @NotNull StructureBuilder builder) {
-        // The wall behind them is reinforced deepslate, which no theme rewrites: a cobblestone wall
-        // turns into sculk, sensors or catalysts in some themes, and a button on a sensor falls
-        // off.
         builder.block(0, CONTROL_Y, SUBMIT_CONTROL_Z, FACE);
         builder.block(0, UPPER_CONTROL_Y, SUBMIT_CONTROL_Z, FACE);
         builder.block(
@@ -205,10 +165,6 @@ public final class PuzzleRoomStructureProvider implements DataProvider {
                 "wakes the room.");
     }
 
-    /**
-     * The first tier's answer, as the answer markers describe it: every lane needs one interaction
-     * except where the room already starts in the answer (the chord's three raised levers).
-     */
     static PuzzleRoomTiers.@NotNull Plan plan(final @NotNull EnumPuzzle puzzle) {
         final List<PuzzleRoomTiers.Lane> lanes = new ArrayList<>();
         switch (puzzle) {
@@ -249,9 +205,6 @@ public final class PuzzleRoomStructureProvider implements DataProvider {
         return new PuzzleRoomTiers.Plan(List.copyOf(lanes), 2, List.of());
     }
 
-    /**
-     * Three arrows in frames; each must point straight up (rotation 7, a comparator signal of 8).
-     */
     private static void frames(final @NotNull StructureBuilder builder) {
         for (int i = 0; i < THREE_LANE_COLUMNS.length; i++) {
             final int x = THREE_LANE_COLUMNS[i];
@@ -267,10 +220,6 @@ public final class PuzzleRoomStructureProvider implements DataProvider {
         sign(builder, ROOM_CENTER_X, SIGN_Y, "Aim every", "arrow at", "the sky.");
     }
 
-    /**
-     * Three chiseled bookshelves, each missing its last volume; the last book touched on each must
-     * be the bottom-right one (slot 6, the highest comparator signal a shelf gives).
-     */
     private static void bookshelves(final @NotNull StructureBuilder builder) {
         for (final int x : THREE_LANE_COLUMNS) {
             final CompoundTag nbt = new CompoundTag();
@@ -317,7 +266,6 @@ public final class PuzzleRoomStructureProvider implements DataProvider {
         sign(builder, ROOM_CENTER_X, SIGN_Y, "Every shelf", "ends with its", "last volume.");
     }
 
-    /** A barrel of {@code count} of {@code id} in each of {@code slots} slots, at a room corner. */
     static void barrel(
             final @NotNull StructureBuilder builder,
             final int x,
@@ -337,7 +285,6 @@ public final class PuzzleRoomStructureProvider implements DataProvider {
                 x, y, z, "minecraft:barrel", properties("facing", "up", "open", "false"), nbt);
     }
 
-    /** Three targets, each toggling the copper bulb above it; every bulb must be lit. */
     private static void targets(final @NotNull StructureBuilder builder) {
         for (final int x : THREE_LANE_COLUMNS) {
             builder.block(
@@ -357,7 +304,6 @@ public final class PuzzleRoomStructureProvider implements DataProvider {
         sign(builder, ROOM_CENTER_X, SIGN_Y, "Light every", "lamp once.");
     }
 
-    /** Five levers, each ringing a note block; only the first, third and fourth may stay on. */
     private static void chord(final @NotNull StructureBuilder builder) {
         for (int i = 0; i < CHORD_NOTE_PITCHES.length; i++) {
             final int x = CHORD_START_X + i;
@@ -392,15 +338,7 @@ public final class PuzzleRoomStructureProvider implements DataProvider {
         sign(builder, ROOM_CENTER_X, SIGN_Y, "Silence the", "second and", "the last.");
     }
 
-    /**
-     * A stream that must reach and wash away the torch at the end of its channel: both sluice gates
-     * open, the drain shut. The levers start on, so every gate is closed and the drain is covered.
-     */
     private static void sluice(final @NotNull StructureBuilder builder) {
-        // Raised trough (z 1-5, water at y 3) that drops into a floor channel (z 6-10, water at y
-        // 2). The channel is
-        // smooth stone, which neither decays nor takes a theme's blocks, so no gap can open and
-        // divert the stream.
         builder.fill(1, 1, 1, SLUICE_CHANNEL_MAX_X, 1, ROOM_BACK_Z, SUPPORT);
         builder.fill(1, 2, 1, SLUICE_CHANNEL_MAX_X, SLUICE_TROUGH_Y, SLUICE_TROUGH_MAX_Z, SUPPORT);
         builder.block(2, SLUICE_TROUGH_Y, 2, "minecraft:water", properties("level", "0"));
@@ -419,15 +357,9 @@ public final class PuzzleRoomStructureProvider implements DataProvider {
 
         gate(builder, SLUICE_CHANNEL_MAX_X, SLUICE_TROUGH_Y, SLUICE_UPPER_GATE_Z);
         gate(builder, SLUICE_CHANNEL_MAX_X, 2, SLUICE_LOWER_GATE_Z);
-        // The drain: a gap in the channel wall over a pit, covered by the head of a piston.
         builder.block(SLUICE_CHANNEL_MAX_X, 1, SLUICE_DRAIN_Z, AIR);
         gate(builder, SLUICE_DRAIN_PISTON_X, 2, SLUICE_DRAIN_Z);
 
-        // The torch at the channel end powers the face block above it while it stands. It stands in
-        // a one-block recess
-        // in the puzzle wall, which the stream washes into; the wall block behind it keeps the
-        // machine hidden, so only
-        // the torch - the room's own indicator - shows through the recess.
         builder.block(2, 2, MACHINE_FRONT_Z, FACE);
         builder.block(2, 2, PUZZLE_WALL_Z, "minecraft:redstone_torch", properties("lit", "true"));
         repeater(builder, 2, CONTROL_Y, MACHINE_FRONT_Z, "north");
@@ -437,11 +369,6 @@ public final class PuzzleRoomStructureProvider implements DataProvider {
         sign(builder, ROOM_CENTER_X, SIGN_Y, "Open the", "sluices, but", "spare the drain.");
     }
 
-    /**
-     * A piston at {@code pistonX} whose head closes the cell to its west while the lever on the
-     * block to its east is on. The piston is not sticky, so retracting leaves the cell open instead
-     * of pulling a wall block into it.
-     */
     private static void gate(
             final @NotNull StructureBuilder builder, final int pistonX, final int y, final int z) {
         builder.block(
@@ -465,10 +392,6 @@ public final class PuzzleRoomStructureProvider implements DataProvider {
                 properties("face", "floor", "facing", "north", "powered", "true"));
     }
 
-    /**
-     * A crafter wired to a jukebox: craft Music Disc 5 from the nine fragments in the barrel, and
-     * the disc plays.
-     */
     private static void crafter(final @NotNull StructureBuilder builder) {
         final CompoundTag crafter = new CompoundTag();
         crafter.putString("id", "minecraft:crafter");
@@ -498,25 +421,17 @@ public final class PuzzleRoomStructureProvider implements DataProvider {
         onLane(builder, ROOM_CENTER_X);
         andGate(builder);
 
-        final CompoundTag barrel = new CompoundTag();
-        final ListTag items = new ListTag();
-        items.add(item(0, "minecraft:disc_fragment_5", CrafterBlockEntity.CONTAINER_SIZE));
-        barrel.put("Items", items);
-        barrel.putString("id", "minecraft:barrel");
-        builder.blockEntity(
+        barrel(
+                builder,
                 CRAFTER_BARREL_X,
                 2,
                 CRAFTER_BARREL_Z,
-                "minecraft:barrel",
-                properties("facing", "up", "open", "false"),
-                barrel);
+                "minecraft:disc_fragment_5",
+                CrafterBlockEntity.CONTAINER_SIZE,
+                1);
         sign(builder, ROOM_CENTER_X, SIGN_Y, "Mend the", "broken song,", "then press.");
     }
 
-    /**
-     * Sculk sensors across the floor and shriekers that can summon the Warden. The chest is
-     * unguarded by redstone: reaching it quietly is the puzzle.
-     */
     private static void stealth(final @NotNull StructureBuilder builder) {
         builder.fill(1, 1, 2, ROOM_MAX_X, 1, HAZARD_MAX_Z, "minecraft:sculk");
         for (int x = 2; x <= STEALTH_SENSOR_MAX_X; x += 2) {
@@ -550,10 +465,6 @@ public final class PuzzleRoomStructureProvider implements DataProvider {
         sign(builder, ROOM_CENTER_X, SIGN_Y, "Tread softly.");
     }
 
-    /**
-     * A lava pit crossed on stepping stones and a slime block. The stones are smooth stone, which
-     * never decays.
-     */
     private static void parkour(final @NotNull StructureBuilder builder) {
         builder.fill(1, 1, PARKOUR_PIT_MIN_Z, ROOM_MAX_X, 1, HAZARD_MAX_Z, "minecraft:lava");
         builder.block(ROOM_CENTER_X, 1, PARKOUR_FIRST_STONE_Z, SUPPORT);
@@ -585,11 +496,6 @@ public final class PuzzleRoomStructureProvider implements DataProvider {
         chest.putString("LootTable", "procedural_dungeon:" + DungeonPuzzleRooms.LOOT_TABLE);
         chest.put("components", new CompoundTag());
         chest.putString("id", "minecraft:chest");
-        // The chest stands on the room's floor against the puzzle wall, not in a niche: a solid
-        // block above a chest
-        // stops it opening (ChestBlock.isBlockedChestByBlock), and any opening in the wall above it
-        // would show the
-        // machine behind. The wall stays unbroken, so only the room's own controls are in sight.
         builder.blockEntity(
                 ROOM_MAX_X,
                 2,
@@ -613,32 +519,20 @@ public final class PuzzleRoomStructureProvider implements DataProvider {
         return builder;
     }
 
-    /**
-     * Lane input that is satisfied only while the comparator reading the face block at x reaches
-     * {@code threshold + 1}: a subtracting comparator whose side input is a comparator reading a
-     * barrel filled to give {@code threshold}. Uses columns x to x + 2 of the machine's first row.
-     */
     private static void exactSignalLane(
             final @NotNull StructureBuilder builder, final int x, final int threshold) {
         comparator(builder, x, CONTROL_Y, MACHINE_FRONT_Z, "north", "subtract");
         comparator(builder, x + 1, CONTROL_Y, MACHINE_FRONT_Z, "east", "compare");
-        // A container gives floor(1 + 14 * fullness); a barrel's 27 slots fill in whole stacks.
         final int stacks =
                 (int) Math.ceil((threshold - 1) * BARREL_SLOT_COUNT / COMPARATOR_SIGNAL_SPAN);
-        final CompoundTag barrel = new CompoundTag();
-        final ListTag items = new ListTag();
-        for (int slot = 0; slot < stacks; slot++) {
-            items.add(item(slot, "minecraft:cobblestone", Item.DEFAULT_MAX_STACK_SIZE));
-        }
-        barrel.put("Items", items);
-        barrel.putString("id", "minecraft:barrel");
-        builder.blockEntity(
+        barrel(
+                builder,
                 x + 2,
                 CONTROL_Y,
                 MACHINE_FRONT_Z,
-                "minecraft:barrel",
-                properties("facing", "up", "open", "false"),
-                barrel);
+                "minecraft:cobblestone",
+                Item.DEFAULT_MAX_STACK_SIZE,
+                stacks);
         repeater(builder, x, CONTROL_Y, MACHINE_MID_Z, "north");
     }
 
@@ -668,14 +562,10 @@ public final class PuzzleRoomStructureProvider implements DataProvider {
                 "minecraft:redstone_wall_torch",
                 properties("facing", "north", "lit", "false"));
         repeater(builder, ROOM_MAX_X, 1, MACHINE_FRONT_Z, "south");
-        // One more repeater carries the output to the block under the chest, which is the room's
-        // floor on the far side
-        // of the wall. It sits in the wall's bottom row, a cell the room cannot see into.
         repeater(builder, ROOM_MAX_X, 1, PUZZLE_WALL_Z, "south");
     }
 
-    /** A repeater whose facing points at its input. */
-    private static void repeater(
+    static void repeater(
             final @NotNull StructureBuilder builder,
             final int x,
             final int y,
@@ -689,8 +579,7 @@ public final class PuzzleRoomStructureProvider implements DataProvider {
                 properties("delay", "1", "facing", facing, "locked", "false", "powered", "false"));
     }
 
-    /** A comparator whose facing points at its rear input. */
-    private static void comparator(
+    static void comparator(
             final @NotNull StructureBuilder builder,
             final int x,
             final int y,
@@ -709,7 +598,6 @@ public final class PuzzleRoomStructureProvider implements DataProvider {
                 nbt);
     }
 
-    /** A waxed sign on the puzzle wall, facing into the room. */
     private static void sign(
             final @NotNull StructureBuilder builder,
             final int x,
@@ -718,7 +606,6 @@ public final class PuzzleRoomStructureProvider implements DataProvider {
         sign(builder, x, y, ROOM_BACK_Z, "north", lines);
     }
 
-    /** A waxed sign on the wall {@code facing} points away from, at {@code z}. */
     private static void sign(
             final @NotNull StructureBuilder builder,
             final int x,
@@ -759,8 +646,7 @@ public final class PuzzleRoomStructureProvider implements DataProvider {
                 nbt);
     }
 
-    private static @NotNull CompoundTag item(
-            final int slot, final @NotNull String id, final int count) {
+    static @NotNull CompoundTag item(final int slot, final @NotNull String id, final int count) {
         final CompoundTag item = new CompoundTag();
         item.putByte("Slot", (byte) slot);
         item.putString("id", id);

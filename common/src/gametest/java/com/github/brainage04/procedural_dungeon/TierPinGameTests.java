@@ -28,14 +28,6 @@ import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.level.storage.loot.LootTable;
 import org.jetbrains.annotations.NotNull;
 
-/**
- * Today's numbers of tiers 1-5, held before tiers 6-10 arrive (A-1047). Some of them are derived
- * from how many tiers {@link EnumDungeonTier} has: the book levels of the boss and miniboss chests
- * (LootTableUtils.bookLevel, given {@code DungeonTier.values().length} by the loot datagen) and the
- * difficulty floor a spawner mob's vanilla gear is rolled at ({@link
- * DungeonSpawners#difficultyFor}). Adding a tier would change those on tiers 1-5 too, so each value
- * here is written out per tier instead of being computed from the tier count.
- */
 public enum TierPinGameTests {
     ;
 
@@ -54,10 +46,6 @@ public enum TierPinGameTests {
                         TierPinGameTests::tierNumbersHoldForTiersOneToFive));
     }
 
-    /**
-     * The levels of every enchanted book and of every {@code enchant_with_levels} roll in the boss
-     * and miniboss chests of tiers 1-5, as the generated tables hold them on 15 Nov 2026.
-     */
     public static void tierBookLevelsHoldForTiersOneToFive(final @NotNull GameTestHelper helper) {
         final Map<String, int[]> bossBooks = new LinkedHashMap<>();
         bossBooks.put("minecraft:sharpness", new int[] {1, 2, 3, 4, 5});
@@ -76,7 +64,6 @@ public enum TierPinGameTests {
         bossBooks.put("procedural_dungeon:soulbound", new int[] {1, 1, 1, 1, 1});
 
         final Map<String, int[]> minibossBooks = new LinkedHashMap<>();
-        // Over-max books: one level above vanilla's maximum on every tier.
         minibossBooks.put("minecraft:sharpness", new int[] {6, 6, 6, 6, 6});
         minibossBooks.put("minecraft:power", new int[] {6, 6, 6, 6, 6});
         minibossBooks.put("minecraft:efficiency", new int[] {6, 6, 6, 6, 6});
@@ -90,8 +77,6 @@ public enum TierPinGameTests {
         minibossBooks.put("procedural_dungeon:siphon", new int[] {1, 1, 2, 2, 2});
         minibossBooks.put("procedural_dungeon:bloodlust", new int[] {1, 1, 2, 2, 2});
 
-        // The boss chest rolls a curated book's stand-in at tier × 10 and its gear at the tier's
-        // levels × 2; the miniboss chest rolls its gear at the tier's levels × 1.5, rounded.
         final int[][] bossRolls = {{10, 20}, {20, 30}, {30, 40}, {40, 50}, {50, 60}};
         final int[][] minibossRolls = {{15}, {23}, {30}, {38}, {45}};
 
@@ -109,10 +94,6 @@ public enum TierPinGameTests {
         helper.succeed();
     }
 
-    /**
-     * The difficulty a tier's spawner finalizes its mobs at in an easy world: effective difficulty
-     * 2.0 at tier 1, half a point more per tier, 4.0 (vanilla's hardest gear multiplier) at tier 5.
-     */
     public static void tierGearFloorHoldsForTiersOneToFive(final @NotNull GameTestHelper helper) {
         final DifficultyInstance easy = new DifficultyInstance(Difficulty.EASY, 0L, 0L, 0.0F);
         final float[] effective = {2.0F, 2.5F, 3.0F, 3.5F, 4.0F};
@@ -131,11 +112,6 @@ public enum TierPinGameTests {
         helper.succeed();
     }
 
-    /**
-     * Every other per-tier number of tiers 1-5: spawner settings (tiers.json and what {@link
-     * DungeonSpawners#spawnerTag} writes), loot rolls and spread, the loot-tier mix, the undead's
-     * armour and speed, guardian health, the room reach and the branch limits.
-     */
     public static void tierNumbersHoldForTiersOneToFive(final @NotNull GameTestHelper helper) {
         final int[] maxNearby = {5, 9, 13, 15, 17};
         final int[] playerRange = {16, 20, 24, 28, 32};
@@ -295,9 +271,6 @@ public enum TierPinGameTests {
                         .formatted(path, expectedRolls, levelRolls));
     }
 
-    /**
-     * Every set_enchantments level and every enchant_with_levels value anywhere in {@code json}.
-     */
     private static void collect(
             final @NotNull JsonElement json,
             final @NotNull Map<String, Set<Integer>> books,
@@ -331,7 +304,6 @@ public enum TierPinGameTests {
         }
     }
 
-    /** A constant number provider, written as a bare number or as {@code {"value": n}}. */
     private static int constant(final @NotNull JsonElement value) {
         if (value.isJsonPrimitive()) {
             return value.getAsInt();

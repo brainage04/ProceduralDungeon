@@ -23,10 +23,6 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
 import org.jetbrains.annotations.NotNull;
 
-/**
- * Tags the dungeon enchantments rely on. They are deliberately left out of the enchanting table,
- * trading, and random loot tags so dungeon reward chests stay their only source.
- */
 public enum DungeonEnchantmentTagProviders {
     ;
 
@@ -39,8 +35,6 @@ public enum DungeonEnchantmentTagProviders {
 
         @Override
         protected void addTags(final HolderLookup.@NotNull Provider registries) {
-            // Vanilla tags are absent from the datagen lookup, so they are referenced as optional;
-            // they always exist at runtime.
             this.builder(DungeonEnchantments.AFFLICTION_ENCHANTABLE)
                     .addOptionalTag(ItemTags.WEAPON_ENCHANTABLE)
                     .addOptionalTag(ItemTags.BOW_ENCHANTABLE)

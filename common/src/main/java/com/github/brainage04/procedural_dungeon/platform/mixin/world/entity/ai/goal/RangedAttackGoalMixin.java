@@ -10,15 +10,11 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 
-/**
- * A deep witch (or trident drowned) waits less between throws: the wait it sets after each throw
- * shrinks. Only that one is the float {@code Mth.floor} in {@code tick}; the first wait, before any
- * throw, is the double one (RangedAttackGoal.java:96-98).
- */
 @Mixin(RangedAttackGoal.class)
 public abstract class RangedAttackGoalMixin {
     @Shadow @Final private @NotNull Mob mob;
 
+    // Float Mth.floor is the post-throw wait (RangedAttackGoal.java:96-98).
     @ModifyExpressionValue(
             method = "tick",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/util/Mth;floor(F)I"))

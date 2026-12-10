@@ -15,10 +15,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/**
- * Keeps {@code /locate} and explorer maps from pointing at natural dungeons that {@link
- * DungeonSwitches#naturalGeneration} would not start in ungenerated chunks.
- */
 @Mixin(StructureCheck.class)
 public class StructureCheckMixin {
     @Shadow @Final private @NotNull ResourceKey<Level> dimension;

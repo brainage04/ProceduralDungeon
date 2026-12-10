@@ -28,20 +28,9 @@ import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 
-/**
- * Keeps exactly one valid Boss Key per boss door and replaces a destroyed one. The door's lock
- * record holds the id of its current key ({@link DungeonLockSaveData.BossKey}); the hooks below
- * report the ways a key can leave the world, and when the current key is among them the record
- * draws a new id and the vault gets one new key. See the README.
- */
 public final class DungeonBossKeys {
-    /**
-     * How long a key taken out of a creative inventory slot may stay out of sight before it counts
-     * as deleted.
-     */
     public static final int CREATIVE_GRACE_TICKS = 600;
 
-    /** How far from a boss door {@code /dungeon bosskey reissue} looks for it. */
     public static final int REISSUE_RANGE = 256;
 
     private static final double NOTICE_RANGE = 64.0;
@@ -50,11 +39,6 @@ public final class DungeonBossKeys {
 
     private DungeonBossKeys() {}
 
-    /**
-     * An item entity is leaving the world. Destroying reasons (damage, the void, despawning, {@code
-     * /kill}) destroy a key still in its stack; pickup, hoppers and merging empty the stack first,
-     * and unloading or changing dimension do not destroy.
-     */
     public static void onItemEntityRemoved(
             final @NotNull ItemEntity entity, final Entity.@NotNull RemovalReason reason) {
         if (!reason.shouldDestroy() || !(entity.level() instanceof ServerLevel level)) {
@@ -66,10 +50,6 @@ public final class DungeonBossKeys {
         }
     }
 
-    /**
-     * Snapshot of the bound key ids in a container, for comparing before and after a deletion such
-     * as {@code /clear}.
-     */
     public static @NotNull Set<UUID> boundIds(final @NotNull Container container) {
         final Set<UUID> ids = new HashSet<>();
         for (int slot = 0; slot < container.getContainerSize(); slot++) {
@@ -80,7 +60,6 @@ public final class DungeonBossKeys {
         return ids;
     }
 
-    /** Keys whose ids were in {@code before} and are no longer in the container were deleted. */
     public static void deletedFrom(
             final @NotNull MinecraftServer server,
             final @NotNull Set<UUID> before,
@@ -96,11 +75,6 @@ public final class DungeonBossKeys {
         }
     }
 
-    /**
-     * A creative player's inventory slot changed through the creative screen. A key that leaves a
-     * slot may be on the screen's cursor on its way to another slot, so it counts as deleted only
-     * if it neither comes back nor gets dropped within {@link #CREATIVE_GRACE_TICKS}.
-     */
     public static void onCreativeSlot(
             final @NotNull ServerPlayer player,
             final @NotNull ItemStack previous,
@@ -129,10 +103,6 @@ public final class DungeonBossKeys {
                                         }));
     }
 
-    /**
-     * Settles creative removals whose grace period ended: a key not back in the player's inventory,
-     * ender chest, open container or cursor counts as deleted.
-     */
     public static void tick(final @NotNull MinecraftServer server) {
         if (PENDING_CREATIVE.isEmpty()) {
             return;
@@ -175,10 +145,6 @@ public final class DungeonBossKeys {
         return open.contains(id);
     }
 
-    /**
-     * Every bound key in {@code stack} was destroyed, including keys inside shulker boxes and
-     * bundles.
-     */
     public static void destroyed(
             final @NotNull MinecraftServer server, final @NotNull ItemStack stack) {
         final List<ItemStack> keys = new ArrayList<>();
@@ -193,10 +159,6 @@ public final class DungeonBossKeys {
         }
     }
 
-    /**
-     * The key carrying {@code id} is gone. If it is a boss door's current key, the door's record
-     * draws a new id and the vault gets one new key; a retired id changes nothing.
-     */
     private static void destroyedId(final @NotNull MinecraftServer server, final @NotNull UUID id) {
         for (final ServerLevel level : server.getAllLevels()) {
             if (destroyedIn(level, id)) {
@@ -212,7 +174,6 @@ public final class DungeonBossKeys {
         record.ifPresent(
                 current -> {
                     reissue(level, data, current);
-                    // The door lies inside the dungeon's bounds, which is how the API finds it.
                     DungeonEvents.keyDestroyed(
                             level,
                             BlockPos.of(current.door()),
@@ -221,11 +182,6 @@ public final class DungeonBossKeys {
         return record.isPresent();
     }
 
-    /**
-     * Operator remedy for a key lost where no hook could see it (a crash rollback, a corrupted
-     * file): reissues the key of the issued boss door nearest to {@code near}, within {@link
-     * #REISSUE_RANGE}. Returns the vault that got it.
-     */
     public static @NotNull Optional<BlockPos> reissueNear(
             final @NotNull ServerLevel level, final @NotNull BlockPos near) {
         final DungeonLockSaveData data = DungeonLockManager.existingData(level);
@@ -265,10 +221,6 @@ public final class DungeonBossKeys {
         }
     }
 
-    /**
-     * Puts {@code key} into the container at {@code pos}, or drops it there with no despawn timer
-     * when the container is gone or full.
-     */
     static void deliver(
             final @NotNull ServerLevel level,
             final @NotNull BlockPos pos,

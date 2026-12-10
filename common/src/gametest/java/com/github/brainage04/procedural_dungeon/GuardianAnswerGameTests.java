@@ -1,10 +1,11 @@
 package com.github.brainage04.procedural_dungeon;
 
+import static com.github.brainage04.procedural_dungeon.DungeonGameTestUtil.withPlayer;
+
 import com.github.brainage04.procedural_dungeon.guardian.EnumDungeonGuardian;
 import com.github.brainage04.procedural_dungeon.guardian.GuardianCombat;
 import java.util.List;
 import java.util.function.BiConsumer;
-import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
@@ -19,18 +20,11 @@ import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 
-/**
- * What a guardian does when a party hits it from outside its own reach, measured one rule at a
- * time: the hits are reported to {@link GuardianCombat} directly, so no pathfinding or timing of a
- * real fight decides the outcome. Each test names the rule it holds.
- */
 public enum GuardianAnswerGameTests {
     ;
 
-    /** Blocks between a guardian and a player who hits it from outside its reach. */
     private static final double FAR = 3.2;
 
-    /** Blocks between a guardian and a player standing inside its reach. */
     private static final double NEAR = 1.0;
 
     public static @NotNull List<DungeonGameTestSuite.TestCase> tests() {
@@ -68,11 +62,6 @@ public enum GuardianAnswerGameTests {
                         GuardianAnswerGameTests::minibossChargesAtItsTarget));
     }
 
-    /**
-     * The boss's shockwave pushes a player away from the boss, on either side of it: vanilla's
-     * knockback runs along the negative of the vector it is given, so a vector that points the
-     * wrong way drags the player into the melee reach the party was keeping out of.
-     */
     public static void bossShockwavePushesPlayersAwayFromTheBoss(
             final @NotNull GameTestHelper helper) {
         withBoss(
@@ -105,12 +94,6 @@ public enum GuardianAnswerGameTests {
                 });
     }
 
-    /**
-     * An enraged guardian's hit stops short of killing a full-health player who wears nothing, on
-     * Hard where every mob hit is half as much again: a tier-5 miniboss hits for 18 there before it
-     * enrages, and +2 attack damage on top was 21. Each kind at each tier is enraged, ticked so its
-     * sword's modifier applies, and made to hit a player at 20 health.
-     */
     public static void enragedGuardiansNeverKillAFullHealthPlayerInOneHit(
             final @NotNull GameTestHelper helper) {
         withPlayer(
@@ -167,11 +150,6 @@ public enum GuardianAnswerGameTests {
                 });
     }
 
-    /**
-     * A guardian's record of unanswered hits is freed when the guardian is: killed by the very hit
-     * that was being counted, discarded, or unloaded with its chunk. The record used to live until
-     * the server stopped, and the lethal hit even put a dead boss's record back.
-     */
     public static void guardianRecordsAreFreedOnEveryWayOut(final @NotNull GameTestHelper helper) {
         withPlayer(
                 helper,
@@ -214,11 +192,6 @@ public enum GuardianAnswerGameTests {
                 });
     }
 
-    /**
-     * A miniboss with nothing to charge at does not spend its answer: the hits it took stay counted
-     * and its cooldown stays unstarted, so the party gets the charge it earned the moment the
-     * miniboss has a target, instead of a free window.
-     */
     public static void minibossKeepsItsAnswerUntilItHasATarget(
             final @NotNull GameTestHelper helper) {
         with(
@@ -248,10 +221,6 @@ public enum GuardianAnswerGameTests {
                 });
     }
 
-    /**
-     * An enraged guardian that is saved and loaded is still enraged: its speed and damage bonuses
-     * are saved with it, where transient ones came back calm until its next hit.
-     */
     public static void enragedGuardianStaysEnragedAfterAReload(
             final @NotNull GameTestHelper helper) {
         withPlayer(
@@ -283,10 +252,6 @@ public enum GuardianAnswerGameTests {
                 });
     }
 
-    /**
-     * The shockwave's damage is {@code 2 + tier} at every tier: 3 at tier 1, 7 at tier 5, through
-     * the normal hurt path on Normal, where a mob's damage is not scaled.
-     */
     public static void shockwaveDamageGrowsWithTheBossTier(final @NotNull GameTestHelper helper) {
         withPlayer(
                 helper,
@@ -312,10 +277,6 @@ public enum GuardianAnswerGameTests {
                 });
     }
 
-    /**
-     * A hit from inside the guardian's own reach clears the hits counted from outside it: a party
-     * that closes in is not answered with the long-range answer for hits it landed up close.
-     */
     public static void aHitFromInsideItsReachClearsTheCount(final @NotNull GameTestHelper helper) {
         withBoss(
                 helper,
@@ -341,11 +302,6 @@ public enum GuardianAnswerGameTests {
                 });
     }
 
-    /**
-     * An enraged guardian answers again after {@link GuardianCombat#ENRAGED_ANSWER_COOLDOWN_TICKS}
-     * ticks, where a calm one waits {@link GuardianCombat#ANSWER_COOLDOWN_TICKS}: 60 ticks after
-     * its first answer the enraged boss answers a second time and the calm one does not.
-     */
     public static void anEnragedGuardianAnswersAgainSooner(final @NotNull GameTestHelper helper) {
         withBoss(
                 helper,
@@ -365,9 +321,6 @@ public enum GuardianAnswerGameTests {
                 });
     }
 
-    /**
-     * Answers {@code guardian} once, 60 ticks later hits it again, and checks for a second answer.
-     */
     private static void answerTwice(
             final @NotNull GameTestHelper helper,
             final @NotNull Mob guardian,
@@ -397,7 +350,6 @@ public enum GuardianAnswerGameTests {
                 });
     }
 
-    /** A guardian healed back above half its health loses its enrage. */
     public static void aHealedGuardianIsNoLongerEnraged(final @NotNull GameTestHelper helper) {
         withBoss(
                 helper,
@@ -430,10 +382,6 @@ public enum GuardianAnswerGameTests {
                 });
     }
 
-    /**
-     * The miniboss answers with a charge: Speed II and an impulse toward its target, and no
-     * shockwave, so the party standing outside its reach takes no damage from the answer itself.
-     */
     public static void minibossChargesAtItsTarget(final @NotNull GameTestHelper helper) {
         with(
                 helper,
@@ -461,9 +409,6 @@ public enum GuardianAnswerGameTests {
                 });
     }
 
-    /**
-     * The health one hit from {@code guardian} takes off a full-health player standing next to it.
-     */
     private static float hitDamage(
             final @NotNull ServerLevel level,
             final @NotNull Mob guardian,
@@ -476,10 +421,6 @@ public enum GuardianAnswerGameTests {
         return 20.0F - player.getHealth();
     }
 
-    /**
-     * Reports {@code hits} hits on {@code guardian} from {@code player}, who stands outside its
-     * reach.
-     */
     private static void hitFromOutOfReach(
             final @NotNull GameTestHelper helper,
             final @NotNull Mob guardian,
@@ -490,9 +431,6 @@ public enum GuardianAnswerGameTests {
         }
     }
 
-    /**
-     * Puts {@code player} {@code eastOfGuardian} blocks east of {@code guardian}, level with it.
-     */
     private static void placePlayer(
             final @NotNull Mob guardian,
             final @NotNull ServerPlayer player,
@@ -500,7 +438,6 @@ public enum GuardianAnswerGameTests {
         player.teleportTo(guardian.getX() + eastOfGuardian, guardian.getY(), guardian.getZ());
     }
 
-    /** Runs {@code body} with a tier-{@code tier} boss and a vulnerable survival player. */
     private static void withBoss(
             final @NotNull GameTestHelper helper,
             final int tier,
@@ -508,29 +445,15 @@ public enum GuardianAnswerGameTests {
         with(helper, EnumDungeonGuardian.BOSS, tier, body);
     }
 
-    /**
-     * Runs {@code body} with a guardian of {@code kind} and a vulnerable survival player. The
-     * guardian has no AI and no gravity, so it stays where it is put; the world is on Normal, where
-     * a mob hit is its attack damage unchanged.
-     */
     private static void with(
             final @NotNull GameTestHelper helper,
             final @NotNull EnumDungeonGuardian kind,
             final int tier,
             final @NotNull BiConsumer<Mob, ServerPlayer> body) {
-        withPlayer(helper, player -> body.accept(spawn(helper, kind, tier), player));
+        DungeonGameTestUtil.withPlayer(
+                helper, player -> body.accept(spawn(helper, kind, tier), player));
     }
 
-    /** Runs {@code body} with a vulnerable survival player, once the world is on Normal. */
-    private static void withPlayer(
-            final @NotNull GameTestHelper helper, final @NotNull Consumer<ServerPlayer> body) {
-        helper.getLevel().getServer().setDifficulty(Difficulty.NORMAL, true);
-        final ServerPlayer player = GameTestPlayers.mockSurvivalPlayerInLevel(helper);
-        player.getAbilities().invulnerable = false;
-        whenVulnerable(helper, player, 0, () -> body.accept(player));
-    }
-
-    /** A tier-{@code tier} guardian of {@code kind} with no AI and no gravity, where it is put. */
     private static @NotNull Mob spawn(
             final @NotNull GameTestHelper helper,
             final @NotNull EnumDungeonGuardian kind,
@@ -542,22 +465,5 @@ public enum GuardianAnswerGameTests {
         guardian.setNoAi(true);
         guardian.setNoGravity(true);
         return guardian;
-    }
-
-    /**
-     * Waits out the join invulnerability a mock player carries: a player whose client never loads
-     * refuses every damage source for 60 ticks, so a hit before then measures nothing.
-     */
-    private static void whenVulnerable(
-            final @NotNull GameTestHelper helper,
-            final @NotNull ServerPlayer player,
-            final int waited,
-            final @NotNull Runnable action) {
-        if (player.connection.hasClientLoaded()) {
-            action.run();
-            return;
-        }
-        helper.assertTrue(waited < 100, "The mock player never became vulnerable");
-        helper.runAfterDelay(1, () -> whenVulnerable(helper, player, waited + 1, action));
     }
 }

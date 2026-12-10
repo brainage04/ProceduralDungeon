@@ -12,11 +12,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.NotNull;
 
-/**
- * Operator tools for a dungeon's running state. {@code /dungeon bosskey reissue <pos>} replaces the
- * Boss Key of the dungeon whose boss door is nearest to {@code pos}: the remedy for a key lost
- * where no hook could see it, such as a crash rollback or a corrupted player file.
- */
 public enum DungeonCommand {
     ;
 

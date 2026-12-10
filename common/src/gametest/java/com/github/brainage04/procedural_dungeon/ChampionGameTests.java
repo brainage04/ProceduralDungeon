@@ -1,5 +1,7 @@
 package com.github.brainage04.procedural_dungeon;
 
+import static com.github.brainage04.procedural_dungeon.DungeonGameTestUtil.withPlayer;
+
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonChampions;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonMobEffects;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonMobTiers;
@@ -20,7 +22,6 @@ import net.minecraft.network.protocol.game.ClientboundSetPlayerTeamPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.Difficulty;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -42,12 +43,6 @@ import net.minecraft.world.scores.TeamColor;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-/**
- * Champions (elites) read as special and fight with a telegraphed special attack (A-1033, A-1037).
- * The champions here have no AI, so each test drives {@link DungeonChampions#tick} itself and can
- * look at every tick of a wind-up: the pose or hop a vanilla client draws must be there before the
- * attack lands, and nothing may land before it.
- */
 public enum ChampionGameTests {
     ;
 
@@ -58,11 +53,6 @@ public enum ChampionGameTests {
                     EquipmentSlot.LEGS,
                     EquipmentSlot.FEET);
 
-    /**
-     * Every kind wears its name over its head in its colour, glinting armour dyed in its colour
-     * that nobody can loot and that adds no armour, and resists knockback by its floor's tier; all
-     * of it survives a reload. Armour the mob already wore stays and glints too.
-     */
     public static void championsGlintAndShowTheirName(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final Vec3 at = floor(helper);
@@ -73,7 +63,6 @@ public enum ChampionGameTests {
             final Mob back = DungeonGameTestSuite.reloaded(level, champion);
             problem = lookProblem(back, kind);
             helper.assertTrue(problem.isEmpty(), kind + " after a reload: " + problem);
-            // Written out, so that changing the scale is a decision this test notices.
             final double resistance = kind == DungeonChampions.EnumKind.CRUSHING ? 0.8 : 0.3;
             helper.assertTrue(
                     Math.abs(
@@ -123,11 +112,6 @@ public enum ChampionGameTests {
         helper.succeed();
     }
 
-    /**
-     * A leaping champion crouches for the whole wind-up, standing still, then pounces at the spot
-     * it marked in a riptide spin and hits its target when it reaches it. Too close, it does not
-     * pounce; after a pounce it waits out its cooldown.
-     */
     public static void leapingChampionCrouchesThenPounces(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final Vec3 at = floor(helper);
@@ -143,7 +127,6 @@ public enum ChampionGameTests {
                             !DungeonChampions.state(champion).windingUp(),
                             "A leaping champion must not pounce at a player 2 blocks away");
                     player.teleportTo(at.x + 6.0, at.y, at.z);
-                    // The first tick starts the wind-up and the WIND_UP_TICKS-th after it lands.
                     for (int tick = 0; tick < DungeonChampions.WIND_UP_TICKS; tick++) {
                         DungeonChampions.tick(level, champion);
                         helper.assertTrue(
@@ -207,10 +190,6 @@ public enum ChampionGameTests {
                 });
     }
 
-    /**
-     * A crushing champion marks its ring and hops during the wind-up, then swings down into a smash
-     * that hurts and throws a player inside the ring and leaves one outside alone.
-     */
     public static void crushingChampionHopsThenSlams(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final Vec3 at = floor(helper);
@@ -223,17 +202,6 @@ public enum ChampionGameTests {
                                 outside -> slamBoth(helper, level, at, champion, inside, outside)));
     }
 
-    /**
-     * Past tier 17 a champion's cooldown is spent, so it attacks once per 20-tick wind-up however
-     * deep it is; the 5 ticks each further tier would have taken off become damage instead (Thomas,
-     * 16 Nov 2026: no caps on scaling). A tier-21 champion has 20 ticks owed on top of its 20-tick
-     * wind-up: its slam and its pounce deal twice the hit its attack damage and tier give, even
-     * when twice its attack damage is past vanilla's 2048 (Attributes.java:17), and its pull, which
-     * has no hit of its own, lands the owed attack as one hit. A tier-17 pull still deals nothing.
-     * The player resists every hit (Resistance V, LivingEntity.java:1921-1922), so the amount each
-     * hit asked for is read from {@code lastHurt}, which vanilla records before armour and effects
-     * (LivingEntity.java:1228).
-     */
     public static void deepTierChampionAttackRateBecomesDamage(
             final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
@@ -308,10 +276,6 @@ public enum ChampionGameTests {
                 });
     }
 
-    /**
-     * Ticks {@code champion} {@code ticks} times and once more, from a player that has not been
-     * hit, and answers the damage the hits of those ticks asked {@code player} to take.
-     */
     private static float askedHit(
             final @NotNull ServerLevel level,
             final @NotNull ServerPlayer player,
@@ -325,7 +289,6 @@ public enum ChampionGameTests {
         return lastHurt(player);
     }
 
-    /** The hit {@code champion}'s attack damage and tier give, before its attack rate. */
     private static float hit(final @NotNull ServerLevel level, final @NotNull Mob champion) {
         return DungeonMobEffects.scaledDamage(
                 level.damageSources().mobAttack(champion),
@@ -379,10 +342,6 @@ public enum ChampionGameTests {
         helper.succeed();
     }
 
-    /**
-     * A grasping champion stands still for the whole wind-up, then swings and pulls its target
-     * toward itself. It glows throughout and after, as every champion does.
-     */
     public static void graspingChampionGlowsThenPulls(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final Vec3 at = floor(helper);
@@ -391,10 +350,6 @@ public enum ChampionGameTests {
                 helper,
                 player -> {
                     champion.setTarget(player);
-                    // The test's 8-block structure (Fabric's empty.snbt) is walled in barriers
-                    // (GameTestInfo.java:75, TestInstanceBlockEntity.java:363-396), the wall 8
-                    // blocks east of the champion, and a pull needs a line of sight: the player
-                    // stands inside.
                     player.teleportTo(at.x + 7.0, at.y, at.z);
                     player.setDeltaMovement(Vec3.ZERO);
                     for (int tick = 0; tick < DungeonChampions.WIND_UP_TICKS; tick++) {
@@ -430,13 +385,6 @@ public enum ChampionGameTests {
                 });
     }
 
-    /**
-     * Every champion glows for good, after a reload too, in its mob type's colour (A-1102). A
-     * vanilla client outlines a glowing entity in its team's colour ({@code
-     * EntityRenderer.java:240-241}, {@code Entity.java:338-340}), so a player who starts to see a
-     * champion is sent that colour's team once and the champion as its member; the server's own
-     * scoreboard gets no team. An ordinary mob sends no team at all.
-     */
     public static void championsGlowInTheirMobsColour(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final Vec3 at = floor(helper);
@@ -451,7 +399,6 @@ public enum ChampionGameTests {
         plain.setNoAi(true);
         level.addFreshEntity(plain);
 
-        // Written out, so that changing a colour is a decision this test notices.
         final List<EntityType<?>> types =
                 List.of(
                         EntityTypes.ZOMBIE,
@@ -547,10 +494,6 @@ public enum ChampionGameTests {
         helper.succeed();
     }
 
-    /**
-     * A champion with its AI runs its attack from its own AI step: a leaping champion with a target
-     * in pouncing range crouches by itself.
-     */
     public static void championsAttackOnTheirOwnTicks(final @NotNull GameTestHelper helper) {
         final Vec3 at = floor(helper);
         final Mob champion = champion(helper, DungeonChampions.EnumKind.LEAPING, 3, at, null);
@@ -558,9 +501,6 @@ public enum ChampionGameTests {
                 helper,
                 player -> {
                     player.teleportTo(at.x + 7.0, at.y, at.z);
-                    // Its AI wakes with the player in range: a zombie with AI strolls while the
-                    // mock player loads (Zombie.java:135) and can stop within POUNCE_MIN of where
-                    // the player lands, then chase it and never pounce.
                     champion.setNoAi(false);
                     champion.setNoGravity(false);
                     champion.setTarget(player);
@@ -573,12 +513,6 @@ public enum ChampionGameTests {
                 });
     }
 
-    /**
-     * The vexes an evoker of a tier-5 floor summons carry the floor's mark: the tier's armour, the
-     * tier tag that keeps the mark after a reload, and a life half again vanilla's. The summon is
-     * replayed as the evoker's spell makes it ({@code Evoker.java:256-263}: create, finalize,
-     * owner, bound origin, life), and a vex with no dungeon owner stays vanilla's.
-     */
     public static void evokerVexesCarryTheFloorsMark(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final Vec3 at = floor(helper);
@@ -626,7 +560,6 @@ public enum ChampionGameTests {
         helper.succeed();
     }
 
-    /** A vex summoned for {@code owner} (none if null) the way the evoker's spell summons one. */
     private static @NotNull Vex summon(
             final @NotNull ServerLevel level,
             final @Nullable Mob owner,
@@ -644,7 +577,6 @@ public enum ChampionGameTests {
         return vex;
     }
 
-    /** Empty when {@code champion} looks as a champion of {@code kind} must, or what is wrong. */
     private static @NotNull String lookProblem(
             final @NotNull Mob champion, final DungeonChampions.@NotNull EnumKind kind) {
         final Component name = champion.getCustomName();
@@ -678,7 +610,6 @@ public enum ChampionGameTests {
         return "";
     }
 
-    /** A stone floor under the test's origin, and the point a mob stands on in its middle. */
     private static @NotNull Vec3 floor(final @NotNull GameTestHelper helper) {
         final BlockPos base = helper.absolutePos(new BlockPos(0, 1, 0));
         for (int x = -8; x <= 12; x++) {
@@ -690,10 +621,6 @@ public enum ChampionGameTests {
         return Vec3.atBottomCenterOf(base);
     }
 
-    /**
-     * A tier-{@code tier} champion of {@code kind}, a grown zombie with no AI and no gravity, at
-     * {@code at}. {@code before} runs on the zombie before it becomes a champion.
-     */
     private static @NotNull Mob champion(
             final @NotNull GameTestHelper helper,
             final DungeonChampions.@NotNull EnumKind kind,
@@ -709,9 +636,6 @@ public enum ChampionGameTests {
             zombie.snapTo(at.x, at.y, at.z);
             zombie.setNoAi(true);
             zombie.setNoGravity(true);
-            // The mock player joins at 0, 0, 0 and comes here only once it can be hurt; a monster
-            // more than 128 blocks from every player is discarded on its next tick unless it is
-            // persistent (Mob.java:685-697, MobCategory.java:7).
             zombie.setPersistenceRequired();
             if (before != null) {
                 before.accept(zombie);
@@ -722,31 +646,5 @@ public enum ChampionGameTests {
             return zombie;
         }
         throw new IllegalStateException("No " + kind + " champion in 300 zombies");
-    }
-
-    /** Runs {@code body} with a vulnerable survival player, once the world is on Normal. */
-    private static void withPlayer(
-            final @NotNull GameTestHelper helper, final @NotNull Consumer<ServerPlayer> body) {
-        helper.getLevel().getServer().setDifficulty(Difficulty.NORMAL, true);
-        final ServerPlayer player = GameTestPlayers.mockSurvivalPlayerInLevel(helper);
-        player.getAbilities().invulnerable = false;
-        whenVulnerable(helper, player, 0, () -> body.accept(player));
-    }
-
-    /**
-     * Waits out the join invulnerability a mock player carries: a player whose client never loads
-     * refuses every damage source for 60 ticks, so a hit before then measures nothing.
-     */
-    private static void whenVulnerable(
-            final @NotNull GameTestHelper helper,
-            final @NotNull ServerPlayer player,
-            final int waited,
-            final @NotNull Runnable action) {
-        if (player.connection.hasClientLoaded()) {
-            action.run();
-            return;
-        }
-        helper.assertTrue(waited < 100, "The mock player never became vulnerable");
-        helper.runAfterDelay(1, () -> whenVulnerable(helper, player, waited + 1, action));
     }
 }

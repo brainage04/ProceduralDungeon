@@ -15,10 +15,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/**
- * A piston outside a protected dungeon room cannot push, pull or break blocks inside it; the room's
- * own pistons (the sluice puzzle's gates) still work.
- */
 @Mixin(PistonStructureResolver.class)
 public class PistonStructureResolverMixin {
     @Shadow @Final private @NotNull Level level;

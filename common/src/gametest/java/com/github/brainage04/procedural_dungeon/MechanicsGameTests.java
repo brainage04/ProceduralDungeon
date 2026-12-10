@@ -1,5 +1,7 @@
 package com.github.brainage04.procedural_dungeon;
 
+import static com.github.brainage04.procedural_dungeon.DungeonGameTestUtil.anvil;
+
 import com.github.brainage04.procedural_dungeon.api.ProceduralDungeonApi;
 import com.github.brainage04.procedural_dungeon.enchantment.DungeonEnchantments;
 import com.github.brainage04.procedural_dungeon.guardian.EnumDungeonGuardian;
@@ -27,7 +29,6 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.AnvilMenu;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.GrindstoneMenu;
 import net.minecraft.world.item.Item;
@@ -58,10 +59,6 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 
-/**
- * The switches that keep Procedural Dungeon's world-wide behaviour out of places that should not
- * have it: natural generation, grindstone salvage, the anvil changes and Soulbound.
- */
 public enum MechanicsGameTests {
     ;
 
@@ -83,10 +80,6 @@ public enum MechanicsGameTests {
                         MechanicsGameTests::guardianNameTagsAreOffUntilTheGameRuleShowsThem));
     }
 
-    /**
-     * An Overworld chunk that starts a natural dungeon starts none while the game rule is off, or
-     * while the API predicate rejects the dimension, and starts it again once both allow it.
-     */
     public static void naturalGenerationSwitchesStopNewDungeonStarts(
             final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
@@ -159,7 +152,6 @@ public enum MechanicsGameTests {
         helper.succeed();
     }
 
-    /** With the game rule off, a grindstone is vanilla again: no book salvage, no essence. */
     public static void grindstoneSalvageGameRuleRestoresTheVanillaGrindstone(
             final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
@@ -201,10 +193,6 @@ public enum MechanicsGameTests {
         helper.succeed();
     }
 
-    /**
-     * A level the global-mechanics predicate rejects gets the vanilla grindstone, the vanilla anvil
-     * cap, no relic essence on anvils and no Soulbound.
-     */
     public static void globalMechanicsScopeTurnsOffSalvageAnvilsAndSoulbound(
             final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
@@ -250,13 +238,12 @@ public enum MechanicsGameTests {
             dying.getInventory()
                     .setItem(
                             3,
-                            enchanted(
+                            DungeonGameTestUtil.enchanted(
                                     enchantments,
                                     Items.IRON_SWORD,
                                     DungeonEnchantments.SOULBOUND,
                                     1));
             final Vec3 deathPos = dying.position();
-            // A mock player's client never finishes loading, which makes it invulnerable.
             dying.setHealth(0.0F);
             dying.die(level.damageSources().genericKill());
             respawned =
@@ -280,11 +267,6 @@ public enum MechanicsGameTests {
         helper.succeed();
     }
 
-    /**
-     * Boss and miniboss guardians keep their custom name, but carry no always-visible name tag
-     * while {@code procedural_dungeon:guardian_name_tags} is off, its default: the tag names the
-     * boss room from 64 blocks away, through walls. With the rule on, the tag comes back.
-     */
     public static void guardianNameTagsAreOffUntilTheGameRuleShowsThem(
             final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
@@ -378,17 +360,6 @@ public enum MechanicsGameTests {
         return menu.getSlot(2).getItem();
     }
 
-    private static @NotNull ItemStack anvil(
-            final @NotNull Player player,
-            final @NotNull ItemStack input,
-            final @NotNull ItemStack addition) {
-        final AnvilMenu menu = new AnvilMenu(0, player.getInventory(), ContainerLevelAccess.NULL);
-        menu.getSlot(0).set(input);
-        menu.getSlot(1).set(addition);
-        menu.createResult();
-        return menu.getSlot(2).getItem();
-    }
-
     private static @NotNull ItemStack relic() {
         final ItemStack relic = new ItemStack(Items.IRON_CHESTPLATE);
         relic.set(
@@ -408,16 +379,6 @@ public enum MechanicsGameTests {
             final HolderLookup.@NotNull RegistryLookup<Enchantment> enchantments,
             final @NotNull Item item,
             final int sharpness) {
-        return enchanted(enchantments, item, Enchantments.SHARPNESS, sharpness);
-    }
-
-    private static @NotNull ItemStack enchanted(
-            final HolderLookup.@NotNull RegistryLookup<Enchantment> enchantments,
-            final @NotNull Item item,
-            final @NotNull ResourceKey<Enchantment> key,
-            final int level) {
-        final ItemStack stack = new ItemStack(item);
-        stack.enchant(enchantments.getOrThrow(key), level);
-        return stack;
+        return DungeonGameTestUtil.enchanted(enchantments, item, Enchantments.SHARPNESS, sharpness);
     }
 }

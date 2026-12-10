@@ -23,14 +23,9 @@ import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 import org.jetbrains.annotations.NotNull;
 
-/**
- * Staged dungeon jobs of one level. Each job's layout is encoded once per save, through {@link
- * StagedDungeonJob#CODEC}; placing a piece only moves the job's cursor and marks this data dirty.
- */
 public final class StagedDungeonSaveData extends SavedData {
     static final int FORMAT_VERSION = 2;
 
-    /** The codec {@link #TYPE} saves with; NeoForge deprecates {@code SavedDataType#codec()}. */
     public static final @NotNull Codec<StagedDungeonSaveData> CODEC =
             new Codec<>() {
                 @Override
@@ -51,10 +46,6 @@ public final class StagedDungeonSaveData extends SavedData {
                 }
             };
 
-    /**
-     * {@code command_storage} holds arbitrary NBT, so no vanilla data fix will rewrite PD's
-     * records; PD versions its own format with {@code format_version}.
-     */
     public static final @NotNull SavedDataType<StagedDungeonSaveData> TYPE =
             new SavedDataType<>(
                     ProceduralDungeon.of("staged_dungeon_generation"),
@@ -65,13 +56,8 @@ public final class StagedDungeonSaveData extends SavedData {
     private final @NotNull LongSet completedStartChunks = new LongOpenHashSet();
     private final @NotNull Map<UUID, StagedDungeonJob> jobs = new LinkedHashMap<>();
 
-    /**
-     * Job records that could not be read, kept verbatim so nothing is lost; each counts as a failed
-     * job.
-     */
     private final @NotNull List<UnreadableJob> unreadableJobs = new ArrayList<>();
 
-    /** Whether the last save was the final save of a clean stop. */
     private final boolean loadedAfterCleanShutdown;
 
     private boolean stopping;
@@ -94,7 +80,6 @@ public final class StagedDungeonSaveData extends SavedData {
         this.loadedAfterCleanShutdown = cleanShutdown;
         if (!cleanShutdown) {
             this.jobs.values().forEach(StagedDungeonJob::rewindForUncleanShutdown);
-            // The next save must not claim a clean shutdown.
             this.setDirty();
         }
     }
@@ -199,10 +184,6 @@ public final class StagedDungeonSaveData extends SavedData {
         return this.loadedAfterCleanShutdown;
     }
 
-    /**
-     * Called on server stopping, before the final save: the record and every chunk are then saved
-     * together.
-     */
     void markStopping() {
         this.stopping = true;
         this.setDirty();
@@ -214,7 +195,6 @@ public final class StagedDungeonSaveData extends SavedData {
         }
     }
 
-    /** A record that failed to decode, with the raw tag and the decoder's message. */
     record UnreadableJob(@NotNull Tag record, @NotNull String error) {
         static <T> @NotNull UnreadableJob of(
                 final @NotNull Dynamic<T> record, final @NotNull String error) {

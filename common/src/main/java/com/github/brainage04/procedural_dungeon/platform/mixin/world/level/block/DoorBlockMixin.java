@@ -20,10 +20,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Keeps a progression door shut and standing until its key has unlocked it. */
 @Mixin(DoorBlock.class)
 public class DoorBlockMixin {
-    /** Redstone must not open a locked door. */
     @Inject(method = "neighborChanged", at = @At("HEAD"), cancellable = true)
     private void neighborChanged$holdLockedDoor(
             final @NotNull BlockState state,
@@ -39,7 +37,6 @@ public class DoorBlockMixin {
         }
     }
 
-    /** Losing the block underneath (or the other half) must not pop a locked door off. */
     @Inject(method = "updateShape", at = @At("RETURN"), cancellable = true)
     private void updateShape$keepLockedDoorStanding(
             final @NotNull BlockState state,

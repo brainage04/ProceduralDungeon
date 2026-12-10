@@ -167,14 +167,6 @@ public final class StagedDungeonStructure extends Structure {
         this.liquidSettings = liquidSettings;
     }
 
-    /**
-     * Picks the start piece and where it stands, which vanilla's biome check tests ({@code
-     * Structure.GenerationContext#isValidBiome}), as {@code JigsawPlacement.addPieces} does: the
-     * centre of the start piece at its ground. The layout is compiled only when the start is
-     * actually generated; structure checks such as {@code /locate} call this for every candidate
-     * region and only need the position, so compiling the whole dungeon here made them compile
-     * thousands of layouts.
-     */
     @Override
     protected @NotNull Optional<GenerationStub> findGenerationPoint(
             final @NotNull GenerationContext context) {
@@ -198,7 +190,6 @@ public final class StagedDungeonStructure extends Structure {
             return Optional.empty();
         }
         final StagedDungeonLayoutCompiler.StartChoice start = chosen.get();
-        // Skips the height search where no valid biome can be, as JigsawPlacement.addPieces does.
         final BoundingBox startBox =
                 StagedDungeonLayoutCompiler.startBox(context, start, sampledStart);
         final LevelHeightAccessor heightAccessor = context.heightAccessor();
@@ -217,8 +208,6 @@ public final class StagedDungeonStructure extends Structure {
         final BlockPos centre =
                 StagedDungeonLayoutCompiler.startCentre(
                         context, start, startPos, this.projectStartToHeightmap);
-        // A layout that does not compile adds no pieces, which leaves the start invalid and lets
-        // the structure set try its next candidate, as an empty generation point did.
         return Optional.of(
                 new GenerationStub(
                         centre.above(start.offset().getY()),
@@ -261,12 +250,6 @@ public final class StagedDungeonStructure extends Structure {
         return y;
     }
 
-    /**
-     * Adds the marker that queues the staged build, sized to the first piece, and a bounds piece
-     * for every other piece. Terrain adaptation works on piece boxes, and burying adds density only
-     * near a box's floor; one box around the whole layout would only bury its lowest level, as a
-     * flat slab across the layout's footprint.
-     */
     private void addPieces(
             final @NotNull StructurePiecesBuilder builder,
             final @NotNull ChunkPos chunkPos,
@@ -284,11 +267,6 @@ public final class StagedDungeonStructure extends Structure {
         }
     }
 
-    /**
-     * The lowest terrain surface across the area the entrance occupies, which is centred on the
-     * start chunk's north-west corner. Keeps End dungeons on solid island ground instead of hanging
-     * over the void.
-     */
     private static int lowestSurfaceAroundStart(
             final @NotNull GenerationContext context, final @NotNull ChunkPos chunkPos) {
         return getLowestY(
@@ -304,12 +282,6 @@ public final class StagedDungeonStructure extends Structure {
         return ModStructureTypes.stagedDungeon;
     }
 
-    /**
-     * The candidate start Y whose window of {@code solid_density_window} blocks holds the most
-     * solid, dry blocks across the sampled columns around {@code (centerX, centerZ)}; the lowest
-     * such Y on ties. Each column is sampled once and every window is scored from prefix sums over
-     * the rows the windows cover.
-     */
     public int selectSolidDensityY(
             final @NotNull LevelHeightAccessor heightAccessor,
             final @NotNull IColumnSampler sampler,
@@ -335,8 +307,6 @@ public final class StagedDungeonStructure extends Structure {
         final int yStep = Math.max(1, this.solidDensityStep);
         final int window = Math.max(0, this.solidDensityWindow);
 
-        // solidBelow[i] is the number of solid samples in rows minY .. minY + i - 1 across all
-        // columns.
         final int rows = maxY - minY + window;
         final int[] solidBelow = new int[rows + 1];
         for (int x = centerX - radius; x <= centerX + radius; x += columnStep) {
@@ -368,7 +338,6 @@ public final class StagedDungeonStructure extends Structure {
         return bestY;
     }
 
-    /** The terrain column at a block position, before structures and features. */
     @FunctionalInterface
     public interface IColumnSampler {
         @NotNull

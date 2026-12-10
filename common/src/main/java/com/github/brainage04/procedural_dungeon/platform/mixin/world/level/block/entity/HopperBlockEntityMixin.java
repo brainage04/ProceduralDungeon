@@ -12,7 +12,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Hoppers and hopper minecarts cannot pull from a locked chest, nor from a chest joined to one. */
 @Mixin(HopperBlockEntity.class)
 public class HopperBlockEntityMixin {
     @Inject(method = "suckInItems", at = @At("HEAD"), cancellable = true)

@@ -23,14 +23,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 
-/**
- * The difficulty a dungeon spawner's mob is finalized with, floored by the dungeon tier, and the
- * tier's mob effects, as the Fabric mixin does around {@code Mob.finalizeSpawn}. NeoForge's {@code
- * BaseSpawner.serverTick} calls {@code EventHooks.finalizeMobSpawnSpawner} instead, which posts
- * {@link FinalizeSpawnEvent} and finalizes the mob only when the spawn data had no configuration
- * and no listener cancelled the event; the effects follow only a mob that was finalized, as on
- * Fabric.
- */
+// NeoForge patches BaseSpawner.serverTick to EventHooks.finalizeMobSpawnSpawner.
 @Mixin(BaseSpawner.class)
 public class BaseSpawnerFinalizeMixin {
     @Shadow private @Nullable SpawnData nextSpawnData;

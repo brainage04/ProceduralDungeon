@@ -16,14 +16,6 @@ import java.util.stream.Stream;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.Test;
 
-/**
- * The strict-mode gate of {@code tools/fqn-imports.sh}: an inline fully-qualified type name that an
- * import could express fails the check, one that a local clash explains stays, and the rewrite is
- * idempotent.
- *
- * <p>{@code inlineFqnCheck} runs the same command over the tree whenever the build runs with {@code
- * -PstrictQuality=true}; this test proves that it fires.
- */
 final class InlineFqnCheckTest {
     private static final @NotNull Path REPO =
             Path.of(System.getProperty("procedural_dungeon.repo_root", "..")).toAbsolutePath();
@@ -96,12 +88,6 @@ final class InlineFqnCheckTest {
         }
     }
 
-    /**
-     * The strict lane runs the check next to processResources, which rewrites build/resources while
-     * the check runs; a walk that enters build/ then fails on a directory that vanished under it. A
-     * directory nobody may list stands in for that one, deterministically: entering it fails the
-     * same walk.
-     */
     @Test
     void neverEntersABuildOutput() throws Exception {
         final Path directory = Files.createTempDirectory("fqn-build");

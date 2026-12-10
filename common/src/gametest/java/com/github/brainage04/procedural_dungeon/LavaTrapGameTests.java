@@ -31,29 +31,15 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlac
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import org.jetbrains.annotations.NotNull;
 
-/**
- * The hallway lava trap, a 7x7x3 slice with a smooth-stone rim round a lava strip across the
- * corridor, is in no theme's trap pool (owner, 5 Nov 2026: remove the lava-pit trap). Dungeons
- * saved before still hold pending lava traps, which are built from their saved element: the
- * template and its processor lists stay, and the trap still takes the floor's theme. Smooth stone
- * is one of the blocks {@link
- * com.github.brainage04.procedural_dungeon.worldgen.processor.FusedDungeonProcessor} never rots and
- * the theme's frame rules never touched, so a crimson corridor once showed a raw grey patch.
- */
 public final class LavaTrapGameTests {
     private static final @NotNull Identifier LAVA_TRAP =
             ProceduralDungeon.of("dungeon/hallway/trap/lava");
     private static final @NotNull AtomicInteger REGIONS = new AtomicInteger();
 
-    /** The placed trap's box and the cells its smooth-stone slab occupied in the template. */
     private record Placed(@NotNull BoundingBox box, @NotNull List<BlockPos> stoneCells) {}
 
     private LavaTrapGameTests() {}
 
-    /**
-     * No theme's trap pool, at any tier, offers the lava trap, and every trap pool still offers a
-     * trap.
-     */
     public static void lavaTrapIsInNoTrapPool(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final List<String> offered = new ArrayList<>();
@@ -87,13 +73,6 @@ public final class LavaTrapGameTests {
         helper.succeed();
     }
 
-    /**
-     * A lava trap saved before its removal (its element as the tier 1 trap pools held it) still
-     * decodes for every theme, and places with its slab in the theme's rock, its three lava cells
-     * kept, and every slab cell a full block a player can walk on. A flooded theme is left out: it
-     * came after the removal, so no saved dungeon of it holds the trap, and lava beside its water
-     * turns to obsidian ({@code LiquidBlock.shouldSpreadLiquid}, LiquidBlock.java:196 in 26.3).
-     */
     public static void lavaTrapTakesTheThemeAndKeepsItsLava(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         for (final EnumDungeonTheme theme : EnumDungeonTheme.values()) {
@@ -106,7 +85,6 @@ public final class LavaTrapGameTests {
         helper.succeed();
     }
 
-    /** The lava trap element a tier 1 dungeon of {@code theme} saved before the removal. */
     private static @NotNull VariantSinglePoolElement savedLavaTrap(
             final @NotNull GameTestHelper helper, final @NotNull EnumDungeonTheme theme) {
         final JsonObject json = new JsonObject();
@@ -143,7 +121,6 @@ public final class LavaTrapGameTests {
         return variant;
     }
 
-    /** Fills ground under the trap and pastes it, returning its placed box and slab cells. */
     private static @NotNull Placed placeTrap(
             final @NotNull ServerLevel level, final @NotNull VariantSinglePoolElement trap) {
         final int region = REGIONS.getAndIncrement();

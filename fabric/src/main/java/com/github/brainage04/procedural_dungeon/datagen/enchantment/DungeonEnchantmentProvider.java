@@ -10,10 +10,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.enchantment.Enchantment;
 import org.jetbrains.annotations.NotNull;
 
-/**
- * Writes the entries {@link DungeonEnchantments#bootstrap} and {@link DungeonDamageTypes#bootstrap}
- * add to the datagen registries.
- */
 public final class DungeonEnchantmentProvider extends FabricDynamicRegistryProvider {
     public DungeonEnchantmentProvider(
             final @NotNull FabricPackOutput output,

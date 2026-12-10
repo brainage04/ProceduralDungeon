@@ -19,19 +19,6 @@ import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.block.LevelEvent;
 import org.jetbrains.annotations.NotNull;
 
-/**
- * Grindstone salvage on top of the vanilla recipes:
- *
- * <ul>
- *   <li>an enchanted item and a plain book make an enchanted book of the item's enchantments; the
- *       item keeps its curses and loses the rest, and the book costs one experience level per
- *       enchantment level (at most 30);
- *   <li>an item carrying dungeon bonuses, alone, makes a {@link RelicEssence}; the item keeps
- *       everything else.
- * </ul>
- *
- * The inputs are never destroyed: taking the result strips the item in place.
- */
 public enum DungeonSalvage {
     ;
 
@@ -75,10 +62,6 @@ public enum DungeonSalvage {
         return Optional.of(new Grind(book, Math.min(MAX_BOOK_COST, levels), itemSlot, bookSlot));
     }
 
-    /**
-     * Replaces the grindstone's input and result slots with ones that also accept salvage inputs
-     * and settle salvage results, deferring to the vanilla slots otherwise.
-     */
     public static void wrapGrindstoneSlots(
             final @NotNull NonNullList<Slot> slots,
             final @NotNull Container inputs,
@@ -89,10 +72,6 @@ public enum DungeonSalvage {
         slots.set(2, new ResultSlot(slots.get(2), inputs, access));
     }
 
-    /**
-     * A salvage result costing {@code cost} levels. {@code itemSlot} is the item being stripped;
-     * {@code bookSlot} is the consumed book, or -1 when the result is an essence.
-     */
     public record Grind(@NotNull ItemStack result, int cost, int itemSlot, int bookSlot) {
         public boolean affordable(final @NotNull Player player) {
             return player.hasInfiniteMaterials() || player.experienceLevel >= this.cost;

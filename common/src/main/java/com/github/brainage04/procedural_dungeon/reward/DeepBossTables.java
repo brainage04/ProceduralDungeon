@@ -17,25 +17,12 @@ import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-/**
- * Boss chests past the built tiers. A boss chest of a deeper job is placed with the job's tier in
- * its key ({@code boss_room/<theme>/tier_8}), and no table is stored under that key, since the
- * tiers have no top: looking it up gives the deepest built tier's table of the same path, whose
- * modifier remakes each relic and Victor's Feast it rolls for the key's tier ({@link
- * DungeonRelics#deepen}). The pools stay the built tier's, so a seed rolls the same stacks into the
- * same slots.
- */
 public enum DeepBossTables {
     ;
 
     private static final @NotNull String BOSS_ROOM = "boss_room/";
     private static final @NotNull String TIER = "/tier_";
 
-    /**
-     * The key a boss chest placed with {@code key} carries in a job of {@code tier}: the same path
-     * at {@code tier} past the built tiers. Any other key, and any tier up to the built tiers,
-     * keeps {@code key}.
-     */
     public static @NotNull ResourceKey<LootTable> key(
             final @NotNull ResourceKey<LootTable> key, final int tier) {
         final Identifier id = key.identifier();
@@ -46,10 +33,6 @@ public enum DeepBossTables {
                 Registries.LOOT_TABLE, ProceduralDungeon.of(builtPrefix(id) + tier));
     }
 
-    /**
-     * The table of a boss key past the built tiers, made from the deepest built tier's table of the
-     * same path, or null for any other key or when that table is missing.
-     */
     public static @Nullable LootTable table(
             final @NotNull ReloadableServerRegistries.Holder registries,
             final @NotNull ResourceKey<LootTable> key) {
@@ -84,10 +67,6 @@ public enum DeepBossTables {
                 Optional.of(Holder.direct(new Deepen(tier, parts.procedural_dungeon$modifier()))));
     }
 
-    /**
-     * The path of a ProceduralDungeon boss key up to and including {@code /tier_}, or null for any
-     * other key.
-     */
     private static @Nullable String builtPrefix(final @NotNull Identifier id) {
         final String path = id.getPath();
         final int tier = path.lastIndexOf(TIER);
@@ -99,11 +78,6 @@ public enum DeepBossTables {
         return path.substring(0, tier + TIER.length());
     }
 
-    /**
-     * The modifier of a deep boss table: the built table's own modifier, then {@link
-     * DungeonRelics#deepen} for {@code tier}. It lives only in a table made at lookup, so it is
-     * never encoded.
-     */
     private record Deepen(int tier, @NotNull Optional<Holder<LootItemFunction>> inner)
             implements LootItemFunction {
         @Override

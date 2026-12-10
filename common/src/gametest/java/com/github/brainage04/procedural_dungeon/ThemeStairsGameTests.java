@@ -35,22 +35,11 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlac
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import org.jetbrains.annotations.NotNull;
 
-/**
- * Every theme climbs between levels on its own stairs (owner, 3 Nov 2026: the nether and basalt
- * floors had drops where the other themes have steps). A theme without stair, slab and wall blocks
- * of its own turned every step of a staircase into a full block.
- */
 public enum ThemeStairsGameTests {
     ;
 
     private static final @NotNull String STAIRCASE_PREFIX = "dungeon/hallway/room/staircase_";
 
-    /**
-     * Left out of every count here: the generated up variant of the diagonal staircase has both
-     * side jigsaws facing into the piece (the datagen swaps their block states with the joints), so
-     * no floor ever holds it. It stays that way on purpose: making it placeable reshuffles the tier
-     * 1 and 2 layouts and breaks the tier 1 room cap within four seeds.
-     */
     private static final @NotNull String UNPLACEABLE_STAIRCASE = STAIRCASE_PREFIX + "diagonal_up";
 
     private static final @NotNull Block[] TEMPLATE_STAIRS = {
@@ -76,12 +65,6 @@ public enum ThemeStairsGameTests {
                         ThemeStairsGameTests::everyStaircaseOpensOutOfBothEnds));
     }
 
-    /**
-     * Each of the three staircases a floor can hold (diagonal down, spiral down and spiral up; see
-     * {@link #UNPLACEABLE_STAIRCASE}) has every side jigsaw facing out through the wall it sits in,
-     * so another piece can join it there. And all three do appear: untargeted tier 5 floors of
-     * every theme, which grow the most staircases, use each of them.
-     */
     public static void everyStaircaseOpensOutOfBothEnds(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final List<String> faults = new ArrayList<>();
@@ -148,17 +131,11 @@ public enum ThemeStairsGameTests {
         helper.succeed();
     }
 
-    /**
-     * Every theme's three staircases are placed alone into stone. Each cell that is a stair in the
-     * template is the theme's own stair block in the world, and each slab cell a slab of the
-     * theme's own slab block: none became a full block, a hole or another theme's rock.
-     */
     public static void everyStaircaseKeepsItsSteps(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final List<String> faults = new ArrayList<>();
         int staircases = 0;
         for (final EnumDungeonTheme theme : EnumDungeonTheme.values()) {
-            // Step 1: the theme declares its own shapes.
             final EnumDungeonTheme.ShapeReplacementSpec shapes = theme.shapeReplacements;
             if (shapes.stairs() == null || shapes.slab() == null || shapes.wall() == null) {
                 faults.add(theme.getSerializedName() + " declares no stairs, slab or wall block");
@@ -168,7 +145,6 @@ public enum ThemeStairsGameTests {
                     BuiltInRegistries.BLOCK.getValue(Identifier.parse(shapes.stairs()));
             final Block slab = BuiltInRegistries.BLOCK.getValue(Identifier.parse(shapes.slab()));
 
-            // Step 2: place each staircase of its room pool and read every step back.
             for (final VariantSinglePoolElement staircase : staircases(level, theme)) {
                 staircases++;
                 final StagedDungeonPieceSpec placed = PlacedFloors.placePiece(level, staircase);
@@ -208,11 +184,6 @@ public enum ThemeStairsGameTests {
         helper.succeed();
     }
 
-    /**
-     * Over every theme and three seeds a floor: a piece whose doorways sit at different heights is
-     * always a staircase, so a party changes level only on steps, and every theme's floors do
-     * change level on them.
-     */
     public static void levelsChangeOnlyOnStaircases(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final List<String> faults = new ArrayList<>();

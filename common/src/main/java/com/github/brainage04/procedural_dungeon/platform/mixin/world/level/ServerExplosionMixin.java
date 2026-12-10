@@ -25,7 +25,7 @@ public class ServerExplosionMixin {
         blocks.removeIf(pos -> DungeonLockManager.isExplosionProtected(level, pos));
     }
 
-    // NeoForge moves the vanilla body into an overload taking the affected blocks.
+    // NeoForge moves the vanilla hurtEntities body into the List overload.
     @WrapOperation(
             method = {"hurtEntities()V", "hurtEntities(Ljava/util/List;)V"},
             at =

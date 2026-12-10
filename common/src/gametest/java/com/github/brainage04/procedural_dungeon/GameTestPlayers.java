@@ -12,23 +12,13 @@ import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.world.level.GameType;
 import org.jetbrains.annotations.NotNull;
 
-/** Mock players for GameTests. */
 enum GameTestPlayers {
     ;
 
-    /**
-     * A creative player joined to the test level through the server's player list, on an embedded
-     * connection. The same steps as 26.3's {@code GameTestHelper#makeMockServerPlayerInLevel},
-     * which is deprecated for removal.
-     */
     static @NotNull ServerPlayer mockServerPlayerInLevel(final @NotNull GameTestHelper helper) {
         return joined(helper, GameType.CREATIVE);
     }
 
-    /**
-     * A survival player joined to the test level, so a mob may see it, path to it and hurt it: a
-     * creative player is invulnerable and takes no damage.
-     */
     static @NotNull ServerPlayer mockSurvivalPlayerInLevel(final @NotNull GameTestHelper helper) {
         return joined(helper, GameType.SURVIVAL);
     }

@@ -12,13 +12,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/**
- * Fire inside a protected room goes out on its first tick, before it can burn anything. A target
- * block is flammable, and a blaze's fireball lights the air beside it (a wrong answer in the nether
- * fortress sends blazes), so without this a puzzle room's targets could burn away and leave the
- * chest shut for good. Nothing else about fire changes, outside protected rooms or once a room is
- * solved.
- */
 @Mixin(FireBlock.class)
 public class FireBlockMixin {
     @Inject(method = "tick", at = @At("HEAD"), cancellable = true)

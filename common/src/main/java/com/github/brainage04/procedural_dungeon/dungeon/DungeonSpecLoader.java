@@ -11,12 +11,6 @@ import java.nio.file.Path;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-/**
- * Reads the theme and tier specs from the mod jar. A development checkout can set the {@value
- * #SOURCE_SPECS_PROPERTY} system property to read them from the nearest {@code
- * common/src/main/resources/procedural_dungeon/} folder above the working directory instead, so
- * spec edits apply without rebuilding the jar.
- */
 public enum DungeonSpecLoader {
     ;
 
@@ -31,7 +25,6 @@ public enum DungeonSpecLoader {
         return load(fileName, Path.of("").toAbsolutePath());
     }
 
-    /** Loads {@code fileName} as a server started in {@code workingDirectory} would. */
     public static @NotNull JsonObject load(
             final @NotNull String fileName, final @NotNull Path workingDirectory) {
         final Path specPath =

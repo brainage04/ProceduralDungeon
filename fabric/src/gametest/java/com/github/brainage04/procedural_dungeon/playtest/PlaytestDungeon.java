@@ -37,12 +37,7 @@ import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 
-/**
- * Builds a dungeon through the staged generator, as players get it, and drops a player into its
- * start room with gear for its tier once the job completes.
- */
 final class PlaytestDungeon {
-    /** Each build goes further along x, so dungeons never overlap. */
     private static final @NotNull AtomicInteger BUILDS = new AtomicInteger();
 
     private static final int SPACING = 1024;
@@ -126,7 +121,6 @@ final class PlaytestDungeon {
         return false;
     }
 
-    /** Server tick: teleports each player whose dungeon finished building. */
     static void tick() {
         for (Iterator<PendingBuild> iterator = PENDING.iterator(); iterator.hasNext(); ) {
             final PendingBuild build = iterator.next();
@@ -208,18 +202,10 @@ final class PlaytestDungeon {
             @NotNull StagedDungeonLayout layout,
             long startNanos) {}
 
-    /**
-     * Deep enough that dungeons, which build downwards from their start room, stay above the bottom
-     * of the world.
-     */
     private static int startHeight(final @NotNull ServerLevel level) {
         return level.dimension() == Level.OVERWORLD ? OVERWORLD_START_Y : OTHER_DIMENSION_START_Y;
     }
 
-    /**
-     * An open two-block space with solid ground inside {@code box}, searched outwards from its
-     * centre.
-     */
     private static @NotNull BlockPos standingSpot(
             final @NotNull ServerLevel level, final @NotNull BoundingBox box) {
         final BlockPos center = box.getCenter();
@@ -269,7 +255,6 @@ final class PlaytestDungeon {
         inventory.add(new ItemStack(Items.COBBLESTONE, Item.DEFAULT_MAX_STACK_SIZE));
         inventory.add(new ItemStack(Items.ARROW, Item.DEFAULT_MAX_STACK_SIZE));
         inventory.add(new ItemStack(Items.WATER_BUCKET));
-        // For trying the grindstone and anvil salvage on rewards.
         inventory.add(new ItemStack(Items.GRINDSTONE));
         inventory.add(new ItemStack(Items.ANVIL));
         inventory.add(new ItemStack(Items.BOOK, PLAYTEST_BOOK_COUNT));
@@ -280,7 +265,6 @@ final class PlaytestDungeon {
         player.setExperienceLevels(PLAYTEST_EXPERIENCE_LEVELS);
     }
 
-    /** {@code item} enchanted at the tier's enchantment level from the enchanting-table pool. */
     private static @NotNull ItemStack enchanted(
             final @NotNull ServerPlayer player,
             final @NotNull Item item,

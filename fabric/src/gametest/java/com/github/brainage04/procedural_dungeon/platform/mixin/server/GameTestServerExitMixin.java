@@ -8,7 +8,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Ends a finished GameTest run before the server saves its world ({@link GameTestExit}). */
 @Mixin(MinecraftServer.class)
 abstract class GameTestServerExitMixin {
     @Inject(method = "stopServer", at = @At("HEAD"))

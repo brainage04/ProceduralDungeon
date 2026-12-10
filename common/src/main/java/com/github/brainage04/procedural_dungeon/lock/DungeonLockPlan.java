@@ -19,16 +19,6 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import org.jetbrains.annotations.NotNull;
 
-/**
- * Lock layout of one compiled dungeon.
- *
- * @param lockedChests chests that need a {@link EnumDungeonKeyType#RUSTED} key
- * @param keySources chests whose loot table is replaced so they hold a key
- * @param doors doors of guarded rooms, by lower-half position; a door without a lock is opened on
- *     placement
- * @param rooms boss and miniboss rooms: protected while their door is locked or their guardian
- *     lives, and holding reward chests that open only once the guardian is gone
- */
 public record DungeonLockPlan(
         @NotNull List<Long> lockedChests,
         @NotNull List<KeySource> keySources,
@@ -112,10 +102,6 @@ public record DungeonLockPlan(
         return this.doors.stream().filter(door -> door.lock().equals(Optional.of(type))).count();
     }
 
-    /**
-     * This plan shifted by ({@code dx}, {@code dy}, {@code dz}), for a plan compiled at one origin
-     * and built at another.
-     */
     public @NotNull DungeonLockPlan moved(final int dx, final int dy, final int dz) {
         return new DungeonLockPlan(
                 this.lockedChests.stream().map(pos -> offset(pos, dx, dy, dz)).toList(),
@@ -145,7 +131,6 @@ public record DungeonLockPlan(
         return BlockPos.offset(pos, dx, dy, dz);
     }
 
-    /** The boss door's lower half, if this plan locks one with the boss key. */
     public @NotNull Optional<Long> bossDoor() {
         return this.doors.stream()
                 .filter(door -> door.lock().equals(Optional.of(EnumDungeonKeyType.BOSS)))
@@ -158,11 +143,6 @@ public record DungeonLockPlan(
                 && source.lootTable().getPath().startsWith(BOSS_KEY_VAULT_LOOT);
     }
 
-    /**
-     * Visits the plan's entries that lie in the chunks {@code box} touches. Placement applies a
-     * plan once per piece (or per piece and chunk), so scanning the whole plan each time would cost
-     * pieces × entries.
-     */
     public void forEachInChunks(
             final @NotNull BoundingBox box, final @NotNull Consumer<IEntry> visitor) {
         final Long2ObjectMap<List<IEntry>> index = CHUNK_INDEX.getUnchecked(this);
@@ -180,9 +160,6 @@ public record DungeonLockPlan(
         }
     }
 
-    // Records cannot hold derived state, so the index lives beside the plan. Weak keys compare by
-    // identity, so a lookup
-    // never hashes the plan's lists.
     private static final @NotNull LoadingCache<DungeonLockPlan, Long2ObjectMap<List<IEntry>>>
             CHUNK_INDEX =
                     CacheBuilder.newBuilder()
@@ -229,7 +206,6 @@ public record DungeonLockPlan(
                 .add(entry);
     }
 
-    /** One lock-plan entry, as visited by {@link #forEachInChunks}. */
     public sealed interface IEntry permits LockedChest, KeySource, Door, GuardedRoom {}
 
     public record LockedChest(long pos) implements IEntry {}
@@ -238,13 +214,6 @@ public record DungeonLockPlan(
 
     public record Door(long pos, @NotNull Optional<EnumDungeonKeyType> lock) implements IEntry {}
 
-    /**
-     * A boss or miniboss room.
-     *
-     * @param box the room's whole box, walls included
-     * @param door the lower half of the room's door
-     * @param rewardChests chests inside the room, locked until the room's guardian is gone
-     */
     public record GuardedRoom(@NotNull BoundingBox box, long door, @NotNull List<Long> rewardChests)
             implements IEntry {
         public GuardedRoom {

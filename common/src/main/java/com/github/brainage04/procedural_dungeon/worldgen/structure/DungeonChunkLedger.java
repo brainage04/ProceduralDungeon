@@ -18,15 +18,6 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-/**
- * Per-chunk record of what staged dungeon jobs wrote into the chunk, saved with the chunk itself (a
- * Fabric data attachment or a NeoForge attachment, both called {@code procedural_dungeon:placed}).
- * The marker for a (job, piece) pair is set in the same server-thread step as the piece's blocks in
- * this chunk, so the chunk file always holds both or neither: a resumed job skips every marked part
- * instead of pasting it again.
- *
- * <p>The lock-entry map holds lock state by block position, for the lock manager.
- */
 public final class DungeonChunkLedger {
     public static final @NotNull String ATTACHMENT_NAME = "placed";
 
@@ -51,12 +42,10 @@ public final class DungeonChunkLedger {
 
     private DungeonChunkLedger() {}
 
-    /** Called once by each loader with its attachment storage. */
     public static void setBackend(final @NotNull IBackend storage) {
         backend = storage;
     }
 
-    /** Piece indices of {@code job} already written into {@code chunk}. */
     public static @NotNull IntSet placed(final @NotNull LevelChunk chunk, final @NotNull UUID job) {
         final IntSet pieces = data(chunk).placed().get(job);
         return pieces == null ? IntSets.EMPTY_SET : IntSets.unmodifiable(pieces);
@@ -68,10 +57,6 @@ public final class DungeonChunkLedger {
         return pieces != null && pieces.contains(piece);
     }
 
-    /**
-     * Records that {@code piece} of {@code job} is written into {@code chunk}; marks the chunk
-     * unsaved.
-     */
     public static void markPlaced(
             final @NotNull LevelChunk chunk, final @NotNull UUID job, final int piece) {
         final Data data = data(chunk);
@@ -87,7 +72,6 @@ public final class DungeonChunkLedger {
         store(chunk, new Data(placed, data.lockEntries()));
     }
 
-    /** Drops every marker of {@code job} from {@code chunk}. */
     public static void forget(final @NotNull LevelChunk chunk, final @NotNull UUID job) {
         final Data data = data(chunk);
         if (!data.placed().containsKey(job)) {
@@ -98,7 +82,6 @@ public final class DungeonChunkLedger {
         store(chunk, new Data(placed, data.lockEntries()));
     }
 
-    /** Drops one piece's marker; test hook for chunks whose save lost the piece. */
     public static void unmark(
             final @NotNull LevelChunk chunk, final @NotNull UUID job, final int piece) {
         final Data data = data(chunk);
@@ -159,10 +142,6 @@ public final class DungeonChunkLedger {
                 backend, "The loader did not register the procedural_dungeon:placed attachment");
     }
 
-    /**
-     * Loader storage of the attachment. Implementations mark the chunk unsaved on {@link #set};
-     * {@code null} removes it.
-     */
     public interface IBackend {
         @Nullable
         Data get(@NotNull LevelChunk chunk);
@@ -170,7 +149,6 @@ public final class DungeonChunkLedger {
         void set(@NotNull LevelChunk chunk, @Nullable Data data);
     }
 
-    /** Immutable attachment value; every change stores a new instance. */
     public record Data(
             @NotNull Map<UUID, IntSet> placed, @NotNull Map<Long, CompoundTag> lockEntries) {
         public static final @NotNull Data EMPTY = new Data(Map.of(), Map.of());

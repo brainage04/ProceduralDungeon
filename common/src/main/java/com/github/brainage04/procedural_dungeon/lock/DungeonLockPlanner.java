@@ -77,8 +77,6 @@ public enum DungeonLockPlanner {
                 continue;
             }
 
-            // A miniboss room is only locked when some ordinary loot chest can hold its key;
-            // otherwise it opens freely.
             final Optional<ChestTarget> keyChest =
                     shuffled(lootChests, random).stream()
                             .filter(chest -> !usedPositions.contains(chest.pos().asLong()))

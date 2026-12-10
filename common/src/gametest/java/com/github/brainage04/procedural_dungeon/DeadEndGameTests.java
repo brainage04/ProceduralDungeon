@@ -33,12 +33,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import org.jetbrains.annotations.NotNull;
 
-/**
- * No dungeon floor has a dead end (owner, 29 Oct and 3 Nov 2026): every corridor and staircase
- * leads on to a room, a hallway-end nook or a spawner corridor, no doorway opens onto the rock
- * around the dungeon, and no corridor runs on past its last way out. Rooms, nooks and spawner
- * corridors are destinations and may have one way in.
- */
 public final class DeadEndGameTests {
     private static final int SEEDS = 3;
 
@@ -60,12 +54,6 @@ public final class DeadEndGameTests {
                         DeadEndGameTests::stagedBuildsHaveNoBlindDoorwayOrStub));
     }
 
-    /**
-     * Over every theme, tier and three seeds, with and without a room target: no plain corridor or
-     * staircase of a compiled layout is without a child that is not a trap, so following any
-     * passage reaches a destination; a trap sits on a corridor the layout keeps. A seed with no
-     * layout for its target is skipped.
-     */
     public static void everyPassageLeadsToADestination(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         int plans = 0;
@@ -160,11 +148,6 @@ public final class DeadEndGameTests {
         helper.succeed();
     }
 
-    /**
-     * Every lock record names a block inside a piece the layout still holds: the passages are cut
-     * before the lock plan is made, so no chest, key source, door or guarded room can point at a
-     * removed piece. A plan always has its boss key vault, so the check is not empty.
-     */
     public static void lockPlanPointsAtKeptPieces(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         int plans = 0;
@@ -219,12 +202,6 @@ public final class DeadEndGameTests {
         helper.succeed();
     }
 
-    /**
-     * A floor of every theme at tiers 3, 4 and 5 is carved into stone and placed, then read back by
-     * {@link #checkPieces}. Tiers 1 and 2 build from the same pieces, and the larger floors are
-     * where a rotted cell in the corner of a corridor's doorway would keep the stone and cut that
-     * corner off the opening.
-     */
     public static void placedFloorsHaveNoBlindDoorwayOrStub(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final List<String> faults = new ArrayList<>();
@@ -245,12 +222,6 @@ public final class DeadEndGameTests {
         helper.succeed();
     }
 
-    /**
-     * Dungeons built the way Dungeon Crawl and natural generation build them, planned through the
-     * API and placed by the staged job a part at a time, into stone carved round every piece: the
-     * job must close the same doorways and stubs as a whole-floor placement, read back by {@link
-     * #checkPieces}.
-     */
     public static void stagedBuildsHaveNoBlindDoorwayOrStub(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final String[] themes = {"nether_wastes", "deepslate", "frozen"};
@@ -327,25 +298,6 @@ public final class DeadEndGameTests {
                 .thenSucceed();
     }
 
-    /**
-     * Reads {@code pieces}, placed into stone, back block by block, without asking the generator
-     * which doorways it joined, and adds a fault for each of these that does not hold:
-     *
-     * <ol>
-     *   <li>an open cell on a side of a piece's box is a doorway, and some cell beyond each doorway
-     *       must be open or a door (another piece's doorway, or a guarded room's door in its
-     *       frame), never only the stone around the floor;
-     *   <li>a corridor or staircase has at least two doorways, so it leads somewhere;
-     *   <li>a corridor holds no air past its outermost doorways along its length, so it does not
-     *       run on past its last way out.
-     * </ol>
-     *
-     * Traps are overlays inside their corridor and are read as part of it. A cell is open when it
-     * is air or a cobweb, which the theme rules hang in a doorway as in the rest of the passage, or
-     * water in a flooded theme, which fills its pieces.
-     *
-     * @return how many corridors and staircases were read
-     */
     private static int checkPieces(
             final @NotNull ServerLevel level,
             final @NotNull EnumDungeonTheme theme,
@@ -362,7 +314,6 @@ public final class DeadEndGameTests {
                             .formatted(theme.getSerializedName(), name(piece), piece.boundingBox());
             final BoundingBox box = piece.boundingBox();
 
-            // Step 1: every doorway on the box's sides opens into another piece.
             final Map<BlockPos, BlockPos> beyond = new HashMap<>();
             for (final Direction side : Direction.Plane.HORIZONTAL) {
                 for (final BlockPos cell : sideCells(box, side)) {
@@ -400,7 +351,6 @@ public final class DeadEndGameTests {
             }
             passages++;
 
-            // Step 2: a passage has two separate doorways.
             if (doorways < 2) {
                 faults.add(label + " has " + doorways + " doorway(s) and leads nowhere");
             }
@@ -408,7 +358,6 @@ public final class DeadEndGameTests {
                 continue;
             }
 
-            // Step 3: no air past the outermost doorways along the corridor.
             final Direction.Axis axis =
                     box.getXSpan() > box.getZSpan() ? Direction.Axis.X : Direction.Axis.Z;
             int first = Integer.MAX_VALUE;
@@ -453,7 +402,6 @@ public final class DeadEndGameTests {
         return passages;
     }
 
-    /** The cells of the side of {@code box} that faces {@code side}. */
     private static @NotNull Iterable<BlockPos> sideCells(
             final @NotNull BoundingBox box, final @NotNull Direction side) {
         final int x0 = side == Direction.EAST ? box.maxX() : box.minX();
@@ -463,12 +411,6 @@ public final class DeadEndGameTests {
         return BlockPos.betweenClosed(x0, box.minY(), z0, x1, box.maxY(), z1);
     }
 
-    /**
-     * Whether a player can see or swim through {@code state}: air, a cobweb hung in the air, or, in
-     * a flooded theme only, the water it fills its pieces with. A released theme's floor holds no
-     * water, so counting water as open there would let a doorway onto a neighbour's water pass as a
-     * way on.
-     */
     private static boolean open(
             final @NotNull BlockState state, final @NotNull EnumDungeonTheme theme) {
         return state.isAir()
@@ -476,7 +418,6 @@ public final class DeadEndGameTests {
                 || (theme.flooded && state.is(Blocks.WATER));
     }
 
-    /** {@code cells} split into groups of face-adjacent cells. */
     private static @NotNull List<List<BlockPos>> groups(final @NotNull Set<BlockPos> cells) {
         final Set<BlockPos> left = new HashSet<>(cells);
         final List<List<BlockPos>> groups = new ArrayList<>();

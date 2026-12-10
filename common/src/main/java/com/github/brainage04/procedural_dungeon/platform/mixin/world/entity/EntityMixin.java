@@ -16,11 +16,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/**
- * Every way an entity leaves the world ends here: a destroyed Boss Key item gets reissued, and a
- * guardian gone for good releases its room's reward chests. A player who starts to see a champion
- * is sent its glow colour.
- */
 @Mixin(Entity.class)
 public class EntityMixin {
     @Inject(method = "setRemoved", at = @At("HEAD"))
@@ -28,7 +23,6 @@ public class EntityMixin {
             final Entity.@NotNull RemovalReason reason, final @NotNull CallbackInfo ci) {
         final Entity entity = (Entity) (Object) this;
         if (entity instanceof Mob mob && mob.entityTags().contains(EnumDungeonGuardian.TAG)) {
-            // Every way out, an unload too: a guardian's unanswered hits are not worth keeping.
             GuardianCombat.forget(mob);
         }
         if (!reason.shouldDestroy()

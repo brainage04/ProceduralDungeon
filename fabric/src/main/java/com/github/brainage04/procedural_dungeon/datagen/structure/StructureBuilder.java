@@ -19,7 +19,6 @@ import net.minecraft.world.level.block.entity.StructureBlockEntity;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-/** Builds structure template NBT block by block for generated dungeon pieces. */
 final class StructureBuilder {
     static final int MAX_STRUCTURE_BLOCK_AXIS = StructureBlockEntity.MAX_SIZE_PER_AXIS;
 
@@ -110,10 +109,6 @@ final class StructureBuilder {
         this.blockEntity(x, y, z, "minecraft:jigsaw", properties("orientation", orientation), nbt);
     }
 
-    /**
-     * A data structure block; the placement processors remove it and the metadata is handled in
-     * code.
-     */
     void dataMarker(final int x, final int y, final int z, final @NotNull String metadata) {
         final CompoundTag nbt = new CompoundTag();
         nbt.put("components", new CompoundTag());
@@ -208,12 +203,6 @@ final class StructureBuilder {
     }
 
     private record PaletteState(@NotNull String name, @NotNull Map<String, String> properties) {
-        /**
-         * A block state as 26.3 writes it: {@code id} and {@code properties} (the block state
-         * codec's own names). A template that carries the current data version is not run through
-         * the field-name datafixer, so the older {@code Name}/{@code Properties} spelling would
-         * load as air.
-         */
         private @NotNull CompoundTag toTag() {
             final CompoundTag tag = new CompoundTag();
             tag.putString("id", this.name);

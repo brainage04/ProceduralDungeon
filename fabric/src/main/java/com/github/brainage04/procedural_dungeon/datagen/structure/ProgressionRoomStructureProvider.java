@@ -20,13 +20,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityTypeIds;
 import org.jetbrains.annotations.NotNull;
 
-/**
- * Generates the boss room, boss key vault, miniboss room and phantom roost templates. Each room is
- * a dead end entered through one "minecraft:room" jigsaw on its north wall: miniboss rooms and
- * phantom roosts join the ordinary room pool, while the layout compiler attaches the boss room and
- * vault to free room sockets or hallway ends. Their interiors and doorways are cave air, which the
- * placement processor never rots, so a room buried in solid ground is carved out completely.
- */
 public final class ProgressionRoomStructureProvider implements DataProvider {
     private static final @NotNull String WALL = "minecraft:cobblestone";
     private static final @NotNull String AIR = "minecraft:cave_air";
@@ -135,8 +128,6 @@ public final class ProgressionRoomStructureProvider implements DataProvider {
             }
         }
         builder.block(BOSS_ROOM_CENTER, 0, BOSS_ROOM_CENTER, "minecraft:chiseled_stone_bricks");
-        // Two blocks high, so a player can step over them and no pillar makes a full-height dead
-        // corner: the fight stays about the guardian, not about the room's geometry.
         for (final int[] pillar : BOSS_PILLAR_POSITIONS) {
             builder.fill(
                     pillar[0], 1, pillar[1], pillar[0], 2, pillar[1], "minecraft:stone_bricks");
@@ -216,11 +207,6 @@ public final class ProgressionRoomStructureProvider implements DataProvider {
         return builder.build();
     }
 
-    /**
-     * A tall open hall for phantoms to circle and swoop in. Two phantom spawners stand on plinths
-     * in its far half, low enough for a player to walk up to them and break them; they share the
-     * tier's room cap and release the tier's spawn count each cycle.
-     */
     private static @NotNull CompoundTag phantomRoost(final int tier) {
         final StructureBuilder builder =
                 shell(PHANTOM_ROOST_SIZE, PHANTOM_ROOST_HEIGHT, PHANTOM_ROOST_SIZE);
@@ -249,7 +235,6 @@ public final class ProgressionRoomStructureProvider implements DataProvider {
         return builder.build();
     }
 
-    /** A closed room: solid walls, floor, and ceiling around a cave air interior. */
     private static @NotNull StructureBuilder shell(
             final int xSize, final int ySize, final int zSize) {
         final StructureBuilder builder = new StructureBuilder(xSize, ySize, zSize);
@@ -258,10 +243,6 @@ public final class ProgressionRoomStructureProvider implements DataProvider {
         return builder;
     }
 
-    /**
-     * Fills the 3x3 doorway above the entrance jigsaw with a reinforced deepslate frame around a
-     * locked iron door.
-     */
     private static void guardedEntrance(
             final @NotNull StructureBuilder builder, final int centerX) {
         builder.fill(

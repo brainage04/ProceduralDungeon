@@ -16,10 +16,6 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import org.jetbrains.annotations.NotNull;
 
-/**
- * Applies the {@link DungeonEnchantments#NOVAS} when a living entity dies to a weapon carrying
- * them.
- */
 public enum DungeonKillEffects {
     ;
 

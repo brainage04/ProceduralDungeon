@@ -1,5 +1,7 @@
 package com.github.brainage04.procedural_dungeon;
 
+import static com.github.brainage04.procedural_dungeon.DungeonGameTestUtil.chestLoot;
+
 import com.github.brainage04.procedural_dungeon.api.DungeonRequest;
 import com.github.brainage04.procedural_dungeon.api.ProceduralDungeonApi;
 import com.github.brainage04.procedural_dungeon.api.impl.DungeonPlanner;
@@ -90,13 +92,10 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.NotNull;
 
-/** Layout compilation, natural world generation, and placement-processor tests. */
 public final class LayoutGameTests {
     private static final @NotNull Identifier NETHER_STRUCTURE =
             ProceduralDungeon.of("dungeon/the_nether/soul_sand_valley/tier_2");
     private static final int LAYOUTS_PER_TIER = 50;
-    // Each natural-generation run builds in fresh chunks, because the test world is kept between
-    // runs.
     private static final @NotNull AtomicInteger NATURAL_RUNS = new AtomicInteger();
 
     private LayoutGameTests() {}
@@ -150,11 +149,6 @@ public final class LayoutGameTests {
                         LayoutGameTests::roomTargetsAreMetByMostSeeds));
     }
 
-    /**
-     * A server whose working directory sits inside a folder that looks like a ProceduralDungeon
-     * checkout must still read its specs from the jar, unless development mode asks for the source
-     * tree.
-     */
     public static void releasedServersReadSpecsFromTheJar(final @NotNull GameTestHelper helper) {
         final Path checkout;
         try {
@@ -189,11 +183,6 @@ public final class LayoutGameTests {
         helper.succeed();
     }
 
-    /**
-     * Nether starts pick their height from 25 terrain columns. Each column must be sampled once per
-     * start, not once per candidate height, and the chosen height must be the window with the most
-     * solid ground.
-     */
     public static void solidDensitySamplesEachColumnOnce(final @NotNull GameTestHelper helper) {
         final StagedDungeonStructure structure =
                 (StagedDungeonStructure)
@@ -204,7 +193,6 @@ public final class LayoutGameTests {
         helper.assertTrue(
                 structure != null, "The Nether structure must be registered: " + NETHER_STRUCTURE);
         final LevelHeightAccessor height = LevelHeightAccessor.create(0, 256);
-        // Solid ground from y 40 to 70, plus a solid pillar of varying height in each column.
         final AtomicInteger samples = new AtomicInteger();
         final StagedDungeonStructure.IColumnSampler sampler =
                 (x, z) -> {
@@ -261,15 +249,10 @@ public final class LayoutGameTests {
         return new NoiseColumn(height.getMinY(), states);
     }
 
-    /**
-     * Pools list each template once per weight. A socket where nothing fits must try each template
-     * once, not once per weight.
-     */
     public static void weightedTemplatesAreTriedOncePerSocket(
             final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final BlockPos origin = new BlockPos(-24576, 40, 24576);
-        // Every hallway is longer than the bounds allow, so every socket of the start room fails.
         DungeonGenerationProfiler.begin();
         final Optional<StagedDungeonLayout> layout;
         final DungeonGenerationProfiler.Snapshot profile;
@@ -302,11 +285,6 @@ public final class LayoutGameTests {
         helper.succeed();
     }
 
-    /**
-     * The boss key vault must hang off a different branch than the boss room: their routes split at
-     * the hub, the first piece below the root with more than one child. Most seeds must still
-     * compile.
-     */
     public static void bossKeyVaultIsOnAnotherBranch(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         for (final EnumDungeonTier tier : EnumDungeonTier.values()) {
@@ -386,11 +364,6 @@ public final class LayoutGameTests {
         throw new AssertionError("Piece %d does not hang below the hub %d".formatted(piece, hub));
     }
 
-    /**
-     * Boss, vault, and miniboss rooms buried in solid stone must come out hollow: every air cell of
-     * the template is air in the world, including the guardian's spawn cell, so nothing blocks the
-     * room or entombs the guardian.
-     */
     public static void buriedProgressionRoomsAreCarvedOut(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final int run = NATURAL_RUNS.getAndIncrement();
@@ -503,12 +476,6 @@ public final class LayoutGameTests {
                 .orElseThrow(() -> new AssertionError("The room pool must contain " + template));
     }
 
-    /**
-     * Natural generation end to end in one dimension: a seeded start from the dimension's default
-     * world generator, its marker's post-processing, and the staged job it queues must build the
-     * boss room, its locked door, and the key vault, then drain every job and release every
-     * force-loaded chunk.
-     */
     public static void naturalStartsBuild(
             final @NotNull GameTestHelper helper, final @NotNull ResourceKey<Level> dimension) {
         final ServerLevel level = helper.getLevel().getServer().getLevel(dimension);
@@ -516,8 +483,6 @@ public final class LayoutGameTests {
         final NaturalStart natural =
                 naturalStart(level, dimension, NATURAL_RUNS.getAndIncrement(), pieces -> true);
         final BoundingBox bounds = natural.start().getBoundingBox();
-        // Generate the dungeon's chunks up front, so the ticks the test waits for only place
-        // pieces.
         for (int x = bounds.minX() >> 4; x <= bounds.maxX() >> 4; x++) {
             for (int z = bounds.minZ() >> 4; z <= bounds.maxZ() >> 4; z++) {
                 level.getChunk(x, z);
@@ -564,8 +529,6 @@ public final class LayoutGameTests {
                                                                     .getPath()
                                                                     .startsWith("boss_room/")),
                             "The boss room must be built with its two chests: " + label);
-                    // The vault is rolled from its tiered loot when placed, so its Boss Key can
-                    // carry the door's key id.
                     helper.assertTrue(
                             boundBossKeys(level, vaultBox) == 1,
                             "The vault must be built holding one bound Boss Key: " + label);
@@ -593,13 +556,6 @@ public final class LayoutGameTests {
                 });
     }
 
-    /**
-     * Pool elements saved under 0f433eff still decode. Unplaced structure pieces and staged jobs
-     * store their element's processor list by id, and a piece whose list is missing is dropped, so
-     * a dungeon generated before a release would lose its unbuilt rooms. The element is copied from
-     * 0f433eff's {@code dungeon/overworld/lush/tier_1/hallway/room} pool, whose template lists were
-     * named by a hash of their contents; every id of the legacy map must resolve too.
-     */
     public static void savedElementsOf0f433effStillDecode(final @NotNull GameTestHelper helper) {
         final RegistryAccess registries = helper.getLevel().registryAccess();
         final JsonObject saved =
@@ -640,12 +596,6 @@ public final class LayoutGameTests {
         helper.succeed();
     }
 
-    /**
-     * Pool elements saved under releases before 0f433eff still decode: a world keeps the dungeons
-     * of every release it ran, and their elements name the hashed lists of their own release. The
-     * first four are copied from d71c751b's (p20, p21) nether wastes tier 1 pools and are the ids
-     * live's saved starts named and 0f433eff lacked; the last two come from the p16 and p11 jars.
-     */
     public static void savedElementsOfOlderReleasesStillDecode(
             final @NotNull GameTestHelper helper) {
         final RegistryOps<JsonElement> ops =
@@ -690,11 +640,6 @@ public final class LayoutGameTests {
         helper.succeed();
     }
 
-    /**
-     * A natural start's biome is read where its start piece stands, as for vanilla's jigsaw
-     * structures: the generation point, which {@code Structure.GenerationContext#isValidBiome}
-     * tests, is the centre of the start piece and inside its box.
-     */
     public static void biomeIsReadAtTheStartPiece(final @NotNull GameTestHelper helper) {
         for (final ResourceKey<Level> dimension :
                 List.of(Level.OVERWORLD, Level.NETHER, Level.END)) {
@@ -726,11 +671,6 @@ public final class LayoutGameTests {
         helper.succeed();
     }
 
-    /**
-     * Terrain adaptation must bury every room of a natural start, not only the layout's lowest
-     * level: the ground density inside a room well above the lowest floor gets a burying
-     * contribution.
-     */
     public static void terrainIsBuriedAroundEveryRoom(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel().getServer().getLevel(Level.NETHER);
         helper.assertTrue(level != null, "The test server must have the Nether");
@@ -742,8 +682,6 @@ public final class LayoutGameTests {
                         pieces -> !upperRooms(pieces).isEmpty());
         final List<BoundingBox> upperRooms = upperRooms(natural.pieces());
 
-        // The pieces of a non-jigsaw start enter the beardifier as their own boxes, as in
-        // Beardifier.forStructuresInChunk.
         final TerrainAdjustment adjustment = natural.start().getStructure().terrainAdaptation();
         final List<Beardifier.Rigid> rigids =
                 natural.start().getPieces().stream()
@@ -767,7 +705,6 @@ public final class LayoutGameTests {
         helper.succeed();
     }
 
-    /** Pieces whose floor is beyond the burying reach of the lowest floor (12 blocks). */
     private static @NotNull List<BoundingBox> upperRooms(
             final @NotNull List<StagedDungeonPieceSpec> pieces) {
         final int lowestFloor =
@@ -781,7 +718,6 @@ public final class LayoutGameTests {
     private record NaturalStart(
             @NotNull StructureStart start, @NotNull List<StagedDungeonPieceSpec> pieces) {}
 
-    /** A dimension's default world generator, as a default world with a fixed seed builds it. */
     private record NaturalWorld(
             @NotNull Holder<Structure> structure,
             @NotNull NoiseBasedChunkGenerator generator,
@@ -804,7 +740,6 @@ public final class LayoutGameTests {
         }
     }
 
-    /** The dimension's tier 2 dungeon and default world generator. */
     private static @NotNull NaturalWorld naturalWorld(
             final @NotNull ServerLevel level, final @NotNull ResourceKey<Level> dimension) {
         final Identifier structureId;
@@ -853,10 +788,6 @@ public final class LayoutGameTests {
         return new NaturalWorld(structure, generator, biomeSource, randomState, seed);
     }
 
-    /**
-     * The first valid start of the dimension's tier 2 dungeon in a fresh area whose layout {@code
-     * accept} takes, generated as by a default world.
-     */
     private static @NotNull NaturalStart naturalStart(
             final @NotNull ServerLevel level,
             final @NotNull ResourceKey<Level> dimension,
@@ -866,8 +797,6 @@ public final class LayoutGameTests {
         final StructurePieceSerializationContext serialization =
                 StructurePieceSerializationContext.fromLevel(level);
 
-        // The End's outer islands start 1000 blocks out; the other dimensions have ground
-        // everywhere.
         final int baseChunk = 96 + run * 64;
         for (int attempt = 0; attempt < 256; attempt++) {
             final ChunkPos chunk =
@@ -902,7 +831,6 @@ public final class LayoutGameTests {
                         .formatted(world.structure().getRegisteredName(), baseChunk, baseChunk));
     }
 
-    /** The layout the start's marker queues, read back from the marker's saved form. */
     private static @NotNull List<StagedDungeonPieceSpec> markerPieces(
             final @NotNull StructureStart start,
             final @NotNull StructurePieceSerializationContext serialization) {
@@ -931,10 +859,6 @@ public final class LayoutGameTests {
         throw new AssertionError("The layout has no " + template);
     }
 
-    /**
-     * Pool elements cache template geometry. After a resource reload replaces a template, the next
-     * lookup must read the new template's size, jigsaws, and markers instead of the cached ones.
-     */
     public static void geometryCachesFollowReloadedTemplates(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final StructureTemplateManager templates = level.getStructureTemplateManager();
@@ -961,7 +885,6 @@ public final class LayoutGameTests {
                     before.getLength().equals(vault.getSize().offset(-1, -1, -1)),
                     "The probe must start as the vault: " + before);
 
-            // A resource reload clears the manager, which then loads a new template object.
             templates.remove(probe);
             templates.getOrCreate(probe).load(blocks, bossRoom.save(new CompoundTag()));
             final BoundingBox after =
@@ -984,22 +907,11 @@ public final class LayoutGameTests {
         helper.succeed();
     }
 
-    /**
-     * The failures of untargeted planning on BM's five floors (tier 1 to 5 at depth 4, 8, 12, 16
-     * and 20), 100 seeds for each of the 20 themes. The boss and miniboss rooms were made bigger
-     * for the guardian fights, and a bigger room leaves a deep floor less space: tier 5 at depth 20
-     * failed to plan 38 of 2,000 times before (95d181a0, 1.9%) and 112 of 2,000 (5.6%) after the
-     * growth, and Brainage Minigames ends a run whose plan is empty. A request without a room
-     * target now tries up to four seeds derived from its own before it plans nothing, and that
-     * leaves none of the 10,000 plans empty (two tries leave 9 of 2,000 on floor 5), so every floor
-     * must always plan.
-     */
     public static void planFailuresStayAtTheBaseRateAsTheRoomsGrow(
             final @NotNull GameTestHelper helper) {
         planFailures(helper, EnumDungeonTheme.values().length, 0, new int[5], System.nanoTime());
     }
 
-    /** Plans one theme's floors, then hands the next theme to the next tick. */
     private static void planFailures(
             final @NotNull GameTestHelper helper,
             final int themes,
@@ -1041,20 +953,10 @@ public final class LayoutGameTests {
         helper.runAfterDelay(1, () -> planFailures(helper, themes, theme + 1, failed, started));
     }
 
-    /**
-     * A room target is met by most seeds, and docs/API.md says how many: 20 seeds for each of the
-     * 20 themes at each tier, at the maximum depth, asking for the tier's cap. A target that is not
-     * met has no plan, so a caller retries another seed; this fails if so few seeds meet it that
-     * retrying stops being practical.
-     */
     public static void roomTargetsAreMetByMostSeeds(final @NotNull GameTestHelper helper) {
         targetRates(helper, 0, new int[5], new int[5]);
     }
 
-    /**
-     * Plans one theme's targeted dungeons at every tier, then hands the next theme to the next
-     * tick.
-     */
     private static void targetRates(
             final @NotNull GameTestHelper helper,
             final int theme,
@@ -1154,21 +1056,6 @@ public final class LayoutGameTests {
                 LiquidSettings.IGNORE_WATERLOGGING);
     }
 
-    private static @NotNull List<ResourceKey<LootTable>> chestLoot(
-            final @NotNull ServerLevel level, final @NotNull BoundingBox box) {
-        final List<ResourceKey<LootTable>> lootTables = new ArrayList<>();
-        for (final BlockPos pos :
-                BlockPos.betweenClosed(
-                        box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
-            if (level.getBlockEntity(pos) instanceof ChestBlockEntity chest
-                    && chest.getLootTable() != null) {
-                lootTables.add(chest.getLootTable());
-            }
-        }
-        return lootTables;
-    }
-
-    /** Boss Keys carrying a key id in the chests inside {@code box}. */
     private static int boundBossKeys(
             final @NotNull ServerLevel level, final @NotNull BoundingBox box) {
         int keys = 0;

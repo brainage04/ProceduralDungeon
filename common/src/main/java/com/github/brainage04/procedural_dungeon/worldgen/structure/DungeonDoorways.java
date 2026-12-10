@@ -23,28 +23,11 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 import org.jetbrains.annotations.NotNull;
 
-/**
- * The cells a layout closes with its theme's rock so that no doorway opens onto nothing and no
- * corridor runs on past its last way out.
- *
- * <p>A doorway is the air a socket's jigsaw sits under, in the plane of the piece's wall that the
- * socket faces. It is open when another piece of the layout has a jigsaw facing it from the next
- * cell (the two pieces were joined there); every other horizontal doorway of a piece leads into the
- * rock or terrain around the dungeon, and is filled. A plain corridor is also filled beyond its
- * outermost open doorways along its length, at either end, so it stops at the last turn a player
- * can take instead of running on into a wall.
- */
 public enum DungeonDoorways {
     ;
 
     private static final @NotNull Identifier EMPTY_POOL = Identifier.withDefaultNamespace("empty");
 
-    /**
-     * For each piece of {@code pieces}, in the same order, the world cells to fill with its theme's
-     * rock: its unjoined doorways and, for a plain corridor, the stretch past its last open
-     * doorway. The first piece's own entrance stays open, since the layout is entered there. A
-     * piece that is not one of the dungeon's own templates gets none.
-     */
     public static @NotNull List<List<BlockPos>> closures(
             final @NotNull List<StagedDungeonPieceSpec> pieces,
             final @NotNull StructureTemplateManager templates) {
@@ -78,8 +61,6 @@ public enum DungeonDoorways {
             final List<Socket> unjoined = new ArrayList<>();
             for (final Socket socket : pieceSockets) {
                 final Direction partner = facings.get(socket.world().relative(socket.facing()));
-                // The first piece is entered through its own entrance, which nothing in the layout
-                // joins: a lone piece's doorway, or the root's way in from outside.
                 final boolean entered = index == 0 && !socket.expandable();
                 if (entered || partner == socket.facing().getOpposite()) {
                     joined.add(socket);
@@ -115,10 +96,6 @@ public enum DungeonDoorways {
         return closures;
     }
 
-    /**
-     * The block a piece's closures are made of: its theme's own rock (the theme's shape fallback),
-     * or cobblestone for a template of no theme.
-     */
     public static @NotNull BlockState closingBlock(final @NotNull StagedDungeonPieceSpec piece) {
         if (piece.element() instanceof VariantSinglePoolElement variant) {
             final Optional<EnumDungeonTheme> theme =
@@ -132,12 +109,6 @@ public enum DungeonDoorways {
         return Blocks.COBBLESTONE.defaultBlockState();
     }
 
-    /**
-     * The template cells of a corridor beyond its outermost joined doorways along its length, at
-     * either end: a corridor is joined by whichever of its sockets fits, its entrance, its far end
-     * or a side doorway, so either end can be the one that leads nowhere. None when fewer than two
-     * doorways are joined.
-     */
     private static @NotNull Set<BlockPos> stub(
             final @NotNull List<Socket> joined,
             final @NotNull Set<BlockPos> air,
@@ -173,10 +144,6 @@ public enum DungeonDoorways {
         return stub;
     }
 
-    /**
-     * The template air connected to the cell above {@code socket}'s jigsaw within the plane of the
-     * wall it faces: the doorway's opening.
-     */
     private static @NotNull Set<BlockPos> doorway(
             final @NotNull Socket socket,
             final @NotNull Set<BlockPos> air,
@@ -226,7 +193,6 @@ public enum DungeonDoorways {
         return air;
     }
 
-    /** The horizontal sockets of a piece, in template and in world coordinates. */
     private static @NotNull List<Socket> sockets(
             final @NotNull StagedDungeonPieceSpec piece,
             final @NotNull StructureTemplateManager templates) {

@@ -17,10 +17,6 @@ public final class ModStructureTypes {
 
     private ModStructureTypes() {}
 
-    /**
-     * Registers the structure type and both piece types; {@code pieceRegistrar} returns the
-     * registered piece type.
-     */
     public static void registerAll(
             final @NotNull BiConsumer<String, StructureType<StagedDungeonStructure>>
                             structureRegistrar,

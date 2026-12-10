@@ -19,10 +19,6 @@ public record StagedDungeonPieceSpec(
     private static final @NotNull Codec<Rotation> ROTATION_CODEC =
             Rotation.CODEC.withAlternative(Codec.STRING.xmap(Rotation::valueOf, Rotation::name));
 
-    /**
-     * Encodes pool elements, so it needs registry ops (SavedData and structure pieces provide
-     * them).
-     */
     public static final @NotNull Codec<StagedDungeonPieceSpec> CODEC =
             RecordCodecBuilder.create(
                     instance ->
@@ -88,7 +84,6 @@ public record StagedDungeonPieceSpec(
         this(element, position, rotation, boundingBox, groundLevelDelta, false);
     }
 
-    /** The same piece moved by the given offset. */
     public @NotNull StagedDungeonPieceSpec moved(final int dx, final int dy, final int dz) {
         return new StagedDungeonPieceSpec(
                 this.element,

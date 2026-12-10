@@ -60,12 +60,6 @@ import net.minecraft.world.level.storage.loot.providers.number.floats.ContextFlo
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 
-/**
- * Enchantments only found in dungeon reward chests. They are plain data-driven enchantments, so
- * vanilla clients receive them through registry sync; their names are literal text because clients
- * have no translations for them. None of them are in the enchanting-table, trading, or random-loot
- * tags.
- */
 public enum DungeonEnchantments {
     ;
 
@@ -80,14 +74,9 @@ public enum DungeonEnchantments {
     public static final @NotNull TagKey<EntityType<?>> SENSITIVE_TO_BANE_OF_ILLAGERS =
             entityTag("sensitive_to_bane_of_illagers");
 
-    /**
-     * The vanilla damage enchantments that enchant-with-levels loot may roll; unlike {@code
-     * #minecraft:exclusive_set/damage} it leaves out the dungeon banes, so those stay reward-only.
-     */
     public static final @NotNull TagKey<Enchantment> LOOT_DAMAGE_OPTIONS =
             TagKey.create(Registries.ENCHANTMENT, ProceduralDungeon.of("loot_options/damage"));
 
-    /** Volatile and Cataclysm both detonate the victim, so only one of them fits on a weapon. */
     public static final @NotNull TagKey<Enchantment> DETONATION_EXCLUSIVE =
             TagKey.create(Registries.ENCHANTMENT, ProceduralDungeon.of("exclusive_set/detonation"));
 
@@ -162,11 +151,6 @@ public enum DungeonEnchantments {
     public static final @NotNull ResourceKey<Enchantment> WARDENS_WRATH = key("wardens_wrath");
     public static final @NotNull ResourceKey<Enchantment> SOULBOUND = key("soulbound");
 
-    /**
-     * On-kill bursts that hit everything around the victim except the killer's allies. Vanilla
-     * enchantment effects have no area form, so {@link DungeonKillEffects} applies them; their
-     * enchantments carry no data-driven effects.
-     */
     public static final @NotNull List<Nova> NOVAS =
             List.of(
                     new Nova(
@@ -191,7 +175,6 @@ public enum DungeonEnchantments {
                             ParticleTypes.SQUID_INK,
                             SoundEvents.WITHER_SHOOT));
 
-    /** Beyond this horizontal distance a summoned lightning bolt cannot reach the attacker. */
     private static final double SAFE_LIGHTNING_DISTANCE = 4.0;
 
     private static final int DAMAGE_MAX_LEVEL = 5;
@@ -285,16 +268,14 @@ public enum DungeonEnchantments {
                     context,
                     bane.key(),
                     bane.name(),
-                    Enchantment.enchantment(
-                                    Enchantment.definition(
-                                            weapons,
-                                            meleeWeapons,
-                                            1,
-                                            DAMAGE_MAX_LEVEL,
-                                            BANE_MIN_COST,
-                                            BANE_MAX_COST,
-                                            STANDARD_ANVIL_COST,
-                                            EquipmentSlotGroup.MAINHAND))
+                    enchantment(
+                                    weapons,
+                                    meleeWeapons,
+                                    DAMAGE_MAX_LEVEL,
+                                    BANE_MIN_COST,
+                                    BANE_MAX_COST,
+                                    STANDARD_ANVIL_COST,
+                                    EquipmentSlotGroup.MAINHAND)
                             .exclusiveWith(
                                     enchantments.getOrThrow(EnchantmentTags.DAMAGE_EXCLUSIVE))
                             .withEffect(
@@ -304,21 +285,18 @@ public enum DungeonEnchantments {
                                             EntityTarget.THIS, target)));
         }
 
-        // Smite's potency against every target: the rarest reward, only in boss chests.
         register(
                 context,
                 ANNIHILATION,
                 "Annihilation",
-                Enchantment.enchantment(
-                                Enchantment.definition(
-                                        weapons,
-                                        meleeWeapons,
-                                        1,
-                                        DAMAGE_MAX_LEVEL,
-                                        RARE_MIN_COST,
-                                        RARE_MAX_COST,
-                                        RARE_ANVIL_COST,
-                                        EquipmentSlotGroup.MAINHAND))
+                enchantment(
+                                weapons,
+                                meleeWeapons,
+                                DAMAGE_MAX_LEVEL,
+                                RARE_MIN_COST,
+                                RARE_MAX_COST,
+                                RARE_ANVIL_COST,
+                                EquipmentSlotGroup.MAINHAND)
                         .exclusiveWith(enchantments.getOrThrow(EnchantmentTags.DAMAGE_EXCLUSIVE))
                         .withEffect(
                                 EnchantmentEffectComponents.DAMAGE,
@@ -336,16 +314,12 @@ public enum DungeonEnchantments {
                     context,
                     affliction.key(),
                     affliction.name(),
-                    Enchantment.enchantment(
-                                    Enchantment.definition(
-                                            afflictionWeapons,
-                                            afflictionWeapons,
-                                            1,
-                                            STANDARD_MAX_LEVEL,
-                                            STANDARD_MIN_COST,
-                                            STANDARD_MAX_COST,
-                                            STANDARD_ANVIL_COST,
-                                            EquipmentSlotGroup.MAINHAND))
+                    mainhandEnchantment(
+                                    afflictionWeapons,
+                                    STANDARD_MAX_LEVEL,
+                                    STANDARD_MIN_COST,
+                                    STANDARD_MAX_COST,
+                                    STANDARD_ANVIL_COST)
                             .withEffect(
                                     EnchantmentEffectComponents.POST_ATTACK,
                                     EnchantmentTarget.ATTACKER,
@@ -374,19 +348,12 @@ public enum DungeonEnchantments {
                 context,
                 STORMCALLER,
                 "Stormcaller",
-                Enchantment.enchantment(
-                                Enchantment.definition(
-                                        afflictionWeapons,
-                                        afflictionWeapons,
-                                        1,
-                                        STANDARD_MAX_LEVEL,
-                                        SPECIAL_MIN_COST,
-                                        SPECIAL_MAX_COST,
-                                        RARE_ANVIL_COST,
-                                        EquipmentSlotGroup.MAINHAND))
-                        // From a distance the bolt is real; up close it would strike the attacker
-                        // too, so it becomes a
-                        // targeted jolt with the same damage type.
+                mainhandEnchantment(
+                                afflictionWeapons,
+                                STANDARD_MAX_LEVEL,
+                                SPECIAL_MIN_COST,
+                                SPECIAL_MAX_COST,
+                                RARE_ANVIL_COST)
                         .withEffect(
                                 EnchantmentEffectComponents.POST_ATTACK,
                                 EnchantmentTarget.ATTACKER,
@@ -436,58 +403,29 @@ public enum DungeonEnchantments {
                 LootItemEntityPropertyCondition.hasProperties(
                         EntityTarget.THIS,
                         EntityPredicate.Builder.entity().nbt(new NbtPredicate(dead)));
-        // Kills detonate the victim. The blast spares the wielder and the wielder's allies
-        // (DungeonAllies); Cataclysm's is only bigger than Volatile's.
-        register(
+        final HolderSet<Enchantment> detonationExclusive =
+                enchantments.getOrThrow(DETONATION_EXCLUSIVE);
+        registerDetonation(
                 context,
                 VOLATILE,
                 "Volatile",
-                Enchantment.enchantment(
-                                Enchantment.definition(
-                                        afflictionWeapons,
-                                        afflictionWeapons,
-                                        1,
-                                        STANDARD_MAX_LEVEL,
-                                        SPECIAL_MIN_COST,
-                                        SPECIAL_MAX_COST,
-                                        RARE_ANVIL_COST,
-                                        EquipmentSlotGroup.MAINHAND))
-                        .exclusiveWith(enchantments.getOrThrow(DETONATION_EXCLUSIVE))
-                        .withEffect(
-                                EnchantmentEffectComponents.POST_ATTACK,
-                                EnchantmentTarget.ATTACKER,
-                                EnchantmentTarget.VICTIM,
-                                detonation(
-                                        damageTypes,
-                                        LevelBasedValue.perLevel(
-                                                VOLATILE_BASE_RADIUS, VOLATILE_RADIUS_PER_LEVEL)),
-                                killingBlow));
-        register(
+                afflictionWeapons,
+                detonationExclusive,
+                damageTypes,
+                VOLATILE_BASE_RADIUS,
+                VOLATILE_RADIUS_PER_LEVEL,
+                killingBlow);
+        registerDetonation(
                 context,
                 CATACLYSM,
                 "Cataclysm",
-                Enchantment.enchantment(
-                                Enchantment.definition(
-                                        afflictionWeapons,
-                                        afflictionWeapons,
-                                        1,
-                                        STANDARD_MAX_LEVEL,
-                                        SPECIAL_MIN_COST,
-                                        SPECIAL_MAX_COST,
-                                        RARE_ANVIL_COST,
-                                        EquipmentSlotGroup.MAINHAND))
-                        .exclusiveWith(enchantments.getOrThrow(DETONATION_EXCLUSIVE))
-                        .withEffect(
-                                EnchantmentEffectComponents.POST_ATTACK,
-                                EnchantmentTarget.ATTACKER,
-                                EnchantmentTarget.VICTIM,
-                                detonation(
-                                        damageTypes,
-                                        LevelBasedValue.perLevel(
-                                                CATACLYSM_BASE_RADIUS, CATACLYSM_RADIUS_PER_LEVEL)),
-                                killingBlow));
+                afflictionWeapons,
+                detonationExclusive,
+                damageTypes,
+                CATACLYSM_BASE_RADIUS,
+                CATACLYSM_RADIUS_PER_LEVEL,
+                killingBlow);
 
-        // Rewards for the killer. Instant Health I heals 4 health, II heals 8.
         registerKillBuff(
                 context,
                 SIPHON,
@@ -526,16 +464,12 @@ public enum DungeonEnchantments {
                 context,
                 INSIGHT,
                 "Insight",
-                Enchantment.enchantment(
-                                Enchantment.definition(
-                                        afflictionWeapons,
-                                        afflictionWeapons,
-                                        1,
-                                        STANDARD_MAX_LEVEL,
-                                        STANDARD_MIN_COST,
-                                        STANDARD_MAX_COST,
-                                        STANDARD_ANVIL_COST,
-                                        EquipmentSlotGroup.MAINHAND))
+                mainhandEnchantment(
+                                afflictionWeapons,
+                                STANDARD_MAX_LEVEL,
+                                STANDARD_MIN_COST,
+                                STANDARD_MAX_COST,
+                                STANDARD_ANVIL_COST)
                         .withEffect(
                                 EnchantmentEffectComponents.MOB_EXPERIENCE,
                                 new MultiplyValue(
@@ -548,19 +482,14 @@ public enum DungeonEnchantments {
                     context,
                     nova.key(),
                     nova.name(),
-                    Enchantment.enchantment(
-                            Enchantment.definition(
-                                    afflictionWeapons,
-                                    afflictionWeapons,
-                                    1,
-                                    STANDARD_MAX_LEVEL,
-                                    STANDARD_MIN_COST,
-                                    STANDARD_MAX_COST,
-                                    STANDARD_ANVIL_COST,
-                                    EquipmentSlotGroup.MAINHAND)));
+                    mainhandEnchantment(
+                            afflictionWeapons,
+                            STANDARD_MAX_LEVEL,
+                            STANDARD_MIN_COST,
+                            STANDARD_MAX_COST,
+                            STANDARD_ANVIL_COST));
         }
 
-        // Darkness on every hit, and a chance of the Warden's armour-piercing sonic boom.
         final LevelBasedValue boomDamage =
                 LevelBasedValue.perLevel(SONIC_BOOM_BASE_DAMAGE, SONIC_BOOM_DAMAGE_PER_LEVEL);
         final LevelBasedValue darknessDuration =
@@ -569,16 +498,12 @@ public enum DungeonEnchantments {
                 context,
                 WARDENS_WRATH,
                 "Warden's Wrath",
-                Enchantment.enchantment(
-                                Enchantment.definition(
-                                        afflictionWeapons,
-                                        afflictionWeapons,
-                                        1,
-                                        STANDARD_MAX_LEVEL,
-                                        RARE_MIN_COST,
-                                        RARE_MAX_COST,
-                                        RARE_ANVIL_COST,
-                                        EquipmentSlotGroup.MAINHAND))
+                mainhandEnchantment(
+                                afflictionWeapons,
+                                STANDARD_MAX_LEVEL,
+                                RARE_MIN_COST,
+                                RARE_MAX_COST,
+                                RARE_ANVIL_COST)
                         .withEffect(
                                 EnchantmentEffectComponents.POST_ATTACK,
                                 EnchantmentTarget.ATTACKER,
@@ -618,29 +543,75 @@ public enum DungeonEnchantments {
                                                 LevelBasedValue.perLevel(
                                                         SONIC_BOOM_CHANCE_PER_LEVEL)))));
 
-        // Kept through death; DungeonSoulbound holds these items back from the death drop.
         final HolderSet<Item> anything = items.getOrThrow(ItemTags.VANISHING_ENCHANTABLE);
         register(
                 context,
                 SOULBOUND,
                 "Soulbound",
-                Enchantment.enchantment(
-                        Enchantment.definition(
-                                anything,
-                                anything,
-                                1,
-                                1,
-                                SOULBOUND_MIN_COST,
-                                SOULBOUND_MAX_COST,
-                                RARE_ANVIL_COST,
-                                EquipmentSlotGroup.ANY)));
+                enchantment(
+                        anything,
+                        anything,
+                        1,
+                        SOULBOUND_MIN_COST,
+                        SOULBOUND_MAX_COST,
+                        RARE_ANVIL_COST,
+                        EquipmentSlotGroup.ANY));
     }
 
-    /**
-     * A blast at the victim that breaks no block anywhere (owner, 15 Nov 2026, A-1105): {@code
-     * none} keeps every block (ServerLevel.java:1228 in 26.3) and still damages and knocks back
-     * entities (ExplodeEffect.java:63-69).
-     */
+    private static Enchantment.@NotNull Builder enchantment(
+            final @NotNull HolderSet<Item> supported,
+            final @NotNull HolderSet<Item> primary,
+            final int maxLevel,
+            final Enchantment.@NotNull Cost minCost,
+            final Enchantment.@NotNull Cost maxCost,
+            final int anvilCost,
+            final @NotNull EquipmentSlotGroup slots) {
+        return Enchantment.enchantment(
+                Enchantment.definition(
+                        supported, primary, 1, maxLevel, minCost, maxCost, anvilCost, slots));
+    }
+
+    private static Enchantment.@NotNull Builder mainhandEnchantment(
+            final @NotNull HolderSet<Item> items,
+            final int maxLevel,
+            final Enchantment.@NotNull Cost minCost,
+            final Enchantment.@NotNull Cost maxCost,
+            final int anvilCost) {
+        return enchantment(
+                items, items, maxLevel, minCost, maxCost, anvilCost, EquipmentSlotGroup.MAINHAND);
+    }
+
+    private static void registerDetonation(
+            final @NotNull BootstrapContext<Enchantment> context,
+            final @NotNull ResourceKey<Enchantment> key,
+            final @NotNull String name,
+            final @NotNull HolderSet<Item> supported,
+            final @NotNull HolderSet<Enchantment> exclusiveSet,
+            final @NotNull HolderGetter<DamageType> damageTypes,
+            final float baseRadius,
+            final float radiusPerLevel,
+            final @NotNull LootItemCondition.Builder killingBlow) {
+        register(
+                context,
+                key,
+                name,
+                mainhandEnchantment(
+                                supported,
+                                STANDARD_MAX_LEVEL,
+                                SPECIAL_MIN_COST,
+                                SPECIAL_MAX_COST,
+                                RARE_ANVIL_COST)
+                        .exclusiveWith(exclusiveSet)
+                        .withEffect(
+                                EnchantmentEffectComponents.POST_ATTACK,
+                                EnchantmentTarget.ATTACKER,
+                                EnchantmentTarget.VICTIM,
+                                detonation(
+                                        damageTypes,
+                                        LevelBasedValue.perLevel(baseRadius, radiusPerLevel)),
+                                killingBlow));
+    }
+
     private static @NotNull ExplodeEffect detonation(
             final @NotNull HolderGetter<DamageType> damageTypes,
             final @NotNull LevelBasedValue radius) {
@@ -659,7 +630,6 @@ public enum DungeonEnchantments {
                 SoundEvents.GENERIC_EXPLODE);
     }
 
-    /** {@code effect} for {@code seconds}, amplifier {@code level - 1}. */
     private static @NotNull ApplyMobEffect buff(
             final @NotNull Holder<MobEffect> effect, final @NotNull LevelBasedValue seconds) {
         final LevelBasedValue amplifier = LevelBasedValue.perLevel(0.0F, 1.0F);
@@ -678,16 +648,12 @@ public enum DungeonEnchantments {
                 context,
                 key,
                 name,
-                Enchantment.enchantment(
-                                Enchantment.definition(
-                                        supported,
-                                        supported,
-                                        1,
-                                        maxLevel,
-                                        STANDARD_MIN_COST,
-                                        STANDARD_MAX_COST,
-                                        STANDARD_ANVIL_COST,
-                                        EquipmentSlotGroup.MAINHAND))
+                mainhandEnchantment(
+                                supported,
+                                maxLevel,
+                                STANDARD_MIN_COST,
+                                STANDARD_MAX_COST,
+                                STANDARD_ANVIL_COST)
                         .withEffect(
                                 EnchantmentEffectComponents.POST_ATTACK,
                                 EnchantmentTarget.ATTACKER,
@@ -719,16 +685,11 @@ public enum DungeonEnchantments {
         return TagKey.create(Registries.ENTITY_TYPE, ProceduralDungeon.of(name));
     }
 
-    /** Smite-strength bonus damage against {@code sensitiveTo}, or against players when empty. */
     public record Bane(
             @NotNull ResourceKey<Enchantment> key,
             @NotNull String name,
             @NotNull Optional<TagKey<EntityType<?>>> sensitiveTo) {}
 
-    /**
-     * Applies {@code effect} on every hit for {@code baseSeconds + secondsPerLevel * (level - 1)};
-     * the amplifier is {@code level - 1} when {@code amplifierScales}, otherwise 0.
-     */
     public record Affliction(
             @NotNull ResourceKey<Enchantment> key,
             @NotNull String name,
@@ -737,10 +698,6 @@ public enum DungeonEnchantments {
             float secondsPerLevel,
             boolean amplifierScales) {}
 
-    /**
-     * On a kill, {@code effects} (amplifier {@code level - 1}) and optionally fire hit every
-     * non-allied living entity within {@link #radius(int)} of the victim for {@link #seconds(int)}.
-     */
     public record Nova(
             @NotNull ResourceKey<Enchantment> key,
             @NotNull String name,

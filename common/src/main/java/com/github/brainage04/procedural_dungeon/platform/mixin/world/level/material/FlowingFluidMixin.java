@@ -14,10 +14,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/**
- * Fluids cannot flow from outside into a protected dungeon room; fluids inside a room (the sluice
- * puzzle) flow freely.
- */
 @Mixin(FlowingFluid.class)
 public class FlowingFluidMixin {
     @Inject(method = "spreadTo", at = @At("HEAD"), cancellable = true)

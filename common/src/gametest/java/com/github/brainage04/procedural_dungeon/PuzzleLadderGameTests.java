@@ -63,22 +63,9 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-/**
- * Every puzzle room's difficulty ladder: each tier's room is built from the shipped template alone,
- * its clue is re-solved to prove the room has exactly one answer, the room's controls are read to
- * measure what a player must do, and the room is placed in a test world and actually solved by its
- * own redstone.
- *
- * <p>The measurement is per lane: a lever that starts on the wrong side costs one flip, an arrow
- * frame costs its quarter turns, a shelf costs its one or two touches, a target costs one arrow,
- * and the sluice and crafter rooms cost their fixed two flips and ten interactions. The sum must
- * equal the tier's rung of the ladder and rise with every tier, so a room that keeps the first
- * tier's effort cannot ship.
- */
 public final class PuzzleLadderGameTests {
     static final int SETTLE_TICKS = 40;
 
-    /** The families whose rooms are redstone machines with a chest behind them. */
     private static final @NotNull List<EnumPuzzle> MACHINES =
             List.of(
                     EnumPuzzle.FRAMES,
@@ -88,7 +75,6 @@ public final class PuzzleLadderGameTests {
                     EnumPuzzle.SLUICE,
                     EnumPuzzle.CRAFTER);
 
-    /** The longest a room may take to open after its last control is set. */
     static final int OPEN_TICKS = 300;
 
     private static final @NotNull AtomicInteger SLOTS = new AtomicInteger();
@@ -147,19 +133,15 @@ public final class PuzzleLadderGameTests {
         return tests;
     }
 
-    /** One lane of a room, read from its template's answer marker. */
     private record Lane(
             int ordinal, @NotNull String kind, int column, int value, int claimedSteps) {}
 
-    /** What a room's template says about itself. */
     private record Reading(int domain, @NotNull List<Lane> lanes, @NotNull List<Clause> clue) {}
 
-    /** The lanes whose requirement is the room's own mechanic, not a clue. */
     private static boolean fixed(final @NotNull Lane lane) {
         return lane.kind().equals("craft") || lane.kind().equals("water");
     }
 
-    /** The answer and clue markers a template carries. */
     private static @NotNull Reading read(
             final @NotNull ServerLevel level, final @NotNull Identifier id) {
         final StructureTemplate template = level.getStructureTemplateManager().getOrCreate(id);
@@ -196,11 +178,6 @@ public final class PuzzleLadderGameTests {
         return new Reading(domain, lanes, clue);
     }
 
-    /**
-     * Every family's ladder: the clue pins the room's answer, the room's own states cost the tier's
-     * rung, and the rung rises with every tier. Needs no world placement, so it reads the shipped
-     * templates exactly as datagen wrote them.
-     */
     public static void cluesPinTheirAnswer(final @NotNull GameTestHelper helper) {
         for (final EnumPuzzle puzzle : EnumPuzzle.values()) {
             if (puzzle == EnumPuzzle.STEALTH) {
@@ -235,11 +212,6 @@ public final class PuzzleLadderGameTests {
         helper.succeed();
     }
 
-    /**
-     * A puzzle room's walls hold no lava: a lava cell beside the machine flows over its redstone
-     * and leaves the room unsolvable. Sixty machine rooms are placed in the nether wastes, and not
-     * one may hold a lava block, source or flowing, anywhere in its box.
-     */
     public static void wallsHoldNoLava(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final List<Placed> rooms = new ArrayList<>();
@@ -297,13 +269,6 @@ public final class PuzzleLadderGameTests {
                                 }));
     }
 
-    /**
-     * A room's answer is drawn so that two or more controls are never all the same. A request that
-     * only the all-on answer satisfies (as many controls on as there are controls) has no answer to
-     * draw, so it must throw instead of looping for ever; one that fits, and a single control, must
-     * still draw. The draw runs on its own thread so that a loop fails this test instead of hanging
-     * the server.
-     */
     public static void answerDrawRefusesAnImpossibleRequest(final @NotNull GameTestHelper helper) {
         final Random random = new Random(7);
         final int[] fits = PuzzleClue.drawAnswers(random, 4, 2);
@@ -345,14 +310,6 @@ public final class PuzzleLadderGameTests {
         helper.succeed();
     }
 
-    /**
-     * Every machine room from tier 2 up has its own answer, and its clue pins exactly that answer.
-     * A room whose answer is "every control on" is solved by anyone who ignores the signs, so no
-     * room with two or more clued controls may have it (or its mirror, "every control off"), and
-     * across the shipped rooms the clue must use every kind of statement the design promises: two
-     * controls that match, two that differ, exactly one of three, and an anchor that names one
-     * control's answer.
-     */
     public static void answersAndCluesVary(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final List<String> faults = new ArrayList<>();
@@ -399,11 +356,6 @@ public final class PuzzleLadderGameTests {
         helper.succeed();
     }
 
-    /**
-     * Every machine family at every tier in every theme, in the four rotations, from the theme's
-     * own room pool: 600 rooms, each starts unsolved and opens for the answer its template names.
-     * The rooms of one theme are placed together and the next theme follows once they settle.
-     */
     public static void everyRoomOpensForItsOwnAnswer(final @NotNull GameTestHelper helper) {
         sweep(helper, List.of(EnumDungeonTheme.values()), 0, new ArrayList<>(), new int[1]);
     }
@@ -458,10 +410,6 @@ public final class PuzzleLadderGameTests {
                                 }));
     }
 
-    /**
-     * What a room that does not open looks like: how much lava and fire stand in it, and what each
-     * control reads, so a stuck room is explained by the failure itself.
-     */
     private static @NotNull String inspect(
             final @NotNull ServerLevel level, final @NotNull Placed room) {
         int lava = 0;
@@ -534,13 +482,6 @@ public final class PuzzleLadderGameTests {
         helper.runAfterDelay(1, () -> pollOpen(helper, theme, placed, solvedAt, faults, then));
     }
 
-    /**
-     * The client draws each sign line with {@code Font.split(line, 90)} and shows only the first
-     * piece, so a line wider than 90 pixels loses its end and a clue loses its meaning. Measures
-     * every line of every sign of every puzzle template, both faces, with the vanilla default
-     * font's glyph advances ({@link SignText}), and reads the clue the way a player sees it: each
-     * clause is whole on one sign.
-     */
     public static void signsFitTheClient(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final List<String> faults = new ArrayList<>();
@@ -589,7 +530,6 @@ public final class PuzzleLadderGameTests {
                         + SignText.MAX_LINE_WIDTH
                         + " px, so the client cuts them off: "
                         + faults);
-        // The width table is the vanilla font's: a few spot checks keep it from drifting.
         helper.assertTrue(
                 SignText.width("iii") == 6
                         && SignText.width("lll") == 9
@@ -597,19 +537,12 @@ public final class PuzzleLadderGameTests {
                         && SignText.width("a b") == 16
                         && SignText.width("f t") == 13,
                 "The glyph width table must stay the default font's");
-        // The client splits every line at 90 pixels; a wider limit here would let a cut-off line
-        // ship.
         helper.assertTrue(
                 SignText.MAX_LINE_WIDTH == 90,
                 "A sign line must fit the client's 90 pixels, not " + SignText.MAX_LINE_WIDTH);
         helper.succeed();
     }
 
-    /**
-     * The parkour room's effort is its crossing: every stone over the pit is one jump, so the room
-     * must add a stone per tier. The pit is the room's inner floor, from the wall lip on either
-     * side, so the shell's own floor at the room's edge is not counted as a stone.
-     */
     private static int stones(final @NotNull GameTestHelper helper, final int tier) {
         final ServerLevel level = helper.getLevel();
         final StructureTemplate template =
@@ -631,7 +564,6 @@ public final class PuzzleLadderGameTests {
         return stones;
     }
 
-    /** Measures one room's minimum interactions from the states its template places. */
     private static int measure(
             final @NotNull GameTestHelper helper,
             final @NotNull EnumPuzzle puzzle,
@@ -646,8 +578,6 @@ public final class PuzzleLadderGameTests {
         for (int i = 0; i < answers.length; i++) {
             answers[i] = clued.get(i).value();
         }
-        // The first tier prints its answer on a sign instead of stating relations, so only the
-        // later tiers carry a clue that has to pin one answer, however few controls they have.
         if (answers.length >= 1 && tier > 1) {
             final List<int[]> solutions =
                     PuzzleClue.solutions(reading.clue(), answers.length, reading.domain());
@@ -672,7 +602,6 @@ public final class PuzzleLadderGameTests {
         return steps;
     }
 
-    /** What one lane's own placed state costs a player. */
     private static int laneSteps(
             final @NotNull GameTestHelper helper,
             final @NotNull StructureTemplate template,
@@ -687,7 +616,6 @@ public final class PuzzleLadderGameTests {
                 return on == (lane.value() == 1) ? 0 : 1;
             }
             case "winch" -> {
-                // A winch's sun answer is the lever up, which is the lever off.
                 final BlockState state = stateAt(template, lane.column(), 3, 10);
                 final boolean up = !state.getValue(LeverBlock.POWERED);
                 return up == (lane.value() == 1) ? 0 : 1;
@@ -695,8 +623,6 @@ public final class PuzzleLadderGameTests {
             case "frame" -> {
                 final int start = frameRotation(template, lane.column());
                 if (lane.value() == 0) {
-                    // Only the arrow aimed at the sun satisfies the machine's input, so a lane
-                    // whose answer is "away" starts there and costs one turn.
                     helper.assertTrue(start == 7, label + " must start aimed at the sun");
                     return 1;
                 }
@@ -789,15 +715,6 @@ public final class PuzzleLadderGameTests {
         return null;
     }
 
-    /**
-     * A room's controls are numbered the way a player at the door reads them. The door is in the
-     * room's north wall and the number signs face it, so a reader looks south with the room's east
-     * wall on the left: the numbers count 1, 2, 3 from east to west. A winch is a wall lever whose
-     * sun answer is the lever up. Vanilla draws a wall lever up when it is off and down when it is
-     * on (assets/minecraft/blockstates/lever.json in the 26.3 client), so a winch whose answer is
-     * the sun starts powered. Its number sign calls it a lever, and from tier 4 the key sign says
-     * that the sun is the lever up.
-     */
     public static void leverSignsReadLeftToRight(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final List<String> faults = new ArrayList<>();
@@ -808,7 +725,6 @@ public final class PuzzleLadderGameTests {
                 final Identifier id = puzzle.template(tier);
                 final StructureTemplate template =
                         level.getStructureTemplateManager().getOrCreate(id);
-                // The number on each control's sign, from the room's east wall to its west wall.
                 final TreeMap<Integer, String> numbers = new TreeMap<>(Comparator.reverseOrder());
                 final StringBuilder text = new StringBuilder();
                 for (final StructureTemplate.Palette palette : template.palettes) {
@@ -857,13 +773,6 @@ public final class PuzzleLadderGameTests {
         helper.succeed();
     }
 
-    /**
-     * A lever lane's clay block is strongly powered while its lever is down, and a crafter beside
-     * it counts that as a signal ({@code hasNeighborSignal}). A crafter crafts only when a signal
-     * arrives while it is not triggered (CrafterBlock.java:70-78, 26.3), so one already powered by
-     * a lever would ignore its submit button: no lever lane may stand in the column of a crafter or
-     * beside it.
-     */
     public static void crafterRoomLeversStayOffTheCrafter(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final List<String> faults = new ArrayList<>();
@@ -898,7 +807,6 @@ public final class PuzzleLadderGameTests {
         helper.succeed();
     }
 
-    /** The front lines of a sign's block entity, or none for anything else. */
     private static @NotNull List<String> signLines(final @Nullable CompoundTag nbt) {
         final List<String> lines = new ArrayList<>();
         if (nbt == null || !nbt.contains("front_text")) {
@@ -911,19 +819,8 @@ public final class PuzzleLadderGameTests {
         return lines;
     }
 
-    // ---- solving a placed room ---------------------------------------------------------------
-
-    /**
-     * A blaze's fire must not burn a puzzle room's targets. A target block is flammable, a wrong
-     * answer in the nether fortress sends blazes, and their fireballs light the air beside what
-     * they hit. Fire is lit beside the targets of a protected nether fortress room, and ticked as
-     * the game ticks it hundreds of times over; the targets must be standing afterwards. The
-     * control, a target block outside any room, burns under the same treatment, so the test can see
-     * a fire burn at all.
-     */
     public static void targetsRoomDoesNotBurn(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
-        // Fire only spreads and burns near a player; the mock player stands at the world origin.
         final int spreadBefore =
                 level.getGameRules().get(GameRules.FIRE_SPREAD_RADIUS_AROUND_PLAYER);
         level.getGameRules().set(GameRules.FIRE_SPREAD_RADIUS_AROUND_PLAYER, -1, level.getServer());
@@ -990,7 +887,6 @@ public final class PuzzleLadderGameTests {
                                 }));
     }
 
-    /** Lights {@code pos} if it is air and ticks the fire there once, as the game would. */
     private static void burn(
             final @NotNull ServerLevel level,
             final @NotNull BlockPos pos,
@@ -1001,7 +897,6 @@ public final class PuzzleLadderGameTests {
         level.getBlockState(pos).tick(level, pos, random);
     }
 
-    /** Every family at every tier: not solved as placed, solved once its own answer is set. */
     public static void solvesAtEveryTier(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final List<Placed> rooms = new ArrayList<>();
@@ -1034,11 +929,6 @@ public final class PuzzleLadderGameTests {
                 });
     }
 
-    /**
-     * Polls until every room is open or {@link #OPEN_TICKS} have passed since {@code solvedAt}: a
-     * circuit lags its last control by a dozen ticks in most families and nearly sixty in the
-     * sluice, so a fixed wait would either flake on the slow rooms or waste time on the fast ones.
-     */
     private static void awaitOpen(
             final @NotNull GameTestHelper helper,
             final @NotNull List<Placed> rooms,
@@ -1066,19 +956,8 @@ public final class PuzzleLadderGameTests {
         helper.succeed();
     }
 
-    /** How long a placed room may take to reach a ticking state before the test gives up. */
     private static final int TICKING_WAIT = 2400;
 
-    /**
-     * Whether every chunk of {@code room} ticks blocks <em>and</em> entities, with its entities
-     * loaded: the server runs a scheduled block tick (a button's release, a crafter's delayed
-     * craft) only where {@code isPositionTickingWithEntitiesLoaded} holds. A chunk next to a forced
-     * chunk, but not forced itself, ticks blocks (simulation level 32) and never entities (level
-     * 31): a crafter room's items and every entity-driven part of a machine stand still there, and
-     * the room does not open. A forced chunk reaches the entity-ticking state only once the chunks
-     * two steps around it have finished generating, which on a fast server comes well after the
-     * first block tick.
-     */
     static boolean ticking(final @NotNull ServerLevel level, final @NotNull Placed room) {
         final BoundingBox box = room.box();
         for (int x = box.minX() >> 4; x <= box.maxX() >> 4; x++) {
@@ -1131,11 +1010,6 @@ public final class PuzzleLadderGameTests {
         then.run();
     }
 
-    /**
-     * A room is only ready once its chunks tick entities as well as blocks. The chunks around a
-     * placed room are forced here without the room's own, so they tick blocks and never entities:
-     * the readiness check must say no, where one that read only the block ticking said yes.
-     */
     public static void roomsWaitForEntityTicking(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final Placed room = place(helper, EnumPuzzle.FRAMES, 1, EnumDungeonTheme.SCULK);
@@ -1182,7 +1056,6 @@ public final class PuzzleLadderGameTests {
                 });
     }
 
-    /** Sets a placed room's controls to its answer, as a player would. */
     static void solve(final @NotNull ServerLevel level, final @NotNull Placed room) {
         final Reading reading = read(level, room.puzzle().template(room.tier()));
         final Player player = room.player();
@@ -1230,12 +1103,6 @@ public final class PuzzleLadderGameTests {
         }
     }
 
-    /**
-     * Flips a wall lever the way a player does, so the room's circuit hears the flip. Writing the
-     * lever's {@code powered} state straight into the level is not the same thing: the lever's own
-     * update fires the notes and the components behind its wall, which a bare state write leaves
-     * dormant, and every lever room stayed shut until this used the block's own use path.
-     */
     private static void setLever(
             final @NotNull ServerLevel level,
             final @NotNull Player player,
@@ -1250,7 +1117,6 @@ public final class PuzzleLadderGameTests {
                 level, player, new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false));
     }
 
-    /** A bookshelf room solved by a player who owns nothing: the room supplies its books. */
     public static void bookshelfSolvableEmptyHanded(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final Placed room = place(helper, EnumPuzzle.BOOKSHELVES, 1);
@@ -1284,9 +1150,6 @@ public final class PuzzleLadderGameTests {
                 });
     }
 
-    // ---- placing a room ----------------------------------------------------------------------
-
-    /** A room placed in the world, with the rotation-aware positions its tests press and read. */
     record Placed(
             @NotNull ServerLevel level,
             @NotNull EnumPuzzle puzzle,
@@ -1320,7 +1183,6 @@ public final class PuzzleLadderGameTests {
             throw new AssertionError("The " + this.puzzle + " room holds no reward chest");
         }
 
-        /** Where a machine room hangs its submit button, in this room's own rotation. */
         @NotNull
         BlockPos submit() {
             return this.at(1, 3, 9);
@@ -1389,16 +1251,10 @@ public final class PuzzleLadderGameTests {
         return new BlockPos(RUN_X + 96 * (slot % 16), 100, 12288 + 96 * (slot / 16));
     }
 
-    /**
-     * A spot of the test world no placed room or other test uses: a slot's place shifted far beside
-     * the rows of rooms, so that the chunks a test forces around it are not the ones another test
-     * releases when it is done.
-     */
     static @NotNull BlockPos freshOrigin() {
         return slotOrigin(SLOTS.getAndIncrement()).offset(0, 0, 8192);
     }
 
-    /** Places the room of {@code puzzle} at {@code tier} from {@code theme}'s own room pool. */
     static @NotNull Placed place(
             final @NotNull GameTestHelper helper,
             final @NotNull EnumPuzzle puzzle,
@@ -1443,11 +1299,6 @@ public final class PuzzleLadderGameTests {
                 level.getChunk(x, z);
             }
         }
-        // A chunk joins its entities into the level, and ticks them, only once its eight
-        // neighbours are loaded: the arrow frames the room hangs are entities, so a chunk still
-        // waiting on asynchronous worldgen can drop them between the hang and the first tick. Load
-        // the margin now, as the first tier's own puzzle test does, rather than let a sprinting
-        // GameTest server outrun the worldgen.
         for (int x = (box.minX() >> 4) - 1; x <= (box.maxX() >> 4) + 1; x++) {
             for (int z = (box.minZ() >> 4) - 1; z <= (box.maxZ() >> 4) + 1; z++) {
                 level.getChunk(x, z);
@@ -1465,8 +1316,6 @@ public final class PuzzleLadderGameTests {
                 RandomSource.create(0),
                 LiquidSettings.IGNORE_WATERLOGGING,
                 false);
-        // Settle the circuit as production does, so the room's starting state is the state the
-        // game gives a player rather than a dormant machine.
         DungeonPuzzleRooms.finishPlacement(level, box);
         final Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         return new Placed(level, puzzle, tier, origin, rotation, box, player);

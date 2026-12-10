@@ -20,19 +20,13 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/**
- * Lets an anvil carry an enchantment above its vanilla maximum, such as a dungeon reward's
- * Sharpness VI, onto another item. The cap becomes the highest level already on either input, so
- * combining two over-max items never climbs further. Also applies a {@link RelicEssence} placed in
- * the right-hand slot. Both apply only where {@link DungeonSwitches#globalMechanics} allows them.
- */
 @Mixin(AnvilMenu.class)
 public class AnvilMenuMixin {
     @Shadow @Final private @NotNull DataSlot cost;
 
     @Shadow private int repairItemCountCost;
 
-    // NeoForge moves the vanilla body of createResult into createResultInternal.
+    // NeoForge moves the vanilla createResult body into createResultInternal.
     @WrapOperation(
             method = {"createResult", "createResultInternal"},
             at =
@@ -68,8 +62,6 @@ public class AnvilMenuMixin {
         return level;
     }
 
-    // Vanilla returns early, with no result, for anything that is not a book or a matching repair
-    // item.
     @Inject(
             method = {"createResult", "createResultInternal"},
             at = @At("RETURN"))

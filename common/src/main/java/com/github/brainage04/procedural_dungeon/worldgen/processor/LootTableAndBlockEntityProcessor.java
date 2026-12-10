@@ -5,7 +5,6 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Map;
-import java.util.stream.Collectors;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
@@ -37,11 +36,7 @@ public final class LootTableAndBlockEntityProcessor implements StructureProcesso
             final @NotNull Map<Identifier, Identifier> lootTableReplacements) {
         this.lootTableReplacements = lootTableReplacements;
         this.lootTableReplacementStrings =
-                lootTableReplacements.entrySet().stream()
-                        .collect(
-                                Collectors.toUnmodifiableMap(
-                                        entry -> entry.getKey().toString(),
-                                        entry -> entry.getValue().toString()));
+                ReplaceLootTableProcessor.toStringMap(lootTableReplacements);
     }
 
     @Override
@@ -64,21 +59,8 @@ public final class LootTableAndBlockEntityProcessor implements StructureProcesso
                         currentBlockInfo.pos(), currentBlockInfo.state(), null);
             }
 
-            final String oldLootTable = nbt.getString("LootTable").orElse(null);
-            if (oldLootTable == null) {
-                return currentBlockInfo;
-            }
-
-            final String newLootTable = this.lootTableReplacementStrings.get(oldLootTable);
-            if (newLootTable == null) {
-                return currentBlockInfo;
-            }
-
-            final CompoundTag copy = nbt.copy();
-            copy.putString("LootTable", newLootTable);
-            copy.putLong("LootTableSeed", data.getRandom(currentBlockInfo.pos()).nextLong());
-            return new StructureTemplate.StructureBlockInfo(
-                    currentBlockInfo.pos(), currentBlockInfo.state(), copy);
+            return ReplaceLootTableProcessor.replaceFromStrings(
+                    currentBlockInfo, nbt, this.lootTableReplacementStrings, data);
         } finally {
             if (start != 0L) {
                 DungeonGenerationProfiler.recordProcessor(

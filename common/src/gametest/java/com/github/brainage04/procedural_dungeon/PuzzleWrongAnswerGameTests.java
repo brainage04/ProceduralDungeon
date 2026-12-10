@@ -52,7 +52,6 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.zombie.Zombie;
-import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
@@ -68,25 +67,15 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 
-/**
- * The price of a wrong answer. Every machine room carries a submit button; pressing it while the
- * room's mechanism still refuses its chest sends a wave of the dungeon theme's spawner mobs, two at
- * the first tier up to ten at the fifth, at most one wave a minute per room. The wave drops no loot
- * and awards no experience, and the button is gone once the room is solved.
- */
 public enum PuzzleWrongAnswerGameTests {
     ;
 
-    /** The index of the nether room in the wave-size test: after the five sculk tiers. */
     private static final int NETHER_ROOM = DungeonPuzzleRooms.TIERS;
 
-    /** A press of a right answer is answered within a few ticks. */
     private static final int SUBMITTED = 5;
 
-    /** A press is judged this long after it; the wave is there a few ticks after that. */
     private static final int JUDGED = PuzzleWrongAnswers.JUDGE_TICKS + 5;
 
-    /** The families whose rooms carry a submit button. */
     private static final @NotNull List<EnumPuzzle> MACHINES =
             List.of(
                     EnumPuzzle.FRAMES,
@@ -181,16 +170,7 @@ public enum PuzzleWrongAnswerGameTests {
         return tests;
     }
 
-    // ---- the wave -----------------------------------------------------------------------------
-
-    /**
-     * Each tier sends its own number of mobs: two per tier. The mobs are the room tier's own pool,
-     * they stand inside the room, and pressing the button never opens the chest. The room records
-     * the tier of its template and the theme of its variant, so a room placed by production sends
-     * the right wave without a test telling it which.
-     */
     public static void waveGrowsWithTheTier(final @NotNull GameTestHelper helper) {
-        // The sculk rooms are tiers 1 to 5, in order; the room after them is a nether one.
         final ServerLevel level = helper.getLevel();
         final List<Placed> rooms = new ArrayList<>();
         for (int tier = 1; tier <= DungeonPuzzleRooms.TIERS; tier++) {
@@ -296,13 +276,9 @@ public enum PuzzleWrongAnswerGameTests {
         }
     }
 
-    // ---- the cooldown -------------------------------------------------------------------------
-
-    /** The wave mobs a test has counted already, so a wave is measured by its new mobs alone. */
     private static final class Seen {
         private final @NotNull Set<UUID> counted = new HashSet<>();
 
-        /** How many wave mobs of {@code room} appeared since the last look. */
         int fresh(final @NotNull ServerLevel level, final @NotNull Placed room) {
             int fresh = 0;
             for (final Mob mob : waves(level, room)) {
@@ -314,13 +290,6 @@ public enum PuzzleWrongAnswerGameTests {
         }
     }
 
-    /**
-     * A room sends one wave a minute and no more: a second press inside the minute does nothing,
-     * and does not restart the minute either, a button still held down when the minute ends is the
-     * press already refused, a fresh press once the minute is over sends the wave again, and
-     * another room's cooldown is its own. Mobs wander out of the doorway in a minute, so a wave is
-     * counted by the mobs that appear, not by the mobs that stay.
-     */
     public static void coolsDownPerRoom(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         helper.assertTrue(
@@ -359,7 +328,6 @@ public enum PuzzleWrongAnswerGameTests {
         helper.assertTrue(
                 sentA == 4 && sentB == 0 && first > 0 && level.getGameTime() - first <= 5,
                 "Room A must wave once, and only room A: " + sentA + "/" + sentB + " at " + first);
-        // The other room has its own cooldown, so it answers while A is cooling down.
         press(helper, level, b);
         helper.runAfterDelay(
                 JUDGED + 25,
@@ -368,7 +336,6 @@ public enum PuzzleWrongAnswerGameTests {
                     helper.assertTrue(
                             answered == 2,
                             "Room B must answer inside room A's minute, sent " + answered);
-                    // The button has let go by now: this is a fresh press, inside the minute.
                     helper.assertTrue(
                             !level.getBlockState(a.submit()).getValue(ButtonBlock.POWERED),
                             "The button must let go before the second press");
@@ -393,7 +360,6 @@ public enum PuzzleWrongAnswerGameTests {
                                 helper.runAfterDelay(
                                         (int) delay,
                                         () -> {
-                                            // Ten ticks short of the minute: still refused.
                                             press(helper, level, a);
                                             helper.runAfterDelay(
                                                     5,
@@ -417,8 +383,6 @@ public enum PuzzleWrongAnswerGameTests {
         helper.assertTrue(
                 early == 0,
                 "A press ten ticks before the minute is over must send nothing, sent " + early);
-        // The button holds its press for twenty ticks, so it is still down when the minute ends
-        // and lets go ten ticks after. Holding it down is one press, already refused.
         final long letGo = first + PuzzleWrongAnswers.COOLDOWN_TICKS + 13 - level.getGameTime();
         helper.runAfterDelay(
                 (int) letGo,
@@ -430,9 +394,6 @@ public enum PuzzleWrongAnswerGameTests {
                             "A button held down across the end of the minute is one refused press,"
                                     + " sent "
                                     + held);
-                    // Left alone, the held button must not send anything either: a press is
-                    // judged a few seconds after it, so a button that counted as pressed again
-                    // when the minute ended would show only now.
                     helper.runAfterDelay(
                             JUDGED,
                             () -> {
@@ -474,12 +435,6 @@ public enum PuzzleWrongAnswerGameTests {
         helper.succeed();
     }
 
-    /**
-     * The cooldown lives in the level's save data, not in the room's chunk, a player or the
-     * server's memory, so leaving and rejoining, a chunk unloading and a restart all keep it. The
-     * test saves the level's data the way the game does and loads it again, and loads older data
-     * that has no cooldown or room tier.
-     */
     public static void cooldownIsSaved(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final Placed room =
@@ -510,7 +465,6 @@ public enum PuzzleWrongAnswerGameTests {
         final DungeonLockSaveData data = level.getDataStorage().get(DungeonLockSaveData.TYPE);
         final long last = data.waveTime(chest);
         helper.assertTrue(last > 0, "The wave must be recorded in the level's lock data");
-        // A submitted answer is part of the same save: a restart must not shut the chest again.
         data.markSubmitted(chest);
         final Tag saved = DungeonLockSaveData.CODEC.encodeStart(NbtOps.INSTANCE, data).getOrThrow();
         final DungeonLockSaveData restored =
@@ -531,15 +485,6 @@ public enum PuzzleWrongAnswerGameTests {
                 "A saved room must keep its tier, theme and button: " + after);
     }
 
-    // ---- a right answer ---------------------------------------------------------------------
-
-    /**
-     * A party that sets the last control and presses submit in the same tick is not punished: a
-     * room's circuit lags its last control (twelve ticks in most families, more than fifty in the
-     * sluice), and the press is judged only after {@link PuzzleWrongAnswers#JUDGE_TICKS}, when the
-     * room has opened. Every machine family is solved and pressed in one tick; none may send a
-     * wave, and every one must open well inside the judging time, or the constant is too short.
-     */
     public static void correctAnswerIsNotPunished(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final List<Placed> rooms = new ArrayList<>();
@@ -611,13 +556,6 @@ public enum PuzzleWrongAnswerGameTests {
         helper.succeed();
     }
 
-    // ---- the button opens the room -------------------------------------------------------------
-
-    /**
-     * A room whose controls are right opens only when a player presses submit. Every machine family
-     * is solved and left alone: the mechanism is set, yet the chest stays shut, the button stays,
-     * and nothing happens however long it waits. Then the button is pressed: the chest opens.
-     */
     public static void rightAnswerOpensOnlyOnSubmit(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final List<Placed> rooms = new ArrayList<>();
@@ -664,7 +602,6 @@ public enum PuzzleWrongAnswerGameTests {
             final @NotNull GameTestHelper helper,
             final @NotNull ServerLevel level,
             final @NotNull List<Placed> rooms) {
-        // Wait out the judging time: a mechanism that is set must not open anything on its own.
         helper.runAfterDelay(
                 JUDGED,
                 () -> {
@@ -712,12 +649,6 @@ public enum PuzzleWrongAnswerGameTests {
                 });
     }
 
-    /**
-     * A room whose button is gone (built without one, or broken off) cannot be submitted, so it
-     * must not hold its chest shut for ever: its mechanism alone opens it. A second room that keeps
-     * its button, solved at the same time, stays shut, so the test tells the fallback from a rule
-     * that opens everything.
-     */
     public static void roomWithoutAButtonOpensOnItsMechanism(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final Placed bare =
@@ -771,13 +702,6 @@ public enum PuzzleWrongAnswerGameTests {
         helper.succeed();
     }
 
-    // ---- the survivors ------------------------------------------------------------------------
-
-    /**
-     * A second press while the first waits to be judged does not move the judging time: the wave of
-     * a wrong answer arrives {@link PuzzleWrongAnswers#JUDGE_TICKS} after the first press, so
-     * pressing again cannot buy time. The room's cooldown record carries the judging tick.
-     */
     public static void repeatPressKeepsTheJudgingTime(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final Placed room =
@@ -792,7 +716,6 @@ public enum PuzzleWrongAnswerGameTests {
                                 () -> {
                                     final long first = level.getGameTime();
                                     press(helper, level, room);
-                                    // The button has let go by the fortieth tick: a fresh press.
                                     helper.runAfterDelay(
                                             40,
                                             () -> {
@@ -828,10 +751,6 @@ public enum PuzzleWrongAnswerGameTests {
         helper.succeed();
     }
 
-    /**
-     * The room's own wave mobs are counted within sixteen blocks of its box, since its doorway
-     * opens on the dungeon: a mob fifteen blocks out counts, one twenty-four blocks out does not.
-     */
     public static void liveCountReachesSixteenBlocks(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final BlockPos origin = PuzzleLadderGameTests.freshOrigin();
@@ -860,8 +779,6 @@ public enum PuzzleWrongAnswerGameTests {
             level.addFreshEntity(zombie);
             mobs.add(zombie);
         }
-        // Entities join a freshly loaded chunk a few ticks after it loads: count only once both
-        // are in the level, or the count would read zero for a reason that is not the radius.
         awaitMobs(
                 helper,
                 level,
@@ -901,11 +818,6 @@ public enum PuzzleWrongAnswerGameTests {
         helper.runAfterDelay(1, () -> awaitMobs(helper, level, mobs, ticksLeft - 1, then));
     }
 
-    /**
-     * A theme's rewrite rules never turn a dry block into a fluid, in a puzzle room's template or
-     * anywhere else: liquids come only from the templates' traps and features. The rule here turns
-     * every cobblestone cell into lava, and the processor leaves the theme's rock instead.
-     */
     public static void noRuleTurnsABlockIntoAFluid(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final Identifier cobblestone = Identifier.parse("minecraft:cobblestone");
@@ -948,13 +860,6 @@ public enum PuzzleWrongAnswerGameTests {
         helper.succeed();
     }
 
-    // ---- the cap ------------------------------------------------------------------------------
-
-    /**
-     * A room never holds more than two waves' worth of its own wave mobs: the first wave of two, a
-     * second press (the minute forgotten) that doubles it to four, a third press that adds nothing,
-     * and, after one dies, a fourth that tops the room up by exactly the one missing.
-     */
     public static void liveWaveIsCapped(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final Placed room =
@@ -982,7 +887,6 @@ public enum PuzzleWrongAnswerGameTests {
             final int @NotNull [] expected,
             final int step) {
         if (step == expected.length) {
-            // One dies; the next press sends exactly the one that is missing.
             final Mob victim = waves(level, room).getFirst();
             victim.discard();
             press(helper, level, room);
@@ -1013,23 +917,13 @@ public enum PuzzleWrongAnswerGameTests {
                                     + expected[step]
                                     + " wave mobs in the room, left "
                                     + held);
-                    // Forget the minute so the next press is judged on the cap alone.
                     DungeonLockManager.clearWrongAnswerWave(level, room.chest());
                     pressAndCount(helper, level, room, expected, step + 1);
                 });
     }
 
-    // ---- loot and experience ------------------------------------------------------------------
-
-    /**
-     * A wave mob that dies to a player leaves nothing behind, not even the equipment it is certain
-     * to drop, and no experience. The control is an ordinary zombie given the same gear and killed
-     * the same way: it does drop and does award, so the check can see a drop at all.
-     */
     public static void waveDropsNothing(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
-        // Not the sculk theme: a sculk catalyst near a death swallows the experience, and the
-        // sculk theme's walls are one catalyst in ten.
         final Placed room =
                 PuzzleLadderGameTests.place(
                         helper, EnumPuzzle.FRAMES, 1, EnumDungeonTheme.COBBLESTONE);
@@ -1101,13 +995,6 @@ public enum PuzzleWrongAnswerGameTests {
         mob.setDropChance(EquipmentSlot.MAINHAND, 1.0F);
     }
 
-    // ---- the button ---------------------------------------------------------------------------
-
-    /**
-     * A room whose mechanism is set keeps its button: the button is how the answer is handed in.
-     * Pressing it submits the answer, and then the button goes, with the room's cooldown, and the
-     * chest opens. A room nobody has pressed keeps its chest shut, however right its controls are.
-     */
     public static void buttonLeavesASolvedRoom(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final Placed a =
@@ -1190,10 +1077,6 @@ public enum PuzzleWrongAnswerGameTests {
                 });
     }
 
-    /**
-     * An arrow presses a wooden button and does not press the submit button: a stray arrow in the
-     * targets room must not wake the room. The wooden control proves the arrow can press at all.
-     */
     public static void buttonIgnoresArrows(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final Placed room =
@@ -1250,22 +1133,9 @@ public enum PuzzleWrongAnswerGameTests {
     }
 
     private static void shootAt(final @NotNull ServerLevel level, final @NotNull Placed room) {
-        final Vec3 from = Vec3.atCenterOf(room.at(4, 3, 9));
-        final Vec3 to = Vec3.atCenterOf(room.submit());
-        final Arrow arrow =
-                new Arrow(level, from.x, from.y, from.z, new ItemStack(Items.ARROW), null);
-        final Vec3 direction = to.subtract(from);
-        arrow.shoot(direction.x, direction.y, direction.z, 2.0F, 0.0F);
-        level.addFreshEntity(arrow);
+        DungeonGameTestUtil.shootAt(level, room.at(4, 3, 9), room.submit());
     }
 
-    /**
-     * The placement's rot pass drops two cells in a hundred, and a room's mechanism is exempt so it
-     * works complete. The submit button is part of it: without the exemption one machine room in
-     * fifty came out with no button. The processor here rots every cell that is not exempt, so the
-     * answer is the same on every run: the submit button survives, a plain wooden button does not,
-     * and the room's own stone button survives as it always did.
-     */
     public static void buttonNeverRots(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final FusedDungeonProcessor everythingRots =
@@ -1289,13 +1159,6 @@ public enum PuzzleWrongAnswerGameTests {
         helper.succeed();
     }
 
-    // ---- the shipped templates ----------------------------------------------------------------
-
-    /**
-     * Every machine room at every tier carries exactly one submit button on the cell the game looks
-     * for, with its sign, both on reinforced deepslate that no theme rewrites, and no wooden
-     * button; the parkour and stealth rooms have none, since they have no mechanism to submit to.
-     */
     public static void templatesCarryOneButton(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final List<String> faults = new ArrayList<>();
@@ -1361,10 +1224,6 @@ public enum PuzzleWrongAnswerGameTests {
         helper.succeed();
     }
 
-    /**
-     * Every theme has a wave to send: spawner mobs that are all mobs, and a variant id of every
-     * tier whose theme segment names the theme again, which is how a placed room learns its theme.
-     */
     public static void everyThemeHasWaveMobs(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final List<String> faults = new ArrayList<>();
@@ -1393,15 +1252,6 @@ public enum PuzzleWrongAnswerGameTests {
         helper.succeed();
     }
 
-    // ---- the wake's strength -------------------------------------------------------------------
-
-    /**
-     * A deep room wakes harder than a shallow one. The first tier still sends two plain mobs; the
-     * fourth sends eight, two per tier, rolled from the tier's own spawner pool (the theme's
-     * veteran and heavyweight join it), each wearing the tier's armour and speed like the floor's
-     * spawner mobs, and none with Strength yet; the fifth sends ten, each with Strength I: a wave
-     * mob's Strength is the tier over 5, like every dungeon mob's (Thomas, 16 Nov 2026).
-     */
     public static void wakeHardensWithTheTier(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final Placed shallow =
@@ -1437,10 +1287,6 @@ public enum PuzzleWrongAnswerGameTests {
                                 }));
     }
 
-    /**
-     * Checks a woken room's wave: {@code size} mobs from its tier's pool, each with the tier's
-     * armour when it is undead and Strength at {@code strength} (-1 for none).
-     */
     private static void checkWake(
             final @NotNull GameTestHelper helper,
             final @NotNull ServerLevel level,
@@ -1481,13 +1327,6 @@ public enum PuzzleWrongAnswerGameTests {
         helper.assertTrue(faults.isEmpty(), "Tier " + room.tier() + " wake: " + faults);
     }
 
-    // ---- the chest before a submission --------------------------------------------------------
-
-    /**
-     * A shut puzzle chest refuses a right answer and a wrong one with the same words until the
-     * answer is submitted, so clicking the chest never tells a party whether its controls are right
-     * without the risk of the wake.
-     */
     public static void chestRefusesRightAndWrongAlikeBeforeSubmit(
             final @NotNull GameTestHelper helper) {
         final Placed right =
@@ -1525,7 +1364,6 @@ public enum PuzzleWrongAnswerGameTests {
                 });
     }
 
-    /** What a player who clicks the room's chest is told; the chest must stay shut. */
     private static @NotNull List<String> refusal(
             final @NotNull GameTestHelper helper, final @NotNull Placed room) {
         final ServerPlayer player = DungeonGameTestSuite.joinMockPlayer(helper, room.at(4, 2, 5));
@@ -1539,14 +1377,6 @@ public enum PuzzleWrongAnswerGameTests {
         return said;
     }
 
-    // ---- the alarm -----------------------------------------------------------------------------
-
-    /**
-     * A wrong answer sounds the room's alarm when the room wakes: a player in the room hears the
-     * bell toll and the warden's last warning once each, with the wave. A player out of earshot
-     * hears nothing, and a player whose own room took a right answer at the same moment hears
-     * nothing either.
-     */
     public static void wrongAnswerTollsTheRoomAwake(final @NotNull GameTestHelper helper) {
         final Placed wrong =
                 PuzzleLadderGameTests.place(
@@ -1601,7 +1431,6 @@ public enum PuzzleWrongAnswerGameTests {
                 });
     }
 
-    /** The alarm's sounds among everything {@code channel} has been sent. */
     private static @NotNull List<SoundEvent> alarm(final @NotNull EmbeddedChannel channel) {
         final List<SoundEvent> alarm = new ArrayList<>();
         for (final ClientboundSoundPacket sound : DungeonGameTestSuite.sounds(channel)) {
@@ -1613,14 +1442,6 @@ public enum PuzzleWrongAnswerGameTests {
         return alarm;
     }
 
-    // ---- the debuff ----------------------------------------------------------------------------
-
-    /**
-     * A wrong answer weakens and slows the players in its room when the room wakes (owner, 15 Nov
-     * 2026, A-1101): Weakness I and Slowness I for 10 seconds at the first tier, Weakness II and
-     * Slowness II for 30 seconds at the fifth. A player outside the room and one in a room that
-     * took a right answer at the same moment keep their speed and strength.
-     */
     public static void wrongAnswerWeakensAndSlowsTheRoom(final @NotNull GameTestHelper helper) {
         final Placed shallow =
                 PuzzleLadderGameTests.place(
@@ -1680,10 +1501,6 @@ public enum PuzzleWrongAnswerGameTests {
                 });
     }
 
-    /**
-     * Checks that {@code player} has Weakness and Slowness at {@code amplifier}, each with at most
-     * {@code seconds} left and no more than the few ticks since the room woke spent.
-     */
     private static void debuffed(
             final @NotNull List<String> faults,
             final @NotNull String where,
@@ -1715,8 +1532,6 @@ public enum PuzzleWrongAnswerGameTests {
             }
         }
     }
-
-    // ---- reading a room -----------------------------------------------------------------------
 
     private static DungeonLockSaveData.@NotNull PuzzleRoom record(
             final @NotNull GameTestHelper helper,
@@ -1753,11 +1568,6 @@ public enum PuzzleWrongAnswerGameTests {
                 + level.getBlockState(room.at(0, 3, 9));
     }
 
-    /**
-     * The room's wave mobs. The room's doorway opens on the dungeon, so a mob may wander out of the
-     * box in a minute; rooms are placed ninety-six blocks apart, so thirty-two blocks around the
-     * box still hold only this room's mobs.
-     */
     private static @NotNull List<Mob> waves(
             final @NotNull ServerLevel level, final @NotNull Placed room) {
         return level.getEntitiesOfClass(
@@ -1766,7 +1576,6 @@ public enum PuzzleWrongAnswerGameTests {
                 mob -> mob.entityTags().contains(PuzzleWrongAnswers.TAG));
     }
 
-    /** Presses the room's submit button the way a player does. */
     private static void press(
             final @NotNull GameTestHelper helper,
             final @NotNull ServerLevel level,

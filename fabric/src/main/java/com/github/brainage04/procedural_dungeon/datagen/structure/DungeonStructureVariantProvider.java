@@ -39,7 +39,6 @@ public final class DungeonStructureVariantProvider implements DataProvider {
             List.of("axe", "shovel", "pickaxe", "hoe");
     private static final @NotNull List<String> WEAPON_KINDS = List.of("sword", "axe");
 
-    /** Fallback data version matching vanilla {@code TemplateSource.java:73} in 26.3. */
     private static final int LEGACY_STRUCTURE_DATA_VERSION = 500;
 
     private static final long ROOM_SEED_MULTIPLIER = 31L;
@@ -89,10 +88,6 @@ public final class DungeonStructureVariantProvider implements DataProvider {
         return CompletableFuture.allOf(futures.toArray(CompletableFuture[]::new));
     }
 
-    /**
-     * The start room with a jigsaw in the centre of its ceiling, where a surface entrance's shaft
-     * attaches, and a scaffolding column from the floor up through that ceiling hole.
-     */
     private static @NotNull CompoundTag startShaftVariant(final @NotNull CompoundTag structure) {
         final CompoundTag copy = structure.copy();
         final ListTag size = copy.getListOrEmpty("size");
@@ -129,12 +124,6 @@ public final class DungeonStructureVariantProvider implements DataProvider {
         return copy;
     }
 
-    /**
-     * A block state as 26.3 writes it: {@code id} and {@code properties} (the block state codec's
-     * own names). A template that carries the current data version is not run through the
-     * field-name datafixer, so the older {@code Name}/{@code Properties} spelling would load as
-     * air.
-     */
     private static @NotNull CompoundTag paletteEntry(
             final @NotNull String name, final @NotNull Map<String, String> properties) {
         final CompoundTag entry = new CompoundTag();
@@ -184,12 +173,6 @@ public final class DungeonStructureVariantProvider implements DataProvider {
         return this.structureResolver.file(ProceduralDungeon.of(path), "nbt");
     }
 
-    /**
-     * A source template as the game reads it: through the structure datafixer, at the current
-     * DataVersion. A copy of a template older than the game would be written with the old version
-     * (and the old {@code Name}/{@code Properties} spelling this provider does not touch), so its
-     * readers would datafix it on every read.
-     */
     private static @NotNull CompoundTag readStructure(final @NotNull String path) {
         final String resource = "data/procedural_dungeon/structure/%s.nbt".formatted(path);
         final InputStream input =
@@ -343,13 +326,6 @@ public final class DungeonStructureVariantProvider implements DataProvider {
         return tag;
     }
 
-    /**
-     * The up variant of a staircase: its bottom and top jigsaws swap joints and block states. For
-     * the diagonal staircase, whose ends sit in opposite walls, the swapped states face both
-     * jigsaws into the piece, so no floor holds it; that is left as it is, since making it
-     * placeable reshuffles the tier 1 and 2 layouts and breaks the tier 1 room cap within four
-     * seeds (ThemeStairsGameTests leaves it out of its counts).
-     */
     private static @NotNull CompoundTag staircaseUpVariant(final @NotNull CompoundTag structure) {
         final CompoundTag copy = structure.copy();
         final int splitY = copy.getListOrEmpty("size").getIntOr(1, 0) / 2;

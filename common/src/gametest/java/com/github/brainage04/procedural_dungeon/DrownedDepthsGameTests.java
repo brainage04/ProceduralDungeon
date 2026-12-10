@@ -48,21 +48,9 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-/**
- * Drowned Depths, the flooded prismarine theme (A-0176): hidden from {@link
- * ProceduralDungeonApi#themes()} until it is finished, but planned and placed when a request names
- * it; its floors are flooded, every room stays reachable, and a player swimming the floor is never
- * further from an air pocket than one breath carries them.
- */
 public enum DrownedDepthsGameTests {
     ;
 
-    /**
-     * The furthest a flooded cell may lie from air, in steps through open cells. A player holds 300
-     * ticks of air ({@code Entity.TOTAL_AIR_SUPPLY}, Entity.java:192) and loses one a tick under
-     * water ({@code LivingEntity.decreaseAirSupply}); 15 steps is half a breath out and half back
-     * at a block a second, slower than a player swims.
-     */
     static final int BREATH_REACH = 15;
 
     private static final int SETTLE_TICKS = 100;
@@ -86,12 +74,6 @@ public enum DrownedDepthsGameTests {
                         DrownedDepthsGameTests::sluiceRoomKeepsItsOwnWater));
     }
 
-    /**
-     * The sluice puzzle room of a Drowned Depths floor, placed alone with no staged job (as {@code
-     * /generatedungeon} and the floor tests place it), is left as its template made it: each of its
-     * template's water cells holds that same water state, and none of its template's air cells
-     * holds water. Read in the tick it is placed, before any water flows.
-     */
     public static void sluiceRoomKeepsItsOwnWater(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final ResourceKey<StructureTemplatePool> poolKey =
@@ -148,17 +130,6 @@ public enum DrownedDepthsGameTests {
         helper.succeed();
     }
 
-    /**
-     * No water cell of a Drowned Depths floor stands on a block that drags a swimmer down onto a
-     * hurting floor. Water placed over a block in {@code #enables_bubble_column_drag_down}
-     * schedules a bubble column that pulls down ({@code LiquidBlock.onPlace},
-     * LiquidBlock.java:136-139; {@code BubbleColumnBlock.getColumnState},
-     * BubbleColumnBlock.java:104-109); that tag holds only the magma block ({@code
-     * VanillaBlockTagsProvider.java:1089}), whose {@code stepOn} hurts every living entity that is
-     * not sneaking ({@code MagmaBlock.java:16-20}). The smiths' forges stand under open air a
-     * flooded theme fills with water, so the theme's lava rule must not turn their lava into magma.
-     * A cell of a dry room is not counted: nothing is placed over it.
-     */
     public static void forgeFloorDoesNotDragASwimmerDown(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final List<String> faults = new ArrayList<>();
@@ -201,10 +172,6 @@ public enum DrownedDepthsGameTests {
         helper.succeed();
     }
 
-    /**
-     * The theme is flooded and hidden: {@code themes()}, which Dungeon Crawl rotates through,
-     * leaves it out, while a request that names it compiles a layout at every tier.
-     */
     public static void hiddenButPlansEveryTier(final @NotNull GameTestHelper helper) {
         final EnumDungeonTheme theme =
                 EnumDungeonTheme.find("drowned_depths")
@@ -237,15 +204,6 @@ public enum DrownedDepthsGameTests {
         helper.succeed();
     }
 
-    /**
-     * A tier 2 floor is carved into stone, placed and left to tick so its water settles. Then,
-     * walking the open cells (no collision, or a door) of its pieces: every piece with an open cell
-     * is reached from the start room, the floor holds water and air, no reached water cell is more
-     * than {@link #BREATH_REACH} steps from an air cell, and no puzzle room whose template holds no
-     * water has let the flood in: flowing water washes away buttons ({@code
-     * #minecraft:washed_away_by_fluids}, VanillaBlockTagsProvider.java:1529 in 26.3), and a note
-     * block plays only under air (NoteBlock.java:95).
-     */
     public static void floorIsReachableAndBreathable(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final StagedDungeonLayout floor =
@@ -381,13 +339,6 @@ public enum DrownedDepthsGameTests {
                 });
     }
 
-    /**
-     * A drowned a Drowned Depths spawner finalizes at tier 3 or deeper holds a trident, whatever
-     * vanilla armed it with: one drowned in sixteen gets a fishing rod ({@code
-     * Drowned.populateDefaultEquipmentSlots}, Drowned.java:199-206), and a drowned holding a rod
-     * never throws ({@code Drowned.java:95,553}). At tier 2 the dungeon leaves its hands as vanilla
-     * made them; a drowned of another theme gains none.
-     */
     public static void drownedCarryTridentsFromTier3(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final BlockPos spawner = helper.absolutePos(BlockPos.ZERO);
@@ -430,7 +381,6 @@ public enum DrownedDepthsGameTests {
         return held(level, theme, tier, spawner, null);
     }
 
-    /** A drowned of a flooded theme at {@code tier}, armed as vanilla arms one in sixteen. */
     private static boolean heldWithRod(
             final @NotNull ServerLevel level,
             final @NotNull EnumDungeonTheme theme,
@@ -438,11 +388,6 @@ public enum DrownedDepthsGameTests {
         return held(level, theme, tier, BlockPos.ZERO, Items.FISHING_ROD);
     }
 
-    /**
-     * Whether a drowned of {@code theme} at {@code tier} holds a trident after {@link
-     * DungeonMobEffects#apply}, having been armed with {@code vanilla} first as {@code
-     * finalizeSpawn} would arm it.
-     */
     private static boolean held(
             final @NotNull ServerLevel level,
             final @NotNull EnumDungeonTheme theme,
@@ -462,10 +407,6 @@ public enum DrownedDepthsGameTests {
         return trident;
     }
 
-    /**
-     * Breadth-first walk over {@code cells} from {@code queue}: records each cell in {@code seen},
-     * or its step count from the queue's cells in {@code steps}.
-     */
     private static void walk(
             final @NotNull Set<BlockPos> cells,
             final @Nullable Set<BlockPos> seen,

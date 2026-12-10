@@ -87,10 +87,6 @@ public final class VariantSinglePoolElement extends StructurePoolElement {
     private final @NotNull Map<
                     ResourceKey<StructureTemplatePool>, ResourceKey<StructureTemplatePool>>
             poolReplacementCache = new ConcurrentHashMap<>();
-    // Geometry caches remember the template they were read from: a resource reload makes the
-    // template manager load a
-    // new template object, and the next lookup then reads the new geometry instead of the cached
-    // one.
     private final @NotNull Map<Rotation, TemplateCache<List<StructureTemplate.JigsawBlockInfo>>>
             jigsawCache = new ConcurrentHashMap<>();
     private final @NotNull Map<Rotation, TemplateCache<BoundingBox>> boundingBoxCache =
@@ -141,13 +137,6 @@ public final class VariantSinglePoolElement extends StructurePoolElement {
                 structureTemplateManager, pos, rotation, random, this.branchLimit);
     }
 
-    /**
-     * {@link #getShuffledJigsawBlocks} with the branch limit this element's kind has at {@code
-     * tier} instead of its own tier's: a room-targeted plan grows every tier's pieces with the
-     * widest tier's limits, so size comes from the target and the tier keeps meaning difficulty. An
-     * element generated without a limit stays without one. Consumes the random exactly as {@link
-     * #getShuffledJigsawBlocks} does.
-     */
     public @NotNull List<StructureTemplate.JigsawBlockInfo> getShuffledJigsawBlocksAtTier(
             final @NotNull StructureTemplateManager structureTemplateManager,
             final @NotNull BlockPos pos,
@@ -382,9 +371,6 @@ public final class VariantSinglePoolElement extends StructurePoolElement {
                             Math.min(boundingBox.maxX(), box.maxX()),
                             Math.min(boundingBox.maxY(), box.maxY()),
                             Math.min(boundingBox.maxZ(), box.maxZ()));
-            // A dropped template air cell leaves the ground standing; clear the ones in front of
-            // interactive blocks so
-            // chests, doors, and puzzle mechanisms stay usable.
             DungeonInteractionClearance.clear(
                     world,
                     this.clearanceCells(
@@ -414,19 +400,6 @@ public final class VariantSinglePoolElement extends StructurePoolElement {
         return placed;
     }
 
-    /**
-     * Gives every container this part placed its own loot seed, derived from the level seed and the
-     * container's position. A boss chest of a piece that fights at {@code tier} past the built
-     * tiers rolls that tier's boss table ({@link DeepBossTables#key}).
-     *
-     * <p>Placement hands a container the next {@code nextLong()} of one RNG, but a piece is placed
-     * in parts, one part per chunk ({@link StagedDungeonJob}), and every part restarts that RNG
-     * from the piece's own seed ({@link StagedDungeonGenerationManager#placePiece}). Two chests of
-     * one room that land in different parts therefore both draw the same first value and roll the
-     * same loot, which is what an owner saw from the two chests of an enchanter room (29 Oct 2026).
-     * A seed from the position instead keeps a chest's loot its own however the piece is split, and
-     * a replay of the same dungeon rolls the same loot again.
-     */
     private static void assignLootSeeds(
             final @NotNull WorldGenLevel world,
             final @NotNull StructureTemplate template,
@@ -458,29 +431,11 @@ public final class VariantSinglePoolElement extends StructurePoolElement {
         }
     }
 
-    /**
-     * The loot seed of a container at {@code pos}: a mix of the level seed and the position that is
-     * distinct for every position, so two chests never share the seed that decides their loot.
-     */
     private static long lootSeed(final long levelSeed, final @NotNull BlockPos pos) {
         return RandomSupport.mixStafford13(
                 levelSeed ^ (pos.asLong() * RandomSupport.GOLDEN_RATIO_64));
     }
 
-    /**
-     * Spawns the guardian of every {@link EnumDungeonGuardian} data marker and hangs the frames of
-     * puzzle rooms. Markers are read straight from the template: the placement processors drop
-     * structure blocks, so they never reach {@link #handleDataMarker}. Inside a staged job, each
-     * spawn is tagged with the job, piece and marker index and is skipped when that entity already
-     * exists.
-     *
-     * <p>Every marker's cell is written as the room's own air, whatever the marker is for. A
-     * structure block is a spot rather than a block: the placement drops it ({@code
-     * BlockIgnoreProcessor.STRUCTURE_BLOCK}, added by {@code SinglePoolElement#getSettings}, {@code
-     * SinglePoolElement.java:172} in 26.3) and vanilla's {@code handleDataMarker} does nothing with
-     * the marker ({@code StructurePoolElement.java:68}), so the cell would keep the world's block:
-     * rock in a room buried in stone, and the water or lava of an aquifer in one carved into it.
-     */
     private void placeGuardians(
             final @NotNull StructureTemplateManager structureTemplateManager,
             final @NotNull WorldGenLevel world,
@@ -500,9 +455,6 @@ public final class VariantSinglePoolElement extends StructurePoolElement {
             if (marker.nbt() == null || !box.isInside(markerPos)) {
                 continue;
             }
-            // Written before the marker is judged, so a marker this method does not act on (a
-            // puzzle room's lane, clue and domain markers) is cleared too, and a replay clears it
-            // again rather than leaving whatever a player put there.
             world.setBlock(markerPos, Blocks.CAVE_AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
             final String metadata = marker.nbt().getStringOr("metadata", "");
             final boolean frame = metadata.startsWith(DungeonPuzzleRooms.FRAME_MARKER);
@@ -539,11 +491,6 @@ public final class VariantSinglePoolElement extends StructurePoolElement {
         }
     }
 
-    /**
-     * Whether placing this piece clipped to {@code box} can add entities: a guardian or frame
-     * marker inside the box, or any entity stored in the template. Only such parts need the chunk's
-     * entities loaded first, so a replay can find the tagged spawns it already made.
-     */
     public boolean spawnsEntitiesIn(
             final @NotNull StructureTemplateManager structureTemplateManager,
             final @NotNull BlockPos pos,
@@ -700,10 +647,6 @@ public final class VariantSinglePoolElement extends StructurePoolElement {
         return this.delegate.getDataMarkers(structureTemplateManager, pos, rotation, false);
     }
 
-    /**
-     * The template air cells in front of interactive blocks, read once per template: a resource
-     * reload replaces the template object, and the next placement then reads the new cells.
-     */
     private @NotNull List<BlockPos> clearanceCells(final @NotNull StructureTemplate template) {
         TemplateCache<List<BlockPos>> cached = this.clearanceCache.get();
         if (cached == null || cached.template() != template) {
@@ -715,12 +658,6 @@ public final class VariantSinglePoolElement extends StructurePoolElement {
         return cached.value();
     }
 
-    /**
-     * Runs the processors over the template. Unless a processor evaluates the entire piece
-     * (vanilla's {@link StructureProcessor#evaluatesEntirePieceState()}), blocks outside {@code
-     * settings}' box are dropped first, so a piece placed one chunk at a time processes each block
-     * once instead of once per chunk.
-     */
     private static @NotNull List<StructureTemplate.StructureBlockInfo> processBlockInfos(
             final @NotNull WorldGenLevel world,
             final @NotNull BlockPos pos,
@@ -734,10 +671,6 @@ public final class VariantSinglePoolElement extends StructurePoolElement {
                 clip != null
                         && processors.stream()
                                 .noneMatch(StructureProcessor::evaluatesEntirePieceState);
-        // The piece's spawners share its mob cap, so each needs to know how many of them there are.
-        // The count comes
-        // from the whole template, not from the part being placed, so a room split over chunks
-        // still shares one cap.
         final int roomSpawners = spawnerMarkers(blocks);
         final ArrayList<StructureTemplate.StructureBlockInfo> originalBlocks =
                 new ArrayList<>(blocks.size());
@@ -778,11 +711,6 @@ public final class VariantSinglePoolElement extends StructurePoolElement {
         return processedBlocks;
     }
 
-    /**
-     * How many spawner markers the piece's template holds: its spawners share its mob cap. Counted
-     * from the whole template so every spawner of a room gets the same budget, even when the room
-     * is placed chunk by chunk.
-     */
     private static int spawnerMarkers(
             final @NotNull List<StructureTemplate.StructureBlockInfo> blocks) {
         int count = 0;
@@ -848,9 +776,6 @@ public final class VariantSinglePoolElement extends StructurePoolElement {
         }
         if (!SharedConstants.DEBUG_STRUCTURE_EDIT_MODE
                 && blockEntity instanceof RandomizableContainer) {
-            // Drawn anyway, so the piece's random keeps the sequence it had; place() then gives the
-            // container a seed from its own position, which a piece split across chunks keeps
-            // distinct (see assignLootSeeds).
             nbt.putLong("LootTableSeed", random.nextLong());
         }
         blockEntity.loadWithComponents(

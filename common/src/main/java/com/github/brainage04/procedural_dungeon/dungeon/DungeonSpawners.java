@@ -17,39 +17,17 @@ import net.minecraft.world.level.SpawnData;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-/**
- * The spawner block a dungeon room places: its mob cap, its delays, and the mob to spawn.
- *
- * <p>The mob's entity tag carries the dungeon tier beside its id because {@link DungeonSpawnerCaps}
- * reads the tier back from the block entity's saved spawn data. A spawner writes only its {@code
- * SpawnData} and {@code SpawnPotentials} when a chunk saves, so a tier kept anywhere else would be
- * lost on reload. The tier is bookkeeping, not entity configuration: {@link #markerOnlyEntityTag}
- * tells the vanilla spawner so, and keeps it finalizing the mob, which is what gives the mob its
- * vanilla weapon, armour and enchantments.
- */
 public enum DungeonSpawners {
     ;
 
-    /**
-     * The share of the built tier's spawn delays each tier past it takes off, down to none: a
-     * spawner with no delay spawns on every tick its mob cap allows (BaseSpawner.java:202-205).
-     */
     public static final double DELAY_CUT_PER_DEEP_TIER = 0.05;
 
-    /** Vanilla effective-difficulty bounds of {@code DifficultyInstance.getSpecialMultiplier}. */
     private static final float SPECIAL_MULTIPLIER_MIN_DIFFICULTY = 2.0F;
 
     private static final float SPECIAL_MULTIPLIER_MAX_DIFFICULTY = 4.0F;
     private static final float SPECIAL_MULTIPLIER_DIFFICULTY_SPAN =
             SPECIAL_MULTIPLIER_MAX_DIFFICULTY - SPECIAL_MULTIPLIER_MIN_DIFFICULTY;
 
-    /**
-     * Whether {@code entityTag} is a mob id plus only Procedural Dungeon's own marker keys, and on
-     * a tag that carries the dungeon tier, passengers that are the same. Vanilla counts any other
-     * key as spawn configuration and then skips {@code Mob.finalizeSpawn}, so this is exactly the
-     * case where the dungeon's own tag must not hide the mob's vanilla gear. A rider is finalized
-     * by {@link #finalizePassengers}; a spawner that is not the dungeon's keeps vanilla's rule.
-     */
     public static boolean markerOnlyEntityTag(final @NotNull CompoundTag entityTag) {
         if (entityTag.getString("id").isEmpty()) {
             return false;
@@ -74,13 +52,6 @@ public enum DungeonSpawners {
         return true;
     }
 
-    /**
-     * Finalizes the riders of a dungeon spawner's mob as vanilla finalized the mob, and gives them
-     * the tier's mob effects. Vanilla's spawner loads a rider from the spawn data's {@code
-     * Passengers} (EntityType.loadEntityRecursive, EntityType.java:395-401) but finalizes only the
-     * mob at the root (BaseSpawner.java:166-170), so without this a skeleton horseman's rider
-     * spawns without its bow.
-     */
     public static void finalizePassengers(
             final @NotNull Mob mob,
             final @NotNull ServerLevelAccessor level,
@@ -97,7 +68,6 @@ public enum DungeonSpawners {
         }
     }
 
-    /** The theme a spawner's spawn data names, or null for a spawner without one. */
     public static @Nullable EnumDungeonTheme spawnerTheme(final @Nullable SpawnData spawnData) {
         if (spawnData == null) {
             return null;
@@ -109,20 +79,11 @@ public enum DungeonSpawners {
         return theme.isEmpty() ? null : EnumDungeonTheme.find(theme).orElse(null);
     }
 
-    /**
-     * The block entity data of a dungeon spawner for {@code entity} at {@code tier}, with {@code
-     * roomSpawners} spawners sharing the room's mob cap.
-     */
     public static @NotNull CompoundTag spawnerTag(
             final @NotNull Identifier entity, final int tier, final int roomSpawners) {
         return spawnerTag(entity, tier, roomSpawners, null);
     }
 
-    /**
-     * The block entity data of a spawner of {@code entity}, for a spawner that names no theme (a
-     * test's, or a caller's own). The dungeon's own spawners use {@link
-     * #spawnerTag(EnumDungeonTheme, int, int, RandomSource)}.
-     */
     public static @NotNull CompoundTag spawnerTag(
             final @NotNull Identifier entity,
             final int tier,
@@ -130,9 +91,6 @@ public enum DungeonSpawners {
             final @Nullable EnumDungeonTheme theme) {
         final EnumDungeonTier spec =
                 EnumDungeonTier.values()[Math.clamp(tier, 1, EnumDungeonTier.values().length) - 1];
-        // A room's spawners share the room's mob cap, so a room with many spawners never fills
-        // past it. Every count stops at the budget tier (DungeonTier.MOB_BUDGET_TIER): past it the
-        // floor keeps that crowd and its mobs' strength rises instead.
         final int budget =
                 Math.clamp(
                         EnumDungeonTier.countValue(tier, t -> t.spawnerRoomMobCap)
@@ -158,28 +116,11 @@ public enum DungeonSpawners {
         return nbt;
     }
 
-    /**
-     * The share of the deepest built tier's spawn delays a spawner of {@code tier} waits: {@link
-     * #DELAY_CUT_PER_DEEP_TIER} less for each tier past it, down to none at tier 25. Its reach
-     * keeps growing too ({@link EnumDungeonTier#spawnerValue}); its counts and its spawn range stop
-     * at {@link EnumDungeonTier#MOB_BUDGET_TIER}, since vanilla scans the spawn range's box for
-     * every mob it places (BaseSpawner.java:143-149).
-     */
     public static double delayScale(final int tier) {
         final int deep = Math.max(0, tier - EnumDungeonTier.values().length);
         return Math.max(0.0, 1.0 - DELAY_CUT_PER_DEEP_TIER * deep);
     }
 
-    /**
-     * The block entity data of a dungeon spawner for {@code theme} at {@code tier}: the mob it
-     * spawns next, and the weighted pool of every mob it may roll from at that tier.
-     *
-     * <p>Vanilla already rolls {@code SpawnPotentials} as a weighted list when it is not empty
-     * ({@code BaseSpawner}), so a deeper floor needs no new spawn machinery: its pool is the
-     * theme's own mobs plus the ones {@link DungeonMobTiers} adds at that tier. Every entry keeps
-     * the tier in its entity tag, so {@link DungeonSpawnerCaps} still reads the tier back from the
-     * block.
-     */
     public static @NotNull CompoundTag spawnerTag(
             final @NotNull EnumDungeonTheme theme,
             final int tier,
@@ -198,7 +139,6 @@ public enum DungeonSpawners {
         return nbt;
     }
 
-    /** One mob of {@code pool}, drawn with the pool's weights. */
     private static @NotNull EnumDungeonTheme.WeightedEntitySpec pick(
             final @NotNull List<EnumDungeonTheme.WeightedEntitySpec> pool,
             final @NotNull RandomSource random) {
@@ -216,7 +156,6 @@ public enum DungeonSpawners {
         return pool.getLast();
     }
 
-    /** {@code pool} as vanilla's weighted spawn potentials, each entry carrying the tier. */
     private static @NotNull ListTag potentials(
             final @NotNull List<EnumDungeonTheme.WeightedEntitySpec> pool,
             final int tier,
@@ -234,12 +173,6 @@ public enum DungeonSpawners {
         return potentials;
     }
 
-    /**
-     * The spawn data of {@code mob}: its entity tag with its rider as a passenger, the equipment
-     * table vanilla's spawner dresses it from ({@code SpawnData.equipment}, applied after
-     * finalizing at BaseSpawner.java:172), and for a mob that may spawn at any light, empty custom
-     * spawn rules, whose light limits default to 0-15 (SpawnData.java:54-66).
-     */
     private static @NotNull CompoundTag spawnData(
             final @NotNull EnumDungeonTheme.WeightedEntitySpec mob,
             final int tier,
@@ -278,14 +211,6 @@ public enum DungeonSpawners {
         return spawnData;
     }
 
-    /**
-     * The difficulty vanilla finalizes a dungeon spawner's mob with: the world's own difficulty,
-     * floored so each tier carries the mob's vanilla gear a quarter further, up to the deepest
-     * built tier, which already rolls vanilla's hardest gear (DifficultyInstance.java:35-41: the
-     * special multiplier is 1 from effective difficulty 4). A deeper tier keeps that floor. Vanilla
-     * reads armour and enchantment chances from this instance's special multiplier, so a dungeon
-     * scales gear with vanilla's own numbers instead of a second equipment table.
-     */
     public static @NotNull DifficultyInstance difficultyFor(
             final @NotNull DifficultyInstance base, final int tier) {
         if (tier < 1) {
@@ -298,10 +223,6 @@ public enum DungeonSpawners {
         return base.getEffectiveDifficulty() >= floor ? base : new TierDifficulty(base, floor);
     }
 
-    /**
-     * A world difficulty raised to a dungeon tier's floor. The floor is a vanilla effective
-     * difficulty, whose special multiplier is 0 at tier 1 and 1 (hard) at tier 5.
-     */
     private static final class TierDifficulty extends DifficultyInstance {
         private final float effectiveDifficulty;
 

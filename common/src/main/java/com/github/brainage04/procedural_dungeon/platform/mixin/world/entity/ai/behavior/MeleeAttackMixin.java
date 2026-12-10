@@ -11,13 +11,9 @@ import org.jetbrains.annotations.NotNull;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-/**
- * A deep brain mob (a piglin brute, a zoglin) swings sooner: the cooldown it sets after a swing
- * shrinks. The swing is the innermost lambda of {@code MeleeAttack.create}, compiled as {@code
- * lambda$create$3} in 26.3 (javap on minecraft-common.jar).
- */
 @Mixin(MeleeAttack.class)
 public abstract class MeleeAttackMixin {
+    // lambda$create$3 is the compiled innermost lambda of MeleeAttack.create in 26.3.
     @WrapOperation(
             method = "lambda$create$3",
             at =

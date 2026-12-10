@@ -28,16 +28,6 @@ import net.minecraft.world.level.saveddata.SavedDataType;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-/**
- * Lock state of one level. Per-position state (locked chests and doors, key sources, puzzle and
- * encounter chests) is an index of the chunks' own ledger entries ({@code DungeonChunkLedger}),
- * which are saved with the blocks and win on chunk load; rooms, finished encounters and boss-key
- * records live only here.
- *
- * <p>Every save records {@link #FORMAT_VERSION} as {@code format_version} for a later change to
- * branch on; nothing reads it yet. A save leaves out a field that holds its default value, so an
- * absent field loads as that default.
- */
 public final class DungeonLockSaveData extends SavedData {
     public static final int FORMAT_VERSION = 2;
     private static final @NotNull String LEDGER_RUSTED = "rusted_chest";
@@ -85,7 +75,6 @@ public final class DungeonLockSaveData extends SavedData {
                                                     .forGetter(Room::submit))
                                     .apply(instance, Room::new));
 
-    /** One room's wrong-answer cooldown: the chest it belongs to and the tick it was last set. */
     private static final @NotNull Codec<WaveRecord> WAVE_CODEC =
             RecordCodecBuilder.create(
                     instance ->
@@ -107,7 +96,6 @@ public final class DungeonLockSaveData extends SavedData {
                                                     .forGetter(BossKey::keyId))
                                     .apply(instance, BossKey::new));
 
-    /** The codec {@link #TYPE} saves with; NeoForge deprecates {@code SavedDataType#codec()}. */
     public static final @NotNull Codec<DungeonLockSaveData> CODEC =
             RecordCodecBuilder.create(
                     instance ->
@@ -179,8 +167,6 @@ public final class DungeonLockSaveData extends SavedData {
                                                                             data.submittedChests)))
                                     .apply(instance, DungeonLockSaveData::new));
 
-    // PD's own format_version versions this data; no vanilla fixer touches command storage
-    // contents.
     public static final @NotNull SavedDataType<DungeonLockSaveData> TYPE =
             new SavedDataType<>(
                     ProceduralDungeon.of("dungeon_locks"),
@@ -197,18 +183,11 @@ public final class DungeonLockSaveData extends SavedData {
     private final @NotNull LongSet completedRooms = new LongOpenHashSet();
     private final @NotNull LongSet encounterChests = new LongOpenHashSet();
     private final @NotNull Long2ObjectMap<BossKey> bossKeys = new Long2ObjectOpenHashMap<>();
-    // When each puzzle room last sent a wrong-answer wave, by reward chest.
     private final @NotNull Long2LongMap waveCooldowns = new Long2LongOpenHashMap();
-    // The puzzle rooms whose submit button a player has pressed with the mechanism set, by reward
-    // chest: their chest opens on use.
     private final @NotNull LongSet submittedChests = new LongOpenHashSet();
-    // Derived: positions with any lock state, by chunk, for reconciling a chunk with its ledger
-    // entries on load.
     private final @NotNull Long2ObjectMap<LongSet> positionsByChunk =
             new Long2ObjectOpenHashMap<>();
-    // Positions changed since the lock manager last copied them into their chunks' ledgers.
     private final @NotNull LongSet changedPositions = new LongOpenHashSet();
-    // Derived: rooms by every chunk their box touches, so per-block checks stay a hash lookup.
     private final @NotNull Long2ObjectMap<List<Room>> roomsByChunk = new Long2ObjectOpenHashMap<>();
 
     public DungeonLockSaveData() {}
@@ -246,19 +225,14 @@ public final class DungeonLockSaveData extends SavedData {
         }
     }
 
-    // ---- Chests and doors
-
-    /** Whether {@code pos} is a puzzle reward chest that its room's mechanism still holds shut. */
     public boolean isPuzzleLocked(final long pos) {
         return this.puzzleChests.contains(pos);
     }
 
-    /** Whether any puzzle reward chest is still held shut. */
     public boolean hasPuzzleChests() {
         return !this.puzzleChests.isEmpty();
     }
 
-    /** Hands every puzzle reward chest still held shut to {@code consumer}. */
     public void forEachPuzzleChest(final @NotNull LongConsumer consumer) {
         this.puzzleChests.forEach(consumer);
     }
@@ -269,9 +243,6 @@ public final class DungeonLockSaveData extends SavedData {
         }
     }
 
-    /**
-     * Whether {@code pos} is a guarded room's reward chest whose guardian is still in the world.
-     */
     public boolean isEncounterLocked(final long pos) {
         return this.encounterChests.contains(pos);
     }
@@ -282,7 +253,6 @@ public final class DungeonLockSaveData extends SavedData {
         }
     }
 
-    /** The key needed to open the block at {@code pos}, or empty when it is not locked. */
     public @NotNull Optional<EnumDungeonKeyType> requiredKey(final long pos) {
         if (this.lockedChests.contains(pos)) {
             return Optional.of(EnumDungeonKeyType.RUSTED);
@@ -294,7 +264,6 @@ public final class DungeonLockSaveData extends SavedData {
         return this.lockedDoors.containsKey(pos);
     }
 
-    /** Whether {@code pos} itself is a lock, a key source or a puzzle or encounter chest. */
     public boolean isLockedBlock(final long pos) {
         return this.lockedChests.contains(pos)
                 || this.lockedDoors.containsKey(pos)
@@ -302,10 +271,6 @@ public final class DungeonLockSaveData extends SavedData {
                 || this.encounterChests.contains(pos);
     }
 
-    /**
-     * Whether explosions must spare {@code pos}: a lock or a key source, as recorded (the manager
-     * also checks the key source still stands).
-     */
     public boolean isExplosionProtected(final long pos) {
         return this.isLockedBlock(pos) || this.keySourceChests.contains(pos);
     }
@@ -353,10 +318,6 @@ public final class DungeonLockSaveData extends SavedData {
         }
     }
 
-    /**
-     * Opens whatever lock sits at {@code pos}: a rusted, puzzle or encounter chest, a door, or a
-     * key source. A room whose last lock this was stops being protected.
-     */
     public void unlock(final long pos) {
         if (this.submittedChests.remove(pos)) {
             this.setDirty();
@@ -374,12 +335,6 @@ public final class DungeonLockSaveData extends SavedData {
         }
     }
 
-    // ---- Chunk ledger entries
-
-    /**
-     * The lock state at {@code pos} as a chunk ledger entry, or {@code null} when nothing is locked
-     * or kept there.
-     */
     public @Nullable CompoundTag ledgerEntry(final long pos) {
         if (!this.hasPosition(pos)) {
             return null;
@@ -404,11 +359,6 @@ public final class DungeonLockSaveData extends SavedData {
         return entry;
     }
 
-    /**
-     * Replaces this index's lock state for every position in {@code chunk} with the chunk's own
-     * ledger entries, which were saved together with the chunk's blocks. Rooms whose last lock is
-     * gone stop being protected.
-     */
     public void replaceChunk(final long chunk, final @NotNull Map<Long, CompoundTag> entries) {
         final LongSet stale = this.positionsByChunk.get(chunk);
         final LongOpenHashSet affected =
@@ -453,7 +403,6 @@ public final class DungeonLockSaveData extends SavedData {
         return positions == null ? new LongOpenHashSet() : new LongOpenHashSet(positions);
     }
 
-    /** The positions changed since the last call, for copying into their chunks' ledgers. */
     public @NotNull LongSet drainChangedPositions() {
         final LongSet drained = new LongOpenHashSet(this.changedPositions);
         this.changedPositions.clear();
@@ -494,12 +443,6 @@ public final class DungeonLockSaveData extends SavedData {
         }
     }
 
-    // ---- Rooms
-
-    /**
-     * Records a guarded room (once): protected while {@code door} stays locked or its guardian
-     * lives.
-     */
     public void addGuardedRoom(
             final @NotNull BoundingBox box,
             final long door,
@@ -521,11 +464,6 @@ public final class DungeonLockSaveData extends SavedData {
         this.setDirty();
     }
 
-    /**
-     * Records a puzzle room: protected while its reward chest is held shut. Its dungeon tier sizes
-     * the wrong-answer wave, its theme picks the wave's mobs and {@code submit} is the button that
-     * asks for the wave.
-     */
     public void addPuzzleRoom(
             final @NotNull BoundingBox box,
             final long chest,
@@ -549,10 +487,6 @@ public final class DungeonLockSaveData extends SavedData {
         this.setDirty();
     }
 
-    /**
-     * Every protected room that has a puzzle chest, as the wrong-answer tick sees it: its box, its
-     * reward chest, its tier, its theme and its submit button.
-     */
     public @NotNull List<PuzzleRoom> puzzleRooms() {
         final List<PuzzleRoom> found = new ArrayList<>();
         for (final Room room : this.rooms.values()) {
@@ -570,11 +504,6 @@ public final class DungeonLockSaveData extends SavedData {
         return found;
     }
 
-    /**
-     * The submit button of the room whose reward chest is {@code chest}, if it has one. A room
-     * placed piece by piece can be recorded more than once, and only the record that holds the
-     * button names it.
-     */
     public @NotNull Optional<Long> submitFor(final long chest) {
         for (final Room room : this.rooms.values()) {
             if (room.puzzleChest().filter(candidate -> candidate == chest).isPresent()
@@ -585,38 +514,29 @@ public final class DungeonLockSaveData extends SavedData {
         return Optional.empty();
     }
 
-    /**
-     * Whether the room whose reward chest is {@code chest} still waits for a player to press its
-     * submit button: it has one, and nobody has pressed it with the mechanism set.
-     */
     public boolean awaitsSubmission(final long chest) {
         return !this.submittedChests.contains(chest) && this.submitFor(chest).isPresent();
     }
 
-    /** Records that a player submitted the right answer of the room at {@code chest}. */
     public void markSubmitted(final long chest) {
         if (this.submittedChests.add(chest)) {
             this.setDirty();
         }
     }
 
-    /** Whether a player has submitted the right answer of the room at {@code chest}. */
     public boolean isSubmitted(final long chest) {
         return this.submittedChests.contains(chest);
     }
 
-    /** The game tick of the room's last wrong-answer wave, or 0 when it never sent one. */
     public long waveTime(final long chest) {
         return this.waveCooldowns.get(chest);
     }
 
-    /** Records that the room at {@code chest} sent a wrong-answer wave at {@code time}. */
     public void recordWave(final long chest, final long time) {
         this.waveCooldowns.put(chest, time);
         this.setDirty();
     }
 
-    /** Forgets the room's wrong-answer cooldown, e.g. when the room is solved. */
     public void clearWave(final long chest) {
         if (this.waveCooldowns.remove(chest) != 0L) {
             this.setDirty();
@@ -634,11 +554,6 @@ public final class DungeonLockSaveData extends SavedData {
         return this.completedRooms.contains(roomKey(box));
     }
 
-    /**
-     * The box of the recorded room whose reward chest is {@code chest}, if any: the room a player
-     * must stand in to hear its puzzle's fanfare. Read before the chest's lock is released, which
-     * stops the room being protected and drops its record.
-     */
     public @NotNull Optional<BoundingBox> puzzleRoomBox(final long chest) {
         for (final Room room : this.rooms.values()) {
             if (room.puzzleChest().filter(candidate -> candidate == chest).isPresent()) {
@@ -648,11 +563,6 @@ public final class DungeonLockSaveData extends SavedData {
         return Optional.empty();
     }
 
-    /**
-     * Ends the encounter of the guarded room holding {@code home} (a guardian's spawn point): its
-     * reward chests unlock. Returns the reward chests released, or an empty list when no living
-     * encounter holds that point.
-     */
     public @NotNull List<Long> endEncounter(final @NotNull BlockPos home) {
         for (final Room room : this.roomsAt(home)) {
             if (room.guardianAlive() && room.box().isInside(home)) {
@@ -683,10 +593,6 @@ public final class DungeonLockSaveData extends SavedData {
         return List.of();
     }
 
-    /**
-     * The box of the guarded room holding {@code pos} while its guardian lives, or empty. The box
-     * is the room's interior, which a boss room's boss bar scans for its viewers.
-     */
     public @NotNull Optional<BoundingBox> roomBoxAt(final @NotNull BlockPos pos) {
         for (final Room room : this.roomsAt(pos)) {
             if (room.guardianAlive() && room.box().isInside(pos)) {
@@ -696,11 +602,6 @@ public final class DungeonLockSaveData extends SavedData {
         return Optional.empty();
     }
 
-    /**
-     * Whether {@code pos} lies inside a room that is still protected, and the room does not also
-     * hold {@code from} (a piston or a fluid source moving something inside one room is that room's
-     * own business).
-     */
     public boolean isProtectedFrom(final @NotNull BlockPos pos, final @Nullable BlockPos from) {
         for (final Room room : this.roomsAt(pos)) {
             if (room.box().isInside(pos)
@@ -796,8 +697,6 @@ public final class DungeonLockSaveData extends SavedData {
         return BlockPos.asLong(box.minX(), box.minY(), box.minZ());
     }
 
-    // ---- Boss keys
-
     public @NotNull Optional<BossKey> bossKey(final long door) {
         return Optional.ofNullable(this.bossKeys.get(door));
     }
@@ -806,17 +705,12 @@ public final class DungeonLockSaveData extends SavedData {
         return List.copyOf(this.bossKeys.values());
     }
 
-    /** The boss-key record whose current key carries {@code id}. */
     public @NotNull Optional<BossKey> bossKeyById(final @NotNull UUID id) {
         return this.bossKeys.values().stream()
                 .filter(record -> record.keyId().equals(Optional.of(id)))
                 .findFirst();
     }
 
-    /**
-     * Records that the boss door at {@code door} takes its key from {@code vault}, before that
-     * vault is placed.
-     */
     public void reserveBossKey(final long door, final long vault) {
         if (!this.bossKeys.containsKey(door)) {
             this.bossKeys.put(door, new BossKey(door, vault, Optional.empty()));
@@ -824,10 +718,6 @@ public final class DungeonLockSaveData extends SavedData {
         }
     }
 
-    /**
-     * Gives the boss door at {@code door} a key from {@code vault} with a new id, retiring any
-     * earlier one.
-     */
     public @NotNull UUID issueBossKey(final long door, final long vault) {
         final UUID id = UUID.randomUUID();
         this.bossKeys.put(door, new BossKey(door, vault, Optional.of(id)));
@@ -835,12 +725,6 @@ public final class DungeonLockSaveData extends SavedData {
         return id;
     }
 
-    // ---- Purge
-
-    /**
-     * Drops every record inside {@code box}: locks, key sources, puzzle and encounter chests, rooms
-     * and boss keys.
-     */
     public void forget(final @NotNull BoundingBox box) {
         final LongPredicate inside = pos -> box.isInside(BlockPos.of(pos));
         final LongOpenHashSet removed = new LongOpenHashSet();
@@ -879,10 +763,6 @@ public final class DungeonLockSaveData extends SavedData {
 
     private record LockedDoor(long pos, @NotNull EnumDungeonKeyType key) {}
 
-    /**
-     * A protected room: a guarded room has a door (and reward chests until its guardian is gone), a
-     * puzzle room has its reward chest.
-     */
     private record Room(
             @NotNull BoundingBox box,
             @NotNull Optional<Long> door,
@@ -893,13 +773,8 @@ public final class DungeonLockSaveData extends SavedData {
             @NotNull String puzzleTheme,
             @NotNull Optional<Long> submit) {}
 
-    /** One puzzle room's wrong-answer cooldown record, as saved. */
     private record WaveRecord(long chest, long time) {}
 
-    /**
-     * A protected puzzle room: its interior box, its reward chest, its dungeon tier, its theme and
-     * the submit button the room placed, if any.
-     */
     public record PuzzleRoom(
             @NotNull BoundingBox box,
             long chest,
@@ -907,10 +782,5 @@ public final class DungeonLockSaveData extends SavedData {
             @NotNull String theme,
             @NotNull Optional<Long> submit) {}
 
-    /**
-     * The boss door at {@code door} opens only for the key carrying {@code keyId}; the vault chest
-     * at {@code vault} gets a fresh key when that one is destroyed. An empty id means the vault has
-     * not been placed yet.
-     */
     public record BossKey(long door, long vault, @NotNull Optional<UUID> keyId) {}
 }

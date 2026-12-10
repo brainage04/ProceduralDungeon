@@ -13,17 +13,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.TicketStorage;
 import org.jetbrains.annotations.NotNull;
 
-/**
- * Chunk tickets of staged dungeon jobs. PD owns its ticket type: it only loads chunks (no block or
- * entity ticking) and is never saved, so a restart cannot leak it. Jobs that share a chunk share
- * one ticket through a per-level reference count, so the first job to finish does not unload a
- * chunk another job still needs.
- */
 public final class DungeonChunkTickets {
-    /** Name the loaders register {@link #TICKET_TYPE} under. */
     public static final @NotNull String TICKET_NAME = "staged_generation";
 
-    /** Load only, not persistent, no timeout. */
     public static final @NotNull TicketType TICKET_TYPE =
             new TicketType(TicketType.NO_TIMEOUT, TicketType.FLAG_LOADING);
 
@@ -55,13 +47,11 @@ public final class DungeonChunkTickets {
         }
     }
 
-    /** Number of jobs holding {@code chunk} in {@code level}. */
     public static int references(final @NotNull ServerLevel level, final long chunk) {
         final Long2IntOpenHashMap references = REFERENCES.get(level.dimension());
         return references == null ? 0 : references.get(chunk);
     }
 
-    /** Whether the chunk has PD's ticket in the level's ticket storage. */
     public static boolean hasTicket(final @NotNull ServerLevel level, final long chunk) {
         for (final Ticket ticket : ticketStorage(level).getTickets(chunk)) {
             if (ticket.getType() == TICKET_TYPE) {
@@ -71,10 +61,6 @@ public final class DungeonChunkTickets {
         return false;
     }
 
-    /**
-     * Forgets every reference count. The tickets themselves are not saved, so they end with the
-     * server.
-     */
     public static void clear() {
         if (!REFERENCES.isEmpty()) {
             ProceduralDungeon.LOGGER.debug(

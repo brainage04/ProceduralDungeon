@@ -31,16 +31,6 @@ import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
-/**
- * Every structure template the mod ships is stored at the game's own DataVersion, so loading one
- * runs no datafixer: a template older than the game is upgraded by vanilla's structure datafixer on
- * every read ({@code TemplateSource.readStructure}), and every room, corridor, stair and entrance
- * of a dungeon is read from such a template.
- *
- * <p>{@code tools/upgrade_structures.sh} upgrades them in place through the same datafixer ({@code
- * -Pstructure_upgrade=true}); with {@code -Pstructure_baseline=DIR}, a copy of the templates before
- * the upgrade, it proves each upgraded file holds exactly what the game made of the old one.
- */
 final class BundledStructureDataVersionTest {
     private static final int LEGACY_STRUCTURE_DATA_VERSION = 500;
 
@@ -50,7 +40,6 @@ final class BundledStructureDataVersionTest {
         Bootstrap.bootStrap();
     }
 
-    /** The mod's structure templates, relative to the repository. */
     private static final @NotNull List<Path> TEMPLATES =
             List.of(
                     Path.of("common/src/main/generated/data/procedural_dungeon/structure"),
@@ -66,7 +55,6 @@ final class BundledStructureDataVersionTest {
         return SharedConstants.getCurrentVersion().dataVersion().version();
     }
 
-    /** Every bundled template, relative to the repository, sorted. */
     private static @NotNull List<Path> templates() throws IOException {
         final List<Path> found = new ArrayList<>();
         for (final Path folder : TEMPLATES) {
@@ -83,10 +71,6 @@ final class BundledStructureDataVersionTest {
         return NbtIo.readCompressed(file, NbtAccounter.unlimitedHeap());
     }
 
-    /**
-     * The template's DataVersion, read without building the rest of the tag: reading every template
-     * as a whole tag only to look at its version costs more than the check is worth.
-     */
     private static int dataVersion(final @NotNull Path file) throws IOException {
         final CollectFields version =
                 new CollectFields(new FieldSelector(IntTag.TYPE, "DataVersion"));
@@ -96,7 +80,6 @@ final class BundledStructureDataVersionTest {
                 : LEGACY_STRUCTURE_DATA_VERSION;
     }
 
-    /** What the game loads from {@code tag}: the template tag after the structure datafixer. */
     private static @NotNull CompoundTag fixed(final @NotNull CompoundTag tag) {
         final int version = NbtUtils.getDataVersion(tag, LEGACY_STRUCTURE_DATA_VERSION);
         final CompoundTag upgraded =
@@ -124,10 +107,6 @@ final class BundledStructureDataVersionTest {
                         + old);
     }
 
-    /**
-     * {@code -Pstructure_upgrade=true}: rewrites every bundled template older than the game as the
-     * game's datafixer reads it, and prints what the datafixer changed.
-     */
     @Test
     void upgradeWhenAsked() throws IOException {
         if (!Boolean.getBoolean("procedural_dungeon.structure_upgrade")) {
@@ -151,12 +130,6 @@ final class BundledStructureDataVersionTest {
                 (path, count) -> System.out.println("STRUCTURE_CHANGED " + count + " " + path));
     }
 
-    /**
-     * {@code -Pstructure_baseline=DIR} ({@code DIR} holds the templates as committed before the
-     * upgrade, at their paths in the repository): every upgraded template is, tag for tag, what the
-     * game's datafixer makes of the old one (blocks, palettes, every block entity's and entity's
-     * complete NBT, size and any other key), and both load into the same structure.
-     */
     @Test
     void upgradedTemplatesHoldWhatTheGameReadFromTheOldOnes() throws IOException {
         final String baseline = System.getProperty("procedural_dungeon.structure_baseline");
@@ -178,7 +151,6 @@ final class BundledStructureDataVersionTest {
                     differences,
                     template + ": the upgraded file differs from the old one as the game read it");
             assertEquals(oldFixed, shipped, template + ": tags differ");
-            // And as the game reads each: the new one through the same datafixer (a no-op now).
             final StructureTemplate fromOld = new StructureTemplate();
             fromOld.load(BuiltInRegistries.BLOCK, oldFixed);
             final StructureTemplate fromNew = new StructureTemplate();
@@ -198,7 +170,6 @@ final class BundledStructureDataVersionTest {
         System.out.println("STRUCTURE_PROVEN " + compared + " templates, 0 differences");
     }
 
-    /** Counts the differing paths of two tags, with list indexes folded to {@code []}. */
     private static void differences(
             final @NotNull String path,
             final @NotNull Tag a,

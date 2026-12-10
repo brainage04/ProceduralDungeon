@@ -13,10 +13,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/**
- * Marks which entity wields a dungeon explosion enchantment while its blast resolves, so the blast
- * can spare that entity's allies; the effect's own damage source does not carry the wielder.
- */
 @Mixin(ExplodeEffect.class)
 public class ExplodeEffectMixin {
     @Inject(method = "apply", at = @At("HEAD"))

@@ -37,25 +37,11 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.storage.loot.LootTable;
 import org.jetbrains.annotations.NotNull;
 
-/**
- * Puzzle rooms: optional dead-end rooms whose reward chest holds vanilla rarities found nowhere
- * else in a dungeon. Each puzzle is solved with vanilla mechanics and checked by redstone built
- * into the room. The mechanism ends in a repeater that powers the block under the reward chest; the
- * chest stays locked until that repeater is powered, so breaking walls or wiring a torch next to
- * the chest does not open it.
- *
- * <p>Pieces are placed without block updates, so {@link #finishPlacement} settles the room's
- * redstone afterwards.
- */
 public enum DungeonPuzzleRooms {
     ;
 
     public static final @NotNull String LOOT_TABLE = "puzzle_room";
 
-    /**
-     * Data marker for an item frame holding an arrow at the given rotation, hanging on the block to
-     * the marker's south (in template coordinates), e.g. {@code procedural_dungeon:puzzle_frame/3}.
-     */
     public static final @NotNull String FRAME_MARKER = ProceduralDungeon.MOD_ID + ":puzzle_frame/";
 
     public enum EnumPuzzle {
@@ -74,17 +60,10 @@ public enum DungeonPuzzleRooms {
             this.id = id;
         }
 
-        /** The room's template at the first tier, the one every earlier dungeon pin used. */
         public @NotNull Identifier template() {
             return this.template(1);
         }
 
-        /**
-         * The room's template at {@code tier} (1-{@value #TIERS}): the first tier keeps the plain
-         * name, and every later tier has its own template under {@code <id>/tier_<tier>}. A puzzle
-         * room's controls and its clue grow with the tier, so a floor-1 room and a floor-5 room are
-         * different rooms rather than one room offered everywhere.
-         */
         public @NotNull Identifier template(final int tier) {
             if (tier < 1 || tier > TIERS) {
                 throw new IllegalArgumentException("Puzzle tier must be 1-" + TIERS + ": " + tier);
@@ -92,29 +71,20 @@ public enum DungeonPuzzleRooms {
             return ProceduralDungeon.of(this.templatePath(tier));
         }
 
-        /** The path of this room's template at {@code tier}, without the namespace. */
         public @NotNull String templatePath(final int tier) {
             final String family = "dungeon/hallway/room/puzzle/" + this.id;
             return tier == 1 ? family : family + "/tier_" + tier;
         }
 
-        /** The room name used for theme room weights. */
         public @NotNull String roomName() {
             return "puzzle_" + this.id;
         }
     }
 
-    /** How many tiers of each puzzle room exist. */
     public static final int TIERS = 5;
 
-    /**
-     * The button every machine room carries as its submit control. It is distinct from the crafter
-     * room's own stone button, so placement can find it by its block alone, and it is not a wooden
-     * button, which an arrow would press.
-     */
     public static final @NotNull Block SUBMIT_BUTTON = Blocks.POLISHED_BLACKSTONE_BUTTON;
 
-    /** The tier of {@code template}, or 0 when it is not a puzzle room. */
     public static int tierOf(final @NotNull Identifier template) {
         final String path = template.getPath();
         for (final EnumPuzzle puzzle : EnumPuzzle.values()) {
@@ -127,17 +97,10 @@ public enum DungeonPuzzleRooms {
         return 0;
     }
 
-    /** Whether {@code template} is a puzzle room at any tier. */
     public static boolean isPuzzle(final @NotNull Identifier template) {
         return tierOf(template) > 0;
     }
 
-    /**
-     * Hangs the arrow frame of a {@link #FRAME_MARKER} marker at {@code pos} in a piece placed with
-     * {@code rotation}.
-     *
-     * @return the frame, already added to the level
-     */
     public static @NotNull ItemFrame hangFrame(
             final @NotNull ServerLevel level,
             final @NotNull BlockPos pos,
@@ -152,20 +115,11 @@ public enum DungeonPuzzleRooms {
         return frame;
     }
 
-    /**
-     * Settles the redstone of a freshly placed puzzle room inside {@code box}, locks its reward
-     * chest and protects the room until the puzzle is solved.
-     */
     public static void finishPlacement(
             final @NotNull ServerLevel level, final @NotNull BoundingBox box) {
         finishPlacement(level, box, 0, "");
     }
 
-    /**
-     * Settles a freshly placed puzzle room of dungeon {@code tier} from {@code theme} (a theme id
-     * such as {@code sculk}), locks its chest and records what its wrong-answer control needs. A
-     * room recorded with tier 0 or a theme that names no dungeon theme never sends a wave.
-     */
     public static void finishPlacement(
             final @NotNull ServerLevel level,
             final @NotNull BoundingBox box,
@@ -179,15 +133,12 @@ public enum DungeonPuzzleRooms {
                         box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
             final BlockState state = level.getBlockState(pos);
             if (state.getFluidState().isSource()) {
-                // Water and lava placed without updates stay still until something ticks them.
                 level.scheduleTick(
                         pos.immutable(),
                         state.getFluidState().getType(),
                         state.getFluidState().getType().getTickDelay(level));
             }
             if (state.is(SUBMIT_BUTTON)) {
-                // The submit button is a redstone component too, so it must be recognised before
-                // the general component scan below.
                 if (submit == null) {
                     submit = pos.immutable();
                 }
@@ -199,10 +150,6 @@ public enum DungeonPuzzleRooms {
             }
         }
 
-        // Dust is saved without connections; shape it from its neighbours first, then let every
-        // component read its
-        // inputs. Torches and repeaters that change schedule ticks, so the circuit settles over the
-        // next few ticks.
         for (final BlockPos pos : components) {
             final BlockState state = level.getBlockState(pos);
             final BlockState shaped = Block.updateFromNeighbourShapes(state, level, pos);
@@ -217,36 +164,21 @@ public enum DungeonPuzzleRooms {
         for (final BlockPos chest : chests) {
             if (isPuzzleChest(level, chest) && mechanismRepeater(level, chest, true).isPresent()) {
                 DungeonLockManager.lockPuzzleChest(level, chest);
-                // The mechanism and its walls must not be mined while the chest is shut.
                 DungeonLockManager.protectPuzzleRoom(level, box, chest, tier, theme, submit);
             }
         }
     }
 
-    /** Whether the mechanism under the puzzle chest at {@code chest} is powered. */
     public static boolean isSolved(
             final @NotNull ServerLevel level, final @NotNull BlockPos chest) {
         return isSolved(level, chest, true);
     }
 
-    /**
-     * Whether the mechanism under the puzzle chest at {@code chest} is powered, reading only the
-     * chunks that are already loaded: a mechanism cell in an unloaded chunk reads as unsolved
-     * instead of loading that chunk. For a caller that runs every tick, where a loading read of a
-     * cell across a chunk edge would hold that chunk loaded for ever. Must run on the server
-     * thread, as {@code ServerChunkCache.getChunkNow} answers null off it.
-     */
     public static boolean isSolvedIfLoaded(
             final @NotNull ServerLevel level, final @NotNull BlockPos chest) {
         return mechanismSolved(level, chest).orElse(false);
     }
 
-    /**
-     * Whether the mechanism under the puzzle chest at {@code chest} is powered, or empty when a
-     * cell the mechanism read touches lies in a chunk that is not loaded. Loads nothing ({@link
-     * #isSolvedIfLoaded}). A caller that judges an answer must tell "not solved" from "not known":
-     * reading an unloaded mechanism as unsolved would fail a right answer.
-     */
     public static @NotNull Optional<Boolean> mechanismSolved(
             final @NotNull ServerLevel level, final @NotNull BlockPos chest) {
         final BlockPos signal = chest.below();
@@ -256,8 +188,6 @@ public enum DungeonPuzzleRooms {
             if (state.isEmpty()) {
                 return Optional.empty();
             }
-            // A repeater's facing points at its input, so it outputs into the block on the opposite
-            // side.
             if (state.get().is(Blocks.REPEATER)
                     && state.get().getValue(RepeaterBlock.FACING) == direction) {
                 return Optional.of(state.get().getValue(RepeaterBlock.POWERED));
@@ -274,13 +204,6 @@ public enum DungeonPuzzleRooms {
                 .orElse(false);
     }
 
-    /**
-     * The block state at {@code pos}, or empty when {@code load} is false and the block's chunk is
-     * not loaded. {@code Level.getBlockState} loads the chunk it reads ({@code
-     * LevelReader.getChunk(x, z, FULL, true)}, LevelReader.java:128), which adds vanilla's one-tick
-     * {@code TicketType.UNKNOWN} (ServerChunkCache.java:235); {@code getChunkNow} returns the
-     * loaded chunk or null and adds no ticket (ServerChunkCache.java:175).
-     */
     private static @NotNull Optional<BlockState> blockState(
             final @NotNull ServerLevel level, final @NotNull BlockPos pos, final boolean load) {
         if (load) {
@@ -294,7 +217,6 @@ public enum DungeonPuzzleRooms {
         return chunk == null ? Optional.empty() : Optional.of(chunk.getBlockState(pos));
     }
 
-    /** The repeater that outputs into the block under {@code chest}. */
     private static @NotNull Optional<BlockPos> mechanismRepeater(
             final @NotNull ServerLevel level, final @NotNull BlockPos chest, final boolean load) {
         final BlockPos signal = chest.below();
@@ -302,11 +224,8 @@ public enum DungeonPuzzleRooms {
             final BlockPos pos = signal.relative(direction);
             final Optional<BlockState> state = blockState(level, pos, load);
             if (state.isEmpty()) {
-                // An unloaded cell cannot be the repeater, and reading it would load its chunk.
                 continue;
             }
-            // A repeater's facing points at its input, so it outputs into the block on the opposite
-            // side.
             if (state.get().is(Blocks.REPEATER)
                     && state.get().getValue(RepeaterBlock.FACING) == direction) {
                 return Optional.of(pos);

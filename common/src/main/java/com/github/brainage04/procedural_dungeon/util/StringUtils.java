@@ -5,7 +5,6 @@ import org.jetbrains.annotations.NotNull;
 public enum StringUtils {
     ;
 
-    /** {@code nether_wastes} becomes {@code Nether Wastes}. */
     public static @NotNull String snakeCaseToHumanReadable(final @NotNull String input) {
         final StringBuilder output = new StringBuilder(input.length());
         boolean capitalizeNext = true;

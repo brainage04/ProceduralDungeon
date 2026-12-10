@@ -31,19 +31,6 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSetting
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-/**
- * Places staged dungeons on the server thread within a per-tick budget.
- *
- * <ul>
- *   <li>Jobs are keyed by UUID and hold their layout once plus a cursor (see {@link
- *       StagedDungeonJob}).
- *   <li>The unit of work is one (piece, chunk) part; levels and jobs are served round-robin.
- *   <li>The budget is half of what the last 20 ticks left of the tick-rate target, measured at the
- *       end of the tick so PD's own work counts, clamped to 2-20 ms.
- *   <li>Up to {@link #MAX_ACTIVE_JOBS_PER_LEVEL} jobs per level hold chunk tickets at once; the
- *       rest wait.
- * </ul>
- */
 public final class StagedDungeonGenerationManager {
     private static final long MIN_BUDGET_NANOS = 2_000_000L;
     private static final long MAX_BUDGET_NANOS = 20_000_000L;
@@ -66,10 +53,6 @@ public final class StagedDungeonGenerationManager {
         serverTickStartNanos = nanoClock.getAsLong();
     }
 
-    /**
-     * Server start and stop: forget the previous session's tick window and ticket counts
-     * (integrated servers keep the JVM between sessions).
-     */
     public static void resetSession() {
         resetTickWindow();
         levelCursor = 0;
@@ -77,7 +60,6 @@ public final class StagedDungeonGenerationManager {
         DungeonChunkTickets.clear();
     }
 
-    /** Empties the tick-time window the budget is computed from. */
     public static void resetTickWindow() {
         tickTimeIndex = 0;
         tickTimeCount = 0;
@@ -86,10 +68,6 @@ public final class StagedDungeonGenerationManager {
         serverTickStartNanos = 0L;
     }
 
-    /**
-     * Server stopping, before the final save: the jobs' records are saved together with every
-     * chunk, so the next start resumes from each cursor instead of walking every piece again.
-     */
     public static void serverStopping(final @NotNull MinecraftServer server) {
         for (final ServerLevel level : server.getAllLevels()) {
             final StagedDungeonSaveData data = existingData(level);
@@ -104,15 +82,10 @@ public final class StagedDungeonGenerationManager {
         listener = jobListener == null ? new IStagedJobListener() {} : jobListener;
     }
 
-    /**
-     * Test hook: replaces the clock the budget loop reads; {@code null} restores {@link
-     * System#nanoTime()}.
-     */
     public static void setNanoClock(final @Nullable LongSupplier clock) {
         nanoClock = clock == null ? System::nanoTime : clock;
     }
 
-    /** Test hook: a fixed budget per tick; negative restores the adaptive budget. */
     public static void setBudgetOverride(final long nanos) {
         budgetOverrideNanos = nanos;
     }
@@ -125,10 +98,6 @@ public final class StagedDungeonGenerationManager {
         return enqueue(level, startChunk, pieces, liquidSettings, DungeonLockPlan.EMPTY);
     }
 
-    /**
-     * Schedules a dungeon (commands, tools). Every call makes a new job, even in a chunk that
-     * already has one.
-     */
     public static @NotNull EnqueueResult enqueue(
             final @NotNull ServerLevel level,
             final @NotNull ChunkPos startChunk,
@@ -146,10 +115,6 @@ public final class StagedDungeonGenerationManager {
                 JobOptions.DEFAULT);
     }
 
-    /**
-     * Schedules a dungeon for an API caller. The job stays queryable through {@link #job} after it
-     * ends, until {@link #forget} drops it.
-     */
     public static @NotNull EnqueueResult enqueue(
             final @NotNull ServerLevel level,
             final @NotNull StagedDungeonLayout layout,
@@ -197,8 +162,6 @@ public final class StagedDungeonGenerationManager {
         }
         final StagedDungeonSaveData existing = existingData(level);
         if (tracked && existing != null) {
-            // Every chunk of a natural start decorates its marker piece, so the same start arrives
-            // many times.
             if (existing.isComplete(startChunk.pack())) {
                 return EnqueueResult.rejected("this natural dungeon is already built");
             }
@@ -224,10 +187,6 @@ public final class StagedDungeonGenerationManager {
         data.jobs().put(job.id, job);
         data.jobChanged(job);
         if (options.persistent()) {
-            // The record reaches the disk before any piece does. Otherwise a crash between the
-            // first placed piece and
-            // the next autosave leaves a half-built dungeon that no job knows about, and nothing
-            // ever finishes it.
             level.getDataStorage().scheduleSave().join();
         }
         return EnqueueResult.accepted(job.id);
@@ -266,11 +225,6 @@ public final class StagedDungeonGenerationManager {
                 : data.jobList().stream().map(StagedDungeonJob::view).toList();
     }
 
-    /**
-     * The build's block records: which positions it made breakable obstacles, which belong to the
-     * dungeon, and where players must not build. Empty for a forgotten build, and for one read back
-     * after a restart, since the records are not saved.
-     */
     public static @NotNull DungeonBlockRecords blockRecords(
             final @NotNull ServerLevel level, final @NotNull UUID id) {
         final StagedDungeonSaveData data = existingData(level);
@@ -278,7 +232,6 @@ public final class StagedDungeonGenerationManager {
         return job == null ? DungeonBlockRecords.EMPTY : job.blockRecords();
     }
 
-    /** Test hook: the job's record as it would be saved now. */
     public static @NotNull Tag snapshot(final @NotNull ServerLevel level, final @NotNull UUID id) {
         final StagedDungeonSaveData data = existingData(level);
         final StagedDungeonJob job = data == null ? null : data.jobs().get(id);
@@ -291,10 +244,6 @@ public final class StagedDungeonGenerationManager {
                 .getOrThrow();
     }
 
-    /**
-     * Test hook: replaces the job's record with {@code record}, as a restart that read it would.
-     * Without a clean shutdown the job walks every part again from the first piece.
-     */
     public static void restore(
             final @NotNull ServerLevel level,
             final @NotNull Tag record,
@@ -317,11 +266,6 @@ public final class StagedDungeonGenerationManager {
         data.setDirty();
     }
 
-    /**
-     * The job's layout, while its record exists. The locator is the start piece's position (else
-     * the first piece's). The record keeps no compiler parents, so the layout's {@code parents} is
-     * empty.
-     */
     public static @NotNull Optional<StagedDungeonLayout> layout(
             final @NotNull ServerLevel level, final @NotNull UUID id) {
         final StagedDungeonSaveData data = existingData(level);
@@ -340,14 +284,12 @@ public final class StagedDungeonGenerationManager {
                         job.startChunk, locator, job.bounds, job.pieces, job.lockPlan, List.of()));
     }
 
-    /** Chunks the job currently holds a ticket for. */
     public static int heldChunks(final @NotNull ServerLevel level, final @NotNull UUID id) {
         final StagedDungeonSaveData data = existingData(level);
         final StagedDungeonJob job = data == null ? null : data.jobs().get(id);
         return job == null ? 0 : job.heldChunks().size();
     }
 
-    /** Records kept because they could not be read; each is a failed job with its decoder error. */
     public static @NotNull List<String> unreadableJobs(final @NotNull ServerLevel level) {
         final StagedDungeonSaveData data = existingData(level);
         return data == null
@@ -357,7 +299,6 @@ public final class StagedDungeonGenerationManager {
                         .toList();
     }
 
-    /** Stops a running job and releases its chunk tickets; placed blocks stay. */
     public static boolean cancel(final @NotNull ServerLevel level, final @NotNull UUID id) {
         final StagedDungeonSaveData data = existingData(level);
         final StagedDungeonJob job = data == null ? null : data.jobs().get(id);
@@ -368,7 +309,6 @@ public final class StagedDungeonGenerationManager {
         return true;
     }
 
-    /** Runs a failed job again from the piece that failed. */
     public static boolean retry(final @NotNull ServerLevel level, final @NotNull UUID id) {
         final StagedDungeonSaveData data = existingData(level);
         final StagedDungeonJob job = data == null ? null : data.jobs().get(id);
@@ -379,12 +319,6 @@ public final class StagedDungeonGenerationManager {
         return true;
     }
 
-    /**
-     * Places parts of a caller-driven job until {@code budgetNanos} is spent or the job waits or
-     * ends.
-     *
-     * @return nanoseconds used
-     */
     public static long advance(
             final @NotNull ServerLevel level, final @NotNull UUID id, final long budgetNanos) {
         final long start = nanoClock.getAsLong();
@@ -406,12 +340,6 @@ public final class StagedDungeonGenerationManager {
         return nanoClock.getAsLong() - start;
     }
 
-    /**
-     * Drops every job whose bounds intersect {@code box}, releasing its tickets, and removes those
-     * jobs' markers from the loaded chunks inside {@code box}.
-     *
-     * @return the number of jobs dropped
-     */
     public static int forget(final @NotNull ServerLevel level, final @NotNull BoundingBox box) {
         final StagedDungeonSaveData data = existingData(level);
         if (data == null) {
@@ -488,11 +416,6 @@ public final class StagedDungeonGenerationManager {
         return false;
     }
 
-    /**
-     * Gives one part of work to the next admitted job of {@code level}, round-robin.
-     *
-     * @return whether a part was placed
-     */
     private static boolean stepLevel(
             final @NotNull ServerLevel level, final @NotNull StagedDungeonSaveData data) {
         final List<StagedDungeonJob> admitted = new ArrayList<>(MAX_ACTIVE_JOBS_PER_LEVEL);
@@ -523,10 +446,6 @@ public final class StagedDungeonGenerationManager {
         listener.progressed(level, job.id, job.cursor(), job.pieces.size());
     }
 
-    /**
-     * A job left the RUNNING state. Completed and cancelled jobs are dropped unless an API caller
-     * asked to keep them; failed jobs stay for {@code /dungeondebug}.
-     */
     static void finished(final @NotNull ServerLevel level, final @NotNull StagedDungeonJob job) {
         final StagedDungeonSaveData data = existingData(level);
         if (data == null) {
@@ -557,10 +476,6 @@ public final class StagedDungeonGenerationManager {
         return Math.clamp(remaining / 2L, MIN_BUDGET_NANOS, MAX_BUDGET_NANOS);
     }
 
-    /**
-     * Records this tick's duration up to now, after PD's own work, so the budget reacts to what PD
-     * spends.
-     */
     private static void recordServerTickTime() {
         if (serverTickStartNanos == 0L) {
             return;
@@ -610,16 +525,10 @@ public final class StagedDungeonGenerationManager {
                 pendingPieces);
     }
 
-    /** The level's job data, without creating it: levels that never had a job keep no PD file. */
     static @Nullable StagedDungeonSaveData existingData(final @NotNull ServerLevel level) {
         return level.getDataStorage().get(StagedDungeonSaveData.TYPE);
     }
 
-    /**
-     * Operator and development tools only: pastes every piece in one call, generating chunks
-     * synchronously on the server thread. A tier-5 dungeon takes seconds; use {@link #enqueue} for
-     * anything players wait on.
-     */
     public static int placeSynchronously(
             final @NotNull ServerLevel level,
             final @NotNull List<StagedDungeonPieceSpec> pieces,
@@ -645,12 +554,6 @@ public final class StagedDungeonGenerationManager {
         return placed;
     }
 
-    /**
-     * Pastes {@code piece} clipped to {@code box}, then fills the cells of {@code closure} inside
-     * {@code box} with the piece's theme rock ({@link DungeonDoorways}).
-     *
-     * @return the element's result: false when its template is missing or empty
-     */
     static boolean placePiece(
             final @NotNull ServerLevel level,
             final @NotNull StagedDungeonPieceSpec piece,
@@ -719,17 +622,6 @@ public final class StagedDungeonGenerationManager {
         }
     }
 
-    /**
-     * @param callerDrivesBudget the background tick skips the job; the caller places it through
-     *     {@link #advance}
-     * @param persistent whether the job is saved with the level (false for disposable worlds)
-     * @param placementSeed seed recorded with the job for seeded placement
-     * @param guardianHealthScale recorded with the job for the API, which applies it to spawned
-     *     guardians
-     * @param tier the tier the dungeon's spawners, guardians and puzzle rooms fight at when it is
-     *     above the tier its rooms were built from ({@link StagedPlacementContext#fightTier}), or 0
-     *     for the rooms' own tier
-     */
     public record JobOptions(
             boolean callerDrivesBudget,
             boolean persistent,
@@ -775,12 +667,6 @@ public final class StagedDungeonGenerationManager {
         }
     }
 
-    /**
-     * @param placedPieces pieces before the cursor
-     * @param failure why the job failed, for FAILED jobs
-     * @param retained whether the record outlives completion (jobs enqueued with {@link
-     *     JobOptions})
-     */
     public record JobView(
             @NotNull UUID id,
             @NotNull EnumJobState state,
@@ -791,16 +677,10 @@ public final class StagedDungeonGenerationManager {
             @NotNull JobOptions options,
             boolean retained) {}
 
-    /**
-     * @param jobs running jobs
-     * @param pendingPieces pieces the running jobs have not finished
-     * @param failedJobs failed jobs, including unreadable records
-     */
     public record Status(int jobs, int pendingPieces, int failedJobs) {
         static final @NotNull Status EMPTY = new Status(0, 0, 0);
     }
 
-    /** Job events, called on the server thread after the change. */
     public interface IStagedJobListener {
         default void progressed(
                 @NotNull ServerLevel level, @NotNull UUID job, int placedPieces, int totalPieces) {}

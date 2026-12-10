@@ -12,33 +12,15 @@ import net.minecraft.world.level.gamerules.GameRuleType;
 import net.minecraft.world.level.gamerules.GameRuleTypeVisitor;
 import org.jetbrains.annotations.NotNull;
 
-/**
- * The server-wide switches an operator sets with {@code /gamerule}. Mods that embed Procedural
- * Dungeon narrow them per dimension through {@link DungeonSwitches}.
- */
 public enum DungeonGameRules {
     ;
 
-    /**
-     * {@code procedural_dungeon:natural_generation}: dungeons generate in new chunks. Chunks that
-     * already hold a dungeon start keep it.
-     */
     public static final @NotNull GameRule<Boolean> NATURAL_GENERATION =
             bool(GameRuleCategory.SPAWNING);
 
-    /**
-     * {@code procedural_dungeon:grindstone_salvage}: a grindstone turns an enchanted item and a
-     * book into an enchanted book, and a dungeon item into relic essence.
-     */
     public static final @NotNull GameRule<Boolean> GRINDSTONE_SALVAGE =
             bool(GameRuleCategory.PLAYER);
 
-    /**
-     * {@code procedural_dungeon:guardian_name_tags}: boss and miniboss guardians carry a name tag
-     * every client renders from a distance, through walls. Off, a guardian keeps its custom name
-     * (death messages still name it) but has no always-visible tag, so the boss room is not given
-     * away before it is entered. Read when a guardian spawns, like its health.
-     */
     public static final @NotNull GameRule<Boolean> GUARDIAN_NAME_TAGS =
             bool(GameRuleCategory.MOBS, false);
 

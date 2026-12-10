@@ -23,32 +23,18 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Rotation;
 import org.jetbrains.annotations.NotNull;
 
-/**
- * Placeholder guardians of the boss and miniboss rooms: a vanilla mob with tier-scaled health and
- * gear. Room templates mark the spawn point with a data structure block whose metadata is {@link
- * #marker()}.
- */
 public enum EnumDungeonGuardian {
     BOSS("boss", EntityTypes.WITHER_SKELETON, "Dungeon Warden", 60.0, 40.0, true, 1.0),
     MINIBOSS("miniboss", EntityTypes.VINDICATOR, "Dungeon Sentinel", 30.0, 15.0, false, 0.8);
 
     public static final @NotNull String TAG = ProceduralDungeon.MOD_ID + ".guardian";
 
-    /**
-     * Prefix of the tag holding the guardian's spawn point (a packed block position), which ties it
-     * to its room.
-     */
     public static final @NotNull String HOME_TAG_PREFIX =
             ProceduralDungeon.MOD_ID + ".guardian_home=";
 
-    /**
-     * Prefix of the tag holding the tier a guardian spawned at, so what it does with its own
-     * strength (a shockwave's damage, an enrage) scales with the dungeon it guards.
-     */
     public static final @NotNull String TIER_TAG_PREFIX =
             ProceduralDungeon.MOD_ID + ".guardian_tier=";
 
-    /** Attack damage a guardian gains for each tier past the deepest built tier. */
     public static final double ATTACK_PER_DEEP_TIER = 1.0;
 
     private static final double BLOCK_CENTER_OFFSET = 0.5;
@@ -80,12 +66,6 @@ public enum EnumDungeonGuardian {
         this.knockbackResistance = knockbackResistance;
     }
 
-    /**
-     * The fraction of a hit's knockback this guardian ignores, 0 to 1. Vanilla scales every knock
-     * by it for a living entity, in any combat mode, so the boss cannot be pushed anywhere and the
-     * miniboss keeps a fifth of each knock: a party can no longer pin a guardian in a corner and
-     * hit it from outside its own reach without an answer.
-     */
     public double knockbackResistance() {
         return this.knockbackResistance;
     }
@@ -104,7 +84,6 @@ public enum EnumDungeonGuardian {
         return Optional.empty();
     }
 
-    /** The guardian {@code mob} is, judged by its tag and type. */
     public static @NotNull Optional<EnumDungeonGuardian> of(final @NotNull Mob mob) {
         if (!mob.entityTags().contains(TAG)) {
             return Optional.empty();
@@ -125,15 +104,10 @@ public enum EnumDungeonGuardian {
         return this.baseHealth + this.healthPerTier * tier;
     }
 
-    /**
-     * The attack damage a guardian of {@code tier} gains over the deepest built tier's: {@link
-     * #ATTACK_PER_DEEP_TIER} a tier, in place of a better sword than netherite.
-     */
     public static double attackBonus(final int tier) {
         return ATTACK_PER_DEEP_TIER * Math.max(0, tier - EnumDungeonTier.values().length);
     }
 
-    /** The attack bonus {@code guardian} carries from its tier, or 0. */
     public static double attackBonus(final @NotNull Mob guardian) {
         final AttributeInstance damage = guardian.getAttribute(Attributes.ATTACK_DAMAGE);
         final AttributeModifier modifier =
@@ -141,11 +115,6 @@ public enum EnumDungeonGuardian {
         return modifier == null ? 0.0 : modifier.amount();
     }
 
-    /**
-     * Spawns the guardian standing on {@code pos}, facing the room entrance (template north).
-     *
-     * @return the spawned guardian, or empty if its entity type could not be created
-     */
     public @NotNull Optional<Mob> spawn(
             final @NotNull ServerLevelAccessor level,
             final @NotNull BlockPos pos,
@@ -157,7 +126,6 @@ public enum EnumDungeonGuardian {
         }
 
         final int tierNumber = Math.max(1, requestedTier);
-        // Netherite, tier 5's gear, is vanilla's last material, so a deeper guardian wears it too.
         final EnumDungeonTier gear =
                 EnumDungeonTier.values()[Math.min(tierNumber, EnumDungeonTier.values().length) - 1];
         final float yaw = rotation.rotate(Direction.NORTH).toYRot();
@@ -196,9 +164,6 @@ public enum EnumDungeonGuardian {
             equip(mob, EquipmentSlot.FEET, gear.boots);
         }
         mob.setCustomName(Component.literal(this.displayName));
-        // The name stays, so death messages still name the guardian; only the always-visible tag is
-        // a switch, because
-        // a client renders it from 64 blocks away, through walls, and so gives the boss room away.
         mob.setCustomNameVisible(
                 level.getLevel().getGameRules().get(DungeonGameRules.GUARDIAN_NAME_TAGS));
         mob.setPersistenceRequired();
@@ -213,10 +178,6 @@ public enum EnumDungeonGuardian {
         return Optional.of(mob);
     }
 
-    /**
-     * The spawn point of a guardian, or empty for any other mob and for guardians spawned before
-     * homes were tagged.
-     */
     public static @NotNull Optional<BlockPos> home(final @NotNull Mob mob) {
         if (!mob.entityTags().contains(TAG)) {
             return Optional.empty();
@@ -234,10 +195,6 @@ public enum EnumDungeonGuardian {
         return Optional.empty();
     }
 
-    /**
-     * The tier a guardian spawned at, or 1 for a guardian tagged before tiers were recorded, so its
-     * own answers scale with its dungeon.
-     */
     public static int tier(final @NotNull Mob mob) {
         if (!mob.entityTags().contains(TAG)) {
             return 1;

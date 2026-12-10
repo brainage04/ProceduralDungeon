@@ -19,11 +19,6 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.NotNull;
 
-/**
- * Consistency check of staged jobs after a crash: every (piece, chunk) part before the cursor has
- * its marker, no PD-spawned entity exists twice, and every planned lock matches a closed, locked
- * door. Loads chunks synchronously, so it is a development and soak-test tool.
- */
 public enum StagedDungeonVerifier {
     ;
 
@@ -122,11 +117,6 @@ public enum StagedDungeonVerifier {
         return false;
     }
 
-    /**
-     * @param missingMarkers parts before the cursor without a marker (players' chunks the job
-     *     skipped count here too)
-     * @param spawnedEntities distinct (piece, marker) entities found
-     */
     public record Report(
             @NotNull UUID job,
             @NotNull EnumJobState state,

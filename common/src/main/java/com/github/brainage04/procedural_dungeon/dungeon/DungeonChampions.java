@@ -53,105 +53,45 @@ import net.minecraft.world.scores.TeamColor;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-/**
- * How a champion (an elite, see {@link DungeonMobEffects}) looks and fights.
- *
- * <p>Every champion wears its name over its head and glinting armour in its kind's colour, sheds
- * dust of that colour and glows for good in its mob type's colour ({@link #glowColour}), so it
- * reads as special at a glance even on a mob whose model shows no armour. Each kind has one special
- * attack, telegraphed for {@link #WIND_UP_TICKS} with a sound, a particle shape and a pose or
- * animation a vanilla client already plays, and repeated after a cooldown that shortens with the
- * floor's tier:
- *
- * <ul>
- *   <li>{@link EnumKind#LEAPING} crouches, marks the spot it aims at, then pounces there in a
- *       riptide spin and hits whoever it reaches;
- *   <li>{@link EnumKind#CRUSHING} marks its slam's ring on the ground, hops, then swings down into
- *       a mace smash that hurts and throws every player inside the ring;
- *   <li>{@link EnumKind#GRASPING} draws a line to its target, then swings and yanks the target
- *       toward itself, as a fishing rod pulls.
- * </ul>
- *
- * <p>Champions also shrug off knockback, more on deeper floors. The attacks run from the mob's own
- * AI step, so a champion with no AI ({@code NoAI}) stands still as any other mob does; a test
- * drives {@link #tick} directly.
- */
 public final class DungeonChampions {
-    /**
-     * Ticks a champion telegraphs before its attack lands: vanilla's spellcaster warm-up ({@code
-     * SpellcasterIllager.java:219}), the time an evoker gives a player to see a spell coming.
-     */
     public static final int WIND_UP_TICKS = 20;
 
-    /**
-     * Ticks before a champion of {@link DungeonMobEffects#ELITE_TIER} attacks again: the evoker's
-     * fang interval ({@code Evoker.java:140}). Each tier above takes {@link #COOLDOWN_PER_TIER}
-     * off.
-     */
     public static final int COOLDOWN_AT_ELITE_TIER = 100;
 
     public static final int COOLDOWN_PER_TIER = 20;
 
-    /**
-     * Ticks each tier past the built tiers takes off a champion's cooldown: tier 5's 60 ticks less
-     * 5 a tier reaches 0 at tier 17, when a champion winds up its next attack on the tick after the
-     * last one lands, and past that the ticks it would take off become damage ({@link
-     * #rateDamage}).
-     */
     public static final int COOLDOWN_PER_DEEP_TIER = 5;
 
-    /** Knockback resistance a champion gains per tier of its floor. */
     public static final double KNOCKBACK_RESISTANCE_PER_TIER = 0.1;
 
-    /** Knockback resistance a crushing champion gains on top. */
     public static final double CRUSHING_KNOCKBACK_RESISTANCE = 0.5;
 
-    /** Blocks between a leaping champion and its target that make it pounce. */
     public static final double POUNCE_MIN = 4.0;
 
     public static final double POUNCE_MAX = 10.0;
 
-    /**
-     * Horizontal speed a pounce gets per block to its mark. With {@link #POUNCE_LIFT} and vanilla's
-     * gravity of 0.08 a pounce is about 13 ticks in the air, where horizontal speed keeps 0.91 of
-     * itself each tick ({@code LivingEntity.BASE_HORIZONTAL_AIR_DRAG}): 1 + 0.91 + ... + 0.91^12 is
-     * 7.9 blocks per unit of speed, so 1/7.9 lands the pounce on its mark.
-     */
     public static final double POUNCE_SPEED_PER_BLOCK = 0.127;
 
-    /** Upward speed of a pounce. */
     public static final double POUNCE_LIFT = 0.5;
 
-    /** Ticks a pounce spins and can hit its target. */
     public static final int POUNCE_SPIN_TICKS = 20;
 
-    /** Blocks between a crushing champion and its target that make it slam. */
     public static final double SLAM_TRIGGER = 3.0;
 
-    /** The slam's radius: the mace smash's ({@code MaceItem.java:32,117}). */
     public static final double SLAM_RADIUS = MaceItem.SMASH_ATTACK_KNOCKBACK_RADIUS;
 
-    /** The wind-up tick a crushing champion hops on, so it comes down as the slam lands. */
     public static final int SLAM_HOP_TICK = WIND_UP_TICKS - 10;
 
-    /** Blocks between a grasping champion and its target that make it pull. */
     public static final double PULL_MIN = 6.0;
 
     public static final double PULL_MAX = 16.0;
 
-    /**
-     * Share of the distance to the champion a pull adds to its target's speed: a fishing rod's
-     * ({@code FishingHook.java:503}).
-     */
     public static final double PULL_SCALE = 0.1;
 
-    /** Upward speed of a pull, so ground friction does not eat it at once. */
     public static final double PULL_LIFT = 0.4;
 
-    /** Ticks between two puffs of a champion's dust. */
     public static final int DUST_EVERY = 10;
 
-    /** The living-entity flag of a riptide spin ({@code LivingEntity.java:183}). */
     private static final int SPIN_FLAG = 4;
 
     private static final double BODY_MIDPOINT_FACTOR = 0.5;
@@ -178,7 +118,6 @@ public final class DungeonChampions {
     private static final @NotNull Identifier WIND_UP_ID =
             ProceduralDungeon.of("dungeon_champion_wind_up");
 
-    /** The champion whose pounce or slam is landing, and how many times as hard it hits. */
     private static @Nullable Mob striking;
 
     private static double strikingScale = 1.0;
@@ -196,17 +135,8 @@ public final class DungeonChampions {
                     Items.LEATHER_LEGGINGS,
                     Items.LEATHER_BOOTS);
 
-    /** The glow colour of a mob type that has none of its own: vanilla's untinted outline. */
     public static final @NotNull TeamColor DEFAULT_GLOW = TeamColor.WHITE;
 
-    /**
-     * Each mob type's glow colour, from its 26.3 texture ({@code
-     * assets/minecraft/textures/entity/...} in the client jar): the hue that covers most of its
-     * coloured pixels, the dark or the light team colour of that hue by their brightness, and for a
-     * mostly grey texture grey by its brightness. The black textures (wither skeleton, cave spider,
-     * enderman) glow dark grey instead, since a black outline does not show in a dark dungeon.
-     * Vanilla has no colour per mob to ask: a 26.3 spawn egg is a texture of its own.
-     */
     private static final @NotNull Map<EntityType<?>, TeamColor> GLOW_COLOURS =
             Map.ofEntries(
                     Map.entry(EntityTypes.ZOMBIE, TeamColor.DARK_GREEN),
@@ -243,20 +173,10 @@ public final class DungeonChampions {
                     Map.entry(EntityTypes.ZOMBIE_NAUTILUS, TeamColor.DARK_AQUA),
                     Map.entry(EntityTypes.PHANTOM, TeamColor.DARK_BLUE));
 
-    /**
-     * One glow team per colour, sent to players only: the server's scoreboard never holds them, so
-     * nothing is saved and no server team rule (allies, collisions) touches a champion.
-     */
     private static final @NotNull Map<TeamColor, PlayerTeam> GLOW_TEAMS = glowTeams();
 
-    /**
-     * The glow teams each client already has, by its game connection: a client keeps its scoreboard
-     * for as long as that connection lives ({@code ClientPacketListener.java:428}) and warns on a
-     * second creation of a team ({@code Scoreboard.java:249-253}). Server thread only.
-     */
     private static final @NotNull Map<Object, EnumSet<TeamColor>> SENT_TEAMS = new WeakHashMap<>();
 
-    /** A champion's kind: its title, colours, effect and special attack. */
     public enum EnumKind {
         LEAPING(
                 "Leaping",
@@ -297,7 +217,6 @@ public final class DungeonChampions {
         }
     }
 
-    /** Implemented by every {@link Mob} (see {@code MobMixin}): the champion's fight state. */
     public interface StateHolderExtension {
         @Nullable
         State procedural_dungeon$champion();
@@ -305,7 +224,6 @@ public final class DungeonChampions {
         void procedural_dungeon$champion(@Nullable State state);
     }
 
-    /** What a champion is doing; kept on the mob in memory only, so a reload starts it afresh. */
     public static final class State {
         private final @NotNull EnumKind kind;
         private final int tier;
@@ -321,7 +239,6 @@ public final class DungeonChampions {
             this.tier = tier;
         }
 
-        /** Whether the champion is telegraphing an attack. */
         public boolean windingUp() {
             return this.windUp >= 0;
         }
@@ -329,10 +246,6 @@ public final class DungeonChampions {
 
     private DungeonChampions() {}
 
-    /**
-     * Dresses a new champion of {@code kind} at {@code tier}: its name, always shown, its glow, its
-     * armour and its knockback resistance. Called once, when the mob becomes an elite.
-     */
     public static void dress(
             final @NotNull Mob mob,
             final @NotNull EnumKind kind,
@@ -350,8 +263,6 @@ public final class DungeonChampions {
             final EquipmentSlot slot = ARMOUR_SLOTS.get(index);
             ItemStack worn = mob.getItemBySlot(slot);
             if (worn.isEmpty()) {
-                // Worn for its look only: the champion's armour is its attribute bonus, and a
-                // piece nobody can loot is no reward for the kill.
                 worn = new ItemStack(LEATHER.get(index));
                 worn.set(DataComponents.DYED_COLOR, new DyedItemColor(colour));
                 worn.set(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
@@ -372,26 +283,15 @@ public final class DungeonChampions {
         }
     }
 
-    /** The knockback resistance a champion of {@code kind} gains at {@code tier}. */
     public static double knockbackResistanceFor(final @NotNull EnumKind kind, final int tier) {
         final double resistance = KNOCKBACK_RESISTANCE_PER_TIER * tier;
         return kind == EnumKind.CRUSHING ? resistance + CRUSHING_KNOCKBACK_RESISTANCE : resistance;
     }
 
-    /** Ticks a champion at {@code tier} waits between two attacks. */
     public static int cooldownFor(final int tier) {
         return (int) Math.max(0L, askedCooldown(tier));
     }
 
-    /**
-     * How many times its hit a champion at {@code tier} deals: 1 while it still has a cooldown, and
-     * past that (tier 17) one more share of {@link #WIND_UP_TICKS} for every tick of cooldown its
-     * tier would have taken off below 0, so the attacks it cannot fit into the fixed wind-up land
-     * as damage: twice the hit at tier 21, with no top (Thomas, 16 Nov 2026: no caps on scaling).
-     * The pounce and the slam multiply their hit by it; the pull, which has no hit of its own,
-     * lands the attacks past the first as one hit of (this less 1) times the champion's attack
-     * damage ({@link #pull}).
-     */
     public static double rateDamage(final int tier) {
         final long owed = Math.max(0L, -askedCooldown(tier));
         return 1.0 + (double) owed / WIND_UP_TICKS;
@@ -405,11 +305,6 @@ public final class DungeonChampions {
                 - COOLDOWN_PER_DEEP_TIER * deep;
     }
 
-    /**
-     * Runs {@code attack} with {@code state}'s champion hitting {@link #rateDamage} times as hard.
-     * The scale goes on the hit itself ({@link DungeonMobEffects#scaledDamage}), not on the
-     * champion's attack damage, which vanilla stops at 2048 (Attributes.java:17).
-     */
     private static void strike(
             final @NotNull Mob mob, final @NotNull State state, final @NotNull Runnable attack) {
         final Mob outer = striking;
@@ -424,10 +319,6 @@ public final class DungeonChampions {
         }
     }
 
-    /**
-     * How many times as hard a hit from {@code attacker} lands: {@link #rateDamage} while it is a
-     * champion's pounce or slam, and 1 for any other hit.
-     */
     public static double strikeScale(final @NotNull Mob attacker) {
         return attacker == striking ? strikingScale : 1.0;
     }
@@ -438,23 +329,14 @@ public final class DungeonChampions {
                 : (float) Attributes.ATTACK_DAMAGE.value().getDefaultValue();
     }
 
-    /** The colour a champion of {@code type} glows in. */
     public static @NotNull TeamColor glowColour(final @NotNull EntityType<?> type) {
         return GLOW_COLOURS.getOrDefault(type, DEFAULT_GLOW);
     }
 
-    /** The name of the glow team a client is sent for {@code colour}. */
     public static @NotNull String glowTeam(final @NotNull TeamColor colour) {
         return GLOW_TEAMS.get(colour).getName();
     }
 
-    /**
-     * {@code player} has started to see {@code mob}: a champion joins its colour's glow team on
-     * that player's client. A vanilla client outlines a glowing entity in its team's colour ({@code
-     * EntityRenderer.java:240-241}, {@code Entity.java:338-340}) and looks the team up in its own
-     * scoreboard by the entity's UUID ({@code Entity.java:2848-2849}), so the team and its member
-     * need reach only the client.
-     */
     public static void seenBy(final @NotNull Mob mob, final @NotNull ServerPlayer player) {
         if (DungeonMobEffects.eliteTag(mob) == null) {
             return;
@@ -485,7 +367,6 @@ public final class DungeonChampions {
         return teams;
     }
 
-    /** The fight state of a champion, or null for any other mob. Public for the tests. */
     public static @Nullable State state(final @NotNull Mob mob) {
         if (mob.entityTags().isEmpty()) {
             return null;
@@ -503,18 +384,15 @@ public final class DungeonChampions {
                 try {
                     tier = Integer.parseInt(parts[1]);
                 } catch (NumberFormatException ignored) {
-                    // An older or hand-written tag: fight as the lowest elite tier.
                 }
             }
             state = new State(DungeonMobEffects.eliteKind(mob), tier);
             holder.procedural_dungeon$champion(state);
-            // A champion saved before champions glowed for good glows from its first tick.
             mob.setGlowingTag(true);
         }
         return state;
     }
 
-    /** One tick of a champion's fight, from the end of the mob's AI step. */
     public static void tick(final @NotNull ServerLevel level, final @NotNull Mob mob) {
         final State state = state(mob);
         if (state == null || !mob.isAlive()) {
@@ -585,8 +463,6 @@ public final class DungeonChampions {
                 SoundSource.HOSTILE,
                 ABILITY_SOUND_VOLUME,
                 1.0F);
-        // DATA_POSE is synced (Entity.java:273); a humanoid mob's model crouches on it
-        // (HumanoidMobRenderer.java:60).
         if (state.kind == EnumKind.LEAPING) {
             mob.setPose(Pose.CROUCHING);
         }
@@ -634,7 +510,6 @@ public final class DungeonChampions {
         }
     }
 
-    /** The particle shape of a wind-up: the pounce's path, the slam's ring, the pull's line. */
     private static void telegraph(
             final @NotNull ServerLevel level, final @NotNull Mob mob, final @NotNull State state) {
         switch (state.kind) {
@@ -689,7 +564,6 @@ public final class DungeonChampions {
         }
     }
 
-    /** The leaping champion's attack: a riptide spin toward the spot it marked. */
     private static void pounce(
             final @NotNull ServerLevel level, final @NotNull Mob mob, final @NotNull State state) {
         if (!mob.onGround()) {
@@ -706,8 +580,6 @@ public final class DungeonChampions {
         mob.setDeltaMovement(velocity.x, POUNCE_LIFT, velocity.z);
         mob.needsSync = true;
         state.spin = POUNCE_SPIN_TICKS;
-        // The riptide spin a vanilla client draws for any living entity with this synced flag
-        // (LivingEntityRenderer.java:170); its ticks let vanilla end it on a wall or a touch.
         final LivingEntityAccessMixin spinning = (LivingEntityAccessMixin) mob;
         spinning.procedural_dungeon$setAutoSpinAttackTicks(POUNCE_SPIN_TICKS);
         spinning.procedural_dungeon$setLivingEntityFlag(SPIN_FLAG, true);
@@ -732,7 +604,6 @@ public final class DungeonChampions {
                 POUNCE_CLOUD_SPEED);
     }
 
-    /** A pounce in flight: the first time it reaches its target it swings and hits it. */
     private static void spin(
             final @NotNull ServerLevel level, final @NotNull Mob mob, final @NotNull State state) {
         state.spin--;
@@ -760,11 +631,6 @@ public final class DungeonChampions {
         }
     }
 
-    /**
-     * The crushing champion's attack: a swing into a mace smash. Every player inside {@link
-     * #SLAM_RADIUS} takes the champion's own attack damage and is thrown as a mace smash throws
-     * ({@code MaceItem.java:110-125}).
-     */
     private static void slam(final @NotNull ServerLevel level, final @NotNull Mob mob) {
         mob.swingForAttack(InteractionHand.MAIN_HAND);
         level.levelEvent(
@@ -803,12 +669,6 @@ public final class DungeonChampions {
         }
     }
 
-    /**
-     * The grasping champion's attack: a swing that yanks its target toward it. Past tier 17 the
-     * pulls it cannot fit into its wind-up ({@link #rateDamage} less this one) land as one hit of
-     * ({@link #rateDamage} less 1) times its attack damage, since a second pull cannot bring the
-     * target closer than the first.
-     */
     private static void pull(
             final @NotNull ServerLevel level,
             final @NotNull Mob mob,
@@ -820,8 +680,6 @@ public final class DungeonChampions {
         mob.swingForAttack(InteractionHand.MAIN_HAND);
         final double owed = rateDamage(state.tier) - 1.0;
         if (owed > 0.0) {
-            // A hit knocks its target away from the attacker (LivingEntity.java:1250-1251), which
-            // would undo the pull: the target keeps its motion and the pull is added to it.
             final Vec3 before = target.getDeltaMovement();
             target.hurtServer(
                     level,
@@ -843,10 +701,6 @@ public final class DungeonChampions {
                 PULL_SOUND_PITCH);
     }
 
-    /**
-     * A player moves itself, so a push from the server reaches it only as a motion packet, as the
-     * mace's smash sends one ({@code MaceItem.java:124}).
-     */
     private static void sendMotion(final @NotNull Player player) {
         if (player instanceof ServerPlayer serverPlayer) {
             serverPlayer.connection.send(new ClientboundSetEntityMotionPacket(serverPlayer));
@@ -865,7 +719,6 @@ public final class DungeonChampions {
         return new DustParticleOptions(rgb(kind), DUST_PARTICLE_SCALE);
     }
 
-    /** The kind's dye colour without its alpha, as dyed leather and dust take it. */
     private static int rgb(final @NotNull EnumKind kind) {
         return ARGB.transparent(kind.dye.getTextureDiffuseColor());
     }

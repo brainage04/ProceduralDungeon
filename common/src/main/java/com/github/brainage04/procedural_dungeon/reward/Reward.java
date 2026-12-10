@@ -10,11 +10,6 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.Item;
 import org.jetbrains.annotations.NotNull;
 
-/**
- * An {@code item} carrying the {@code components} that make it a dungeon reward, drawn with {@code
- * weight} from its pool. {@code bonuses} are added on top of the item's own attribute modifiers
- * when the loot is rolled.
- */
 public record Reward(
         @NotNull Item item,
         @NotNull DataComponentMap components,

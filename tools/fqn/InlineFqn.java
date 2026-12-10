@@ -41,46 +41,15 @@ import javax.tools.JavaFileObject;
 import javax.tools.StandardJavaFileManager;
 import javax.tools.ToolProvider;
 
-/**
- * Rewrites inline fully-qualified type names into imports, using javac's own parser (no type
- * attribution, no classpath), and reports any that are left.
- *
- * <p>A fully-qualified name (FQN) here is a dotted chain that starts at a known package root, runs
- * through lower-case package segments, and ends at a capitalised type segment: {@code
- * net.minecraft.world.item.ItemStack}, or the prefix of {@code net.minecraft.world.item.Items.AIR}.
- * The prefix up to the first capitalised segment is replaced with that segment and an import is added,
- * unless doing so would change what the simple name means in that file:
- *
- * <ul>
- *   <li>the simple name is already bound to a different type (an import, a type declared in the file,
- *       or a type declared in the file's own package);
- *   <li>two distinct inline FQNs in one file share the simple name;
- *   <li>a variable, parameter, pattern binding or type parameter in the file carries the simple name,
- *       so {@code Item.NORTH} would start meaning a field access.
- * </ul>
- *
- * <p>Those are kept as they are and listed as exceptions with the reason, by both modes.
- *
- * <pre>
- *   InlineFqn --write [ROOT...]     rewrite, idempotent
- *   InlineFqn --check [ROOT...]     report clash-free inline FQNs, exit 1 if any
- *   InlineFqn --self-test           fixtures: the check fires, a clash is kept, write is idempotent
- * </pre>
- *
- * <p>With no ROOT the current directory is scanned. A root may be a project directory (every {@code
- * {@code src/<set>/java} below it is used) or a source root itself.
- */
 public enum InlineFqn {
     ;
 
     private static final int MIN_FQN_SEGMENTS = 3;
 
-    /** Package roots whose inline use this tool shortens. */
     private static final Set<String> ROOTS = Set.of("net", "com", "org", "io", "java", "javax", "jakarta");
 
     private static final Set<String> SKIP_DIRS = Set.of("build", ".git", ".gradle", ".idea", "run", "node_modules", "out");
 
-    /** Java keywords that can begin an expression chain and must never be read as a package root. */
     private static final Set<String> KEYWORDS = Set.of(
             "abstract", "assert", "boolean", "break", "byte", "case", "catch", "char", "class", "const",
             "continue", "default", "do", "double", "else", "enum", "extends", "final", "finally", "float",
@@ -213,7 +182,6 @@ public enum InlineFqn {
         return best;
     }
 
-    /** Every {@code src/<set>/java} directory below the given roots, plus roots that are source roots themselves. */
     static List<Path> discoverSourceRoots(final List<String> roots) throws IOException {
         final Set<Path> found = new LinkedHashSet<>();
         for (final String root : roots) {
@@ -228,7 +196,6 @@ public enum InlineFqn {
             }
         }
         if (found.isEmpty()) {
-            // No gradle source set: every directory that directly holds Java files is a source root.
             for (final String root : roots) {
                 final Path start = Paths.get(root).toAbsolutePath().normalize();
                 if (!Files.isDirectory(start)) {
@@ -243,7 +210,6 @@ public enum InlineFqn {
         }
         final List<Path> sorted = new ArrayList<>(found);
         sorted.sort(Comparator.comparing(Path::toString));
-        // Drop nested source roots: a root that contains another one is only its parent directory.
         final List<Path> minimal = new ArrayList<>();
         for (final Path candidate : sorted) {
             boolean nested = false;
@@ -260,12 +226,6 @@ public enum InlineFqn {
         return minimal;
     }
 
-    /**
-     * The directories ({@code directories}) or regular files below {@code start}, never entering a directory
-     * the tool skips. Pruning, not filtering afterwards, is what keeps the walk out of {@code build/}: the strict
-     * lane runs this next to processResources, which deletes and rewrites build/resources while a walk inside it
-     * lists it, and the walk then fails with NoSuchFileException.
-     */
     private static List<Path> walkPruned(final Path start, final boolean directories) throws IOException {
         final List<Path> found = new ArrayList<>();
         Files.walkFileTree(start, new SimpleFileVisitor<>() {
@@ -284,8 +244,6 @@ public enum InlineFqn {
             @Override
             public FileVisitResult visitFile(
                     final Path file, final BasicFileAttributes attributes) {
-                // A symbolic link arrives here without being entered; Files.is* follows it, so a linked directory
-                // still counts as one.
                 if (!file.equals(start) && SKIP_DIRS.contains(file.getFileName().toString())) {
                     return FileVisitResult.CONTINUE;
                 }
@@ -305,7 +263,6 @@ public enum InlineFqn {
                 && grandparent != null && grandparent.getFileName().toString().equals("src");
     }
 
-    /** True when {@code path} is a directory that directly holds Java files (a source root given on the command line). */
     private static boolean containsJava(final Path path) {
         try (Stream<Path> list = Files.list(path)) {
             return list.anyMatch(child -> Files.isRegularFile(child)
@@ -314,8 +271,6 @@ public enum InlineFqn {
             return false;
         }
     }
-
-    // ---------------------------------------------------------------- analysis
 
     private static final class Analysis {
         final Path file;
@@ -383,7 +338,6 @@ public enum InlineFqn {
         }
     }
 
-    /** A candidate inline FQN found in the AST, before the clash decision. */
     private static final class Candidate {
         final String fqn;
         final String simpleName;
@@ -508,8 +462,6 @@ public enum InlineFqn {
         if (candidates.isEmpty()) {
             return analysis;
         }
-        // Two distinct inline FQNs sharing a simple name in one file stay inline: importing one would make
-        // the other's meaning depend on which was chosen.
         final Map<String, Set<String>> bySimple = new LinkedHashMap<>();
         for (final Candidate candidate : candidates) {
             bySimple.computeIfAbsent(candidate.simpleName, key -> new LinkedHashSet<>()).add(candidate.fqn);
@@ -579,7 +531,6 @@ public enum InlineFqn {
                         types.add(name.substring(0, name.length() - ".java".length()));
                     });
         } catch (IOException ignored) {
-            // A package directory that cannot be listed simply contributes no same-package types.
         }
         return types;
     }
@@ -592,7 +543,6 @@ public enum InlineFqn {
         new TreeScanner<Void, Void>() {
             @Override
             public Void visitImport(final ImportTree node, final Void ignored) {
-                // An import's qualified identifier is a member select too; it is not an inline name.
                 return null;
             }
 
@@ -621,7 +571,6 @@ public enum InlineFqn {
         candidates.sort(Comparator.comparingInt(candidate -> candidate.start));
     }
 
-    /** Splits a plain {@code a.b.C} chain into segments and the tree node ending at each segment. */
     private static boolean decompose(
             final ExpressionTree tree, final List<String> segments, final List<Tree> nodes) {
         if (tree instanceof IdentifierTree identifier) {
@@ -648,10 +597,6 @@ public enum InlineFqn {
         return false;
     }
 
-    /**
-     * The index of the first capitalised segment of a chain whose leading segments are a known package root
-     * and at least one further lower-case package segment, or -1.
-     */
     private static int typeIndex(final List<String> segments) {
         if (segments.size() < MIN_FQN_SEGMENTS || !ROOTS.contains(segments.get(0))) {
             return -1;
@@ -667,7 +612,6 @@ public enum InlineFqn {
         if (!isTypeName(type)) {
             return -1;
         }
-        // Every segment after the type belongs to the member access; only a plain prefix is rewritten.
         return index;
     }
 
@@ -697,9 +641,6 @@ public enum InlineFqn {
         return true;
     }
 
-    // --------------------------------------------------------------- rewriting
-
-    /** Replaces each violation with its simple name and folds the new imports into the import block. */
     private static String apply(final Analysis analysis, final Set<String> newImports) {
         final List<Violation> ordered = new ArrayList<>(analysis.violations);
         ordered.sort(Comparator.comparingInt((Violation violation) -> violation.start).reversed());
@@ -746,8 +687,6 @@ public enum InlineFqn {
             boolean inserted = false;
             for (int i = 0; i < lines.length; i++) {
                 if (!inserted && (i == at || (packageLine < 0 && i == 0))) {
-                    // The import block starts one blank line after the package declaration and ends with
-                    // one, so the blank lines the file already had there are not doubled.
                     if (!result.isEmpty() && !result.get(result.size() - 1).isEmpty()) {
                         result.add("");
                     }
@@ -842,9 +781,6 @@ public enum InlineFqn {
         return true;
     }
 
-    // --------------------------------------------------------------- self-test
-
-    /** Fixtures that prove the check fires, keeps a clash, and that the rewrite is idempotent. */
     private static int selfTest() {
         final Path directory;
         try {
@@ -910,11 +846,9 @@ public enum InlineFqn {
                     try {
                         Files.deleteIfExists(path);
                     } catch (IOException ignored) {
-                        // Best effort: the temp directory is disposable.
                     }
                 });
             } catch (IOException ignored) {
-                // Best effort.
             }
         }
     }

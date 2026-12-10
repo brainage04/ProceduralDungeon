@@ -17,22 +17,10 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-/**
- * Floods a flooded theme's pieces: every air cell of a template becomes a water source, except the
- * top cell of each column of open cells at least {@link #POCKET_MIN_HEIGHT} tall, which stays air
- * as a pocket to breathe in under a room's ceiling. Corridors and staircases, lower than that,
- * flood to the top. Puzzle rooms stay dry: their machines (note blocks, redstone, targets) need
- * air.
- *
- * <p>The list puts this processor before {@link FusedDungeonProcessor}, which drops a template air
- * cell where the world is already air: a water cell is never dropped that way, and the pockets are
- * chosen in {@link #finalizeProcessing} from the cells the other processors kept.
- */
 public final class FloodProcessor implements StructureProcessor {
     public static final @NotNull FloodProcessor INSTANCE = new FloodProcessor();
     public static final @NotNull MapCodec<FloodProcessor> CODEC = MapCodec.unit(INSTANCE);
 
-    /** The fewest open cells a column needs before its top one stays air. */
     public static final int POCKET_MIN_HEIGHT = 4;
 
     private static final @NotNull BlockState WATER = Blocks.WATER.defaultBlockState();

@@ -27,12 +27,6 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 import net.minecraft.world.level.storage.loot.LootTable;
 import org.jetbrains.annotations.NotNull;
 
-/**
- * Each dungeon chest rolls its own loot. The owner's report of 29 Oct (two enchanter chests holding
- * the same three enchantments) was a shared {@code LootTableSeed}: a piece is placed in parts, one
- * part per chunk, and every part restarts the placement RNG from the piece's seed, so two chests of
- * one room in different parts drew the same first value.
- */
 public enum LootSeedGameTests {
     ;
 
@@ -88,8 +82,6 @@ public enum LootSeedGameTests {
                                 + chest);
             }
 
-            // A replay of the same dungeon rolls the same loot: after a restart a chest must not
-            // change what it holds for the same position.
             final Map<BlockPos, Long> before = seedsByPos(chests);
             placeAsTheJobDoes(level, layout);
             helper.assertTrue(
@@ -103,10 +95,6 @@ public enum LootSeedGameTests {
         helper.succeed();
     }
 
-    /**
-     * The dungeon the owner reported (crimson, floor 4 of 5) at three origins, so the rooms land in
-     * different places within their chunks, and a second, smaller one.
-     */
     private static @NotNull List<Placement> placements(final @NotNull GameTestHelper helper) {
         final BlockPos base = helper.absolutePos(BlockPos.ZERO);
         return List.of(
@@ -132,12 +120,6 @@ public enum LootSeedGameTests {
                         base.offset(6144, 0, 6144)));
     }
 
-    /**
-     * Places every piece the way {@link
-     * com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonJob} does: a puzzle
-     * room whole, every other piece in parts of one chunk, each part restarting the placement
-     * random from the piece's seed.
-     */
     private static void placeAsTheJobDoes(
             final @NotNull ServerLevel level, final @NotNull StagedDungeonLayout layout) {
         for (final StagedDungeonPieceSpec piece : layout.pieces()) {
@@ -197,9 +179,6 @@ public enum LootSeedGameTests {
                 Math.min(box.maxZ(), minZ + 15));
     }
 
-    /**
-     * Every container the layout places, read from the templates so nothing in the area is missed.
-     */
     private static @NotNull List<Chest> chests(
             final @NotNull ServerLevel level, final @NotNull StagedDungeonLayout layout) {
         final Map<BlockPos, Chest> chests = new LinkedHashMap<>();

@@ -49,32 +49,11 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlac
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import org.jetbrains.annotations.NotNull;
 
-/**
- * Template air in front of an interactive block must come out as air.
- *
- * <p>Map generation fills the ground first and pastes each piece into it, and a template air cell
- * that a processor drops (the rot pass keeps 98% of them) is simply not written: the terrain that
- * was there stays standing. Where that happens next to a chest, a crafting table, a furnace, a
- * door, a lever or a puzzle part, the block ends up buried and cannot be used. This clears exactly
- * those cells: the air cells that the template itself places face to face with an interactive
- * block.
- *
- * <p>Cells are read from the template and transformed with the piece's rotation, so a cell is
- * cleared only where the template asked for air; no block the template placed is ever removed, and
- * cells outside the placement box (another piece's ground) are left alone.
- */
-enum DungeonInteractionClearance {
+public enum DungeonInteractionClearance {
     ;
 
     private static final int HORIZONTAL_NEIGHBOUR_CELL_COUNT = 5;
 
-    /**
-     * The template-local air cells that must not be filled by leftover ground: the walkway a player
-     * walks on and the space above it, the cells face to face with an interactive block, and the
-     * two cells above every stair. A staircase is one block wide, so a single dropped air cell
-     * there seals the route between two floors; the walkway of every piece is protected for the
-     * same reason.
-     */
     static @NotNull List<BlockPos> cells(final @NotNull StructureTemplate template) {
         final Map<BlockPos, BlockState> states = new HashMap<>();
         for (final StructureTemplate.Palette palette : template.palettes) {
@@ -109,11 +88,6 @@ enum DungeonInteractionClearance {
         return cells;
     }
 
-    /**
-     * The template's own walkway: the air cells a player can stand in and walk between, seeded at
-     * the jigsaw sockets, together with the headroom above each. Read from the template alone,
-     * treating every non-air cell as solid, which is all a walkway needs to be protected.
-     */
     private static @NotNull List<BlockPos> walkway(
             final @NotNull Map<BlockPos, BlockState> states) {
         final List<BlockPos> seeds = new ArrayList<>();
@@ -165,10 +139,6 @@ enum DungeonInteractionClearance {
         return cells;
     }
 
-    /**
-     * A cell a player stands in, judged from the template alone: solid below, air for feet and
-     * head.
-     */
     private static boolean standable(
             final @NotNull Map<BlockPos, BlockState> states, final @NotNull BlockPos pos) {
         final BlockState floor = states.get(pos.below());
@@ -183,12 +153,6 @@ enum DungeonInteractionClearance {
                 && head.isAir();
     }
 
-    /**
-     * Clears the leftover ground in the template's clearance cells of one placed part. {@code clip}
-     * is the box the part was placed into: cells outside it belong to another part, which clears
-     * its own. A cleared cell drops its block record too, since what the placement recorded there
-     * (a cobweb the air rule hung over the walkway, or rubble) is gone.
-     */
     static void clear(
             final @NotNull WorldGenLevel world,
             final @NotNull List<BlockPos> templateCells,
@@ -220,12 +184,7 @@ enum DungeonInteractionClearance {
         }
     }
 
-    /**
-     * Blocks a player interacts with: containers and crafting stations, doors, and the redstone and
-     * mechanisms of puzzle rooms. A cell in front of one of these must stay open, or the block
-     * cannot be used.
-     */
-    static boolean interactive(final @NotNull BlockState state) {
+    public static boolean interactive(final @NotNull BlockState state) {
         final Block block = state.getBlock();
         return block instanceof ChestBlock
                 || block instanceof BarrelBlock

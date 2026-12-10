@@ -15,11 +15,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/**
- * Holds soulbound items back from the death drop; they stay in the dead player's inventory until
- * respawn. Only where {@link DungeonSwitches#globalMechanics} allows it in the level the player
- * died in.
- */
 @Mixin(Inventory.class)
 public class InventoryMixin {
     @Shadow @Final public @NotNull Player player;

@@ -21,14 +21,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 
-/**
- * Which GameTests a run starts and how many run side by side (docs/DEVELOPMENT.md, "Test tiers").
- *
- * <p>{@code -Dprocedural_dungeon.gametest.tier=full} (the default) runs every test, {@code gate}
- * only the tests listed in {@value #GATE_LIST}; a listed id that is not registered fails the run,
- * so a renamed test cannot drop out of the gate unnoticed. {@code
- * -Dprocedural_dungeon.gametest.batch_size} is the most tests one batch runs at once.
- */
 public enum GameTestBatching {
     ;
 
@@ -49,8 +41,6 @@ public enum GameTestBatching {
                         1,
                         Integer.getInteger(
                                 "procedural_dungeon.gametest.batch_size", Integer.MAX_VALUE));
-        // Vanilla has already cut each environment's tests into batches of 50; join them again
-        // before cutting.
         final Map<BatchKey, List<GameTestInfo>> tests = new LinkedHashMap<>();
         for (final GameTestBatch batch : batches) {
             for (final GameTestInfo test : batch.gameTestInfos()) {

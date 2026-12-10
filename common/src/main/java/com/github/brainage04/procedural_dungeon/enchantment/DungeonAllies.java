@@ -6,17 +6,7 @@ import net.minecraft.world.entity.player.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-/**
- * Who a dungeon enchantment's area effects leave alone: the wielder, anyone the wielder is allied
- * with (scoreboard teammates, tamed pets), and players the wielder cannot harm (a shared team
- * without friendly fire, or PvP disabled).
- */
 public final class DungeonAllies {
-    /**
-     * The wielder of the enchantment explosion currently detonating. Explosions resolve
-     * synchronously, so a thread-local set around the effect is visible to {@code ServerExplosion}
-     * while it picks its victims.
-     */
     private static final @NotNull ThreadLocal<LivingEntity> BLAST_OWNER = new ThreadLocal<>();
 
     private DungeonAllies() {}

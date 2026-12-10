@@ -41,22 +41,14 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import org.jetbrains.annotations.NotNull;
 
-/**
- * Boss-room rewards found nowhere else: named, unbreakable relics whose enchantments exceed vanilla
- * maximums and whose attribute bonuses stack on top of the base item's own. Everything is vanilla
- * item components, so vanilla clients render them. Attribute bonuses are appended to the base
- * item's own modifiers when the loot rolls.
- */
 public enum DungeonRelics {
     ;
 
-    /** The line every Victor's Feast starts its lore with. */
     private static final @NotNull String FEAST_LORE = "Eaten only by those who beat the dungeon.";
 
     private static final int FEAST_BASE_BUFF_SECONDS = 30;
     private static final int FEAST_BUFF_SECONDS_PER_TIER = 15;
 
-    /** How many seconds a Victor's Feast's Regeneration lasts, whatever the tier. */
     private static final int FEAST_REGENERATION_SECONDS = 10;
 
     private static final int FEAST_NUTRITION = 10;
@@ -64,37 +56,18 @@ public enum DungeonRelics {
     private static final @NotNull List<String> ROMAN_NUMERALS =
             List.of("I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X");
 
-    /**
-     * Tiers past the built tiers for each step of relic strength: a relic grows at half slope past
-     * them (DESIGN.md 3.1, {@code t = 5 + floor((tier - 5) / 2)}).
-     */
     public static final int DEEP_TIERS_PER_RELIC_STRENGTH = 2;
 
-    /**
-     * The strength a relic of a {@code tier} dungeon is made at: the tier itself up to {@link
-     * ProceduralDungeonApi#MAX_BUILT_TIER}, then one more every {@link
-     * #DEEP_TIERS_PER_RELIC_STRENGTH} tiers past it, with no top.
-     */
     public static int relicStrength(final int tier) {
         final int built = ProceduralDungeonApi.MAX_BUILT_TIER;
         return tier <= built ? tier : built + (tier - built) / DEEP_TIERS_PER_RELIC_STRENGTH;
     }
 
-    /**
-     * Every relic a boss chest of {@code tier} can hold, one of which is picked per chest. Their
-     * base material is the dungeon tier's own equipment and their bonuses grow with the tier. Each
-     * relic also rolls one random affix from its pool; every relic is equally likely whatever the
-     * size of its pool.
-     */
     public static @NotNull List<Reward> bossRelics(
             final @NotNull EnumDungeonTier tier, final @NotNull HolderLookup.Provider registries) {
         return bossRelics(tier, tier.tier, registries);
     }
 
-    /**
-     * As above, for a dungeon of {@code dungeonTier} whose relics are made of {@code tier}'s
-     * equipment at {@link #relicStrength}.
-     */
     private static @NotNull List<Reward> bossRelics(
             final @NotNull EnumDungeonTier tier,
             final int dungeonTier,
@@ -242,16 +215,10 @@ public enum DungeonRelics {
         return List.copyOf(weighted);
     }
 
-    /**
-     * A guaranteed boss-room food: a golden carrot that feeds like a feast and grants combat buffs
-     * that scale with tier. Its lore names the tier and repeats how long every buff lasts, read
-     * from the consumable's own effects, so a feast from a deeper dungeon shows its longer buffs.
-     */
     public static @NotNull Reward victorsFeast(final @NotNull EnumDungeonTier tier) {
         return victorsFeast(tier.tier);
     }
 
-    /** As above, for a dungeon of {@code tier}, which may be past the built tiers. */
     public static @NotNull Reward victorsFeast(final int tier) {
         final int seconds = FEAST_BASE_BUFF_SECONDS + FEAST_BUFF_SECONDS_PER_TIER * tier;
         final List<MobEffectInstance> effects =
@@ -292,12 +259,6 @@ public enum DungeonRelics {
         return new Reward(Items.GOLDEN_CARROT, components);
     }
 
-    /**
-     * {@code stack}, rolled from the deepest built tier's boss table, remade for a dungeon of
-     * {@code tier} ({@link DeepBossTables}): a relic gets that tier's {@link #relicStrength} and
-     * lore with the affix it rolled, a Victor's Feast that tier's buffs. Anything else, a
-     * Phylactery included, is returned as it is.
-     */
     public static @NotNull ItemStack deepen(
             final @NotNull ItemStack stack,
             final int tier,
@@ -334,7 +295,6 @@ public enum DungeonRelics {
                                     .filter(entry -> !relicBonus(entry.modifier().id()))
                                     .toList());
             for (final Reward.AttributeBonus bonus : relic.bonuses()) {
-                // As the boss table's set_attributes function adds it: its amount is a float.
                 remade =
                         remade.withModifierAdded(
                                 bonus.attribute(),
@@ -348,7 +308,6 @@ public enum DungeonRelics {
         return stack;
     }
 
-    /** Whether {@code stack} is a Victor's Feast, by the first line of its lore. */
     private static boolean feast(final @NotNull ItemStack stack) {
         if (!stack.is(Items.GOLDEN_CARROT)) {
             return false;
@@ -358,16 +317,11 @@ public enum DungeonRelics {
         return !lines.isEmpty() && lines.getFirst().getString().equals(FEAST_LORE);
     }
 
-    /** Whether {@code id} names one of a relic's own bonuses. */
     private static boolean relicBonus(final @NotNull Identifier id) {
         return id.getNamespace().equals(ProceduralDungeon.MOD_ID)
                 && id.getPath().startsWith("relic/");
     }
 
-    /**
-     * One lore line per run of adjacent effects that share an amplifier and a duration, naming each
-     * effect and how long it lasts, e.g. {@code Strength I, Resistance I: 1:15}.
-     */
     private static @NotNull List<Component> feastEffectLines(
             final @NotNull List<MobEffectInstance> effects) {
         final List<Component> lines = new ArrayList<>();
@@ -386,11 +340,6 @@ public enum DungeonRelics {
         return lines;
     }
 
-    /**
-     * An effect's name as its id spells it, e.g. {@code fire_resistance} is Fire Resistance. Read
-     * from the id rather than the translation, which datagen cannot resolve, so the lore keeps its
-     * words whatever language the pack is generated in.
-     */
     private static @NotNull String effectName(final @NotNull MobEffectInstance effect) {
         final String path = effect.getEffect().unwrapKey().orElseThrow().identifier().getPath();
         final StringBuilder name = new StringBuilder();
@@ -403,7 +352,6 @@ public enum DungeonRelics {
         return name.toString();
     }
 
-    /** Ticks as a {@code m:ss} clock, the way a tooltip states an effect's time. */
     private static @NotNull String clock(final int ticks) {
         final int seconds = ticks / SharedConstants.TICKS_PER_SECOND;
         return "%d:%02d"
@@ -412,7 +360,6 @@ public enum DungeonRelics {
                         seconds % TimeUtil.SECONDS_PER_MINUTE);
     }
 
-    /** An amplifier as the numeral a tooltip shows: 1 is I, 2 is II, and so on. */
     private static @NotNull String roman(final int number) {
         return number >= 1 && number <= ROMAN_NUMERALS.size()
                 ? ROMAN_NUMERALS.get(number - 1)
@@ -428,9 +375,6 @@ public enum DungeonRelics {
         return new Reward(Items.HEART_OF_THE_SEA, components);
     }
 
-    /**
-     * One variant of the relic per affix in {@code affixes} that does not repeat a signature bonus.
-     */
     private static @NotNull List<Reward> relic(
             final @NotNull String id,
             final @NotNull String name,
@@ -539,7 +483,6 @@ public enum DungeonRelics {
         }
     }
 
-    /** A random relic bonus worth {@code flat + perTier * tier}. */
     private record Affix(
             @NotNull Holder<Attribute> attribute,
             double flat,

@@ -11,11 +11,6 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 
-/**
- * A deep mob chases faster and swings sooner. Its attack speed attribute cannot do it: only a
- * player reads {@code ATTACK_SPEED}, and a goal mob swings every 20 ticks from this goal's own
- * {@code adjustedTickDelay(20)} (MeleeAttackGoal.java:136, :151).
- */
 @Mixin(MeleeAttackGoal.class)
 public abstract class MeleeAttackGoalMixin {
     @Shadow @Final protected @NotNull PathfinderMob mob;

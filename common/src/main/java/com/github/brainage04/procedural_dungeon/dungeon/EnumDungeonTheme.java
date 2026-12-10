@@ -46,33 +46,12 @@ public enum EnumDungeonTheme implements StringRepresentable {
     public @NotNull String id;
     public @NotNull ResourceKey<Level> dimension;
 
-    /**
-     * The biomes (ids, or {@code #tags}) a natural dungeon of this theme may start in. Datagen
-     * writes them as the theme's biome tag, which its structures name, so a desert tomb only spawns
-     * in dry biomes and a soul sand valley dungeon only in a soul sand valley.
-     */
     public @NotNull List<String> biomes;
 
-    /**
-     * The heightmap a natural dungeon's entrance stands on: the world surface, or for a sunken
-     * theme the ocean floor, so an ocean ruin lies on the sea bed instead of on a mound of dirt
-     * that the burying raises out of the water.
-     */
     public @NotNull String startHeightmap;
 
-    /**
-     * An unfinished theme: {@link
-     * com.github.brainage04.procedural_dungeon.api.ProceduralDungeonApi#themes()} leaves it out, so
-     * no caller's rotation offers it, and datagen gives it no structure set, so it never generates
-     * naturally. {@code /generatedungeon} and a request that names it still build it.
-     */
     public boolean hidden;
 
-    /**
-     * Whether the theme's pieces are flooded: every air cell becomes water, with a pocket of air
-     * under each room's ceiling ({@link
-     * com.github.brainage04.procedural_dungeon.worldgen.processor.FloodProcessor}).
-     */
     public boolean flooded;
 
     public @NotNull List<ProcessorRuleSpec> processorRules;
@@ -106,10 +85,6 @@ public enum EnumDungeonTheme implements StringRepresentable {
                     "weaponsmith");
     private static final @NotNull List<ProcessorRuleSpec> bookshelfRules;
 
-    /**
-     * Mineral decoration rules per dimension: Nether and End themes must not turn their ores into
-     * deepslate.
-     */
     private static final @NotNull Map<String, List<ProcessorRuleSpec>> mineralRulesByDimension;
 
     private static final @NotNull List<ProcessorRuleSpec> airRules;
@@ -170,21 +145,12 @@ public enum EnumDungeonTheme implements StringRepresentable {
         return bookshelfRules;
     }
 
-    /**
-     * The mineral decoration rules of this theme's dimension, so every ore stays the block of its
-     * own rock.
-     */
     public @NotNull List<ProcessorRuleSpec> mineralRules() {
         final List<ProcessorRuleSpec> rules =
                 mineralRulesByDimension.get(this.dimension.identifier().getPath());
         return rules != null ? rules : mineralRulesByDimension.getOrDefault("overworld", List.of());
     }
 
-    /**
-     * The stone-brick frames of progression and puzzle rooms, carved from this theme's own rock.
-     * Applied before the age pass, so no grey stone brick or its cracked, mossy, or stair forms
-     * survive in a theme of another colour.
-     */
     public @NotNull List<ProcessorRuleSpec> frameRules() {
         final String rock = this.shapeReplacements.fallback();
         return List.of(
@@ -193,12 +159,6 @@ public enum EnumDungeonTheme implements StringRepresentable {
                 new ProcessorRuleSpec("minecraft:deepslate_bricks", 1.0F, rock));
     }
 
-    /**
-     * The weathered surface blocks of the entrance ruins (mossy cobblestone, cracked bricks, the
-     * dirt, mud and gravel of their courtyards) in this theme's own materials, so a desert tomb's
-     * entrance is sand and sandstone rather than mud and moss. Empty for a theme whose biomes those
-     * blocks already suit.
-     */
     public @NotNull List<ProcessorRuleSpec> weatheringRules() {
         return this.weatheringRules;
     }
@@ -237,11 +197,6 @@ public enum EnumDungeonTheme implements StringRepresentable {
         return Component.literal(StringUtils.snakeCaseToHumanReadable(this.getSerializedName()));
     }
 
-    /**
-     * The theme segment of a dungeon variant id, whose path is {@code
-     * dungeon/<dimension>/<theme>/tier_<n>}: the segment before the tier. A puzzle room placed from
-     * that variant belongs to that theme, and its wrong-answer wave uses that theme's spawner mobs.
-     */
     public static @NotNull String variantTheme(final @NotNull Identifier variant) {
         final String[] parts = variant.getPath().split("/");
         if (parts.length < MIN_VARIANT_PATH_SEGMENTS) {
@@ -251,11 +206,6 @@ public enum EnumDungeonTheme implements StringRepresentable {
         return parts[parts.length - 2];
     }
 
-    /**
-     * The theme {@code name} names, as {@code /generatedungeon} accepts it: its id ({@code
-     * procedural_dungeon:sculk}), its serialized name ({@code sculk}) or its constant name, in any
-     * case.
-     */
     public static @NotNull Optional<EnumDungeonTheme> find(final @NotNull String name) {
         final Identifier id = Identifier.tryParse(name);
         final String path = id == null ? name : id.getPath();
@@ -404,7 +354,6 @@ public enum EnumDungeonTheme implements StringRepresentable {
                 .toList();
     }
 
-    /** A tier mob's first tier: from tier 2 (a tier-1 mob is a spawner mob) to the last tier. */
     private static int minTier(final @NotNull JsonObject spec) {
         final int tier = spec.get("min_tier").getAsInt();
         if (tier < 2 || tier > EnumDungeonTier.values().length) {
@@ -468,12 +417,6 @@ public enum EnumDungeonTheme implements StringRepresentable {
         }
     }
 
-    /**
-     * A mob a theme's spawners roll with {@code weight}. A non-null {@code rider} is a mob that
-     * spawns riding it, a non-null {@code equipment} is an equipment loot table the spawner dresses
-     * it from, and {@code anyLight} lets it spawn at any light level instead of by its vanilla
-     * spawn rules.
-     */
     public record WeightedEntitySpec(
             @NotNull String entity,
             int weight,
@@ -484,7 +427,6 @@ public enum EnumDungeonTheme implements StringRepresentable {
             this(entity, weight, null, null, false);
         }
 
-        /** Whether {@code other} spawns the same thing, whatever its weight. */
         public boolean sameMob(final @NotNull WeightedEntitySpec other) {
             return this.entity.equals(other.entity)
                     && Objects.equals(this.rider, other.rider)
@@ -498,7 +440,6 @@ public enum EnumDungeonTheme implements StringRepresentable {
         }
     }
 
-    /** A mob a theme's spawners roll from {@code minTier} on. */
     public record TieredEntitySpec(@NotNull WeightedEntitySpec mob, int minTier) {
         public @NotNull String entity() {
             return this.mob.entity();

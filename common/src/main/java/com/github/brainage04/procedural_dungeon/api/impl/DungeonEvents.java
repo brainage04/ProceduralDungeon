@@ -11,14 +11,9 @@ import net.minecraft.world.entity.player.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-/**
- * Hooks the lock, puzzle and guardian code calls on the server thread. Each finds the API build
- * that contains the position and tells the listeners; positions outside API builds do nothing.
- */
 public enum DungeonEvents {
     ;
 
-    /** Applies the build's guardian health scale, then reports the spawn. */
     public static void guardianSpawned(
             final @NotNull ServerLevel level, final @NotNull Mob guardian, final boolean boss) {
         ApiDungeons.at(level, guardian.blockPosition())
@@ -70,7 +65,6 @@ public enum DungeonEvents {
                                         listener -> listener.puzzleSolved(dungeon, chest)));
     }
 
-    /** {@code pos} is where the key was lost, which finds the dungeon it belonged to. */
     public static void keyDestroyed(
             final @NotNull ServerLevel level,
             final @NotNull BlockPos pos,

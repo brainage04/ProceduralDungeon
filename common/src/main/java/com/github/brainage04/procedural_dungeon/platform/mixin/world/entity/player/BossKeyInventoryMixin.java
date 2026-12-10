@@ -18,7 +18,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** {@code /clear} deletes items from a player's inventory; a Boss Key it deletes is destroyed. */
 @Mixin(Inventory.class)
 public class BossKeyInventoryMixin {
     @Shadow @Final public @NotNull Player player;
@@ -32,7 +31,6 @@ public class BossKeyInventoryMixin {
             final int maxCount,
             final @NotNull Container craftSlots,
             final @NotNull CallbackInfoReturnable<Integer> cir) {
-        // /clear without a count only counts.
         this.procedural_dungeon$keysBeforeClear =
                 !countingOnly && this.player.level() instanceof ServerLevel
                         ? DungeonBossKeys.boundIds((Inventory) (Object) this)

@@ -27,11 +27,6 @@ import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-/**
- * Builds plans as retained jobs of {@link StagedDungeonGenerationManager} and turns that manager's
- * job events, and the lock and guardian hooks in {@link DungeonEvents}, into {@link
- * IDungeonListener} calls for API builds.
- */
 public final class ApiDungeons {
     private static final @NotNull List<IDungeonListener> LISTENERS = new CopyOnWriteArrayList<>();
     private static final @NotNull String TAG_PREFIX = ProceduralDungeon.MOD_ID + ".";
@@ -90,13 +85,6 @@ public final class ApiDungeons {
                 .map(view -> new ApiDungeonHandle(level, id));
     }
 
-    /**
-     * Drops every job, placement marker, lock record and Procedural Dungeon entity inside {@code
-     * box}: the guardians, the puzzle frames and every mob a dungeon spawner made, since each
-     * carries a {@code procedural_dungeon.} tag. Any entity carrying such a tag goes, including one
-     * a player or another mod tagged by hand. Blocks stay. Entities are only found in loaded
-     * chunks.
-     */
     public static void forget(final @NotNull ServerLevel level, final @NotNull BoundingBox box) {
         requireServerThread(level);
         StagedDungeonGenerationManager.forget(level, box);
@@ -147,7 +135,6 @@ public final class ApiDungeons {
         }
     }
 
-    /** The API build whose bounds hold {@code pos}, for the lock and guardian events. */
     static @NotNull Optional<IDungeonHandle> at(
             final @NotNull ServerLevel level, final @NotNull BlockPos pos) {
         for (final JobView view : StagedDungeonGenerationManager.jobs(level)) {

@@ -12,11 +12,6 @@ import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 import org.jetbrains.annotations.NotNull;
 
-/**
- * The box of one staged dungeon piece, kept in the structure start so terrain adaptation shapes the
- * ground around every room instead of one box around the whole layout. It places nothing; the
- * staged generation job builds the piece.
- */
 public final class StagedDungeonBoundsPiece extends StructurePiece {
     public StagedDungeonBoundsPiece(final @NotNull BoundingBox boundingBox) {
         super(ModStructureTypes.stagedDungeonBounds, 0, boundingBox);

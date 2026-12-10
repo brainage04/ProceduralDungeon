@@ -78,8 +78,6 @@ public final class StagedDungeonMarkerPiece extends StructurePiece {
             final @NotNull BoundingBox box,
             final @NotNull ChunkPos chunkPos,
             final @NotNull BlockPos pivot) {
-        // Features are decorated on worker threads, but the staged job queue belongs to the server
-        // thread.
         final ServerLevel level = world.getLevel();
         level.getServer()
                 .execute(

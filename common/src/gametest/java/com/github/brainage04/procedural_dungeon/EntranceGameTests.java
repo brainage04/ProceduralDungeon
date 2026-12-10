@@ -22,7 +22,6 @@ import net.minecraft.world.level.levelgen.structure.pools.StructurePoolElement;
 import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 import org.jetbrains.annotations.NotNull;
 
-/** Surface entrances, the pieces natural dungeons and surface-entrance builds start from. */
 public enum EntranceGameTests {
     ;
 
@@ -33,12 +32,6 @@ public enum EntranceGameTests {
                         EntranceGameTests::fallingBlocksRestOnTheEntrance));
     }
 
-    /**
-     * Every gravel, sand or other falling block a tier 1 entrance of every theme places stands on a
-     * block: one over the shaft's air falls into the shaft as soon as anything updates it, and on a
-     * live level at once. The world round each entrance is stone, so only the entrance's own air
-     * can be under a falling block.
-     */
     public static void fallingBlocksRestOnTheEntrance(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final List<String> faults = new ArrayList<>();

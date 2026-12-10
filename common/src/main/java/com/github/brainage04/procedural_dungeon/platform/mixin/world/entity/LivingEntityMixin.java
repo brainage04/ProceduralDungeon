@@ -25,11 +25,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(LivingEntity.class)
 public class LivingEntityMixin {
-    /**
-     * A mob of a tier past the built tiers hits harder, with its own blows and its projectiles
-     * alike: vanilla's arrow damage does not read the shooter's attack damage attribute
-     * (AbstractArrow.java:716-717), so the scale applies to the hit itself.
-     */
+    // Vanilla arrows skip ATTACK_DAMAGE (AbstractArrow.java:716-717), so scale on hit.
     @ModifyVariable(
             method =
                     "hurtServer(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;F)Z",
@@ -42,11 +38,6 @@ public class LivingEntityMixin {
         return DungeonMobEffects.scaledDamage(source, damage);
     }
 
-    /**
-     * A deep mob's armour counts as much as it asked for, past vanilla's 30-point attribute and
-     * 20-point reduction ({@link DungeonMobEffects#damageAfterArmour}). Vanilla only reaches this
-     * call for a hit armour reduces (LivingEntity.java:1907-1910).
-     */
     @WrapOperation(
             method = "getDamageAfterArmorAbsorb(Lnet/minecraft/world/damagesource/DamageSource;F)F",
             at =
@@ -67,13 +58,7 @@ public class LivingEntityMixin {
         return original.call(victim, damage, source, armour, toughness);
     }
 
-    /**
-     * A guardian or deep mob whose scaling asked for more health than vanilla's attribute holds
-     * loses health in proportion ({@link DungeonMobEffects#damageTakenScale}). The scale applies to
-     * the health actuallyHurt takes once armour, enchantments and absorption have had their share,
-     * at its one setHealth call, which vanilla (LivingEntity.java:1973) and NeoForge 26.3.0.99's
-     * patch of the method both keep.
-     */
+    // Both vanilla (LivingEntity.java:1973) and NeoForge 26.3.0.99 keep this setHealth call.
     @ModifyArg(
             method =
                     "actuallyHurt(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;F)V",
@@ -94,7 +79,7 @@ public class LivingEntityMixin {
         return before - (before - health) * scale;
     }
 
-    // After NeoForge's cancellable death event, so cancelled deaths trigger nothing.
+    // Runs after NeoForge's cancellable death event so cancelled deaths trigger nothing.
     @Inject(
             method = "die",
             at =
@@ -125,10 +110,6 @@ public class LivingEntityMixin {
         }
     }
 
-    /**
-     * Reports every hit a guardian survives, so it can answer a party that keeps outside its own
-     * reach. The hit is read once it has landed, so a refused or absorbed hit counts for nothing.
-     */
     @Inject(
             method =
                     "hurtServer(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;F)Z",
@@ -147,11 +128,6 @@ public class LivingEntityMixin {
         }
     }
 
-    /**
-     * A wrong-answer wave mob is a cost, not a reward: it drops no loot and awards no experience,
-     * so a party cannot farm a submit button. Cancelling this method also cancels the experience
-     * orb it would award.
-     */
     @Inject(method = "dropAllDeathLoot", at = @At("HEAD"), cancellable = true)
     private void dropAllDeathLoot$noWaveLoot(
             final @NotNull ServerLevel level,

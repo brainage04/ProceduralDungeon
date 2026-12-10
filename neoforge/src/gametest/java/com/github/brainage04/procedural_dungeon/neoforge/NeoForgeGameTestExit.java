@@ -7,10 +7,6 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import org.jetbrains.annotations.NotNull;
 
-/**
- * Ends a finished GameTest run before the server saves its world ({@link GameTestExit}). NeoForge
- * posts {@code ServerStoppingEvent} when the server loop ends, before {@code stopServer}.
- */
 @EventBusSubscriber(modid = ProceduralDungeon.MOD_ID)
 public enum NeoForgeGameTestExit {
     ;

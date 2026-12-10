@@ -10,7 +10,6 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.registries.RegisterEvent;
 import org.jetbrains.annotations.NotNull;
 
-/** NeoForge registration of {@link StagedJobGameTests}; the test instances are data files. */
 @EventBusSubscriber(modid = ProceduralDungeon.MOD_ID)
 public enum NeoForgeStagedJobGameTests {
     ;

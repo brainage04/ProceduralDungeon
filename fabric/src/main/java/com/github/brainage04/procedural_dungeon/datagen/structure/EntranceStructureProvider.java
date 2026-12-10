@@ -147,12 +147,6 @@ public final class EntranceStructureProvider implements DataProvider {
     private static final int EDGE_COARSE_DIRT_PERIOD = 3;
     private static final int STONE_PALETTE_MODULUS = 5;
 
-    /**
-     * Surface blocks that may fall into the shaft they roof: gravel itself, and coarse and rooted
-     * dirt, which the desert tomb, frozen and ocean ruin themes weather into sand or gravel
-     * (themes.json). Over the shaft they become mud, which every theme weathers into a block that
-     * stays put.
-     */
     private static final @NotNull Set<String> FALLING_ROOF_BLOCKS =
             Set.of("minecraft:gravel", "minecraft:coarse_dirt", "minecraft:rooted_dirt");
 
@@ -583,11 +577,6 @@ public final class EntranceStructureProvider implements DataProvider {
                 "aligned");
     }
 
-    /**
-     * Connects the bottom of the shaft to the ceiling of the start room below it and fills the
-     * shaft centre with a scaffolding column, which continues down through the start room's ceiling
-     * hole to its floor.
-     */
     private static void shaftAccess(
             final @NotNull StructureBuilder builder, final int center, final int surfaceY) {
         builder.jigsaw(
@@ -656,7 +645,6 @@ public final class EntranceStructureProvider implements DataProvider {
                         2 + tier.tier / 2);
     }
 
-    /** The surface layer, centred on the shaft it roofs. */
     private static void buildBrokenSurface(
             final @NotNull StructureBuilder builder,
             final int minX,

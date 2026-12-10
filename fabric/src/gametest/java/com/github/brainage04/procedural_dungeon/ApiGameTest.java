@@ -4,17 +4,7 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import org.jetbrains.annotations.NotNull;
 
-/**
- * Fabric registration of {@link ApiGameTests}. Each test runs in its own environment, so its build
- * never waits behind other tests' jobs for one of the active-job slots.
- */
 public final class ApiGameTest {
-    /**
-     * The plan completes on the shared background executor, where chunk generation can delay it by
-     * seconds, and the GameTest runner advances ticks as fast as it can, so a tick is not a fixed
-     * span of time. The bound is therefore deliberately large: it is a hang guard, and the latency
-     * this test pins is the call's own 5 ms, asserted inside the test.
-     */
     @GameTest(
             maxTicks = 2_000_000,
             environment = "procedural_dungeon:api_plans_compile_off_thread_from_the_request_alone")

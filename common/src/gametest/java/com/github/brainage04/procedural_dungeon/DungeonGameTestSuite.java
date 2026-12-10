@@ -1,5 +1,11 @@
 package com.github.brainage04.procedural_dungeon;
 
+import static com.github.brainage04.procedural_dungeon.DungeonGameTestUtil.anvil;
+import static com.github.brainage04.procedural_dungeon.DungeonGameTestUtil.chestLoot;
+import static com.github.brainage04.procedural_dungeon.DungeonGameTestUtil.enchanted;
+import static com.github.brainage04.procedural_dungeon.DungeonGameTestUtil.forceChunks;
+import static com.github.brainage04.procedural_dungeon.DungeonGameTestUtil.pieces;
+
 import com.github.brainage04.procedural_dungeon.api.ProceduralDungeonApi;
 import com.github.brainage04.procedural_dungeon.command.GenerateDungeonCommand;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonElites;
@@ -104,8 +110,6 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Blaze;
 import net.minecraft.world.entity.monster.illager.Pillager;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.arrow.Arrow;
-import net.minecraft.world.inventory.AnvilMenu;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.GrindstoneMenu;
@@ -185,7 +189,6 @@ public final class DungeonGameTestSuite {
                     new BlockPos(1024, 40, -2048),
                     new BlockPos(-4096, 90, 3072));
 
-    /** Vanilla's id for a zombie leader's health bonus ({@code Zombie.handleAttributes}). */
     private static final @NotNull Identifier LEADER_ZOMBIE_BONUS =
             Identifier.withDefaultNamespace("leader_zombie_bonus");
 
@@ -417,11 +420,6 @@ public final class DungeonGameTestSuite {
         helper.succeed();
     }
 
-    /**
-     * The boss room and its key are guaranteed: every compiled layout has one boss room behind a
-     * boss-key door and one vault whose chest holds the boss key, and every locked miniboss door
-     * has a chest planned for its key.
-     */
     public static void everyLayoutHasABossRoomAndABossKeyVault(
             final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
@@ -746,10 +744,6 @@ public final class DungeonGameTestSuite {
                                 1,
                                 origin)
                         .orElseThrow();
-        // GameTest servers advance ticks without waiting for real time. Keep disk/worldgen I/O out
-        // of this
-        // tick-hook test, or its tick deadline can expire before asynchronous chunk loading gets
-        // CPU time.
         final BoundingBox bounds = expected.boundingBox();
         for (int x = bounds.minX() >> 4; x <= bounds.maxX() >> 4; x++) {
             for (int z = bounds.minZ() >> 4; z <= bounds.maxZ() >> 4; z++) {
@@ -776,16 +770,9 @@ public final class DungeonGameTestSuite {
         } catch (CommandSyntaxException exception) {
             throw new AssertionError("The documented generation command must execute", exception);
         }
-        // The layout compiles on a worldgen worker and is queued on a later tick, so the command
-        // does not stall its
-        // tick; api_plans_compile_off_thread_from_the_request_alone times that shared compile path.
         helper.assertTrue(
                 StagedDungeonGenerationManager.status(level).pendingPieces() == pendingBefore,
                 "Generation must not compile and queue the dungeon inside the command's tick");
-        // Other tests' jobs may share the level, so follow only this command's job: it is done once
-        // its doors stand
-        // and no job with its bounds is left (the job is queued, and may finish, between two
-        // checks).
         helper.succeedWhen(
                 () -> {
                     helper.assertTrue(
@@ -925,8 +912,6 @@ public final class DungeonGameTestSuite {
                                                         .getPath()
                                                         .startsWith("boss_room/")),
                 "The boss room must hold two boss loot chests: " + bossLoot);
-        // The vault is rolled from its tiered loot when placed, so its Boss Key can carry the
-        // door's key id.
         final BlockPos vaultChest =
                 BlockPos.of(
                         layout.lockPlan().keySources().stream()
@@ -969,17 +954,8 @@ public final class DungeonGameTestSuite {
         helper.succeed();
     }
 
-    /**
-     * A guardian backed into its room's corner is not a risk-free kill. A party member holds just
-     * outside the guardian's own melee reach, as the owner did on floors 4 and 5, and the guardian
-     * must answer with a hit of its own rather than stand there until it dies. The fight records
-     * the damage the guardian takes, the damage the player takes, the closest the guardian ever got
-     * and the tick it first landed a hit, so a regression reports its own numbers.
-     */
     public static void corneredGuardianCanStillHitBack(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
-        // A GameTest server's simulation distance is 0, which ticks only the chunks a player stands
-        // in; a real server ticks 10, so the whole room and its guardian keep running.
         level.getChunkSource().setSimulationDistance(10);
         final EnumDungeonTier tier = EnumDungeonTier.TIER_1;
         final BlockPos origin = helper.absolutePos(BlockPos.ZERO).offset(3072, 0, 3072);
@@ -995,14 +971,6 @@ public final class DungeonGameTestSuite {
         helper.runAfterDelay(1, () -> startFight(helper, bossRoom.boundingBox(), 20, false));
     }
 
-    /**
-     * Fills the ground under a room with the theme's rock, as a dungeon buried in the world has:
-     * the theme's decay processor drops {@code rotChance} of a template's cells and keeps the
-     * world's own block in each rotted one ({@code FusedDungeonProcessor.processBlock}: a rotted
-     * cell of a buried dungeon keeps its rock). A room pasted into the test level's open air keeps
-     * air instead, which leaves holes in its floor for a mob to fall through and out of a melee a
-     * test measures.
-     */
     private static void layTheRoomFloor(
             final @NotNull ServerLevel level, final @NotNull BoundingBox box) {
         final BlockState rock = Blocks.COBBLESTONE.defaultBlockState();
@@ -1017,12 +985,6 @@ public final class DungeonGameTestSuite {
         }
     }
 
-    /**
-     * Fails when the room's walking level has a cell with air under it. The guardian's melee reach
-     * is a horizontal expansion of its own box ({@code Mob.isWithinMeleeAttackRange}), so a mob
-     * that drops one block below its target is out of reach for good: such a hole fails the fight
-     * this test measures, not the fight a party picks.
-     */
     private static void assertRoomFloorIsSolid(
             final @NotNull GameTestHelper helper,
             final @NotNull ServerLevel level,
@@ -1051,11 +1013,6 @@ public final class DungeonGameTestSuite {
                         + first);
     }
 
-    /**
-     * A guardian cannot be hit for ever from a distance it cannot cover: the boss answers repeated
-     * hits from outside its reach with a soul shockwave, which reaches 5 blocks, so a party that
-     * holds 2.8 blocks from it still takes damage.
-     */
     public static void bossShockwaveAnswersHitsFromOutOfReach(
             final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
@@ -1074,10 +1031,6 @@ public final class DungeonGameTestSuite {
         helper.runAfterDelay(1, () -> startFight(helper, bossRoom.boundingBox(), 20, true));
     }
 
-    /**
-     * A guardian down to half its health enrages: it moves faster and hits harder, so a fight that
-     * drags on gets more dangerous instead of staying a slow, safe grind.
-     */
     public static void enragedGuardianGainsSpeedAndDamage(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         level.getChunkSource().setSimulationDistance(10);
@@ -1093,7 +1046,6 @@ public final class DungeonGameTestSuite {
         helper.runAfterDelay(1, () -> enrageFight(helper, bossRoom.boundingBox(), 20));
     }
 
-    /** Waits for the placed boss room's guardian, then takes it to half health and hits it once. */
     private static void enrageFight(
             final @NotNull GameTestHelper helper,
             final @NotNull BoundingBox room,
@@ -1134,11 +1086,6 @@ public final class DungeonGameTestSuite {
         helper.succeed();
     }
 
-    /**
-     * Every theme spawns a wide enough pool that a floor is not one mob repeated, and the owner's
-     * shulker rule holds: End City keeps the single shulker entry it has today, at its weight, and
-     * no other theme gains a shulker.
-     */
     public static void everyThemeSpawnsAWidePoolOfMobs(final @NotNull GameTestHelper helper) {
         for (final EnumDungeonTheme theme : EnumDungeonTheme.values()) {
             final List<EnumDungeonTheme.WeightedEntitySpec> pool = theme.profile.spawnerMobs();
@@ -1163,8 +1110,6 @@ public final class DungeonGameTestSuite {
                         "%s must not spawn shulkers, found %s"
                                 .formatted(theme.getSerializedName(), describeSpawnerPool(pool)));
             }
-            // The tiers add a veteran and a heavyweight: neither may be a shulker, so the count
-            // stays what the theme's own pool says at every floor.
             for (final EnumDungeonTier tier : EnumDungeonTier.values()) {
                 final List<EnumDungeonTheme.WeightedEntitySpec> tiered =
                         DungeonMobTiers.pool(theme, tier.tier);
@@ -1186,18 +1131,11 @@ public final class DungeonGameTestSuite {
         helper.succeed();
     }
 
-    /** A spawner pool as {@code [minecraft:zombiex4, ...]}, for a failure message. */
     private static @NotNull String describeSpawnerPool(
             final @NotNull List<EnumDungeonTheme.WeightedEntitySpec> pool) {
         return pool.stream().map(mob -> mob.entity() + "x" + mob.weight()).toList().toString();
     }
 
-    /**
-     * A dungeon spawner rolls a wider pool the deeper the floor is: exactly the theme's own mobs
-     * and the tier mobs due by then at tiers 1 and 2, its veteran added from tier 3 and its
-     * heavyweight from tier 4, with the theme's own mobs never dropped, and the tier on every entry
-     * so the caps still read it.
-     */
     public static void dungeonSpawnersScaleTheirPoolWithTheTier(
             final @NotNull GameTestHelper helper) {
         final RandomSource random = RandomSource.create(4242L);
@@ -1290,7 +1228,6 @@ public final class DungeonGameTestSuite {
         helper.succeed();
     }
 
-    /** A mob type a theme's spawners gain from {@code tier} (A-1036), with its namespace. */
     private record NewMobType(@NotNull String theme, @NotNull String mob, int tier) {}
 
     private static final @NotNull List<NewMobType> NEW_MOB_TYPES =
@@ -1309,11 +1246,6 @@ public final class DungeonGameTestSuite {
                     new NewMobType("sculk", "minecraft:creaking", 4),
                     new NewMobType("end_city", "minecraft:phantom", 4));
 
-    /**
-     * A theme's new mob types join its spawners' pool at their own tier and never below it: a
-     * stronghold spawner rolls vindicators from tier 2 and evokers from tier 4, and a tier-1
-     * stronghold spawner rolls neither.
-     */
     public static void themesAddTheirNewMobTypesFromTheirTier(
             final @NotNull GameTestHelper helper) {
         final RandomSource random = RandomSource.create(1036L);
@@ -1355,11 +1287,6 @@ public final class DungeonGameTestSuite {
         helper.succeed();
     }
 
-    /**
-     * Every new mob type spawns from a spawner of its theme at its first tier, in the room the
-     * other spawner tests share: vanilla's spawner checks (light, block below, collision) let a
-     * vindicator, an evoker, a breeze, a hoglin, a zoglin, a creaking and a phantom spawn there.
-     */
     public static void newMobTypesSpawnFromTheirThemesSpawner(
             final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
@@ -1396,7 +1323,6 @@ public final class DungeonGameTestSuite {
                 });
     }
 
-    /** The summed weight of {@code mob} in {@code pool}. */
     private static int poolWeight(
             final @NotNull List<EnumDungeonTheme.WeightedEntitySpec> pool,
             final @NotNull String mob) {
@@ -1406,10 +1332,6 @@ public final class DungeonGameTestSuite {
                 .sum();
     }
 
-    /**
-     * A pool entry A-1036 added with a rider or with gear from an equipment loot table, with the
-     * theme that spawns it and its first tier; a null rider or equipment means none.
-     */
     private record SpecialMobType(
             @NotNull String theme,
             @NotNull String mob,
@@ -1439,11 +1361,6 @@ public final class DungeonGameTestSuite {
                             4),
                     new SpecialMobType("frozen", "minecraft:spider", "minecraft:stray", null, 4));
 
-    /**
-     * A mounted or armed entry joins its theme's spawner pool at its tier and never below it, and
-     * its entity tag stays one vanilla still finalizes: a skeleton horseman's tag holds the horse,
-     * its rider and the dungeon's markers, nothing else.
-     */
     public static void mountedAndArmedMobTypesJoinTheirPoolFromTheirTier(
             final @NotNull GameTestHelper helper) {
         final RandomSource random = RandomSource.create(1036L);
@@ -1474,11 +1391,6 @@ public final class DungeonGameTestSuite {
         helper.succeed();
     }
 
-    /**
-     * Each mounted or armed entry spawns from its theme's spawner at its first tier as it is meant
-     * to: the drowned holds a trident, and the rider sits on its mount, finalized by vanilla like
-     * the mount (a skeleton or stray rider holds its bow).
-     */
     public static void mountedAndArmedMobTypesSpawnWithTheirRiderAndGear(
             final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
@@ -1524,7 +1436,6 @@ public final class DungeonGameTestSuite {
                 });
     }
 
-    /** The spawn data of {@code row}'s entry among a spawner tag's potentials, or null. */
     private static @Nullable CompoundTag specialEntry(
             final @NotNull CompoundTag tag, final @NotNull SpecialMobType row) {
         final ListTag entries = tag.getListOrEmpty("SpawnPotentials");
@@ -1544,11 +1455,6 @@ public final class DungeonGameTestSuite {
         return null;
     }
 
-    /**
-     * Spawns {@code row}'s entry from its theme's own spawner at its first tier, with only that
-     * entry left in the pool and the delays and range shortened as {@link #spawnFromSpawner} does.
-     * A spawn that never happens throws an exception, for the reason given there.
-     */
     private static @NotNull Mob spawnSpecialFromSpawner(
             final @NotNull ServerLevel level,
             final @NotNull BlockPos pos,
@@ -1597,7 +1503,6 @@ public final class DungeonGameTestSuite {
         throw new IllegalStateException("The dungeon spawner never spawned " + row);
     }
 
-    /** Whether every spawn potential carries {@code tier} in its entity tag. */
     private static boolean spawnerPotentialsCarryTier(
             final @NotNull CompoundTag tag, final int tier) {
         final ListTag entries = tag.getListOrEmpty("SpawnPotentials");
@@ -1614,7 +1519,6 @@ public final class DungeonGameTestSuite {
         return true;
     }
 
-    /** A spawner tag's spawn potentials as {@code id -> weight}. */
     private static @NotNull Map<String, Integer> spawnerPotentials(final @NotNull CompoundTag tag) {
         final Map<String, Integer> potentials = new LinkedHashMap<>();
         final ListTag entries = tag.getListOrEmpty("SpawnPotentials");
@@ -1629,18 +1533,12 @@ public final class DungeonGameTestSuite {
         return potentials;
     }
 
-    /** The id a spawner tag spawns next. */
     private static @NotNull String spawnDataEntity(final @NotNull CompoundTag tag) {
         return tag.getCompoundOrEmpty("SpawnData")
                 .getCompoundOrEmpty("entity")
                 .getStringOr("id", "");
     }
 
-    /**
-     * A dungeon spawner's mobs carry the floor's tier on their body: the undead wear two more
-     * armour and move six percent faster on a top-tier floor than on the first, and about one
-     * skeleton in ten spawns on a tier-4 floor with Speed while none does on a tier-2 floor.
-     */
     public static void dungeonSpawnerMobsGainFamilyTraitsByTier(
             final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
@@ -1649,7 +1547,6 @@ public final class DungeonGameTestSuite {
         whenSpawnerTicks(helper, level, spawner, () -> familyTraits(helper, level, spawner));
     }
 
-    /** Measures the traits of mobs a spawner rolls at the first and the last tier. */
     private static void familyTraits(
             final @NotNull GameTestHelper helper,
             final @NotNull ServerLevel level,
@@ -1678,8 +1575,6 @@ public final class DungeonGameTestSuite {
                         + speedFirst
                         + ", tier 5 "
                         + speedTop);
-        // A mob read back from its saved data (a chunk reload) keeps the tier's mark. It has not
-        // ticked, so its worn gear has added nothing: only the base value and the mark are there.
         final Mob back = reloaded(level, spawnFromSpawner(level, spawner, "minecraft:zombie", 5));
         helper.assertTrue(
                 back.getAttributeValue(Attributes.ARMOR)
@@ -1722,11 +1617,6 @@ public final class DungeonGameTestSuite {
         helper.succeed();
     }
 
-    /**
-     * One spawner mob in twelve is an elite from tier 3: half again the health, two more armour, a
-     * name and one potion effect, and it pays out twice the experience and an extra roll of its
-     * theme's hallway loot. Below tier 3 there are none.
-     */
     public static void dungeonSpawnersRollElitesFromTheThirdTier(
             final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
@@ -1735,11 +1625,6 @@ public final class DungeonGameTestSuite {
         whenSpawnerTicks(helper, level, spawner, () -> eliteRolls(helper, level, spawner, player));
     }
 
-    /**
-     * The room the spawner tests share must let the tallest and widest dungeon mob spawn, or a test
-     * that needs one fails by chance: a spawner picks its position at random around itself, and in
-     * a room whose ceiling sits just above a wither skeleton's head most of the picks collide.
-     */
     public static void dungeonSpawnerRoomSpawnsTheTallestMobEveryTime(
             final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
@@ -1770,7 +1655,6 @@ public final class DungeonGameTestSuite {
                 });
     }
 
-    /** Counts the elites a tier-3 spawner rolls, then kills one and looks at what it left. */
     private static void eliteRolls(
             final @NotNull GameTestHelper helper,
             final @NotNull ServerLevel level,
@@ -1786,12 +1670,9 @@ public final class DungeonGameTestSuite {
             final Mob zombie = spawnFromSpawner(level, spawner, "minecraft:zombie", 3, theme);
             if (DungeonMobEffects.elite(zombie)) {
                 elites++;
-                // An elite before any plain mob has nothing to be compared with.
                 if (eliteProblem == null && plainSeen) {
                     eliteProblem = eliteProblem(zombie, plainHealth, plainArmour);
                     if (eliteProblem.isEmpty()) {
-                        // A mob read back from its data has not ticked yet, so its worn gear has
-                        // not added its armour: only the base value and the elite's own are there.
                         final Mob back = reloaded(level, zombie);
                         eliteProblem =
                                 eliteProblem(
@@ -1870,10 +1751,7 @@ public final class DungeonGameTestSuite {
                         + itemsAfter
                         + " item stacks");
 
-        // A spawner never runs out, so it pays its loot only for so many elites.
         DungeonElites.clear();
-        // The cap is three kills (docs/GAMEPLAY.md), written out here so that raising the constant
-        // is a decision this test notices.
         helper.assertTrue(
                 DungeonElites.LOOT_KILLS_PER_SPAWNER == 3,
                 "A spawner pays its elite loot for three kills, not "
@@ -1896,9 +1774,6 @@ public final class DungeonGameTestSuite {
                             + " item stacks");
         }
 
-        // Each spawner has its own three: a neighbour that never paid still pays, and stops at
-        // three as well, while the first spawner stays spent.
-        // (one block up, so that its mobs and loot stay inside this test's own room)
         final BlockPos neighbour = spawner.above();
         for (int kill = 1; kill <= 4; kill++) {
             final int stacks = itemsLeftByAKill(level, neighbour, player, theme);
@@ -1912,7 +1787,6 @@ public final class DungeonGameTestSuite {
                             + stacks
                             + " item stacks");
         }
-        // The second spawner's block fills the cell the first one spawns into: take it away.
         level.setBlock(neighbour, Blocks.AIR.defaultBlockState(), 3);
         final int spent = itemsLeftByAKill(level, spawner, player, theme);
         helper.assertTrue(
@@ -1921,8 +1795,6 @@ public final class DungeonGameTestSuite {
                         + spent
                         + " item stacks");
 
-        // A run that ended takes its budget with it: the next level to pay drops it, and only it.
-        // Another live level with a spent budget (a second run in progress) keeps its budget.
         DungeonElites.clear();
         final MinecraftServer server = level.getServer();
         ResourceKey<Level> other = null;
@@ -1953,7 +1825,6 @@ public final class DungeonGameTestSuite {
                 !DungeonElites.takeLootKill(server, other, 1L),
                 "A live level's spent budget must survive another level's sweep");
 
-        // A spawn that never happens fails its test; it must not end the server.
         Throwable spawnFailure = null;
         try {
             spawnFromSpawner(level, spawner, "minecraft:no_such_mob", 3, theme);
@@ -1966,7 +1837,6 @@ public final class DungeonGameTestSuite {
                 "A spawn that never happens must throw an exception the framework handles, not "
                         + spawnFailure.getClass().getSimpleName());
 
-        // The embedder chooses the table: BM rolls its own lean tables instead of the hallway's.
         DungeonElites.clear();
         final List<ResourceKey<LootTable>> proposed = new ArrayList<>();
         ProceduralDungeonApi.eliteLoot(
@@ -1996,11 +1866,6 @@ public final class DungeonGameTestSuite {
         helper.succeed();
     }
 
-    /**
-     * The item stacks the extra loot of a player's kill of one elite of {@code theme} from {@code
-     * spawner} leaves. The elite's own drops (a zombie's rotten flesh) are not counted: the kill is
-     * reported to {@link DungeonElites} directly, as the death hook does.
-     */
     private static int itemsLeftByAKill(
             final @NotNull ServerLevel level,
             final @NotNull BlockPos spawner,
@@ -2016,7 +1881,6 @@ public final class DungeonGameTestSuite {
         return level.getEntitiesOfClass(ItemEntity.class, spawnerArea(spawner)).size();
     }
 
-    /** {@code mob} as it comes back from a chunk save and load: a new entity read from its data. */
     static @NotNull Mob reloaded(final @NotNull ServerLevel level, final @NotNull Mob mob) {
         final TagValueOutput output =
                 TagValueOutput.createWithContext(
@@ -2034,30 +1898,14 @@ public final class DungeonGameTestSuite {
                         .orElseThrow();
     }
 
-    /**
-     * The health of a plain spawner mob of {@code mob}'s kind, to judge an elite against: its own
-     * base, never its max health. Vanilla gives a zombie a leader's bonus on a 5% roll scaled by
-     * the difficulty it is finalized at ({@code Zombie.handleAttributes}), which multiplies its
-     * MAX_HEALTH by one to four; a tier-3 dungeon spawner is finalized at a special multiplier of
-     * 0.5 ({@link DungeonSpawners#difficultyFor}), so 2.5% of its plain zombies carry 40 to 100
-     * health and none of that kind's elites (base times 1.5, so 30) can be half again them: this
-     * test read plain 41.63535690307617 against an elite's 30.0 when its reference happened to be a
-     * leader.
-     */
     private static double plainHealthOf(final @NotNull Mob mob) {
         return mob.getAttribute(Attributes.MAX_HEALTH).getBaseValue();
     }
 
-    /** As {@link #plainHealthOf}, for armour: a plain mob's own base, not what it wears. */
     private static double plainArmourOf(final @NotNull Mob mob) {
         return mob.getAttribute(Attributes.ARMOR).getBaseValue();
     }
 
-    /**
-     * Makes the elite check face the mob a plain reference may not be: a zombie that rolled
-     * vanilla's leader health bonus, and so is stronger than the elite itself. The check must still
-     * hold, because it judges the elite by the plain mob's base.
-     */
     private static void leaderBonusLeavesTheEliteElite(
             final @NotNull GameTestHelper helper,
             final @NotNull ServerLevel level,
@@ -2087,7 +1935,6 @@ public final class DungeonGameTestSuite {
                         + problem);
     }
 
-    /** Empty when {@code elite} has every mark an elite carries, or what is missing. */
     private static @NotNull String eliteProblem(
             final @NotNull Mob elite, final double plainHealth, final double plainArmour) {
         if (elite.getMaxHealth() < plainHealth * 1.5) {
@@ -2113,10 +1960,6 @@ public final class DungeonGameTestSuite {
         return "";
     }
 
-    /**
-     * Spawns zombies until one is (or is not) an elite, with no gear and grown up so its experience
-     * is the same every time.
-     */
     private static @NotNull Mob spawnElite(
             final @NotNull ServerLevel level,
             final @NotNull BlockPos spawner,
@@ -2136,7 +1979,6 @@ public final class DungeonGameTestSuite {
                 "No " + (elite ? "elite" : "plain") + " zombie in 400 spawns");
     }
 
-    /** The experience a player's kill of one gearless zombie leaves, as the player collects it. */
     private static int experienceOfAKill(
             final @NotNull ServerLevel level,
             final @NotNull BlockPos spawner,
@@ -2149,8 +1991,6 @@ public final class DungeonGameTestSuite {
             orb.discard();
         }
         zombie.hurtServer(level, level.damageSources().playerAttack(player), 1000.0F);
-        // Orbs of one value merge into one orb with a count, so the points are read the way the
-        // player collects them: one touch at a time until the orb is gone.
         final int before = player.totalExperience;
         for (final ExperienceOrb orb :
                 level.getEntitiesOfClass(ExperienceOrb.class, spawnerArea(spawner))) {
@@ -2162,7 +2002,6 @@ public final class DungeonGameTestSuite {
         return player.totalExperience - before;
     }
 
-    /** Waits for the placed boss room's guardian, then fights it. */
     private static void startFight(
             final @NotNull GameTestHelper helper,
             final @NotNull BoundingBox room,
@@ -2185,8 +2024,6 @@ public final class DungeonGameTestSuite {
         guardian.teleportTo(corner.getX() + 0.5, corner.getY(), corner.getZ() + 0.5);
         guardian.setDeltaMovement(Vec3.ZERO);
         final ServerPlayer player = GameTestPlayers.mockSurvivalPlayerInLevel(helper);
-        // A mob refuses to attack a player in a peaceful level or an invulnerable one, and both a
-        // GameTest level's difficulty and a mock player's abilities can be either.
         level.getServer().setDifficulty(Difficulty.NORMAL, true);
         player.getAbilities().invulnerable = false;
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DIAMOND_SWORD));
@@ -2197,13 +2034,6 @@ public final class DungeonGameTestSuite {
         beginFightWhenVulnerable(helper, guardian, player, corner, kiting, 0);
     }
 
-    /**
-     * Waits out the join invulnerability a mock player carries: a player whose client never loads
-     * is invulnerable to every damage source for the 60 ticks after it joins ({@code
-     * ServerPlayer#isInvulnerableTo} refuses while {@code hasClientLoaded} is false), and a fight
-     * begun inside that window would measure a player no real fight ever faces. The guardian is not
-     * ticked while the harness waits, so it holds the corner it was put in.
-     */
     private static void beginFightWhenVulnerable(
             final @NotNull GameTestHelper helper,
             final @NotNull Mob guardian,
@@ -2223,7 +2053,6 @@ public final class DungeonGameTestSuite {
         new CornerFight(guardian, player, corner, kiting).tick(helper);
     }
 
-    /** A room's inner corner: walk west, then north, while the floor ahead is open air. */
     private static @NotNull BlockPos cornerOfRoom(
             final @NotNull ServerLevel level, final @NotNull BlockPos from) {
         BlockPos corner = from;
@@ -2236,59 +2065,32 @@ public final class DungeonGameTestSuite {
         return corner;
     }
 
-    /** Whether a mob of ordinary height can stand in {@code feet}. */
     private static boolean openStandingCell(
             final @NotNull ServerLevel level, final @NotNull BlockPos feet) {
         return level.getBlockState(feet).isAir() && level.getBlockState(feet.above()).isAir();
     }
 
-    /**
-     * Blocks of rock laid under a room the guardian tests paste into the test level's open air, so
-     * a rotted floor cell keeps rock rather than air. One layer is the room's own floor; the rest
-     * keep a mob that falls through a hole from dropping out of the world.
-     */
     private static final int FLOOR_DEPTH = 4;
 
-    /**
-     * The owner's fight: a player holds just outside the guardian's own reach and hits it while the
-     * guardian is backed into a corner, giving ground as the guardian closes.
-     */
     private static final class CornerFight {
-        /** Ticks of fighting before the test gives up. */
         private static final int LIMIT = 380;
 
-        /**
-         * Ticks before a kiting fight gives up: the shockwave answers the third hit, at about tick
-         * 40, so this ends well inside the test's own deadline when nothing answers.
-         */
         private static final int KITING_LIMIT = 120;
 
-        /** Ticks between full-charge sword hits: a sword's 0.625 s attack cooldown, rounded up. */
         private static final int HIT_INTERVAL = 13;
 
-        /** The player's sword reach, so a hit is always one a real player could land. */
         private static final double REACH = 3.0;
 
-        /** Distance from the guardian at which the player gives ground. */
         private static final double STANDING_DISTANCE = 2.7;
 
-        /** Ground given per tick once the guardian is closer than the player wants. */
         private static final double STEP_BACK = 0.3;
 
-        /** How far a pinned guardian may drift from its corner before the harness puts it back. */
         private static final double PIN_TOLERANCE = 0.4;
 
-        /** How far from the corner the player may retreat before the room's far wall stops them. */
         private static final double ROOM_REACH = 7.5;
 
-        /**
-         * One hit of a diamond sword: its 7 total attack damage. The mock player's own attack
-         * attributes and charge state are not part of what this test measures, so the hit is
-         * applied as the damage and knockback {@code Player.attack} produces.
-         */
         private static final float PLAYER_DAMAGE = 7.0F;
 
-        /** The extra knock a sprinting full-charge hit adds on top of the base 0.4. */
         private static final double SPRINT_EXTRA = 0.5;
 
         private final @NotNull Mob guardian;
@@ -2324,11 +2126,6 @@ public final class DungeonGameTestSuite {
 
         void tick(final @NotNull GameTestHelper helper) {
             this.ticks++;
-            // Tick the guardian only when the level did not. A GameTest level ticks an entity only
-            // where its own chunk tickets make the position entity-ticking, and a fight driven
-            // twice as fast -- or not at all, so the guardian's damage cooldown never runs down and
-            // its hits are refused -- would not measure a server's behaviour. Read from tickCount
-            // on every tick, because whether the level ticks it changes as chunks load.
             this.manualTick =
                     this.lastTickCount < 0 || this.guardian.tickCount <= this.lastTickCount;
             this.lastTickCount = this.guardian.tickCount;
@@ -2368,12 +2165,6 @@ public final class DungeonGameTestSuite {
             helper.runAfterDelay(1, () -> this.tick(helper));
         }
 
-        /**
-         * Keeps the guardian where the party pinned it, in the corner it was knocked into: the
-         * owner's exploit is a party that holds a guardian in a corner and hits it from outside its
-         * reach, so the fight must not turn into a chase the harness wins by accident. The player
-         * stands {@link #STANDING_DISTANCE} blocks out and never closes.
-         */
         private void pinGuardianToCorner() {
             if (this.guardian.position().distanceTo(Vec3.atBottomCenterOf(this.corner))
                     <= PIN_TOLERANCE) {
@@ -2384,15 +2175,10 @@ public final class DungeonGameTestSuite {
             this.guardian.setDeltaMovement(Vec3.ZERO);
         }
 
-        /** Ticks this fight runs before it gives up. */
         private int limit() {
             return this.kiting ? KITING_LIMIT : LIMIT;
         }
 
-        /**
-         * One sprinting, full-charge sword hit: the damage through the normal hurt path, whose own
-         * knockback is the base 0.4, then the extra half block a sprint hit adds.
-         */
         private void hit(final @NotNull GameTestHelper helper) {
             final DamageSource source = helper.getLevel().damageSources().playerAttack(this.player);
             final double dx = this.player.getX() - this.guardian.getX();
@@ -2402,7 +2188,6 @@ public final class DungeonGameTestSuite {
             this.hits++;
         }
 
-        /** Steps away from the guardian, as a player holding max reach does, up to the far wall. */
         private void giveGround() {
             final double x = this.player.getX() + STEP_BACK;
             if (x > this.corner.getX() + 0.5 + ROOM_REACH) {
@@ -2462,10 +2247,6 @@ public final class DungeonGameTestSuite {
         }
     }
 
-    /**
-     * Each guardian ignores the share of a knock its kind sets: the boss all of it, so a party
-     * cannot shove it into a corner, and the miniboss four fifths.
-     */
     public static void guardiansIgnoreTheirKindsKnockback(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final BlockPos base = helper.absolutePos(BlockPos.ZERO).offset(4096, 0, 4096);
@@ -2491,11 +2272,6 @@ public final class DungeonGameTestSuite {
         helper.succeed();
     }
 
-    /**
-     * The boss room's boss bar names the boss and shows its health to the players inside that room
-     * only, so it cannot be used to find the room from outside, and it goes as soon as the boss
-     * dies.
-     */
     public static void bossBarNamesTheBossOnlyInsideItsRoom(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final EnumDungeonTier tier = EnumDungeonTier.TIER_2;
@@ -2510,11 +2286,6 @@ public final class DungeonGameTestSuite {
         awaitBoss(helper, bossRoom.boundingBox(), 20);
     }
 
-    /**
-     * Runs the bar's assertions once the room's guardian exists. Tests share one level and one
-     * tick, so a guardian placed by the tick's own placement can arrive a tick after the piece's
-     * blocks: wait for it rather than sample it.
-     */
     private static void awaitBoss(
             final @NotNull GameTestHelper helper,
             final @NotNull BoundingBox room,
@@ -2542,7 +2313,6 @@ public final class DungeonGameTestSuite {
 
         final BlockPos center = room.getCenter();
         final Vec3 inside = Vec3.atCenterOf(center);
-        // Just beyond the room's far wall, beside the room rather than in it.
         final Vec3 outside = new Vec3(room.maxX() + 4.0, center.getY(), center.getZ());
         final ServerPlayer player = GameTestPlayers.mockServerPlayerInLevel(helper);
         try {
@@ -2661,11 +2431,6 @@ public final class DungeonGameTestSuite {
         helper.succeed();
     }
 
-    /**
-     * Natural Overworld and End dungeons start at a surface entrance; the start room must hang
-     * below its shaft, and the dungeon must grow from there to its boss room instead of stopping at
-     * the entrance.
-     */
     public static void surfaceEntrancesLeadDownIntoAFullDungeon(
             final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
@@ -2679,9 +2444,6 @@ public final class DungeonGameTestSuite {
                                 "%s/entrance"
                                         .formatted(RegistryKeyUtils.getKeyString(theme, tier)));
                 final ChunkGenerator generator = level.getChunkSource().getGenerator();
-                // A layout that cannot fit its boss room is dropped, and a few tier 5 spots are; so
-                // each tier is
-                // checked at the first of a handful of spots that compiles.
                 Optional<StagedDungeonLayout> compiled = Optional.empty();
                 for (int attempt = 0; attempt < 8 && compiled.isEmpty(); attempt++) {
                     final BlockPos origin =
@@ -2733,11 +2495,6 @@ public final class DungeonGameTestSuite {
         helper.succeed();
     }
 
-    /**
-     * Dungeon enchantments exist only as dungeon rewards: no vanilla source (enchanting table,
-     * trading, random loot, mob equipment, enchant-with-levels loot) may roll them. Their effects
-     * must reach the victim.
-     */
     public static void dungeonEnchantmentsAreRewardOnlyAndTakeEffect(
             final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
@@ -2764,7 +2521,6 @@ public final class DungeonGameTestSuite {
         }
 
         final Player player = helper.makeMockPlayer(GameType.SURVIVAL);
-        // Undead are immune to poison, so the victim is a pillager.
         final Pillager venomTarget =
                 helper.spawnWithNoFreeWill(EntityTypes.PILLAGER, new BlockPos(1, 1, 1));
         player.setItemInHand(
@@ -2787,11 +2543,6 @@ public final class DungeonGameTestSuite {
         helper.succeed();
     }
 
-    /**
-     * Enchanted golden apples, heavy cores, netherite templates, Mending, and relics come only from
-     * boss chests, every boss chest holds one relic, and a relic's bonus adds to the base item's
-     * stats instead of replacing them.
-     */
     public static void bossRewardsAreExclusiveAndRelicsKeepBaseStats(
             final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
@@ -2888,10 +2639,6 @@ public final class DungeonGameTestSuite {
         helper.succeed();
     }
 
-    /**
-     * A Victor's Feast's lore names the tier it came from and states every buff with the duration
-     * the consumable applies, so a feast from a deeper dungeon reads its own longer buffs.
-     */
     public static void feastLoreStatesItsTierAndBuffDurations(
             final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
@@ -2962,7 +2709,6 @@ public final class DungeonGameTestSuite {
         helper.succeed();
     }
 
-    /** An effect's id as a name, e.g. {@code fire_resistance} is Fire Resistance. */
     private static @NotNull String effectName(final @NotNull MobEffectInstance effect) {
         final String path = effect.getEffect().unwrapKey().orElseThrow().identifier().getPath();
         final StringBuilder name = new StringBuilder();
@@ -2975,7 +2721,6 @@ public final class DungeonGameTestSuite {
         return name.toString();
     }
 
-    /** The numeral a tooltip shows for an amplifier: 1 is I, 2 is II, and so on. */
     private static @NotNull String numeral(final int number) {
         final String[] numerals = {"I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"};
         return number >= 1 && number <= numerals.length
@@ -2983,23 +2728,17 @@ public final class DungeonGameTestSuite {
                 : Integer.toString(number);
     }
 
-    /** Ticks as the {@code m:ss} clock a tooltip states. */
     private static @NotNull String clock(final int ticks) {
         final int total = ticks / 20;
         return "%d:%02d".formatted(total / 60, total % 60);
     }
 
-    /** An {@code m:ss} clock in seconds. */
     private static int seconds(final @NotNull String clock) {
         final int colon = clock.indexOf(':');
         return Integer.parseInt(clock.substring(0, colon)) * 60
                 + Integer.parseInt(clock.substring(colon + 1));
     }
 
-    /**
-     * An over-max reward book keeps its level on an anvil, but anvils never raise a level past the
-     * highest one supplied.
-     */
     public static void overMaxBooksApplyThroughAnvils(final @NotNull GameTestHelper helper) {
         final HolderLookup.RegistryLookup<Enchantment> enchantments =
                 helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
@@ -3037,11 +2776,6 @@ public final class DungeonGameTestSuite {
         helper.succeed();
     }
 
-    /**
-     * Volatile and Cataclysm blasts hurt strangers but spare the wielder's teammates and pets, and
-     * neither breaks a block, even where mobs may grief (the game test level's rule is on; owner,
-     * 15 Nov 2026, A-1105).
-     */
     public static void enchantmentBlastsSpareAllies(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final HolderLookup.RegistryLookup<Enchantment> enchantments =
@@ -3054,11 +2788,6 @@ public final class DungeonGameTestSuite {
         try {
             for (final ResourceKey<Enchantment> key :
                     List.of(DungeonEnchantments.VOLATILE, DungeonEnchantments.CATACLYSM)) {
-                // Neighbouring tests build right up to this 8-block area, so everything stays near
-                // its middle, where
-                // their blocks cannot shield the stranger from the blast. The Cataclysm row runs
-                // last so its bigger
-                // blast cannot skew the first.
                 final int z = key == DungeonEnchantments.VOLATILE ? 2 : 5;
                 final Pig doomed =
                         helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(4, 1, z));
@@ -3107,10 +2836,6 @@ public final class DungeonGameTestSuite {
         helper.succeed();
     }
 
-    /**
-     * Where mobs may not grief (Dungeon Crawl turns the rule off for its course), a Cataclysm III
-     * kill breaks none of the blocks around its victim and still blasts a nearby mob (A-1055).
-     */
     public static void cataclysmBreaksNoBlocksWhereMobsMayNotGrief(
             final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
@@ -3162,11 +2887,6 @@ public final class DungeonGameTestSuite {
         helper.succeed();
     }
 
-    /**
-     * Siphon, Warding, and Bloodlust reward the killer; the novas hit enemies around the victim,
-     * but not the killer's pets or anything out of range; Warden's Wrath darkens every victim;
-     * Insight multiplies experience.
-     */
     public static void killEnchantmentsRewardTheKillerAndBurstOnEnemies(
             final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
@@ -3174,7 +2894,6 @@ public final class DungeonGameTestSuite {
                 level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
         final Player player = helper.makeMockPlayer(GameType.SURVIVAL);
 
-        // Instant effects land on the killer's next tick, which a mock player never takes.
         killWith(
                 helper,
                 player,
@@ -3203,7 +2922,6 @@ public final class DungeonGameTestSuite {
 
         for (final DungeonEnchantments.Nova nova : DungeonEnchantments.NOVAS) {
             final int z = 1 + 2 * DungeonEnchantments.NOVAS.indexOf(nova);
-            // Pillagers are neither undead nor fire-immune, so every nova can take hold on them.
             final Pillager near =
                     helper.spawnWithNoFreeWill(EntityTypes.PILLAGER, new BlockPos(3, 1, z));
             final Pillager far =
@@ -3243,9 +2961,6 @@ public final class DungeonGameTestSuite {
         helper.succeed();
     }
 
-    /**
-     * Soulbound items, held or worn, come back with the respawned player; everything else drops.
-     */
     public static void soulboundItemsSurviveDeath(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final HolderLookup.RegistryLookup<Enchantment> enchantments =
@@ -3263,8 +2978,6 @@ public final class DungeonGameTestSuite {
                 enchanted(enchantments, Items.IRON_HELMET, DungeonEnchantments.SOULBOUND, 1));
         final Vec3 deathPos = player.position();
 
-        // A mock player's client never finishes loading, which makes it invulnerable, so it dies
-        // directly.
         player.setHealth(0.0F);
         player.die(level.damageSources().genericKill());
         final ServerPlayer respawned =
@@ -3294,11 +3007,6 @@ public final class DungeonGameTestSuite {
         helper.succeed();
     }
 
-    /**
-     * A grindstone moves an item's enchantments onto a book for experience and grinds a relic's
-     * bonuses into an essence, leaving the items otherwise intact; an anvil puts the essence onto
-     * another armour piece.
-     */
     public static void grindstonesSalvageBooksAndEssenceThatAnvilsReapply(
             final @NotNull GameTestHelper helper) {
         final HolderLookup.RegistryLookup<Enchantment> enchantments =
@@ -3398,18 +3106,6 @@ public final class DungeonGameTestSuite {
         helper.succeed();
     }
 
-    /**
-     * A freshly placed puzzle room is unsolved the instant it is placed, with no tick in between,
-     * and its redstone dust is already shaped as production leaves it.
-     *
-     * <p>This pins the flake this test was added for: placement alone leaves a room's circuit
-     * dormant, and a dormant circuit reads solved for a room whose lane is satisfied at low input
-     * (the sluice's water lane is), so the sluice room could open its chest for a tick or two after
-     * placing. The helper settles the circuit exactly as production does. The dust check is the
-     * part that catches a placement which skips that step every run: templates save dust with no
-     * connections, so a room settled after placement has connected wire and an unsettled one has
-     * none.
-     */
     public static void puzzleRoomsStartSettled(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final List<PlacedPuzzle> placed = new ArrayList<>();
@@ -3460,11 +3156,6 @@ public final class DungeonGameTestSuite {
         helper.succeed();
     }
 
-    /**
-     * Every puzzle room places whole in any rotation: machine rooms hold their chest shut and start
-     * unsolved, the parkour and stealth rooms leave theirs open. Their rarities (trims, sherds,
-     * discs) are found in no other chest.
-     */
     public static void puzzleRoomsPlaceWholeAndHoldTheirChests(
             final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
@@ -3561,10 +3252,6 @@ public final class DungeonGameTestSuite {
                 });
     }
 
-    /**
-     * Arrows in frames, placed in a rotated room, must all point up (frame rotation 7) to open the
-     * chest.
-     */
     public static void framePuzzleOpensWhenEveryArrowPointsUp(
             final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
@@ -3574,7 +3261,6 @@ public final class DungeonGameTestSuite {
                 helper,
                 room,
                 () -> {
-                    // Entities join a freshly loaded chunk a few ticks after it loads.
                     helper.runAfterDelay(20, () -> framesPlaced(helper, level, room));
                 });
     }
@@ -3596,7 +3282,6 @@ public final class DungeonGameTestSuite {
         }
         frames.get(0).setRotation(7);
         frames.get(1).setRotation(7);
-        // A lane has a comparator, and the gate two repeaters, so leave the circuit time to settle.
         helper.runAfterDelay(
                 SETTLE_TICKS,
                 () -> {
@@ -3637,7 +3322,6 @@ public final class DungeonGameTestSuite {
                 });
     }
 
-    /** Each chiseled bookshelf's last touched slot must be its last one (bottom right). */
     public static void bookshelfPuzzleOpensWhenEveryShelfEndsOnItsLastSlot(
             final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
@@ -3678,7 +3362,6 @@ public final class DungeonGameTestSuite {
                 });
     }
 
-    /** Arrows toggle the copper bulb over each target; all three lit opens the chest. */
     public static void targetPuzzleOpensWhenEveryBulbIsLit(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final PlacedPuzzle room =
@@ -3712,7 +3395,6 @@ public final class DungeonGameTestSuite {
                 });
     }
 
-    /** Only the first, third, and fourth levers on (the second and last off) open the chest. */
     public static void chordPuzzleOpensOnlyForItsChord(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final PlacedPuzzle room =
@@ -3745,10 +3427,6 @@ public final class DungeonGameTestSuite {
                 });
     }
 
-    /**
-     * With the drain open the stream never reaches the torch; with both gates open and the drain
-     * shut it washes the torch away and opens the chest.
-     */
     public static void sluicePuzzleOpensWhenTheStreamReachesTheTorch(
             final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
@@ -3790,9 +3468,6 @@ public final class DungeonGameTestSuite {
                 });
     }
 
-    /**
-     * Crafting Music Disc 5 in the crafter sends the disc into the jukebox, which opens the chest.
-     */
     public static void crafterPuzzleOpensWhenTheDiscPlays(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final PlacedPuzzle room =
@@ -3824,12 +3499,6 @@ public final class DungeonGameTestSuite {
                 });
     }
 
-    /**
-     * Every puzzle room's reward chest opens like any other chest. Nothing solid may stand on it:
-     * vanilla refuses a chest with a solid block above it ({@link ChestBlock#isChestBlockedAt}), so
-     * it would stay shut however the puzzle is solved, and a wall-backed niche above the chest
-     * would do exactly that.
-     */
     public static void everyPuzzleChestOpensLikeAVanillaChest(
             final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
@@ -3889,18 +3558,6 @@ public final class DungeonGameTestSuite {
         helper.succeed();
     }
 
-    /**
-     * Every puzzle room hides its machinery. Each room's circuit sits in a machine behind the
-     * puzzle wall (the whole blocks at template z 12 and beyond, glass-filled between the
-     * components); from every cell a player can stand in, no redstone component of that machine -
-     * dust, a diode, an observer, a torch - and no see-through cell of it may be in sight. Glass
-     * counts as transparent: a sight line keeps going through it.
-     *
-     * <p>The wall at template z 11 is the room's own face. What stands there is the puzzle itself -
-     * a shelf, a target and its bulb, a note block, the crafter and its button, the chest, or the
-     * sluice room's torch that the stream washes away - so a component in that plane is a control
-     * the player works, not hidden machinery.
-     */
     public static void everyPuzzleRoomHidesItsMachinery(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final List<PlacedPuzzle> placed = new ArrayList<>();
@@ -3921,19 +3578,8 @@ public final class DungeonGameTestSuite {
         helper.succeed();
     }
 
-    /**
-     * What a player standing anywhere in {@code room} can see of its machine, one line per leak;
-     * empty when the room hides all of it.
-     *
-     * <p>Every sight line from the room into the machine crosses the wall at template z 11 and
-     * enters the machine's first row, z 12, so that row holds the window: every see-through cell of
-     * it must be hidden, and so must every component of the whole machine (which is checked
-     * separately, in case a component is itself opaque).
-     */
     private static @NotNull List<String> machineryInSight(
             final @NotNull ServerLevel level, final @NotNull PlacedPuzzle room) {
-        // Every cell of the room a player fits in, with both feet and head clear, over something to
-        // stand on.
         final List<BlockPos> seats = new ArrayList<>();
         for (int x = 1; x <= 9; x++) {
             for (int y = 2; y <= 6; y++) {
@@ -3985,7 +3631,6 @@ public final class DungeonGameTestSuite {
         return leaks;
     }
 
-    /** Whether a player fits in {@code feet}, head clear and over something to stand on. */
     private static boolean standsOn(
             final @NotNull ServerLevel level, final @NotNull BlockPos feet) {
         return level.getBlockState(feet).getCollisionShape(level, feet).isEmpty()
@@ -3997,7 +3642,6 @@ public final class DungeonGameTestSuite {
                         .isEmpty();
     }
 
-    /** The circuit parts a puzzle room hides: dust, diodes, observers and redstone torches. */
     private static boolean isMechanism(final @NotNull BlockState state) {
         final Block block = state.getBlock();
         return block instanceof RedstoneWireBlock
@@ -4006,11 +3650,6 @@ public final class DungeonGameTestSuite {
                 || block instanceof RedstoneTorchBlock;
     }
 
-    /**
-     * Whether {@code eye} can see {@code target}: the middle of one of its faces, or its middle,
-     * reached without passing through a block that occludes sight. Glass, air, torches and the
-     * components themselves do not occlude.
-     */
     private static boolean canSee(
             final @NotNull ServerLevel level,
             final @NotNull Vec3 eye,
@@ -4039,15 +3678,6 @@ public final class DungeonGameTestSuite {
         return false;
     }
 
-    /**
-     * A puzzle room plays its fanfare when a player submits its right answer, not when its
-     * mechanism powers the reward chest and not when the chest is opened. A mechanism that is set
-     * but not submitted is silent, and a click on its chest says to press the submit button rather
-     * than that the mechanism holds the chest shut. Every player in the room and within a
-     * corridor's reach of it hears the rising phrase once, a player out of earshot and one who
-     * arrives after the submission hear nothing, and releasing the mechanism and solving it again
-     * plays nothing. Opening the chest afterwards plays nothing more: one submission, one fanfare.
-     */
     public static void puzzleSolvePlaysItsFanfareWhenTheAnswerIsSubmitted(
             final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
@@ -4058,14 +3688,11 @@ public final class DungeonGameTestSuite {
                 room,
                 () -> {
                     final BlockPos seat = room.at(5, 2, 5);
-                    // One corridor outside the room's own box: out of the room, still in earshot.
                     final BlockPos nearSeat =
                             new BlockPos(room.box().maxX() + 4, seat.getY(), seat.getZ());
                     final ServerPlayer insider = joinMockPlayer(helper, seat);
                     final ServerPlayer near = joinMockPlayer(helper, nearSeat);
                     final ServerPlayer outsider = joinMockPlayer(helper, seat.offset(0, 24, 0));
-                    // Walks into the room after the solve: the fanfare has already chosen its
-                    // listeners.
                     final ServerPlayer latecomer = joinMockPlayer(helper, seat.offset(0, 24, 0));
                     final EmbeddedChannel inside = channelOf(insider);
                     final EmbeddedChannel nearby = channelOf(near);
@@ -4075,8 +3702,6 @@ public final class DungeonGameTestSuite {
                             DungeonLockManager.useBlock(insider, level, room.chest())
                                     == InteractionResult.FAIL,
                             "An unsolved puzzle must refuse its reward chest");
-                    // The refusal's knock (a lock sounds at most once every ten ticks) has long
-                    // gone by now.
                     helper.runAfterDelay(
                             10,
                             () -> {
@@ -4084,7 +3709,6 @@ public final class DungeonGameTestSuite {
                                         fanfare(inside).isEmpty() && fanfare(nearby).isEmpty(),
                                         "A refused puzzle must play no fanfare");
                                 solveBookshelves(level, room);
-                                // No click on the chest: the submission must start the fanfare.
                                 whenSubmitted(
                                         helper,
                                         level,
@@ -4226,9 +3850,6 @@ public final class DungeonGameTestSuite {
                                                                                 fanfare(late)
                                                                                         .isEmpty(),
                                                                                 "A player who joins the room after the solve must hear no fanfare");
-                                                                        // Neither a second solve
-                                                                        // nor the opened chest may
-                                                                        // replay the fanfare.
                                                                         clear(inside);
                                                                         clear(nearby);
                                                                         secondSolveAndChestAreSilent(
@@ -4242,10 +3863,6 @@ public final class DungeonGameTestSuite {
                 });
     }
 
-    /**
-     * Sets every shelf of a placed bookshelf room to its last slot, which solves it a few ticks
-     * later.
-     */
     private static void solveBookshelves(
             final @NotNull ServerLevel level, final @NotNull PlacedPuzzle room) {
         for (final int x : List.of(2, 5, 8)) {
@@ -4254,16 +3871,11 @@ public final class DungeonGameTestSuite {
             if (shelf.getItem(5).isEmpty()) {
                 shelf.setItem(5, new ItemStack(Items.BOOK));
             } else {
-                // The shelf already holds its last volume; taking it out is the player's touch, and
-                // it changes the shelf's occupancy, so its comparator re-reads the slot.
                 shelf.removeItem(5, 1);
             }
         }
     }
 
-    /**
-     * Touches a bookshelf's first slot last, which releases the room's mechanism in a few ticks.
-     */
     private static void unsolveBookshelves(
             final @NotNull ServerLevel level, final @NotNull PlacedPuzzle room) {
         final ChiseledBookShelfBlockEntity shelf =
@@ -4271,10 +3883,6 @@ public final class DungeonGameTestSuite {
         shelf.removeItem(0, 1);
     }
 
-    /**
-     * Puts each shelf's last book back and takes it out first: a slot already holding the same book
-     * is no change to the shelf, so the mechanism would never see its last slot touched again.
-     */
     private static void resolveBookshelves(
             final @NotNull ServerLevel level, final @NotNull PlacedPuzzle room) {
         for (final int x : List.of(2, 5, 8)) {
@@ -4285,10 +3893,8 @@ public final class DungeonGameTestSuite {
         }
     }
 
-    /** Ticks a press of the submit button needs to be read and answered. */
     private static final int SUBMIT_TICKS = 5;
 
-    /** The room's submit button. */
     private static @NotNull BlockPos submitButton(final @NotNull PlacedPuzzle room) {
         for (final BlockPos pos :
                 BlockPos.betweenClosed(
@@ -4305,7 +3911,6 @@ public final class DungeonGameTestSuite {
         throw new AssertionError("The " + room.puzzle() + " room has no submit button");
     }
 
-    /** Presses the room's submit button the way a player does. */
     private static void pressSubmit(
             final @NotNull ServerLevel level,
             final @NotNull PlacedPuzzle room,
@@ -4318,10 +3923,6 @@ public final class DungeonGameTestSuite {
                         new BlockHitResult(Vec3.atCenterOf(button), Direction.UP, button, false));
     }
 
-    /**
-     * Runs {@code then} once the room's mechanism is set and a player has submitted it. Until the
-     * submission the room is silent, and a click on its chest says what is missing.
-     */
     private static void whenSubmitted(
             final @NotNull GameTestHelper helper,
             final @NotNull ServerLevel level,
@@ -4366,10 +3967,6 @@ public final class DungeonGameTestSuite {
                                 }));
     }
 
-    /**
-     * Runs {@code then} on the first tick the room's mechanism reports {@code solved}, or its
-     * opposite, so a fanfare can be checked against the tick the mechanism changed.
-     */
     private static void whenMechanism(
             final @NotNull GameTestHelper helper,
             final @NotNull PlacedPuzzle room,
@@ -4390,10 +3987,6 @@ public final class DungeonGameTestSuite {
         }
     }
 
-    /**
-     * Releases the room's mechanism, solves the room again, then opens its chest: one solve plays
-     * one fanfare, so none of these plays another.
-     */
     private static void secondSolveAndChestAreSilent(
             final @NotNull GameTestHelper helper,
             final @NotNull ServerLevel level,
@@ -4425,9 +4018,6 @@ public final class DungeonGameTestSuite {
                                                         fanfare(inside).isEmpty()
                                                                 && fanfare(nearby).isEmpty(),
                                                         "A second solve must not replay the fanfare");
-                                                // The answer was submitted before: the chest opens,
-                                                // and neither the opening nor a second solve
-                                                // replays the fanfare.
                                                 helper.assertTrue(
                                                         DungeonLockManager.useBlock(
                                                                         insider,
@@ -4451,11 +4041,6 @@ public final class DungeonGameTestSuite {
                 });
     }
 
-    /**
-     * A lock that refuses a player knocks once, however often they click it: ten clicks inside half
-     * a second are one knock, a click after the interval knocks again, and a key that opens the
-     * lock clunks.
-     */
     public static void lockRefusalsKnockOncePerHalfSecond(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final BlockPos chest = helper.absolutePos(new BlockPos(3, 2, 3));
@@ -4507,18 +4092,10 @@ public final class DungeonGameTestSuite {
                 });
     }
 
-    /**
-     * A dungeon spawner's mobs come out armed the way vanilla arms them: the dungeon's own tier tag
-     * is bookkeeping, not spawn configuration, so the vanilla spawner must still finalize the mob
-     * and give it its weapon. No dungeon mob carries a shield, so legacy combat has nothing to
-     * strip either.
-     */
     public static void dungeonSpawnerMobsCarryVanillaGear(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final BlockPos spawner = darkSpawnerRoom(level, helper);
         final ServerPlayer player = joinMockPlayer(helper, spawner.offset(1, 0, 0));
-        // The light engine and the block entities settle over the next ticks, so the room is dark
-        // and the spawner is live before the spawn path runs.
         whenSpawnerTicks(
                 helper, level, spawner, () -> gearFromSpawners(helper, level, spawner, player));
     }
@@ -4530,8 +4107,6 @@ public final class DungeonGameTestSuite {
             final @NotNull ServerPlayer player) {
         final int tier = EnumDungeonTier.TIER_3.tier;
 
-        // A piglin adult rolls a weapon; one in five piglins is a baby, which vanilla arms with
-        // nothing.
         Mob piglin = null;
         for (int attempt = 0; attempt < 32 && (piglin == null || piglin.isBaby()); attempt++) {
             if (piglin != null) {
@@ -4560,7 +4135,6 @@ public final class DungeonGameTestSuite {
         assertHanded(helper, "wither_skeleton", witherSkeleton, Items.STONE_SWORD);
         witherSkeleton.discard();
 
-        // Vanilla rolls these weapons rarely, so an empty hand is the usual vanilla outcome.
         final List<String> shufflers = List.of("minecraft:zombie", "minecraft:husk");
         for (final String shuffler : shufflers) {
             final Mob mob = spawnFromSpawner(level, spawner, shuffler, tier);
@@ -4591,12 +4165,6 @@ public final class DungeonGameTestSuite {
         helper.succeed();
     }
 
-    /**
-     * Vanilla scales spawn gear by the difficulty it finalizes a mob with, so a dungeon tier sets a
-     * floor under that difficulty: tier 1 adds nothing to an easy world, each tier raises the
-     * multiplier by a quarter, and tier 5 reaches the hardest vanilla multiplier. A world already
-     * harder than the floor keeps its own difficulty, and a tier 5 spawner does roll armour.
-     */
     public static void dungeonSpawnerGearScalesWithTier(final @NotNull GameTestHelper helper) {
         final DifficultyInstance easy = new DifficultyInstance(Difficulty.EASY, 0L, 0L, 0.0F);
         float previous = -1.0F;
@@ -4660,19 +4228,11 @@ public final class DungeonGameTestSuite {
         helper.succeed();
     }
 
-    /** The room at the test's own origin, one block above it. */
     static @NotNull BlockPos darkSpawnerRoom(
             final @NotNull ServerLevel level, final @NotNull GameTestHelper helper) {
         return darkSpawnerRoom(level, helper.absolutePos(BlockPos.ZERO).offset(0, 4, 0));
     }
 
-    /**
-     * A stone room with an unlit, air-filled 3x4x3 inside, so dungeon spawners may spawn. The
-     * spawner sits in the room's lowest layer and picks a spawn position one block below, level
-     * with or one block above itself: the room is four high so a mob as tall as a wither skeleton
-     * (2.4 blocks) fits in that top position, which the room's old three-block height did not
-     * allow.
-     */
     private static @NotNull BlockPos darkSpawnerRoom(
             final @NotNull ServerLevel level, final @NotNull BlockPos center) {
         forceChunks(
@@ -4696,16 +4256,8 @@ public final class DungeonGameTestSuite {
         return center;
     }
 
-    /** How long a spawner test waits for its room's chunk to tick entities. */
     private static final long SPAWNER_CHUNK_WAIT_NANOS = 90_000_000_000L;
 
-    /**
-     * Runs {@code action} once the chunk of a spawner room ticks its entities. A spawner does not
-     * spawn in a chunk that does not, and how soon that happens depends on the host's load. The
-     * wait is bounded in wall-clock time, not ticks: a stalled server catches up by running dozens
-     * of ticks back to back, which burns a tick budget without giving the chunk's loading any time.
-     * The test's own tick limit sits far above what the wait can use.
-     */
     static void whenSpawnerTicks(
             final @NotNull GameTestHelper helper,
             final @NotNull ServerLevel level,
@@ -4737,13 +4289,6 @@ public final class DungeonGameTestSuite {
         helper.runAfterDelay(1, () -> awaitEntityTicking(helper, level, spawner, action, deadline));
     }
 
-    /**
-     * Spawns one mob from a dungeon spawner exactly as the dungeon builds it, with its delays and
-     * range shortened so the test need not wait ticks. Leftover mobs of an earlier spawn are
-     * discarded first, so the returned mob is always the one this call spawned. A spawn that never
-     * happens throws an exception, not an error: the game test framework fails the one test for an
-     * exception from a scheduled callback, but an error ends the whole server.
-     */
     private static @NotNull Mob spawnFromSpawner(
             final @NotNull ServerLevel level,
             final @NotNull BlockPos pos,
@@ -4752,7 +4297,6 @@ public final class DungeonGameTestSuite {
         return spawnFromSpawner(level, pos, entity, tier, null);
     }
 
-    /** As above, for a spawner that names {@code theme}, as every dungeon spawner does. */
     static @NotNull Mob spawnFromSpawner(
             final @NotNull ServerLevel level,
             final @NotNull BlockPos pos,
@@ -4812,10 +4356,6 @@ public final class DungeonGameTestSuite {
                         + control(level, pos, type));
     }
 
-    /**
-     * Whether the level admits this mob at the spawner's position at all, and whether a plain add
-     * is visible.
-     */
     private static <T extends Entity> @NotNull String control(
             final @NotNull ServerLevel level,
             final @NotNull BlockPos pos,
@@ -4899,13 +4439,6 @@ public final class DungeonGameTestSuite {
                         + " must carry no shield, so legacy combat has none to strip");
     }
 
-    /**
-     * One right-click on a locked boss door says its message once. An iron door's use does not
-     * consume the click, so a client tries the main hand and then the off hand and sends the use
-     * twice; the second hand of one click must not say it again, while a second click must. The
-     * miniboss door is the same iron door. A chest's use does consume the click, so its refusal is
-     * one use per click already: the rusted and puzzle chests must stay at one message.
-     */
     public static void aRefusedClickSaysItsMessageOnce(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final BlockPos bossDoor = helper.absolutePos(new BlockPos(1, 1, 1));
@@ -4981,7 +4514,6 @@ public final class DungeonGameTestSuite {
                 level,
                 puzzleChest,
                 InteractionHand.MAIN_HAND);
-        // A second click is a new attempt, not the other hand of the first one.
         assertClickSaysOnce(
                 helper,
                 channel,
@@ -4995,10 +4527,6 @@ public final class DungeonGameTestSuite {
         helper.succeed();
     }
 
-    /**
-     * Delivers one right-click as the client's own use packets - the {@code hands} it sends, in
-     * order - and asserts {@code message} came back exactly once.
-     */
     private static void assertClickSaysOnce(
             final @NotNull GameTestHelper helper,
             final @NotNull EmbeddedChannel channel,
@@ -5029,7 +4557,6 @@ public final class DungeonGameTestSuite {
                         + said);
     }
 
-    /** Every chat line the server sent, without taking the packets out of the channel. */
     static @NotNull List<String> chatTexts(final @NotNull EmbeddedChannel channel) {
         channel.flushOutbound();
         final List<String> said = new ArrayList<>();
@@ -5050,10 +4577,6 @@ public final class DungeonGameTestSuite {
         }
     }
 
-    /**
-     * A player joined through the server's own player list, on an embedded connection, standing at
-     * {@code seat}; its packets are the channel {@link #channelOf} returns.
-     */
     static @NotNull ServerPlayer joinMockPlayer(
             final @NotNull GameTestHelper helper, final @NotNull BlockPos seat) {
         final ServerPlayer player = GameTestPlayers.mockServerPlayerInLevel(helper);
@@ -5068,7 +4591,6 @@ public final class DungeonGameTestSuite {
         }
     }
 
-    /** The packets the server sent {@code player}: its embedded client connection keeps them. */
     static @NotNull EmbeddedChannel channelOf(final @NotNull ServerPlayer player) {
         try {
             return (EmbeddedChannel)
@@ -5087,13 +4609,11 @@ public final class DungeonGameTestSuite {
                 field.setAccessible(true);
                 return field.get(target);
             } catch (NoSuchFieldException ignored) {
-                // Look on the superclass.
             }
         }
         throw new NoSuchFieldException(target.getClass().getName() + "." + name);
     }
 
-    /** Every sound packet {@code channel} has been sent, without taking them out of it. */
     static @NotNull List<ClientboundSoundPacket> sounds(final @NotNull EmbeddedChannel channel) {
         channel.flushOutbound();
         final List<ClientboundSoundPacket> heard = new ArrayList<>();
@@ -5103,7 +4623,6 @@ public final class DungeonGameTestSuite {
         return heard;
     }
 
-    /** Forgets the packets {@code channel} holds, so the next read starts counting from now. */
     static void clear(final @NotNull EmbeddedChannel channel) {
         channel.flushOutbound();
         channel.outboundMessages().clear();
@@ -5120,7 +4639,6 @@ public final class DungeonGameTestSuite {
         }
     }
 
-    /** Only the fanfare's note-block sounds, out of the packets {@code channel} holds. */
     private static @NotNull List<ClientboundSoundPacket> fanfare(
             final @NotNull EmbeddedChannel channel) {
         final List<ClientboundSoundPacket> notes = new ArrayList<>();
@@ -5134,18 +4652,10 @@ public final class DungeonGameTestSuite {
         return notes;
     }
 
-    /**
-     * The note-block note index that sounds at {@code pitch}, the inverse of {@link
-     * NoteBlock#getPitchFromNote}.
-     */
     private static int noteOf(final float pitch) {
         return (int) Math.round(12.0 + 12.0 * Math.log(pitch) / Math.log(2.0));
     }
 
-    /**
-     * Ticks a puzzle's circuit gets to settle: its lanes hold comparators and the gate two
-     * repeaters.
-     */
     private static final int SETTLE_TICKS = 30;
 
     private static final @NotNull AtomicInteger PUZZLE_SLOTS = new AtomicInteger();
@@ -5156,7 +4666,6 @@ public final class DungeonGameTestSuite {
             final DungeonPuzzleRooms.@NotNull EnumPuzzle puzzle,
             final @NotNull Rotation rotation) {
         final ServerLevel level = helper.getLevel();
-        // Sculk dungeons are the only ones whose room pool includes the stealth room.
         final ResourceKey<StructureTemplatePool> poolKey =
                 RegistryKeyUtils.create(
                         Registries.TEMPLATE_POOL,
@@ -5181,20 +4690,12 @@ public final class DungeonGameTestSuite {
                                 () ->
                                         new AssertionError(
                                                 "The sculk room pool must offer " + puzzle));
-        // Far from the test grid, each room in its own chunks, so one test releasing its chunks
-        // never stops another's.
-        // The test world is kept between runs, so every run builds in fresh chunks, away from the
-        // last run's frames.
         final int slot = PUZZLE_SLOTS.getAndIncrement();
         final BlockPos origin =
                 new BlockPos(PUZZLE_RUN_X + 64 * (slot % 16), 100, 12288 + 64 * (slot / 16));
         final BoundingBox box =
                 element.getBoundingBox(level.getStructureTemplateManager(), origin, rotation);
         forceChunks(level, box, true);
-        // A chunk only ticks blocks and entities once its eight neighbours are loaded too. Load
-        // them now rather than
-        // leave them to asynchronous worldgen, which a sprinting GameTest server can outrun by the
-        // whole test.
         for (int x = (box.minX() >> 4) - 1; x <= (box.maxX() >> 4) + 1; x++) {
             for (int z = (box.minZ() >> 4) - 1; z <= (box.maxZ() >> 4) + 1; z++) {
                 level.getChunk(x, z);
@@ -5212,22 +4713,10 @@ public final class DungeonGameTestSuite {
                 RandomSource.create(0),
                 LiquidSettings.IGNORE_WATERLOGGING,
                 false);
-        // Production settles a freshly placed puzzle room (VariantSinglePoolElement and
-        // StagedDungeonJob), which shapes its dust, pokes every component and locks the chest.
-        // Placement alone leaves the circuit dormant, and a dormant circuit reads as a solved one
-        // for any room whose lane is satisfied at low input - the sluice's single lane is - so a
-        // room placed without this can open its chest for a tick or two. That was the flake in
-        // puzzle_rooms_place_whole_and_hold_their_chests. Settle here, as the game does.
         DungeonPuzzleRooms.finishPlacement(level, box);
         return new PlacedPuzzle(level, puzzle, origin, rotation, box);
     }
 
-    /**
-     * Runs {@code then} once every chunk of the room ticks blocks and entities. Puzzles answer
-     * through scheduled redstone, fluid and entity ticks; on a fresh chunk those wait until the
-     * chunk is promoted to ticking, and a sprinting GameTest server would spend the test's tick
-     * window before that. Each waiting tick is padded to a real server's 50 ms.
-     */
     private static void whenTicking(
             final @NotNull GameTestHelper helper,
             final @NotNull PlacedPuzzle room,
@@ -5248,17 +4737,6 @@ public final class DungeonGameTestSuite {
         then.run();
     }
 
-    private static void forceChunks(
-            final @NotNull ServerLevel level,
-            final @NotNull BoundingBox box,
-            final boolean forced) {
-        for (int x = box.minX() >> 4; x <= box.maxX() >> 4; x++) {
-            for (int z = box.minZ() >> 4; z <= box.maxZ() >> 4; z++) {
-                level.setChunkForced(x, z, forced);
-            }
-        }
-    }
-
     private static void use(
             final @NotNull ServerLevel level,
             final @NotNull Player player,
@@ -5272,13 +4750,7 @@ public final class DungeonGameTestSuite {
 
     private static void shootAt(
             final @NotNull ServerLevel level, final @NotNull PlacedPuzzle room, final int x) {
-        final Vec3 from = Vec3.atCenterOf(room.at(x, 3, 8));
-        final Vec3 to = Vec3.atCenterOf(room.at(x, 3, 11));
-        final Arrow arrow =
-                new Arrow(level, from.x, from.y, from.z, new ItemStack(Items.ARROW), null);
-        final Vec3 direction = to.subtract(from);
-        arrow.shoot(direction.x, direction.y, direction.z, 2.0F, 0.0F);
-        level.addFreshEntity(arrow);
+        DungeonGameTestUtil.shootAt(level, room.at(x, 3, 8), room.at(x, 3, 11));
     }
 
     private record PlacedPuzzle(
@@ -5295,7 +4767,6 @@ public final class DungeonGameTestSuite {
                     .offset(this.origin);
         }
 
-        /** The room's reward chest, wherever the template puts it in the piece. */
         @NotNull
         BlockPos chest() {
             for (final BlockPos pos :
@@ -5354,33 +4825,12 @@ public final class DungeonGameTestSuite {
                 .compute(Attributes.ARMOR, 0.0, slot);
     }
 
-    private static @NotNull ItemStack anvil(
-            final @NotNull Player player,
-            final @NotNull ItemStack input,
-            final @NotNull ItemStack addition) {
-        final AnvilMenu menu = new AnvilMenu(0, player.getInventory(), ContainerLevelAccess.NULL);
-        menu.getSlot(0).set(input);
-        menu.getSlot(1).set(addition);
-        menu.createResult();
-        return menu.getSlot(2).getItem();
-    }
-
     private static @NotNull ItemEnchantments storedEnchantment(
             final @NotNull Holder<Enchantment> enchantment, final int level) {
         final ItemEnchantments.Mutable stored =
                 new ItemEnchantments.Mutable(ItemEnchantments.EMPTY);
         stored.set(enchantment, level);
         return stored.toImmutable();
-    }
-
-    private static @NotNull ItemStack enchanted(
-            final HolderLookup.@NotNull RegistryLookup<Enchantment> enchantments,
-            final @NotNull Item item,
-            final @NotNull ResourceKey<Enchantment> key,
-            final int level) {
-        final ItemStack stack = new ItemStack(item);
-        stack.enchant(enchantments.getOrThrow(key), level);
-        return stack;
     }
 
     private static @NotNull ResourceKey<Enchantment> key(final @NotNull String name) {
@@ -5399,7 +4849,6 @@ public final class DungeonGameTestSuite {
         return count;
     }
 
-    /** Places {@code piece} and records its locks; returns how many pieces were placed (0 or 1). */
     private static int place(
             final @NotNull ServerLevel level,
             final @NotNull StagedDungeonLayout layout,
@@ -5409,30 +4858,6 @@ public final class DungeonGameTestSuite {
                         level, List.of(piece), LiquidSettings.IGNORE_WATERLOGGING);
         DungeonLockManager.applyPlanForPiece(level, layout.lockPlan(), piece.boundingBox());
         return placed;
-    }
-
-    private static @NotNull List<StagedDungeonPieceSpec> pieces(
-            final @NotNull StagedDungeonLayout layout, final @NotNull Identifier template) {
-        return layout.pieces().stream()
-                .filter(
-                        piece ->
-                                piece.element() instanceof VariantSinglePoolElement variant
-                                        && variant.templateLocation().equals(template))
-                .toList();
-    }
-
-    private static @NotNull List<ResourceKey<LootTable>> chestLoot(
-            final @NotNull ServerLevel level, final @NotNull BoundingBox box) {
-        final List<ResourceKey<LootTable>> lootTables = new ArrayList<>();
-        for (final BlockPos pos :
-                BlockPos.betweenClosed(
-                        box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
-            if (level.getBlockEntity(pos) instanceof ChestBlockEntity chest
-                    && chest.getLootTable() != null) {
-                lootTables.add(chest.getLootTable());
-            }
-        }
-        return lootTables;
     }
 
     private static @NotNull List<Identifier> ejectedLoot(

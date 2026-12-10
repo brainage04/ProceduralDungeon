@@ -16,6 +16,7 @@ import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeon
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonLayoutCompiler;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.Optional;
 import net.minecraft.commands.CommandSourceStack;
@@ -66,8 +67,6 @@ public enum GenerateDungeonCommand {
                                         .formatted(tier.tier, theme.getName().getString(), depth)),
                 true);
 
-        // The layout compiles on a worldgen worker, as natural generation does, so the command
-        // never stalls the tick.
         final ServerLevel level = source.getLevel();
         DungeonPlanner.compileOffThread(
                         level.getServer(),
@@ -134,10 +133,6 @@ public enum GenerateDungeonCommand {
                 true);
     }
 
-    /**
-     * Compiles the layout {@code /generatedungeon} would place from {@code pos}, without an
-     * entrance, on the calling thread.
-     */
     public static @NotNull Optional<StagedDungeonLayout> compileLayout(
             final @NotNull ServerLevel level,
             final @NotNull EnumDungeonTheme theme,
@@ -166,9 +161,6 @@ public enum GenerateDungeonCommand {
         return level.registryAccess().lookupOrThrow(Registries.TEMPLATE_POOL).getOrThrow(poolKey);
     }
 
-    /**
-     * The context the command compiles in: the level's seed and the start chunk give the random.
-     */
     private static Structure.@NotNull GenerationContext generationContext(
             final @NotNull ServerLevel level, final @NotNull BlockPos pos) {
         final ChunkGenerator chunkGenerator = level.getChunkSource().getGenerator();
@@ -191,47 +183,51 @@ public enum GenerateDungeonCommand {
         dispatcher.register(
                 literal("generatedungeon")
                         .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
-                        .then(
-                                argument("theme", IdentifierArgument.id())
-                                        .suggests(
-                                                SuggestionProviders.cast(
-                                                        ModSuggestionProviders.DUNGEON_THEMES))
-                                        .then(
-                                                argument(
-                                                                "tier",
-                                                                IntegerArgumentType.integer(
-                                                                        1,
-                                                                        EnumDungeonTier.values()
-                                                                                .length))
-                                                        .then(
-                                                                argument(
-                                                                                "depth",
-                                                                                IntegerArgumentType
-                                                                                        .integer(
-                                                                                                1,
-                                                                                                JigsawStructure
-                                                                                                        .MAX_DEPTH))
-                                                                        .executes(
-                                                                                context ->
-                                                                                        execute(
-                                                                                                context
-                                                                                                        .getSource(),
-                                                                                                IdentifierArgument
-                                                                                                        .getId(
-                                                                                                                context,
-                                                                                                                "theme"),
-                                                                                                IntegerArgumentType
-                                                                                                        .getInteger(
-                                                                                                                context,
-                                                                                                                "tier"),
-                                                                                                IntegerArgumentType
-                                                                                                        .getInteger(
-                                                                                                                context,
-                                                                                                                "depth")))))));
+                        .then(themeTierDepthArguments(GenerateDungeonCommand::execute)));
         dispatcher.register(
                 literal("generatedungeonstatus")
                         .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                         .executes(context -> status(context.getSource())));
+    }
+
+    static @NotNull RequiredArgumentBuilder<CommandSourceStack, Identifier> themeTierDepthArguments(
+            final @NotNull IThemeTierDepthCommand action) {
+        return argument("theme", IdentifierArgument.id())
+                .suggests(SuggestionProviders.cast(ModSuggestionProviders.DUNGEON_THEMES))
+                .then(
+                        argument(
+                                        "tier",
+                                        IntegerArgumentType.integer(
+                                                1, EnumDungeonTier.values().length))
+                                .then(
+                                        argument(
+                                                        "depth",
+                                                        IntegerArgumentType.integer(
+                                                                1, JigsawStructure.MAX_DEPTH))
+                                                .executes(
+                                                        context ->
+                                                                action.run(
+                                                                        context.getSource(),
+                                                                        IdentifierArgument.getId(
+                                                                                context, "theme"),
+                                                                        IntegerArgumentType
+                                                                                .getInteger(
+                                                                                        context,
+                                                                                        "tier"),
+                                                                        IntegerArgumentType
+                                                                                .getInteger(
+                                                                                        context,
+                                                                                        "depth")))));
+    }
+
+    @FunctionalInterface
+    interface IThemeTierDepthCommand {
+        int run(
+                @NotNull CommandSourceStack source,
+                @NotNull Identifier themeId,
+                int tierNumber,
+                int depth)
+                throws CommandSyntaxException;
     }
 
     private static int status(final @NotNull CommandSourceStack source) {

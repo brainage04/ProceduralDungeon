@@ -9,6 +9,7 @@ import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTheme;
 import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTier;
 import com.github.brainage04.procedural_dungeon.util.RegistryKeyUtils;
 import com.github.brainage04.procedural_dungeon.worldgen.processor.FusedDungeonProcessor;
+import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonInteractionClearance;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonProgressionRooms;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonPuzzleRooms;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.EnumDungeonPieceKind;
@@ -48,40 +49,12 @@ import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.monster.Phantom;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.AbstractFurnaceBlock;
-import net.minecraft.world.level.block.AnvilBlock;
-import net.minecraft.world.level.block.BarrelBlock;
-import net.minecraft.world.level.block.BasePressurePlateBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.BrewingStandBlock;
-import net.minecraft.world.level.block.ButtonBlock;
-import net.minecraft.world.level.block.CartographyTableBlock;
-import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.ChiseledBookShelfBlock;
-import net.minecraft.world.level.block.ComparatorBlock;
-import net.minecraft.world.level.block.CrafterBlock;
-import net.minecraft.world.level.block.CraftingTableBlock;
-import net.minecraft.world.level.block.DecoratedPotBlock;
-import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.block.DoorBlock;
-import net.minecraft.world.level.block.EnchantingTableBlock;
-import net.minecraft.world.level.block.GrindstoneBlock;
-import net.minecraft.world.level.block.HopperBlock;
-import net.minecraft.world.level.block.JukeboxBlock;
-import net.minecraft.world.level.block.LecternBlock;
-import net.minecraft.world.level.block.LeverBlock;
-import net.minecraft.world.level.block.LoomBlock;
-import net.minecraft.world.level.block.NoteBlock;
-import net.minecraft.world.level.block.RepeaterBlock;
 import net.minecraft.world.level.block.Rotation;
-import net.minecraft.world.level.block.ShulkerBoxBlock;
-import net.minecraft.world.level.block.SmithingTableBlock;
-import net.minecraft.world.level.block.StonecutterBlock;
-import net.minecraft.world.level.block.TargetBlock;
-import net.minecraft.world.level.block.TripWireHookBlock;
 import net.minecraft.world.level.block.entity.SpawnerBlockEntity;
-import net.minecraft.world.level.block.piston.PistonBaseBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.entity.EntityTypeTest;
@@ -96,15 +69,6 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.NotNull;
 
-/**
- * Whole generated floors must stay playable: every interactive block keeps a reachable open face,
- * every piece can be walked from each of its entrances to its exits, and spawner rooms keep their
- * mob caps.
- *
- * <p>Pieces are placed into ground filled with stone, as a real dungeon is buried, so a template
- * air cell that a processor drops leaves solid terrain standing inside the room, as on a generated
- * floor. A void test world would hide that.
- */
 public final class GeneratorSanityGameTests {
     private static final @NotNull Set<Identifier> SHARED_BLOCK_IDS =
             ids(
@@ -185,59 +149,32 @@ public final class GeneratorSanityGameTests {
                     "waxed_copper_bulb",
                     "white_bed");
 
-    /**
-     * Hostile mobs a spawner piece may hold, by tier: mirrors {@code spawner.roomMobCap} in
-     * tiers.json.
-     */
     private static final int @NotNull [] ROOM_MOB_CAP = {10, 12, 14, 16, 18};
 
-    /**
-     * Hostile mobs allowed around any dungeon spawner, by tier: mirrors {@code spawner.areaMobCap}
-     * in tiers.json.
-     */
     private static final int @NotNull [] AREA_MOB_CAP = {12, 14, 16, 18, 20};
 
-    /** Distance from the player inside which the mob count is measured. */
     private static final int PLAYER_RADIUS = 16;
 
-    /** Ticks the spawner tests let their spawners run. */
     private static final int SPAWN_TICKS = 400;
 
-    /** Each piece gets its own region, 1024 blocks apart: the test world is kept between runs. */
     private static final @NotNull AtomicInteger REGIONS = new AtomicInteger();
 
-    /**
-     * Whole floors share one region ({@link #compileFloor}): its first cell, 256 blocks in from the
-     * region's corner, the cell size and the cells per row.
-     */
     private static final @NotNull BlockPos FLOOR_REGION = nextOrigin().offset(256, 0, 256);
 
     private static final int FLOOR_STRIDE = 224;
     private static final int FLOOR_ROW = 16;
 
-    /** Blocks kept clear around a floor's box, so no floor's pieces reach into another's. */
     private static final int FLOOR_GAP = 32;
 
     private static final @NotNull AtomicInteger FLOOR_CELLS = new AtomicInteger();
     private static final @NotNull List<BoundingBox> FLOORS = new ArrayList<>();
 
-    /** The phantom roost's tier templates, {@code phantom_roost/tier_<n>}. */
     private static final @NotNull String PHANTOM_ROOST = "dungeon/hallway/room/phantom_roost/";
 
-    /**
-     * Open air the roost keeps above its floor: a phantom's swoop anchor is 20 to 39 blocks above
-     * its target ({@code Phantom.java:284} in 26.3), so a lower room pins it to the ceiling.
-     */
     private static final int PHANTOM_HEADROOM = 20;
 
-    /** End city tier 4 floors compiled before one must have grown a phantom roost. */
     private static final int ROOST_FLOOR_ATTEMPTS = 24;
 
-    /**
-     * Blocks every dungeon shares whatever its theme: containers, workstations, doors and fixtures,
-     * spawners, puzzle machinery, trap parts, the start room's furniture, and the mineral
-     * decorations of the loot rooms.
-     */
     private GeneratorSanityGameTests() {}
 
     public static @NotNull List<DungeonGameTestSuite.TestCase> tests() {
@@ -271,12 +208,6 @@ public final class GeneratorSanityGameTests {
                         GeneratorSanityGameTests::phantomRoostIsReachableAndSpawnsPhantoms));
     }
 
-    /**
-     * Every template a theme's trap pool offers is placed on some corridor: over every theme, tiers
-     * 1, 3 and 5 and two seeds, each offered trap template turns up at least once. A trap whose box
-     * does not fit inside its corridor's box is refused by the overlap check on every corridor, so
-     * it never appears in any dungeon.
-     */
     public static void everyTrapTemplateTakesItsPlaceInACorridor(
             final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
@@ -334,18 +265,9 @@ public final class GeneratorSanityGameTests {
         helper.succeed();
     }
 
-    /**
-     * Every chest, crafting table, furnace, door, lever, or puzzle part on a generated floor keeps
-     * an open face that a player can stand in and reach without breaking a block.
-     */
     public static void usableBlocksKeepAReachableOpenFace(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         int checked = 0;
-        // The rot pass is the same for every theme and tier (rot_chance 0.98 and age_chance 0.4 in
-        // all generated
-        // processor lists), so a shared template is covered once; the smith rooms and entrances are
-        // per-tier
-        // templates and are covered by the floor of each tier.
         for (final EnumDungeonTier tier : EnumDungeonTier.values()) {
             final StagedDungeonLayout layout =
                     placeWholeFloor(level, EnumDungeonTheme.COBBLESTONE, tier);
@@ -359,10 +281,6 @@ public final class GeneratorSanityGameTests {
         helper.succeed();
     }
 
-    /**
-     * Every piece can be walked from each of its entrances to each of its exits, and its interior
-     * is reachable.
-     */
     public static void everyRoomIsCrossable(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         for (final EnumDungeonTier tier : EnumDungeonTier.values()) {
@@ -382,16 +300,8 @@ public final class GeneratorSanityGameTests {
                 final List<BlockPos> ports = ports(level, piece);
                 helper.assertFalse(
                         ports.isEmpty(), "Every piece needs a walkable port: " + pieceLabel);
-                // Through the piece itself, not around it: a piece with an uncrossable middle must
-                // fail here. A
-                // staircase is the exception: it connects two floors by descending, and its steps
-                // are covered by the
-                // walkway clearance and by the whole-floor route below.
                 final int lowest = ports.stream().mapToInt(BlockPos::getY).min().orElseThrow();
                 final int highest = ports.stream().mapToInt(BlockPos::getY).max().orElseThrow();
-                // A trap is laid over its parent hallway and does not supply the floor, so its
-                // crossing is
-                // checked inside the parent piece's box, which covers the trap's footprint.
                 final boolean levelPorts =
                         highest - lowest <= 2
                                 && !templateId(piece).getPath().contains("/hallway/trap/");
@@ -409,8 +319,6 @@ public final class GeneratorSanityGameTests {
                                             port.toShortString(),
                                             pieceLabel));
                 }
-                // The layout compiler guarantees a walkable route from the start room to the boss
-                // (StagedDungeonLayoutCompiler), so only the piece's own crossing is checked here.
                 checkPieceUsableBlocks(helper, level, piece, piece.boundingBox());
             }
             level.getEntitiesOfClass(Mob.class, AABB.of(layout.boundingBox()))
@@ -419,10 +327,6 @@ public final class GeneratorSanityGameTests {
         helper.succeed();
     }
 
-    /**
-     * The phantom roost is offered by end_city's room pools from tier 4 on and by no other pool, it
-     * counts as a room, and end_city tier 4 floors grow it.
-     */
     public static void phantomRoostJoinsEndCityFloorsFromTierFour(
             final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
@@ -461,10 +365,6 @@ public final class GeneratorSanityGameTests {
         helper.succeed();
     }
 
-    /**
-     * A placed phantom roost is tall and open, a player walks from its door to each of its
-     * spawners, the spawners spawn phantoms in groups within the room cap, and they do spawn.
-     */
     public static void phantomRoostIsReachableAndSpawnsPhantoms(
             final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
@@ -547,10 +447,6 @@ public final class GeneratorSanityGameTests {
                 });
     }
 
-    /**
-     * A room's spawners together may not be configured to fill past the room cap, and a player
-     * standing in a large end room must never see more monsters than the room cap.
-     */
     public static void spawnerRoomsStayWithinTheirCap(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final List<Room> rooms = new ArrayList<>();
@@ -608,11 +504,6 @@ public final class GeneratorSanityGameTests {
                 });
     }
 
-    /**
-     * The owner's stack: a large end room, two spawner trap pieces, and the boss room side by side
-     * at tier 5, with a player in the middle. The monsters around the player must never exceed the
-     * tier's area cap.
-     */
     public static void spawnersNearTheBossStayWithinTheAreaCap(
             final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
@@ -693,15 +584,6 @@ public final class GeneratorSanityGameTests {
                 });
     }
 
-    /**
-     * A themed floor may use only its own theme's blocks: its rule outputs, its shapes, its
-     * dimension's ores, and the shared functional and decorative blocks every dungeon uses. A block
-     * from another theme, or a default palette block, is a leak: the owner reported grey deepslate
-     * in a nether_wastes room.
-     *
-     * <p>Only the pieces' own boxes are read, and they are filled with the theme's rock first, so
-     * the world outside the pieces cannot be mistaken for a template block.
-     */
     public static void themedFloorsKeepTheirThemesPalette(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         for (final EnumDungeonTheme theme : EnumDungeonTheme.values()) {
@@ -755,18 +637,8 @@ public final class GeneratorSanityGameTests {
         helper.succeed();
     }
 
-    /**
-     * Cobwebs hang in the dungeons of every dimension, and sparsely: the air rule turns 0.5 % of a
-     * template's air into cobwebs in every theme (owner, 8 Nov 2026, A-0709; before 9 Nov the
-     * Nether and End had none, and the rule was 1 %), and the walkway clearance takes the ones in a
-     * player's path out again. A tier 2 floor of every theme is carved into its own rock; per
-     * dimension, its pieces must hold at least one cobweb, and over all floors fewer than 1 % of
-     * the open cells may be cobwebs. The exact rate is pinned on the shipped processor lists by
-     * {@code CobwebAirRuleTest}.
-     */
     public static void cobwebsHangInEveryDimension(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
-        // Per dimension: cobwebs, then air cells, in the floors' pieces.
         final Map<ResourceKey<Level>, int[]> counts = new LinkedHashMap<>();
         for (final EnumDungeonTheme theme : EnumDungeonTheme.values()) {
             final StagedDungeonLayout layout =
@@ -815,9 +687,6 @@ public final class GeneratorSanityGameTests {
         helper.succeed();
     }
 
-    /**
-     * Every block a floor of {@code theme} may contain: its own palette plus the shared allow-list.
-     */
     private static @NotNull Set<Identifier> themedBlocks(final @NotNull EnumDungeonTheme theme) {
         final Set<Identifier> allowed = new HashSet<>(SHARED_BLOCK_IDS);
         for (final EnumDungeonTheme.ProcessorRuleSpec rule : theme.processorRules) {
@@ -851,9 +720,6 @@ public final class GeneratorSanityGameTests {
         return Set.copyOf(ids);
     }
 
-    /**
-     * The theme's own rock, which fills the test world where a real dimension's ground would stand.
-     */
     private static @NotNull Block themeGround(final @NotNull EnumDungeonTheme theme) {
         final Block block =
                 BuiltInRegistries.BLOCK.getValue(
@@ -887,27 +753,20 @@ public final class GeneratorSanityGameTests {
         }
     }
 
-    /**
-     * Forces the chunks of {@code box}, loads it, and puts a creative player at {@code playerAt}.
-     */
     private static @NotNull ServerPlayer startSpawners(
             final @NotNull GameTestHelper helper,
             final @NotNull ServerLevel level,
             final @NotNull BlockPos playerAt,
             final @NotNull BoundingBox box) {
-        // A GameTest world may run peaceful with spawner blocks switched off; both would hide the
-        // mob caps.
         level.getServer().setDifficulty(Difficulty.NORMAL, true);
         level.getGameRules().set(GameRules.SPAWNER_BLOCKS_WORK, true, level.getServer());
-        forceChunks(level, box, true);
-        generateChunks(level, box);
+        DungeonGameTestUtil.forceChunks(level, box, true);
+        DungeonGameTestUtil.generateChunks(level, box, 1);
         final ServerPlayer player = GameTestPlayers.mockServerPlayerInLevel(helper);
         player.setGameMode(GameType.CREATIVE);
         player.teleportTo(playerAt.getX() + 0.5, playerAt.getY(), playerAt.getZ() + 0.5);
         return player;
     }
-
-    // ---------------------------------------------------------------- floors
 
     private static @NotNull StagedDungeonLayout placeWholeFloor(
             final @NotNull ServerLevel level,
@@ -916,11 +775,6 @@ public final class GeneratorSanityGameTests {
         return placeWholeFloor(level, theme, tier, Blocks.STONE);
     }
 
-    /**
-     * Compiles and places a whole floor into ground of {@code ground}, so a template air cell a
-     * processor drops leaves that block standing, as the dimension's own terrain does in a real
-     * world.
-     */
     private static @NotNull StagedDungeonLayout placeWholeFloor(
             final @NotNull ServerLevel level,
             final @NotNull EnumDungeonTheme theme,
@@ -928,22 +782,14 @@ public final class GeneratorSanityGameTests {
             final @NotNull Block ground) {
         final StagedDungeonLayout layout = compileFloor(level, theme, tier);
         for (final StagedDungeonPieceSpec piece : layout.pieces()) {
-            fill(level, piece.boundingBox(), ground.defaultBlockState());
+            DungeonGameTestUtil.fill(level, piece.boundingBox(), ground.defaultBlockState());
         }
-        generateChunks(level, layout.boundingBox());
+        DungeonGameTestUtil.generateChunks(level, layout.boundingBox(), 1);
         StagedDungeonGenerationManager.placeSynchronously(
                 level, layout.pieces(), LiquidSettings.IGNORE_WATERLOGGING);
         return layout;
     }
 
-    /**
-     * Compiles a floor at the next free cell of one region, at least {@value #FLOOR_GAP} blocks
-     * from every other floor's box. Generating a chunk loads every chunk within 8 of it at {@code
-     * STRUCTURE_STARTS} ({@code ChunkPyramid.java:14-26} in 26.3), and none of them unloads before
-     * the tick ends, while a test places all its floors in one tick. Floors side by side share that
-     * ring: the server held 9,307 chunks after the 20 floors of {@link
-     * #themedFloorsKeepTheirThemesPalette}, 19,216 with every floor in a region of its own.
-     */
     private static @NotNull StagedDungeonLayout compileFloor(
             final @NotNull ServerLevel level,
             final @NotNull EnumDungeonTheme theme,
@@ -978,50 +824,17 @@ public final class GeneratorSanityGameTests {
     }
 
     private static @NotNull BlockPos nextOrigin() {
-        final int region = REGIONS.getAndIncrement();
-        return new BlockPos(-49152 + (region % 8) * 4096, 60, -49152 + (region / 8) * 4096);
+        return DungeonGameTestUtil.gridOrigin(REGIONS, -49152, 60, -49152, 4096);
     }
 
-    private static void fill(
-            final @NotNull ServerLevel level,
-            final @NotNull BoundingBox box,
-            final @NotNull BlockState state) {
-        for (final BlockPos pos :
-                BlockPos.betweenClosed(
-                        box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
-            level.setBlock(pos, state, Block.UPDATE_CLIENTS);
-        }
-    }
-
-    private static void generateChunks(
-            final @NotNull ServerLevel level, final @NotNull BoundingBox box) {
-        for (int x = (box.minX() >> 4) - 1; x <= (box.maxX() >> 4) + 1; x++) {
-            for (int z = (box.minZ() >> 4) - 1; z <= (box.maxZ() >> 4) + 1; z++) {
-                level.getChunk(x, z);
-            }
-        }
-    }
-
-    private static void forceChunks(
-            final @NotNull ServerLevel level,
-            final @NotNull BoundingBox box,
-            final boolean forced) {
-        for (int x = box.minX() >> 4; x <= box.maxX() >> 4; x++) {
-            for (int z = box.minZ() >> 4; z <= box.maxZ() >> 4; z++) {
-                level.setChunkForced(x, z, forced);
-            }
-        }
-    }
-
-    /** Fills the piece's ground, places it into it, and returns its box. */
     private static @NotNull BoundingBox fillAndPlace(
             final @NotNull ServerLevel level,
             final @NotNull StructurePoolElement element,
             final @NotNull BlockPos origin) {
         final BoundingBox box =
                 element.getBoundingBox(level.getStructureTemplateManager(), origin, Rotation.NONE);
-        fill(level, box, Blocks.STONE.defaultBlockState());
-        generateChunks(level, box);
+        DungeonGameTestUtil.fill(level, box, Blocks.STONE.defaultBlockState());
+        DungeonGameTestUtil.generateChunks(level, box, 1);
         StagedDungeonGenerationManager.placeSynchronously(
                 level,
                 List.of(new StagedDungeonPieceSpec(element, origin, Rotation.NONE, box, 0)),
@@ -1029,9 +842,6 @@ public final class GeneratorSanityGameTests {
         return box;
     }
 
-    // ---------------------------------------------------------------- usable blocks
-
-    /** Checks every interactive block of {@code piece} and returns how many were checked. */
     private static int checkPieceUsableBlocks(
             final @NotNull GameTestHelper helper,
             final @NotNull ServerLevel level,
@@ -1043,7 +853,7 @@ public final class GeneratorSanityGameTests {
                 BlockPos.betweenClosed(
                         box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
             final BlockState state = level.getBlockState(pos);
-            if (!interactive(state)) {
+            if (!DungeonInteractionClearance.interactive(state)) {
                 continue;
             }
             checked++;
@@ -1052,27 +862,15 @@ public final class GeneratorSanityGameTests {
                             .formatted(state.getBlock(), pos.toShortString(), templateName(piece));
             if (state.getBlock() instanceof ChiseledBookShelfBlock
                     && !DungeonPuzzleRooms.isPuzzle(templateId(piece))) {
-                // A chiselled bookshelf is a control only in the bookshelf puzzle; the enchanter's
-                // shelves are
-                // decoration and stand flush in its walls.
                 continue;
             }
             if (DungeonPuzzleRooms.isPuzzle(templateId(piece)) && sealed(level, pos)) {
-                // The sealed machine of a puzzle room is boxed into glass and reinforced deepslate
-                // on purpose: its
-                // redstone must not be reachable, so a mechanism that cannot be used and touches
-                // the machine's own
-                // shell is the design, not a fault.
                 continue;
             }
             if (state.getBlock() instanceof DoorBlock) {
                 if (state.getValue(DoorBlock.HALF) == DoubleBlockHalf.UPPER) {
-                    // The upper half is the same door, and nothing stands on it.
                     continue;
                 }
-                // Both sides of a door must be open; the side outside the piece belongs to the
-                // piece behind it, so
-                // only a side inside this piece has to be reachable from it.
                 final Direction facing = state.getValue(DoorBlock.FACING);
                 boolean insideReachable = false;
                 for (final Direction side : List.of(facing, facing.getOpposite())) {
@@ -1097,11 +895,6 @@ public final class GeneratorSanityGameTests {
         return checked;
     }
 
-    /**
-     * Whether a player standing in one of {@code standables} can use the block: inside the block
-     * interaction range and with a clear line of sight, so a block walled in or buried cannot be
-     * used and one seen over a railing can.
-     */
     private static boolean usableFrom(
             final @NotNull ServerLevel level,
             final @NotNull BlockPos block,
@@ -1151,47 +944,6 @@ public final class GeneratorSanityGameTests {
         return faces;
     }
 
-    private static boolean interactive(final @NotNull BlockState state) {
-        final Block block = state.getBlock();
-        return block instanceof ChestBlock
-                || block instanceof BarrelBlock
-                || block instanceof AbstractFurnaceBlock
-                || block instanceof BrewingStandBlock
-                || block instanceof HopperBlock
-                || block instanceof DispenserBlock
-                || block instanceof ShulkerBoxBlock
-                || block instanceof CrafterBlock
-                || block instanceof ChiseledBookShelfBlock
-                || block instanceof LecternBlock
-                || block instanceof DecoratedPotBlock
-                || block instanceof CraftingTableBlock
-                || block instanceof SmithingTableBlock
-                || block instanceof CartographyTableBlock
-                || block instanceof LoomBlock
-                || block instanceof StonecutterBlock
-                || block instanceof GrindstoneBlock
-                || block instanceof AnvilBlock
-                || block instanceof EnchantingTableBlock
-                || block instanceof DoorBlock
-                || block instanceof LeverBlock
-                || block instanceof ButtonBlock
-                || block instanceof BasePressurePlateBlock
-                || block instanceof RepeaterBlock
-                || block instanceof ComparatorBlock
-                || block instanceof TargetBlock
-                || block instanceof NoteBlock
-                || block instanceof JukeboxBlock
-                || block instanceof PistonBaseBlock
-                || block instanceof TripWireHookBlock;
-    }
-
-    // ---------------------------------------------------------------- walking
-
-    /**
-     * A cell a player can stand in: ground under it that a player stands on top of, and two cells
-     * of space to stand in. Doors count as passable because a hand or a key opens them; fluids
-     * never do, so lava and water block a route.
-     */
     private static boolean standable(
             final @NotNull ServerLevel level, final @NotNull BlockPos pos) {
         return floorFor(level, pos.below())
@@ -1199,17 +951,11 @@ public final class GeneratorSanityGameTests {
                 && enterable(level, pos.above());
     }
 
-    /**
-     * Ground a player stands on top of: its collision reaches the block's top, so the player's feet
-     * are in the cell above. A slab, carpet, or pressure plate is not one of these: a player's feet
-     * stay inside its own cell.
-     */
     private static boolean floorFor(final @NotNull ServerLevel level, final @NotNull BlockPos pos) {
         final BlockState state = level.getBlockState(pos);
         return state.getFluidState().isEmpty() && collisionTop(level, pos) > 0.6;
     }
 
-    /** A cell a player's body fits in: no fluid, and no obstacle taller than a step. */
     private static boolean enterable(
             final @NotNull ServerLevel level, final @NotNull BlockPos pos) {
         final BlockState state = level.getBlockState(pos);
@@ -1225,11 +971,6 @@ public final class GeneratorSanityGameTests {
         return shape.isEmpty() ? 0.0 : shape.max(Direction.Axis.Y);
     }
 
-    /**
-     * Cells of {@code piece} a player can enter from its jigsaw sockets. A piece whose sockets sit
-     * in its own floor (a trap laid over a hallway, whose floor the parent supplies) has none, so
-     * its own standable interior is used.
-     */
     private static @NotNull List<BlockPos> ports(
             final @NotNull ServerLevel level, final @NotNull StagedDungeonPieceSpec piece) {
         final BoundingBox box = piece.boundingBox();
@@ -1264,11 +1005,6 @@ public final class GeneratorSanityGameTests {
         return ports;
     }
 
-    /**
-     * Standable cells reachable from {@code starts} inside {@code limit}: one-block steps up and
-     * down, and a one-block gap jumped over, which is ordinary movement. A wider gap, lava, water,
-     * or a wall stops the route.
-     */
     private static @NotNull Set<BlockPos> reachable(
             final @NotNull ServerLevel level,
             final @NotNull Collection<BlockPos> starts,
@@ -1304,7 +1040,6 @@ public final class GeneratorSanityGameTests {
         return seen;
     }
 
-    /** A one-block gap can be jumped when the cell above the gap is open. */
     private static boolean jumpable(
             final @NotNull ServerLevel level,
             final @NotNull BlockPos from,
@@ -1312,8 +1047,6 @@ public final class GeneratorSanityGameTests {
         final BlockPos gap = from.relative(direction);
         return enterable(level, gap) && enterable(level, gap.above());
     }
-
-    // ---------------------------------------------------------------- spawners
 
     private static @NotNull List<SpawnerBlockEntity> spawnersIn(
             final @NotNull ServerLevel level, final @NotNull BoundingBox box) {
@@ -1353,9 +1086,6 @@ public final class GeneratorSanityGameTests {
                 .size();
     }
 
-    // ---------------------------------------------------------------- elements
-
-    /** The pool element of {@code template} in {@code poolPath} of the theme's tier variant. */
     private static @NotNull StructurePoolElement element(
             final @NotNull ServerLevel level,
             final @NotNull EnumDungeonTheme theme,
@@ -1389,7 +1119,6 @@ public final class GeneratorSanityGameTests {
                                 "The pool %s must offer %s".formatted(poolPath, template)));
     }
 
-    /** The templates the theme's tier offers in its room pool. */
     private static @NotNull List<Identifier> roomTemplates(
             final @NotNull ServerLevel level,
             final @NotNull EnumDungeonTheme theme,
@@ -1416,7 +1145,6 @@ public final class GeneratorSanityGameTests {
                 ProceduralDungeon.MOD_ID, PHANTOM_ROOST + "tier_" + tier.tier);
     }
 
-    /** The first open cell above the floor in the middle of a room's box. */
     private static @NotNull BlockPos floorCentre(final @NotNull BoundingBox box) {
         final BlockPos centre = box.getCenter();
         return new BlockPos(centre.getX(), box.minY() + 1, centre.getZ());

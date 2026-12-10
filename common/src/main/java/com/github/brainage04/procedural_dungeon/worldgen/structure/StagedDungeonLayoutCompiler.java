@@ -47,10 +47,6 @@ public enum StagedDungeonLayoutCompiler {
     private static final @NotNull String TRAP_POOL_SUFFIX = "/hallway/trap";
     private static final @NotNull String TRAP_TEMPLATE_PREFIX = "dungeon/hallway/trap/";
 
-    /**
-     * Progression rooms attach to free room sockets and to free hallway ends, never to the start
-     * room.
-     */
     private static final @NotNull Set<Identifier> PROGRESSION_SOCKET_TARGETS =
             Set.of(Identifier.withDefaultNamespace("room"), Identifier.withDefaultNamespace("end"));
 
@@ -59,11 +55,6 @@ public enum StagedDungeonLayoutCompiler {
     private static final int MAX_HALLWAY_EXTENSIONS = 4;
     private static final long MIN_KEY_VAULT_DISTANCE_SQR = 32L * 32L;
 
-    /**
-     * Matches vanilla's {@code AABB.of(box).deflate(0.25)} collision check ({@code
-     * JigsawPlacement.java:423}): an integer box {@code [min, max]} spans {@code [min, max + 1.0]},
-     * so deflating by {@code 0.25} gives {@code [min + 0.25, max + 0.75]}.
-     */
     private static final double BOX_DEFLATE_INSET = 0.25;
 
     private static final double BOX_DEFLATE_UPPER_OFFSET = 1.0 - BOX_DEFLATE_INSET;
@@ -90,12 +81,6 @@ public enum StagedDungeonLayoutCompiler {
                 0);
     }
 
-    /**
-     * As above, with a room target: {@code rooms} above 0 grows the layout, at tier 5's branch
-     * limits, until it holds exactly that many {@linkplain EnumDungeonPieceKind#isRoom() rooms}
-     * with the boss room and key vault, and gives no layout when it cannot. {@code maxDepth} still
-     * bounds it.
-     */
     public static @NotNull Optional<StagedDungeonLayout> compile(
             final Structure.@NotNull GenerationContext context,
             final @NotNull Holder<StructureTemplatePool> startPool,
@@ -120,10 +105,6 @@ public enum StagedDungeonLayoutCompiler {
                                         rooms));
     }
 
-    /**
-     * Grows the layout from a start piece {@link #chooseStart} picked with the same {@code
-     * context}, whose random it continues, standing at {@code centre} from {@link #startCentre}.
-     */
     public static @NotNull Optional<StagedDungeonLayout> compile(
             final Structure.@NotNull GenerationContext context,
             final @NotNull StartChoice start,
@@ -142,18 +123,11 @@ public enum StagedDungeonLayoutCompiler {
         return layout;
     }
 
-    /**
-     * The start piece of a layout: its element, rotation and the offset of its start jigsaw from
-     * {@code startPos}. Picked before the layout is grown, as vanilla's {@code JigsawPlacement}
-     * picks its start piece before it returns a generation stub, so the structure can name the
-     * start piece's position for the biome check without compiling the whole layout.
-     */
     public record StartChoice(
             @NotNull StructurePoolElement element,
             @NotNull Rotation rotation,
             @NotNull BlockPos offset) {}
 
-    /** Picks the start piece for a layout whose start jigsaw sits at {@code startPos}. */
     public static @NotNull Optional<StartChoice> chooseStart(
             final Structure.@NotNull GenerationContext context,
             final @NotNull Holder<StructureTemplatePool> startPool,
@@ -184,10 +158,6 @@ public enum StagedDungeonLayoutCompiler {
                 new StartChoice(startElement, startRotation, startJigsawPos.subtract(startPos)));
     }
 
-    /**
-     * The start piece's box before it is moved to the ground, with its start jigsaw at {@code
-     * startPos}.
-     */
     public static @NotNull BoundingBox startBox(
             final Structure.@NotNull GenerationContext context,
             final @NotNull StartChoice start,
@@ -199,10 +169,6 @@ public enum StagedDungeonLayoutCompiler {
                         start.rotation());
     }
 
-    /**
-     * Where the start piece stands: the centre of its box, at the ground it is projected to (or at
-     * its own floor without a heightmap), as in vanilla's {@code JigsawPlacement.addPieces}.
-     */
     public static @NotNull BlockPos startCentre(
             final Structure.@NotNull GenerationContext context,
             final @NotNull StartChoice start,
@@ -227,7 +193,6 @@ public enum StagedDungeonLayoutCompiler {
         return new BlockPos(centreX, groundY, centreZ);
     }
 
-    /** The {@linkplain EnumDungeonPieceKind#isRoom() rooms} among {@code pieces}. */
     public static int countRooms(final @NotNull List<StagedDungeonPieceSpec> pieces) {
         int rooms = 0;
         for (final StagedDungeonPieceSpec piece : pieces) {
@@ -357,20 +322,6 @@ public enum StagedDungeonLayoutCompiler {
                         parents));
     }
 
-    /**
-     * Cuts every passage that leads nowhere. A plain corridor or a staircase stays only when one of
-     * its children that is not a trap stays, so every kept one leads, directly or through more
-     * passages, to a room, a hallway-end nook, a spawner corridor or the start: one reverse walk
-     * settles it, since children are always added after their parent. A trap is an overlay on its
-     * corridor's floor and is never a reason to keep it; it goes with its corridor, and also when
-     * it lies in the stretch of a kept corridor beyond its outermost open doorways, which placement
-     * fills with rock ({@link DungeonDoorways}).
-     *
-     * <p>Runs before {@link DungeonLockPlanner#create}, so no lock entry can name a removed piece:
-     * no lock target is in a corridor, staircase or trap. Piece positions, rotations and heights
-     * never change, and a kept piece never loses a child that stays in the layout, so the parent
-     * indices of the kept pieces are still valid.
-     */
     private static void cutDeadEnds(
             final @NotNull List<StagedDungeonPieceSpec> pieces,
             final @NotNull Map<StagedDungeonPieceSpec, PieceNode> nodes,
@@ -473,16 +424,6 @@ public enum StagedDungeonLayoutCompiler {
         return List.copyOf(parents);
     }
 
-    /**
-     * Attaches the boss room to the deepest free room or hallway-end socket and the boss key vault
-     * to the deepest free socket on a different branch, preferring sockets away from the boss room.
-     * A branch is a subtree hanging off the hub, the first piece where the layout splits (the start
-     * room, or the start room below a surface entrance). Both rooms are dead ends reached through
-     * ordinary hallways, so every compiled layout has a walkable route to the key and to the boss
-     * door. When a small layout has no free socket that fits, spare hallway sockets of the start
-     * room grow extra hallways first, each a new branch; a layout that still has no room is
-     * rejected.
-     */
     private static boolean attachProgressionRooms(
             final Structure.@NotNull GenerationContext context,
             final @NotNull Registry<StructureTemplatePool> pools,
@@ -531,8 +472,6 @@ public enum StagedDungeonLayoutCompiler {
         return growth.attachProgressionRoom(
                         vaultPool.get(),
                         sockets -> {
-                            // Extension hallways can split a single-child piece above the hub, so
-                            // the hub is found again each attempt.
                             final StagedDungeonPieceSpec hub = hub(pieces, nodes);
                             final StagedDungeonPieceSpec bossBranch = branch(boss, hub, nodes);
                             final ArrayList<RoomSocket> farFirst = new ArrayList<>(sockets.size());
@@ -556,7 +495,6 @@ public enum StagedDungeonLayoutCompiler {
                 .isPresent();
     }
 
-    /** The first piece, going down from the root, that has more than one child. */
     private static @NotNull StagedDungeonPieceSpec hub(
             final @NotNull List<StagedDungeonPieceSpec> pieces,
             final @NotNull Map<StagedDungeonPieceSpec, PieceNode> nodes) {
@@ -577,10 +515,6 @@ public enum StagedDungeonLayoutCompiler {
         }
     }
 
-    /**
-     * The child of {@code hub} whose subtree holds {@code piece}, or null for the hub and the
-     * pieces above it.
-     */
     private static @Nullable StagedDungeonPieceSpec branch(
             final @NotNull StagedDungeonPieceSpec piece,
             final @NotNull StagedDungeonPieceSpec hub,
@@ -644,12 +578,6 @@ public enum StagedDungeonLayoutCompiler {
                     .orElse(List.of());
         }
 
-        /**
-         * Every horizontal socket with one of {@code targets}, deepest first; sockets at the same
-         * depth are in random order. Jigsaws at BlockPos.ZERO bypass the branch limit, so sockets
-         * skipped during expansion are offered too; occupied sockets are rejected later by the
-         * collision check.
-         */
         private @NotNull List<RoomSocket> sockets(final @NotNull Set<Identifier> targets) {
             final ArrayList<RoomSocket> sockets = new ArrayList<>();
             for (final StagedDungeonPieceSpec piece : this.pieces) {
@@ -676,11 +604,6 @@ public enum StagedDungeonLayoutCompiler {
             return sockets;
         }
 
-        /**
-         * Places the first candidate that fits any socket, in socket order. Progression rooms only
-         * need an opposite facing entrance; hallway extensions must also match the socket's jigsaw
-         * names.
-         */
         private @NotNull Optional<StagedDungeonPieceSpec> attachToFirstSocket(
                 final @NotNull List<RoomSocket> sockets,
                 final @NotNull Function<RoomSocket, List<StructurePoolElement>> candidatesForSocket,
@@ -808,8 +731,6 @@ public enum StagedDungeonLayoutCompiler {
                 candidates.addAll(poolHolder.get().value().getShuffledTemplates(random));
             }
             candidates.addAll(fallback.value().getShuffledTemplates(random));
-            // Pools list a template once per weight; trying it again after it failed changes
-            // nothing.
             distinct(candidates);
             candidates.sort(StagedDungeonLayoutCompiler::compareVerticalPreference);
 
@@ -864,7 +785,6 @@ public enum StagedDungeonLayoutCompiler {
                                             candidateTemplate);
                             continue;
                         }
-                        // Deliberate: unlike vanilla, children sit inside parents only at traps.
                         final @Nullable StagedDungeonPieceSpec exemptChain =
                                 allowsContainedOverlap(sourceJigsaw, parent.element())
                                         ? parent
@@ -945,11 +865,6 @@ public enum StagedDungeonLayoutCompiler {
                 && template.getPath().startsWith(TRAP_TEMPLATE_PREFIX);
     }
 
-    /**
-     * Removes every repeat of an element in place, keeping its first position: a weighted shuffle
-     * lists heavier templates earlier, so the first occurrences keep the pool's preference without
-     * retrying a template.
-     */
     private static @NotNull List<StructurePoolElement> distinct(
             final @NotNull List<StructurePoolElement> elements) {
         int kept = 0;
@@ -1062,12 +977,6 @@ public enum StagedDungeonLayoutCompiler {
 
     private record PendingPiece(@NotNull StagedDungeonPieceSpec piece, int depth) {}
 
-    /**
-     * How far a layout may grow. Without a room target ({@code rooms} 0) it grows until {@code
-     * maxDepth} as natural generation does. With one it grows, at tier 5's branch limits, until it
-     * holds {@code rooms - 2} {@linkplain EnumDungeonPieceKind#isRoom() rooms}, so the boss room
-     * and key vault that attach afterwards make it exactly {@code rooms}.
-     */
     private static final class RoomGrowth {
         private static final int WIDEST_TIER = 5;
         private static final int PROGRESSION_ROOMS = 2;
@@ -1083,7 +992,6 @@ public enum StagedDungeonLayoutCompiler {
             return this.rooms > 0;
         }
 
-        /** Whether new branches may still be offered the main pools. */
         private boolean full() {
             return this.targeted() && this.grown >= this.rooms - PROGRESSION_ROOMS;
         }
@@ -1106,13 +1014,11 @@ public enum StagedDungeonLayoutCompiler {
                     : element.getShuffledJigsawBlocks(templateManager, pos, rotation, random);
         }
 
-        /** Whether a finished layout holds exactly the target; true without one. */
         private boolean met(final @NotNull List<StagedDungeonPieceSpec> pieces) {
             return !this.targeted() || countRooms(pieces) == this.rooms;
         }
     }
 
-    /** The piece a piece was attached to (null for the root) and its jigsaw depth. */
     private record PieceNode(@Nullable StagedDungeonPieceSpec parent, int depth) {}
 
     private record RoomSocket(

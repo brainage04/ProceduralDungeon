@@ -10,11 +10,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/**
- * A boss table past the built tiers that no data pack defines is made from the deepest built tier's
- * when it is looked up ({@link DeepBossTables}): there is no stored table for an endless run of
- * tiers.
- */
 @Mixin(ReloadableServerRegistries.Holder.class)
 public abstract class ReloadableServerRegistriesHolderMixin {
     @Inject(method = "getLootTable", at = @At("RETURN"), cancellable = true)

@@ -11,8 +11,11 @@ import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeon
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonLayout;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonLayoutCompiler;
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.LongArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.mojang.brigadier.context.CommandContext;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -22,6 +25,7 @@ import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.BiFunction;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
@@ -62,210 +66,97 @@ public enum BenchmarkDungeonCommand {
                                 literal("reload")
                                         .executes(context -> benchmarkReload(context.getSource())))
                         .then(
-                                literal("preload")
-                                        .executes(
-                                                context ->
-                                                        preloadChunks(
-                                                                context.getSource(),
-                                                                DEFAULT_SAMPLES,
-                                                                DEFAULT_SPACING,
-                                                                DEFAULT_CHUNK_RADIUS))
-                                        .then(
-                                                argument(
-                                                                "samples",
-                                                                IntegerArgumentType.integer(
-                                                                        1, releasedThemeCount()))
-                                                        .executes(
-                                                                context ->
-                                                                        preloadChunks(
-                                                                                context.getSource(),
-                                                                                IntegerArgumentType
-                                                                                        .getInteger(
-                                                                                                context,
-                                                                                                "samples"),
-                                                                                DEFAULT_SPACING,
-                                                                                DEFAULT_CHUNK_RADIUS))
-                                                        .then(
-                                                                argument(
-                                                                                "spacing",
-                                                                                IntegerArgumentType
-                                                                                        .integer(
-                                                                                                1,
-                                                                                                MAX_SPACING))
-                                                                        .executes(
-                                                                                context ->
-                                                                                        preloadChunks(
-                                                                                                context
-                                                                                                        .getSource(),
-                                                                                                IntegerArgumentType
-                                                                                                        .getInteger(
-                                                                                                                context,
-                                                                                                                "samples"),
-                                                                                                IntegerArgumentType
-                                                                                                        .getInteger(
-                                                                                                                context,
-                                                                                                                "spacing"),
-                                                                                                DEFAULT_CHUNK_RADIUS))
-                                                                        .then(
-                                                                                argument(
-                                                                                                "chunkRadius",
-                                                                                                IntegerArgumentType
-                                                                                                        .integer(
-                                                                                                                0,
-                                                                                                                MAX_CHUNK_RADIUS))
-                                                                                        .executes(
-                                                                                                context ->
-                                                                                                        preloadChunks(
-                                                                                                                context
-                                                                                                                        .getSource(),
-                                                                                                                IntegerArgumentType
-                                                                                                                        .getInteger(
-                                                                                                                                context,
-                                                                                                                                "samples"),
-                                                                                                                IntegerArgumentType
-                                                                                                                        .getInteger(
-                                                                                                                                context,
-                                                                                                                                "spacing"),
-                                                                                                                IntegerArgumentType
-                                                                                                                        .getInteger(
-                                                                                                                                context,
-                                                                                                                                "chunkRadius")))))))
+                                sampleLadder(
+                                        "preload",
+                                        "chunkRadius",
+                                        IntegerArgumentType.integer(0, MAX_CHUNK_RADIUS),
+                                        DEFAULT_CHUNK_RADIUS,
+                                        IntegerArgumentType::getInteger,
+                                        BenchmarkDungeonCommand::preloadChunks))
                         .then(
-                                literal("clearpreload")
-                                        .executes(
-                                                context ->
-                                                        clearPreloadedChunks(
-                                                                context.getSource(),
-                                                                DEFAULT_SAMPLES,
-                                                                DEFAULT_SPACING,
-                                                                DEFAULT_CHUNK_RADIUS))
-                                        .then(
-                                                argument(
-                                                                "samples",
-                                                                IntegerArgumentType.integer(
-                                                                        1, releasedThemeCount()))
-                                                        .executes(
-                                                                context ->
-                                                                        clearPreloadedChunks(
-                                                                                context.getSource(),
-                                                                                IntegerArgumentType
-                                                                                        .getInteger(
-                                                                                                context,
-                                                                                                "samples"),
-                                                                                DEFAULT_SPACING,
-                                                                                DEFAULT_CHUNK_RADIUS))
-                                                        .then(
-                                                                argument(
-                                                                                "spacing",
-                                                                                IntegerArgumentType
-                                                                                        .integer(
-                                                                                                1,
-                                                                                                MAX_SPACING))
-                                                                        .executes(
-                                                                                context ->
-                                                                                        clearPreloadedChunks(
-                                                                                                context
-                                                                                                        .getSource(),
-                                                                                                IntegerArgumentType
-                                                                                                        .getInteger(
-                                                                                                                context,
-                                                                                                                "samples"),
-                                                                                                IntegerArgumentType
-                                                                                                        .getInteger(
-                                                                                                                context,
-                                                                                                                "spacing"),
-                                                                                                DEFAULT_CHUNK_RADIUS))
-                                                                        .then(
-                                                                                argument(
-                                                                                                "chunkRadius",
-                                                                                                IntegerArgumentType
-                                                                                                        .integer(
-                                                                                                                0,
-                                                                                                                MAX_CHUNK_RADIUS))
-                                                                                        .executes(
-                                                                                                context ->
-                                                                                                        clearPreloadedChunks(
-                                                                                                                context
-                                                                                                                        .getSource(),
-                                                                                                                IntegerArgumentType
-                                                                                                                        .getInteger(
-                                                                                                                                context,
-                                                                                                                                "samples"),
-                                                                                                                IntegerArgumentType
-                                                                                                                        .getInteger(
-                                                                                                                                context,
-                                                                                                                                "spacing"),
-                                                                                                                IntegerArgumentType
-                                                                                                                        .getInteger(
-                                                                                                                                context,
-                                                                                                                                "chunkRadius")))))))
+                                sampleLadder(
+                                        "clearpreload",
+                                        "chunkRadius",
+                                        IntegerArgumentType.integer(0, MAX_CHUNK_RADIUS),
+                                        DEFAULT_CHUNK_RADIUS,
+                                        IntegerArgumentType::getInteger,
+                                        BenchmarkDungeonCommand::clearPreloadedChunks))
                         .then(
-                                literal("generation")
-                                        .executes(
-                                                context ->
-                                                        benchmarkGeneration(
-                                                                context.getSource(),
-                                                                DEFAULT_SAMPLES,
-                                                                DEFAULT_SPACING,
-                                                                DEFAULT_SEED))
-                                        .then(
-                                                argument(
-                                                                "samples",
-                                                                IntegerArgumentType.integer(
-                                                                        1, releasedThemeCount()))
-                                                        .executes(
-                                                                context ->
-                                                                        benchmarkGeneration(
-                                                                                context.getSource(),
-                                                                                IntegerArgumentType
-                                                                                        .getInteger(
-                                                                                                context,
-                                                                                                "samples"),
-                                                                                DEFAULT_SPACING,
-                                                                                DEFAULT_SEED))
-                                                        .then(
-                                                                argument(
-                                                                                "spacing",
-                                                                                IntegerArgumentType
-                                                                                        .integer(
-                                                                                                1,
-                                                                                                MAX_SPACING))
-                                                                        .executes(
-                                                                                context ->
-                                                                                        benchmarkGeneration(
-                                                                                                context
-                                                                                                        .getSource(),
-                                                                                                IntegerArgumentType
-                                                                                                        .getInteger(
-                                                                                                                context,
-                                                                                                                "samples"),
-                                                                                                IntegerArgumentType
-                                                                                                        .getInteger(
-                                                                                                                context,
-                                                                                                                "spacing"),
-                                                                                                DEFAULT_SEED))
-                                                                        .then(
-                                                                                argument(
-                                                                                                "seed",
-                                                                                                LongArgumentType
-                                                                                                        .longArg())
-                                                                                        .executes(
-                                                                                                context ->
-                                                                                                        benchmarkGeneration(
-                                                                                                                context
-                                                                                                                        .getSource(),
-                                                                                                                IntegerArgumentType
-                                                                                                                        .getInteger(
-                                                                                                                                context,
-                                                                                                                                "samples"),
-                                                                                                                IntegerArgumentType
-                                                                                                                        .getInteger(
-                                                                                                                                context,
-                                                                                                                                "spacing"),
-                                                                                                                LongArgumentType
-                                                                                                                        .getLong(
-                                                                                                                                context,
-                                                                                                                                "seed"))))))));
+                                sampleLadder(
+                                        "generation",
+                                        "seed",
+                                        LongArgumentType.longArg(),
+                                        DEFAULT_SEED,
+                                        LongArgumentType::getLong,
+                                        BenchmarkDungeonCommand::benchmarkGeneration)));
+    }
+
+    private static <T> @NotNull LiteralArgumentBuilder<CommandSourceStack> sampleLadder(
+            final @NotNull String name,
+            final @NotNull String tailName,
+            final @NotNull ArgumentType<T> tailType,
+            final @NotNull T tailDefault,
+            final @NotNull BiFunction<CommandContext<CommandSourceStack>, String, T> tailGetter,
+            final @NotNull ISampleCommand<T> action) {
+        return literal(name)
+                .executes(
+                        context ->
+                                action.run(
+                                        context.getSource(),
+                                        DEFAULT_SAMPLES,
+                                        DEFAULT_SPACING,
+                                        tailDefault))
+                .then(
+                        argument("samples", IntegerArgumentType.integer(1, releasedThemeCount()))
+                                .executes(
+                                        context ->
+                                                action.run(
+                                                        context.getSource(),
+                                                        IntegerArgumentType.getInteger(
+                                                                context, "samples"),
+                                                        DEFAULT_SPACING,
+                                                        tailDefault))
+                                .then(
+                                        argument(
+                                                        "spacing",
+                                                        IntegerArgumentType.integer(1, MAX_SPACING))
+                                                .executes(
+                                                        context ->
+                                                                action.run(
+                                                                        context.getSource(),
+                                                                        IntegerArgumentType
+                                                                                .getInteger(
+                                                                                        context,
+                                                                                        "samples"),
+                                                                        IntegerArgumentType
+                                                                                .getInteger(
+                                                                                        context,
+                                                                                        "spacing"),
+                                                                        tailDefault))
+                                                .then(
+                                                        argument(tailName, tailType)
+                                                                .executes(
+                                                                        context ->
+                                                                                action.run(
+                                                                                        context
+                                                                                                .getSource(),
+                                                                                        IntegerArgumentType
+                                                                                                .getInteger(
+                                                                                                        context,
+                                                                                                        "samples"),
+                                                                                        IntegerArgumentType
+                                                                                                .getInteger(
+                                                                                                        context,
+                                                                                                        "spacing"),
+                                                                                        tailGetter
+                                                                                                .apply(
+                                                                                                        context,
+                                                                                                        tailName))))));
+    }
+
+    @FunctionalInterface
+    private interface ISampleCommand<T> {
+        int run(@NotNull CommandSourceStack source, int samples, int spacing, @NotNull T tail);
     }
 
     private static int benchmarkReload(final @NotNull CommandSourceStack source) {
@@ -647,11 +538,6 @@ public enum BenchmarkDungeonCommand {
         return label;
     }
 
-    /**
-     * The {@code samples} tier 5 themes a benchmark generates, from {@code seed}. Only released
-     * themes are sampled: a hidden theme is not one a run from an earlier release could have
-     * picked, so sampling it would make the two runs' numbers incomparable.
-     */
     static @NotNull List<GenerationSample> tierFiveSamples(final int samples, final long seed) {
         final List<EnumDungeonTheme> themes = new ArrayList<>(releasedThemes());
         Collections.shuffle(themes, new Random(seed ^ EnumDungeonTier.TIER_5.tier));
@@ -664,7 +550,6 @@ public enum BenchmarkDungeonCommand {
         return generationSamples;
     }
 
-    /** The themes a benchmark may sample: every theme a player can be given. */
     private static @NotNull List<EnumDungeonTheme> releasedThemes() {
         return Arrays.stream(EnumDungeonTheme.values()).filter(theme -> !theme.hidden).toList();
     }

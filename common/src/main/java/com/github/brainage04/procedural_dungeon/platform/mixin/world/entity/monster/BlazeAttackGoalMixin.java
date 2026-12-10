@@ -9,10 +9,6 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.Constant;
 import org.spongepowered.asm.mixin.injection.ModifyConstant;
 
-/**
- * A deep blaze fires its volleys of three sooner: its 60-tick warm-up and its 100-tick rest after a
- * volley shrink (Blaze.java:220, :225). The 6 ticks between the fireballs of a volley stay.
- */
 @Mixin(targets = "net.minecraft.world.entity.monster.Blaze$BlazeAttackGoal")
 public abstract class BlazeAttackGoalMixin {
     @Shadow @Final private @NotNull Blaze blaze;

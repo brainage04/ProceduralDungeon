@@ -22,16 +22,6 @@ import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
-/**
- * {@code /benchmarkdungeons generation} samples tier 5 themes from a fixed seed, so its numbers are
- * only comparable with an earlier release's when the same seed picks the same themes. Drowned
- * Depths is hidden ({@code "hidden": true} in {@code themes.json}), and a run from before it
- * existed could not have picked it, so it must never be sampled and the command must not accept a
- * sample count only the extra theme would allow.
- *
- * <p>The theme names are read from {@code themes.json}, which is also the file {@code DungeonTheme}
- * reads, and {@link EnumDungeonTheme} itself is used for the sampler under test.
- */
 final class BenchmarkThemeSamplingTest {
     private static final @NotNull Path THEMES =
             Path.of("common/src/main/resources/procedural_dungeon/themes.json");
@@ -108,7 +98,6 @@ final class BenchmarkThemeSamplingTest {
                         + faults.subList(0, Math.min(MAX_REPORTED_FAULTS, faults.size())));
     }
 
-    /** The most themes one run can sample: every released theme, and no hidden one. */
     @Test
     void theCommandAcceptsAtMostOneSamplePerReleasedTheme() throws IOException {
         assertEquals(

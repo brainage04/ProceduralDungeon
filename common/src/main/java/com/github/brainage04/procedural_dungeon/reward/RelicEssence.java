@@ -21,15 +21,6 @@ import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.item.equipment.Equippable;
 import org.jetbrains.annotations.NotNull;
 
-/**
- * Relic Essence: the attribute bonuses of a relic (or of an item an essence was applied to), ground
- * off on a grindstone and carried to another item on an anvil. An essence of armour bonuses fits
- * any armour piece; an essence of held bonuses fits any weapon or tool. Essences stack: an item
- * takes any number of them.
- *
- * <p>An essence is a vanilla echo shard: its bonuses live in custom data so they never apply while
- * it is carried, and its lore lists them for vanilla clients.
- */
 public enum RelicEssence {
     ;
 
@@ -47,10 +38,6 @@ public enum RelicEssence {
         }
     }
 
-    /**
-     * The dungeon bonuses on {@code stack}: modifiers in the mod's namespace, which only relics and
-     * essences add.
-     */
     public static @NotNull List<ItemAttributeModifiers.Entry> bonuses(
             final @NotNull ItemStack stack) {
         return stack
@@ -77,7 +64,6 @@ public enum RelicEssence {
                         .contains(TAG);
     }
 
-    /** An essence holding {@code source}'s bonuses. */
     public static @NotNull ItemStack extract(final @NotNull ItemStack source) {
         final List<ItemAttributeModifiers.Entry> bonuses = bonuses(source);
         final EnumKind kind =
@@ -112,7 +98,6 @@ public enum RelicEssence {
         return stack;
     }
 
-    /** {@code source} without its dungeon bonuses; its base stats stay. */
     public static @NotNull ItemStack strip(final @NotNull ItemStack source) {
         final ItemStack stripped = source.copy();
         final List<ItemAttributeModifiers.Entry> kept =
@@ -132,10 +117,6 @@ public enum RelicEssence {
         return stripped;
     }
 
-    /**
-     * {@code target} with {@code essence}'s bonuses added for the slot it is worn or held in, or
-     * empty when the essence does not fit it.
-     */
     public static @NotNull Optional<ItemStack> applyTo(
             final @NotNull ItemStack target, final @NotNull ItemStack essence) {
         if (!isEssence(essence) || target.getCount() != 1 || isEssence(target)) {
@@ -179,9 +160,6 @@ public enum RelicEssence {
             final ItemAttributeModifiers.Entry bonus = bonuses.get(i);
             final String attribute =
                     bonus.attribute().unwrapKey().orElseThrow().identifier().getPath();
-            // Ids are unique per slot and per bonus already applied, so bonuses on two worn items,
-            // or several essences
-            // on one item, never collide.
             final AttributeModifier modifier =
                     new AttributeModifier(
                             ProceduralDungeon.of(

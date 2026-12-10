@@ -345,11 +345,6 @@ public enum LootTableUtils {
         return enchantment.getMinLevel() + Math.round((tier - 1) * range / (float) (tierCount - 1));
     }
 
-    /**
-     * One book per roll, only from {@code books}; an {@code overMax} book carries its enchantment
-     * one level above the vanilla maximum, the rest scale with tier like {@link
-     * #addEnchantedBookPool}.
-     */
     public static LootTable.@NotNull Builder addExclusiveBookPool(
             final LootTable.@NotNull Builder input,
             final @NotNull List<ExclusiveBook> books,
@@ -389,10 +384,6 @@ public enum LootTableUtils {
         return input.withPool(builder);
     }
 
-    /**
-     * Picks one of {@code rewards} per roll by weight, as {@code minCount}–{@code maxCount} of its
-     * item with its components.
-     */
     public static LootTable.@NotNull Builder addRewardPool(
             final LootTable.@NotNull Builder input,
             final @NotNull List<Reward> rewards,
@@ -408,8 +399,6 @@ public enum LootTableUtils {
                 entry.apply(setComponent(component));
             }
             if (!reward.bonuses().isEmpty()) {
-                // Not replacing keeps the item's own modifiers, such as a weapon's base attack
-                // damage.
                 final SetAttributesFunction.Builder attributes =
                         new SetAttributesFunction.Builder(false);
                 for (final Reward.AttributeBonus bonus : reward.bonuses()) {

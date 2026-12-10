@@ -179,8 +179,6 @@ public final class ProceduralDungeonNeoForge {
             final InteractionResult result =
                     DungeonLockManager.useBlock(
                             event.getEntity(), level, event.getPos(), event.getHand());
-            // A refusal is FAIL, which does not consume the action; any non-PASS result must stop
-            // vanilla's interaction.
             if (result != InteractionResult.PASS) {
                 event.setCancellationResult(result);
                 event.setCanceled(true);

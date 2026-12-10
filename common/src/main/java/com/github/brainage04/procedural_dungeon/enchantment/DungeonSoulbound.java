@@ -10,11 +10,6 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import org.jetbrains.annotations.NotNull;
 
-/**
- * Keeps {@link DungeonEnchantments#SOULBOUND} items through death: they are held back from the
- * death drop, stay in the dead player's inventory, and move into the same slots of the respawned
- * player.
- */
 public enum DungeonSoulbound {
     ;
 
@@ -28,10 +23,6 @@ public enum DungeonSoulbound {
         return false;
     }
 
-    /**
-     * Removes every soulbound stack from {@code inventory}, keyed by slot, so the death drop skips
-     * them.
-     */
     public static @NotNull Map<Integer, ItemStack> holdBack(final @NotNull Inventory inventory) {
         final Map<Integer, ItemStack> held = new HashMap<>();
         for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
@@ -49,7 +40,6 @@ public enum DungeonSoulbound {
         held.forEach(inventory::setItem);
     }
 
-    /** Moves the soulbound stacks a dead player kept into the respawned player's empty slots. */
     public static void transfer(final @NotNull Inventory from, final @NotNull Inventory to) {
         for (int slot = 0; slot < from.getContainerSize(); slot++) {
             final ItemStack stack = from.getItem(slot);

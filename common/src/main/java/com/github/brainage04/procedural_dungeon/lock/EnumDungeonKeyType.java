@@ -20,11 +20,6 @@ import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 
-/**
- * Dungeon keys are vanilla trial keys carrying a name and a hidden {@value #KEY_TAG} tag, so
- * vanilla clients can hold them. The extra components also stop them from opening trial chamber
- * vaults, which require an untouched key.
- */
 public enum EnumDungeonKeyType implements StringRepresentable {
     RUSTED(
             "rusted_key",
@@ -73,7 +68,6 @@ public enum EnumDungeonKeyType implements StringRepresentable {
         return this.item;
     }
 
-    /** The components that turn a plain {@link #item()} into this key. */
     public @NotNull DataComponentMap components() {
         return DataComponentMap.builder()
                 .set(DataComponents.ITEM_NAME, Component.literal(this.displayName))
@@ -99,10 +93,6 @@ public enum EnumDungeonKeyType implements StringRepresentable {
         return stack;
     }
 
-    /**
-     * A key bound to one lock record: {@code id} is the record's current key id and {@code dungeon}
-     * the dimension that holds the record, so the key can be traced back wherever it is destroyed.
-     */
     public @NotNull ItemStack createStack(
             final @NotNull UUID id, final @NotNull ResourceKey<Level> dungeon) {
         final ItemStack stack = this.createStack();
@@ -110,7 +100,6 @@ public enum EnumDungeonKeyType implements StringRepresentable {
         return stack;
     }
 
-    /** Stamps {@code stack} with a key id and the dimension of its lock record. */
     public static void bind(
             final @NotNull ItemStack stack,
             final @NotNull UUID id,
@@ -132,13 +121,11 @@ public enum EnumDungeonKeyType implements StringRepresentable {
         return data != null && data.matchedBy(this.identityTag());
     }
 
-    /** The id {@link #bind} stamped on a key, or empty for an unbound key or any other item. */
     public static @NotNull Optional<UUID> keyId(final @NotNull ItemStack stack) {
         final CustomData data = stack.get(DataComponents.CUSTOM_DATA);
         return data == null ? Optional.empty() : data.copyTag().read(KEY_ID_TAG, UUIDUtil.CODEC);
     }
 
-    /** The dimension whose lock record a bound key belongs to. */
     public static @NotNull Optional<ResourceKey<Level>> keyDungeon(final @NotNull ItemStack stack) {
         final CustomData data = stack.get(DataComponents.CUSTOM_DATA);
         return data == null

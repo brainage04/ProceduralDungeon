@@ -20,13 +20,6 @@ import java.util.stream.Stream;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.Test;
 
-/**
- * Cobwebs hang in 0.5 % of a dungeon's air in every dimension (owner, 8 Nov 2026, A-0709: keep them
- * everywhere, at half the old 1 %, instead of only in the Overworld). The rate lives in one place,
- * {@code generic.air} in {@code themes.json}, and datagen copies it into every dungeon processor
- * list the mod ships; both are read here. {@code cobwebs_hang_in_every_dimension} (a GameTest)
- * checks that placed floors of every dimension hold them.
- */
 final class CobwebAirRuleTest {
     private static final @NotNull String AIR = "minecraft:air";
     private static final @NotNull String COBWEB = "minecraft:cobweb";

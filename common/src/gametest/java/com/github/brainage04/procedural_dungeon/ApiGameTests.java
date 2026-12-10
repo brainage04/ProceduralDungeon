@@ -44,6 +44,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.gametest.framework.GameTestSequence;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -69,26 +70,13 @@ import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-/**
- * The public API: off-thread seeded plans, caller-driven builds with owned tickets, handles,
- * cancel, reset, forget, guardian scaling and the listener events.
- */
 public final class ApiGameTests {
     private static final long SEED = 0xD06E_0061L;
     private static final @NotNull DungeonRequest TIER_1 =
             new DungeonRequest("cobblestone", 1, 1, SEED, false);
 
-    /**
-     * What a caller building in a dimension of its own before players arrive (BM's case) gives each
-     * tick.
-     */
     private static final long ADVANCE_BUDGET_NANOS = 40_000_000L;
 
-    /**
-     * A real server tick. GameTest servers sprint, so while a build waits for chunk and entity
-     * loads the test pads each of its ticks to this length; otherwise a 400-tick deadline would
-     * pass in a second of wall time on a loaded host before any asynchronous load returns.
-     */
     private static final long TICK_NANOS = 50_000_000L;
 
     private static final long PLAN_CALL_LIMIT_NANOS = 5_000_000L;
@@ -133,13 +121,6 @@ public final class ApiGameTests {
                         ApiGameTests::apiATierEightDungeonBuildsTierFiveRoomsAndFightsAtTierEight));
     }
 
-    /**
-     * Every template in every ProceduralDungeon pool has a {@link EnumDungeonPieceKind}: a template
-     * a room target cannot classify ({@code OTHER}) fails the test unless it is an entrance, which
-     * is not part of a planned layout. The workshops are exactly the three smiths (plain or per
-     * tier) and the enchanter, so a new template under {@code hallway/room/} cannot count as a room
-     * unseen. Every kind but {@code OTHER} must be met somewhere.
-     */
     public static void apiEveryPoolTemplateHasAKind(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final RandomSource random = RandomSource.create(SEED);
@@ -191,25 +172,6 @@ public final class ApiGameTests {
         helper.succeed();
     }
 
-    /**
-     * Plans without a room target are byte for byte the layouts of the commit before room targets
-     * (6ead9e9c): the digests below were taken there, over the start chunk, locator, bounds, every
-     * piece (element with its baked branch limit, position, rotation, box, ground delta, start
-     * flag), the parent indices and the lock plan. They were retaken when the boss and miniboss
-     * rooms grew (a piece's box is part of the digest), and again when the tier pools began to
-     * offer their tier's puzzle template: tier 5 moved from seed 0 to seed 1 because, with only
-     * those pools, seed 0 compiled no layout (seeds 1 to 7 did). With the guardian balance's larger
-     * boss rooms seed 0 compiles again; seed 1 stays pinned, as any seed that compiles would. The
-     * tier 3 and tier 5 rows were retaken when the compiler began cutting passages that lead
-     * nowhere (the tier 1 depth 8 layout has none). All three rows were retaken when the lava trap
-     * left the trap pools (A-0264): cobblestone offered it, so its trap draws changed. The tier 3
-     * and tier 5 rows were retaken again when the negative potions trap was made to fit its
-     * corridor (A-0969): it was refused on every corridor before, so a plan that drew it took the
-     * next trap instead, and now it is placed. The tier 1 row did not change: its depth 8 layout
-     * draws no trap. A row that compiles nothing is reported with the changed digests, so one run
-     * retakes them all. And a target is bounded by the request's depth: tier 5 never meets 20 rooms
-     * at depth 1, so that plan is empty for every seed.
-     */
     public static void apiUntargetedPlansKeepTheirLayoutAndDepthBoundsTargets(
             final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
@@ -253,7 +215,6 @@ public final class ApiGameTests {
         helper.succeed();
     }
 
-    /** SHA-256 of everything a layout is made of, in hex. */
     private static @NotNull String digest(final @NotNull StagedDungeonLayout layout) {
         final StringBuilder text = new StringBuilder();
         text.append(layout.startChunk()).append(layout.locator()).append(layout.boundingBox());
@@ -277,12 +238,6 @@ public final class ApiGameTests {
         }
     }
 
-    /**
-     * A room target gives plans of exactly that many rooms at tier 1 and tier 5, a tier-1 target
-     * grows past what tier 1's own branching allows (it uses tier 5's), a request without a target
-     * keeps its tier's branching, and targets outside 3-100 are refused. Five seeds each: a seed
-     * may have no layout, but every plan that compiles must meet the target.
-     */
     public static void apiRoomTargetsGiveExactlyThatManyRooms(
             final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
@@ -345,7 +300,6 @@ public final class ApiGameTests {
                 throw helper.assertionException(
                         "A room target of %d must be refused".formatted(refused));
             } catch (IllegalArgumentException expected) {
-                // refused as documented
             }
         }
         helper.assertTrue(
@@ -369,12 +323,6 @@ public final class ApiGameTests {
         helper.succeed();
     }
 
-    /**
-     * Every tier reaches its own room cap ({@link ProceduralDungeonApi#maxRooms}) on every theme
-     * within the first four seeds, the number of seeds a caller such as Skyport Minigames tries on
-     * one theme, so a target a tier accepts is one a retrying caller gets; one room more is refused
-     * instead of planning an empty dungeon seed after seed.
-     */
     public static void apiEveryTierReachesItsRoomCap(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         for (int tier = ProceduralDungeonApi.MIN_TIER;
@@ -422,18 +370,11 @@ public final class ApiGameTests {
                 throw helper.assertionException(
                         "Tier %d must refuse a target of %d rooms".formatted(tier, cap + 1));
             } catch (IllegalArgumentException expected) {
-                // refused as documented
             }
         }
         helper.succeed();
     }
 
-    /**
-     * A tier deeper than any with rooms of its own (Dungeon Crawl's floor 8 of a tier-1 run) plans
-     * and builds: the plan is made of tier 5's rooms and accepts any room target, while its
-     * spawners and its boss carry tier 8, the boss with tier 8's health and tier 5's netherite. Its
-     * boss chests carry tier 8's key, and every other chest keeps a tier 5 table that exists.
-     */
     public static void apiATierEightDungeonBuildsTierFiveRoomsAndFightsAtTierEight(
             final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
@@ -471,24 +412,13 @@ public final class ApiGameTests {
         }
         final BlockPos origin = helper.absolutePos(new BlockPos(16384, 32, 16384));
         final IDungeonHandle[] built = new IDungeonHandle[1];
-        helper.startSequence()
-                .thenExecute(
-                        () -> {
-                            StagedJobGameTests.holdChunks(
-                                    level,
-                                    plan.bounds()
-                                            .moved(origin.getX(), origin.getY(), origin.getZ()));
-                            built[0] =
-                                    ProceduralDungeonApi.build(
-                                            level,
-                                            plan,
-                                            origin,
-                                            new BuildOptions(true, 1.0, false));
-                        })
-                .thenWaitUntil(
-                        () ->
-                                advanceUntilComplete(
-                                        helper, level, built[0], "a tier 8 dungeon must build"))
+        startBuildSequence(
+                        helper,
+                        plan,
+                        origin,
+                        new BuildOptions(true, 1.0, false),
+                        built,
+                        "a tier 8 dungeon must build")
                 .thenExecute(
                         () -> {
                             final BoundingBox bounds = built[0].bounds();
@@ -517,8 +447,6 @@ public final class ApiGameTests {
                                                                 key.identifier(),
                                                                 tier));
                                     } else {
-                                        // Only a boss chest takes the job's tier; every other
-                                        // chest keeps the table of the built tier its room is.
                                         otherChests++;
                                         helper.assertTrue(
                                                 path.endsWith(
@@ -584,22 +512,9 @@ public final class ApiGameTests {
                 .thenSucceed();
     }
 
-    /**
-     * {@code plan} returns before compiling and costs the calling tick under 5 ms; the same request
-     * gives the same layout, another seed another one, and {@code planNow} (which the build tests
-     * use) the same layout as {@code plan}.
-     *
-     * <p>The completion is waited for, not timed: the compile runs on {@link
-     * net.minecraft.util.Util#backgroundExecutor()}, which chunk generation and every other
-     * background task share, so a loaded server can delay it by seconds. The test's tick bound
-     * ({@code ApiGameTest}, and the NeoForge test instance) is a hang guard for that reason; the
-     * latency this test pins is the under-5 ms call above.
-     */
     public static void apiPlansCompileOffThreadFromTheRequestAlone(
             final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
-        // Compiling once on this thread also loads the compiler and templates, so the timed plan
-        // below and the worker's compile measure a warm compiler, not the server's first compile.
         final IDungeonPlan now = DungeonPlanner.planNow(level.getServer(), TIER_1).orElseThrow();
         final long start = System.nanoTime();
         final CompletableFuture<Optional<IDungeonPlan>> first =
@@ -647,11 +562,6 @@ public final class ApiGameTests {
                 });
     }
 
-    /**
-     * A caller-driven build waits for {@code advance}, completes with every piece placed and locked
-     * at its origin and reports progress and completion; a second build holds its own tickets until
-     * {@code cancel} releases every one of them.
-     */
     public static void apiBuildFollowsTheCallersBudgetAndCancelReleasesItsTickets(
             final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
@@ -663,12 +573,8 @@ public final class ApiGameTests {
         helper.startSequence()
                 .thenExecute(
                         () -> {
-                            StagedJobGameTests.holdChunks(
-                                    level,
-                                    plan.bounds()
-                                            .moved(origin.getX(), origin.getY(), origin.getZ()));
                             built[0] =
-                                    ProceduralDungeonApi.build(
+                                    holdAndBuild(
                                             level,
                                             plan,
                                             origin,
@@ -731,7 +637,6 @@ public final class ApiGameTests {
                                             .orElse(false),
                                     "handle must find the build by id");
 
-                            // A destroyed Boss Key is reissued to the vault, and listeners hear it.
                             final ItemEntity burnt =
                                     new ItemEntity(
                                             level,
@@ -752,7 +657,6 @@ public final class ApiGameTests {
                             final ServerPlayer player =
                                     GameTestPlayers.mockServerPlayerInLevel(helper);
                             try {
-                                // The door opens only for the key bound to it: the reissued one.
                                 player.getInventory().add(takeBossKey(level, door));
                                 DungeonLockManager.useBlock(player, level, door);
                                 helper.assertTrue(
@@ -796,7 +700,6 @@ public final class ApiGameTests {
                 .thenExecute(
                         () -> {
                             StagedJobGameTests.releaseChunks(level, built[0].bounds());
-                            // A failed step above leaves the second build unset.
                             for (final IDungeonHandle handle : built) {
                                 if (handle != null) {
                                     ProceduralDungeonApi.forget(level, handle.bounds());
@@ -806,11 +709,6 @@ public final class ApiGameTests {
                 .thenSucceed();
     }
 
-    /**
-     * {@code reset} places the same dungeon again under a new id, restoring a broken block, and
-     * applies the guardian health scale; {@code forget} drops the build, its locks and its
-     * guardians.
-     */
     public static void apiResetAndForgetRebuildAndDropADungeon(
             final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
@@ -821,25 +719,13 @@ public final class ApiGameTests {
         final BlockPos[] broken = new BlockPos[1];
         final BlockState[] beforeBreak = new BlockState[1];
         final BoundingBox[] oldBounds = new BoundingBox[1];
-        helper.startSequence()
-                .thenExecute(
-                        () -> {
-                            StagedJobGameTests.holdChunks(
-                                    level,
-                                    plan.bounds()
-                                            .moved(origin.getX(), origin.getY(), origin.getZ()));
-                            handles[0] =
-                                    ProceduralDungeonApi.build(
-                                            level,
-                                            plan,
-                                            origin,
-                                            new BuildOptions(true, 2.0, false));
-                        })
-                .thenWaitUntil(
-                        () -> {
-                            advanceUntilComplete(
-                                    helper, level, handles[0], "The build must complete");
-                        })
+        startBuildSequence(
+                        helper,
+                        plan,
+                        origin,
+                        new BuildOptions(true, 2.0, false),
+                        handles,
+                        "The build must complete")
                 .thenExecute(
                         () -> {
                             final Mob boss = boss(level, handles[0].bounds());
@@ -851,9 +737,6 @@ public final class ApiGameTests {
                             helper.assertTrue(
                                     RECORDER.bossSpawns.contains(handles[0].id()),
                                     "Listeners must hear the boss spawn");
-                            // The block to break must be there to begin with: the build's rot
-                            // pass leaves a few cells of any room empty, and a cell that was
-                            // never placed cannot be placed again.
                             final BlockPos under = handles[0].bossDoor().orElseThrow().below();
                             final List<String> seen = new ArrayList<>();
                             for (final BlockPos candidate :
@@ -925,14 +808,6 @@ public final class ApiGameTests {
                 .thenSucceed();
     }
 
-    /**
-     * The build's block records tell a player's break and build rules what a block is: loose
-     * terrain left standing, cobwebs, spawners and free-standing workstations are breakable, walls
-     * and floors are structure, a door's two sides and a puzzle room's air refuse building, and a
-     * breakable block is never also a no-build cell. The plan is the first seed from 0xB10C0000
-     * whose layout holds a puzzle room, so a pool change that moves the puzzle room out of one seed
-     * does not drop the puzzle-room checks.
-     */
     public static void apiBlockRecordsSeparateObstaclesFromStructure(
             final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
@@ -947,31 +822,15 @@ public final class ApiGameTests {
         }
         helper.assertTrue(plan != null, "64 deepslate tier 3 seeds must hold a puzzle room");
         final IDungeonPlan chosen = plan;
-        // Its own origin: forget() drops every build in its bounds, and the reset and furnishing
-        // tests build at (12288, 32, -12288), which crashed the NeoForge run when they overlapped.
         final BlockPos origin = helper.absolutePos(new BlockPos(-12288, 32, -12288));
         final IDungeonHandle[] built = new IDungeonHandle[1];
-        helper.startSequence()
-                .thenExecute(
-                        () -> {
-                            StagedJobGameTests.holdChunks(
-                                    level,
-                                    chosen.bounds()
-                                            .moved(origin.getX(), origin.getY(), origin.getZ()));
-                            built[0] =
-                                    ProceduralDungeonApi.build(
-                                            level,
-                                            chosen,
-                                            origin,
-                                            new BuildOptions(true, 1.0, false));
-                        })
-                .thenWaitUntil(
-                        () ->
-                                advanceUntilComplete(
-                                        helper,
-                                        level,
-                                        built[0],
-                                        "block records need a complete build"))
+        startBuildSequence(
+                        helper,
+                        chosen,
+                        origin,
+                        new BuildOptions(true, 1.0, false),
+                        built,
+                        "block records need a complete build")
                 .thenExecute(
                         () -> {
                             final IDungeonHandle handle = built[0];
@@ -1085,41 +944,19 @@ public final class ApiGameTests {
                 .thenSucceed();
     }
 
-    /**
-     * The decoration a room is furnished with is a party's to break: its bookshelves, plain or
-     * chiseled, its lapis pile and its hanging lights. Every one outside a sealed puzzle or
-     * progression room answers breakable, the start room's two stacks included, while the same kind
-     * inside a puzzle room (whose chiseled shelves are the mechanism) stays the dungeon's. The
-     * structure those rooms are built from stays unbreakable; BM's
-     * dcb68_dungeon_room_furnishings_break checks a player's break of the wall beside a shelf.
-     */
     public static void apiRoomFurnishingsAreBreakable(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final DungeonRequest request = new DungeonRequest("deepslate", 1, 12, 42L, false);
         final IDungeonPlan plan = DungeonPlanner.planNow(level.getServer(), request).orElseThrow();
         final BlockPos origin = helper.absolutePos(new BlockPos(12288, 32, -12288));
         final IDungeonHandle[] built = new IDungeonHandle[1];
-        helper.startSequence()
-                .thenExecute(
-                        () -> {
-                            StagedJobGameTests.holdChunks(
-                                    level,
-                                    plan.bounds()
-                                            .moved(origin.getX(), origin.getY(), origin.getZ()));
-                            built[0] =
-                                    ProceduralDungeonApi.build(
-                                            level,
-                                            plan,
-                                            origin,
-                                            new BuildOptions(true, 1.0, false));
-                        })
-                .thenWaitUntil(
-                        () ->
-                                advanceUntilComplete(
-                                        helper,
-                                        level,
-                                        built[0],
-                                        "room furnishings need a complete build"))
+        startBuildSequence(
+                        helper,
+                        plan,
+                        origin,
+                        new BuildOptions(true, 1.0, false),
+                        built,
+                        "room furnishings need a complete build")
                 .thenExecute(
                         () -> {
                             final IDungeonHandle handle = built[0];
@@ -1149,19 +986,8 @@ public final class ApiGameTests {
                 .thenSucceed();
     }
 
-    /**
-     * A surface entrance and a loot room are furnished the same way: the entrance's campfire,
-     * cauldron and lanterns and the loot room's mineral pile break, while the same kinds in the
-     * boss room, the key vault and a puzzle room stay the dungeon's. The pile is a block the
-     * theme's generic mineral rules can turn into its raw block or an ore, so all of those answer.
-     * The nether ores are not among them: the nether_wastes theme builds walls from them.
-     */
     public static void apiEntranceFurnishingsAreBreakable(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
-        // The first of 40 seeds whose 10-room tier-5 plan starts at a surface entrance and holds
-        // all
-        // three loot rooms: the entrance always has its fire, cauldron and lanterns, the loot rooms
-        // their gold, iron and copper piles.
         IDungeonPlan found = null;
         for (long seed = 1; seed <= 40 && found == null; seed++) {
             final IDungeonPlan planned =
@@ -1179,31 +1005,15 @@ public final class ApiGameTests {
             return;
         }
         final IDungeonPlan plan = found;
-        // Its own region: a tier-5 ten-room floor is far larger than the room test's, and a build
-        // that overlapped it would leave its blocks in this floor's scan.
         final BlockPos origin = helper.absolutePos(new BlockPos(16384, 32, -16384));
         final IDungeonHandle[] built = new IDungeonHandle[1];
-        helper.startSequence()
-                .thenExecute(
-                        () -> {
-                            StagedJobGameTests.holdChunks(
-                                    level,
-                                    plan.bounds()
-                                            .moved(origin.getX(), origin.getY(), origin.getZ()));
-                            built[0] =
-                                    ProceduralDungeonApi.build(
-                                            level,
-                                            plan,
-                                            origin,
-                                            new BuildOptions(true, 1.0, false));
-                        })
-                .thenWaitUntil(
-                        () ->
-                                advanceUntilComplete(
-                                        helper,
-                                        level,
-                                        built[0],
-                                        "entrance furnishings need a complete build"))
+        startBuildSequence(
+                        helper,
+                        plan,
+                        origin,
+                        new BuildOptions(true, 1.0, false),
+                        built,
+                        "entrance furnishings need a complete build")
                 .thenExecute(
                         () -> {
                             final IDungeonHandle handle = built[0];
@@ -1249,10 +1059,6 @@ public final class ApiGameTests {
                 .thenSucceed();
     }
 
-    /**
-     * Checks every position of a furnished floor against the records: outside a sealed puzzle or
-     * progression room it must answer breakable, and inside one it must not.
-     */
     private static void assertBreakableOutsideSealedRooms(
             final @NotNull GameTestHelper helper,
             final @NotNull IDungeonHandle handle,
@@ -1289,7 +1095,6 @@ public final class ApiGameTests {
         }
     }
 
-    /** The structure template of the piece whose box holds {@code pos}, for failure messages. */
     private static @NotNull String pieceTemplateAt(
             final @NotNull StagedDungeonLayout layout, final @NotNull BlockPos pos) {
         for (final StagedDungeonPieceSpec piece : layout.pieces()) {
@@ -1302,11 +1107,6 @@ public final class ApiGameTests {
         return "no piece";
     }
 
-    /**
-     * The decoration blocks of a built floor, in placement order. Only cells inside one of the
-     * floor's pieces count: the test level keeps whatever an earlier test built in the same region,
-     * and a leftover block is not the floor's.
-     */
     private static @NotNull List<BlockPos> furnishingPositions(
             final @NotNull IDungeonHandle handle, final @NotNull ServerLevel level) {
         final BoundingBox box = handle.bounds();
@@ -1337,10 +1137,6 @@ public final class ApiGameTests {
         return positions;
     }
 
-    /**
-     * Whether a plan holds all three loot rooms a party loots: the large one's gold, the medium
-     * one's iron and the small one's copper.
-     */
     private static boolean hasEveryLootRoom(final @NotNull IDungeonPlan plan) {
         final Set<String> kinds = new HashSet<>();
         for (final StagedDungeonPieceSpec piece : ((CompiledPlan) plan).layout().pieces()) {
@@ -1362,7 +1158,6 @@ public final class ApiGameTests {
         return state.is(Blocks.BOOKSHELF) || state.is(Blocks.CHISELED_BOOKSHELF);
     }
 
-    /** The lapis of a pile, as the theme leaves it. */
     private static boolean isLapis(final @NotNull BlockState state) {
         return state.is(Blocks.LAPIS_BLOCK)
                 || state.is(Blocks.LAPIS_ORE)
@@ -1384,10 +1179,6 @@ public final class ApiGameTests {
                 || state.is(Blocks.POWDER_SNOW_CAULDRON);
     }
 
-    /**
-     * A loot room's mineral pile, as its block, its raw block or the ore a theme's generic mineral
-     * rules leave. The nether ores are not piles: the nether_wastes theme builds walls from them.
-     */
     private static boolean isMineralPile(final @NotNull BlockState state) {
         return isGoldPile(state) || isIronPile(state) || isCopperPile(state) || isLapis(state);
     }
@@ -1413,10 +1204,6 @@ public final class ApiGameTests {
                 || state.is(Blocks.DEEPSLATE_COPPER_ORE);
     }
 
-    /**
-     * The boxes of the pieces whose blocks stay the dungeon's while they hold their guardian or
-     * chest: puzzle rooms, the boss room, the boss key vault and miniboss rooms.
-     */
     private static @NotNull List<BoundingBox> sealedRoomBoxes(
             final @NotNull ServerLevel level, final @NotNull IDungeonHandle handle) {
         final List<BoundingBox> boxes = new ArrayList<>();
@@ -1437,11 +1224,29 @@ public final class ApiGameTests {
         return boxes;
     }
 
-    /**
-     * One tick of a caller-driven build, paced like a real server tick: advances it and fails (so
-     * the wait goes on) until it is complete, saying how far it got and whether it used its budget
-     * or waited for chunks.
-     */
+    private static @NotNull IDungeonHandle holdAndBuild(
+            final @NotNull ServerLevel level,
+            final @NotNull IDungeonPlan plan,
+            final @NotNull BlockPos origin,
+            final @NotNull BuildOptions options) {
+        StagedJobGameTests.holdChunks(
+                level, plan.bounds().moved(origin.getX(), origin.getY(), origin.getZ()));
+        return ProceduralDungeonApi.build(level, plan, origin, options);
+    }
+
+    private static @NotNull GameTestSequence startBuildSequence(
+            final @NotNull GameTestHelper helper,
+            final @NotNull IDungeonPlan plan,
+            final @NotNull BlockPos origin,
+            final @NotNull BuildOptions options,
+            final @NotNull IDungeonHandle[] built,
+            final @NotNull String message) {
+        final ServerLevel level = helper.getLevel();
+        return helper.startSequence()
+                .thenExecute(() -> built[0] = holdAndBuild(level, plan, origin, options))
+                .thenWaitUntil(() -> advanceUntilComplete(helper, level, built[0], message));
+    }
+
     private static void advanceUntilComplete(
             final @NotNull GameTestHelper helper,
             final @NotNull ServerLevel level,
@@ -1471,7 +1276,6 @@ public final class ApiGameTests {
                                         .orElse("")));
     }
 
-    /** Takes the Boss Key bound to {@code door} out of its vault chest. */
     private static @NotNull ItemStack takeBossKey(
             final @NotNull ServerLevel level, final @NotNull BlockPos door) {
         final DungeonLockSaveData data = level.getDataStorage().get(DungeonLockSaveData.TYPE);
@@ -1528,7 +1332,6 @@ public final class ApiGameTests {
         return pieces;
     }
 
-    /** Records events per build id; tests run on the server thread. */
     private static final class Recorder implements IDungeonListener {
         private final @NotNull Map<UUID, Integer> progress = new ConcurrentHashMap<>();
         private final @NotNull List<UUID> completed = new ArrayList<>();

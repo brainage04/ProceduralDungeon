@@ -122,9 +122,6 @@ public final class ProceduralDungeonGenerator extends FabricDynamicRegistryProvi
                         generatedKeys,
                         key,
                         createFusedProcessorList(tier, theme, TemplateCapabilities.full()));
-                // Every template keeps its lists, also the lava trap, which no pool offers any
-                // more (owner, 5 Nov 2026): dungeons saved before name its lists, and vanilla drops
-                // a pending piece whose list is missing (see addLegacyProcessorLists).
                 for (final String structure : BASE_STRUCTURES) {
                     final TemplateCapabilities capabilities = TEMPLATE_CAPABILITIES.get(structure);
                     final String templateKey =
@@ -142,25 +139,11 @@ public final class ProceduralDungeonGenerator extends FabricDynamicRegistryProvi
         addLegacyProcessorLists(entries, generatedKeys, templateLists);
     }
 
-    /** The theme, tier and template a template's processor list is built for. */
     private record TemplateList(
             @NotNull EnumDungeonTheme theme,
             @NotNull EnumDungeonTier tier,
             @NotNull TemplateCapabilities capabilities) {}
 
-    /**
-     * Keeps the processor-list ids of earlier releases resolvable. Saved structure pieces and
-     * staged jobs name their pool element's processor list by id, and vanilla drops a piece whose
-     * list is missing ({@code PoolElementStructurePiece}, {@code PiecesContainer}), so a dungeon
-     * generated before an id changed would lose every piece not yet placed. Up to 0f433eff the
-     * template lists were named by a hash of their contents, which changed with every rule change;
-     * {@code legacy_processor_lists.json} maps each such id of every release that ran live to the
-     * template lists that used it ({@code tools/legacy-processor-lists.py} builds it from the
-     * releases' jars), and each old id gets the current list for those templates. Templates that
-     * shared an old id had the same rules, so the old id gets the rules of all their blocks and
-     * markers (before 0f433eff a hallway and the lava trap shared one list); only a theme or, for
-     * loot, a tier the users disagree on stops datagen.
-     */
     private static void addLegacyProcessorLists(
             final @NotNull Entries entries,
             final @NotNull Set<String> generatedKeys,
@@ -248,12 +231,6 @@ public final class ProceduralDungeonGenerator extends FabricDynamicRegistryProvi
                                         .toList(),
                                 EnumDungeonTheme.ageChance(),
                                 EnumDungeonTheme.rotChance(),
-                                // Every list names the theme's shapes, also for a template
-                                // with no stair, slab or wall: a rotted air cell places the
-                                // fallback rock as rubble, where a list without shapes kept
-                                // the host world's block (stone, dirt or terracotta lumps in a
-                                // sandstone room, netherrack in a bastion, aquifer water in a
-                                // room).
                                 Optional.of(fusedShapes(theme)),
                                 capabilities.hasLootNbt()
                                         ? createLootTableReplacements(theme, tier)
@@ -262,10 +239,6 @@ public final class ProceduralDungeonGenerator extends FabricDynamicRegistryProvi
                                 capabilities.hasSpawnerMarkers())));
     }
 
-    /**
-     * {@code rules} for a piece of {@code theme}, after the flood of a flooded theme: the flood
-     * comes first, so the fused processor never drops a cell the flood fills.
-     */
     private static @NotNull StructureProcessorList create(
             final @NotNull EnumDungeonTheme theme, final @NotNull List<StructureProcessor> rules) {
         if (!theme.flooded) {
@@ -277,12 +250,6 @@ public final class ProceduralDungeonGenerator extends FabricDynamicRegistryProvi
         return create(flooded);
     }
 
-    /**
-     * The hallway lava trap's smooth-stone slab takes the floor's theme like the rest of its frame,
-     * so a themed corridor no longer shows a raw grey patch in the middle. Only the trap template
-     * opts in, so the puzzle rooms' stepping stones keep the smooth stone the parkour square is
-     * built on. The lava itself is untouched.
-     */
     private static @NotNull List<FusedDungeonProcessor.FusedRule> smoothStoneRules(
             final @NotNull EnumDungeonTheme theme,
             final @NotNull TemplateCapabilities capabilities) {
@@ -331,7 +298,6 @@ public final class ProceduralDungeonGenerator extends FabricDynamicRegistryProvi
         }
     }
 
-    /** The processor list of {@code structure}'s pool elements in {@code theme}'s tier. */
     public static @NotNull String templateProcessorKey(
             final @NotNull String structure,
             final @NotNull EnumDungeonTheme theme,
@@ -344,11 +310,6 @@ public final class ProceduralDungeonGenerator extends FabricDynamicRegistryProvi
         return templateListKey(theme, tier, structure, capabilities);
     }
 
-    /**
-     * A template's processor list is named after what it is built for, never after its contents, so
-     * a rule change keeps the id that saved pieces name. Only templates with loot depend on the
-     * tier, so the others share one list across the tiers.
-     */
     private static @NotNull String templateListKey(
             final @NotNull EnumDungeonTheme theme,
             final int tier,
@@ -382,13 +343,6 @@ public final class ProceduralDungeonGenerator extends FabricDynamicRegistryProvi
             final List<String> paletteBlockList = new ArrayList<>();
             final ListTag palette = tag.getListOrEmpty("palette");
             for (int index = 0; index < palette.size(); index++) {
-                // The hand-authored templates name their palette entries "Name"; the generated ones
-                // use 26.3's
-                // "id". Reading only one of them left the generated templates (boss, miniboss,
-                // puzzle, entrance,
-                // smith variants) with no palette at all, so no theme rule, shape replacement, or
-                // loot replacement
-                // was ever attached to them.
                 final CompoundTag entry = palette.getCompoundOrEmpty(index);
                 final String block =
                         entry.getString("Name").or(() -> entry.getString("id")).orElse(null);

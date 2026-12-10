@@ -17,17 +17,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/**
- * Holds a dungeon spawner at its area's mob cap: while the monsters around it already fill the cap,
- * it waits instead of spawning, and it checks again every second. Vanilla only counts the mobs of
- * its own type near itself, so without this several spawners in one place stack into a crowd (the
- * owner met 34 next to the Dungeon Warden).
- *
- * <p>Also keeps the vanilla spawn path arming its mobs: the tier Procedural Dungeon writes into the
- * spawn data is bookkeeping. The difficulty a dungeon mob is finalized with follows the tier in
- * each loader's own spawner mixin, because NeoForge replaces the {@code Mob.finalizeSpawn} call in
- * {@code serverTick} with its own event hook.
- */
 @Mixin(BaseSpawner.class)
 public class BaseSpawnerMixin {
     @Shadow private int spawnDelay;
@@ -39,7 +28,6 @@ public class BaseSpawnerMixin {
             final @NotNull ServerLevel level,
             final @NotNull BlockPos pos,
             final @NotNull CallbackInfo ci) {
-        // Leave the vanilla countdown alone: the cap is only worth a check when a spawn is due.
         if (this.spawnDelay > 0 || this.nextSpawnData == null) {
             return;
         }
@@ -53,12 +41,7 @@ public class BaseSpawnerMixin {
         }
     }
 
-    /**
-     * Vanilla finalizes a spawner's mob only while its entity tag holds nothing but an id, and a
-     * dungeon spawner carries its tier beside the id. The tier is bookkeeping, not configuration,
-     * so it must not hide the mob from {@code Mob.finalizeSpawn}: without this every dungeon mob
-     * spawns weaponless, with no armour and no enchantments.
-     */
+    // Vanilla skips Mob.finalizeSpawn when entity NBT holds keys beyond id.
     @WrapOperation(
             method = "serverTick",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/nbt/CompoundTag;size()I"))

@@ -32,11 +32,6 @@ import net.minecraft.world.level.levelgen.structure.structures.JigsawStructure;
 import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSettings;
 import org.jetbrains.annotations.NotNull;
 
-/**
- * Compiles {@link DungeonRequest}s off the server thread. A plan is compiled at {@link
- * #CANONICAL_ORIGIN} in a height range no world has, so its layout depends only on the request;
- * {@code build} moves it and checks that it fits the target level.
- */
 public enum DungeonPlanner {
     ;
 
@@ -48,22 +43,10 @@ public enum DungeonPlanner {
     private static final @NotNull Identifier START_JIGSAW =
             Identifier.withDefaultNamespace("start");
 
-    /** Seeds an untargeted request tries before it plans nothing: its own and three derived. */
     public static final int PLAN_ATTEMPTS = 4;
 
-    /**
-     * The distance between the seeds a request tries: the golden-ratio constant, as
-     * SplittableRandom's.
-     */
     private static final long RETRY_SEED_STEP = 0x9E3779B97F4A7C15L;
 
-    /**
-     * Resolves the request's pool on the server thread, compiles it on a worldgen worker as natural
-     * generation does, and completes the future on the server thread.
-     *
-     * @throws IllegalArgumentException for an unknown theme or an out-of-range tier, depth or room
-     *     target
-     */
     public static @NotNull CompletableFuture<Optional<IDungeonPlan>> plan(
             final @NotNull MinecraftServer server, final @NotNull DungeonRequest request) {
         return onServer(
@@ -71,19 +54,11 @@ public enum DungeonPlanner {
                 CompletableFuture.supplyAsync(prepare(server, request), Util.backgroundExecutor()));
     }
 
-    /**
-     * The plan {@link #plan} would complete with, compiled on the calling server thread. For
-     * GameTests and benchmarks that build a plan and must not race a worker against a tick
-     * deadline; it stalls the tick for the whole compile.
-     */
     public static @NotNull Optional<IDungeonPlan> planNow(
             final @NotNull MinecraftServer server, final @NotNull DungeonRequest request) {
         return prepare(server, request).get();
     }
 
-    /**
-     * Checks the request and resolves its pool on the server thread; the result compiles anywhere.
-     */
     private static @NotNull Supplier<Optional<IDungeonPlan>> prepare(
             final @NotNull MinecraftServer server, final @NotNull DungeonRequest request) {
         if (!server.isSameThread()) {
@@ -131,27 +106,15 @@ public enum DungeonPlanner {
                                         new IllegalArgumentException(
                                                 "No template pool procedural_dungeon:" + poolName));
 
-        // The generator, biome source and noise only serve heightmap projection, which plans never
-        // use; the random comes from the request's seed alone.
         final ServerLevel overworld = server.overworld();
         final ChunkGenerator generator = overworld.getChunkSource().getGenerator();
-        // A target past MAX_ROOMS widens the layout across and lets it grow further from the start;
-        // its height stays the tier's, as the world's height does not grow.
         final double scale = ProceduralDungeonApi.roomScale(request.rooms());
         final JigsawStructure.MaxDistance maxDistance =
                 new JigsawStructure.MaxDistance(
                         (int) Math.ceil(tier.maxDistanceFromCenter * scale),
                         tier.maxDistanceFromCenter);
         final int depth = (int) Math.ceil(request.depth() * scale);
-        // A request without a room target may fail to fit its seed on a deep floor (the boss room
-        // is big), and a caller that builds it has nothing to build. So it also tries a few seeds
-        // derived from its own, in a fixed order: the plan still depends on the request alone, and
-        // a seed that fits is planned exactly as it always was. A targeted request keeps its seed:
-        // its callers already retry another seed by design.
         final int attempts = request.rooms() == 0 ? PLAN_ATTEMPTS : 1;
-        // Everything the contexts share is gathered here, on the server thread; a context itself is
-        // only its seed's random beside them, so the retries build theirs on the worker when they
-        // are needed and a plan's cost to the calling tick does not grow.
         final RandomState randomState = overworld.getChunkSource().randomState();
         final Climate.Sampler climate =
                 randomState.createClimateSampler(SamplerContext.EMPTY_UNCACHED);
@@ -201,20 +164,10 @@ public enum DungeonPlanner {
         };
     }
 
-    /**
-     * The seed of a request's {@code attempt}th try: the request's own for the first, then fixed
-     * steps from it.
-     */
     static long attemptSeed(final long seed, final int attempt) {
         return seed + attempt * RETRY_SEED_STEP;
     }
 
-    /**
-     * Compiles a layout from {@code start} on a worldgen worker, as natural generation does, and
-     * completes on the server thread. {@code context} must be built on the server thread and not
-     * used again: its random belongs to this compile. {@code /generatedungeon} and {@link #plan}
-     * both compile here.
-     */
     public static @NotNull CompletableFuture<Optional<StagedDungeonLayout>> compileOffThread(
             final @NotNull MinecraftServer server,
             final Structure.@NotNull GenerationContext context,
@@ -257,11 +210,6 @@ public enum DungeonPlanner {
                 rooms);
     }
 
-    /**
-     * Completes on the server thread, always queued and never run inline: MinecraftServer.execute
-     * runs a task at once on the server thread, which would complete the future inside the caller's
-     * tick when the worker finishes before this stage is attached.
-     */
     private static <T> @NotNull CompletableFuture<T> onServer(
             final @NotNull MinecraftServer server, final @NotNull CompletableFuture<T> worker) {
         return worker.thenApplyAsync(

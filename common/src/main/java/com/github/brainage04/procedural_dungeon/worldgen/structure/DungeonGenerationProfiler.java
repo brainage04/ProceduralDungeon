@@ -42,7 +42,6 @@ public final class DungeonGenerationProfiler {
         return run == null ? Snapshot.EMPTY : run.snapshot();
     }
 
-    /** Counts one staged piece spec encoded (job SavedData or a natural start's marker piece). */
     public static void recordPieceEncode() {
         final Run run = CURRENT.get();
         if (run != null) {

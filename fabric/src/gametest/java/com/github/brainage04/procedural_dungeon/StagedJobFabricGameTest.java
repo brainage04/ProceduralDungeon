@@ -4,7 +4,6 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import org.jetbrains.annotations.NotNull;
 
-/** Fabric registration of {@link StagedJobGameTests}. */
 public final class StagedJobFabricGameTest {
     @GameTest(
             maxTicks = 600,

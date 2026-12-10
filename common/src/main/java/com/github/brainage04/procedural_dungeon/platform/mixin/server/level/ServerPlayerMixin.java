@@ -11,10 +11,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ServerPlayer.class)
 public class ServerPlayerMixin {
-    /**
-     * A respawn after death (not an End exit, which keeps everything) takes back the soulbound
-     * items the dead player kept.
-     */
     @Inject(method = "restoreFrom", at = @At("TAIL"))
     private void restoreFrom$restoreSoulbound(
             final @NotNull ServerPlayer oldPlayer,

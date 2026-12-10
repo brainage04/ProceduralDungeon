@@ -622,8 +622,6 @@ public final class DungeonLootTableProvider extends SimpleFabricLootTableSubProv
     private static @NotNull TagKey<Enchantment> enchantTag(final @NotNull String key) {
         return switch (key) {
             case "armor" -> EnchantmentTags.ARMOR_EXCLUSIVE;
-            // Vanilla damage enchantments only; the dungeon banes share their exclusive set but
-            // stay reward-only.
             case "damage" -> DungeonEnchantments.LOOT_DAMAGE_OPTIONS;
             case "bow" -> EnchantmentTags.BOW_EXCLUSIVE;
             case "crossbow" -> EnchantmentTags.CROSSBOW_EXCLUSIVE;

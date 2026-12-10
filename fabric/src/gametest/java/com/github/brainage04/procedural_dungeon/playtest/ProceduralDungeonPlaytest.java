@@ -22,15 +22,6 @@ import net.minecraft.server.level.ServerPlayer;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-/**
- * Development-only playtest mode. The first time a player joins a world, it builds a dungeon of a
- * random theme and tier (or those given by the {@code procedural_dungeon.playtest.theme} and {@code
- * procedural_dungeon.playtest.tier} system properties), puts the player in its start room, and
- * hands out gear for the tier. {@code /playtest [theme] [tier]} builds another one.
- *
- * <p>It ships in the GameTest mod and stays inactive unless the {@code procedural_dungeon.playtest}
- * system property is {@code true}, which only the {@code runPlaytest} launch sets.
- */
 public final class ProceduralDungeonPlaytest implements ModInitializer {
     private static final @NotNull String STARTED_TAG = "procedural_dungeon_playtest";
 

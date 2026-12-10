@@ -3,7 +3,6 @@ package com.github.brainage04.procedural_dungeon.command;
 import static net.minecraft.commands.Commands.argument;
 import static net.minecraft.commands.Commands.literal;
 
-import com.github.brainage04.procedural_dungeon.command.core.ModSuggestionProviders;
 import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTheme;
 import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTier;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonGenerationManager;
@@ -13,7 +12,6 @@ import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeon
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonSaveData;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonVerifier;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import java.nio.file.Path;
@@ -22,22 +20,15 @@ import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.arguments.IdentifierArgument;
-import net.minecraft.commands.synchronization.SuggestionProviders;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.dimension.DimensionType;
-import net.minecraft.world.level.levelgen.structure.structures.JigsawStructure;
 import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSettings;
 import net.minecraft.world.level.storage.LevelResource;
 import org.jetbrains.annotations.NotNull;
 
-/**
- * Operator and soak-test tools for staged dungeon jobs: {@code /dungeondebug jobs|retry|cancel} and
- * the crash-window helpers {@code build|saveprogress|savechunks|verify}.
- */
 public enum DungeonDebugCommand {
     ;
 
@@ -67,45 +58,8 @@ public enum DungeonDebugCommand {
                         .then(
                                 literal("build")
                                         .then(
-                                                argument("theme", IdentifierArgument.id())
-                                                        .suggests(
-                                                                SuggestionProviders.cast(
-                                                                        ModSuggestionProviders
-                                                                                .DUNGEON_THEMES))
-                                                        .then(
-                                                                argument(
-                                                                                "tier",
-                                                                                IntegerArgumentType
-                                                                                        .integer(
-                                                                                                1,
-                                                                                                EnumDungeonTier
-                                                                                                        .values()
-                                                                                                        .length))
-                                                                        .then(
-                                                                                argument(
-                                                                                                "depth",
-                                                                                                IntegerArgumentType
-                                                                                                        .integer(
-                                                                                                                1,
-                                                                                                                JigsawStructure
-                                                                                                                        .MAX_DEPTH))
-                                                                                        .executes(
-                                                                                                context ->
-                                                                                                        build(
-                                                                                                                context
-                                                                                                                        .getSource(),
-                                                                                                                IdentifierArgument
-                                                                                                                        .getId(
-                                                                                                                                context,
-                                                                                                                                "theme"),
-                                                                                                                IntegerArgumentType
-                                                                                                                        .getInteger(
-                                                                                                                                context,
-                                                                                                                                "tier"),
-                                                                                                                IntegerArgumentType
-                                                                                                                        .getInteger(
-                                                                                                                                context,
-                                                                                                                                "depth")))))))
+                                                GenerateDungeonCommand.themeTierDepthArguments(
+                                                        DungeonDebugCommand::build)))
                         .then(
                                 literal("saveprogress")
                                         .executes(context -> saveProgress(context.getSource())))
@@ -171,7 +125,6 @@ public enum DungeonDebugCommand {
         return 1;
     }
 
-    /** Schedules a dungeon whose record stays after completion, so {@code verify} can check it. */
     private static int build(
             final @NotNull CommandSourceStack source,
             final @NotNull Identifier themeId,
@@ -212,11 +165,6 @@ public enum DungeonDebugCommand {
         return layout.get().pieces().size();
     }
 
-    /**
-     * Writes this level's saved data, including the staged job record, but not its chunks, so the
-     * record is ahead of the chunks on disk. It goes through the level's data storage, which orders
-     * the write after any autosave still in flight.
-     */
     private static int saveProgress(final @NotNull CommandSourceStack source) {
         final ServerLevel level = source.getLevel();
         final StagedDungeonSaveData data = level.getDataStorage().get(StagedDungeonSaveData.TYPE);
@@ -239,10 +187,6 @@ public enum DungeonDebugCommand {
         return 1;
     }
 
-    /**
-     * Saves this level's chunks only (not the staged job record), so the chunks are ahead of the
-     * record on disk.
-     */
     private static int saveChunks(final @NotNull CommandSourceStack source) {
         source.getLevel().getChunkSource().save(true);
         source.sendSuccess(

@@ -15,7 +15,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import org.jetbrains.annotations.NotNull;
 
-/** A live view of one API build's job record in {@link StagedDungeonGenerationManager}. */
 public record ApiDungeonHandle(@NotNull ServerLevel level, @NotNull UUID id)
         implements IDungeonHandle {
     @Override
@@ -78,14 +77,9 @@ public record ApiDungeonHandle(@NotNull ServerLevel level, @NotNull UUID id)
 
     @Override
     public boolean blocksBuilding(final @NotNull BlockPos pos) {
-        // A record that is gone with its job says nothing about the cell: refuse, as the
-        // interface's
-        // default does, rather than open a forgotten build's whole volume to building.
         if (StagedDungeonGenerationManager.job(this.level, this.id).isEmpty()) {
             return true;
         }
-        // A guardian's room stays sealed while it lives, and a puzzle room while its chest is shut:
-        // neither may be walled off or bridged around, and its doorway cells are already recorded.
         return StagedDungeonGenerationManager.blockRecords(this.level, this.id).blocksBuilding(pos)
                 || DungeonLockManager.isProtectedFrom(this.level, pos, null);
     }

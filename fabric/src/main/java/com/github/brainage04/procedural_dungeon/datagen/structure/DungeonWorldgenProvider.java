@@ -39,7 +39,6 @@ public final class DungeonWorldgenProvider implements DataProvider {
     private static final int NETHER_MIN_SOLID_DENSITY_WINDOW = 24;
     private static final int NETHER_SOLID_DENSITY_STEP = 4;
     private static final int NETHER_SOLID_DENSITY_HORIZONTAL_RADIUS = 16;
-    // EndCityStructure.java:34 uses bare literal 60 (no public vanilla constant).
     private static final int END_MIN_SURFACE_Y = 60;
     private static final int STRUCTURE_SET_TIER_WEIGHT_SCALE = 144;
 
@@ -317,8 +316,6 @@ public final class DungeonWorldgenProvider implements DataProvider {
                     0);
         }
         for (final DungeonPuzzleRooms.EnumPuzzle puzzle : DungeonPuzzleRooms.EnumPuzzle.values()) {
-            // The stealth room can summon the Warden, so only themes that opt in through their room
-            // weights get it.
             final int weight = puzzle == DungeonPuzzleRooms.EnumPuzzle.STEALTH ? 0 : 1;
             addRoomElement(
                     roomElements,
@@ -376,10 +373,6 @@ public final class DungeonWorldgenProvider implements DataProvider {
                                 Integer.MAX_VALUE)));
     }
 
-    /**
-     * A generated room template, processed with the full variant processor list like the generated
-     * entrances.
-     */
     private static void addRoomElement(
             final @NotNull List<JsonObject> elements,
             final @NotNull String room,
@@ -585,8 +578,6 @@ public final class DungeonWorldgenProvider implements DataProvider {
             structure.add("start_height", absoluteHeight(0));
             structure.addProperty("project_start_to_heightmap", theme.startHeightmap);
             if (theme.dimension.equals(Level.END)) {
-                // Same floor End cities use, so the entrance sits on island ground rather than over
-                // the void.
                 structure.addProperty("min_surface_y", END_MIN_SURFACE_Y);
             }
         }
@@ -600,10 +591,6 @@ public final class DungeonWorldgenProvider implements DataProvider {
         return "#" + biomeTagId(theme);
     }
 
-    /**
-     * The biomes a theme's natural dungeons start in, as a tag of their own (like vanilla's {@code
-     * has_structure} tags), so a data pack can move a theme without rewriting its structures.
-     */
     private static @NotNull Identifier biomeTagId(final @NotNull EnumDungeonTheme theme) {
         return ProceduralDungeon.of(
                 "has_structure/dungeon/%s".formatted(theme.getSerializedName()));

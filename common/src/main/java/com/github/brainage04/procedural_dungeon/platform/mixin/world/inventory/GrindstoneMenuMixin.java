@@ -18,10 +18,6 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/**
- * Adds {@link DungeonSalvage} to the grindstone, where {@link DungeonSwitches#grindstoneSalvage}
- * allows it when the menu opens.
- */
 @Mixin(GrindstoneMenu.class)
 public class GrindstoneMenuMixin {
     @Shadow @Final private @NotNull Container repairSlots;

@@ -5,6 +5,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Map;
+import java.util.stream.Collectors;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
@@ -46,32 +47,63 @@ public final class ReplaceLootTableProcessor implements StructureProcessor {
                 return currentBlockInfo;
             }
 
-            final String oldLootTable = nbt.getString("LootTable").orElse(null);
-            if (oldLootTable == null) {
-                return currentBlockInfo;
-            }
-
-            final Identifier oldId = Identifier.tryParse(oldLootTable);
-            if (oldId == null) {
-                return currentBlockInfo;
-            }
-
-            final Identifier newId = this.replacements.get(oldId);
-            if (newId == null) {
-                return currentBlockInfo;
-            }
-
-            final CompoundTag copy = nbt.copy();
-            copy.putString("LootTable", newId.toString());
-            copy.putLong("LootTableSeed", data.getRandom(currentBlockInfo.pos()).nextLong());
-            return new StructureTemplate.StructureBlockInfo(
-                    currentBlockInfo.pos(), currentBlockInfo.state(), copy);
+            return replaceFromIdentifiers(currentBlockInfo, nbt, this.replacements, data);
         } finally {
             if (start != 0L) {
                 DungeonGenerationProfiler.recordProcessor(
                         "procedural_dungeon:replace_loot_tables", System.nanoTime() - start);
             }
         }
+    }
+
+    static @NotNull Map<String, String> toStringMap(
+            final @NotNull Map<Identifier, Identifier> replacements) {
+        return replacements.entrySet().stream()
+                .collect(
+                        Collectors.toUnmodifiableMap(
+                                entry -> entry.getKey().toString(),
+                                entry -> entry.getValue().toString()));
+    }
+
+    static StructureTemplate.@NotNull StructureBlockInfo replaceFromStrings(
+            final StructureTemplate.@NotNull StructureBlockInfo blockInfo,
+            final @NotNull CompoundTag nbt,
+            final @NotNull Map<String, String> replacements,
+            final @NotNull StructurePlaceSettings data) {
+        final String oldLootTable = nbt.getString("LootTable").orElse(null);
+        if (oldLootTable == null) {
+            return blockInfo;
+        }
+        final String newLootTable = replacements.get(oldLootTable);
+        return newLootTable == null ? blockInfo : withLootTable(blockInfo, nbt, newLootTable, data);
+    }
+
+    private static StructureTemplate.@NotNull StructureBlockInfo replaceFromIdentifiers(
+            final StructureTemplate.@NotNull StructureBlockInfo blockInfo,
+            final @NotNull CompoundTag nbt,
+            final @NotNull Map<Identifier, Identifier> replacements,
+            final @NotNull StructurePlaceSettings data) {
+        final String oldLootTable = nbt.getString("LootTable").orElse(null);
+        if (oldLootTable == null) {
+            return blockInfo;
+        }
+        final Identifier oldId = Identifier.tryParse(oldLootTable);
+        if (oldId == null) {
+            return blockInfo;
+        }
+        final Identifier newId = replacements.get(oldId);
+        return newId == null ? blockInfo : withLootTable(blockInfo, nbt, newId.toString(), data);
+    }
+
+    private static StructureTemplate.@NotNull StructureBlockInfo withLootTable(
+            final StructureTemplate.@NotNull StructureBlockInfo blockInfo,
+            final @NotNull CompoundTag nbt,
+            final @NotNull String newLootTable,
+            final @NotNull StructurePlaceSettings data) {
+        final CompoundTag copy = nbt.copy();
+        copy.putString("LootTable", newLootTable);
+        copy.putLong("LootTableSeed", data.getRandom(blockInfo.pos()).nextLong());
+        return new StructureTemplate.StructureBlockInfo(blockInfo.pos(), blockInfo.state(), copy);
     }
 
     @Override

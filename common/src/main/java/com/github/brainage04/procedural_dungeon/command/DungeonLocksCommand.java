@@ -7,6 +7,7 @@ import com.github.brainage04.procedural_dungeon.lock.DungeonLockSaveData;
 import com.github.brainage04.procedural_dungeon.lock.EnumDungeonKeyType;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.math.Transformation;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -53,189 +54,65 @@ public final class DungeonLocksCommand {
         registerRevealLifecycle();
 
         dispatcher.register(
-                literal("dungeonlocks")
-                        .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                attachTargetSubcommands(
+                                literal("dungeonlocks")
+                                        .requires(
+                                                Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)),
+                                EnumTarget.LOCKED_CHEST)
+                        .then(attachTargetSubcommands(literal("doors"), EnumTarget.LOCKED_DOOR))
                         .then(
-                                literal("list")
-                                        .executes(
-                                                context ->
-                                                        list(
-                                                                context.getSource(),
-                                                                EnumTarget.LOCKED_CHEST,
-                                                                DEFAULT_LIST_LIMIT))
-                                        .then(
-                                                argument(
-                                                                "limit",
-                                                                IntegerArgumentType.integer(
-                                                                        1, MAX_LIST_LIMIT))
-                                                        .executes(
-                                                                context ->
-                                                                        list(
-                                                                                context.getSource(),
-                                                                                EnumTarget
-                                                                                        .LOCKED_CHEST,
-                                                                                IntegerArgumentType
-                                                                                        .getInteger(
-                                                                                                context,
-                                                                                                "limit")))))
-                        .then(
-                                literal("nearest")
-                                        .executes(
-                                                context ->
-                                                        nearest(
-                                                                context.getSource(),
-                                                                EnumTarget.LOCKED_CHEST)))
-                        .then(
-                                literal("reveal")
-                                        .executes(
-                                                context ->
-                                                        reveal(
-                                                                context.getSource(),
-                                                                EnumTarget.LOCKED_CHEST,
-                                                                DEFAULT_REVEAL_RADIUS))
-                                        .then(
-                                                argument(
-                                                                "radius",
-                                                                IntegerArgumentType.integer(
-                                                                        1, MAX_REVEAL_RADIUS))
-                                                        .executes(
-                                                                context ->
-                                                                        reveal(
-                                                                                context.getSource(),
-                                                                                EnumTarget
-                                                                                        .LOCKED_CHEST,
-                                                                                IntegerArgumentType
-                                                                                        .getInteger(
-                                                                                                context,
-                                                                                                "radius")))))
-                        .then(
-                                literal("doors")
-                                        .then(
-                                                literal("list")
-                                                        .executes(
-                                                                context ->
-                                                                        list(
-                                                                                context.getSource(),
-                                                                                EnumTarget
-                                                                                        .LOCKED_DOOR,
-                                                                                DEFAULT_LIST_LIMIT))
-                                                        .then(
-                                                                argument(
-                                                                                "limit",
-                                                                                IntegerArgumentType
-                                                                                        .integer(
-                                                                                                1,
-                                                                                                MAX_LIST_LIMIT))
-                                                                        .executes(
-                                                                                context ->
-                                                                                        list(
-                                                                                                context
-                                                                                                        .getSource(),
-                                                                                                EnumTarget
-                                                                                                        .LOCKED_DOOR,
-                                                                                                IntegerArgumentType
-                                                                                                        .getInteger(
-                                                                                                                context,
-                                                                                                                "limit")))))
-                                        .then(
-                                                literal("nearest")
-                                                        .executes(
-                                                                context ->
-                                                                        nearest(
-                                                                                context.getSource(),
-                                                                                EnumTarget
-                                                                                        .LOCKED_DOOR)))
-                                        .then(
-                                                literal("reveal")
-                                                        .executes(
-                                                                context ->
-                                                                        reveal(
-                                                                                context.getSource(),
-                                                                                EnumTarget
-                                                                                        .LOCKED_DOOR,
-                                                                                DEFAULT_REVEAL_RADIUS))
-                                                        .then(
-                                                                argument(
-                                                                                "radius",
-                                                                                IntegerArgumentType
-                                                                                        .integer(
-                                                                                                1,
-                                                                                                MAX_REVEAL_RADIUS))
-                                                                        .executes(
-                                                                                context ->
-                                                                                        reveal(
-                                                                                                context
-                                                                                                        .getSource(),
-                                                                                                EnumTarget
-                                                                                                        .LOCKED_DOOR,
-                                                                                                IntegerArgumentType
-                                                                                                        .getInteger(
-                                                                                                                context,
-                                                                                                                "radius"))))))
-                        .then(
-                                literal("keys")
-                                        .then(
-                                                literal("list")
-                                                        .executes(
-                                                                context ->
-                                                                        list(
-                                                                                context.getSource(),
-                                                                                EnumTarget
-                                                                                        .KEY_SOURCE_CHEST,
-                                                                                DEFAULT_LIST_LIMIT))
-                                                        .then(
-                                                                argument(
-                                                                                "limit",
-                                                                                IntegerArgumentType
-                                                                                        .integer(
-                                                                                                1,
-                                                                                                MAX_LIST_LIMIT))
-                                                                        .executes(
-                                                                                context ->
-                                                                                        list(
-                                                                                                context
-                                                                                                        .getSource(),
-                                                                                                EnumTarget
-                                                                                                        .KEY_SOURCE_CHEST,
-                                                                                                IntegerArgumentType
-                                                                                                        .getInteger(
-                                                                                                                context,
-                                                                                                                "limit")))))
-                                        .then(
-                                                literal("nearest")
-                                                        .executes(
-                                                                context ->
-                                                                        nearest(
-                                                                                context.getSource(),
-                                                                                EnumTarget
-                                                                                        .KEY_SOURCE_CHEST)))
-                                        .then(
-                                                literal("reveal")
-                                                        .executes(
-                                                                context ->
-                                                                        reveal(
-                                                                                context.getSource(),
-                                                                                EnumTarget
-                                                                                        .KEY_SOURCE_CHEST,
-                                                                                DEFAULT_REVEAL_RADIUS))
-                                                        .then(
-                                                                argument(
-                                                                                "radius",
-                                                                                IntegerArgumentType
-                                                                                        .integer(
-                                                                                                1,
-                                                                                                MAX_REVEAL_RADIUS))
-                                                                        .executes(
-                                                                                context ->
-                                                                                        reveal(
-                                                                                                context
-                                                                                                        .getSource(),
-                                                                                                EnumTarget
-                                                                                                        .KEY_SOURCE_CHEST,
-                                                                                                IntegerArgumentType
-                                                                                                        .getInteger(
-                                                                                                                context,
-                                                                                                                "radius")))))));
+                                attachTargetSubcommands(
+                                        literal("keys"), EnumTarget.KEY_SOURCE_CHEST)));
+    }
+
+    private static @NotNull LiteralArgumentBuilder<CommandSourceStack> attachTargetSubcommands(
+            final @NotNull LiteralArgumentBuilder<CommandSourceStack> parent,
+            final @NotNull EnumTarget target) {
+        return parent.then(
+                        literal("list")
+                                .executes(
+                                        context ->
+                                                list(
+                                                        context.getSource(),
+                                                        target,
+                                                        DEFAULT_LIST_LIMIT))
+                                .then(
+                                        argument(
+                                                        "limit",
+                                                        IntegerArgumentType.integer(
+                                                                1, MAX_LIST_LIMIT))
+                                                .executes(
+                                                        context ->
+                                                                list(
+                                                                        context.getSource(),
+                                                                        target,
+                                                                        IntegerArgumentType
+                                                                                .getInteger(
+                                                                                        context,
+                                                                                        "limit")))))
+                .then(literal("nearest").executes(context -> nearest(context.getSource(), target)))
+                .then(
+                        literal("reveal")
+                                .executes(
+                                        context ->
+                                                reveal(
+                                                        context.getSource(),
+                                                        target,
+                                                        DEFAULT_REVEAL_RADIUS))
+                                .then(
+                                        argument(
+                                                        "radius",
+                                                        IntegerArgumentType.integer(
+                                                                1, MAX_REVEAL_RADIUS))
+                                                .executes(
+                                                        context ->
+                                                                reveal(
+                                                                        context.getSource(),
+                                                                        target,
+                                                                        IntegerArgumentType
+                                                                                .getInteger(
+                                                                                        context,
+                                                                                        "radius")))));
     }
 
     private static int list(
@@ -403,7 +280,6 @@ public final class DungeonLocksCommand {
         return false;
     }
 
-    /** Locked doors are stored per block; list each door once, by its lower half. */
     private static @NotNull List<Long> lockedDoorLowerHalves(
             final @NotNull DungeonLockSaveData data) {
         final List<Long> doors = new ArrayList<>();

@@ -34,30 +34,13 @@ import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-/**
- * One staged dungeon: the immutable layout, stored once, and a cursor over its pieces. The unit of
- * work is one (piece, chunk) part: the piece is pasted clipped to one chunk and the chunk's {@link
- * DungeonChunkLedger} marker is set in the same step, so a resumed job skips every part already in
- * the world.
- */
 final class StagedDungeonJob {
-    /**
-     * Chunks a running job keeps loaded ahead of its cursor (all chunks of the current piece are
-     * always held).
-     */
     static final int WINDOW_CHUNKS = 16;
 
-    /** Pieces the window looks ahead at most, for layouts whose pieces share few chunks. */
     static final int WINDOW_PIECES = 64;
 
-    /**
-     * A part whose chunk saw this many ticks of player presence since it entered the window is left
-     * alone: players may have built there while the job waited (restart, stall or a starved
-     * budget).
-     */
     static final long PLAYER_PRESENCE_LIMIT_TICKS = SharedConstants.TICKS_PER_MINUTE;
 
-    /** Placement attempts of one part that end in an exception before the job is marked failed. */
     static final int MAX_ATTEMPTS = 3;
 
     private static final @NotNull Codec<Long2LongOpenHashMap> BASELINE_CODEC =
@@ -147,10 +130,6 @@ final class StagedDungeonJob {
     final @NotNull DungeonLockPlan lockPlan;
     final boolean tracked;
 
-    /**
-     * Keep the record after it completes or is cancelled (API jobs), so its state stays queryable
-     * until forgotten.
-     */
     final boolean retain;
 
     final @NotNull JobOptions options;
@@ -160,13 +139,8 @@ final class StagedDungeonJob {
     private @Nullable String failure;
     private int skippedParts;
 
-    /** Inhabited time of each chunk when it entered the job's window. */
     private final @NotNull Long2LongOpenHashMap presenceBaselines;
 
-    /**
-     * What this build's placement made of each position. Collected as the pieces are placed and
-     * kept in memory only, so a build read back after a restart has an empty record.
-     */
     private final @NotNull DungeonBlockRecords blockRecords = new DungeonBlockRecords();
 
     private final @NotNull LongSet heldChunks = new LongOpenHashSet();
@@ -176,10 +150,6 @@ final class StagedDungeonJob {
     private int attempts;
     private final @NotNull RandomSource placementRandom = RandomSource.create(0L);
 
-    /**
-     * Each piece's closures ({@link DungeonDoorways}), worked out from the layout when the first
-     * part is placed; a job read back after a restart works them out again, to the same cells.
-     */
     private @Nullable List<List<BlockPos>> closures;
 
     StagedDungeonJob(
@@ -330,11 +300,6 @@ final class StagedDungeonJob {
                 || template.equals(DungeonProgressionRooms.MINIBOSS_ROOM);
     }
 
-    /**
-     * After an unclean shutdown the record may be older or newer than the chunks, so walk every
-     * part again; the markers skip what the chunks already hold. A kept completed job is checked
-     * the same way, since its chunks may have lost parts it placed.
-     */
     void rewindForUncleanShutdown() {
         if (this.state == EnumJobState.RUNNING || this.state == EnumJobState.COMPLETE) {
             this.state = EnumJobState.RUNNING;
@@ -344,7 +309,6 @@ final class StagedDungeonJob {
         }
     }
 
-    /** Places at most one (piece, chunk) part. */
     @NotNull
     EnumStepResult step(final @NotNull ServerLevel level) {
         if (this.state != EnumJobState.RUNNING) {
@@ -388,8 +352,6 @@ final class StagedDungeonJob {
                     continue;
                 }
                 final BoundingBox part = clip(box, chunkX, chunkZ);
-                // A part that spawns entities waits for the chunk's entities, so a replay finds the
-                // tagged spawns it already made instead of spawning twice.
                 if (!level.areEntitiesLoaded(packed) && spawnsEntities(level, piece, part)) {
                     waiting = true;
                     continue;
@@ -409,7 +371,6 @@ final class StagedDungeonJob {
             final @NotNull ServerLevel level,
             final @NotNull StagedDungeonPieceSpec piece,
             final @NotNull BoundingBox part) {
-        // Elements other than PD's own may place template entities PD cannot recognise: wait.
         return !(piece.element() instanceof VariantSinglePoolElement variant)
                 || variant.spawnsEntitiesIn(
                         level.getServer().getStructureTemplateManager(),
@@ -418,11 +379,6 @@ final class StagedDungeonJob {
                         part);
     }
 
-    /**
-     * Puzzle rooms settle redstone across the whole room, so they are placed in one call once every
-     * chunk is loaded. After a crash that kept only some of the room's chunks, the missing parts
-     * are placed and the whole room is settled again.
-     */
     private @NotNull EnumStepResult stepWholePiece(
             final @NotNull ServerLevel level,
             final @NotNull StagedDungeonPieceSpec piece,
@@ -545,8 +501,6 @@ final class StagedDungeonJob {
 
         this.attempts = 0;
         DungeonLockManager.applyPlanForPiece(level, this.lockPlan, box);
-        // A container the lock plan protects (loot, key, scroll or encounter chest) is part of the
-        // dungeon even where a free-standing workstation would be a decoration.
         for (final BlockPos pos : functional) {
             if (DungeonLockManager.isProtectedContainer(level, pos)) {
                 this.blockRecords.protect(pos);
@@ -556,11 +510,9 @@ final class StagedDungeonJob {
             final long packed = chunk.getPos().pack();
             DungeonChunkLedger.markPlaced(chunk, this.id, this.cursor);
             this.currentPieceDone.add(packed);
-            // Presence counts from the job's last write into the chunk.
             this.presenceBaselines.put(packed, chunk.getInhabitedTime());
         }
         if (single == null) {
-            // The whole piece is placed.
             this.advance(level);
         }
         return EnumStepResult.PLACED;
@@ -583,11 +535,6 @@ final class StagedDungeonJob {
         }
     }
 
-    /**
-     * A part whose chunk saw players for longer than {@link #PLAYER_PRESENCE_LIMIT_TICKS} since the
-     * chunk entered the window is left alone. The baseline is taken when the chunk is first seen
-     * loaded inside the window, which in normal operation is shortly before the job writes into it.
-     */
     private boolean playersChanged(final @NotNull LevelChunk chunk, final long packed) {
         final long baseline = this.presenceBaselines.getOrDefault(packed, Long.MIN_VALUE);
         if (baseline == Long.MIN_VALUE) {
@@ -648,7 +595,6 @@ final class StagedDungeonJob {
         StagedDungeonGenerationManager.finished(level, this);
     }
 
-    /** Runs a failed job again from its cursor. */
     boolean retry() {
         if (this.state != EnumJobState.FAILED) {
             return false;
@@ -660,10 +606,6 @@ final class StagedDungeonJob {
         return true;
     }
 
-    /**
-     * Holds the chunks of the current piece and of following pieces up to {@link #WINDOW_CHUNKS};
-     * releases the rest.
-     */
     private void updateWindow(final @NotNull ServerLevel level) {
         if (this.windowCursor == this.cursor) {
             return;
@@ -719,7 +661,6 @@ final class StagedDungeonJob {
         return this.heldChunks;
     }
 
-    /** Every chunk this job's pieces touch. */
     @NotNull
     LongSet footprint() {
         final LongSet chunks = new LongOpenHashSet();
@@ -766,9 +707,7 @@ final class StagedDungeonJob {
     }
 
     enum EnumStepResult {
-        /** A part was placed (or the cursor moved past parts already in the world). */
         PLACED,
-        /** Waiting for chunks or entities to load. */
         WAITING,
         FAILED,
         FINISHED,
