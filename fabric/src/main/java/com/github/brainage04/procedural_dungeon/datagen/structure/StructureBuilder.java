@@ -27,7 +27,7 @@ final class StructureBuilder {
     private final Map<PaletteState, Integer> paletteIndexes = new LinkedHashMap<>();
     private final Map<String, CompoundTag> blocks = new LinkedHashMap<>();
 
-    StructureBuilder(int xSize, int ySize, int zSize) {
+    StructureBuilder(final int xSize, final int ySize, final int zSize) {
         if (xSize > MAX_STRUCTURE_BLOCK_AXIS
                 || ySize > MAX_STRUCTURE_BLOCK_AXIS
                 || zSize > MAX_STRUCTURE_BLOCK_AXIS) {
@@ -40,44 +40,61 @@ final class StructureBuilder {
         this.zSize = zSize;
     }
 
-    void block(int x, int y, int z, String name) {
-        block(x, y, z, name, Map.of());
+    void block(final int x, final int y, final int z, final String name) {
+        this.block(x, y, z, name, Map.of());
     }
 
-    void block(int x, int y, int z, String name, Map<String, String> properties) {
-        blockEntity(x, y, z, name, properties, null);
+    void block(
+            final int x,
+            final int y,
+            final int z,
+            final String name,
+            final Map<String, String> properties) {
+        this.blockEntity(x, y, z, name, properties, null);
     }
 
     void blockEntity(
-            int x, int y, int z, String name, Map<String, String> properties, CompoundTag nbt) {
-        if (x < 0 || x >= xSize || y < 0 || y >= ySize || z < 0 || z >= zSize) {
+            final int x,
+            final int y,
+            final int z,
+            final String name,
+            final Map<String, String> properties,
+            final CompoundTag nbt) {
+        if (x < 0 || x >= this.xSize || y < 0 || y >= this.ySize || z < 0 || z >= this.zSize) {
             return;
         }
 
-        putBlock(x, y, z, paletteIndex(new PaletteState(name, properties)), nbt);
+        this.putBlock(x, y, z, this.paletteIndex(new PaletteState(name, properties)), nbt);
     }
 
-    void fill(int minX, int minY, int minZ, int maxX, int maxY, int maxZ, String name) {
+    void fill(
+            final int minX,
+            final int minY,
+            final int minZ,
+            final int maxX,
+            final int maxY,
+            final int maxZ,
+            final String name) {
         for (int x = minX; x <= maxX; x++) {
             for (int y = minY; y <= maxY; y++) {
                 for (int z = minZ; z <= maxZ; z++) {
-                    block(x, y, z, name);
+                    this.block(x, y, z, name);
                 }
             }
         }
     }
 
     void jigsaw(
-            int x,
-            int y,
-            int z,
-            String orientation,
-            String name,
-            String pool,
-            String target,
-            String finalState,
-            String joint) {
-        CompoundTag nbt = new CompoundTag();
+            final int x,
+            final int y,
+            final int z,
+            final String orientation,
+            final String name,
+            final String pool,
+            final String target,
+            final String finalState,
+            final String joint) {
+        final CompoundTag nbt = new CompoundTag();
         nbt.put("components", new CompoundTag());
         nbt.putString("joint", joint);
         nbt.putString("name", name);
@@ -87,59 +104,60 @@ final class StructureBuilder {
         nbt.putInt("selection_priority", 0);
         nbt.putString("id", "minecraft:jigsaw");
         nbt.putString("target", target);
-        blockEntity(x, y, z, "minecraft:jigsaw", properties("orientation", orientation), nbt);
+        this.blockEntity(x, y, z, "minecraft:jigsaw", properties("orientation", orientation), nbt);
     }
 
     /**
      * A data structure block; the placement processors remove it and the metadata is handled in
      * code.
      */
-    void dataMarker(int x, int y, int z, String metadata) {
-        CompoundTag nbt = new CompoundTag();
+    void dataMarker(final int x, final int y, final int z, final String metadata) {
+        final CompoundTag nbt = new CompoundTag();
         nbt.put("components", new CompoundTag());
         nbt.putString("id", "minecraft:structure_block");
         nbt.putString("mode", "DATA");
         nbt.putString("metadata", metadata);
-        blockEntity(x, y, z, "minecraft:structure_block", properties("mode", "data"), nbt);
+        this.blockEntity(x, y, z, "minecraft:structure_block", properties("mode", "data"), nbt);
     }
 
     CompoundTag build() {
-        CompoundTag structure = new CompoundTag();
+        final CompoundTag structure = new CompoundTag();
         structure.putInt(
                 "DataVersion", SharedConstants.getCurrentVersion().dataVersion().version());
-        structure.put("size", intList(xSize, ySize, zSize));
+        structure.put("size", intList(this.xSize, this.ySize, this.zSize));
         structure.put("entities", new ListTag());
 
-        ListTag paletteTag = new ListTag();
-        for (PaletteState state : palette) {
+        final ListTag paletteTag = new ListTag();
+        for (PaletteState state : this.palette) {
             paletteTag.add(state.toTag());
         }
         structure.put("palette", paletteTag);
-        ListTag blockList = new ListTag();
-        blocks.values().forEach(blockList::add);
+        final ListTag blockList = new ListTag();
+        this.blocks.values().forEach(blockList::add);
         structure.put("blocks", blockList);
         return structure;
     }
 
-    static Map<String, String> properties(String... values) {
+    static Map<String, String> properties(final String... values) {
         if (values.length % 2 != 0) {
             throw new IllegalArgumentException("Properties must be provided as key/value pairs.");
         }
 
-        Map<String, String> properties = new LinkedHashMap<>();
+        final Map<String, String> properties = new LinkedHashMap<>();
         for (int i = 0; i < values.length; i += 2) {
             properties.put(values[i], values[i + 1]);
         }
         return properties;
     }
 
-    static CompletableFuture<?> save(CachedOutput writer, CompoundTag nbt, Path path) {
+    static CompletableFuture<?> save(
+            final CachedOutput writer, final CompoundTag nbt, final Path path) {
         return CompletableFuture.runAsync(
                 () -> {
                     try {
-                        ByteArrayOutputStream output = new ByteArrayOutputStream();
+                        final ByteArrayOutputStream output = new ByteArrayOutputStream();
                         NbtIo.writeCompressed(nbt, output);
-                        byte[] bytes = output.toByteArray();
+                        final byte[] bytes = output.toByteArray();
                         writer.writeIfNeeded(path, bytes, Hashing.sha256().hashBytes(bytes));
                     } catch (IOException e) {
                         throw new IllegalStateException(
@@ -148,30 +166,31 @@ final class StructureBuilder {
                 });
     }
 
-    private int paletteIndex(PaletteState state) {
-        Integer existing = paletteIndexes.get(state);
+    private int paletteIndex(final PaletteState state) {
+        final Integer existing = this.paletteIndexes.get(state);
         if (existing != null) {
             return existing;
         }
 
-        int index = palette.size();
-        palette.add(state);
-        paletteIndexes.put(state, index);
+        final int index = this.palette.size();
+        this.palette.add(state);
+        this.paletteIndexes.put(state, index);
         return index;
     }
 
-    private void putBlock(int x, int y, int z, int state, CompoundTag nbt) {
-        CompoundTag block = new CompoundTag();
+    private void putBlock(
+            final int x, final int y, final int z, final int state, final CompoundTag nbt) {
+        final CompoundTag block = new CompoundTag();
         block.put("pos", intList(x, y, z));
         block.putInt("state", state);
         if (nbt != null) {
             block.put("nbt", nbt);
         }
-        blocks.put("%d,%d,%d".formatted(x, y, z), block);
+        this.blocks.put("%d,%d,%d".formatted(x, y, z), block);
     }
 
-    private static ListTag intList(int... values) {
-        ListTag list = new ListTag();
+    private static ListTag intList(final int... values) {
+        final ListTag list = new ListTag();
         for (int value : values) {
             list.add(IntTag.valueOf(value));
         }
@@ -186,11 +205,11 @@ final class StructureBuilder {
          * load as air.
          */
         private CompoundTag toTag() {
-            CompoundTag tag = new CompoundTag();
-            tag.putString("id", name);
-            if (!properties.isEmpty()) {
-                CompoundTag propertiesTag = new CompoundTag();
-                properties.forEach(propertiesTag::putString);
+            final CompoundTag tag = new CompoundTag();
+            tag.putString("id", this.name);
+            if (!this.properties.isEmpty()) {
+                final CompoundTag propertiesTag = new CompoundTag();
+                this.properties.forEach(propertiesTag::putString);
                 tag.put("properties", propertiesTag);
             }
             return tag;

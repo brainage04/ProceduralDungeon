@@ -34,7 +34,7 @@ public class StagedDungeonSaveData extends SavedData {
             new Codec<>() {
                 @Override
                 public <T> DataResult<Pair<StagedDungeonSaveData, T>> decode(
-                        DynamicOps<T> ops, T input) {
+                        final DynamicOps<T> ops, final T input) {
                     return DataResult.success(
                             Pair.of(
                                     StagedDungeonSaveData.decode(new Dynamic<>(ops, input)),
@@ -43,7 +43,7 @@ public class StagedDungeonSaveData extends SavedData {
 
                 @Override
                 public <T> DataResult<T> encode(
-                        StagedDungeonSaveData data, DynamicOps<T> ops, T prefix) {
+                        final StagedDungeonSaveData data, final DynamicOps<T> ops, final T prefix) {
                     return data.encode(ops, prefix);
                 }
             };
@@ -79,10 +79,10 @@ public class StagedDungeonSaveData extends SavedData {
     }
 
     private StagedDungeonSaveData(
-            List<Long> completedStartChunks,
-            List<StagedDungeonJob> jobs,
-            List<UnreadableJob> unreadableJobs,
-            boolean cleanShutdown) {
+            final List<Long> completedStartChunks,
+            final List<StagedDungeonJob> jobs,
+            final List<UnreadableJob> unreadableJobs,
+            final boolean cleanShutdown) {
         this.completedStartChunks.addAll(completedStartChunks);
         for (StagedDungeonJob job : jobs) {
             this.jobs.putIfAbsent(job.id, job);
@@ -92,15 +92,15 @@ public class StagedDungeonSaveData extends SavedData {
         if (!cleanShutdown) {
             this.jobs.values().forEach(StagedDungeonJob::rewindForUncleanShutdown);
             // The next save must not claim a clean shutdown.
-            setDirty();
+            this.setDirty();
         }
     }
 
-    private static <T> StagedDungeonSaveData decode(Dynamic<T> input) {
-        List<Long> completed =
+    private static <T> StagedDungeonSaveData decode(final Dynamic<T> input) {
+        final List<Long> completed =
                 input.get("completed_start_chunks").asList(chunk -> chunk.asLong(0L));
-        List<StagedDungeonJob> jobs = new ArrayList<>();
-        List<UnreadableJob> unreadable = new ArrayList<>();
+        final List<StagedDungeonJob> jobs = new ArrayList<>();
+        final List<UnreadableJob> unreadable = new ArrayList<>();
         for (Dynamic<T> entry : input.get("jobs").asList(Function.identity())) {
             StagedDungeonJob.CODEC
                     .parse(entry)
@@ -120,33 +120,34 @@ public class StagedDungeonSaveData extends SavedData {
             ProceduralDungeon.LOGGER.error(
                     "Kept an unreadable staged dungeon job as failed: {}", job.error());
         }
-        boolean clean = input.get("clean_shutdown").asBoolean(false);
+        final boolean clean = input.get("clean_shutdown").asBoolean(false);
         return new StagedDungeonSaveData(completed, jobs, unreadable, clean);
     }
 
-    private <T> DataResult<T> encode(DynamicOps<T> ops, T prefix) {
-        RecordBuilder<T> builder = ops.mapBuilder();
+    private <T> DataResult<T> encode(final DynamicOps<T> ops, final T prefix) {
+        final RecordBuilder<T> builder = ops.mapBuilder();
         builder.add("format_version", ops.createInt(FORMAT_VERSION));
-        builder.add("clean_shutdown", ops.createBoolean(stopping));
+        builder.add("clean_shutdown", ops.createBoolean(this.stopping));
         builder.add(
-                "completed_start_chunks", ops.createLongList(completedStartChunks.longStream()));
-        List<T> encodedJobs = new ArrayList<>(jobs.size());
-        for (StagedDungeonJob job : jobs.values()) {
+                "completed_start_chunks",
+                ops.createLongList(this.completedStartChunks.longStream()));
+        final List<T> encodedJobs = new ArrayList<>(this.jobs.size());
+        for (StagedDungeonJob job : this.jobs.values()) {
             if (!job.options.persistent()) {
                 continue;
             }
-            DataResult<T> encoded = StagedDungeonJob.CODEC.encodeStart(ops, job);
+            final DataResult<T> encoded = StagedDungeonJob.CODEC.encodeStart(ops, job);
             if (encoded.isError()) {
                 return encoded;
             }
             encodedJobs.add(encoded.getOrThrow());
         }
         builder.add("jobs", ops.createList(encodedJobs.stream()));
-        if (!unreadableJobs.isEmpty()) {
+        if (!this.unreadableJobs.isEmpty()) {
             builder.add(
                     "unreadable_jobs",
                     ops.createList(
-                            unreadableJobs.stream()
+                            this.unreadableJobs.stream()
                                     .map(
                                             job ->
                                                     ops.createMap(
@@ -165,30 +166,30 @@ public class StagedDungeonSaveData extends SavedData {
         return builder.build(prefix);
     }
 
-    public boolean isComplete(long startChunk) {
-        return completedStartChunks.contains(startChunk);
+    public boolean isComplete(final long startChunk) {
+        return this.completedStartChunks.contains(startChunk);
     }
 
-    public void markComplete(long startChunk) {
-        if (completedStartChunks.add(startChunk)) {
-            setDirty();
+    public void markComplete(final long startChunk) {
+        if (this.completedStartChunks.add(startChunk)) {
+            this.setDirty();
         }
     }
 
     Map<UUID, StagedDungeonJob> jobs() {
-        return jobs;
+        return this.jobs;
     }
 
     Collection<StagedDungeonJob> jobList() {
-        return jobs.values();
+        return this.jobs.values();
     }
 
     List<UnreadableJob> unreadableJobs() {
-        return unreadableJobs;
+        return this.unreadableJobs;
     }
 
     boolean loadedAfterCleanShutdown() {
-        return loadedAfterCleanShutdown;
+        return this.loadedAfterCleanShutdown;
     }
 
     /**
@@ -196,19 +197,19 @@ public class StagedDungeonSaveData extends SavedData {
      * together.
      */
     void markStopping() {
-        stopping = true;
-        setDirty();
+        this.stopping = true;
+        this.setDirty();
     }
 
-    void jobChanged(StagedDungeonJob job) {
+    void jobChanged(final StagedDungeonJob job) {
         if (job.options.persistent()) {
-            setDirty();
+            this.setDirty();
         }
     }
 
     /** A record that failed to decode, with the raw tag and the decoder's message. */
     record UnreadableJob(Tag record, String error) {
-        static <T> UnreadableJob of(Dynamic<T> record, String error) {
+        static <T> UnreadableJob of(final Dynamic<T> record, final String error) {
             return new UnreadableJob(record.convert(NbtOps.INSTANCE).getValue(), error);
         }
     }

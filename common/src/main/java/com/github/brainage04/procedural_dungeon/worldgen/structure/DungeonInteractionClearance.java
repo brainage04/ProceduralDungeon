@@ -72,21 +72,21 @@ final class DungeonInteractionClearance {
      * there seals the route between two floors; the walkway of every piece is protected for the
      * same reason.
      */
-    static List<BlockPos> cells(StructureTemplate template) {
-        Map<BlockPos, BlockState> states = new HashMap<>();
+    static List<BlockPos> cells(final StructureTemplate template) {
+        final Map<BlockPos, BlockState> states = new HashMap<>();
         for (StructureTemplate.Palette palette : template.palettes) {
             for (StructureTemplate.StructureBlockInfo info : palette.blocks()) {
                 states.put(info.pos(), info.state());
             }
         }
 
-        List<BlockPos> cells = new ArrayList<>(walkway(states));
+        final List<BlockPos> cells = new ArrayList<>(walkway(states));
         for (Map.Entry<BlockPos, BlockState> entry : states.entrySet()) {
-            BlockPos pos = entry.getKey();
+            final BlockPos pos = entry.getKey();
             if (entry.getValue().getBlock() instanceof StairBlock) {
                 for (int step = 1; step <= 2; step++) {
-                    BlockPos above = pos.above(step);
-                    BlockState state = states.get(above);
+                    final BlockPos above = pos.above(step);
+                    final BlockState state = states.get(above);
                     if (state != null && state.isAir()) {
                         cells.add(above);
                     }
@@ -96,8 +96,8 @@ final class DungeonInteractionClearance {
                 continue;
             }
             for (Direction direction : Direction.values()) {
-                BlockPos open = pos.relative(direction);
-                BlockState state = states.get(open);
+                final BlockPos open = pos.relative(direction);
+                final BlockState state = states.get(open);
                 if (state != null && state.isAir()) {
                     cells.add(open);
                 }
@@ -111,9 +111,9 @@ final class DungeonInteractionClearance {
      * the jigsaw sockets, together with the headroom above each. Read from the template alone,
      * treating every non-air cell as solid, which is all a walkway needs to be protected.
      */
-    private static List<BlockPos> walkway(Map<BlockPos, BlockState> states) {
-        List<BlockPos> seeds = new ArrayList<>();
-        List<BlockPos> walk = new ArrayList<>();
+    private static List<BlockPos> walkway(final Map<BlockPos, BlockState> states) {
+        final List<BlockPos> seeds = new ArrayList<>();
+        final List<BlockPos> walk = new ArrayList<>();
         for (Map.Entry<BlockPos, BlockState> entry : states.entrySet()) {
             if (entry.getValue().getBlock() instanceof JigsawBlock) {
                 for (BlockPos candidate : neighbours(entry.getKey().above())) {
@@ -123,24 +123,24 @@ final class DungeonInteractionClearance {
                 }
             }
         }
-        Map<BlockPos, Boolean> seen = new HashMap<>();
-        ArrayDeque<BlockPos> queue = new ArrayDeque<>();
+        final Map<BlockPos, Boolean> seen = new HashMap<>();
+        final ArrayDeque<BlockPos> queue = new ArrayDeque<>();
         for (BlockPos seed : seeds) {
             if (seen.putIfAbsent(seed, Boolean.TRUE) == null) {
                 queue.add(seed);
             }
         }
         while (!queue.isEmpty()) {
-            BlockPos pos = queue.poll();
+            final BlockPos pos = queue.poll();
             walk.add(pos);
-            BlockPos head = pos.above();
+            final BlockPos head = pos.above();
             if (states.get(head) != null && states.get(head).isAir()) {
                 walk.add(head);
             }
             for (Direction direction : Direction.Plane.HORIZONTAL) {
-                BlockPos next = pos.relative(direction);
+                final BlockPos next = pos.relative(direction);
                 for (int dy = -1; dy <= 1; dy++) {
-                    BlockPos candidate = next.offset(0, dy, 0);
+                    final BlockPos candidate = next.offset(0, dy, 0);
                     if (seen.containsKey(candidate) || !standable(states, candidate)) {
                         continue;
                     }
@@ -152,8 +152,8 @@ final class DungeonInteractionClearance {
         return walk;
     }
 
-    private static List<BlockPos> neighbours(BlockPos pos) {
-        List<BlockPos> cells = new ArrayList<>(5);
+    private static List<BlockPos> neighbours(final BlockPos pos) {
+        final List<BlockPos> cells = new ArrayList<>(5);
         cells.add(pos);
         for (Direction direction : Direction.Plane.HORIZONTAL) {
             cells.add(pos.relative(direction));
@@ -165,10 +165,10 @@ final class DungeonInteractionClearance {
      * A cell a player stands in, judged from the template alone: solid below, air for feet and
      * head.
      */
-    private static boolean standable(Map<BlockPos, BlockState> states, BlockPos pos) {
-        BlockState floor = states.get(pos.below());
-        BlockState feet = states.get(pos);
-        BlockState head = states.get(pos.above());
+    private static boolean standable(final Map<BlockPos, BlockState> states, final BlockPos pos) {
+        final BlockState floor = states.get(pos.below());
+        final BlockState feet = states.get(pos);
+        final BlockState head = states.get(pos.above());
         return floor != null
                 && !floor.isAir()
                 && floor.getFluidState().isEmpty()
@@ -185,24 +185,24 @@ final class DungeonInteractionClearance {
      * (a cobweb the air rule hung over the walkway, or rubble) is gone.
      */
     static void clear(
-            WorldGenLevel world,
-            List<BlockPos> templateCells,
-            BlockPos pos,
-            Rotation rotation,
-            BoundingBox clip) {
+            final WorldGenLevel world,
+            final List<BlockPos> templateCells,
+            final BlockPos pos,
+            final Rotation rotation,
+            final BoundingBox clip) {
         if (templateCells.isEmpty()) {
             return;
         }
-        StructurePlaceSettings settings = new StructurePlaceSettings().setRotation(rotation);
-        BlockState air = Blocks.AIR.defaultBlockState();
-        DungeonBlockRecords records = StagedPlacementContext.currentRecords();
+        final StructurePlaceSettings settings = new StructurePlaceSettings().setRotation(rotation);
+        final BlockState air = Blocks.AIR.defaultBlockState();
+        final DungeonBlockRecords records = StagedPlacementContext.currentRecords();
         for (BlockPos cell : templateCells) {
-            BlockPos worldPos =
+            final BlockPos worldPos =
                     StructureTemplate.calculateRelativePosition(settings, cell).offset(pos);
             if (!clip.isInside(worldPos)) {
                 continue;
             }
-            BlockState state = world.getBlockState(worldPos);
+            final BlockState state = world.getBlockState(worldPos);
             if (state.isAir()
                     || state.getBlock() instanceof JigsawBlock
                     || world.getBlockEntity(worldPos) != null) {
@@ -220,8 +220,8 @@ final class DungeonInteractionClearance {
      * mechanisms of puzzle rooms. A cell in front of one of these must stay open, or the block
      * cannot be used.
      */
-    static boolean interactive(BlockState state) {
-        Block block = state.getBlock();
+    static boolean interactive(final BlockState state) {
+        final Block block = state.getBlock();
         return block instanceof ChestBlock
                 || block instanceof BarrelBlock
                 || block instanceof AbstractFurnaceBlock

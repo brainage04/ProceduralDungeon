@@ -28,12 +28,12 @@ public class ServerGamePacketListenerImplMixin {
                                     "Lnet/minecraft/network/protocol/PacketUtils;ensureRunningOnSameThread(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/network/PacketListener;Lnet/minecraft/server/level/ServerLevel;)V",
                             shift = At.Shift.AFTER))
     private void proceduralDungeon$watchCreativeKeys(
-            ServerboundSetCreativeModeSlotPacket packet, CallbackInfo ci) {
+            final ServerboundSetCreativeModeSlotPacket packet, final CallbackInfo ci) {
         if (!this.player.hasInfiniteMaterials()) {
             return;
         }
-        int slot = packet.slotNum();
-        ItemStack previous =
+        final int slot = packet.slotNum();
+        final ItemStack previous =
                 slot >= 1 && slot < this.player.inventoryMenu.slots.size()
                         ? this.player.inventoryMenu.getSlot(slot).getItem().copy()
                         : ItemStack.EMPTY;

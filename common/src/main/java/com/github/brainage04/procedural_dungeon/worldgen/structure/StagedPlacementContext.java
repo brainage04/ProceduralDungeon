@@ -55,7 +55,7 @@ public record StagedPlacementContext(
         return CURRENT.get();
     }
 
-    static void set(@Nullable StagedPlacementContext context) {
+    static void set(@Nullable final StagedPlacementContext context) {
         if (context == null) {
             CURRENT.remove();
         } else {
@@ -68,25 +68,25 @@ public record StagedPlacementContext(
      * the job's tier when it is deeper than any tier with rooms of its own ({@link
      * ProceduralDungeonApi#MAX_BUILT_TIER}), otherwise the piece's own.
      */
-    public static int fightTier(int builtTier, int jobTier) {
+    public static int fightTier(final int builtTier, final int jobTier) {
         return jobTier > ProceduralDungeonApi.MAX_BUILT_TIER ? jobTier : builtTier;
     }
 
     /** {@link #fightTier(int, int)} for the placement running on this thread, if any. */
-    public static int fightTier(int builtTier) {
-        StagedPlacementContext context = CURRENT.get();
+    public static int fightTier(final int builtTier) {
+        final StagedPlacementContext context = CURRENT.get();
         return context == null ? builtTier : fightTier(builtTier, context.tier);
     }
 
     /** The records of the placement running on this thread, or null. */
     public static @Nullable DungeonBlockRecords currentRecords() {
-        StagedPlacementContext context = CURRENT.get();
+        final StagedPlacementContext context = CURRENT.get();
         return context == null ? null : context.records;
     }
 
     /** Whether the piece being placed on this thread is a puzzle room. */
     public static boolean placingInPuzzleRoom() {
-        StagedPlacementContext context = CURRENT.get();
+        final StagedPlacementContext context = CURRENT.get();
         return context != null && context.puzzleRoom;
     }
 
@@ -95,7 +95,7 @@ public record StagedPlacementContext(
      * staged job runs it: nothing in it rots. That is a puzzle room, whose machine only works
      * complete, and a piece {@link DungeonPieceKind#placedWhole}.
      */
-    public static <T> T placingWholeTemplate(Supplier<T> placement) {
+    public static <T> T placingWholeTemplate(final Supplier<T> placement) {
         WHOLE_TEMPLATES.set(WHOLE_TEMPLATES.get() + 1);
         try {
             return placement.get();
@@ -114,7 +114,7 @@ public record StagedPlacementContext(
      * or not a staged job runs it. {@code /generatedungeon} and the tests place without a job, so
      * {@link #placingInPuzzleRoom} alone misses their puzzle rooms.
      */
-    public static <T> T placingPuzzleTemplate(Supplier<T> placement) {
+    public static <T> T placingPuzzleTemplate(final Supplier<T> placement) {
         PUZZLE_TEMPLATES.set(PUZZLE_TEMPLATES.get() + 1);
         try {
             return placement.get();
@@ -130,13 +130,13 @@ public record StagedPlacementContext(
 
     /** Whether the piece being placed on this thread is a puzzle or progression room. */
     public static boolean placingInProtectedRoom() {
-        StagedPlacementContext context = CURRENT.get();
+        final StagedPlacementContext context = CURRENT.get();
         return context != null && context.protectedRoom;
     }
 
     /** Notes a workstation or container of the piece being placed, for the lock plan. */
-    public static void noteFunctional(BlockPos pos) {
-        StagedPlacementContext context = CURRENT.get();
+    public static void noteFunctional(final BlockPos pos) {
+        final StagedPlacementContext context = CURRENT.get();
         if (context != null) {
             context.functional.add(pos.immutable());
         }
@@ -145,16 +145,19 @@ public record StagedPlacementContext(
     /**
      * Whether an entity spawned for data marker {@code marker} of this placement already exists.
      */
-    boolean spawned(ServerLevel level, int marker) {
-        Set<String> wanted = Set.of(JOB_TAG + job, PIECE_TAG + piece, MARKER_TAG + marker);
+    boolean spawned(final ServerLevel level, final int marker) {
+        final Set<String> wanted =
+                Set.of(JOB_TAG + this.job, PIECE_TAG + this.piece, MARKER_TAG + marker);
         return !level.getEntities(
-                        (Entity) null, search, entity -> entity.entityTags().containsAll(wanted))
+                        (Entity) null,
+                        this.search,
+                        entity -> entity.entityTags().containsAll(wanted))
                 .isEmpty();
     }
 
-    void tag(Entity entity, int marker) {
-        entity.addTag(JOB_TAG + job);
-        entity.addTag(PIECE_TAG + piece);
+    void tag(final Entity entity, final int marker) {
+        entity.addTag(JOB_TAG + this.job);
+        entity.addTag(PIECE_TAG + this.piece);
         entity.addTag(MARKER_TAG + marker);
     }
 }

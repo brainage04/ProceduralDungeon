@@ -28,7 +28,7 @@ public final class DungeonProgressionRooms {
     /**
      * The key that opens the door of a guarded room template, or empty for every other template.
      */
-    public static Optional<DungeonKeyType> guardedRoomKey(Identifier template) {
+    public static Optional<DungeonKeyType> guardedRoomKey(final Identifier template) {
         if (template.equals(BOSS_ROOM)) {
             return Optional.of(DungeonKeyType.BOSS);
         }
@@ -42,7 +42,8 @@ public final class DungeonProgressionRooms {
      * The pool of a dungeon variant, e.g. {@code
      * procedural_dungeon:dungeon/overworld/cobblestone/tier_1/critical/boss_room}.
      */
-    public static ResourceKey<StructureTemplatePool> pool(Identifier variant, String pool) {
+    public static ResourceKey<StructureTemplatePool> pool(
+            final Identifier variant, final String pool) {
         return ResourceKey.create(
                 Registries.TEMPLATE_POOL,
                 Identifier.fromNamespaceAndPath(

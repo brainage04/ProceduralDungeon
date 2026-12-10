@@ -44,7 +44,7 @@ public class ProceduralDungeonPlaytest implements ModInitializer {
         ServerTickEvents.END_SERVER_TICK.register(server -> PlaytestDungeon.tick());
         ServerPlayConnectionEvents.JOIN.register(
                 (handler, sender, server) -> {
-                    ServerPlayer player = handler.getPlayer();
+                    final ServerPlayer player = handler.getPlayer();
                     if (player.addTag(STARTED_TAG)) {
                         server.execute(
                                 () ->
@@ -127,10 +127,12 @@ public class ProceduralDungeonPlaytest implements ModInitializer {
     }
 
     private static int run(
-            CommandSourceStack source, Optional<String> theme, Optional<Integer> tier)
+            final CommandSourceStack source,
+            final Optional<String> theme,
+            final Optional<Integer> tier)
             throws CommandSyntaxException {
-        ServerPlayer player = source.getPlayerOrException();
-        Optional<DungeonTheme> chosenTheme = theme.map(ProceduralDungeonPlaytest::theme);
+        final ServerPlayer player = source.getPlayerOrException();
+        final Optional<DungeonTheme> chosenTheme = theme.map(ProceduralDungeonPlaytest::theme);
         if (theme.isPresent() && chosenTheme.isEmpty()) {
             source.sendFailure(Component.literal("Unknown dungeon theme: " + theme.get()));
             return 0;
@@ -141,14 +143,14 @@ public class ProceduralDungeonPlaytest implements ModInitializer {
                 : 0;
     }
 
-    private static DungeonTheme theme(String name) {
+    private static DungeonTheme theme(final String name) {
         return Arrays.stream(DungeonTheme.values())
                 .filter(theme -> theme.getSerializedName().equalsIgnoreCase(name))
                 .findFirst()
                 .orElse(null);
     }
 
-    private static Optional<String> property(String name) {
+    private static Optional<String> property(final String name) {
         return Optional.ofNullable(System.getProperty("procedural_dungeon.playtest." + name))
                 .filter(value -> !value.isBlank());
     }

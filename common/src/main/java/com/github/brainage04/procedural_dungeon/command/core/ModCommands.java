@@ -11,7 +11,7 @@ import com.mojang.brigadier.CommandDispatcher;
 import net.minecraft.commands.CommandSourceStack;
 
 public class ModCommands {
-    public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
+    public static void register(final CommandDispatcher<CommandSourceStack> dispatcher) {
         GenerateDungeonCommand.initialize(dispatcher);
         TestDungeonVariantsCommand.initialize(dispatcher);
         BenchmarkDungeonCommand.initialize(dispatcher);

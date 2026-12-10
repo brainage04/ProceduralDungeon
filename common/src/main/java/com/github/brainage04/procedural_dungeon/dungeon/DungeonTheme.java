@@ -101,36 +101,36 @@ public enum DungeonTheme implements StringRepresentable {
                     "staircase_spiral_up",
                     "toolsmith",
                     "weaponsmith");
-    private static List<ProcessorRuleSpec> bookshelfRules;
+    private static final List<ProcessorRuleSpec> bookshelfRules;
 
     /**
      * Mineral decoration rules per dimension: Nether and End themes must not turn their ores into
      * deepslate.
      */
-    private static Map<String, List<ProcessorRuleSpec>> mineralRulesByDimension;
+    private static final Map<String, List<ProcessorRuleSpec>> mineralRulesByDimension;
 
-    private static List<ProcessorRuleSpec> airRules;
+    private static final List<ProcessorRuleSpec> airRules;
 
-    private static float ageChance;
-    private static float rotChance;
+    private static final float ageChance;
+    private static final float rotChance;
 
     static {
-        JsonObject spec = DungeonSpecLoader.load("themes.json");
-        JsonObject generic = spec.getAsJsonObject("generic");
+        final JsonObject spec = DungeonSpecLoader.load("themes.json");
+        final JsonObject generic = spec.getAsJsonObject("generic");
         bookshelfRules = rules(generic.getAsJsonArray("bookshelf"));
         mineralRulesByDimension = rulesByDimension(generic.getAsJsonObject("minerals"));
         airRules = rules(generic.getAsJsonArray("air"));
         ageChance = generic.getAsJsonObject("decay").get("age").getAsFloat();
         rotChance = generic.getAsJsonObject("decay").get("rot").getAsFloat();
 
-        JsonArray themes = spec.getAsJsonArray("themes");
+        final JsonArray themes = spec.getAsJsonArray("themes");
         if (themes.size() != values().length) {
             throw new IllegalStateException("Theme spec count does not match DungeonTheme count");
         }
 
         for (JsonElement element : themes) {
-            JsonObject themeSpec = element.getAsJsonObject();
-            DungeonTheme theme = getById(themeSpec.get("name").getAsString());
+            final JsonObject themeSpec = element.getAsJsonObject();
+            final DungeonTheme theme = getById(themeSpec.get("name").getAsString());
             theme.id = themeSpec.get("name").getAsString();
             theme.dimension =
                     ResourceKey.create(
@@ -153,7 +153,7 @@ public enum DungeonTheme implements StringRepresentable {
         }
     }
 
-    private static DungeonTheme getById(String id) {
+    private static DungeonTheme getById(final String id) {
         for (DungeonTheme theme : values()) {
             if (theme.name().equalsIgnoreCase(id)) {
                 return theme;
@@ -172,8 +172,8 @@ public enum DungeonTheme implements StringRepresentable {
      * own rock.
      */
     public List<ProcessorRuleSpec> mineralRules() {
-        List<ProcessorRuleSpec> rules =
-                mineralRulesByDimension.get(dimension.identifier().getPath());
+        final List<ProcessorRuleSpec> rules =
+                mineralRulesByDimension.get(this.dimension.identifier().getPath());
         return rules != null ? rules : mineralRulesByDimension.getOrDefault("overworld", List.of());
     }
 
@@ -183,7 +183,7 @@ public enum DungeonTheme implements StringRepresentable {
      * survive in a theme of another colour.
      */
     public List<ProcessorRuleSpec> frameRules() {
-        String rock = shapeReplacements.fallback();
+        final String rock = this.shapeReplacements.fallback();
         return List.of(
                 new ProcessorRuleSpec("minecraft:stone_bricks", 1.0F, rock),
                 new ProcessorRuleSpec("minecraft:chiseled_stone_bricks", 1.0F, rock),
@@ -197,15 +197,15 @@ public enum DungeonTheme implements StringRepresentable {
      * blocks already suit.
      */
     public List<ProcessorRuleSpec> weatheringRules() {
-        return weatheringRules;
+        return this.weatheringRules;
     }
 
     public static List<ProcessorRuleSpec> airRules() {
         return airRules;
     }
 
-    private static Map<String, List<ProcessorRuleSpec>> rulesByDimension(JsonObject spec) {
-        Map<String, List<ProcessorRuleSpec>> byDimension = new LinkedHashMap<>();
+    private static Map<String, List<ProcessorRuleSpec>> rulesByDimension(final JsonObject spec) {
+        final Map<String, List<ProcessorRuleSpec>> byDimension = new LinkedHashMap<>();
         for (String dimension : spec.keySet()) {
             byDimension.put(dimension, rules(spec.getAsJsonArray(dimension)));
         }
@@ -222,7 +222,7 @@ public enum DungeonTheme implements StringRepresentable {
 
     @Override
     public String getSerializedName() {
-        return id;
+        return this.id;
     }
 
     public Identifier getId() {
@@ -238,8 +238,8 @@ public enum DungeonTheme implements StringRepresentable {
      * dungeon/<dimension>/<theme>/tier_<n>}: the segment before the tier. A puzzle room placed from
      * that variant belongs to that theme, and its wrong-answer wave uses that theme's spawner mobs.
      */
-    public static String variantTheme(Identifier variant) {
-        String[] parts = variant.getPath().split("/");
+    public static String variantTheme(final Identifier variant) {
+        final String[] parts = variant.getPath().split("/");
         if (parts.length < 4) {
             throw new IllegalArgumentException(
                     "Dungeon variant id does not include a theme path: " + variant);
@@ -252,9 +252,9 @@ public enum DungeonTheme implements StringRepresentable {
      * procedural_dungeon:sculk}), its serialized name ({@code sculk}) or its constant name, in any
      * case.
      */
-    public static Optional<DungeonTheme> find(String name) {
-        Identifier id = Identifier.tryParse(name);
-        String path = id == null ? name : id.getPath();
+    public static Optional<DungeonTheme> find(final String name) {
+        final Identifier id = Identifier.tryParse(name);
+        final String path = id == null ? name : id.getPath();
         for (DungeonTheme theme : values()) {
             if (theme.getId().equals(id)
                     || theme.getSerializedName().equals(path)
@@ -265,14 +265,14 @@ public enum DungeonTheme implements StringRepresentable {
         return Optional.empty();
     }
 
-    private static List<String> biomes(DungeonTheme theme, JsonArray specs) {
+    private static List<String> biomes(final DungeonTheme theme, final JsonArray specs) {
         if (specs == null || specs.isEmpty()) {
             throw new IllegalStateException("Missing biomes for dungeon theme: " + theme.name());
         }
         return specs.asList().stream().map(JsonElement::getAsString).toList();
     }
 
-    private static List<ProcessorRuleSpec> rules(JsonArray specs) {
+    private static List<ProcessorRuleSpec> rules(final JsonArray specs) {
         return specs.asList().stream()
                 .map(JsonElement::getAsJsonObject)
                 .map(
@@ -284,7 +284,7 @@ public enum DungeonTheme implements StringRepresentable {
                 .toList();
     }
 
-    private static ShapeReplacementSpec shapes(JsonObject spec) {
+    private static ShapeReplacementSpec shapes(final JsonObject spec) {
         return new ShapeReplacementSpec(
                 spec.get("fallback").getAsString(),
                 optionalString(spec, "stairs"),
@@ -292,17 +292,17 @@ public enum DungeonTheme implements StringRepresentable {
                 optionalString(spec, "wall"));
     }
 
-    private static String optionalString(JsonObject spec, String key) {
+    private static String optionalString(final JsonObject spec, final String key) {
         return spec.has(key) ? spec.get(key).getAsString() : null;
     }
 
-    private static GenerationProfile profile(DungeonTheme theme, JsonObject spec) {
+    private static GenerationProfile profile(final DungeonTheme theme, final JsonObject spec) {
         if (spec == null) {
             throw new IllegalStateException(
                     "Missing generation profile for dungeon theme: " + theme.name());
         }
 
-        GenerationProfile profile =
+        final GenerationProfile profile =
                 new GenerationProfile(
                         trapWeights(spec.getAsJsonArray("traps")),
                         optionalWeightMap(
@@ -314,7 +314,7 @@ public enum DungeonTheme implements StringRepresentable {
         return profile;
     }
 
-    private static void validateProfile(DungeonTheme theme, GenerationProfile profile) {
+    private static void validateProfile(final DungeonTheme theme, final GenerationProfile profile) {
         if (profile.allowsTrap("spawners") && profile.spawnerMobs().isEmpty()) {
             throw new IllegalStateException(
                     "Theme allows spawner traps but has no spawner mobs: "
@@ -322,18 +322,18 @@ public enum DungeonTheme implements StringRepresentable {
         }
     }
 
-    private static Map<String, Integer> trapWeights(JsonArray specs) {
+    private static Map<String, Integer> trapWeights(final JsonArray specs) {
         if (specs == null || specs.isEmpty()) {
             throw new IllegalStateException("Theme profile must declare at least one trap");
         }
-        LinkedHashMap<String, Integer> weights = new LinkedHashMap<>();
+        final LinkedHashMap<String, Integer> weights = new LinkedHashMap<>();
         for (JsonElement element : specs) {
-            JsonObject spec = element.getAsJsonObject();
-            String name = spec.get("name").getAsString();
+            final JsonObject spec = element.getAsJsonObject();
+            final String name = spec.get("name").getAsString();
             if (!VALID_TRAPS.contains(name)) {
                 throw new IllegalArgumentException("Unsupported dungeon trap: " + name);
             }
-            int weight = spec.has("weight") ? spec.get("weight").getAsInt() : 1;
+            final int weight = spec.has("weight") ? spec.get("weight").getAsInt() : 1;
             if (weight > 0) {
                 weights.put(name, weight);
             }
@@ -342,16 +342,16 @@ public enum DungeonTheme implements StringRepresentable {
     }
 
     private static Map<String, Integer> optionalWeightMap(
-            JsonObject spec, Set<String> validKeys, String label) {
+            final JsonObject spec, final Set<String> validKeys, final String label) {
         if (spec == null) {
             return Map.of();
         }
-        LinkedHashMap<String, Integer> weights = new LinkedHashMap<>();
+        final LinkedHashMap<String, Integer> weights = new LinkedHashMap<>();
         for (String key : spec.keySet()) {
             if (!validKeys.contains(key)) {
                 throw new IllegalArgumentException("Unsupported dungeon " + label + ": " + key);
             }
-            int weight = spec.get(key).getAsInt();
+            final int weight = spec.get(key).getAsInt();
             if (weight >= 0) {
                 weights.put(key, weight);
             }
@@ -359,7 +359,7 @@ public enum DungeonTheme implements StringRepresentable {
         return Map.copyOf(weights);
     }
 
-    private static List<WeightedEntitySpec> weightedEntities(JsonArray specs) {
+    private static List<WeightedEntitySpec> weightedEntities(final JsonArray specs) {
         if (specs == null || specs.isEmpty()) {
             throw new IllegalStateException("Theme profile must declare at least one spawner mob");
         }
@@ -373,7 +373,7 @@ public enum DungeonTheme implements StringRepresentable {
                 .toList();
     }
 
-    private static List<TieredEntitySpec> tieredEntities(JsonArray specs) {
+    private static List<TieredEntitySpec> tieredEntities(final JsonArray specs) {
         if (specs == null) {
             return List.of();
         }
@@ -394,8 +394,8 @@ public enum DungeonTheme implements StringRepresentable {
     }
 
     /** A tier mob's first tier: from tier 2 (a tier-1 mob is a spawner mob) to the last tier. */
-    private static int minTier(JsonObject spec) {
-        int tier = spec.get("min_tier").getAsInt();
+    private static int minTier(final JsonObject spec) {
+        final int tier = spec.get("min_tier").getAsInt();
         if (tier < 2 || tier > DungeonTier.values().length) {
             throw new IllegalArgumentException(
                     "Dungeon tier mob min_tier must be from 2 to "
@@ -406,7 +406,7 @@ public enum DungeonTheme implements StringRepresentable {
         return tier;
     }
 
-    private static List<WeightedItemSpec> weightedItems(JsonArray specs) {
+    private static List<WeightedItemSpec> weightedItems(final JsonArray specs) {
         if (specs == null) {
             return List.of();
         }
@@ -420,8 +420,8 @@ public enum DungeonTheme implements StringRepresentable {
                 .toList();
     }
 
-    private static int positiveWeight(JsonObject spec, String label) {
-        int weight = spec.has("weight") ? spec.get("weight").getAsInt() : 1;
+    private static int positiveWeight(final JsonObject spec, final String label) {
+        final int weight = spec.has("weight") ? spec.get("weight").getAsInt() : 1;
         if (weight <= 0) {
             throw new IllegalArgumentException(
                     "Dungeon " + label + " weight must be positive: " + spec);
@@ -439,16 +439,16 @@ public enum DungeonTheme implements StringRepresentable {
             List<WeightedEntitySpec> spawnerMobs,
             List<TieredEntitySpec> tierMobs,
             List<WeightedItemSpec> lootFlavour) {
-        public boolean allowsTrap(String trap) {
-            return trapWeight(trap) > 0;
+        public boolean allowsTrap(final String trap) {
+            return this.trapWeight(trap) > 0;
         }
 
-        public int trapWeight(String trap) {
-            return trapWeights.getOrDefault(trap, 0);
+        public int trapWeight(final String trap) {
+            return this.trapWeights.getOrDefault(trap, 0);
         }
 
-        public int roomWeight(String room, int fallback) {
-            return roomWeights.getOrDefault(room, fallback);
+        public int roomWeight(final String room, final int fallback) {
+            return this.roomWeights.getOrDefault(room, fallback);
         }
     }
 
@@ -460,19 +460,19 @@ public enum DungeonTheme implements StringRepresentable {
      */
     public record WeightedEntitySpec(
             String entity, int weight, String rider, String equipment, boolean anyLight) {
-        public WeightedEntitySpec(String entity, int weight) {
+        public WeightedEntitySpec(final String entity, final int weight) {
             this(entity, weight, null, null, false);
         }
 
         /** Whether {@code other} spawns the same thing, whatever its weight. */
-        public boolean sameMob(WeightedEntitySpec other) {
+        public boolean sameMob(final WeightedEntitySpec other) {
             return this.entity.equals(other.entity)
                     && Objects.equals(this.rider, other.rider)
                     && Objects.equals(this.equipment, other.equipment)
                     && this.anyLight == other.anyLight;
         }
 
-        public WeightedEntitySpec withWeight(int weight) {
+        public WeightedEntitySpec withWeight(final int weight) {
             return new WeightedEntitySpec(
                     this.entity, weight, this.rider, this.equipment, this.anyLight);
         }

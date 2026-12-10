@@ -81,23 +81,24 @@ public final class ThemeStairsGameTests {
      * so another piece can join it there. And all three do appear: untargeted tier 5 floors of
      * every theme, which grow the most staircases, use each of them.
      */
-    public static void everyStaircaseOpensOutOfBothEnds(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        List<String> faults = new ArrayList<>();
-        List<VariantSinglePoolElement> staircases = staircases(level, DungeonTheme.COBBLESTONE);
+    public static void everyStaircaseOpensOutOfBothEnds(final GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final List<String> faults = new ArrayList<>();
+        final List<VariantSinglePoolElement> staircases =
+                staircases(level, DungeonTheme.COBBLESTONE);
         for (VariantSinglePoolElement staircase : staircases) {
-            StructureTemplate template =
+            final StructureTemplate template =
                     level.getStructureTemplateManager().getOrCreate(staircase.templateLocation());
             int ends = 0;
             for (StructureTemplate.JigsawBlockInfo jigsaw :
                     template.getJigsaws(BlockPos.ZERO, Rotation.NONE)) {
-                Direction facing = JigsawBlock.getFrontFacing(jigsaw.state());
+                final Direction facing = JigsawBlock.getFrontFacing(jigsaw.state());
                 if (!facing.getAxis().isHorizontal()) {
                     continue;
                 }
                 ends++;
-                BlockPos pos = jigsaw.pos();
-                boolean outward =
+                final BlockPos pos = jigsaw.pos();
+                final boolean outward =
                         switch (facing) {
                             case NORTH -> pos.getZ() == 0;
                             case SOUTH -> pos.getZ() == template.getSize().getZ() - 1;
@@ -116,7 +117,7 @@ public final class ThemeStairsGameTests {
                         staircase.templateLocation().getPath() + " has " + ends + " side jigsaws");
             }
         }
-        Set<Identifier> used = new HashSet<>();
+        final Set<Identifier> used = new HashSet<>();
         for (DungeonTheme theme : DungeonTheme.values()) {
             DungeonPlanner.planNow(
                             level.getServer(),
@@ -151,35 +152,36 @@ public final class ThemeStairsGameTests {
      * template is the theme's own stair block in the world, and each slab cell a slab of the
      * theme's own slab block: none became a full block, a hole or another theme's rock.
      */
-    public static void everyStaircaseKeepsItsSteps(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        List<String> faults = new ArrayList<>();
+    public static void everyStaircaseKeepsItsSteps(final GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final List<String> faults = new ArrayList<>();
         int staircases = 0;
         for (DungeonTheme theme : DungeonTheme.values()) {
             // Step 1: the theme declares its own shapes.
-            DungeonTheme.ShapeReplacementSpec shapes = theme.shapeReplacements;
+            final DungeonTheme.ShapeReplacementSpec shapes = theme.shapeReplacements;
             if (shapes.stairs() == null || shapes.slab() == null || shapes.wall() == null) {
                 faults.add(theme.getSerializedName() + " declares no stairs, slab or wall block");
                 continue;
             }
-            Block stairs = BuiltInRegistries.BLOCK.getValue(Identifier.parse(shapes.stairs()));
-            Block slab = BuiltInRegistries.BLOCK.getValue(Identifier.parse(shapes.slab()));
+            final Block stairs =
+                    BuiltInRegistries.BLOCK.getValue(Identifier.parse(shapes.stairs()));
+            final Block slab = BuiltInRegistries.BLOCK.getValue(Identifier.parse(shapes.slab()));
 
             // Step 2: place each staircase of its room pool and read every step back.
             for (VariantSinglePoolElement staircase : staircases(level, theme)) {
                 staircases++;
-                StagedDungeonPieceSpec placed = PlacedFloors.placePiece(level, staircase);
-                StructureTemplate template =
+                final StagedDungeonPieceSpec placed = PlacedFloors.placePiece(level, staircase);
+                final StructureTemplate template =
                         level.getStructureTemplateManager()
                                 .getOrCreate(staircase.templateLocation());
-                StructurePlaceSettings settings =
+                final StructurePlaceSettings settings =
                         new StructurePlaceSettings().setRotation(Rotation.NONE);
-                String label =
+                final String label =
                         theme.getSerializedName() + " " + staircase.templateLocation().getPath();
                 for (Block input : TEMPLATE_STAIRS) {
                     for (StructureTemplate.StructureBlockInfo step :
                             template.filterBlocks(placed.position(), settings, input)) {
-                        BlockState state = level.getBlockState(step.pos());
+                        final BlockState state = level.getBlockState(step.pos());
                         if (!state.is(stairs)) {
                             faults.add(label + " step at " + step.pos() + " is " + state);
                         }
@@ -188,7 +190,7 @@ public final class ThemeStairsGameTests {
                 for (Block input : TEMPLATE_SLABS) {
                     for (StructureTemplate.StructureBlockInfo step :
                             template.filterBlocks(placed.position(), settings, input)) {
-                        BlockState state = level.getBlockState(step.pos());
+                        final BlockState state = level.getBlockState(step.pos());
                         if (!state.is(slab)) {
                             faults.add(label + " slab at " + step.pos() + " is " + state);
                         }
@@ -210,13 +212,13 @@ public final class ThemeStairsGameTests {
      * always a staircase, so a party changes level only on steps, and every theme's floors do
      * change level on them.
      */
-    public static void levelsChangeOnlyOnStaircases(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        List<String> faults = new ArrayList<>();
+    public static void levelsChangeOnlyOnStaircases(final GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final List<String> faults = new ArrayList<>();
         for (DungeonTheme theme : DungeonTheme.values()) {
             int climbs = 0;
             for (long seed = 0; seed < 3; seed++) {
-                Optional<DungeonPlan> plan =
+                final Optional<DungeonPlan> plan =
                         DungeonPlanner.planNow(
                                 level.getServer(),
                                 new DungeonRequest(
@@ -233,7 +235,7 @@ public final class ThemeStairsGameTests {
                     if (!(piece.element() instanceof VariantSinglePoolElement variant)) {
                         continue;
                     }
-                    Set<Integer> heights = new HashSet<>();
+                    final Set<Integer> heights = new HashSet<>();
                     for (StructureTemplate.JigsawBlockInfo jigsaw :
                             level.getStructureTemplateManager()
                                     .getOrCreate(variant.templateLocation())
@@ -264,14 +266,14 @@ public final class ThemeStairsGameTests {
     }
 
     private static List<VariantSinglePoolElement> staircases(
-            ServerLevel level, DungeonTheme theme) {
-        Identifier poolId =
+            final ServerLevel level, final DungeonTheme theme) {
+        final Identifier poolId =
                 ProceduralDungeon.of(
                         RegistryKeyUtils.getKeyString(theme, DungeonTier.TIER_1) + "/hallway/room");
-        StructureTemplatePool pool =
+        final StructureTemplatePool pool =
                 level.registryAccess().lookupOrThrow(Registries.TEMPLATE_POOL).getValue(poolId);
-        List<VariantSinglePoolElement> found = new ArrayList<>();
-        Set<Identifier> seen = new HashSet<>();
+        final List<VariantSinglePoolElement> found = new ArrayList<>();
+        final Set<Identifier> seen = new HashSet<>();
         if (pool == null) {
             return found;
         }

@@ -50,18 +50,18 @@ public final class DungeonChunkLedger {
     private DungeonChunkLedger() {}
 
     /** Called once by each loader with its attachment storage. */
-    public static void setBackend(Backend storage) {
+    public static void setBackend(final Backend storage) {
         backend = storage;
     }
 
     /** Piece indices of {@code job} already written into {@code chunk}. */
-    public static IntSet placed(LevelChunk chunk, UUID job) {
-        IntSet pieces = data(chunk).placed().get(job);
+    public static IntSet placed(final LevelChunk chunk, final UUID job) {
+        final IntSet pieces = data(chunk).placed().get(job);
         return pieces == null ? IntSets.EMPTY_SET : IntSets.unmodifiable(pieces);
     }
 
-    public static boolean isPlaced(LevelChunk chunk, UUID job, int piece) {
-        IntSet pieces = data(chunk).placed().get(job);
+    public static boolean isPlaced(final LevelChunk chunk, final UUID job, final int piece) {
+        final IntSet pieces = data(chunk).placed().get(job);
         return pieces != null && pieces.contains(piece);
     }
 
@@ -69,39 +69,40 @@ public final class DungeonChunkLedger {
      * Records that {@code piece} of {@code job} is written into {@code chunk}; marks the chunk
      * unsaved.
      */
-    public static void markPlaced(LevelChunk chunk, UUID job, int piece) {
-        Data data = data(chunk);
-        IntSet existing = data.placed().get(job);
+    public static void markPlaced(final LevelChunk chunk, final UUID job, final int piece) {
+        final Data data = data(chunk);
+        final IntSet existing = data.placed().get(job);
         if (existing != null && existing.contains(piece)) {
             return;
         }
-        Map<UUID, IntSet> placed = new HashMap<>(data.placed());
-        IntArraySet pieces = existing == null ? new IntArraySet(1) : new IntArraySet(existing);
+        final Map<UUID, IntSet> placed = new HashMap<>(data.placed());
+        final IntArraySet pieces =
+                existing == null ? new IntArraySet(1) : new IntArraySet(existing);
         pieces.add(piece);
         placed.put(job, pieces);
         store(chunk, new Data(placed, data.lockEntries()));
     }
 
     /** Drops every marker of {@code job} from {@code chunk}. */
-    public static void forget(LevelChunk chunk, UUID job) {
-        Data data = data(chunk);
+    public static void forget(final LevelChunk chunk, final UUID job) {
+        final Data data = data(chunk);
         if (!data.placed().containsKey(job)) {
             return;
         }
-        Map<UUID, IntSet> placed = new HashMap<>(data.placed());
+        final Map<UUID, IntSet> placed = new HashMap<>(data.placed());
         placed.remove(job);
         store(chunk, new Data(placed, data.lockEntries()));
     }
 
     /** Drops one piece's marker; test hook for chunks whose save lost the piece. */
-    public static void unmark(LevelChunk chunk, UUID job, int piece) {
-        Data data = data(chunk);
-        IntSet existing = data.placed().get(job);
+    public static void unmark(final LevelChunk chunk, final UUID job, final int piece) {
+        final Data data = data(chunk);
+        final IntSet existing = data.placed().get(job);
         if (existing == null || !existing.contains(piece)) {
             return;
         }
-        Map<UUID, IntSet> placed = new HashMap<>(data.placed());
-        IntArraySet pieces = new IntArraySet(existing);
+        final Map<UUID, IntSet> placed = new HashMap<>(data.placed());
+        final IntArraySet pieces = new IntArraySet(existing);
         pieces.remove(piece);
         if (pieces.isEmpty()) {
             placed.remove(job);
@@ -111,38 +112,39 @@ public final class DungeonChunkLedger {
         store(chunk, new Data(placed, data.lockEntries()));
     }
 
-    public static Optional<CompoundTag> lockEntry(LevelChunk chunk, long pos) {
-        CompoundTag entry = data(chunk).lockEntries().get(pos);
+    public static Optional<CompoundTag> lockEntry(final LevelChunk chunk, final long pos) {
+        final CompoundTag entry = data(chunk).lockEntries().get(pos);
         return entry == null ? Optional.empty() : Optional.of(entry.copy());
     }
 
-    public static Map<Long, CompoundTag> lockEntries(LevelChunk chunk) {
+    public static Map<Long, CompoundTag> lockEntries(final LevelChunk chunk) {
         return data(chunk).lockEntries();
     }
 
-    public static void putLockEntry(LevelChunk chunk, long pos, CompoundTag entry) {
-        Data data = data(chunk);
-        Map<Long, CompoundTag> entries = new HashMap<>(data.lockEntries());
+    public static void putLockEntry(
+            final LevelChunk chunk, final long pos, final CompoundTag entry) {
+        final Data data = data(chunk);
+        final Map<Long, CompoundTag> entries = new HashMap<>(data.lockEntries());
         entries.put(pos, entry.copy());
         store(chunk, new Data(data.placed(), entries));
     }
 
-    public static void removeLockEntry(LevelChunk chunk, long pos) {
-        Data data = data(chunk);
+    public static void removeLockEntry(final LevelChunk chunk, final long pos) {
+        final Data data = data(chunk);
         if (!data.lockEntries().containsKey(pos)) {
             return;
         }
-        Map<Long, CompoundTag> entries = new HashMap<>(data.lockEntries());
+        final Map<Long, CompoundTag> entries = new HashMap<>(data.lockEntries());
         entries.remove(pos);
         store(chunk, new Data(data.placed(), entries));
     }
 
-    private static Data data(LevelChunk chunk) {
-        Data data = backend().get(chunk);
+    private static Data data(final LevelChunk chunk) {
+        final Data data = backend().get(chunk);
         return data == null ? Data.EMPTY : data;
     }
 
-    private static void store(LevelChunk chunk, Data data) {
+    private static void store(final LevelChunk chunk, final Data data) {
         backend().set(chunk, data.isEmpty() ? null : data);
     }
 
@@ -171,29 +173,29 @@ public final class DungeonChunkLedger {
         }
 
         public boolean isEmpty() {
-            return placed.isEmpty() && lockEntries.isEmpty();
+            return this.placed.isEmpty() && this.lockEntries.isEmpty();
         }
 
         private static Data decode(
-                Map<UUID, List<Integer>> placed, Map<String, CompoundTag> lockEntries) {
-            Map<UUID, IntSet> pieces = new HashMap<>(placed.size());
+                final Map<UUID, List<Integer>> placed, final Map<String, CompoundTag> lockEntries) {
+            final Map<UUID, IntSet> pieces = new HashMap<>(placed.size());
             placed.forEach((job, indices) -> pieces.put(job, new IntArraySet(indices)));
-            Map<Long, CompoundTag> entries = new HashMap<>(lockEntries.size());
+            final Map<Long, CompoundTag> entries = new HashMap<>(lockEntries.size());
             lockEntries.forEach((pos, entry) -> entries.put(Long.parseLong(pos), entry));
             return new Data(pieces, entries);
         }
 
         private Map<UUID, List<Integer>> encodedPlaced() {
-            Map<UUID, List<Integer>> encoded = new HashMap<>(placed.size());
-            placed.forEach(
+            final Map<UUID, List<Integer>> encoded = new HashMap<>(this.placed.size());
+            this.placed.forEach(
                     (job, pieces) ->
                             encoded.put(job, pieces.intStream().sorted().boxed().toList()));
             return encoded;
         }
 
         private Map<String, CompoundTag> encodedLockEntries() {
-            Map<String, CompoundTag> encoded = new HashMap<>(lockEntries.size());
-            lockEntries.forEach((pos, entry) -> encoded.put(Long.toString(pos), entry));
+            final Map<String, CompoundTag> encoded = new HashMap<>(this.lockEntries.size());
+            this.lockEntries.forEach((pos, entry) -> encoded.put(Long.toString(pos), entry));
             return encoded;
         }
     }

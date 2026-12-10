@@ -117,21 +117,21 @@ public class StagedDungeonStructure extends Structure {
     private final LiquidSettings liquidSettings;
 
     public StagedDungeonStructure(
-            StructureSettings settings,
-            Holder<StructureTemplatePool> startPool,
-            Optional<Identifier> startJigsawName,
-            int maxDepth,
-            HeightProvider startHeight,
-            Optional<Integer> minSurfaceY,
-            Optional<Heightmap.Types> projectStartToHeightmap,
-            PlacementHeightMode placementHeightMode,
-            int solidDensityMinY,
-            int solidDensityMaxY,
-            int solidDensityWindow,
-            int solidDensityStep,
-            int solidDensityHorizontalRadius,
-            JigsawStructure.MaxDistance maxDistanceFromCenter,
-            LiquidSettings liquidSettings) {
+            final StructureSettings settings,
+            final Holder<StructureTemplatePool> startPool,
+            final Optional<Identifier> startJigsawName,
+            final int maxDepth,
+            final HeightProvider startHeight,
+            final Optional<Integer> minSurfaceY,
+            final Optional<Heightmap.Types> projectStartToHeightmap,
+            final PlacementHeightMode placementHeightMode,
+            final int solidDensityMinY,
+            final int solidDensityMaxY,
+            final int solidDensityWindow,
+            final int solidDensityStep,
+            final int solidDensityHorizontalRadius,
+            final JigsawStructure.MaxDistance maxDistanceFromCenter,
+            final LiquidSettings liquidSettings) {
         super(settings);
         this.startPool = startPool;
         this.startJigsawName = startJigsawName;
@@ -158,30 +158,31 @@ public class StagedDungeonStructure extends Structure {
      * thousands of layouts.
      */
     @Override
-    protected Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
-        ChunkPos chunkPos = context.chunkPos();
-        int sampledY =
-                startHeight.sample(
+    protected Optional<GenerationStub> findGenerationPoint(final GenerationContext context) {
+        final ChunkPos chunkPos = context.chunkPos();
+        final int sampledY =
+                this.startHeight.sample(
                         context.random(),
                         new WorldGenerationContext(
                                 context.chunkGenerator(), context.heightAccessor()));
-        if (minSurfaceY.isPresent()
-                && lowestSurfaceAroundStart(context, chunkPos) < minSurfaceY.get()) {
+        if (this.minSurfaceY.isPresent()
+                && lowestSurfaceAroundStart(context, chunkPos) < this.minSurfaceY.get()) {
             return Optional.empty();
         }
 
-        BlockPos sampledStart =
+        final BlockPos sampledStart =
                 new BlockPos(chunkPos.getMinBlockX(), sampledY, chunkPos.getMinBlockZ());
-        Optional<StagedDungeonLayoutCompiler.StartChoice> chosen =
+        final Optional<StagedDungeonLayoutCompiler.StartChoice> chosen =
                 StagedDungeonLayoutCompiler.chooseStart(
-                        context, startPool, startJigsawName, sampledStart);
+                        context, this.startPool, this.startJigsawName, sampledStart);
         if (chosen.isEmpty()) {
             return Optional.empty();
         }
-        StagedDungeonLayoutCompiler.StartChoice start = chosen.get();
+        final StagedDungeonLayoutCompiler.StartChoice start = chosen.get();
         // Skips the height search where no valid biome can be, as JigsawPlacement.addPieces does.
-        BoundingBox startBox = StagedDungeonLayoutCompiler.startBox(context, start, sampledStart);
-        LevelHeightAccessor heightAccessor = context.heightAccessor();
+        final BoundingBox startBox =
+                StagedDungeonLayoutCompiler.startBox(context, start, sampledStart);
+        final LevelHeightAccessor heightAccessor = context.heightAccessor();
         if (!context.couldStructureExistInColumn(
                 (startBox.minX() + startBox.maxX()) / 2,
                 (startBox.minZ() + startBox.maxZ()) / 2,
@@ -190,13 +191,13 @@ public class StagedDungeonStructure extends Structure {
             return Optional.empty();
         }
 
-        BlockPos startPos =
-                placementHeightMode == PlacementHeightMode.SOLID_DENSITY
-                        ? sampledStart.atY(solidDensityY(context, chunkPos, sampledY))
+        final BlockPos startPos =
+                this.placementHeightMode == PlacementHeightMode.SOLID_DENSITY
+                        ? sampledStart.atY(this.solidDensityY(context, chunkPos, sampledY))
                         : sampledStart;
-        BlockPos centre =
+        final BlockPos centre =
                 StagedDungeonLayoutCompiler.startCentre(
-                        context, start, startPos, projectStartToHeightmap);
+                        context, start, startPos, this.projectStartToHeightmap);
         // A layout that does not compile adds no pieces, which leaves the start invalid and lets
         // the structure set try its next candidate, as an empty generation point did.
         return Optional.of(
@@ -207,18 +208,21 @@ public class StagedDungeonStructure extends Structure {
                                                 context,
                                                 start,
                                                 centre,
-                                                maxDepth,
+                                                this.maxDepth,
                                                 startPos,
-                                                maxDistanceFromCenter,
+                                                this.maxDistanceFromCenter,
                                                 0)
                                         .ifPresent(
-                                                layout -> addPieces(builder, chunkPos, layout))));
+                                                layout ->
+                                                        this.addPieces(
+                                                                builder, chunkPos, layout))));
     }
 
-    private int solidDensityY(GenerationContext context, ChunkPos chunkPos, int sampledY) {
-        long solidDensityStart = DungeonGenerationProfiler.start();
-        int y =
-                selectSolidDensityY(
+    private int solidDensityY(
+            final GenerationContext context, final ChunkPos chunkPos, final int sampledY) {
+        final long solidDensityStart = DungeonGenerationProfiler.start();
+        final int y =
+                this.selectSolidDensityY(
                         context.heightAccessor(),
                         (x, z) ->
                                 context.chunkGenerator()
@@ -243,14 +247,16 @@ public class StagedDungeonStructure extends Structure {
      * flat slab across the layout's footprint.
      */
     private void addPieces(
-            StructurePiecesBuilder builder, ChunkPos chunkPos, StagedDungeonLayout layout) {
-        List<StagedDungeonPieceSpec> pieces = layout.pieces();
+            final StructurePiecesBuilder builder,
+            final ChunkPos chunkPos,
+            final StagedDungeonLayout layout) {
+        final List<StagedDungeonPieceSpec> pieces = layout.pieces();
         builder.addPiece(
                 new StagedDungeonMarkerPiece(
                         chunkPos,
                         pieces.getFirst().boundingBox(),
                         pieces,
-                        liquidSettings,
+                        this.liquidSettings,
                         layout.lockPlan()));
         for (int i = 1; i < pieces.size(); i++) {
             builder.addPiece(new StagedDungeonBoundsPiece(pieces.get(i).boundingBox()));
@@ -262,7 +268,8 @@ public class StagedDungeonStructure extends Structure {
      * start chunk's north-west corner. Keeps End dungeons on solid island ground instead of hanging
      * over the void.
      */
-    private static int lowestSurfaceAroundStart(GenerationContext context, ChunkPos chunkPos) {
+    private static int lowestSurfaceAroundStart(
+            final GenerationContext context, final ChunkPos chunkPos) {
         return getLowestY(
                 context,
                 chunkPos.getMinBlockX() - START_AREA_RADIUS,
@@ -283,31 +290,34 @@ public class StagedDungeonStructure extends Structure {
      * the rows the windows cover.
      */
     public int selectSolidDensityY(
-            LevelHeightAccessor heightAccessor,
-            ColumnSampler sampler,
-            int centerX,
-            int centerZ,
-            int fallbackY) {
-        int minY = Math.max(heightAccessor.getMinY() + 8, solidDensityMinY);
-        int maxY = Math.min(heightAccessor.getMaxY() - solidDensityWindow - 8, solidDensityMaxY);
+            final LevelHeightAccessor heightAccessor,
+            final ColumnSampler sampler,
+            final int centerX,
+            final int centerZ,
+            final int fallbackY) {
+        final int minY = Math.max(heightAccessor.getMinY() + 8, this.solidDensityMinY);
+        final int maxY =
+                Math.min(
+                        heightAccessor.getMaxY() - this.solidDensityWindow - 8,
+                        this.solidDensityMaxY);
         if (minY > maxY) {
             return fallbackY;
         }
 
-        int radius = Math.max(0, solidDensityHorizontalRadius);
-        int columnStep = Math.max(4, radius / 2);
-        int yStep = Math.max(1, solidDensityStep);
-        int window = Math.max(0, solidDensityWindow);
+        final int radius = Math.max(0, this.solidDensityHorizontalRadius);
+        final int columnStep = Math.max(4, radius / 2);
+        final int yStep = Math.max(1, this.solidDensityStep);
+        final int window = Math.max(0, this.solidDensityWindow);
 
         // solidBelow[i] is the number of solid samples in rows minY .. minY + i - 1 across all
         // columns.
-        int rows = maxY - minY + window;
-        int[] solidBelow = new int[rows + 1];
+        final int rows = maxY - minY + window;
+        final int[] solidBelow = new int[rows + 1];
         for (int x = centerX - radius; x <= centerX + radius; x += columnStep) {
             for (int z = centerZ - radius; z <= centerZ + radius; z += columnStep) {
-                NoiseColumn column = sampler.column(x, z);
+                final NoiseColumn column = sampler.column(x, z);
                 for (int row = 0; row < rows; row++) {
-                    BlockState state = column.getBlock(minY + row);
+                    final BlockState state = column.getBlock(minY + row);
                     if (!state.isAir() && state.getFluidState().isEmpty()) {
                         solidBelow[row + 1]++;
                     }
@@ -321,8 +331,8 @@ public class StagedDungeonStructure extends Structure {
         int bestY = fallbackY;
         int bestScore = Integer.MIN_VALUE;
         for (int candidateY = minY; candidateY <= maxY; candidateY += yStep) {
-            int row = candidateY - minY;
-            int score = solidBelow[row + window] - solidBelow[row];
+            final int row = candidateY - minY;
+            final int score = solidBelow[row + window] - solidBelow[row];
             if (score > bestScore) {
                 bestScore = score;
                 bestY = candidateY;
@@ -347,15 +357,15 @@ public class StagedDungeonStructure extends Structure {
 
         private final String id;
 
-        PlacementHeightMode(String id) {
+        PlacementHeightMode(final String id) {
             this.id = id;
         }
 
         private String id() {
-            return id;
+            return this.id;
         }
 
-        private static PlacementHeightMode fromId(String id) {
+        private static PlacementHeightMode fromId(final String id) {
             for (PlacementHeightMode mode : values()) {
                 if (mode.id.equals(id)) {
                     return mode;

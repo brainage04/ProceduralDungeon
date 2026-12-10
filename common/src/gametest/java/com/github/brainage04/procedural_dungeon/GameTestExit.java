@@ -24,13 +24,13 @@ public final class GameTestExit {
      * Called as the server starts to stop; does nothing unless it is a GameTest server whose tests
      * are done.
      */
-    public static void haltIfTestsDone(MinecraftServer server) {
+    public static void haltIfTestsDone(final MinecraftServer server) {
         if (!(server instanceof GameTestServer)) {
             return;
         }
-        MultipleTestTracker tracker;
+        final MultipleTestTracker tracker;
         try {
-            Field field = GameTestServer.class.getDeclaredField("testTracker");
+            final Field field = GameTestServer.class.getDeclaredField("testTracker");
             field.setAccessible(true);
             tracker = (MultipleTestTracker) field.get(server);
         } catch (ReflectiveOperationException e) {
@@ -39,7 +39,7 @@ public final class GameTestExit {
         if (tracker == null || !tracker.isDone()) {
             return;
         }
-        int failed = tracker.getFailedRequiredCount();
+        final int failed = tracker.getFailedRequiredCount();
         ProceduralDungeon.LOGGER.info(
                 "GameTest server: every test has run; exiting with {} without saving the test world",
                 failed);

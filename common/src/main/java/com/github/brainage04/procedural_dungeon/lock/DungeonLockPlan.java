@@ -100,31 +100,34 @@ public record DungeonLockPlan(
     }
 
     public boolean isEmpty() {
-        return lockedChests.isEmpty() && keySources.isEmpty() && doors.isEmpty() && rooms.isEmpty();
+        return this.lockedChests.isEmpty()
+                && this.keySources.isEmpty()
+                && this.doors.isEmpty()
+                && this.rooms.isEmpty();
     }
 
-    public long lockedDoorCount(DungeonKeyType type) {
-        return doors.stream().filter(door -> door.lock().equals(Optional.of(type))).count();
+    public long lockedDoorCount(final DungeonKeyType type) {
+        return this.doors.stream().filter(door -> door.lock().equals(Optional.of(type))).count();
     }
 
     /**
      * This plan shifted by ({@code dx}, {@code dy}, {@code dz}), for a plan compiled at one origin
      * and built at another.
      */
-    public DungeonLockPlan moved(int dx, int dy, int dz) {
+    public DungeonLockPlan moved(final int dx, final int dy, final int dz) {
         return new DungeonLockPlan(
-                lockedChests.stream().map(pos -> offset(pos, dx, dy, dz)).toList(),
-                keySources.stream()
+                this.lockedChests.stream().map(pos -> offset(pos, dx, dy, dz)).toList(),
+                this.keySources.stream()
                         .map(
                                 source ->
                                         new KeySource(
                                                 offset(source.pos(), dx, dy, dz),
                                                 source.lootTable()))
                         .toList(),
-                doors.stream()
+                this.doors.stream()
                         .map(door -> new Door(offset(door.pos(), dx, dy, dz), door.lock()))
                         .toList(),
-                rooms.stream()
+                this.rooms.stream()
                         .map(
                                 room ->
                                         new GuardedRoom(
@@ -136,19 +139,19 @@ public record DungeonLockPlan(
                         .toList());
     }
 
-    private static long offset(long pos, int dx, int dy, int dz) {
+    private static long offset(final long pos, final int dx, final int dy, final int dz) {
         return BlockPos.offset(pos, dx, dy, dz);
     }
 
     /** The boss door's lower half, if this plan locks one with the boss key. */
     public Optional<Long> bossDoor() {
-        return doors.stream()
+        return this.doors.stream()
                 .filter(door -> door.lock().equals(Optional.of(DungeonKeyType.BOSS)))
                 .map(Door::pos)
                 .findFirst();
     }
 
-    public static boolean isBossKeyVault(KeySource source) {
+    public static boolean isBossKeyVault(final KeySource source) {
         return source.lootTable().getNamespace().equals(ProceduralDungeon.MOD_ID)
                 && source.lootTable().getPath().startsWith(BOSS_KEY_VAULT_LOOT);
     }
@@ -158,11 +161,11 @@ public record DungeonLockPlan(
      * plan once per piece (or per piece and chunk), so scanning the whole plan each time would cost
      * pieces × entries.
      */
-    public void forEachInChunks(BoundingBox box, Consumer<Entry> visitor) {
-        Long2ObjectMap<List<Entry>> index = CHUNK_INDEX.getUnchecked(this);
+    public void forEachInChunks(final BoundingBox box, final Consumer<Entry> visitor) {
+        final Long2ObjectMap<List<Entry>> index = CHUNK_INDEX.getUnchecked(this);
         for (int x = box.minX() >> 4; x <= box.maxX() >> 4; x++) {
             for (int z = box.minZ() >> 4; z <= box.maxZ() >> 4; z++) {
-                List<Entry> entries = index.get(ChunkPos.pack(x, z));
+                final List<Entry> entries = index.get(ChunkPos.pack(x, z));
                 if (entries != null) {
                     entries.forEach(visitor);
                 }
@@ -178,8 +181,8 @@ public record DungeonLockPlan(
                     .weakKeys()
                     .build(CacheLoader.from(DungeonLockPlan::buildChunkIndex));
 
-    private static Long2ObjectMap<List<Entry>> buildChunkIndex(DungeonLockPlan plan) {
-        Long2ObjectMap<List<Entry>> index = new Long2ObjectOpenHashMap<>();
+    private static Long2ObjectMap<List<Entry>> buildChunkIndex(final DungeonLockPlan plan) {
+        final Long2ObjectMap<List<Entry>> index = new Long2ObjectOpenHashMap<>();
         for (long chest : plan.lockedChests) {
             addToChunk(index, chest, new LockedChest(chest));
         }
@@ -190,7 +193,7 @@ public record DungeonLockPlan(
             addToChunk(index, door.pos(), door);
         }
         for (GuardedRoom room : plan.rooms) {
-            BoundingBox box = room.box();
+            final BoundingBox box = room.box();
             for (int x = box.minX() >> 4; x <= box.maxX() >> 4; x++) {
                 for (int z = box.minZ() >> 4; z <= box.maxZ() >> 4; z++) {
                     index.computeIfAbsent(ChunkPos.pack(x, z), key -> new ArrayList<>()).add(room);
@@ -200,8 +203,9 @@ public record DungeonLockPlan(
         return index;
     }
 
-    private static void addToChunk(Long2ObjectMap<List<Entry>> index, long packedPos, Entry entry) {
-        BlockPos pos = BlockPos.of(packedPos);
+    private static void addToChunk(
+            final Long2ObjectMap<List<Entry>> index, final long packedPos, final Entry entry) {
+        final BlockPos pos = BlockPos.of(packedPos);
         index.computeIfAbsent(
                         ChunkPos.pack(pos.getX() >> 4, pos.getZ() >> 4), key -> new ArrayList<>())
                 .add(entry);

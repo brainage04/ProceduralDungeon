@@ -61,18 +61,18 @@ public final class ChampionGameTests {
      * that nobody can loot and that adds no armour, and resists knockback by its floor's tier; all
      * of it survives a reload. Armour the mob already wore stays and glints too.
      */
-    public static void championsGlintAndShowTheirName(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        Vec3 at = floor(helper);
+    public static void championsGlintAndShowTheirName(final GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final Vec3 at = floor(helper);
         for (DungeonChampions.Kind kind : DungeonChampions.Kind.values()) {
-            Mob champion = champion(helper, kind, 3, at, null);
+            final Mob champion = champion(helper, kind, 3, at, null);
             String problem = lookProblem(champion, kind);
             helper.assertTrue(problem.isEmpty(), kind + ": " + problem);
-            Mob back = DungeonGameTestSuite.reloaded(level, champion);
+            final Mob back = DungeonGameTestSuite.reloaded(level, champion);
             problem = lookProblem(back, kind);
             helper.assertTrue(problem.isEmpty(), kind + " after a reload: " + problem);
             // Written out, so that changing the scale is a decision this test notices.
-            double resistance = kind == DungeonChampions.Kind.CRUSHING ? 0.8 : 0.3;
+            final double resistance = kind == DungeonChampions.Kind.CRUSHING ? 0.8 : 0.3;
             helper.assertTrue(
                     Math.abs(
                                     champion.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE)
@@ -86,7 +86,7 @@ public final class ChampionGameTests {
                             + champion.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE));
             champion.discard();
         }
-        Mob helmeted =
+        final Mob helmeted =
                 champion(
                         helper,
                         DungeonChampions.Kind.LEAPING,
@@ -95,7 +95,7 @@ public final class ChampionGameTests {
                         mob ->
                                 mob.setItemSlot(
                                         EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET)));
-        ItemStack helmet = helmeted.getItemBySlot(EquipmentSlot.HEAD);
+        final ItemStack helmet = helmeted.getItemBySlot(EquipmentSlot.HEAD);
         helper.assertTrue(
                 helmet.is(Items.IRON_HELMET) && helmet.hasFoil(),
                 "A champion keeps the helmet it wore, glinting, but wears " + helmet);
@@ -126,10 +126,10 @@ public final class ChampionGameTests {
      * it marked in a riptide spin and hits its target when it reaches it. Too close, it does not
      * pounce; after a pounce it waits out its cooldown.
      */
-    public static void leapingChampionCrouchesThenPounces(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        Vec3 at = floor(helper);
-        Mob champion = champion(helper, DungeonChampions.Kind.LEAPING, 3, at, null);
+    public static void leapingChampionCrouchesThenPounces(final GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final Vec3 at = floor(helper);
+        final Mob champion = champion(helper, DungeonChampions.Kind.LEAPING, 3, at, null);
         withPlayer(
                 helper,
                 player -> {
@@ -162,7 +162,7 @@ public final class ChampionGameTests {
                                         + player.getHealth());
                     }
                     DungeonChampions.tick(level, champion);
-                    Vec3 leap = champion.getDeltaMovement();
+                    final Vec3 leap = champion.getDeltaMovement();
                     helper.assertTrue(
                             champion.isAutoSpinAttack()
                                     && champion.getPose() == Pose.STANDING
@@ -209,10 +209,10 @@ public final class ChampionGameTests {
      * A crushing champion marks its ring and hops during the wind-up, then swings down into a smash
      * that hurts and throws a player inside the ring and leaves one outside alone.
      */
-    public static void crushingChampionHopsThenSlams(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        Vec3 at = floor(helper);
-        Mob champion = champion(helper, DungeonChampions.Kind.CRUSHING, 3, at, null);
+    public static void crushingChampionHopsThenSlams(final GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final Vec3 at = floor(helper);
+        final Mob champion = champion(helper, DungeonChampions.Kind.CRUSHING, 3, at, null);
         withPlayer(
                 helper,
                 inside ->
@@ -232,9 +232,9 @@ public final class ChampionGameTests {
      * hit asked for is read from {@code lastHurt}, which vanilla records before armour and effects
      * (LivingEntity.java:1228).
      */
-    public static void deepTierChampionAttackRateBecomesDamage(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        Vec3 at = floor(helper);
+    public static void deepTierChampionAttackRateBecomesDamage(final GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final Vec3 at = floor(helper);
         withPlayer(
                 helper,
                 player -> {
@@ -246,12 +246,14 @@ public final class ChampionGameTests {
                                     && DungeonChampions.cooldownFor(21) == 0,
                             "Tiers 17 and 21 must have no cooldown left");
 
-                    Mob crushing = champion(helper, DungeonChampions.Kind.CRUSHING, 21, at, null);
+                    final Mob crushing =
+                            champion(helper, DungeonChampions.Kind.CRUSHING, 21, at, null);
                     crushing.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(1500.0);
                     crushing.setTarget(player);
                     player.teleportTo(at.x + 2.0, at.y, at.z);
-                    float slam = askedHit(level, player, crushing, DungeonChampions.WIND_UP_TICKS);
-                    float slamHit = hit(level, crushing);
+                    final float slam =
+                            askedHit(level, player, crushing, DungeonChampions.WIND_UP_TICKS);
+                    final float slamHit = hit(level, crushing);
                     helper.assertTrue(
                             Math.abs(slam / slamHit - 2.0F) < 1.0E-4F,
                             "A tier 21 slam from 1500 attack damage must ask for twice its "
@@ -260,14 +262,15 @@ public final class ChampionGameTests {
                                     + slam);
                     crushing.discard();
 
-                    Mob leaping = champion(helper, DungeonChampions.Kind.LEAPING, 21, at, null);
+                    final Mob leaping =
+                            champion(helper, DungeonChampions.Kind.LEAPING, 21, at, null);
                     leaping.setTarget(player);
                     leaping.setOnGround(true);
                     player.teleportTo(at.x + 6.0, at.y, at.z);
                     askedHit(level, player, leaping, DungeonChampions.WIND_UP_TICKS);
                     leaping.snapTo(player.getX() - 0.8, player.getY(), player.getZ());
-                    float pounce = askedHit(level, player, leaping, 0);
-                    float pounceHit = hit(level, leaping);
+                    final float pounce = askedHit(level, player, leaping, 0);
+                    final float pounceHit = hit(level, leaping);
                     helper.assertTrue(
                             Math.abs(pounce / pounceHit - 2.0F) < 1.0E-4F,
                             "A tier 21 pounce must ask for twice its "
@@ -277,15 +280,15 @@ public final class ChampionGameTests {
                     leaping.discard();
 
                     for (int tier : new int[] {17, 21}) {
-                        Mob grasping =
+                        final Mob grasping =
                                 champion(helper, DungeonChampions.Kind.GRASPING, tier, at, null);
                         grasping.setTarget(player);
                         player.teleportTo(at.x + 7.0, at.y, at.z);
                         player.setDeltaMovement(Vec3.ZERO);
-                        float pull =
+                        final float pull =
                                 askedHit(level, player, grasping, DungeonChampions.WIND_UP_TICKS);
-                        float pullHit = hit(level, grasping);
-                        float wanted = tier == 21 ? pullHit : 0.0F;
+                        final float pullHit = hit(level, grasping);
+                        final float wanted = tier == 21 ? pullHit : 0.0F;
                         helper.assertTrue(
                                 Math.abs(pull - wanted) < 1.0E-3F * Math.max(1.0F, wanted)
                                         && player.getDeltaMovement().x < -0.5,
@@ -305,7 +308,11 @@ public final class ChampionGameTests {
      * Ticks {@code champion} {@code ticks} times and once more, from a player that has not been
      * hit, and answers the damage the hits of those ticks asked {@code player} to take.
      */
-    private static float askedHit(ServerLevel level, ServerPlayer player, Mob champion, int ticks) {
+    private static float askedHit(
+            final ServerLevel level,
+            final ServerPlayer player,
+            final Mob champion,
+            final int ticks) {
         player.damageCooldownTime = 0;
         setLastHurt(player, 0.0F);
         for (int tick = 0; tick <= ticks; tick++) {
@@ -315,27 +322,27 @@ public final class ChampionGameTests {
     }
 
     /** The hit {@code champion}'s attack damage and tier give, before its attack rate. */
-    private static float hit(ServerLevel level, Mob champion) {
+    private static float hit(final ServerLevel level, final Mob champion) {
         return DungeonMobEffects.scaledDamage(
                 level.damageSources().mobAttack(champion),
                 (float) champion.getAttributeValue(Attributes.ATTACK_DAMAGE));
     }
 
-    private static float lastHurt(LivingEntity entity) {
+    private static float lastHurt(final LivingEntity entity) {
         return ((LivingEntityAccessor) entity).proceduralDungeon$lastHurt();
     }
 
-    private static void setLastHurt(LivingEntity entity, float value) {
+    private static void setLastHurt(final LivingEntity entity, final float value) {
         ((LivingEntityAccessor) entity).proceduralDungeon$setLastHurt(value);
     }
 
     private static void slamBoth(
-            GameTestHelper helper,
-            ServerLevel level,
-            Vec3 at,
-            Mob champion,
-            ServerPlayer player,
-            ServerPlayer outside) {
+            final GameTestHelper helper,
+            final ServerLevel level,
+            final Vec3 at,
+            final Mob champion,
+            final ServerPlayer player,
+            final ServerPlayer outside) {
         outside.teleportTo(at.x - 6.0, at.y, at.z);
         champion.setTarget(player);
         player.teleportTo(at.x + 2.0, at.y, at.z);
@@ -372,10 +379,10 @@ public final class ChampionGameTests {
      * A grasping champion stands still for the whole wind-up, then swings and pulls its target
      * toward itself. It glows throughout and after, as every champion does.
      */
-    public static void graspingChampionGlowsThenPulls(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        Vec3 at = floor(helper);
-        Mob champion = champion(helper, DungeonChampions.Kind.GRASPING, 3, at, null);
+    public static void graspingChampionGlowsThenPulls(final GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final Vec3 at = floor(helper);
+        final Mob champion = champion(helper, DungeonChampions.Kind.GRASPING, 3, at, null);
         withPlayer(
                 helper,
                 player -> {
@@ -426,29 +433,29 @@ public final class ChampionGameTests {
      * champion is sent that colour's team once and the champion as its member; the server's own
      * scoreboard gets no team. An ordinary mob sends no team at all.
      */
-    public static void championsGlowInTheirMobsColour(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        Vec3 at = floor(helper);
-        Mob first = champion(helper, DungeonChampions.Kind.LEAPING, 3, at, null);
-        Mob second = champion(helper, DungeonChampions.Kind.GRASPING, 3, at, null);
+    public static void championsGlowInTheirMobsColour(final GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final Vec3 at = floor(helper);
+        final Mob first = champion(helper, DungeonChampions.Kind.LEAPING, 3, at, null);
+        final Mob second = champion(helper, DungeonChampions.Kind.GRASPING, 3, at, null);
         helper.assertTrue(first.hasGlowingTag() && second.hasGlowingTag(), "A champion must glow");
         helper.assertTrue(
                 DungeonGameTestSuite.reloaded(level, first).hasGlowingTag(),
                 "A champion must still glow after a reload");
-        Mob plain = EntityTypes.ZOMBIE.create(level, EntitySpawnReason.SPAWNER);
+        final Mob plain = EntityTypes.ZOMBIE.create(level, EntitySpawnReason.SPAWNER);
         plain.snapTo(at.x, at.y, at.z);
         plain.setNoAi(true);
         level.addFreshEntity(plain);
 
         // Written out, so that changing a colour is a decision this test notices.
-        List<EntityType<?>> types =
+        final List<EntityType<?>> types =
                 List.of(
                         EntityTypes.ZOMBIE,
                         EntityTypes.SKELETON,
                         EntityTypes.BLAZE,
                         EntityTypes.SLIME,
                         EntityTypes.ENDERMAN);
-        List<TeamColor> colours =
+        final List<TeamColor> colours =
                 List.of(
                         TeamColor.DARK_GREEN,
                         TeamColor.GRAY,
@@ -456,7 +463,7 @@ public final class ChampionGameTests {
                         TeamColor.GREEN,
                         TeamColor.DARK_GRAY);
         for (int index = 0; index < types.size(); index++) {
-            TeamColor colour = DungeonChampions.glowColour(types.get(index));
+            final TeamColor colour = DungeonChampions.glowColour(types.get(index));
             helper.assertTrue(
                     colour == colours.get(index),
                     types.get(index)
@@ -468,9 +475,9 @@ public final class ChampionGameTests {
         for (DungeonTheme theme : DungeonTheme.values()) {
             for (int tier = 1; tier <= 5; tier++) {
                 for (DungeonTheme.WeightedEntitySpec spec : DungeonMobTiers.pool(theme, tier)) {
-                    EntityType<?> type =
+                    final EntityType<?> type =
                             BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.parse(spec.entity()));
-                    TeamColor colour = DungeonChampions.glowColour(type);
+                    final TeamColor colour = DungeonChampions.glowColour(type);
                     helper.assertTrue(
                             colour != DungeonChampions.DEFAULT_GLOW && colour != TeamColor.BLACK,
                             spec.entity()
@@ -482,27 +489,27 @@ public final class ChampionGameTests {
             }
         }
 
-        ServerPlayer player = GameTestPlayers.mockServerPlayerInLevel(helper);
-        EmbeddedChannel channel = DungeonGameTestSuite.channelOf(player);
+        final ServerPlayer player = GameTestPlayers.mockServerPlayerInLevel(helper);
+        final EmbeddedChannel channel = DungeonGameTestSuite.channelOf(player);
         channel.flushOutbound();
         channel.outboundMessages().clear();
         first.startSeenByPlayer(player);
         second.startSeenByPlayer(player);
         plain.startSeenByPlayer(player);
         channel.flushOutbound();
-        List<ClientboundSetPlayerTeamPacket> sent = new ArrayList<>();
+        final List<ClientboundSetPlayerTeamPacket> sent = new ArrayList<>();
         for (Object message : channel.outboundMessages()) {
             if (message instanceof ClientboundSetPlayerTeamPacket packet) {
                 sent.add(packet);
             }
         }
-        String team = DungeonChampions.glowTeam(TeamColor.DARK_GREEN);
+        final String team = DungeonChampions.glowTeam(TeamColor.DARK_GREEN);
         helper.assertTrue(
                 sent.size() == 3,
                 "Two zombie champions and a plain zombie must send one team and two members, sent "
                         + sent.size()
                         + " team packets");
-        ClientboundSetPlayerTeamPacket created = sent.get(0);
+        final ClientboundSetPlayerTeamPacket created = sent.get(0);
         helper.assertTrue(
                 created.getName().equals(team)
                         && created.getTeamAction() == ClientboundSetPlayerTeamPacket.Action.ADD
@@ -512,8 +519,8 @@ public final class ChampionGameTests {
                                 == TeamColor.DARK_GREEN,
                 "The first packet must create " + team + " in dark green");
         for (int index = 1; index < 3; index++) {
-            Mob member = index == 1 ? first : second;
-            ClientboundSetPlayerTeamPacket joined = sent.get(index);
+            final Mob member = index == 1 ? first : second;
+            final ClientboundSetPlayerTeamPacket joined = sent.get(index);
             helper.assertTrue(
                     joined.getName().equals(team)
                             && joined.getTeamAction() == null
@@ -539,9 +546,9 @@ public final class ChampionGameTests {
      * A champion with its AI runs its attack from its own AI step: a leaping champion with a target
      * in pouncing range crouches by itself.
      */
-    public static void championsAttackOnTheirOwnTicks(GameTestHelper helper) {
-        Vec3 at = floor(helper);
-        Mob champion = champion(helper, DungeonChampions.Kind.LEAPING, 3, at, null);
+    public static void championsAttackOnTheirOwnTicks(final GameTestHelper helper) {
+        final Vec3 at = floor(helper);
+        final Mob champion = champion(helper, DungeonChampions.Kind.LEAPING, 3, at, null);
         withPlayer(
                 helper,
                 player -> {
@@ -567,19 +574,19 @@ public final class ChampionGameTests {
      * replayed as the evoker's spell makes it ({@code Evoker.java:256-263}: create, finalize,
      * owner, bound origin, life), and a vex with no dungeon owner stays vanilla's.
      */
-    public static void evokerVexesCarryTheFloorsMark(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        Vec3 at = floor(helper);
-        BlockPos pos = BlockPos.containing(at);
-        Mob evoker = EntityTypes.EVOKER.create(level, EntitySpawnReason.SPAWNER);
+    public static void evokerVexesCarryTheFloorsMark(final GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final Vec3 at = floor(helper);
+        final BlockPos pos = BlockPos.containing(at);
+        final Mob evoker = EntityTypes.EVOKER.create(level, EntitySpawnReason.SPAWNER);
         evoker.snapTo(at.x, at.y, at.z);
         evoker.setNoAi(true);
         DungeonMobEffects.apply(evoker, 5, DungeonTheme.COBBLESTONE, pos);
         level.addFreshEntity(evoker);
-        Vex marked = summon(level, evoker, pos, 600);
-        Vex plain = summon(level, null, pos, 600);
-        double armour = marked.getAttributeValue(Attributes.ARMOR);
-        double plainArmour = plain.getAttributeValue(Attributes.ARMOR);
+        final Vex marked = summon(level, evoker, pos, 600);
+        final Vex plain = summon(level, null, pos, 600);
+        final double armour = marked.getAttributeValue(Attributes.ARMOR);
+        final double plainArmour = plain.getAttributeValue(Attributes.ARMOR);
         helper.assertTrue(
                 armour >= plainArmour + DungeonMobEffects.ARMOUR_AT_TOP_TIER,
                 "A tier-5 evoker's vex must wear the tier's armour: plain "
@@ -590,16 +597,16 @@ public final class ChampionGameTests {
                 DungeonMobEffects.tierOf(marked) == 5,
                 "A tier-5 evoker's vex must carry tier 5, carries "
                         + DungeonMobEffects.tierOf(marked));
-        int life = ((VexAccessor) marked).proceduralDungeon$limitedLifeTicks();
-        int plainLife = ((VexAccessor) plain).proceduralDungeon$limitedLifeTicks();
+        final int life = ((VexAccessor) marked).proceduralDungeon$limitedLifeTicks();
+        final int plainLife = ((VexAccessor) plain).proceduralDungeon$limitedLifeTicks();
         helper.assertTrue(
                 life == 900 && plainLife == 600,
                 "A tier-5 evoker's vex must live half again as long (900 of 600 ticks), lives "
                         + life
                         + "; one with no dungeon owner must keep 600, keeps "
                         + plainLife);
-        Mob back = DungeonGameTestSuite.reloaded(level, marked);
-        int backLife = ((VexAccessor) back).proceduralDungeon$limitedLifeTicks();
+        final Mob back = DungeonGameTestSuite.reloaded(level, marked);
+        final int backLife = ((VexAccessor) back).proceduralDungeon$limitedLifeTicks();
         helper.assertTrue(
                 back.getAttributeValue(Attributes.ARMOR) == armour
                         && backLife == 900
@@ -615,8 +622,9 @@ public final class ChampionGameTests {
     }
 
     /** A vex summoned for {@code owner} (none if null) the way the evoker's spell summons one. */
-    private static Vex summon(ServerLevel level, Mob owner, BlockPos pos, int life) {
-        Vex vex = EntityTypes.VEX.create(level, EntitySpawnReason.MOB_SUMMONED);
+    private static Vex summon(
+            final ServerLevel level, final Mob owner, final BlockPos pos, final int life) {
+        final Vex vex = EntityTypes.VEX.create(level, EntitySpawnReason.MOB_SUMMONED);
         vex.snapTo(pos, 0.0F, 0.0F);
         vex.finalizeSpawn(
                 level, level.getCurrentDifficultyAt(pos), EntitySpawnReason.MOB_SUMMONED, null);
@@ -629,8 +637,8 @@ public final class ChampionGameTests {
     }
 
     /** Empty when {@code champion} looks as a champion of {@code kind} must, or what is wrong. */
-    private static String lookProblem(Mob champion, DungeonChampions.Kind kind) {
-        Component name = champion.getCustomName();
+    private static String lookProblem(final Mob champion, final DungeonChampions.Kind kind) {
+        final Component name = champion.getCustomName();
         if (!champion.isCustomNameVisible() || name == null) {
             return "its name must always show";
         }
@@ -640,11 +648,11 @@ public final class ChampionGameTests {
                         .equals(name.getStyle().getColor())) {
             return "its name must be its kind's title in its colour, is " + name;
         }
-        int colour = kind.dye.getTextureDiffuseColor() & 0xFFFFFF;
+        final int colour = kind.dye.getTextureDiffuseColor() & 0xFFFFFF;
         for (EquipmentSlot slot : ARMOUR) {
-            ItemStack piece = champion.getItemBySlot(slot);
-            DyedItemColor dyed = piece.get(DataComponents.DYED_COLOR);
-            ItemAttributeModifiers modifiers = piece.get(DataComponents.ATTRIBUTE_MODIFIERS);
+            final ItemStack piece = champion.getItemBySlot(slot);
+            final DyedItemColor dyed = piece.get(DataComponents.DYED_COLOR);
+            final ItemAttributeModifiers modifiers = piece.get(DataComponents.ATTRIBUTE_MODIFIERS);
             if (piece.isEmpty() || !piece.hasFoil()) {
                 return slot + " must wear glinting armour, wears " + piece;
             }
@@ -662,8 +670,8 @@ public final class ChampionGameTests {
     }
 
     /** A stone floor under the test's origin, and the point a mob stands on in its middle. */
-    private static Vec3 floor(GameTestHelper helper) {
-        BlockPos base = helper.absolutePos(new BlockPos(0, 1, 0));
+    private static Vec3 floor(final GameTestHelper helper) {
+        final BlockPos base = helper.absolutePos(new BlockPos(0, 1, 0));
         for (int x = -8; x <= 12; x++) {
             for (int z = -2; z <= 2; z++) {
                 helper.getLevel()
@@ -678,14 +686,14 @@ public final class ChampionGameTests {
      * {@code at}. {@code before} runs on the zombie before it becomes a champion.
      */
     private static Mob champion(
-            GameTestHelper helper,
-            DungeonChampions.Kind kind,
-            int tier,
-            Vec3 at,
-            Consumer<Mob> before) {
-        ServerLevel level = helper.getLevel();
+            final GameTestHelper helper,
+            final DungeonChampions.Kind kind,
+            final int tier,
+            final Vec3 at,
+            final Consumer<Mob> before) {
+        final ServerLevel level = helper.getLevel();
         for (int attempt = 0; attempt < 300; attempt++) {
-            Mob zombie = EntityTypes.ZOMBIE.create(level, EntitySpawnReason.SPAWNER);
+            final Mob zombie = EntityTypes.ZOMBIE.create(level, EntitySpawnReason.SPAWNER);
             if (zombie == null || DungeonMobEffects.eliteKind(zombie) != kind) {
                 continue;
             }
@@ -708,9 +716,9 @@ public final class ChampionGameTests {
     }
 
     /** Runs {@code body} with a vulnerable survival player, once the world is on Normal. */
-    private static void withPlayer(GameTestHelper helper, Consumer<ServerPlayer> body) {
+    private static void withPlayer(final GameTestHelper helper, final Consumer<ServerPlayer> body) {
         helper.getLevel().getServer().setDifficulty(Difficulty.NORMAL, true);
-        ServerPlayer player = GameTestPlayers.mockSurvivalPlayerInLevel(helper);
+        final ServerPlayer player = GameTestPlayers.mockSurvivalPlayerInLevel(helper);
         player.getAbilities().invulnerable = false;
         whenVulnerable(helper, player, 0, () -> body.accept(player));
     }
@@ -720,7 +728,10 @@ public final class ChampionGameTests {
      * refuses every damage source for 60 ticks, so a hit before then measures nothing.
      */
     private static void whenVulnerable(
-            GameTestHelper helper, ServerPlayer player, int waited, Runnable action) {
+            final GameTestHelper helper,
+            final ServerPlayer player,
+            final int waited,
+            final Runnable action) {
         if (player.connection.hasClientLoaded()) {
             action.run();
             return;

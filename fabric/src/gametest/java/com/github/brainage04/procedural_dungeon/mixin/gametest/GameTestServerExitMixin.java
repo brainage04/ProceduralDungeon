@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(MinecraftServer.class)
 abstract class GameTestServerExitMixin {
     @Inject(method = "stopServer", at = @At("HEAD"))
-    private void proceduralDungeon$exitWithoutSaving(CallbackInfo ci) {
+    private void proceduralDungeon$exitWithoutSaving(final CallbackInfo ci) {
         GameTestExit.haltIfTestsDone((MinecraftServer) (Object) this);
     }
 }

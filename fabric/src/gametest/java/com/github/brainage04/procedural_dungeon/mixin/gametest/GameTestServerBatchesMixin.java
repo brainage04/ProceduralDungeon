@@ -23,7 +23,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 abstract class GameTestServerBatchesMixin {
     @Inject(method = "evaluateTestsToRun", at = @At("RETURN"), cancellable = true)
     private void proceduralDungeon$arrangeBatches(
-            MinecraftServer server, CallbackInfoReturnable<List<GameTestBatch>> cir) {
+            final MinecraftServer server, final CallbackInfoReturnable<List<GameTestBatch>> cir) {
         cir.setReturnValue(GameTestBatching.arrange(cir.getReturnValue()));
     }
 }

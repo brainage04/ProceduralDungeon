@@ -17,7 +17,7 @@ public final class ApiGameTest {
     @GameTest(
             maxTicks = 2_000_000,
             environment = "procedural_dungeon:api_plans_compile_off_thread_from_the_request_alone")
-    public void apiPlansCompileOffThreadFromTheRequestAlone(GameTestHelper helper) {
+    public void apiPlansCompileOffThreadFromTheRequestAlone(final GameTestHelper helper) {
         ApiGameTests.apiPlansCompileOffThreadFromTheRequestAlone(helper);
     }
 
@@ -25,56 +25,59 @@ public final class ApiGameTest {
             maxTicks = 400,
             environment =
                     "procedural_dungeon:api_build_follows_the_callers_budget_and_cancel_releases_its_tickets")
-    public void apiBuildFollowsTheCallersBudgetAndCancelReleasesItsTickets(GameTestHelper helper) {
+    public void apiBuildFollowsTheCallersBudgetAndCancelReleasesItsTickets(
+            final GameTestHelper helper) {
         ApiGameTests.apiBuildFollowsTheCallersBudgetAndCancelReleasesItsTickets(helper);
     }
 
     @GameTest(
             maxTicks = 400,
             environment = "procedural_dungeon:api_reset_and_forget_rebuild_and_drop_a_dungeon")
-    public void apiResetAndForgetRebuildAndDropADungeon(GameTestHelper helper) {
+    public void apiResetAndForgetRebuildAndDropADungeon(final GameTestHelper helper) {
         ApiGameTests.apiResetAndForgetRebuildAndDropADungeon(helper);
     }
 
     @GameTest(maxTicks = 100)
-    public void apiRoomTargetsGiveExactlyThatManyRooms(GameTestHelper helper) {
+    public void apiRoomTargetsGiveExactlyThatManyRooms(final GameTestHelper helper) {
         ApiGameTests.apiRoomTargetsGiveExactlyThatManyRooms(helper);
     }
 
     @GameTest(maxTicks = 100)
-    public void apiEveryPoolTemplateHasAKind(GameTestHelper helper) {
+    public void apiEveryPoolTemplateHasAKind(final GameTestHelper helper) {
         ApiGameTests.apiEveryPoolTemplateHasAKind(helper);
     }
 
     @GameTest(maxTicks = 100)
-    public void apiUntargetedPlansKeepTheirLayoutAndDepthBoundsTargets(GameTestHelper helper) {
+    public void apiUntargetedPlansKeepTheirLayoutAndDepthBoundsTargets(
+            final GameTestHelper helper) {
         ApiGameTests.apiUntargetedPlansKeepTheirLayoutAndDepthBoundsTargets(helper);
     }
 
     @GameTest(maxTicks = 100)
-    public void apiEveryTierReachesItsRoomCap(GameTestHelper helper) {
+    public void apiEveryTierReachesItsRoomCap(final GameTestHelper helper) {
         ApiGameTests.apiEveryTierReachesItsRoomCap(helper);
     }
 
     @GameTest(maxTicks = 800, environment = "procedural_dungeon:api_room_furnishings_are_breakable")
-    public void apiRoomFurnishingsAreBreakable(GameTestHelper helper) {
+    public void apiRoomFurnishingsAreBreakable(final GameTestHelper helper) {
         ApiGameTests.apiRoomFurnishingsAreBreakable(helper);
     }
 
     @GameTest(
             maxTicks = 800,
             environment = "procedural_dungeon:api_entrance_furnishings_are_breakable")
-    public void apiEntranceFurnishingsAreBreakable(GameTestHelper helper) {
+    public void apiEntranceFurnishingsAreBreakable(final GameTestHelper helper) {
         ApiGameTests.apiEntranceFurnishingsAreBreakable(helper);
     }
 
     @GameTest(maxTicks = 800)
-    public void apiBlockRecordsSeparateObstaclesFromStructure(GameTestHelper helper) {
+    public void apiBlockRecordsSeparateObstaclesFromStructure(final GameTestHelper helper) {
         ApiGameTests.apiBlockRecordsSeparateObstaclesFromStructure(helper);
     }
 
     @GameTest(maxTicks = 800)
-    public void apiATierEightDungeonBuildsTierFiveRoomsAndFightsAtTierEight(GameTestHelper helper) {
+    public void apiATierEightDungeonBuildsTierFiveRoomsAndFightsAtTierEight(
+            final GameTestHelper helper) {
         ApiGameTests.apiATierEightDungeonBuildsTierFiveRoomsAndFightsAtTierEight(helper);
     }
 }

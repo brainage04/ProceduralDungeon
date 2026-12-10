@@ -33,20 +33,20 @@ public final class DungeonChunkTickets {
 
     private DungeonChunkTickets() {}
 
-    static void acquire(ServerLevel level, long chunk) {
-        Long2IntOpenHashMap references =
+    static void acquire(final ServerLevel level, final long chunk) {
+        final Long2IntOpenHashMap references =
                 REFERENCES.computeIfAbsent(level.dimension(), ignored -> new Long2IntOpenHashMap());
         if (references.addTo(chunk, 1) == 0) {
             level.getChunkSource().addTicketWithRadius(TICKET_TYPE, ChunkPos.unpack(chunk), RADIUS);
         }
     }
 
-    static void release(ServerLevel level, long chunk) {
-        Long2IntOpenHashMap references = REFERENCES.get(level.dimension());
+    static void release(final ServerLevel level, final long chunk) {
+        final Long2IntOpenHashMap references = REFERENCES.get(level.dimension());
         if (references == null) {
             return;
         }
-        int remaining = references.addTo(chunk, -1) - 1;
+        final int remaining = references.addTo(chunk, -1) - 1;
         if (remaining <= 0) {
             references.remove(chunk);
             level.getChunkSource()
@@ -55,13 +55,13 @@ public final class DungeonChunkTickets {
     }
 
     /** Number of jobs holding {@code chunk} in {@code level}. */
-    public static int references(ServerLevel level, long chunk) {
-        Long2IntOpenHashMap references = REFERENCES.get(level.dimension());
+    public static int references(final ServerLevel level, final long chunk) {
+        final Long2IntOpenHashMap references = REFERENCES.get(level.dimension());
         return references == null ? 0 : references.get(chunk);
     }
 
     /** Whether the chunk has PD's ticket in the level's ticket storage. */
-    public static boolean hasTicket(ServerLevel level, long chunk) {
+    public static boolean hasTicket(final ServerLevel level, final long chunk) {
         for (Ticket ticket : ticketStorage(level).getTickets(chunk)) {
             if (ticket.getType() == TICKET_TYPE) {
                 return true;
@@ -83,7 +83,7 @@ public final class DungeonChunkTickets {
         REFERENCES.clear();
     }
 
-    private static TicketStorage ticketStorage(ServerLevel level) {
+    private static TicketStorage ticketStorage(final ServerLevel level) {
         return level.getDataStorage().computeIfAbsent(TicketStorage.TYPE);
     }
 }

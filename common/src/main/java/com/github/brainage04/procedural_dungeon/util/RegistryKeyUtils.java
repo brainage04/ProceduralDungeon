@@ -7,7 +7,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
 
 public class RegistryKeyUtils {
-    public static String getKeyString(DungeonTheme theme, DungeonTier tier) {
+    public static String getKeyString(final DungeonTheme theme, final DungeonTier tier) {
         return "dungeon/%s/%s/tier_%s"
                 .formatted(
                         theme.dimension.identifier().getPath(),
@@ -15,7 +15,8 @@ public class RegistryKeyUtils {
                         tier.tier);
     }
 
-    public static <T> ResourceKey<T> create(ResourceKey<Registry<T>> registry, String name) {
+    public static <T> ResourceKey<T> create(
+            final ResourceKey<Registry<T>> registry, final String name) {
         return ResourceKey.create(registry, ProceduralDungeon.of(name));
     }
 }

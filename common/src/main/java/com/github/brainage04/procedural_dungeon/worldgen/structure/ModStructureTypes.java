@@ -20,8 +20,8 @@ public final class ModStructureTypes {
      * registered piece type.
      */
     public static void registerAll(
-            BiConsumer<String, StructureType<StagedDungeonStructure>> structureRegistrar,
-            PieceRegistrar pieceRegistrar) {
+            final BiConsumer<String, StructureType<StagedDungeonStructure>> structureRegistrar,
+            final PieceRegistrar pieceRegistrar) {
         structureRegistrar.accept("staged_dungeon", () -> StagedDungeonStructure.CODEC);
         setStagedDungeonMarker(
                 pieceRegistrar.register(STAGED_DUNGEON_MARKER_NAME, StagedDungeonMarkerPiece::new));
@@ -29,15 +29,15 @@ public final class ModStructureTypes {
                 pieceRegistrar.register(STAGED_DUNGEON_BOUNDS_NAME, StagedDungeonBoundsPiece::new));
     }
 
-    public static void setStagedDungeon(StructureType<StagedDungeonStructure> type) {
+    public static void setStagedDungeon(final StructureType<StagedDungeonStructure> type) {
         STAGED_DUNGEON = Objects.requireNonNull(type);
     }
 
-    public static void setStagedDungeonMarker(StructurePieceType type) {
+    public static void setStagedDungeonMarker(final StructurePieceType type) {
         STAGED_DUNGEON_MARKER = Objects.requireNonNull(type);
     }
 
-    public static void setStagedDungeonBounds(StructurePieceType type) {
+    public static void setStagedDungeonBounds(final StructurePieceType type) {
         STAGED_DUNGEON_BOUNDS = Objects.requireNonNull(type);
     }
 

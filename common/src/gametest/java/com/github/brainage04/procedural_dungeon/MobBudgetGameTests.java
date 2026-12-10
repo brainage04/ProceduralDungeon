@@ -59,15 +59,16 @@ public final class MobBudgetGameTests {
      * wave's size and live cap. The delays and the reach a spawner needs still grow, so a deep
      * floor's spawners are not left waiting longer than a shallow one's.
      */
-    public static void mobCountsStopAtTheBudgetTier(GameTestHelper helper) {
-        int budget = DungeonTier.MOB_BUDGET_TIER;
-        DungeonTheme theme = DungeonTheme.find("cobblestone").orElseThrow();
-        CompoundTag atBudget =
+    public static void mobCountsStopAtTheBudgetTier(final GameTestHelper helper) {
+        final int budget = DungeonTier.MOB_BUDGET_TIER;
+        final DungeonTheme theme = DungeonTheme.find("cobblestone").orElseThrow();
+        final CompoundTag atBudget =
                 DungeonSpawners.spawnerTag(theme, budget, 1, RandomSource.create(47L));
         // Past the budget, never at it: the budget tier is where the growth stops, so it must still
         // differ from the tier before it.
         for (int tier : new int[] {budget + 1, 50, 100, 150}) {
-            CompoundTag deep = DungeonSpawners.spawnerTag(theme, tier, 1, RandomSource.create(47L));
+            final CompoundTag deep =
+                    DungeonSpawners.spawnerTag(theme, tier, 1, RandomSource.create(47L));
             for (String count : List.of("SpawnCount", "MaxNearbyEntities", "SpawnRange")) {
                 helper.assertTrue(
                         deep.getIntOr(count, -1) == atBudget.getIntOr(count, -2),
@@ -87,7 +88,7 @@ public final class MobBudgetGameTests {
                     "A tier %d spawner must still reach further and wait less than tier %d's: %s"
                             .formatted(tier, budget, deep));
         }
-        CompoundTag below =
+        final CompoundTag below =
                 DungeonSpawners.spawnerTag(theme, budget - 1, 1, RandomSource.create(47L));
         helper.assertTrue(
                 atBudget.getIntOr("SpawnCount", -1) > below.getIntOr("SpawnCount", -2)
@@ -95,11 +96,11 @@ public final class MobBudgetGameTests {
                                 > below.getIntOr("MaxNearbyEntities", -2),
                 "Tier %d, the budget, must still hold more than tier %d: %s against %s"
                         .formatted(budget, budget - 1, atBudget, below));
-        int budgetCap = DungeonTier.countValue(budget, t -> t.spawnerAreaMobCap);
-        int budgetWave = PuzzleWrongAnswers.waveSize(budget);
+        final int budgetCap = DungeonTier.countValue(budget, t -> t.spawnerAreaMobCap);
+        final int budgetWave = PuzzleWrongAnswers.waveSize(budget);
         for (int tier : new int[] {budget, budget + 1, 50, 100}) {
-            int cap = DungeonTier.countValue(tier, t -> t.spawnerAreaMobCap);
-            int wave = PuzzleWrongAnswers.waveSize(tier);
+            final int cap = DungeonTier.countValue(tier, t -> t.spawnerAreaMobCap);
+            final int wave = PuzzleWrongAnswers.waveSize(tier);
             helper.assertTrue(
                     cap == budgetCap && wave == budgetWave,
                     "A tier %d area cap and wave must stay at tier %d's %d and %d, got %d and %d"
@@ -124,11 +125,11 @@ public final class MobBudgetGameTests {
      * damage it deals rise with every tier, by {@link DungeonTier#crowdGrowth} on top of the built
      * tiers' 10% a tier, and the area cap a spawner checks is the budget's.
      */
-    public static void mobStrengthKeepsGrowingPastTheBudgetTier(GameTestHelper helper) {
-        int budget = DungeonTier.MOB_BUDGET_TIER;
+    public static void mobStrengthKeepsGrowingPastTheBudgetTier(final GameTestHelper helper) {
+        final int budget = DungeonTier.MOB_BUDGET_TIER;
         double last = 0.0;
         for (int tier : new int[] {budget, budget + 1, 50, 100, 150}) {
-            double share = DungeonMobEffects.strengthShare(tier);
+            final double share = DungeonMobEffects.strengthShare(tier);
             helper.assertTrue(
                     share > last,
                     "A tier %d mob's strength must pass tier %d's, got %s and %s"
@@ -149,21 +150,22 @@ public final class MobBudgetGameTests {
                                 DungeonMobEffects.strengthShare(100),
                                 DungeonMobEffects.strengthShare(150)));
 
-        ServerLevel level = helper.getLevel();
-        BlockPos spawner = DungeonGameTestSuite.darkSpawnerRoom(level, helper);
-        ServerPlayer player = DungeonGameTestSuite.joinMockPlayer(helper, spawner.offset(1, 0, 0));
+        final ServerLevel level = helper.getLevel();
+        final BlockPos spawner = DungeonGameTestSuite.darkSpawnerRoom(level, helper);
+        final ServerPlayer player =
+                DungeonGameTestSuite.joinMockPlayer(helper, spawner.offset(1, 0, 0));
         DungeonGameTestSuite.whenSpawnerTicks(
                 helper,
                 level,
                 spawner,
                 () -> {
-                    float atBudget =
+                    final float atBudget =
                             hitOnACow(
                                     level,
                                     spawner,
                                     DungeonGameTestSuite.spawnFromSpawner(
                                             level, spawner, "minecraft:zombie", budget, null));
-                    float deeper =
+                    final float deeper =
                             hitOnACow(
                                     level,
                                     spawner,
@@ -183,8 +185,8 @@ public final class MobBudgetGameTests {
      * Tiers 1-5 gain a little strength, not a different fight: 4% a tier, so 0% at tier 1, 4% at 2,
      * 8% at 3, 12% at 4 and 16% at 5. A 4-damage hit at tier 5 deals 4.64.
      */
-    public static void tiersOneToFiveGainALittleStrength(GameTestHelper helper) {
-        double[] share = {1.0, 1.04, 1.08, 1.12, 1.16};
+    public static void tiersOneToFiveGainALittleStrength(final GameTestHelper helper) {
+        final double[] share = {1.0, 1.04, 1.08, 1.12, 1.16};
         for (int tier = 1; tier <= 5; tier++) {
             helper.assertTrue(
                     Math.abs(DungeonMobEffects.strengthShare(tier) - share[tier - 1]) < 1.0E-9,
@@ -202,7 +204,7 @@ public final class MobBudgetGameTests {
         // may gain more than the "a little" the owner asked for. The crowd a room really holds is
         // the room cap, clamped by the spawner's own near cap, so that is what is compared; the
         // room and area caps are their own ladders and are compared on their own.
-        int[][] today = {
+        final int[][] today = {
             {4, 8, 10},
             {8, 10, 12},
             {12, 12, 14},
@@ -210,11 +212,11 @@ public final class MobBudgetGameTests {
             {16, 16, 18},
         };
         for (int tier = 1; tier <= 5; tier++) {
-            int[] before = today[tier - 1];
-            int near = DungeonTier.countValue(tier, t -> t.spawnerMaxNearbyEntities);
-            int room = DungeonTier.countValue(tier, t -> t.spawnerRoomMobCap);
-            int area = DungeonTier.countValue(tier, t -> t.spawnerAreaMobCap);
-            int crowd = Math.min(near, room);
+            final int[] before = today[tier - 1];
+            final int near = DungeonTier.countValue(tier, t -> t.spawnerMaxNearbyEntities);
+            final int room = DungeonTier.countValue(tier, t -> t.spawnerRoomMobCap);
+            final int area = DungeonTier.countValue(tier, t -> t.spawnerAreaMobCap);
+            final int crowd = Math.min(near, room);
             helper.assertTrue(
                     crowd == before[0] + 1 && room == before[1] + 1 && area == before[2] + 1,
                     "A tier %d crowd must be today's plus one: %d/%d/%d, got %d/%d/%d"
@@ -228,9 +230,10 @@ public final class MobBudgetGameTests {
                                     area));
         }
 
-        ServerLevel level = helper.getLevel();
-        BlockPos spawner = DungeonGameTestSuite.darkSpawnerRoom(level, helper);
-        ServerPlayer player = DungeonGameTestSuite.joinMockPlayer(helper, spawner.offset(1, 0, 0));
+        final ServerLevel level = helper.getLevel();
+        final BlockPos spawner = DungeonGameTestSuite.darkSpawnerRoom(level, helper);
+        final ServerPlayer player =
+                DungeonGameTestSuite.joinMockPlayer(helper, spawner.offset(1, 0, 0));
         DungeonGameTestSuite.whenSpawnerTicks(
                 helper,
                 level,
@@ -244,10 +247,10 @@ public final class MobBudgetGameTests {
                     // thing that varies.
                     Mob five = null;
                     for (int attempt = 0; attempt < 40 && five == null; attempt++) {
-                        Mob rolled =
+                        final Mob rolled =
                                 DungeonGameTestSuite.spawnFromSpawner(
                                         level, spawner, "minecraft:zombie", 5, null);
-                        AttributeInstance health = rolled.getAttribute(Attributes.MAX_HEALTH);
+                        final AttributeInstance health = rolled.getAttribute(Attributes.MAX_HEALTH);
                         if (health != null
                                 && !health.hasModifier(
                                         Identifier.withDefaultNamespace("leader_zombie_bonus"))) {
@@ -258,7 +261,7 @@ public final class MobBudgetGameTests {
                     helper.assertTrue(
                             Math.abs(five.getMaxHealth() - 20.0F * 1.16F) < 0.01F,
                             "A tier 5 zombie must have 23.2 health, got " + five.getMaxHealth());
-                    float dealt = hitOnACow(level, spawner, five);
+                    final float dealt = hitOnACow(level, spawner, five);
                     helper.assertTrue(
                             Math.abs(dealt - 4.0F * 1.16F) < 0.01F,
                             "A tier 5 zombie's 4-damage hit must deal 4.64, got " + dealt);
@@ -273,23 +276,24 @@ public final class MobBudgetGameTests {
      * spawner mob as it drops a guardian: the tag is what its predicate reads, and before the
      * budget change only summoners and mobs past the built tiers carried one.
      */
-    public static void forgetDropsATierOneSpawnerMobToo(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        BlockPos spawner = DungeonGameTestSuite.darkSpawnerRoom(level, helper);
-        ServerPlayer player = DungeonGameTestSuite.joinMockPlayer(helper, spawner.offset(1, 0, 0));
+    public static void forgetDropsATierOneSpawnerMobToo(final GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final BlockPos spawner = DungeonGameTestSuite.darkSpawnerRoom(level, helper);
+        final ServerPlayer player =
+                DungeonGameTestSuite.joinMockPlayer(helper, spawner.offset(1, 0, 0));
         DungeonGameTestSuite.whenSpawnerTicks(
                 helper,
                 level,
                 spawner,
                 () -> {
-                    Mob shallow =
+                    final Mob shallow =
                             DungeonGameTestSuite.spawnFromSpawner(
                                     level, spawner, "minecraft:zombie", 1, null);
                     helper.assertTrue(
                             DungeonMobEffects.tierOf(shallow) == 1,
                             "A tier 1 mob carries its tier, got "
                                     + DungeonMobEffects.tierOf(shallow));
-                    BlockPos at = shallow.blockPosition();
+                    final BlockPos at = shallow.blockPosition();
                     ProceduralDungeonApi.forget(
                             level,
                             BoundingBox.fromCorners(at.offset(-8, -8, -8), at.offset(8, 8, 8)));
@@ -308,7 +312,7 @@ public final class MobBudgetGameTests {
      * area cap of whichever test runs next on the grid, which then cannot place the mob it waits
      * for.
      */
-    private static void clearSpawnerRoom(ServerLevel level, BlockPos spawner) {
+    private static void clearSpawnerRoom(final ServerLevel level, final BlockPos spawner) {
         for (Mob leftover :
                 level.getEntitiesOfClass(
                         Mob.class, new AABB(spawner).inflate(DungeonSpawnerCaps.AREA_RADIUS))) {
@@ -318,16 +322,16 @@ public final class MobBudgetGameTests {
     }
 
     /** The damage a {@code mob}'s 4-damage hit deals a cow that cannot die of it. */
-    private static float hitOnACow(ServerLevel level, BlockPos spawner, Mob mob) {
-        Cow cow = EntityTypes.COW.create(level, EntitySpawnReason.COMMAND);
+    private static float hitOnACow(final ServerLevel level, final BlockPos spawner, final Mob mob) {
+        final Cow cow = EntityTypes.COW.create(level, EntitySpawnReason.COMMAND);
         cow.snapTo(spawner.getX() + 0.5, spawner.getY() + 8, spawner.getZ() + 0.5, 0.0F, 0.0F);
         cow.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000.0);
         cow.setHealth(cow.getMaxHealth());
         level.addFreshEntity(cow);
-        float before = cow.getHealth();
-        DamageSource source = level.damageSources().mobAttack(mob);
+        final float before = cow.getHealth();
+        final DamageSource source = level.damageSources().mobAttack(mob);
         cow.hurtServer(level, source, 4.0F);
-        float dealt = before - cow.getHealth();
+        final float dealt = before - cow.getHealth();
         cow.discard();
         return dealt;
     }

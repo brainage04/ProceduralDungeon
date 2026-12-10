@@ -44,7 +44,7 @@ public class BenchmarkDungeonCommand {
     private static final int DEFAULT_CHUNK_RADIUS = 8;
     private static final long DEFAULT_SEED = 0xBEEFL;
 
-    public static void initialize(CommandDispatcher<CommandSourceStack> dispatcher) {
+    public static void initialize(final CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
                 literal("benchmarkdungeons")
                         .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
@@ -258,17 +258,17 @@ public class BenchmarkDungeonCommand {
                                                                                                                                 "seed"))))))));
     }
 
-    private static int benchmarkReload(CommandSourceStack source) {
-        MinecraftServer server = source.getServer();
-        long start = System.nanoTime();
+    private static int benchmarkReload(final CommandSourceStack source) {
+        final MinecraftServer server = source.getServer();
+        final long start = System.nanoTime();
 
         source.sendSuccess(() -> Component.literal("Benchmarking data-pack reload..."), true);
 
-        CompletableFuture<Void> reload =
+        final CompletableFuture<Void> reload =
                 server.reloadResources(server.getPackRepository().getSelectedIds());
         reload.whenComplete(
                 (ignored, throwable) -> {
-                    long elapsed = System.nanoTime() - start;
+                    final long elapsed = System.nanoTime() - start;
                     server.execute(
                             () -> {
                                 if (throwable != null) {
@@ -292,17 +292,20 @@ public class BenchmarkDungeonCommand {
     }
 
     private static int preloadChunks(
-            CommandSourceStack source, int samples, int spacing, int chunkRadius) {
-        ServerLevel level = source.getLevel();
-        BlockPos origin = BlockPos.containing(source.getPosition());
-        Set<ChunkPos> chunks = chunksForSamples(origin, samples, spacing, chunkRadius);
+            final CommandSourceStack source,
+            final int samples,
+            final int spacing,
+            final int chunkRadius) {
+        final ServerLevel level = source.getLevel();
+        final BlockPos origin = BlockPos.containing(source.getPosition());
+        final Set<ChunkPos> chunks = chunksForSamples(origin, samples, spacing, chunkRadius);
 
-        long start = System.nanoTime();
+        final long start = System.nanoTime();
         for (ChunkPos chunk : chunks) {
             level.setChunkForced(chunk.x(), chunk.z(), true);
             level.getChunk(chunk.x(), chunk.z());
         }
-        long elapsed = System.nanoTime() - start;
+        final long elapsed = System.nanoTime() - start;
 
         source.sendSuccess(
                 () ->
@@ -315,10 +318,13 @@ public class BenchmarkDungeonCommand {
     }
 
     private static int clearPreloadedChunks(
-            CommandSourceStack source, int samples, int spacing, int chunkRadius) {
-        ServerLevel level = source.getLevel();
-        BlockPos origin = BlockPos.containing(source.getPosition());
-        Set<ChunkPos> chunks = chunksForSamples(origin, samples, spacing, chunkRadius);
+            final CommandSourceStack source,
+            final int samples,
+            final int spacing,
+            final int chunkRadius) {
+        final ServerLevel level = source.getLevel();
+        final BlockPos origin = BlockPos.containing(source.getPosition());
+        final Set<ChunkPos> chunks = chunksForSamples(origin, samples, spacing, chunkRadius);
 
         for (ChunkPos chunk : chunks) {
             level.setChunkForced(chunk.x(), chunk.z(), false);
@@ -335,10 +341,13 @@ public class BenchmarkDungeonCommand {
     }
 
     private static int benchmarkGeneration(
-            CommandSourceStack source, int samples, int spacing, long seed) {
-        List<GenerationSample> generationSamples = tierFiveSamples(samples, seed);
-        BlockPos origin = BlockPos.containing(source.getPosition());
-        Timing timing = new Timing();
+            final CommandSourceStack source,
+            final int samples,
+            final int spacing,
+            final long seed) {
+        final List<GenerationSample> generationSamples = tierFiveSamples(samples, seed);
+        final BlockPos origin = BlockPos.containing(source.getPosition());
+        final Timing timing = new Timing();
 
         source.sendSuccess(
                 () ->
@@ -354,14 +363,14 @@ public class BenchmarkDungeonCommand {
                 new GenerationSample(DungeonTheme.COBBLESTONE, DungeonTier.TIER_5),
                 origin.offset(-spacing, 0, 0));
 
-        long totalStart = System.nanoTime();
+        final long totalStart = System.nanoTime();
         for (int i = 0; i < generationSamples.size(); i++) {
-            GenerationSample sample = generationSamples.get(i);
-            BlockPos pos = samplePosition(origin, i, generationSamples.size(), spacing);
+            final GenerationSample sample = generationSamples.get(i);
+            final BlockPos pos = samplePosition(origin, i, generationSamples.size(), spacing);
 
-            long sampleStart = System.nanoTime();
+            final long sampleStart = System.nanoTime();
             DungeonGenerationProfiler.begin();
-            DungeonGenerationProfiler.Snapshot profile;
+            final DungeonGenerationProfiler.Snapshot profile;
             Optional<StagedDungeonLayout> layout = Optional.empty();
             int scheduledPieces = 0;
             try {
@@ -385,11 +394,11 @@ public class BenchmarkDungeonCommand {
                                                 pos.toShortString())));
                 continue;
             }
-            long totalNanos = System.nanoTime() - sampleStart;
+            final long totalNanos = System.nanoTime() - sampleStart;
             timing.add(totalNanos, profile);
-            DungeonGenerationProfiler.Snapshot sampleProfile = profile;
-            int sampleScheduledPieces = scheduledPieces;
-            long sampleTotalNanos = totalNanos;
+            final DungeonGenerationProfiler.Snapshot sampleProfile = profile;
+            final int sampleScheduledPieces = scheduledPieces;
+            final long sampleTotalNanos = totalNanos;
 
             source.sendSuccess(
                     () ->
@@ -467,7 +476,7 @@ public class BenchmarkDungeonCommand {
                                         .formatted(sampleProfile.failedPieces())));
             }
         }
-        long totalNanos = System.nanoTime() - totalStart;
+        final long totalNanos = System.nanoTime() - totalStart;
 
         source.sendSuccess(
                 () ->
@@ -487,16 +496,16 @@ public class BenchmarkDungeonCommand {
     }
 
     private static Optional<StagedDungeonLayout> compileLayout(
-            CommandSourceStack source, GenerationSample sample, BlockPos pos) {
-        String key = RegistryKeyUtils.getKeyString(sample.theme, sample.tier);
-        ResourceKey<StructureTemplatePool> poolKey =
+            final CommandSourceStack source, final GenerationSample sample, final BlockPos pos) {
+        final String key = RegistryKeyUtils.getKeyString(sample.theme, sample.tier);
+        final ResourceKey<StructureTemplatePool> poolKey =
                 RegistryKeyUtils.create(Registries.TEMPLATE_POOL, "%s/start".formatted(key));
-        var pool =
+        final var pool =
                 source.registryAccess().lookupOrThrow(Registries.TEMPLATE_POOL).getOrThrow(poolKey);
-        ServerLevel level = source.getLevel();
-        ChunkPos chunkPos = ChunkPos.containing(pos);
-        var chunkGenerator = level.getChunkSource().getGenerator();
-        Structure.GenerationContext generationContext =
+        final ServerLevel level = source.getLevel();
+        final ChunkPos chunkPos = ChunkPos.containing(pos);
+        final var chunkGenerator = level.getChunkSource().getGenerator();
+        final Structure.GenerationContext generationContext =
                 new Structure.GenerationContext(
                         source.registryAccess(),
                         chunkGenerator,
@@ -523,7 +532,7 @@ public class BenchmarkDungeonCommand {
     }
 
     private static void warmupGeneration(
-            CommandSourceStack source, GenerationSample sample, BlockPos pos) {
+            final CommandSourceStack source, final GenerationSample sample, final BlockPos pos) {
         DungeonGenerationProfiler.begin();
         try {
             compileLayout(source, sample, pos)
@@ -539,7 +548,7 @@ public class BenchmarkDungeonCommand {
     }
 
     private static String formatProcessors(
-            List<DungeonGenerationProfiler.ProcessorTiming> processorTimings) {
+            final List<DungeonGenerationProfiler.ProcessorTiming> processorTimings) {
         if (processorTimings.isEmpty()) {
             return "none";
         }
@@ -559,7 +568,7 @@ public class BenchmarkDungeonCommand {
     }
 
     private static String formatPieceCounts(
-            List<DungeonGenerationProfiler.PieceCount> pieceCounts) {
+            final List<DungeonGenerationProfiler.PieceCount> pieceCounts) {
         if (pieceCounts.isEmpty()) {
             return "none";
         }
@@ -567,12 +576,12 @@ public class BenchmarkDungeonCommand {
         return pieceCounts.stream()
                 .sorted(
                         (left, right) -> {
-                            int count = Integer.compare(right.placed(), left.placed());
+                            final int count = Integer.compare(right.placed(), left.placed());
                             return count != 0 ? count : left.template().compareTo(right.template());
                         })
                 .map(
                         count -> {
-                            String label = pieceLabel(count.template());
+                            final String label = pieceLabel(count.template());
                             if (count.failed() > 0) {
                                 return "%s %d/%d placed"
                                         .formatted(label, count.placed(), count.total());
@@ -584,8 +593,8 @@ public class BenchmarkDungeonCommand {
     }
 
     private static String formatStairCandidateCounts(
-            List<DungeonGenerationProfiler.GraphCandidateCount> candidateCounts) {
-        String formatted =
+            final List<DungeonGenerationProfiler.GraphCandidateCount> candidateCounts) {
+        final String formatted =
                 candidateCounts.stream()
                         .filter(count -> count.template().contains("staircase_"))
                         .sorted(
@@ -608,11 +617,12 @@ public class BenchmarkDungeonCommand {
         return formatted;
     }
 
-    private static double acceptancePercent(DungeonGenerationProfiler.GraphCandidateCount count) {
+    private static double acceptancePercent(
+            final DungeonGenerationProfiler.GraphCandidateCount count) {
         return count.attempts() == 0 ? 0.0 : (count.accepted() * 100.0) / count.attempts();
     }
 
-    private static String pieceLabel(String template) {
+    private static String pieceLabel(final String template) {
         String label = template;
         if (label.startsWith("procedural_dungeon:")) {
             label = label.substring("procedural_dungeon:".length());
@@ -628,11 +638,11 @@ public class BenchmarkDungeonCommand {
      * themes are sampled: a hidden theme is not one a run from an earlier release could have
      * picked, so sampling it would make the two runs' numbers incomparable.
      */
-    static List<GenerationSample> tierFiveSamples(int samples, long seed) {
-        List<DungeonTheme> themes = new ArrayList<>(releasedThemes());
+    static List<GenerationSample> tierFiveSamples(final int samples, final long seed) {
+        final List<DungeonTheme> themes = new ArrayList<>(releasedThemes());
         Collections.shuffle(themes, new Random(seed ^ DungeonTier.TIER_5.tier));
 
-        List<GenerationSample> generationSamples = new ArrayList<>(samples);
+        final List<GenerationSample> generationSamples = new ArrayList<>(samples);
         for (int i = 0; i < samples; i++) {
             generationSamples.add(new GenerationSample(themes.get(i), DungeonTier.TIER_5));
         }
@@ -650,8 +660,8 @@ public class BenchmarkDungeonCommand {
     }
 
     private static Set<ChunkPos> chunksForSamples(
-            BlockPos origin, int samples, int spacing, int radius) {
-        Set<ChunkPos> chunks = new LinkedHashSet<>();
+            final BlockPos origin, final int samples, final int spacing, final int radius) {
+        final Set<ChunkPos> chunks = new LinkedHashSet<>();
         for (int i = 0; i < samples; i++) {
             addNearbyChunks(chunks, samplePosition(origin, i, samples, spacing), radius);
         }
@@ -660,27 +670,28 @@ public class BenchmarkDungeonCommand {
     }
 
     private static BlockPos samplePosition(
-            BlockPos origin, int sampleIndex, int samples, int spacing) {
-        int columns = gridColumns(samples);
-        int x = sampleIndex % columns;
-        int z = sampleIndex / columns;
+            final BlockPos origin, final int sampleIndex, final int samples, final int spacing) {
+        final int columns = gridColumns(samples);
+        final int x = sampleIndex % columns;
+        final int z = sampleIndex / columns;
 
         return origin.offset(x * spacing, 0, z * spacing);
     }
 
-    private static String gridDescription(int samples) {
-        int columns = gridColumns(samples);
-        int rows = (int) Math.ceil((double) samples / columns);
+    private static String gridDescription(final int samples) {
+        final int columns = gridColumns(samples);
+        final int rows = (int) Math.ceil((double) samples / columns);
 
         return "%dx%d".formatted(columns, rows);
     }
 
-    private static int gridColumns(int samples) {
+    private static int gridColumns(final int samples) {
         return Math.max(1, (int) Math.ceil(Math.sqrt(samples)));
     }
 
-    private static void addNearbyChunks(Set<ChunkPos> chunks, BlockPos pos, int radius) {
-        ChunkPos center = ChunkPos.containing(pos);
+    private static void addNearbyChunks(
+            final Set<ChunkPos> chunks, final BlockPos pos, final int radius) {
+        final ChunkPos center = ChunkPos.containing(pos);
 
         for (int x = center.x() - radius; x <= center.x() + radius; x++) {
             for (int z = center.z() - radius; z <= center.z() + radius; z++) {
@@ -689,7 +700,7 @@ public class BenchmarkDungeonCommand {
         }
     }
 
-    private static double toMillis(long nanos) {
+    private static double toMillis(final long nanos) {
         return nanos / 1_000_000.0;
     }
 
@@ -704,30 +715,32 @@ public class BenchmarkDungeonCommand {
         private long boundingBoxVolume;
         private long maxBoundingBoxVolume;
 
-        private void add(long placementNanos, DungeonGenerationProfiler.Snapshot profile) {
-            samples++;
+        private void add(
+                final long placementNanos, final DungeonGenerationProfiler.Snapshot profile) {
+            this.samples++;
             this.placementNanos += placementNanos;
-            this.maxPlacementNanos = Math.max(maxPlacementNanos, placementNanos);
+            this.maxPlacementNanos = Math.max(this.maxPlacementNanos, placementNanos);
             this.pieces += profile.pieces();
-            this.maxPieces = Math.max(maxPieces, profile.pieces());
+            this.maxPieces = Math.max(this.maxPieces, profile.pieces());
             this.boundingBoxVolume += profile.boundingBoxVolume();
-            this.maxBoundingBoxVolume = Math.max(maxBoundingBoxVolume, profile.boundingBoxVolume());
+            this.maxBoundingBoxVolume =
+                    Math.max(this.maxBoundingBoxVolume, profile.boundingBoxVolume());
         }
 
         private double averagePlacementMillis() {
-            return samples == 0 ? 0.0 : toMillis(placementNanos) / samples;
+            return this.samples == 0 ? 0.0 : toMillis(this.placementNanos) / this.samples;
         }
 
         private double maxPlacementMillis() {
-            return toMillis(maxPlacementNanos);
+            return toMillis(this.maxPlacementNanos);
         }
 
         private double averagePieces() {
-            return samples == 0 ? 0.0 : (double) pieces / samples;
+            return this.samples == 0 ? 0.0 : (double) this.pieces / this.samples;
         }
 
         private double averageBoundingBoxVolume() {
-            return samples == 0 ? 0.0 : (double) boundingBoxVolume / samples;
+            return this.samples == 0 ? 0.0 : (double) this.boundingBoxVolume / this.samples;
         }
     }
 }

@@ -25,7 +25,7 @@ public final class DungeonJigsawPoolReplacements {
 
     private DungeonJigsawPoolReplacements() {}
 
-    public static Map<Identifier, Identifier> create(String key, DungeonTier tier) {
+    public static Map<Identifier, Identifier> create(final String key, final DungeonTier tier) {
         return BASE_POOLS.stream()
                 .collect(
                         Collectors.toUnmodifiableMap(
@@ -35,12 +35,13 @@ public final class DungeonJigsawPoolReplacements {
                                                 pool, ProceduralDungeon.of(key), tier.tier)));
     }
 
-    static Identifier getReplacement(Identifier pool, Identifier variant, int spawnerTier) {
+    static Identifier getReplacement(
+            final Identifier pool, final Identifier variant, final int spawnerTier) {
         if (!pool.getNamespace().equals(ProceduralDungeon.MOD_ID)) {
             return pool;
         }
 
-        String path = pool.getPath();
+        final String path = pool.getPath();
         if (path.equals(START_POOL) || path.equals(SHAFT_START_POOL)) {
             return Identifier.fromNamespaceAndPath(
                     variant.getNamespace(),

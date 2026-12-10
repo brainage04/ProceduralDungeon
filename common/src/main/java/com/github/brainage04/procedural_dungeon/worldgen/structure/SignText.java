@@ -32,7 +32,7 @@ public final class SignText {
     private SignText() {}
 
     /** The pixel width of {@code text} in the default font, or an error for a non-ASCII glyph. */
-    public static int width(String text) {
+    public static int width(final String text) {
         int width = 0;
         for (int i = 0; i < text.length(); i++) {
             width += advance(text.charAt(i));
@@ -40,7 +40,7 @@ public final class SignText {
         return width;
     }
 
-    private static int advance(char c) {
+    private static int advance(final char c) {
         if (c < 32 || c > 126) {
             throw new IllegalArgumentException("No measured sign width for character " + (int) c);
         }
@@ -59,15 +59,15 @@ public final class SignText {
      * {@code sentence} broken at spaces into lines of at most {@code maxWidth} pixels, as many
      * words to a line as fit.
      */
-    public static List<String> wrap(String sentence, int maxWidth) {
-        List<String> lines = new ArrayList<>();
+    public static List<String> wrap(final String sentence, final int maxWidth) {
+        final List<String> lines = new ArrayList<>();
         StringBuilder line = new StringBuilder();
         for (String word : sentence.split(" ")) {
             if (width(word) > maxWidth) {
                 throw new IllegalArgumentException(
                         "The word \"" + word + "\" is wider than a sign line");
             }
-            String joined = line.isEmpty() ? word : line + " " + word;
+            final String joined = line.isEmpty() ? word : line + " " + word;
             if (width(joined) <= maxWidth) {
                 line = new StringBuilder(joined);
             } else {

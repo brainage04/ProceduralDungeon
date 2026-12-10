@@ -33,9 +33,9 @@ public final class GameTestBatching {
 
     private GameTestBatching() {}
 
-    public static List<GameTestBatch> arrange(List<GameTestBatch> batches) {
-        String tier = System.getProperty("procedural_dungeon.gametest.tier", "full");
-        Set<String> gate =
+    public static List<GameTestBatch> arrange(final List<GameTestBatch> batches) {
+        final String tier = System.getProperty("procedural_dungeon.gametest.tier", "full");
+        final Set<String> gate =
                 switch (tier) {
                     case "full" -> null;
                     case "gate" -> gateTests(batches);
@@ -43,14 +43,14 @@ public final class GameTestBatching {
                             throw new IllegalArgumentException(
                                     "Unknown GameTest tier '" + tier + "': use full or gate");
                 };
-        int cap =
+        final int cap =
                 Math.max(
                         1,
                         Integer.getInteger(
                                 "procedural_dungeon.gametest.batch_size", Integer.MAX_VALUE));
         // Vanilla has already cut each environment's tests into batches of 50; join them again
         // before cutting.
-        Map<BatchKey, List<GameTestInfo>> tests = new LinkedHashMap<>();
+        final Map<BatchKey, List<GameTestInfo>> tests = new LinkedHashMap<>();
         for (GameTestBatch batch : batches) {
             for (GameTestInfo test : batch.gameTestInfos()) {
                 if (gate == null || gate.contains(test.id().toString())) {
@@ -61,10 +61,10 @@ public final class GameTestBatching {
                 }
             }
         }
-        List<GameTestBatch> arranged = new ArrayList<>();
+        final List<GameTestBatch> arranged = new ArrayList<>();
         tests.forEach(
                 (key, keyTests) -> {
-                    List<List<GameTestInfo>> parts = Lists.partition(keyTests, cap);
+                    final List<List<GameTestInfo>> parts = Lists.partition(keyTests, cap);
                     for (int index = 0; index < parts.size(); index++) {
                         arranged.add(
                                 new GameTestBatch(
@@ -80,8 +80,8 @@ public final class GameTestBatching {
     private record BatchKey(
             Holder<TestEnvironmentDefinition<?>> environment, ResourceKey<Level> dimension) {}
 
-    private static Set<String> gateTests(List<GameTestBatch> batches) {
-        Set<String> gate = new LinkedHashSet<>();
+    private static Set<String> gateTests(final List<GameTestBatch> batches) {
+        final Set<String> gate = new LinkedHashSet<>();
         try (InputStream in = GameTestBatching.class.getResourceAsStream(GATE_LIST)) {
             if (in == null) {
                 throw new IllegalStateException("Missing " + GATE_LIST);
@@ -94,7 +94,7 @@ public final class GameTestBatching {
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
-        Set<String> missing = new LinkedHashSet<>(gate);
+        final Set<String> missing = new LinkedHashSet<>(gate);
         batches.forEach(
                 batch ->
                         batch.gameTestInfos()

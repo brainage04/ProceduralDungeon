@@ -18,8 +18,8 @@ import net.minecraft.core.registries.Registries;
 
 public class ModDataGenerator implements DataGeneratorEntrypoint {
     @Override
-    public void onInitializeDataGenerator(FabricDataGenerator gen) {
-        FabricDataGenerator.Pack pack = gen.createPack();
+    public void onInitializeDataGenerator(final FabricDataGenerator gen) {
+        final FabricDataGenerator.Pack pack = gen.createPack();
 
         pack.addProvider(DungeonLootTableProvider::new);
 
@@ -42,7 +42,7 @@ public class ModDataGenerator implements DataGeneratorEntrypoint {
     }
 
     @Override
-    public void buildRegistry(RegistrySetBuilder registryBuilder) {
+    public void buildRegistry(final RegistrySetBuilder registryBuilder) {
         registryBuilder.add(Registries.DAMAGE_TYPE, DungeonDamageTypes::bootstrap);
         registryBuilder.add(Registries.ENCHANTMENT, DungeonEnchantments::bootstrap);
     }

@@ -6,52 +6,52 @@ import net.minecraft.gametest.framework.GameTestHelper;
 public final class GuardianAnswerGameTest {
 
     @GameTest(maxTicks = 400)
-    public void bossShockwavePushesPlayersAwayFromTheBoss(GameTestHelper helper) {
+    public void bossShockwavePushesPlayersAwayFromTheBoss(final GameTestHelper helper) {
         GuardianAnswerGameTests.bossShockwavePushesPlayersAwayFromTheBoss(helper);
     }
 
     @GameTest(maxTicks = 400)
-    public void enragedGuardiansNeverKillAFullHealthPlayerInOneHit(GameTestHelper helper) {
+    public void enragedGuardiansNeverKillAFullHealthPlayerInOneHit(final GameTestHelper helper) {
         GuardianAnswerGameTests.enragedGuardiansNeverKillAFullHealthPlayerInOneHit(helper);
     }
 
     @GameTest(maxTicks = 400)
-    public void guardianRecordsAreFreedOnEveryWayOut(GameTestHelper helper) {
+    public void guardianRecordsAreFreedOnEveryWayOut(final GameTestHelper helper) {
         GuardianAnswerGameTests.guardianRecordsAreFreedOnEveryWayOut(helper);
     }
 
     @GameTest(maxTicks = 400)
-    public void minibossKeepsItsAnswerUntilItHasATarget(GameTestHelper helper) {
+    public void minibossKeepsItsAnswerUntilItHasATarget(final GameTestHelper helper) {
         GuardianAnswerGameTests.minibossKeepsItsAnswerUntilItHasATarget(helper);
     }
 
     @GameTest(maxTicks = 400)
-    public void enragedGuardianStaysEnragedAfterAReload(GameTestHelper helper) {
+    public void enragedGuardianStaysEnragedAfterAReload(final GameTestHelper helper) {
         GuardianAnswerGameTests.enragedGuardianStaysEnragedAfterAReload(helper);
     }
 
     @GameTest(maxTicks = 400)
-    public void shockwaveDamageGrowsWithTheBossTier(GameTestHelper helper) {
+    public void shockwaveDamageGrowsWithTheBossTier(final GameTestHelper helper) {
         GuardianAnswerGameTests.shockwaveDamageGrowsWithTheBossTier(helper);
     }
 
     @GameTest(maxTicks = 400)
-    public void aHitFromInsideItsReachClearsTheCount(GameTestHelper helper) {
+    public void aHitFromInsideItsReachClearsTheCount(final GameTestHelper helper) {
         GuardianAnswerGameTests.aHitFromInsideItsReachClearsTheCount(helper);
     }
 
     @GameTest(maxTicks = 600)
-    public void anEnragedGuardianAnswersAgainSooner(GameTestHelper helper) {
+    public void anEnragedGuardianAnswersAgainSooner(final GameTestHelper helper) {
         GuardianAnswerGameTests.anEnragedGuardianAnswersAgainSooner(helper);
     }
 
     @GameTest(maxTicks = 400)
-    public void aHealedGuardianIsNoLongerEnraged(GameTestHelper helper) {
+    public void aHealedGuardianIsNoLongerEnraged(final GameTestHelper helper) {
         GuardianAnswerGameTests.aHealedGuardianIsNoLongerEnraged(helper);
     }
 
     @GameTest(maxTicks = 400)
-    public void minibossChargesAtItsTarget(GameTestHelper helper) {
+    public void minibossChargesAtItsTarget(final GameTestHelper helper) {
         GuardianAnswerGameTests.minibossChargesAtItsTarget(helper);
     }
 }

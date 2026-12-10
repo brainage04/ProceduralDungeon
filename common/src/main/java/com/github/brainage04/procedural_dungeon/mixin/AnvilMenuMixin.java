@@ -38,9 +38,9 @@ public class AnvilMenuMixin {
                             target =
                                     "Lnet/minecraft/world/item/enchantment/Enchantment;getMaxLevel()I"))
     private int proceduralDungeon$keepOverMaxLevels(
-            Enchantment enchantment, Operation<Integer> original) {
-        AnvilMenu menu = (AnvilMenu) (Object) this;
-        if (!proceduralDungeon$enabled()) {
+            final Enchantment enchantment, final Operation<Integer> original) {
+        final AnvilMenu menu = (AnvilMenu) (Object) this;
+        if (!this.proceduralDungeon$enabled()) {
             return original.call(enchantment);
         }
         return Math.max(
@@ -50,7 +50,7 @@ public class AnvilMenuMixin {
                         levelOn(menu.getSlot(1).getItem(), enchantment)));
     }
 
-    private static int levelOn(ItemStack stack, Enchantment enchantment) {
+    private static int levelOn(final ItemStack stack, final Enchantment enchantment) {
         int level = 0;
         for (var entry : EnchantmentHelper.getEnchantmentsForCrafting(stack).entrySet()) {
             if (entry.getKey().value() == enchantment) {
@@ -65,9 +65,9 @@ public class AnvilMenuMixin {
     @Inject(
             method = {"createResult", "createResultInternal"},
             at = @At("RETURN"))
-    private void proceduralDungeon$applyEssence(CallbackInfo ci) {
-        AnvilMenu menu = (AnvilMenu) (Object) this;
-        if (!proceduralDungeon$enabled()) {
+    private void proceduralDungeon$applyEssence(final CallbackInfo ci) {
+        final AnvilMenu menu = (AnvilMenu) (Object) this;
+        if (!this.proceduralDungeon$enabled()) {
             return;
         }
         RelicEssence.applyTo(menu.getSlot(0).getItem(), menu.getSlot(1).getItem())

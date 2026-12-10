@@ -38,30 +38,30 @@ public final class EntranceGameTests {
      * live level at once. The world round each entrance is stone, so only the entrance's own air
      * can be under a falling block.
      */
-    public static void fallingBlocksRestOnTheEntrance(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        List<String> faults = new ArrayList<>();
+    public static void fallingBlocksRestOnTheEntrance(final GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final List<String> faults = new ArrayList<>();
         int entrances = 0;
-        Set<Identifier> themesWithEntrances = new HashSet<>();
+        final Set<Identifier> themesWithEntrances = new HashSet<>();
         for (DungeonTheme theme : DungeonTheme.values()) {
-            Identifier poolId =
+            final Identifier poolId =
                     ProceduralDungeon.of(
                             RegistryKeyUtils.getKeyString(theme, DungeonTier.TIER_1) + "/entrance");
-            StructureTemplatePool pool =
+            final StructureTemplatePool pool =
                     level.registryAccess().lookupOrThrow(Registries.TEMPLATE_POOL).getValue(poolId);
             if (pool == null) {
                 continue;
             }
             themesWithEntrances.add(poolId);
-            Set<Identifier> seen = new HashSet<>();
+            final Set<Identifier> seen = new HashSet<>();
             for (Pair<StructurePoolElement, Integer> entry : pool.getTemplates()) {
                 if (!(entry.getFirst() instanceof VariantSinglePoolElement entrance)
                         || !seen.add(entrance.templateLocation())) {
                     continue;
                 }
                 entrances++;
-                StagedDungeonPieceSpec piece = PlacedFloors.placePiece(level, entrance);
-                BoundingBox box = piece.boundingBox();
+                final StagedDungeonPieceSpec piece = PlacedFloors.placePiece(level, entrance);
+                final BoundingBox box = piece.boundingBox();
                 for (BlockPos pos :
                         BlockPos.betweenClosed(
                                 box.minX(),
@@ -70,7 +70,7 @@ public final class EntranceGameTests {
                                 box.maxX(),
                                 box.maxY(),
                                 box.maxZ())) {
-                    BlockState state = level.getBlockState(pos);
+                    final BlockState state = level.getBlockState(pos);
                     if (state.getBlock() instanceof FallingBlock
                             && FallingBlock.isFree(level.getBlockState(pos.below()))) {
                         faults.add(

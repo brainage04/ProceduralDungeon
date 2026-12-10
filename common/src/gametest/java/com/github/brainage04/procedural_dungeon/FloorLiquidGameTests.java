@@ -67,11 +67,11 @@ public final class FloorLiquidGameTests {
      * puzzle room that keeps its own; and none, outside a trap, is within {@link #STAIRS_DISTANCE}
      * blocks of a staircase's air or {@link #CORRIDOR_DISTANCE} of a corridor's.
      */
-    public static void liquidsOnlyWhereTemplatesPutThem(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
+    public static void liquidsOnlyWhereTemplatesPutThem(final GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
 
         // Step 1: place the floors and let their chunks tick.
-        List<StagedDungeonLayout> floors = new ArrayList<>();
+        final List<StagedDungeonLayout> floors = new ArrayList<>();
         for (DungeonTheme theme : DungeonTheme.values()) {
             if (!theme.flooded) {
                 floors.add(PlacedFloors.placeFloor(level, theme, DungeonTier.TIER_2));
@@ -84,26 +84,26 @@ public final class FloorLiquidGameTests {
         helper.runAfterDelay(
                 SETTLE_TICKS,
                 () -> {
-                    List<String> strays = new ArrayList<>();
-                    List<String> besideWalkways = new ArrayList<>();
+                    final List<String> strays = new ArrayList<>();
+                    final List<String> besideWalkways = new ArrayList<>();
                     int walkwayCells = 0;
                     for (StagedDungeonLayout floor : floors) {
                         // Step 2: the cells each template fills with a liquid on purpose.
-                        Set<BlockPos> deliberate = new HashSet<>();
-                        List<BoundingBox> keepTheirOwn = new ArrayList<>();
-                        Set<BlockPos> stairsAir = new HashSet<>();
-                        Set<BlockPos> corridorAir = new HashSet<>();
+                        final Set<BlockPos> deliberate = new HashSet<>();
+                        final List<BoundingBox> keepTheirOwn = new ArrayList<>();
+                        final Set<BlockPos> stairsAir = new HashSet<>();
+                        final Set<BlockPos> corridorAir = new HashSet<>();
                         for (StagedDungeonPieceSpec piece : floor.pieces()) {
-                            DungeonPieceKind kind = DungeonPieceKind.of(piece.element());
+                            final DungeonPieceKind kind = DungeonPieceKind.of(piece.element());
                             if (kind == DungeonPieceKind.TRAP
                                     || kind == DungeonPieceKind.PUZZLE_ROOM) {
                                 keepTheirOwn.add(piece.boundingBox());
                             }
                             if (piece.element() instanceof VariantSinglePoolElement variant) {
-                                StructureTemplate template =
+                                final StructureTemplate template =
                                         level.getStructureTemplateManager()
                                                 .getOrCreate(variant.templateLocation());
-                                StructurePlaceSettings settings =
+                                final StructurePlaceSettings settings =
                                         new StructurePlaceSettings().setRotation(piece.rotation());
                                 for (Block liquid : new Block[] {Blocks.WATER, Blocks.LAVA}) {
                                     for (StructureTemplate.StructureBlockInfo cell :
@@ -115,7 +115,7 @@ public final class FloorLiquidGameTests {
                             }
                             if (kind == DungeonPieceKind.CORRIDOR
                                     || kind == DungeonPieceKind.STAIRS) {
-                                BoundingBox box = piece.boundingBox();
+                                final BoundingBox box = piece.boundingBox();
                                 for (BlockPos cell :
                                         BlockPos.betweenClosed(
                                                 box.minX(),
@@ -135,9 +135,9 @@ public final class FloorLiquidGameTests {
 
                         // Step 3: read every liquid cell of the floor's pieces (the rock between
                         // them holds none, and reading it would generate its empty chunks).
-                        Set<BlockPos> liquids = new HashSet<>();
+                        final Set<BlockPos> liquids = new HashSet<>();
                         for (StagedDungeonPieceSpec piece : floor.pieces()) {
-                            BoundingBox box = piece.boundingBox();
+                            final BoundingBox box = piece.boundingBox();
                             for (BlockPos cell :
                                     BlockPos.betweenClosed(
                                             box.minX(),
@@ -152,7 +152,7 @@ public final class FloorLiquidGameTests {
                             }
                         }
                         for (BlockPos at : liquids) {
-                            boolean ownedByTrapOrPuzzle =
+                            final boolean ownedByTrapOrPuzzle =
                                     keepTheirOwn.stream().anyMatch(box -> box.isInside(at));
                             if (!deliberate.contains(at) && !ownedByTrapOrPuzzle) {
                                 strays.add(
@@ -204,7 +204,7 @@ public final class FloorLiquidGameTests {
      * puts there, so none of them kept the water it was placed into. (Cells a template leaves out
      * lie outside its walls and keep the world's block by design.)
      */
-    public static void passagesKeepOutTheWaterAroundThem(GameTestHelper helper) {
+    public static void passagesKeepOutTheWaterAroundThem(final GameTestHelper helper) {
         templateCellsKeepOutTheWater(helper, DungeonPieceKind::placedWhole, "passage");
     }
 
@@ -220,41 +220,43 @@ public final class FloorLiquidGameTests {
      * mod writes it when it consumes the marker. Those are a puzzle room's lane and clue markers, a
      * guardian's spawn point and the frames room's frame markers.
      */
-    public static void roomsKeepOutTheWaterAroundThem(GameTestHelper helper) {
+    public static void roomsKeepOutTheWaterAroundThem(final GameTestHelper helper) {
         templateCellsKeepOutTheWater(helper, kind -> !kind.placedWhole(), "room");
     }
 
     private static void templateCellsKeepOutTheWater(
-            GameTestHelper helper, Predicate<DungeonPieceKind> read, String pieces) {
-        ServerLevel level = helper.getLevel();
-        List<String> faults = new ArrayList<>();
+            final GameTestHelper helper,
+            final Predicate<DungeonPieceKind> read,
+            final String pieces) {
+        final ServerLevel level = helper.getLevel();
+        final List<String> faults = new ArrayList<>();
         int cells = 0;
         for (DungeonTheme theme : DungeonTheme.values()) {
             if (theme.flooded) {
                 continue;
             }
             // Step 1: place the floor into water.
-            StagedDungeonLayout floor =
+            final StagedDungeonLayout floor =
                     PlacedFloors.placeFloor(level, theme, DungeonTier.TIER_2, Blocks.WATER);
 
             // Step 2: the cells the templates fill with a liquid on purpose, and the cells the
             // templates of the pieces read define.
-            Set<BlockPos> deliberate = new HashSet<>();
-            Map<BlockPos, StagedDungeonPieceSpec> defined = new HashMap<>();
+            final Set<BlockPos> deliberate = new HashSet<>();
+            final Map<BlockPos, StagedDungeonPieceSpec> defined = new HashMap<>();
             for (StagedDungeonPieceSpec piece : floor.pieces()) {
                 if (!(piece.element() instanceof VariantSinglePoolElement variant)) {
                     continue;
                 }
-                StructurePlaceSettings settings =
+                final StructurePlaceSettings settings =
                         new StructurePlaceSettings().setRotation(piece.rotation());
-                boolean readPiece = read.test(DungeonPieceKind.of(piece.element()));
+                final boolean readPiece = read.test(DungeonPieceKind.of(piece.element()));
                 for (StructureTemplate.StructureBlockInfo info :
                         level.getStructureTemplateManager()
                                 .getOrCreate(variant.templateLocation())
                                 .palettes
                                 .getFirst()
                                 .blocks()) {
-                    BlockPos cell =
+                    final BlockPos cell =
                             StructureTemplate.calculateRelativePosition(settings, info.pos())
                                     .offset(piece.position());
                     if (!placedState(level, info).getFluidState().isEmpty()) {
@@ -268,7 +270,7 @@ public final class FloorLiquidGameTests {
 
             // Step 3: read those cells.
             for (Map.Entry<BlockPos, StagedDungeonPieceSpec> entry : defined.entrySet()) {
-                BlockPos cell = entry.getKey();
+                final BlockPos cell = entry.getKey();
                 cells++;
                 if (!level.getFluidState(cell).isEmpty() && !deliberate.contains(cell)) {
                     faults.add(
@@ -292,7 +294,7 @@ public final class FloorLiquidGameTests {
 
     /** The block {@code info} places: a jigsaw's final state, or its own state. */
     private static BlockState placedState(
-            ServerLevel level, StructureTemplate.StructureBlockInfo info) {
+            final ServerLevel level, final StructureTemplate.StructureBlockInfo info) {
         if (!info.state().is(Blocks.JIGSAW) || info.nbt() == null) {
             return info.state();
         }
@@ -308,7 +310,8 @@ public final class FloorLiquidGameTests {
     }
 
     /** A cell of {@code cells} within {@code distance} blocks of {@code at}, or null. */
-    private static @Nullable BlockPos nearest(BlockPos at, Set<BlockPos> cells, int distance) {
+    private static @Nullable BlockPos nearest(
+            final BlockPos at, final Set<BlockPos> cells, final int distance) {
         for (BlockPos near :
                 BlockPos.betweenClosed(
                         at.offset(-distance, -distance, -distance),

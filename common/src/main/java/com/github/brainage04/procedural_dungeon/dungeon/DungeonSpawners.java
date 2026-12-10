@@ -41,7 +41,7 @@ public final class DungeonSpawners {
      * case where the dungeon's own tag must not hide the mob's vanilla gear. A rider is finalized
      * by {@link #finalizePassengers}; a spawner that is not the dungeon's keeps vanilla's rule.
      */
-    public static boolean markerOnlyEntityTag(CompoundTag entityTag) {
+    public static boolean markerOnlyEntityTag(final CompoundTag entityTag) {
         if (entityTag.getString("id").isEmpty()) {
             return false;
         }
@@ -50,7 +50,7 @@ public final class DungeonSpawners {
                 if (!entityTag.contains(FusedDungeonProcessor.SPAWNER_TIER_TAG)) {
                     return false;
                 }
-                ListTag passengers = entityTag.getListOrEmpty("Passengers");
+                final ListTag passengers = entityTag.getListOrEmpty("Passengers");
                 for (int index = 0; index < passengers.size(); index++) {
                     if (!markerOnlyEntityTag(passengers.getCompoundOrEmpty(index))) {
                         return false;
@@ -73,13 +73,13 @@ public final class DungeonSpawners {
      * spawns without its bow.
      */
     public static void finalizePassengers(
-            Mob mob,
-            ServerLevelAccessor level,
-            DifficultyInstance difficulty,
-            EntitySpawnReason reason,
-            int tier,
-            DungeonTheme theme,
-            BlockPos spawner) {
+            final Mob mob,
+            final ServerLevelAccessor level,
+            final DifficultyInstance difficulty,
+            final EntitySpawnReason reason,
+            final int tier,
+            final DungeonTheme theme,
+            final BlockPos spawner) {
         for (Entity passenger : mob.getPassengers()) {
             if (passenger instanceof Mob rider) {
                 rider.finalizeSpawn(level, difficulty, reason, null);
@@ -89,11 +89,11 @@ public final class DungeonSpawners {
     }
 
     /** The theme a spawner's spawn data names, or null for a spawner without one. */
-    public static DungeonTheme spawnerTheme(SpawnData spawnData) {
+    public static DungeonTheme spawnerTheme(final SpawnData spawnData) {
         if (spawnData == null) {
             return null;
         }
-        String theme =
+        final String theme =
                 spawnData
                         .getEntityToSpawn()
                         .getStringOr(FusedDungeonProcessor.SPAWNER_THEME_TAG, "");
@@ -104,7 +104,8 @@ public final class DungeonSpawners {
      * The block entity data of a dungeon spawner for {@code entity} at {@code tier}, with {@code
      * roomSpawners} spawners sharing the room's mob cap.
      */
-    public static CompoundTag spawnerTag(Identifier entity, int tier, int roomSpawners) {
+    public static CompoundTag spawnerTag(
+            final Identifier entity, final int tier, final int roomSpawners) {
         return spawnerTag(entity, tier, roomSpawners, null);
     }
 
@@ -114,20 +115,23 @@ public final class DungeonSpawners {
      * int, int, RandomSource)}.
      */
     public static CompoundTag spawnerTag(
-            Identifier entity, int tier, int roomSpawners, DungeonTheme theme) {
-        DungeonTier spec =
+            final Identifier entity,
+            final int tier,
+            final int roomSpawners,
+            final DungeonTheme theme) {
+        final DungeonTier spec =
                 DungeonTier.values()[Math.clamp(tier, 1, DungeonTier.values().length) - 1];
         // A room's spawners share the room's mob cap, so a room with many spawners never fills
         // past it. Every count stops at the budget tier (DungeonTier.MOB_BUDGET_TIER): past it the
         // floor keeps that crowd and its mobs' strength rises instead.
-        int budget =
+        final int budget =
                 Math.clamp(
                         DungeonTier.countValue(tier, t -> t.spawnerRoomMobCap)
                                 / Math.max(1, roomSpawners),
                         1,
                         DungeonTier.countValue(tier, t -> t.spawnerMaxNearbyEntities));
 
-        CompoundTag nbt = new CompoundTag();
+        final CompoundTag nbt = new CompoundTag();
         nbt.put("components", new CompoundTag());
         nbt.putInt("MaxNearbyEntities", budget);
         nbt.putInt(
@@ -135,7 +139,7 @@ public final class DungeonSpawners {
                 DungeonTier.spawnerValue(tier, t -> t.spawnerRequiredPlayerRange));
         nbt.putInt("SpawnCount", DungeonTier.countValue(tier, t -> t.spawnerSpawnCount));
         nbt.put("SpawnData", spawnData(entity, tier, theme));
-        double delayScale = delayScale(tier);
+        final double delayScale = delayScale(tier);
         nbt.putInt("MaxSpawnDelay", (int) Math.round(spec.spawnerMaxSpawnDelay * delayScale));
         nbt.putString("id", "minecraft:mob_spawner");
         nbt.putInt("SpawnRange", DungeonTier.countValue(tier, t -> t.spawnerSpawnRange));
@@ -152,8 +156,8 @@ public final class DungeonSpawners {
      * {@link DungeonTier#MOB_BUDGET_TIER}, since vanilla scans the spawn range's box for every mob
      * it places (BaseSpawner.java:143-149).
      */
-    public static double delayScale(int tier) {
-        int deep = Math.max(0, tier - DungeonTier.values().length);
+    public static double delayScale(final int tier) {
+        final int deep = Math.max(0, tier - DungeonTier.values().length);
         return Math.max(0.0, 1.0 - DELAY_CUT_PER_DEEP_TIER * deep);
     }
 
@@ -168,14 +172,18 @@ public final class DungeonSpawners {
      * block.
      */
     public static CompoundTag spawnerTag(
-            DungeonTheme theme, int tier, int roomSpawners, RandomSource random) {
-        List<DungeonTheme.WeightedEntitySpec> pool = DungeonMobTiers.pool(theme, tier);
+            final DungeonTheme theme,
+            final int tier,
+            final int roomSpawners,
+            final RandomSource random) {
+        final List<DungeonTheme.WeightedEntitySpec> pool = DungeonMobTiers.pool(theme, tier);
         if (pool.isEmpty()) {
             throw new IllegalStateException(
                     "Theme has no spawner mobs: " + theme.getSerializedName());
         }
-        DungeonTheme.WeightedEntitySpec first = pick(pool, random);
-        CompoundTag nbt = spawnerTag(Identifier.parse(first.entity()), tier, roomSpawners, theme);
+        final DungeonTheme.WeightedEntitySpec first = pick(pool, random);
+        final CompoundTag nbt =
+                spawnerTag(Identifier.parse(first.entity()), tier, roomSpawners, theme);
         nbt.put("SpawnData", spawnData(first, tier, theme));
         nbt.put("SpawnPotentials", potentials(pool, tier, theme));
         return nbt;
@@ -183,7 +191,7 @@ public final class DungeonSpawners {
 
     /** One mob of {@code pool}, drawn with the pool's weights. */
     private static DungeonTheme.WeightedEntitySpec pick(
-            List<DungeonTheme.WeightedEntitySpec> pool, RandomSource random) {
+            final List<DungeonTheme.WeightedEntitySpec> pool, final RandomSource random) {
         int total = 0;
         for (DungeonTheme.WeightedEntitySpec mob : pool) {
             total += Math.max(0, mob.weight());
@@ -200,13 +208,15 @@ public final class DungeonSpawners {
 
     /** {@code pool} as vanilla's weighted spawn potentials, each entry carrying the tier. */
     private static ListTag potentials(
-            List<DungeonTheme.WeightedEntitySpec> pool, int tier, DungeonTheme theme) {
-        ListTag potentials = new ListTag();
+            final List<DungeonTheme.WeightedEntitySpec> pool,
+            final int tier,
+            final DungeonTheme theme) {
+        final ListTag potentials = new ListTag();
         for (DungeonTheme.WeightedEntitySpec mob : pool) {
             if (mob.weight() <= 0) {
                 continue;
             }
-            CompoundTag entry = new CompoundTag();
+            final CompoundTag entry = new CompoundTag();
             entry.putInt("weight", mob.weight());
             entry.put("data", spawnData(mob, tier, theme));
             potentials.add(entry);
@@ -221,17 +231,17 @@ public final class DungeonSpawners {
      * spawn rules, whose light limits default to 0-15 (SpawnData.java:54-66).
      */
     private static CompoundTag spawnData(
-            DungeonTheme.WeightedEntitySpec mob, int tier, DungeonTheme theme) {
-        CompoundTag spawnData = spawnData(Identifier.parse(mob.entity()), tier, theme);
+            final DungeonTheme.WeightedEntitySpec mob, final int tier, final DungeonTheme theme) {
+        final CompoundTag spawnData = spawnData(Identifier.parse(mob.entity()), tier, theme);
         if (mob.rider() != null) {
-            CompoundTag rider = new CompoundTag();
+            final CompoundTag rider = new CompoundTag();
             rider.putString("id", mob.rider());
-            ListTag passengers = new ListTag();
+            final ListTag passengers = new ListTag();
             passengers.add(rider);
             spawnData.getCompoundOrEmpty("entity").put("Passengers", passengers);
         }
         if (mob.equipment() != null) {
-            CompoundTag equipment = new CompoundTag();
+            final CompoundTag equipment = new CompoundTag();
             equipment.putString("loot_table", mob.equipment());
             spawnData.put("equipment", equipment);
         }
@@ -241,9 +251,10 @@ public final class DungeonSpawners {
         return spawnData;
     }
 
-    private static CompoundTag spawnData(Identifier entity, int tier, DungeonTheme theme) {
-        CompoundTag spawnData = new CompoundTag();
-        CompoundTag entityTag = new CompoundTag();
+    private static CompoundTag spawnData(
+            final Identifier entity, final int tier, final DungeonTheme theme) {
+        final CompoundTag spawnData = new CompoundTag();
+        final CompoundTag entityTag = new CompoundTag();
         entityTag.putString("id", entity.toString());
         entityTag.putInt(FusedDungeonProcessor.SPAWNER_TIER_TAG, tier);
         if (theme != null) {
@@ -261,13 +272,13 @@ public final class DungeonSpawners {
      * reads armour and enchantment chances from this instance's special multiplier, so a dungeon
      * scales gear with vanilla's own numbers instead of a second equipment table.
      */
-    public static DifficultyInstance difficultyFor(DifficultyInstance base, int tier) {
+    public static DifficultyInstance difficultyFor(final DifficultyInstance base, final int tier) {
         if (tier < 1) {
             return base;
         }
-        int tiers = DungeonTier.values().length;
-        float multiplier = (Math.min(tier, tiers) - 1) / (float) (tiers - 1);
-        float floor = 2.0F + 2.0F * multiplier;
+        final int tiers = DungeonTier.values().length;
+        final float multiplier = (Math.min(tier, tiers) - 1) / (float) (tiers - 1);
+        final float floor = 2.0F + 2.0F * multiplier;
         return base.getEffectiveDifficulty() >= floor ? base : new TierDifficulty(base, floor);
     }
 
@@ -278,7 +289,7 @@ public final class DungeonSpawners {
     private static final class TierDifficulty extends DifficultyInstance {
         private final float effectiveDifficulty;
 
-        private TierDifficulty(DifficultyInstance base, float effectiveDifficulty) {
+        private TierDifficulty(final DifficultyInstance base, final float effectiveDifficulty) {
             super(base.getDifficulty(), 0L, 0L, 0.0F);
             this.effectiveDifficulty = effectiveDifficulty;
         }
@@ -294,7 +305,7 @@ public final class DungeonSpawners {
         }
 
         @Override
-        public boolean isHarderThan(float requiredDifficulty) {
+        public boolean isHarderThan(final float requiredDifficulty) {
             return this.effectiveDifficulty > requiredDifficulty;
         }
 

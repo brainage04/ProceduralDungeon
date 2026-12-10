@@ -48,17 +48,17 @@ final class PlaytestDungeon {
     private PlaytestDungeon() {}
 
     static boolean start(
-            ServerPlayer player,
-            Optional<DungeonTheme> requestedTheme,
-            Optional<DungeonTier> requestedTier) {
-        RandomSource random = RandomSource.create();
-        DungeonTheme theme =
+            final ServerPlayer player,
+            final Optional<DungeonTheme> requestedTheme,
+            final Optional<DungeonTier> requestedTier) {
+        final RandomSource random = RandomSource.create();
+        final DungeonTheme theme =
                 requestedTheme.orElseGet(
                         () -> DungeonTheme.values()[random.nextInt(DungeonTheme.values().length)]);
-        DungeonTier tier =
+        final DungeonTier tier =
                 requestedTier.orElseGet(
                         () -> DungeonTier.values()[random.nextInt(DungeonTier.values().length)]);
-        ServerLevel level = player.level().getServer().getLevel(theme.dimension);
+        final ServerLevel level = player.level().getServer().getLevel(theme.dimension);
         if (level == null) {
             player.sendSystemMessage(
                     Component.literal(
@@ -67,24 +67,24 @@ final class PlaytestDungeon {
             return false;
         }
 
-        String label = "Tier %d %s".formatted(tier.tier, theme.getName().getString());
+        final String label = "Tier %d %s".formatted(tier.tier, theme.getName().getString());
         player.sendSystemMessage(
                 Component.literal(
                         "Playtest: building a %s dungeon in the background...".formatted(label)));
         for (int attempt = 0; attempt < ATTEMPTS; attempt++) {
-            int build = BUILDS.incrementAndGet();
-            BlockPos origin =
+            final int build = BUILDS.incrementAndGet();
+            final BlockPos origin =
                     new BlockPos(
                             build * SPACING,
                             startHeight(level),
                             SPACING * (attempt % 2 == 0 ? 1 : -1));
-            Optional<StagedDungeonLayout> layout =
+            final Optional<StagedDungeonLayout> layout =
                     GenerateDungeonCommand.compileLayout(
                             level, theme, tier, tier.worldgenSize, origin);
             if (layout.isEmpty()) {
                 continue;
             }
-            StagedDungeonGenerationManager.EnqueueResult result =
+            final StagedDungeonGenerationManager.EnqueueResult result =
                     StagedDungeonGenerationManager.enqueue(
                             level,
                             layout.get(),
@@ -116,10 +116,10 @@ final class PlaytestDungeon {
     /** Server tick: teleports each player whose dungeon finished building. */
     static void tick() {
         for (Iterator<PendingBuild> iterator = PENDING.iterator(); iterator.hasNext(); ) {
-            PendingBuild build = iterator.next();
-            Optional<StagedDungeonGenerationManager.JobView> job =
+            final PendingBuild build = iterator.next();
+            final Optional<StagedDungeonGenerationManager.JobView> job =
                     StagedDungeonGenerationManager.job(build.level(), build.job());
-            StagedDungeonGenerationManager.JobState state =
+            final StagedDungeonGenerationManager.JobState state =
                     job.map(StagedDungeonGenerationManager.JobView::state)
                             .orElse(StagedDungeonGenerationManager.JobState.CANCELLED);
             if (state == StagedDungeonGenerationManager.JobState.RUNNING) {
@@ -151,17 +151,17 @@ final class PlaytestDungeon {
         }
     }
 
-    private static void arrive(PendingBuild build) {
-        ServerPlayer player = build.player();
-        ServerLevel level = build.level();
-        StagedDungeonLayout layout = build.layout();
+    private static void arrive(final PendingBuild build) {
+        final ServerPlayer player = build.player();
+        final ServerLevel level = build.level();
+        final StagedDungeonLayout layout = build.layout();
         ProceduralDungeon.LOGGER.info(
                 "Playtest: built {} ({} pieces) in {} ms",
                 build.label(),
                 layout.pieces().size(),
                 (System.nanoTime() - build.startNanos()) / 1_000_000);
 
-        BlockPos spawn = standingSpot(level, layout.pieces().getFirst().boundingBox());
+        final BlockPos spawn = standingSpot(level, layout.pieces().getFirst().boundingBox());
         player.teleport(
                 new TeleportTransition(
                         level,
@@ -199,7 +199,7 @@ final class PlaytestDungeon {
      * Deep enough that dungeons, which build downwards from their start room, stay above the bottom
      * of the world.
      */
-    private static int startHeight(ServerLevel level) {
+    private static int startHeight(final ServerLevel level) {
         return level.dimension() == Level.OVERWORLD ? 20 : 64;
     }
 
@@ -207,13 +207,14 @@ final class PlaytestDungeon {
      * An open two-block space with solid ground inside {@code box}, searched outwards from its
      * centre.
      */
-    private static BlockPos standingSpot(ServerLevel level, BoundingBox box) {
-        BlockPos center = box.getCenter();
+    private static BlockPos standingSpot(final ServerLevel level, final BoundingBox box) {
+        final BlockPos center = box.getCenter();
         for (int radius = 0; radius <= Math.max(box.getXSpan(), box.getZSpan()) / 2; radius++) {
             for (int dx = -radius; dx <= radius; dx++) {
                 for (int dz = -radius; dz <= radius; dz++) {
                     for (int y = box.maxY() - 1; y > box.minY(); y--) {
-                        BlockPos pos = new BlockPos(center.getX() + dx, y, center.getZ() + dz);
+                        final BlockPos pos =
+                                new BlockPos(center.getX() + dx, y, center.getZ() + dz);
                         if (box.isInside(pos)
                                 && level.getBlockState(pos.below())
                                         .isFaceSturdy(level, pos.below(), Direction.UP)
@@ -231,9 +232,10 @@ final class PlaytestDungeon {
         return center;
     }
 
-    private static void equip(ServerPlayer player, DungeonTier tier, RandomSource random) {
+    private static void equip(
+            final ServerPlayer player, final DungeonTier tier, final RandomSource random) {
         player.setGameMode(GameType.SURVIVAL);
-        Inventory inventory = player.getInventory();
+        final Inventory inventory = player.getInventory();
         inventory.clearContent();
         player.setItemSlot(EquipmentSlot.HEAD, enchanted(player, tier.helmet, tier, random));
         player.setItemSlot(EquipmentSlot.CHEST, enchanted(player, tier.chestplate, tier, random));
@@ -264,8 +266,11 @@ final class PlaytestDungeon {
 
     /** {@code item} enchanted at the tier's enchantment level from the enchanting-table pool. */
     private static ItemStack enchanted(
-            ServerPlayer player, Item item, DungeonTier tier, RandomSource random) {
-        var access = player.level().registryAccess();
+            final ServerPlayer player,
+            final Item item,
+            final DungeonTier tier,
+            final RandomSource random) {
+        final var access = player.level().registryAccess();
         return EnchantmentHelper.enchantItem(
                 random,
                 new ItemStack(item),

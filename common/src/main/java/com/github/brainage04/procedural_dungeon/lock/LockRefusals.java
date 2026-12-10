@@ -35,13 +35,14 @@ final class LockRefusals {
      * Whether the use of {@code pos} in {@code hand} announces its refusal, and remembers it.
      * {@code hand} is null for an action that has no hand of its own, such as a break attempt.
      */
-    static boolean announces(Player player, BlockPos pos, @Nullable InteractionHand hand) {
+    static boolean announces(
+            final Player player, final BlockPos pos, @Nullable final InteractionHand hand) {
         if (!(player instanceof ServerPlayer listener)) {
             return true;
         }
-        long now = listener.level().getGameTime();
+        final long now = listener.level().getGameTime();
         LAST_USE.values().removeIf(lastUse -> now - lastUse.tick() >= SAME_CLICK_TICKS);
-        LastUse previous = LAST_USE.put(listener.getUUID(), new LastUse(pos, hand, now));
+        final LastUse previous = LAST_USE.put(listener.getUUID(), new LastUse(pos, hand, now));
         return hand != InteractionHand.OFF_HAND
                 || previous == null
                 || previous.hand() != InteractionHand.MAIN_HAND

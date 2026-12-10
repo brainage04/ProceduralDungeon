@@ -21,7 +21,7 @@ public final class NeoForgeDungeonGameTests {
     private NeoForgeDungeonGameTests() {}
 
     @SubscribeEvent
-    public static void registerTestFunctions(RegisterEvent event) {
+    public static void registerTestFunctions(final RegisterEvent event) {
         Stream.of(
                         DungeonGameTestSuite.tests(),
                         LockGameTests.tests(),

@@ -60,13 +60,13 @@ public enum DungeonGuardian {
     private final double knockbackResistance;
 
     DungeonGuardian(
-            String name,
-            EntityType<? extends Mob> type,
-            String displayName,
-            double baseHealth,
-            double healthPerTier,
-            boolean armored,
-            double knockbackResistance) {
+            final String name,
+            final EntityType<? extends Mob> type,
+            final String displayName,
+            final double baseHealth,
+            final double healthPerTier,
+            final boolean armored,
+            final double knockbackResistance) {
         this.name = name;
         this.type = type;
         this.displayName = displayName;
@@ -83,14 +83,14 @@ public enum DungeonGuardian {
      * hit it from outside its own reach without an answer.
      */
     public double knockbackResistance() {
-        return knockbackResistance;
+        return this.knockbackResistance;
     }
 
     public String marker() {
-        return ProceduralDungeon.of(name).toString();
+        return ProceduralDungeon.of(this.name).toString();
     }
 
-    public static Optional<DungeonGuardian> fromMarker(String metadata) {
+    public static Optional<DungeonGuardian> fromMarker(final String metadata) {
         for (DungeonGuardian guardian : values()) {
             if (guardian.marker().equals(metadata)) {
                 return Optional.of(guardian);
@@ -100,7 +100,7 @@ public enum DungeonGuardian {
     }
 
     /** The guardian {@code mob} is, judged by its tag and type. */
-    public static Optional<DungeonGuardian> of(Mob mob) {
+    public static Optional<DungeonGuardian> of(final Mob mob) {
         if (!mob.entityTags().contains(TAG)) {
             return Optional.empty();
         }
@@ -116,22 +116,23 @@ public enum DungeonGuardian {
         return this == BOSS;
     }
 
-    public double maxHealth(int tier) {
-        return baseHealth + healthPerTier * tier;
+    public double maxHealth(final int tier) {
+        return this.baseHealth + this.healthPerTier * tier;
     }
 
     /**
      * The attack damage a guardian of {@code tier} gains over the deepest built tier's: {@link
      * #ATTACK_PER_DEEP_TIER} a tier, in place of a better sword than netherite.
      */
-    public static double attackBonus(int tier) {
+    public static double attackBonus(final int tier) {
         return ATTACK_PER_DEEP_TIER * Math.max(0, tier - DungeonTier.values().length);
     }
 
     /** The attack bonus {@code guardian} carries from its tier, or 0. */
-    public static double attackBonus(Mob guardian) {
-        AttributeInstance damage = guardian.getAttribute(Attributes.ATTACK_DAMAGE);
-        AttributeModifier modifier = damage == null ? null : damage.getModifier(DEEP_ATTACK_ID);
+    public static double attackBonus(final Mob guardian) {
+        final AttributeInstance damage = guardian.getAttribute(Attributes.ATTACK_DAMAGE);
+        final AttributeModifier modifier =
+                damage == null ? null : damage.getModifier(DEEP_ATTACK_ID);
         return modifier == null ? 0.0 : modifier.amount();
     }
 
@@ -141,27 +142,30 @@ public enum DungeonGuardian {
      * @return the spawned guardian, or empty if its entity type could not be created
      */
     public Optional<Mob> spawn(
-            ServerLevelAccessor level, BlockPos pos, Rotation rotation, int requestedTier) {
-        Mob mob = type.create(level.getLevel(), EntitySpawnReason.STRUCTURE);
+            final ServerLevelAccessor level,
+            final BlockPos pos,
+            final Rotation rotation,
+            final int requestedTier) {
+        final Mob mob = this.type.create(level.getLevel(), EntitySpawnReason.STRUCTURE);
         if (mob == null) {
             return Optional.empty();
         }
 
-        int tierNumber = Math.max(1, requestedTier);
+        final int tierNumber = Math.max(1, requestedTier);
         // Netherite, tier 5's gear, is vanilla's last material, so a deeper guardian wears it too.
-        DungeonTier gear =
+        final DungeonTier gear =
                 DungeonTier.values()[Math.min(tierNumber, DungeonTier.values().length) - 1];
-        float yaw = rotation.rotate(Direction.NORTH).toYRot();
+        final float yaw = rotation.rotate(Direction.NORTH).toYRot();
         mob.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, yaw, 0.0F);
         mob.setYHeadRot(yaw);
         mob.finalizeSpawn(
                 level, level.getCurrentDifficultyAt(pos), EntitySpawnReason.STRUCTURE, null);
 
-        AttributeInstance maxHealth = mob.getAttribute(Attributes.MAX_HEALTH);
+        final AttributeInstance maxHealth = mob.getAttribute(Attributes.MAX_HEALTH);
         if (maxHealth != null) {
-            maxHealth.setBaseValue(maxHealth(tierNumber));
+            maxHealth.setBaseValue(this.maxHealth(tierNumber));
         }
-        AttributeInstance attack = mob.getAttribute(Attributes.ATTACK_DAMAGE);
+        final AttributeInstance attack = mob.getAttribute(Attributes.ATTACK_DAMAGE);
         if (attack != null && attackBonus(tierNumber) > 0.0) {
             attack.addOrReplacePermanentModifier(
                     new AttributeModifier(
@@ -169,19 +173,19 @@ public enum DungeonGuardian {
                             attackBonus(tierNumber),
                             AttributeModifier.Operation.ADD_VALUE));
         }
-        AttributeInstance resistance = mob.getAttribute(Attributes.KNOCKBACK_RESISTANCE);
+        final AttributeInstance resistance = mob.getAttribute(Attributes.KNOCKBACK_RESISTANCE);
         if (resistance != null) {
-            resistance.setBaseValue(knockbackResistance);
+            resistance.setBaseValue(this.knockbackResistance);
         }
         mob.setHealth(mob.getMaxHealth());
         equip(mob, EquipmentSlot.MAINHAND, gear.sword);
-        if (armored) {
+        if (this.armored) {
             equip(mob, EquipmentSlot.HEAD, gear.helmet);
             equip(mob, EquipmentSlot.CHEST, gear.chestplate);
             equip(mob, EquipmentSlot.LEGS, gear.leggings);
             equip(mob, EquipmentSlot.FEET, gear.boots);
         }
-        mob.setCustomName(Component.literal(displayName));
+        mob.setCustomName(Component.literal(this.displayName));
         // The name stays, so death messages still name the guardian; only the always-visible tag is
         // a switch, because
         // a client renders it from 64 blocks away, through walls, and so gives the boss room away.
@@ -192,8 +196,8 @@ public enum DungeonGuardian {
         mob.addTag(HOME_TAG_PREFIX + pos.asLong());
         mob.addTag(TIER_TAG_PREFIX + tierNumber);
         level.addFreshEntityWithPassengers(mob);
-        DungeonEvents.guardianSpawned(level.getLevel(), mob, boss());
-        if (boss()) {
+        DungeonEvents.guardianSpawned(level.getLevel(), mob, this.boss());
+        if (this.boss()) {
             GuardianBossBar.adopt(level.getLevel(), mob);
         }
         return Optional.of(mob);
@@ -203,7 +207,7 @@ public enum DungeonGuardian {
      * The spawn point of a guardian, or empty for any other mob and for guardians spawned before
      * homes were tagged.
      */
-    public static Optional<BlockPos> home(Mob mob) {
+    public static Optional<BlockPos> home(final Mob mob) {
         if (!mob.entityTags().contains(TAG)) {
             return Optional.empty();
         }
@@ -224,7 +228,7 @@ public enum DungeonGuardian {
      * The tier a guardian spawned at, or 1 for a guardian tagged before tiers were recorded, so its
      * own answers scale with its dungeon.
      */
-    public static int tier(Mob mob) {
+    public static int tier(final Mob mob) {
         if (!mob.entityTags().contains(TAG)) {
             return 1;
         }
@@ -240,7 +244,7 @@ public enum DungeonGuardian {
         return 1;
     }
 
-    private static void equip(Mob mob, EquipmentSlot slot, Item item) {
+    private static void equip(final Mob mob, final EquipmentSlot slot, final Item item) {
         mob.setItemSlot(slot, new ItemStack(item));
         mob.setDropChance(slot, 0.0F);
     }

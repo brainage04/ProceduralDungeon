@@ -38,18 +38,21 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSetting
 
 public class GenerateDungeonCommand {
     public static int execute(
-            CommandSourceStack source, Identifier themeId, int tierNumber, int depth)
+            final CommandSourceStack source,
+            final Identifier themeId,
+            final int tierNumber,
+            final int depth)
             throws CommandSyntaxException {
-        DungeonTheme theme = getTheme(themeId);
+        final DungeonTheme theme = getTheme(themeId);
         if (theme == null) {
             source.sendFailure(Component.literal("Invalid dungeon theme!"));
             return 0;
         }
 
-        DungeonTier tier = getTier(tierNumber);
-        String key = RegistryKeyUtils.getKeyString(theme, tier);
-        BlockPos pos = BlockPos.containing(source.getPosition());
-        ChunkPos chunkPos = ChunkPos.containing(pos);
+        final DungeonTier tier = getTier(tierNumber);
+        final String key = RegistryKeyUtils.getKeyString(theme, tier);
+        final BlockPos pos = BlockPos.containing(source.getPosition());
+        final ChunkPos chunkPos = ChunkPos.containing(pos);
 
         source.sendSuccess(
                 () ->
@@ -60,7 +63,7 @@ public class GenerateDungeonCommand {
 
         // The layout compiles on a worldgen worker, as natural generation does, so the command
         // never stalls the tick.
-        ServerLevel level = source.getLevel();
+        final ServerLevel level = source.getLevel();
         DungeonPlanner.compileOffThread(
                         level.getServer(),
                         generationContext(level, pos),
@@ -88,13 +91,13 @@ public class GenerateDungeonCommand {
     }
 
     private static void schedule(
-            CommandSourceStack source,
-            ServerLevel level,
-            String key,
-            BlockPos pos,
-            ChunkPos chunkPos,
-            StagedDungeonLayout layout) {
-        StagedDungeonGenerationManager.EnqueueResult result =
+            final CommandSourceStack source,
+            final ServerLevel level,
+            final String key,
+            final BlockPos pos,
+            final ChunkPos chunkPos,
+            final StagedDungeonLayout layout) {
+        final StagedDungeonGenerationManager.EnqueueResult result =
                 StagedDungeonGenerationManager.enqueue(
                         level,
                         chunkPos,
@@ -106,7 +109,7 @@ public class GenerateDungeonCommand {
             return;
         }
 
-        DungeonLockPlan lockPlan = layout.lockPlan();
+        final DungeonLockPlan lockPlan = layout.lockPlan();
         source.sendSuccess(
                 () ->
                         Component.literal(
@@ -130,7 +133,11 @@ public class GenerateDungeonCommand {
      * entrance, on the calling thread.
      */
     public static Optional<StagedDungeonLayout> compileLayout(
-            ServerLevel level, DungeonTheme theme, DungeonTier tier, int depth, BlockPos pos) {
+            final ServerLevel level,
+            final DungeonTheme theme,
+            final DungeonTier tier,
+            final int depth,
+            final BlockPos pos) {
         return StagedDungeonLayoutCompiler.compile(
                 generationContext(level, pos),
                 startPool(level, theme, tier),
@@ -143,8 +150,8 @@ public class GenerateDungeonCommand {
     }
 
     private static Holder<StructureTemplatePool> startPool(
-            ServerLevel level, DungeonTheme theme, DungeonTier tier) {
-        ResourceKey<StructureTemplatePool> poolKey =
+            final ServerLevel level, final DungeonTheme theme, final DungeonTier tier) {
+        final ResourceKey<StructureTemplatePool> poolKey =
                 RegistryKeyUtils.create(
                         Registries.TEMPLATE_POOL,
                         "%s/start".formatted(RegistryKeyUtils.getKeyString(theme, tier)));
@@ -154,8 +161,9 @@ public class GenerateDungeonCommand {
     /**
      * The context the command compiles in: the level's seed and the start chunk give the random.
      */
-    private static Structure.GenerationContext generationContext(ServerLevel level, BlockPos pos) {
-        var chunkGenerator = level.getChunkSource().getGenerator();
+    private static Structure.GenerationContext generationContext(
+            final ServerLevel level, final BlockPos pos) {
+        final var chunkGenerator = level.getChunkSource().getGenerator();
         return new Structure.GenerationContext(
                 level.registryAccess(),
                 chunkGenerator,
@@ -171,7 +179,7 @@ public class GenerateDungeonCommand {
                 ignored -> true);
     }
 
-    public static void initialize(CommandDispatcher<CommandSourceStack> dispatcher) {
+    public static void initialize(final CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
                 literal("generatedungeon")
                         .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
@@ -212,8 +220,8 @@ public class GenerateDungeonCommand {
                         .executes(context -> status(context.getSource())));
     }
 
-    private static int status(CommandSourceStack source) {
-        StagedDungeonGenerationManager.Status status =
+    private static int status(final CommandSourceStack source) {
+        final StagedDungeonGenerationManager.Status status =
                 StagedDungeonGenerationManager.status(source.getLevel());
         source.sendSuccess(
                 () ->
@@ -227,7 +235,7 @@ public class GenerateDungeonCommand {
         return status.pendingPieces();
     }
 
-    static DungeonTheme getTheme(Identifier id) {
+    static DungeonTheme getTheme(final Identifier id) {
         for (DungeonTheme theme : DungeonTheme.values()) {
             if (theme.getId().equals(id)
                     || theme.getSerializedName().equals(id.getPath())
@@ -239,7 +247,7 @@ public class GenerateDungeonCommand {
         return null;
     }
 
-    static DungeonTier getTier(int tierNumber) {
+    static DungeonTier getTier(final int tierNumber) {
         for (DungeonTier tier : DungeonTier.values()) {
             if (tier.tier == tierNumber) {
                 return tier;

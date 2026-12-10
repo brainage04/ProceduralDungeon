@@ -49,32 +49,33 @@ public final class DungeonElites {
      * Pays out an elite's extra experience and loot, as vanilla pays a mob's own: only when a
      * player killed it, and only while mob drops are on. Called from the death hook.
      */
-    public static void onDeath(ServerLevel level, Mob mob, DamageSource source) {
-        String tag = DungeonMobEffects.eliteTag(mob);
+    public static void onDeath(final ServerLevel level, final Mob mob, final DamageSource source) {
+        final String tag = DungeonMobEffects.eliteTag(mob);
         if (tag == null
                 || mob.getLastHurtByPlayerMemoryTime() <= 0
                 || !level.getGameRules().get(GameRules.MOB_DROPS)) {
             return;
         }
-        String[] parts = tag.split("\\|");
-        String theme = parts[0];
-        int tier = parts.length > 1 ? parseInt(parts[1], 1) : 1;
-        long spawner = parts.length > 2 ? parseLong(parts[2], Long.MIN_VALUE) : Long.MIN_VALUE;
+        final String[] parts = tag.split("\\|");
+        final String theme = parts[0];
+        final int tier = parts.length > 1 ? parseInt(parts[1], 1) : 1;
+        final long spawner =
+                parts.length > 2 ? parseLong(parts[2], Long.MIN_VALUE) : Long.MIN_VALUE;
         ExperienceOrb.award(
                 level, mob.position(), mob.getExperienceReward(level, source.getEntity()));
         if (!takeLootKill(level.getServer(), level.dimension(), spawner)) {
             return;
         }
-        Identifier id =
+        final Identifier id =
                 Identifier.fromNamespaceAndPath(
                         ProceduralDungeon.MOD_ID,
                         "hallway_loot/%s/tier_%d"
                                 .formatted(
                                         theme, Math.clamp(tier, 1, DungeonTier.values().length)));
-        ResourceKey<LootTable> table =
+        final ResourceKey<LootTable> table =
                 DungeonSwitches.eliteLoot(level, ResourceKey.create(Registries.LOOT_TABLE, id));
-        LootTable loot = level.getServer().reloadableRegistries().getLootTable(table);
-        LootParams params = new LootParams.Builder(level).create(LootContextParamSets.EMPTY);
+        final LootTable loot = level.getServer().reloadableRegistries().getLootTable(table);
+        final LootParams params = new LootParams.Builder(level).create(LootContextParamSets.EMPTY);
         for (int roll = 0; roll < lootRolls(tier); roll++) {
             for (ItemStack stack : loot.getRandomItems(params)) {
                 if (!stack.isEmpty()) {
@@ -89,7 +90,7 @@ public final class DungeonElites {
      * tables of its own, whose table a deeper elite rolls, then one more every two tiers past it,
      * with no top.
      */
-    public static int lootRolls(int tier) {
+    public static int lootRolls(final int tier) {
         return 1 + (Math.max(0, tier - DungeonTier.values().length) + 1) / 2;
     }
 
@@ -106,15 +107,15 @@ public final class DungeonElites {
      * soon as another level starts one and the first no longer exists. Public for the tests.
      */
     public static boolean takeLootKill(
-            MinecraftServer server, ResourceKey<Level> dimension, long spawner) {
+            final MinecraftServer server, final ResourceKey<Level> dimension, final long spawner) {
         if (spawner == Long.MIN_VALUE) {
             return false;
         }
         if (!PAID.containsKey(dimension)) {
             PAID.keySet().removeIf(known -> server.getLevel(known) == null);
         }
-        Map<Long, Integer> paid = PAID.computeIfAbsent(dimension, key -> new HashMap<>());
-        int kills = paid.getOrDefault(spawner, 0);
+        final Map<Long, Integer> paid = PAID.computeIfAbsent(dimension, key -> new HashMap<>());
+        final int kills = paid.getOrDefault(spawner, 0);
         if (kills >= LOOT_KILLS_PER_SPAWNER) {
             return false;
         }
@@ -127,7 +128,7 @@ public final class DungeonElites {
         return PAID.size();
     }
 
-    private static int parseInt(String text, int fallback) {
+    private static int parseInt(final String text, final int fallback) {
         try {
             return Integer.parseInt(text);
         } catch (NumberFormatException ignored) {
@@ -135,7 +136,7 @@ public final class DungeonElites {
         }
     }
 
-    private static long parseLong(String text, long fallback) {
+    private static long parseLong(final String text, final long fallback) {
         try {
             return Long.parseLong(text);
         } catch (NumberFormatException ignored) {

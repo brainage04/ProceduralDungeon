@@ -35,13 +35,13 @@ public final class DungeonLockPlanner {
     private DungeonLockPlanner() {}
 
     public static DungeonLockPlan create(
-            StagedDungeonLayout layout,
-            StructureTemplateManager templateManager,
-            RandomSource random) {
-        List<ChestTarget> chests = findChestTargets(layout, templateManager);
-        Set<Long> usedPositions = new HashSet<>();
-        List<DungeonLockPlan.KeySource> keySources = new ArrayList<>();
-        List<DungeonLockPlan.Door> doors = new ArrayList<>();
+            final StagedDungeonLayout layout,
+            final StructureTemplateManager templateManager,
+            final RandomSource random) {
+        final List<ChestTarget> chests = findChestTargets(layout, templateManager);
+        final Set<Long> usedPositions = new HashSet<>();
+        final List<DungeonLockPlan.KeySource> keySources = new ArrayList<>();
+        final List<DungeonLockPlan.Door> doors = new ArrayList<>();
 
         for (ChestTarget chest : chests) {
             if (BOSS_KEY_VAULT.equals(chest.lootTable())) {
@@ -56,14 +56,14 @@ public final class DungeonLockPlanner {
             }
         }
 
-        List<ChestTarget> lootChests =
+        final List<ChestTarget> lootChests =
                 chests.stream()
                         .filter(
                                 chest ->
                                         HALLWAY_LOOT.equals(chest.lootTable())
                                                 || HALLWAY_END.equals(chest.lootTable()))
                         .toList();
-        List<GuardedDoor> guardedDoors = findGuardedDoors(layout, templateManager);
+        final List<GuardedDoor> guardedDoors = findGuardedDoors(layout, templateManager);
         for (GuardedDoor door : guardedDoors) {
             if (door.key() == DungeonKeyType.BOSS) {
                 doors.add(
@@ -74,7 +74,7 @@ public final class DungeonLockPlanner {
 
             // A miniboss room is only locked when some ordinary loot chest can hold its key;
             // otherwise it opens freely.
-            Optional<ChestTarget> keyChest =
+            final Optional<ChestTarget> keyChest =
                     shuffled(lootChests, random).stream()
                             .filter(chest -> !usedPositions.contains(chest.pos().asLong()))
                             .findFirst();
@@ -83,7 +83,7 @@ public final class DungeonLockPlanner {
                 continue;
             }
 
-            ChestTarget chest = keyChest.get();
+            final ChestTarget chest = keyChest.get();
             usedPositions.add(chest.pos().asLong());
             keySources.add(
                     new DungeonLockPlan.KeySource(
@@ -94,8 +94,9 @@ public final class DungeonLockPlanner {
                             door.pos().asLong(), Optional.of(DungeonKeyType.MINIBOSS)));
         }
 
-        List<Long> lockedChests = planRustedLocks(lootChests, usedPositions, keySources, random);
-        List<DungeonLockPlan.GuardedRoom> rooms =
+        final List<Long> lockedChests =
+                planRustedLocks(lootChests, usedPositions, keySources, random);
+        final List<DungeonLockPlan.GuardedRoom> rooms =
                 guardedDoors.stream()
                         .map(
                                 door ->
@@ -108,11 +109,11 @@ public final class DungeonLockPlanner {
     }
 
     private static List<Long> planRustedLocks(
-            List<ChestTarget> lootChests,
-            Set<Long> usedPositions,
-            List<DungeonLockPlan.KeySource> keySources,
-            RandomSource random) {
-        List<ChestTarget> chests =
+            final List<ChestTarget> lootChests,
+            final Set<Long> usedPositions,
+            final List<DungeonLockPlan.KeySource> keySources,
+            final RandomSource random) {
+        final List<ChestTarget> chests =
                 lootChests.stream()
                         .filter(chest -> !usedPositions.contains(chest.pos().asLong()))
                         .toList();
@@ -120,7 +121,7 @@ public final class DungeonLockPlanner {
             return List.of();
         }
 
-        int lockCount = Math.max(1, Math.min(3, chests.size() / 4));
+        final int lockCount = Math.max(1, Math.min(3, chests.size() / 4));
         List<ChestTarget> lockCandidates =
                 shuffled(
                         chests.stream()
@@ -131,8 +132,8 @@ public final class DungeonLockPlanner {
             lockCandidates = shuffled(chests, random);
         }
 
-        Set<Long> rustedPositions = new HashSet<>();
-        List<Long> lockedChests = new ArrayList<>(lockCount);
+        final Set<Long> rustedPositions = new HashSet<>();
+        final List<Long> lockedChests = new ArrayList<>(lockCount);
         for (ChestTarget chest : lockCandidates) {
             if (lockedChests.size() >= lockCount) {
                 break;
@@ -160,7 +161,8 @@ public final class DungeonLockPlanner {
                             random);
         }
 
-        List<DungeonLockPlan.KeySource> rustedKeySources = new ArrayList<>(lockedChests.size());
+        final List<DungeonLockPlan.KeySource> rustedKeySources =
+                new ArrayList<>(lockedChests.size());
         for (ChestTarget chest : keyCandidates) {
             if (rustedKeySources.size() >= lockedChests.size()) {
                 break;
@@ -182,20 +184,20 @@ public final class DungeonLockPlanner {
     }
 
     private static List<ChestTarget> findChestTargets(
-            StagedDungeonLayout layout, StructureTemplateManager templateManager) {
-        ArrayList<ChestTarget> targets = new ArrayList<>();
+            final StagedDungeonLayout layout, final StructureTemplateManager templateManager) {
+        final ArrayList<ChestTarget> targets = new ArrayList<>();
         for (StagedDungeonPieceSpec piece : layout.pieces()) {
             if (!(piece.element() instanceof VariantSinglePoolElement variantElement)) {
                 continue;
             }
 
-            StructureTemplate template =
+            final StructureTemplate template =
                     templateManager.getOrCreate(variantElement.templateLocation());
-            StructurePlaceSettings settings = placeSettings(piece);
+            final StructurePlaceSettings settings = placeSettings(piece);
             for (Block block : CONTAINER_BLOCKS) {
                 for (StructureTemplate.StructureBlockInfo info :
                         template.filterBlocks(piece.position(), settings, block)) {
-                    Identifier lootTable = lootTable(info);
+                    final Identifier lootTable = lootTable(info);
                     if (lootTable == null
                             || (!HALLWAY_LOOT.equals(lootTable)
                                     && !HALLWAY_END.equals(lootTable)
@@ -215,23 +217,23 @@ public final class DungeonLockPlanner {
     }
 
     private static List<GuardedDoor> findGuardedDoors(
-            StagedDungeonLayout layout, StructureTemplateManager templateManager) {
-        ArrayList<GuardedDoor> doors = new ArrayList<>();
+            final StagedDungeonLayout layout, final StructureTemplateManager templateManager) {
+        final ArrayList<GuardedDoor> doors = new ArrayList<>();
         for (StagedDungeonPieceSpec piece : layout.pieces()) {
             if (!(piece.element() instanceof VariantSinglePoolElement variantElement)) {
                 continue;
             }
 
-            Optional<DungeonKeyType> key =
+            final Optional<DungeonKeyType> key =
                     DungeonProgressionRooms.guardedRoomKey(variantElement.templateLocation());
             if (key.isEmpty()) {
                 continue;
             }
 
-            StructureTemplate template =
+            final StructureTemplate template =
                     templateManager.getOrCreate(variantElement.templateLocation());
-            StructurePlaceSettings settings = placeSettings(piece);
-            List<Long> rewardChests = new ArrayList<>();
+            final StructurePlaceSettings settings = placeSettings(piece);
+            final List<Long> rewardChests = new ArrayList<>();
             for (Block block : CONTAINER_BLOCKS) {
                 for (StructureTemplate.StructureBlockInfo info :
                         template.filterBlocks(piece.position(), settings, block)) {
@@ -250,26 +252,27 @@ public final class DungeonLockPlanner {
         return doors;
     }
 
-    private static StructurePlaceSettings placeSettings(StagedDungeonPieceSpec piece) {
+    private static StructurePlaceSettings placeSettings(final StagedDungeonPieceSpec piece) {
         return new StructurePlaceSettings()
                 .setRotation(piece.rotation())
                 .setRotationPivot(BlockPos.ZERO)
                 .setBoundingBox(piece.boundingBox());
     }
 
-    private static Identifier lootTable(StructureTemplate.StructureBlockInfo info) {
+    private static Identifier lootTable(final StructureTemplate.StructureBlockInfo info) {
         if (info.nbt() == null) {
             return null;
         }
         return info.nbt().getString("LootTable").map(Identifier::parse).orElse(null);
     }
 
-    private static String themeName(Identifier variant) {
+    private static String themeName(final Identifier variant) {
         return DungeonTheme.variantTheme(variant);
     }
 
-    private static Identifier keySourceLootTable(ChestTarget chest, DungeonKeyType key) {
-        String keySource =
+    private static Identifier keySourceLootTable(
+            final ChestTarget chest, final DungeonKeyType key) {
+        final String keySource =
                 switch (key) {
                     case RUSTED -> "key_source";
                     case MINIBOSS -> "miniboss_key_source";
@@ -286,8 +289,8 @@ public final class DungeonLockPlanner {
                                 chest.tier()));
     }
 
-    private static <T> List<T> shuffled(List<T> input, RandomSource random) {
-        ArrayList<T> output = new ArrayList<>(input);
+    private static <T> List<T> shuffled(final List<T> input, final RandomSource random) {
+        final ArrayList<T> output = new ArrayList<>(input);
         Util.shuffle(output, random);
         return output;
     }

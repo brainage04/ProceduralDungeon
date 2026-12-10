@@ -68,7 +68,8 @@ public final class DungeonLockManager {
      * A use whose hand the caller does not track: it counts as the main-hand use of a click, which
      * is the use that announces a refusal.
      */
-    public static InteractionResult useBlock(Player player, ServerLevel level, BlockPos pos) {
+    public static InteractionResult useBlock(
+            final Player player, final ServerLevel level, final BlockPos pos) {
         return useBlock(player, level, pos, InteractionHand.MAIN_HAND);
     }
 
@@ -78,15 +79,18 @@ public final class DungeonLockManager {
      * two uses of one click apart: {@link LockRefusals} announces only the first.
      */
     public static InteractionResult useBlock(
-            Player player, ServerLevel level, BlockPos pos, InteractionHand hand) {
-        DungeonLockSaveData data = existingData(level);
+            final Player player,
+            final ServerLevel level,
+            final BlockPos pos,
+            final InteractionHand hand) {
+        final DungeonLockSaveData data = existingData(level);
         if (data == null) {
             return InteractionResult.PASS;
         }
-        BlockPos connected = connectedPos(level, pos);
+        final BlockPos connected = connectedPos(level, pos);
         // A chest placed beside a locked chest joins it; opening the new half would open the locked
         // one too.
-        BlockPos lockPos =
+        final BlockPos lockPos =
                 connected != null
                                 && data.isLockedBlock(connected.asLong())
                                 && !data.isLockedBlock(pos.asLong())
@@ -118,15 +122,15 @@ public final class DungeonLockManager {
             refusal(player, lockPos, "The room's guardian still holds this chest shut.", hand);
             return InteractionResult.FAIL;
         }
-        Optional<DungeonKeyType> requiredKey = data.requiredKey(lockPos.asLong());
+        final Optional<DungeonKeyType> requiredKey = data.requiredKey(lockPos.asLong());
         if (requiredKey.isEmpty()) {
             return InteractionResult.PASS;
         }
 
-        DungeonKeyType key = requiredKey.get();
-        boolean door = data.isLockedDoor(lockPos.asLong());
+        final DungeonKeyType key = requiredKey.get();
+        final boolean door = data.isLockedDoor(lockPos.asLong());
         // A boss door with a key record opens only for the key carrying the record's current id.
-        Optional<DungeonLockSaveData.BossKey> bossKey =
+        final Optional<DungeonLockSaveData.BossKey> bossKey =
                 door && key == DungeonKeyType.BOSS
                         ? data.bossKey(lowerDoorHalf(level, lockPos).asLong())
                         : Optional.empty();
@@ -149,8 +153,9 @@ public final class DungeonLockManager {
         return InteractionResult.PASS;
     }
 
-    public static boolean canBreak(Player player, ServerLevel level, BlockPos pos) {
-        DungeonLockSaveData data = existingData(level);
+    public static boolean canBreak(
+            final Player player, final ServerLevel level, final BlockPos pos) {
+        final DungeonLockSaveData data = existingData(level);
         if (data == null) {
             return true;
         }
@@ -162,7 +167,7 @@ public final class DungeonLockManager {
             refusal(player, pos, "The room's guardian still holds this chest shut.", null);
             return false;
         }
-        Optional<DungeonKeyType> requiredKey = data.requiredKey(pos.asLong());
+        final Optional<DungeonKeyType> requiredKey = data.requiredKey(pos.asLong());
         if (requiredKey.isPresent()) {
             refusal(
                     player,
@@ -183,8 +188,9 @@ public final class DungeonLockManager {
      * Whether something outside a protected room may not change the block at {@code pos} (pistons,
      * fluids): true when {@code pos} lies in a protected room that does not also hold {@code from}.
      */
-    public static boolean isProtectedFrom(ServerLevel level, BlockPos pos, BlockPos from) {
-        DungeonLockSaveData data = existingData(level);
+    public static boolean isProtectedFrom(
+            final ServerLevel level, final BlockPos pos, final BlockPos from) {
+        final DungeonLockSaveData data = existingData(level);
         return data != null && data.hasRooms() && data.isProtectedFrom(pos, from);
     }
 
@@ -192,15 +198,15 @@ public final class DungeonLockManager {
      * Whether a hopper may not pull from the container at {@code pos}: a locked, puzzle or
      * encounter chest, or a chest joined to one.
      */
-    public static boolean isExtractionLocked(ServerLevel level, BlockPos pos) {
-        DungeonLockSaveData data = existingData(level);
+    public static boolean isExtractionLocked(final ServerLevel level, final BlockPos pos) {
+        final DungeonLockSaveData data = existingData(level);
         if (data == null) {
             return false;
         }
         if (data.isLockedBlock(pos.asLong())) {
             return true;
         }
-        BlockPos connected = connectedPos(level, pos);
+        final BlockPos connected = connectedPos(level, pos);
         return connected != null && data.isLockedBlock(connected.asLong());
     }
 
@@ -210,19 +216,19 @@ public final class DungeonLockManager {
      * are left for their own placement rather than loading those chunks here.
      */
     public static void applyPlanForPiece(
-            ServerLevel level, DungeonLockPlan plan, BoundingBox pieceBox) {
+            final ServerLevel level, final DungeonLockPlan plan, final BoundingBox pieceBox) {
         if (plan.isEmpty()) {
             return;
         }
 
-        DungeonLockSaveData data = data(level);
+        final DungeonLockSaveData data = data(level);
         plan.forEachInChunks(
                 pieceBox,
                 entry -> {
                     PLAN_ENTRIES_VISITED.incrementAndGet();
                     switch (entry) {
                         case DungeonLockPlan.LockedChest chest -> {
-                            BlockPos pos = BlockPos.of(chest.pos());
+                            final BlockPos pos = BlockPos.of(chest.pos());
                             if (pieceBox.isInside(pos) && level.isLoaded(pos)) {
                                 addLockedChest(level, data, pos);
                             }
@@ -239,31 +245,31 @@ public final class DungeonLockManager {
     }
 
     private static void applyKeySource(
-            ServerLevel level,
-            DungeonLockSaveData data,
-            DungeonLockPlan plan,
-            DungeonLockPlan.KeySource keySource,
-            BoundingBox pieceBox) {
-        BlockPos pos = BlockPos.of(keySource.pos());
+            final ServerLevel level,
+            final DungeonLockSaveData data,
+            final DungeonLockPlan plan,
+            final DungeonLockPlan.KeySource keySource,
+            final BoundingBox pieceBox) {
+        final BlockPos pos = BlockPos.of(keySource.pos());
         if (!pieceBox.isInside(pos)
                 || !level.isLoaded(pos)
                 || !(level.getBlockEntity(pos) instanceof RandomizableContainer container)) {
             return;
         }
         data.addKeySourceChest(keySource.pos());
-        ResourceKey<LootTable> lootTable =
+        final ResourceKey<LootTable> lootTable =
                 ResourceKey.create(Registries.LOOT_TABLE, keySource.lootTable());
         container.setLootTable(lootTable, level.getSeed() ^ pos.asLong() ^ 0x5EED5EEDL);
         ((BlockEntity) container).setChanged();
-        Optional<Long> bossDoor = plan.bossDoor();
+        final Optional<Long> bossDoor = plan.bossDoor();
         if (DungeonLockPlan.isBossKeyVault(keySource) && bossDoor.isPresent()) {
             // Roll the vault now, so its Boss Key exists from the start and can carry the door's
             // key id.
             container.unpackLootTable(null);
-            UUID id = data.issueBossKey(bossDoor.get(), keySource.pos());
+            final UUID id = data.issueBossKey(bossDoor.get(), keySource.pos());
             boolean bound = false;
             for (int slot = 0; slot < container.getContainerSize(); slot++) {
-                ItemStack stack = container.getItem(slot);
+                final ItemStack stack = container.getItem(slot);
                 if (DungeonKeyType.BOSS.matches(stack)) {
                     if (bound) {
                         container.setItem(slot, ItemStack.EMPTY);
@@ -284,12 +290,12 @@ public final class DungeonLockManager {
     }
 
     private static void applyDoor(
-            ServerLevel level,
-            DungeonLockSaveData data,
-            DungeonLockPlan plan,
-            DungeonLockPlan.Door door,
-            BoundingBox pieceBox) {
-        BlockPos lower = BlockPos.of(door.pos());
+            final ServerLevel level,
+            final DungeonLockSaveData data,
+            final DungeonLockPlan plan,
+            final DungeonLockPlan.Door door,
+            final BoundingBox pieceBox) {
+        final BlockPos lower = BlockPos.of(door.pos());
         if (!pieceBox.isInside(lower)
                 || !level.isLoaded(lower)
                 || !(level.getBlockState(lower).getBlock() instanceof DoorBlock)) {
@@ -311,19 +317,19 @@ public final class DungeonLockManager {
     }
 
     private static void applyRoom(
-            ServerLevel level,
-            DungeonLockSaveData data,
-            DungeonLockPlan.GuardedRoom room,
-            BoundingBox pieceBox) {
+            final ServerLevel level,
+            final DungeonLockSaveData data,
+            final DungeonLockPlan.GuardedRoom room,
+            final BoundingBox pieceBox) {
         if (!room.box().intersects(pieceBox) || data.isRoomCompleted(room.box())) {
             return;
         }
         data.addGuardedRoom(room.box(), room.door(), room.rewardChests());
         for (long chest : room.rewardChests()) {
-            BlockPos pos = BlockPos.of(chest);
+            final BlockPos pos = BlockPos.of(chest);
             if (pieceBox.isInside(pos) && level.isLoaded(pos)) {
                 data.addEncounterChest(chest);
-                BlockPos connected = connectedPos(level, pos);
+                final BlockPos connected = connectedPos(level, pos);
                 if (connected != null) {
                     data.addEncounterChest(connected.asLong());
                 }
@@ -343,8 +349,8 @@ public final class DungeonLockManager {
      * Holds a puzzle room's reward chest shut until {@link DungeonPuzzleRooms#isSolved} reports its
      * mechanism solved.
      */
-    public static void lockPuzzleChest(ServerLevel level, BlockPos pos) {
-        DungeonLockSaveData data = data(level);
+    public static void lockPuzzleChest(final ServerLevel level, final BlockPos pos) {
+        final DungeonLockSaveData data = data(level);
         data.addPuzzleChest(pos.asLong());
         flushToLedger(level, data);
     }
@@ -355,12 +361,12 @@ public final class DungeonLockManager {
      * theme and the submit button at {@code submit} ({@code null} when the room has none).
      */
     public static void protectPuzzleRoom(
-            ServerLevel level,
-            BoundingBox box,
-            BlockPos chest,
-            int tier,
-            String theme,
-            BlockPos submit) {
+            final ServerLevel level,
+            final BoundingBox box,
+            final BlockPos chest,
+            final int tier,
+            final String theme,
+            final BlockPos submit) {
         data(level)
                 .addPuzzleRoom(
                         box,
@@ -371,20 +377,21 @@ public final class DungeonLockManager {
     }
 
     /** The game tick of the room's last wrong-answer wave at {@code chest}, or 0 for none. */
-    public static long wrongAnswerWaveTime(ServerLevel level, BlockPos chest) {
-        DungeonLockSaveData data = existingData(level);
+    public static long wrongAnswerWaveTime(final ServerLevel level, final BlockPos chest) {
+        final DungeonLockSaveData data = existingData(level);
         return data == null ? 0L : data.waveTime(chest.asLong());
     }
 
     /** Records that the room at {@code chest} sent a wrong-answer wave at {@code time}. */
-    public static void recordWrongAnswerWave(ServerLevel level, BlockPos chest, long time) {
+    public static void recordWrongAnswerWave(
+            final ServerLevel level, final BlockPos chest, final long time) {
         // The cooldown lives only in the level's save data, not in a chunk ledger entry.
         data(level).recordWave(chest.asLong(), time);
     }
 
     /** Forgets the room's wrong-answer cooldown, e.g. once its chest is open. */
-    public static void clearWrongAnswerWave(ServerLevel level, BlockPos chest) {
-        DungeonLockSaveData data = existingData(level);
+    public static void clearWrongAnswerWave(final ServerLevel level, final BlockPos chest) {
+        final DungeonLockSaveData data = existingData(level);
         if (data != null) {
             data.clearWave(chest.asLong());
         }
@@ -395,7 +402,8 @@ public final class DungeonLockManager {
      * it has one standing and no right answer has been submitted. A room whose button is gone (one
      * built without it, or removed) opens on its mechanism alone.
      */
-    static boolean awaitsSubmission(ServerLevel level, DungeonLockSaveData data, BlockPos chest) {
+    static boolean awaitsSubmission(
+            final ServerLevel level, final DungeonLockSaveData data, final BlockPos chest) {
         return data.awaitsSubmission(chest.asLong())
                 && data.submitFor(chest.asLong())
                         .filter(
@@ -410,14 +418,14 @@ public final class DungeonLockManager {
      * opened. The button goes (a right answer has nothing left to charge) and the room forgets its
      * wrong-answer cooldown, and the fanfare plays to everyone who can hear the room.
      */
-    public static void acceptSubmission(ServerLevel level, BlockPos chest) {
-        DungeonLockSaveData data = existingData(level);
+    public static void acceptSubmission(final ServerLevel level, final BlockPos chest) {
+        final DungeonLockSaveData data = existingData(level);
         if (data == null
                 || !data.isPuzzleLocked(chest.asLong())
                 || data.isSubmitted(chest.asLong())) {
             return;
         }
-        Optional<BoundingBox> room = data.puzzleRoomBox(chest.asLong());
+        final Optional<BoundingBox> room = data.puzzleRoomBox(chest.asLong());
         data.markSubmitted(chest.asLong());
         data.clearWave(chest.asLong());
         removeSubmitControl(level, data, chest);
@@ -426,7 +434,7 @@ public final class DungeonLockManager {
 
     /** Removes the room's submit button: a solved room has no wrong answer left to charge for. */
     private static void removeSubmitControl(
-            ServerLevel level, DungeonLockSaveData data, BlockPos chest) {
+            final ServerLevel level, final DungeonLockSaveData data, final BlockPos chest) {
         data.submitFor(chest.asLong())
                 .map(BlockPos::of)
                 .filter(pos -> level.getBlockState(pos).is(DungeonPuzzleRooms.SUBMIT_BUTTON))
@@ -437,8 +445,8 @@ public final class DungeonLockManager {
      * A guardian left the world for good (killed, or discarded such as on Peaceful): its room's
      * reward chests open.
      */
-    public static void onGuardianRemoved(ServerLevel level, Mob guardian) {
-        DungeonLockSaveData data = existingData(level);
+    public static void onGuardianRemoved(final ServerLevel level, final Mob guardian) {
+        final DungeonLockSaveData data = existingData(level);
         if (data != null) {
             data.endEncounter(DungeonGuardian.home(guardian).orElse(guardian.blockPosition()));
             flushToLedger(level, data);
@@ -449,16 +457,16 @@ public final class DungeonLockManager {
      * Drops every lock record inside {@code box}: locks, key sources, puzzle and encounter chests,
      * protected rooms and boss-key records.
      */
-    public static void forget(ServerLevel level, BoundingBox box) {
-        DungeonLockSaveData data = existingData(level);
+    public static void forget(final ServerLevel level, final BoundingBox box) {
+        final DungeonLockSaveData data = existingData(level);
         if (data != null) {
             data.forget(box);
             flushToLedger(level, data);
         }
     }
 
-    public static boolean isPuzzleLocked(ServerLevel level, BlockPos pos) {
-        DungeonLockSaveData data = existingData(level);
+    public static boolean isPuzzleLocked(final ServerLevel level, final BlockPos pos) {
+        final DungeonLockSaveData data = existingData(level);
         return data != null && data.isPuzzleLocked(pos.asLong());
     }
 
@@ -467,23 +475,23 @@ public final class DungeonLockManager {
      * encounter chest (or the other half of its double chest), or anything inside a room that is
      * still sealed.
      */
-    public static boolean isProtectedContainer(ServerLevel level, BlockPos pos) {
-        DungeonLockSaveData data = existingData(level);
+    public static boolean isProtectedContainer(final ServerLevel level, final BlockPos pos) {
+        final DungeonLockSaveData data = existingData(level);
         if (data == null) {
             return false;
         }
         if (data.isLockedBlock(pos.asLong()) || data.isKeySource(pos.asLong())) {
             return true;
         }
-        BlockPos connected = connectedPos(level, pos);
+        final BlockPos connected = connectedPos(level, pos);
         if (connected != null && data.isLockedBlock(connected.asLong())) {
             return true;
         }
         return data.hasRooms() && data.isProtectedFrom(pos, null);
     }
 
-    public static boolean isEncounterLocked(ServerLevel level, BlockPos pos) {
-        DungeonLockSaveData data = existingData(level);
+    public static boolean isEncounterLocked(final ServerLevel level, final BlockPos pos) {
+        final DungeonLockSaveData data = existingData(level);
         return data != null && data.isEncounterLocked(pos.asLong());
     }
 
@@ -491,24 +499,24 @@ public final class DungeonLockManager {
      * Whether {@code pos} lies inside a room that is still protected (a puzzle room whose chest is
      * shut, a guarded room): the fire of a blaze must not burn what stands there.
      */
-    public static boolean isInProtectedRoom(ServerLevel level, BlockPos pos) {
-        DungeonLockSaveData data = existingData(level);
+    public static boolean isInProtectedRoom(final ServerLevel level, final BlockPos pos) {
+        final DungeonLockSaveData data = existingData(level);
         return data != null && data.hasRooms() && data.isProtectedFrom(pos, null);
     }
 
     /** The box of the guarded room holding {@code pos} while its guardian lives, or empty. */
-    public static Optional<BoundingBox> roomBoxAt(ServerLevel level, BlockPos pos) {
-        DungeonLockSaveData data = existingData(level);
+    public static Optional<BoundingBox> roomBoxAt(final ServerLevel level, final BlockPos pos) {
+        final DungeonLockSaveData data = existingData(level);
         return data == null ? Optional.empty() : data.roomBoxAt(pos);
     }
 
-    public static boolean isDoorLocked(ServerLevel level, BlockPos pos) {
-        DungeonLockSaveData data = existingData(level);
+    public static boolean isDoorLocked(final ServerLevel level, final BlockPos pos) {
+        final DungeonLockSaveData data = existingData(level);
         return data != null && data.isLockedDoor(pos.asLong());
     }
 
-    public static boolean isExplosionProtected(ServerLevel level, BlockPos pos) {
-        DungeonLockSaveData data = existingData(level);
+    public static boolean isExplosionProtected(final ServerLevel level, final BlockPos pos) {
+        final DungeonLockSaveData data = existingData(level);
         if (data == null) {
             return false;
         }
@@ -532,12 +540,12 @@ public final class DungeonLockManager {
      * positions in the same server-thread step as the change; {@link #forget} may load the chunks
      * of a box it clears.
      */
-    private static void flushToLedger(ServerLevel level, DungeonLockSaveData data) {
-        LongSet changed = data.drainChangedPositions();
+    private static void flushToLedger(final ServerLevel level, final DungeonLockSaveData data) {
+        final LongSet changed = data.drainChangedPositions();
         for (long pos : changed) {
-            BlockPos block = BlockPos.of(pos);
-            LevelChunk chunk = level.getChunk(block.getX() >> 4, block.getZ() >> 4);
-            CompoundTag entry = data.ledgerEntry(pos);
+            final BlockPos block = BlockPos.of(pos);
+            final LevelChunk chunk = level.getChunk(block.getX() >> 4, block.getZ() >> 4);
+            final CompoundTag entry = data.ledgerEntry(pos);
             if (entry == null) {
                 DungeonChunkLedger.removeLockEntry(chunk, pos);
             } else {
@@ -556,20 +564,20 @@ public final class DungeonLockManager {
      * locked again. A chunk whose ledger is not marked as holding its locks gets its entries copied
      * in from the index.
      */
-    public static void onChunkLoad(ServerLevel level, LevelChunk chunk) {
-        Map<Long, CompoundTag> entries = DungeonChunkLedger.lockEntries(chunk);
-        long chunkKey = chunk.getPos().pack();
-        DungeonLockSaveData data = existingData(level);
+    public static void onChunkLoad(final ServerLevel level, final LevelChunk chunk) {
+        final Map<Long, CompoundTag> entries = DungeonChunkLedger.lockEntries(chunk);
+        final long chunkKey = chunk.getPos().pack();
+        final DungeonLockSaveData data = existingData(level);
         if (entries.containsKey(LEDGER_MANAGED)) {
             if (data == null && entries.size() == 1) {
                 return;
             }
-            Map<Long, CompoundTag> positions = new HashMap<>(entries);
+            final Map<Long, CompoundTag> positions = new HashMap<>(entries);
             positions.remove(LEDGER_MANAGED);
             (data == null ? data(level) : data).replaceChunk(chunkKey, positions);
         } else if (data != null && data.hasPositionsIn(chunkKey)) {
             for (long pos : data.positionsIn(chunkKey)) {
-                CompoundTag entry = data.ledgerEntry(pos);
+                final CompoundTag entry = data.ledgerEntry(pos);
                 if (entry != null) {
                     DungeonChunkLedger.putLockEntry(chunk, pos, entry);
                 }
@@ -579,7 +587,7 @@ public final class DungeonLockManager {
     }
 
     /** The level's lock data for writing; created on first use. */
-    static DungeonLockSaveData data(ServerLevel level) {
+    static DungeonLockSaveData data(final ServerLevel level) {
         return level.getDataStorage().computeIfAbsent(DungeonLockSaveData.TYPE);
     }
 
@@ -587,20 +595,22 @@ public final class DungeonLockManager {
      * The level's lock data, or {@code null} when no dungeon ever locked anything there; read paths
      * never create it.
      */
-    static DungeonLockSaveData existingData(ServerLevel level) {
+    static DungeonLockSaveData existingData(final ServerLevel level) {
         return level.getDataStorage().get(DungeonLockSaveData.TYPE);
     }
 
-    private static void addLockedChest(ServerLevel level, DungeonLockSaveData data, BlockPos pos) {
+    private static void addLockedChest(
+            final ServerLevel level, final DungeonLockSaveData data, final BlockPos pos) {
         data.addLockedChest(pos.asLong());
-        BlockPos connectedPos = connectedPos(level, pos);
+        final BlockPos connectedPos = connectedPos(level, pos);
         if (connectedPos != null) {
             data.addLockedChest(connectedPos.asLong());
         }
     }
 
-    private static void unlock(ServerLevel level, DungeonLockSaveData data, BlockPos pos) {
-        BlockPos connectedPos = connectedPos(level, pos);
+    private static void unlock(
+            final ServerLevel level, final DungeonLockSaveData data, final BlockPos pos) {
+        final BlockPos connectedPos = connectedPos(level, pos);
         data.unlock(pos.asLong());
         if (connectedPos != null) {
             data.unlock(connectedPos.asLong());
@@ -608,8 +618,8 @@ public final class DungeonLockManager {
     }
 
     /** The other block of a double chest or of a door, or {@code null} for single blocks. */
-    private static BlockPos connectedPos(ServerLevel level, BlockPos pos) {
-        BlockState state = level.getBlockState(pos);
+    private static BlockPos connectedPos(final ServerLevel level, final BlockPos pos) {
+        final BlockState state = level.getBlockState(pos);
         if (state.getBlock() instanceof DoorBlock) {
             return state.getValue(DoorBlock.HALF) == DoubleBlockHalf.LOWER
                     ? pos.above()
@@ -624,29 +634,29 @@ public final class DungeonLockManager {
         return ChestBlock.getConnectedBlockPos(pos, state);
     }
 
-    private static BlockPos lowerDoorHalf(ServerLevel level, BlockPos pos) {
-        BlockState state = level.getBlockState(pos);
+    private static BlockPos lowerDoorHalf(final ServerLevel level, final BlockPos pos) {
+        final BlockState state = level.getBlockState(pos);
         return state.getBlock() instanceof DoorBlock
                         && state.getValue(DoorBlock.HALF) == DoubleBlockHalf.UPPER
                 ? pos.below()
                 : pos;
     }
 
-    private static void openDoor(ServerLevel level, BlockPos pos) {
-        BlockState state = level.getBlockState(pos);
+    private static void openDoor(final ServerLevel level, final BlockPos pos) {
+        final BlockState state = level.getBlockState(pos);
         if (state.getBlock() instanceof DoorBlock door) {
             door.setOpen(null, level, state, pos, true);
         }
     }
 
-    private static boolean consumeKey(Player player, DungeonKeyType type) {
+    private static boolean consumeKey(final Player player, final DungeonKeyType type) {
         return consumeFirst(player, type::matches);
     }
 
     /**
      * Uses up the Boss Key carrying {@code id}; an empty id (vault not placed yet) matches no key.
      */
-    private static boolean consumeBoundKey(Player player, Optional<UUID> id) {
+    private static boolean consumeBoundKey(final Player player, final Optional<UUID> id) {
         return id.isPresent()
                 && consumeFirst(
                         player,
@@ -655,10 +665,10 @@ public final class DungeonLockManager {
                                         && DungeonKeyType.keyId(stack).equals(id));
     }
 
-    private static boolean consumeFirst(Player player, Predicate<ItemStack> key) {
-        Inventory inventory = player.getInventory();
+    private static boolean consumeFirst(final Player player, final Predicate<ItemStack> key) {
+        final Inventory inventory = player.getInventory();
         for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
-            ItemStack stack = inventory.getItem(slot);
+            final ItemStack stack = inventory.getItem(slot);
             if (!key.test(stack)) {
                 continue;
             }
@@ -672,7 +682,7 @@ public final class DungeonLockManager {
         return false;
     }
 
-    static void displayMessage(Player player, String message) {
+    static void displayMessage(final Player player, final String message) {
         if (player instanceof ServerPlayer serverPlayer) {
             serverPlayer.sendSystemMessage(Component.literal(message));
         }
@@ -685,7 +695,10 @@ public final class DungeonLockManager {
      * hand of its own, such as a break attempt.
      */
     private static void refusal(
-            Player player, BlockPos pos, String message, @Nullable InteractionHand hand) {
+            final Player player,
+            final BlockPos pos,
+            final String message,
+            @Nullable final InteractionHand hand) {
         if (LockRefusals.announces(player, pos, hand)) {
             displayMessage(player, message);
         }

@@ -90,16 +90,16 @@ public final class DrownedDepthsGameTests {
      * template's water cells holds that same water state, and none of its template's air cells
      * holds water. Read in the tick it is placed, before any water flows.
      */
-    public static void sluiceRoomKeepsItsOwnWater(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        ResourceKey<StructureTemplatePool> poolKey =
+    public static void sluiceRoomKeepsItsOwnWater(final GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final ResourceKey<StructureTemplatePool> poolKey =
                 RegistryKeyUtils.create(
                         Registries.TEMPLATE_POOL,
                         RegistryKeyUtils.getKeyString(
                                         DungeonTheme.DROWNED_DEPTHS, DungeonTier.TIER_1)
                                 + "/hallway/room");
-        Identifier sluice = DungeonPuzzleRooms.Puzzle.SLUICE.template();
-        StructurePoolElement element =
+        final Identifier sluice = DungeonPuzzleRooms.Puzzle.SLUICE.template();
+        final StructurePoolElement element =
                 level
                         .registryAccess()
                         .lookupOrThrow(Registries.TEMPLATE_POOL)
@@ -117,16 +117,16 @@ public final class DrownedDepthsGameTests {
                                         new AssertionError(
                                                 "The drowned_depths room pool must offer the"
                                                         + " sluice room"));
-        StagedDungeonPieceSpec piece = PlacedFloors.placePiece(level, element);
-        StructurePlaceSettings settings =
+        final StagedDungeonPieceSpec piece = PlacedFloors.placePiece(level, element);
+        final StructurePlaceSettings settings =
                 new StructurePlaceSettings().setRotation(piece.rotation());
-        StructureTemplate template = level.getStructureTemplateManager().getOrCreate(sluice);
-        List<String> changed = new ArrayList<>();
+        final StructureTemplate template = level.getStructureTemplateManager().getOrCreate(sluice);
+        final List<String> changed = new ArrayList<>();
         int water = 0;
         for (StructureTemplate.StructureBlockInfo cell :
                 template.filterBlocks(piece.position(), settings, Blocks.WATER)) {
             water++;
-            BlockState placed = level.getBlockState(cell.pos());
+            final BlockState placed = level.getBlockState(cell.pos());
             if (!placed.equals(cell.state())) {
                 changed.add(cell.pos() + " " + cell.state() + " became " + placed);
             }
@@ -157,15 +157,15 @@ public final class DrownedDepthsGameTests {
      * flooded theme fills with water, so the theme's lava rule must not turn their lava into magma.
      * A cell of a dry room is not counted: nothing is placed over it.
      */
-    public static void forgeFloorDoesNotDragASwimmerDown(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        List<String> faults = new ArrayList<>();
+    public static void forgeFloorDoesNotDragASwimmerDown(final GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final List<String> faults = new ArrayList<>();
         int forges = 0;
         for (DungeonTier tier : DungeonTier.values()) {
-            StagedDungeonLayout floor =
+            final StagedDungeonLayout floor =
                     PlacedFloors.placeFloor(level, DungeonTheme.DROWNED_DEPTHS, tier);
             for (StagedDungeonPieceSpec piece : floor.pieces()) {
-                BoundingBox box = piece.boundingBox();
+                final BoundingBox box = piece.boundingBox();
                 for (BlockPos pos :
                         BlockPos.betweenClosed(
                                 box.minX(),
@@ -177,7 +177,7 @@ public final class DrownedDepthsGameTests {
                     if (!level.getFluidState(pos).is(FluidTags.WATER)) {
                         continue;
                     }
-                    BlockState below = level.getBlockState(pos.below());
+                    final BlockState below = level.getBlockState(pos.below());
                     if (below.is(BlockTags.ENABLES_BUBBLE_COLUMN_DRAG_DOWN)
                             || below.is(BlockTags.ENABLES_BUBBLE_COLUMN_PUSH_UP)) {
                         faults.add(
@@ -203,8 +203,8 @@ public final class DrownedDepthsGameTests {
      * The theme is flooded and hidden: {@code themes()}, which Dungeon Crawl rotates through,
      * leaves it out, while a request that names it compiles a layout at every tier.
      */
-    public static void hiddenButPlansEveryTier(GameTestHelper helper) {
-        DungeonTheme theme =
+    public static void hiddenButPlansEveryTier(final GameTestHelper helper) {
+        final DungeonTheme theme =
                 DungeonTheme.find("drowned_depths")
                         .orElseThrow(() -> helper.assertionException("drowned_depths is missing"));
         helper.assertTrue(
@@ -215,7 +215,7 @@ public final class DrownedDepthsGameTests {
         helper.assertTrue(
                 ProceduralDungeonApi.themes().size() == DungeonTheme.values().length - 1,
                 "themes() must list every other theme");
-        ServerLevel level = helper.getLevel();
+        final ServerLevel level = helper.getLevel();
         for (int tier = ProceduralDungeonApi.MIN_TIER;
                 tier <= ProceduralDungeonApi.MAX_BUILT_TIER;
                 tier++) {
@@ -244,16 +244,16 @@ public final class DrownedDepthsGameTests {
      * #minecraft:washed_away_by_fluids}, VanillaBlockTagsProvider.java:1529 in 26.3), and a note
      * block plays only under air (NoteBlock.java:95).
      */
-    public static void floorIsReachableAndBreathable(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        StagedDungeonLayout floor =
+    public static void floorIsReachableAndBreathable(final GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final StagedDungeonLayout floor =
                 PlacedFloors.placeFloor(level, DungeonTheme.DROWNED_DEPTHS, DungeonTier.TIER_2);
         PlacedFloors.forceChunks(level, floor, true);
         helper.runAfterDelay(
                 SETTLE_TICKS,
                 () -> {
-                    Set<BlockPos> open = new HashSet<>();
-                    Set<BlockPos> air = new HashSet<>();
+                    final Set<BlockPos> open = new HashSet<>();
+                    final Set<BlockPos> air = new HashSet<>();
                     int water = 0;
                     StagedDungeonPieceSpec start = null;
                     for (StagedDungeonPieceSpec piece : floor.pieces()) {
@@ -262,12 +262,12 @@ public final class DrownedDepthsGameTests {
                             start = piece;
                         }
                         for (BlockPos cell : cells(piece.boundingBox())) {
-                            BlockState state = level.getBlockState(cell);
+                            final BlockState state = level.getBlockState(cell);
                             if (!state.getCollisionShape(level, cell).isEmpty()
                                     && !(state.getBlock() instanceof DoorBlock)) {
                                 continue;
                             }
-                            BlockPos at = cell.immutable();
+                            final BlockPos at = cell.immutable();
                             open.add(at);
                             if (level.getFluidState(at).is(FluidTags.WATER)) {
                                 water++;
@@ -280,15 +280,15 @@ public final class DrownedDepthsGameTests {
                     helper.assertTrue(water > 0, "A drowned_depths floor must be flooded");
                     helper.assertTrue(!air.isEmpty(), "A drowned_depths floor must keep air");
 
-                    Set<BlockPos> reached = new HashSet<>();
-                    ArrayDeque<BlockPos> queue = new ArrayDeque<>();
+                    final Set<BlockPos> reached = new HashSet<>();
+                    final ArrayDeque<BlockPos> queue = new ArrayDeque<>();
                     for (BlockPos cell : cells(start.boundingBox())) {
                         if (open.contains(cell) && reached.add(cell.immutable())) {
                             queue.add(cell.immutable());
                         }
                     }
                     walk(open, reached, queue, null);
-                    List<String> unreached = new ArrayList<>();
+                    final List<String> unreached = new ArrayList<>();
                     for (StagedDungeonPieceSpec piece : floor.pieces()) {
                         boolean hasOpen = false;
                         boolean hit = false;
@@ -312,8 +312,8 @@ public final class DrownedDepthsGameTests {
                                     + " pieces cannot be reached from the start room: "
                                     + unreached.subList(0, Math.min(8, unreached.size())));
 
-                    Map<BlockPos, Integer> breath = new HashMap<>();
-                    ArrayDeque<BlockPos> fromAir = new ArrayDeque<>();
+                    final Map<BlockPos, Integer> breath = new HashMap<>();
+                    final ArrayDeque<BlockPos> fromAir = new ArrayDeque<>();
                     for (BlockPos cell : air) {
                         if (reached.contains(cell)) {
                             breath.put(cell, 0);
@@ -321,9 +321,9 @@ public final class DrownedDepthsGameTests {
                         }
                     }
                     walk(reached, null, fromAir, breath);
-                    List<String> breathless = new ArrayList<>();
+                    final List<String> breathless = new ArrayList<>();
                     for (BlockPos cell : reached) {
-                        int steps = breath.getOrDefault(cell, Integer.MAX_VALUE);
+                        final int steps = breath.getOrDefault(cell, Integer.MAX_VALUE);
                         if (steps > BREATH_REACH) {
                             breathless.add(
                                     cell
@@ -332,7 +332,7 @@ public final class DrownedDepthsGameTests {
                                                     : " (" + steps + " steps)"));
                         }
                     }
-                    List<String> wetPuzzles = new ArrayList<>();
+                    final List<String> wetPuzzles = new ArrayList<>();
                     for (StagedDungeonPieceSpec piece : floor.pieces()) {
                         if (DungeonPieceKind.of(piece.element()) != DungeonPieceKind.PUZZLE_ROOM
                                 || !(piece.element() instanceof VariantSinglePoolElement variant)
@@ -383,9 +383,9 @@ public final class DrownedDepthsGameTests {
      * never throws ({@code Drowned.java:95,553}). At tier 2 the dungeon leaves its hands as vanilla
      * made them; a drowned of another theme gains none.
      */
-    public static void drownedCarryTridentsFromTier3(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        BlockPos spawner = helper.absolutePos(BlockPos.ZERO);
+    public static void drownedCarryTridentsFromTier3(final GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final BlockPos spawner = helper.absolutePos(BlockPos.ZERO);
         helper.assertTrue(
                 held(level, DungeonTheme.DROWNED_DEPTHS, DungeonMobEffects.TRIDENT_TIER, spawner),
                 "A tier 3 drowned_depths drowned must hold a trident");
@@ -412,12 +412,17 @@ public final class DrownedDepthsGameTests {
         helper.succeed();
     }
 
-    private static boolean held(ServerLevel level, DungeonTheme theme, int tier, BlockPos spawner) {
+    private static boolean held(
+            final ServerLevel level,
+            final DungeonTheme theme,
+            final int tier,
+            final BlockPos spawner) {
         return held(level, theme, tier, spawner, null);
     }
 
     /** A drowned of a flooded theme at {@code tier}, armed as vanilla arms one in sixteen. */
-    private static boolean heldWithRod(ServerLevel level, DungeonTheme theme, int tier) {
+    private static boolean heldWithRod(
+            final ServerLevel level, final DungeonTheme theme, final int tier) {
         return held(level, theme, tier, BlockPos.ZERO, Items.FISHING_ROD);
     }
 
@@ -427,8 +432,12 @@ public final class DrownedDepthsGameTests {
      * finalizeSpawn} would arm it.
      */
     private static boolean held(
-            ServerLevel level, DungeonTheme theme, int tier, BlockPos spawner, Item vanilla) {
-        Drowned drowned = EntityTypes.DROWNED.create(level, EntitySpawnReason.SPAWNER);
+            final ServerLevel level,
+            final DungeonTheme theme,
+            final int tier,
+            final BlockPos spawner,
+            final Item vanilla) {
+        final Drowned drowned = EntityTypes.DROWNED.create(level, EntitySpawnReason.SPAWNER);
         if (drowned == null) {
             throw new AssertionError("Could not create a drowned");
         }
@@ -436,7 +445,7 @@ public final class DrownedDepthsGameTests {
             drowned.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(vanilla));
         }
         DungeonMobEffects.apply(drowned, tier, theme, spawner);
-        boolean trident = drowned.getMainHandItem().is(Items.TRIDENT);
+        final boolean trident = drowned.getMainHandItem().is(Items.TRIDENT);
         drowned.remove(Entity.RemovalReason.DISCARDED);
         return trident;
     }
@@ -446,14 +455,14 @@ public final class DrownedDepthsGameTests {
      * or its step count from the queue's cells in {@code steps}.
      */
     private static void walk(
-            Set<BlockPos> cells,
-            Set<BlockPos> seen,
-            ArrayDeque<BlockPos> queue,
-            Map<BlockPos, Integer> steps) {
+            final Set<BlockPos> cells,
+            final Set<BlockPos> seen,
+            final ArrayDeque<BlockPos> queue,
+            final Map<BlockPos, Integer> steps) {
         while (!queue.isEmpty()) {
-            BlockPos cell = queue.poll();
+            final BlockPos cell = queue.poll();
             for (Direction direction : Direction.values()) {
-                BlockPos next = cell.relative(direction);
+                final BlockPos next = cell.relative(direction);
                 if (!cells.contains(next)) {
                     continue;
                 }
@@ -469,7 +478,7 @@ public final class DrownedDepthsGameTests {
         }
     }
 
-    private static Iterable<BlockPos> cells(BoundingBox box) {
+    private static Iterable<BlockPos> cells(final BoundingBox box) {
         return BlockPos.betweenClosed(
                 box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ());
     }

@@ -33,7 +33,7 @@ public class DungeonWorldgenProvider implements DataProvider {
     private final PackOutput.PathProvider structureSetResolver;
     private final PackOutput.PathProvider biomeTagResolver;
 
-    public DungeonWorldgenProvider(FabricPackOutput output) {
+    public DungeonWorldgenProvider(final FabricPackOutput output) {
         this.output = output;
         this.templatePoolResolver =
                 output.createPathProvider(PackOutput.Target.DATA_PACK, "worldgen/template_pool");
@@ -46,26 +46,26 @@ public class DungeonWorldgenProvider implements DataProvider {
     }
 
     @Override
-    public CompletableFuture<?> run(CachedOutput writer) {
-        List<CompletableFuture<?>> futures = new ArrayList<>();
-        Map<Identifier, List<WeightedStructure>> structureSets = new LinkedHashMap<>();
+    public CompletableFuture<?> run(final CachedOutput writer) {
+        final List<CompletableFuture<?>> futures = new ArrayList<>();
+        final Map<Identifier, List<WeightedStructure>> structureSets = new LinkedHashMap<>();
 
         for (DungeonTheme theme : DungeonTheme.values()) {
             futures.add(
                     DataProvider.saveStable(
                             writer,
                             createBiomeTagJson(theme),
-                            biomeTagResolver.json(biomeTagId(theme))));
+                            this.biomeTagResolver.json(biomeTagId(theme))));
             for (DungeonTier tier : DungeonTier.values()) {
-                String key = RegistryKeyUtils.getKeyString(theme, tier);
-                Identifier id = ProceduralDungeon.of(key);
+                final String key = RegistryKeyUtils.getKeyString(theme, tier);
+                final Identifier id = ProceduralDungeon.of(key);
 
-                addTemplatePools(writer, futures, key, id, theme);
+                this.addTemplatePools(writer, futures, key, id, theme);
                 futures.add(
                         DataProvider.saveStable(
                                 writer,
                                 createStructureJson(key, tier, theme),
-                                structureResolver.json(id)));
+                                this.structureResolver.json(id)));
                 if (!theme.hidden) {
                     structureSets
                             .computeIfAbsent(
@@ -80,21 +80,21 @@ public class DungeonWorldgenProvider implements DataProvider {
                     DataProvider.saveStable(
                             writer,
                             createStructureSetJson(entry.getKey(), entry.getValue()),
-                            structureSetResolver.json(entry.getKey())));
+                            this.structureSetResolver.json(entry.getKey())));
         }
 
         return CompletableFuture.allOf(futures.toArray(CompletableFuture[]::new));
     }
 
     private void addTemplatePools(
-            CachedOutput writer,
-            List<CompletableFuture<?>> futures,
-            String key,
-            Identifier variantId,
-            DungeonTheme theme) {
-        int tier = getTier(variantId);
+            final CachedOutput writer,
+            final List<CompletableFuture<?>> futures,
+            final String key,
+            final Identifier variantId,
+            final DungeonTheme theme) {
+        final int tier = getTier(variantId);
         if (!theme.dimension.equals(Level.NETHER)) {
-            addTemplatePool(
+            this.addTemplatePool(
                     writer,
                     futures,
                     "%s/entrance".formatted(key),
@@ -114,7 +114,7 @@ public class DungeonWorldgenProvider implements DataProvider {
                                     variantId,
                                     3,
                                     Integer.MAX_VALUE)));
-            addTemplatePool(
+            this.addTemplatePool(
                     writer,
                     futures,
                     "%s/shaft_start".formatted(key),
@@ -129,7 +129,7 @@ public class DungeonWorldgenProvider implements DataProvider {
                                     startBranchLimit(variantId))));
         }
 
-        addTemplatePool(
+        this.addTemplatePool(
                 writer,
                 futures,
                 "%s/start".formatted(key),
@@ -142,7 +142,7 @@ public class DungeonWorldgenProvider implements DataProvider {
                                 1,
                                 startBranchLimit(variantId))));
 
-        addTemplatePool(
+        this.addTemplatePool(
                 writer,
                 futures,
                 "%s/hallway".formatted(key),
@@ -169,7 +169,7 @@ public class DungeonWorldgenProvider implements DataProvider {
                                 1,
                                 primaryBranchLimit(variantId))));
 
-        addTemplatePool(
+        this.addTemplatePool(
                 writer,
                 futures,
                 "%s/hallway/end".formatted(key),
@@ -196,7 +196,7 @@ public class DungeonWorldgenProvider implements DataProvider {
                                 1,
                                 secondaryBranchLimit(variantId))));
 
-        addTemplatePool(
+        this.addTemplatePool(
                 writer,
                 futures,
                 "%s/hallway/loot".formatted(key),
@@ -223,7 +223,7 @@ public class DungeonWorldgenProvider implements DataProvider {
                                 1,
                                 secondaryBranchLimit(variantId))));
 
-        List<JsonObject> roomElements = new ArrayList<>();
+        final List<JsonObject> roomElements = new ArrayList<>();
         addRoomElement(
                 roomElements,
                 "armorsmith",
@@ -302,7 +302,7 @@ public class DungeonWorldgenProvider implements DataProvider {
         for (DungeonPuzzleRooms.Puzzle puzzle : DungeonPuzzleRooms.Puzzle.values()) {
             // The stealth room can summon the Warden, so only themes that opt in through their room
             // weights get it.
-            int weight = puzzle == DungeonPuzzleRooms.Puzzle.STEALTH ? 0 : 1;
+            final int weight = puzzle == DungeonPuzzleRooms.Puzzle.STEALTH ? 0 : 1;
             addRoomElement(
                     roomElements,
                     puzzle.roomName(),
@@ -329,15 +329,15 @@ public class DungeonWorldgenProvider implements DataProvider {
                 tier,
                 variantId,
                 2);
-        addTemplatePool(writer, futures, "%s/hallway/room".formatted(key), roomElements);
+        this.addTemplatePool(writer, futures, "%s/hallway/room".formatted(key), roomElements);
 
-        List<JsonObject> trapElements = new ArrayList<>();
+        final List<JsonObject> trapElements = new ArrayList<>();
         addTrapElement(trapElements, "dripstone", theme, tier, variantId);
         addTrapElement(trapElements, "negative_potions", theme, tier, variantId);
         addTrapElement(trapElements, "spawners", theme, tier, variantId);
-        addTemplatePool(writer, futures, "%s/hallway/trap".formatted(key), trapElements);
+        this.addTemplatePool(writer, futures, "%s/hallway/trap".formatted(key), trapElements);
 
-        addTemplatePool(
+        this.addTemplatePool(
                 writer,
                 futures,
                 "%s/%s".formatted(key, DungeonProgressionRooms.BOSS_ROOM_POOL),
@@ -347,7 +347,7 @@ public class DungeonWorldgenProvider implements DataProvider {
                                 variantId,
                                 1,
                                 Integer.MAX_VALUE)));
-        addTemplatePool(
+        this.addTemplatePool(
                 writer,
                 futures,
                 "%s/%s".formatted(key, DungeonProgressionRooms.BOSS_KEY_VAULT_POOL),
@@ -364,13 +364,13 @@ public class DungeonWorldgenProvider implements DataProvider {
      * entrances.
      */
     private static void addRoomElement(
-            List<JsonObject> elements,
-            String room,
-            Identifier template,
-            DungeonTheme theme,
-            Identifier variantId,
-            int defaultWeight) {
-        int weight = theme.profile.roomWeight(room, defaultWeight);
+            final List<JsonObject> elements,
+            final String room,
+            final Identifier template,
+            final DungeonTheme theme,
+            final Identifier variantId,
+            final int defaultWeight) {
+        final int weight = theme.profile.roomWeight(room, defaultWeight);
         if (weight > 0) {
             elements.add(
                     poolElement(
@@ -382,26 +382,26 @@ public class DungeonWorldgenProvider implements DataProvider {
     }
 
     private static void addRoomElement(
-            List<JsonObject> elements,
-            String room,
-            String structure,
-            DungeonTheme theme,
-            int tier,
-            Identifier variantId,
-            int defaultWeight) {
+            final List<JsonObject> elements,
+            final String room,
+            final String structure,
+            final DungeonTheme theme,
+            final int tier,
+            final Identifier variantId,
+            final int defaultWeight) {
         addRoomElement(elements, room, structure, structure, theme, tier, variantId, defaultWeight);
     }
 
     private static void addRoomElement(
-            List<JsonObject> elements,
-            String room,
-            String processorStructure,
-            String locationStructure,
-            DungeonTheme theme,
-            int tier,
-            Identifier variantId,
-            int defaultWeight) {
-        int weight = theme.profile.roomWeight(room, defaultWeight);
+            final List<JsonObject> elements,
+            final String room,
+            final String processorStructure,
+            final String locationStructure,
+            final DungeonTheme theme,
+            final int tier,
+            final Identifier variantId,
+            final int defaultWeight) {
+        final int weight = theme.profile.roomWeight(room, defaultWeight);
         if (weight > 0) {
             elements.add(
                     templatePoolElement(
@@ -416,12 +416,12 @@ public class DungeonWorldgenProvider implements DataProvider {
     }
 
     private static void addTrapElement(
-            List<JsonObject> elements,
-            String trap,
-            DungeonTheme theme,
-            int tier,
-            Identifier variantId) {
-        int weight = theme.profile.trapWeight(trap);
+            final List<JsonObject> elements,
+            final String trap,
+            final DungeonTheme theme,
+            final int tier,
+            final Identifier variantId) {
+        final int weight = theme.profile.trapWeight(trap);
         if (weight > 0) {
             elements.add(
                     templatePoolElement(
@@ -435,14 +435,14 @@ public class DungeonWorldgenProvider implements DataProvider {
     }
 
     private void addTemplatePool(
-            CachedOutput writer,
-            List<CompletableFuture<?>> futures,
-            String path,
-            List<JsonObject> elements) {
-        JsonObject pool = new JsonObject();
+            final CachedOutput writer,
+            final List<CompletableFuture<?>> futures,
+            final String path,
+            final List<JsonObject> elements) {
+        final JsonObject pool = new JsonObject();
         pool.addProperty("fallback", "minecraft:empty");
 
-        JsonArray array = new JsonArray();
+        final JsonArray array = new JsonArray();
         for (JsonObject element : elements) {
             array.add(element);
         }
@@ -450,33 +450,36 @@ public class DungeonWorldgenProvider implements DataProvider {
 
         futures.add(
                 DataProvider.saveStable(
-                        writer, pool, templatePoolResolver.json(ProceduralDungeon.of(path))));
+                        writer, pool, this.templatePoolResolver.json(ProceduralDungeon.of(path))));
     }
 
     private static JsonObject poolElement(
-            String structure, Identifier variantId, int weight, int branchLimit) {
+            final String structure,
+            final Identifier variantId,
+            final int weight,
+            final int branchLimit) {
         return poolElement(structure, variantId, variantId, weight, branchLimit);
     }
 
     private static JsonObject templatePoolElement(
-            String structure,
-            DungeonTheme theme,
-            int tier,
-            Identifier variantId,
-            int weight,
-            int branchLimit) {
+            final String structure,
+            final DungeonTheme theme,
+            final int tier,
+            final Identifier variantId,
+            final int weight,
+            final int branchLimit) {
         return templatePoolElement(
                 structure, structure, theme, tier, variantId, weight, branchLimit);
     }
 
     private static JsonObject templatePoolElement(
-            String processorStructure,
-            String locationStructure,
-            DungeonTheme theme,
-            int tier,
-            Identifier variantId,
-            int weight,
-            int branchLimit) {
+            final String processorStructure,
+            final String locationStructure,
+            final DungeonTheme theme,
+            final int tier,
+            final Identifier variantId,
+            final int weight,
+            final int branchLimit) {
         return poolElement(
                 locationStructure,
                 ProceduralDungeon.of(
@@ -488,12 +491,12 @@ public class DungeonWorldgenProvider implements DataProvider {
     }
 
     private static JsonObject poolElement(
-            String structure,
-            Identifier processorId,
-            Identifier variantId,
-            int weight,
-            int branchLimit) {
-        JsonObject element = new JsonObject();
+            final String structure,
+            final Identifier processorId,
+            final Identifier variantId,
+            final int weight,
+            final int branchLimit) {
+        final JsonObject element = new JsonObject();
         element.addProperty(
                 "element_type", ProceduralDungeon.of("variant_single_pool_element").toString());
         element.addProperty("location", ProceduralDungeon.of(structure).toString());
@@ -504,15 +507,15 @@ public class DungeonWorldgenProvider implements DataProvider {
         element.addProperty("spawner_tier", getTier(variantId));
         element.addProperty("branch_limit", branchLimit);
 
-        JsonObject weightedElement = new JsonObject();
+        final JsonObject weightedElement = new JsonObject();
         weightedElement.add("element", element);
         weightedElement.addProperty("weight", weight);
         return weightedElement;
     }
 
-    private static int getTier(Identifier variantId) {
-        String path = variantId.getPath();
-        int index = path.lastIndexOf("tier_");
+    private static int getTier(final Identifier variantId) {
+        final String path = variantId.getPath();
+        final int index = path.lastIndexOf("tier_");
         if (index < 0) {
             throw new IllegalArgumentException(
                     "Variant id does not end in a tier path: " + variantId);
@@ -521,27 +524,27 @@ public class DungeonWorldgenProvider implements DataProvider {
         return Integer.parseInt(path.substring(index + "tier_".length()));
     }
 
-    private static int startBranchLimit(Identifier variantId) {
+    private static int startBranchLimit(final Identifier variantId) {
         return DungeonPieceKind.BranchRole.START.limit(getTier(variantId));
     }
 
-    private static int primaryBranchLimit(Identifier variantId) {
+    private static int primaryBranchLimit(final Identifier variantId) {
         return DungeonPieceKind.BranchRole.PRIMARY.limit(getTier(variantId));
     }
 
-    private static int secondaryBranchLimit(Identifier variantId) {
+    private static int secondaryBranchLimit(final Identifier variantId) {
         return DungeonPieceKind.BranchRole.SECONDARY.limit(getTier(variantId));
     }
 
     private static JsonObject createStructureJson(
-            String key, DungeonTier tier, DungeonTheme theme) {
-        JsonObject structure = new JsonObject();
+            final String key, final DungeonTier tier, final DungeonTheme theme) {
+        final JsonObject structure = new JsonObject();
         structure.addProperty("type", ProceduralDungeon.of("staged_dungeon").toString());
         structure.addProperty("biomes", getBiomeTag(theme));
         structure.addProperty("step", "underground_structures");
         structure.addProperty("terrain_adaptation", "bury");
-        boolean nether = theme.dimension.equals(Level.NETHER);
-        boolean entrance = !nether;
+        final boolean nether = theme.dimension.equals(Level.NETHER);
+        final boolean entrance = !nether;
         structure.addProperty(
                 "start_pool",
                 ProceduralDungeon.of("%s/%s".formatted(key, entrance ? "entrance" : "start"))
@@ -572,7 +575,7 @@ public class DungeonWorldgenProvider implements DataProvider {
         return structure;
     }
 
-    private static String getBiomeTag(DungeonTheme theme) {
+    private static String getBiomeTag(final DungeonTheme theme) {
         return "#" + biomeTagId(theme);
     }
 
@@ -580,57 +583,58 @@ public class DungeonWorldgenProvider implements DataProvider {
      * The biomes a theme's natural dungeons start in, as a tag of their own (like vanilla's {@code
      * has_structure} tags), so a data pack can move a theme without rewriting its structures.
      */
-    private static Identifier biomeTagId(DungeonTheme theme) {
+    private static Identifier biomeTagId(final DungeonTheme theme) {
         return ProceduralDungeon.of(
                 "has_structure/dungeon/%s".formatted(theme.getSerializedName()));
     }
 
-    private static JsonObject createBiomeTagJson(DungeonTheme theme) {
-        JsonArray values = new JsonArray();
+    private static JsonObject createBiomeTagJson(final DungeonTheme theme) {
+        final JsonArray values = new JsonArray();
         theme.biomes.forEach(values::add);
-        JsonObject tag = new JsonObject();
+        final JsonObject tag = new JsonObject();
         tag.add("values", values);
         return tag;
     }
 
     private static JsonObject createStructureSetJson(
-            Identifier id, List<WeightedStructure> weightedStructures) {
-        JsonArray structures = new JsonArray();
+            final Identifier id, final List<WeightedStructure> weightedStructures) {
+        final JsonArray structures = new JsonArray();
         for (WeightedStructure structure : weightedStructures) {
-            JsonObject weightedStructure = new JsonObject();
+            final JsonObject weightedStructure = new JsonObject();
             weightedStructure.addProperty("structure", structure.id().toString());
             weightedStructure.addProperty("weight", structure.weight());
             structures.add(weightedStructure);
         }
 
-        JsonObject placement = new JsonObject();
+        final JsonObject placement = new JsonObject();
         placement.addProperty("type", "minecraft:random_spread");
         placement.addProperty("spacing", PLACEMENT_SPACING);
         placement.addProperty("separation", PLACEMENT_SEPARATION);
         placement.addProperty("salt", deterministicSalt(id.toString()));
 
-        JsonObject structureSet = new JsonObject();
+        final JsonObject structureSet = new JsonObject();
         structureSet.add("structures", structures);
         structureSet.add("placement", placement);
         return structureSet;
     }
 
-    private static Identifier createStructureSetId(DungeonTheme theme) {
+    private static Identifier createStructureSetId(final DungeonTheme theme) {
         return ProceduralDungeon.of("dungeon/%s".formatted(theme.dimension.identifier().getPath()));
     }
 
-    private static int getTierWeight(DungeonTier tier) {
-        double relativeFrequency = Math.pow((double) DungeonTier.TIER_1.spacing / tier.spacing, 2);
+    private static int getTierWeight(final DungeonTier tier) {
+        final double relativeFrequency =
+                Math.pow((double) DungeonTier.TIER_1.spacing / tier.spacing, 2);
         return Math.max(1, (int) Math.round(relativeFrequency * 144));
     }
 
-    private static JsonObject absoluteHeight(int y) {
-        JsonObject height = new JsonObject();
+    private static JsonObject absoluteHeight(final int y) {
+        final JsonObject height = new JsonObject();
         height.addProperty("absolute", y);
         return height;
     }
 
-    private static int deterministicSalt(String key) {
+    private static int deterministicSalt(final String key) {
         return Math.floorMod(key.hashCode(), Integer.MAX_VALUE);
     }
 

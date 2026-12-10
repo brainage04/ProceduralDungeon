@@ -37,8 +37,8 @@ public class ProceduralDungeonPlaytestClient implements ClientModInitializer {
                 });
     }
 
-    private static void openFreshWorld(Minecraft client) {
-        LevelStorageSource levels = client.getLevelSource();
+    private static void openFreshWorld(final Minecraft client) {
+        final LevelStorageSource levels = client.getLevelSource();
         if (levels.levelExists(WORLD_ID)) {
             try (LevelStorageSource.LevelStorageAccess access = levels.createAccess(WORLD_ID)) {
                 access.deleteLevel();
@@ -47,7 +47,7 @@ public class ProceduralDungeonPlaytestClient implements ClientModInitializer {
                         "Could not delete the previous playtest world", exception);
             }
         }
-        LevelSettings settings =
+        final LevelSettings settings =
                 new LevelSettings(
                         "Dungeon Playtest",
                         GameType.SURVIVAL,

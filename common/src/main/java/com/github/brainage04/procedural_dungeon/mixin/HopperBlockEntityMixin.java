@@ -16,9 +16,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public class HopperBlockEntityMixin {
     @Inject(method = "suckInItems", at = @At("HEAD"), cancellable = true)
     private static void proceduralDungeon$keepLockedChestsShut(
-            Level level, Hopper hopper, CallbackInfoReturnable<Boolean> cir) {
+            final Level level, final Hopper hopper, final CallbackInfoReturnable<Boolean> cir) {
         if (level instanceof ServerLevel serverLevel) {
-            BlockPos source =
+            final BlockPos source =
                     BlockPos.containing(
                             hopper.getLevelX(), hopper.getLevelY() + 1.0, hopper.getLevelZ());
             if (DungeonLockManager.isExtractionLocked(serverLevel, source)) {

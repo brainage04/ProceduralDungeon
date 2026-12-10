@@ -67,19 +67,19 @@ public final class ProceduralDungeonFabric implements ModInitializer {
                 BuiltInRegistries.TICKET_TYPE,
                 ProceduralDungeon.of(DungeonChunkTickets.TICKET_NAME),
                 DungeonChunkTickets.TICKET_TYPE);
-        AttachmentType<DungeonChunkLedger.Data> placed =
+        final AttachmentType<DungeonChunkLedger.Data> placed =
                 AttachmentRegistry.create(
                         ProceduralDungeon.of(DungeonChunkLedger.ATTACHMENT_NAME),
                         builder -> builder.persistent(DungeonChunkLedger.CODEC));
         DungeonChunkLedger.setBackend(
                 new DungeonChunkLedger.Backend() {
                     @Override
-                    public DungeonChunkLedger.Data get(LevelChunk chunk) {
+                    public DungeonChunkLedger.Data get(final LevelChunk chunk) {
                         return ((AttachmentTarget) chunk).getAttached(placed);
                     }
 
                     @Override
-                    public void set(LevelChunk chunk, DungeonChunkLedger.Data data) {
+                    public void set(final LevelChunk chunk, final DungeonChunkLedger.Data data) {
                         ((AttachmentTarget) chunk).setAttached(placed, data);
                     }
                 });

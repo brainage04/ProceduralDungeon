@@ -54,11 +54,12 @@ public final class DungeonBossKeys {
      * /kill}) destroy a key still in its stack; pickup, hoppers and merging empty the stack first,
      * and unloading or changing dimension do not destroy.
      */
-    public static void onItemEntityRemoved(ItemEntity entity, Entity.RemovalReason reason) {
+    public static void onItemEntityRemoved(
+            final ItemEntity entity, final Entity.RemovalReason reason) {
         if (!reason.shouldDestroy() || !(entity.level() instanceof ServerLevel level)) {
             return;
         }
-        ItemStack stack = entity.getItem();
+        final ItemStack stack = entity.getItem();
         if (!stack.isEmpty()) {
             destroyed(level.getServer(), stack);
         }
@@ -68,8 +69,8 @@ public final class DungeonBossKeys {
      * Snapshot of the bound key ids in a container, for comparing before and after a deletion such
      * as {@code /clear}.
      */
-    public static Set<UUID> boundIds(Container container) {
-        Set<UUID> ids = new HashSet<>();
+    public static Set<UUID> boundIds(final Container container) {
+        final Set<UUID> ids = new HashSet<>();
         for (int slot = 0; slot < container.getContainerSize(); slot++) {
             forEachBoundKey(
                     container.getItem(slot), key -> DungeonKeyType.keyId(key).ifPresent(ids::add));
@@ -78,11 +79,12 @@ public final class DungeonBossKeys {
     }
 
     /** Keys whose ids were in {@code before} and are no longer in the container were deleted. */
-    public static void deletedFrom(MinecraftServer server, Set<UUID> before, Container container) {
+    public static void deletedFrom(
+            final MinecraftServer server, final Set<UUID> before, final Container container) {
         if (before.isEmpty()) {
             return;
         }
-        Set<UUID> after = boundIds(container);
+        final Set<UUID> after = boundIds(container);
         for (UUID id : before) {
             if (!after.contains(id)) {
                 destroyedId(server, id);
@@ -95,9 +97,10 @@ public final class DungeonBossKeys {
      * slot may be on the screen's cursor on its way to another slot, so it counts as deleted only
      * if it neither comes back nor gets dropped within {@link #CREATIVE_GRACE_TICKS}.
      */
-    public static void onCreativeSlot(ServerPlayer player, ItemStack previous, ItemStack next) {
+    public static void onCreativeSlot(
+            final ServerPlayer player, final ItemStack previous, final ItemStack next) {
         forEachBoundKey(next, key -> DungeonKeyType.keyId(key).ifPresent(PENDING_CREATIVE::remove));
-        Set<UUID> kept = new HashSet<>();
+        final Set<UUID> kept = new HashSet<>();
         forEachBoundKey(next, key -> DungeonKeyType.keyId(key).ifPresent(kept::add));
         forEachBoundKey(
                 previous,
@@ -123,21 +126,21 @@ public final class DungeonBossKeys {
      * Settles creative removals whose grace period ended: a key not back in the player's inventory,
      * ender chest, open container or cursor counts as deleted.
      */
-    public static void tick(MinecraftServer server) {
+    public static void tick(final MinecraftServer server) {
         if (PENDING_CREATIVE.isEmpty()) {
             return;
         }
-        long now = server.overworld().getGameTime();
-        List<UUID> lost = new ArrayList<>();
+        final long now = server.overworld().getGameTime();
+        final List<UUID> lost = new ArrayList<>();
         for (Iterator<Map.Entry<UUID, PendingCreativeLoss>> it =
                         PENDING_CREATIVE.entrySet().iterator();
                 it.hasNext(); ) {
-            Map.Entry<UUID, PendingCreativeLoss> entry = it.next();
+            final Map.Entry<UUID, PendingCreativeLoss> entry = it.next();
             if (entry.getValue().deadline() > now) {
                 continue;
             }
             it.remove();
-            ServerPlayer player = server.getPlayerList().getPlayer(entry.getValue().player());
+            final ServerPlayer player = server.getPlayerList().getPlayer(entry.getValue().player());
             if (player == null || !holds(player, entry.getKey())) {
                 lost.add(entry.getKey());
             }
@@ -149,12 +152,12 @@ public final class DungeonBossKeys {
         PENDING_CREATIVE.clear();
     }
 
-    private static boolean holds(ServerPlayer player, UUID id) {
+    private static boolean holds(final ServerPlayer player, final UUID id) {
         if (boundIds(player.getInventory()).contains(id)
                 || boundIds(player.getEnderChestInventory()).contains(id)) {
             return true;
         }
-        Set<UUID> open = new HashSet<>();
+        final Set<UUID> open = new HashSet<>();
         for (Slot slot : player.containerMenu.slots) {
             forEachBoundKey(slot.getItem(), key -> DungeonKeyType.keyId(key).ifPresent(open::add));
         }
@@ -168,12 +171,13 @@ public final class DungeonBossKeys {
      * Every bound key in {@code stack} was destroyed, including keys inside shulker boxes and
      * bundles.
      */
-    public static void destroyed(MinecraftServer server, ItemStack stack) {
-        List<ItemStack> keys = new ArrayList<>();
+    public static void destroyed(final MinecraftServer server, final ItemStack stack) {
+        final List<ItemStack> keys = new ArrayList<>();
         forEachBoundKey(stack, keys::add);
         for (ItemStack key : keys) {
-            UUID id = DungeonKeyType.keyId(key).orElseThrow();
-            Optional<ServerLevel> dungeon = DungeonKeyType.keyDungeon(key).map(server::getLevel);
+            final UUID id = DungeonKeyType.keyId(key).orElseThrow();
+            final Optional<ServerLevel> dungeon =
+                    DungeonKeyType.keyDungeon(key).map(server::getLevel);
             if (dungeon.isEmpty() || !destroyedIn(dungeon.get(), id)) {
                 destroyedId(server, id);
             }
@@ -184,7 +188,7 @@ public final class DungeonBossKeys {
      * The key carrying {@code id} is gone. If it is a boss door's current key, the door's record
      * draws a new id and the vault gets one new key; a retired id changes nothing.
      */
-    private static void destroyedId(MinecraftServer server, UUID id) {
+    private static void destroyedId(final MinecraftServer server, final UUID id) {
         for (ServerLevel level : server.getAllLevels()) {
             if (destroyedIn(level, id)) {
                 return;
@@ -192,9 +196,9 @@ public final class DungeonBossKeys {
         }
     }
 
-    private static boolean destroyedIn(ServerLevel level, UUID id) {
-        DungeonLockSaveData data = DungeonLockManager.existingData(level);
-        Optional<DungeonLockSaveData.BossKey> record =
+    private static boolean destroyedIn(final ServerLevel level, final UUID id) {
+        final DungeonLockSaveData data = DungeonLockManager.existingData(level);
+        final Optional<DungeonLockSaveData.BossKey> record =
                 data == null ? Optional.empty() : data.bossKeyById(id);
         record.ifPresent(
                 current -> {
@@ -213,12 +217,12 @@ public final class DungeonBossKeys {
      * file): reissues the key of the issued boss door nearest to {@code near}, within {@link
      * #REISSUE_RANGE}. Returns the vault that got it.
      */
-    public static Optional<BlockPos> reissueNear(ServerLevel level, BlockPos near) {
-        DungeonLockSaveData data = DungeonLockManager.existingData(level);
+    public static Optional<BlockPos> reissueNear(final ServerLevel level, final BlockPos near) {
+        final DungeonLockSaveData data = DungeonLockManager.existingData(level);
         if (data == null) {
             return Optional.empty();
         }
-        Optional<DungeonLockSaveData.BossKey> record =
+        final Optional<DungeonLockSaveData.BossKey> record =
                 data.bossKeys().stream()
                         .filter(candidate -> candidate.keyId().isPresent())
                         .filter(
@@ -233,12 +237,14 @@ public final class DungeonBossKeys {
     }
 
     private static void reissue(
-            ServerLevel level, DungeonLockSaveData data, DungeonLockSaveData.BossKey record) {
-        UUID id = data.issueBossKey(record.door(), record.vault());
-        BlockPos vault = BlockPos.of(record.vault());
+            final ServerLevel level,
+            final DungeonLockSaveData data,
+            final DungeonLockSaveData.BossKey record) {
+        final UUID id = data.issueBossKey(record.door(), record.vault());
+        final BlockPos vault = BlockPos.of(record.vault());
         deliver(level, vault, DungeonKeyType.BOSS.createStack(id, level.dimension()));
-        BlockPos door = BlockPos.of(record.door());
-        Component notice =
+        final BlockPos door = BlockPos.of(record.door());
+        final Component notice =
                 Component.literal(
                         "The Boss Key was destroyed. A new one waits in the boss key vault.");
         for (ServerPlayer player : level.players()) {
@@ -253,7 +259,7 @@ public final class DungeonBossKeys {
      * Puts {@code key} into the container at {@code pos}, or drops it there with no despawn timer
      * when the container is gone or full.
      */
-    static void deliver(ServerLevel level, BlockPos pos, ItemStack key) {
+    static void deliver(final ServerLevel level, final BlockPos pos, final ItemStack key) {
         if (level.getBlockEntity(pos) instanceof Container container) {
             for (int slot = 0; slot < container.getContainerSize(); slot++) {
                 if (container.getItem(slot).isEmpty()) {
@@ -263,13 +269,13 @@ public final class DungeonBossKeys {
                 }
             }
         }
-        Vec3 at = Vec3.atCenterOf(pos);
-        ItemEntity entity = new ItemEntity(level, at.x, at.y, at.z, key, 0.0, 0.0, 0.0);
+        final Vec3 at = Vec3.atCenterOf(pos);
+        final ItemEntity entity = new ItemEntity(level, at.x, at.y, at.z, key, 0.0, 0.0, 0.0);
         entity.setUnlimitedLifetime();
         level.addFreshEntity(entity);
     }
 
-    private static void forEachBoundKey(ItemStack stack, Consumer<ItemStack> action) {
+    private static void forEachBoundKey(final ItemStack stack, final Consumer<ItemStack> action) {
         if (stack.isEmpty()) {
             return;
         }
@@ -279,11 +285,11 @@ public final class DungeonBossKeys {
             }
             return;
         }
-        ItemContainerContents contents = stack.get(DataComponents.CONTAINER);
+        final ItemContainerContents contents = stack.get(DataComponents.CONTAINER);
         if (contents != null) {
             contents.nonEmptyItemCopyStream().forEach(inner -> forEachBoundKey(inner, action));
         }
-        BundleContents bundle = stack.get(DataComponents.BUNDLE_CONTENTS);
+        final BundleContents bundle = stack.get(DataComponents.BUNDLE_CONTENTS);
         if (bundle != null) {
             bundle.itemCopies().forEach(inner -> forEachBoundKey(inner, action));
         }

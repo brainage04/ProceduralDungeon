@@ -65,7 +65,7 @@ class BundledStructureDataVersionTest {
 
     /** Every bundled template, relative to the repository, sorted. */
     private static List<Path> templates() throws IOException {
-        List<Path> found = new ArrayList<>();
+        final List<Path> found = new ArrayList<>();
         for (Path folder : TEMPLATES) {
             try (Stream<Path> files = Files.walk(root().resolve(folder))) {
                 files.filter(path -> path.toString().endsWith(".nbt"))
@@ -76,7 +76,7 @@ class BundledStructureDataVersionTest {
         return found.stream().sorted().toList();
     }
 
-    private static CompoundTag read(Path file) throws IOException {
+    private static CompoundTag read(final Path file) throws IOException {
         return NbtIo.readCompressed(file, NbtAccounter.unlimitedHeap());
     }
 
@@ -84,8 +84,9 @@ class BundledStructureDataVersionTest {
      * The template's DataVersion, read without building the rest of the tag: reading every template
      * as a whole tag only to look at its version costs more than the check is worth.
      */
-    private static int dataVersion(Path file) throws IOException {
-        CollectFields version = new CollectFields(new FieldSelector(IntTag.TYPE, "DataVersion"));
+    private static int dataVersion(final Path file) throws IOException {
+        final CollectFields version =
+                new CollectFields(new FieldSelector(IntTag.TYPE, "DataVersion"));
         NbtIo.parseCompressed(file, version, NbtAccounter.unlimitedHeap());
         return version.getResult() instanceof CompoundTag tag
                 ? NbtUtils.getDataVersion(tag, 500)
@@ -93,9 +94,9 @@ class BundledStructureDataVersionTest {
     }
 
     /** What the game loads from {@code tag}: the template tag after the structure datafixer. */
-    private static CompoundTag fixed(CompoundTag tag) {
-        int version = NbtUtils.getDataVersion(tag, 500);
-        CompoundTag upgraded =
+    private static CompoundTag fixed(final CompoundTag tag) {
+        final int version = NbtUtils.getDataVersion(tag, 500);
+        final CompoundTag upgraded =
                 DataFixTypes.STRUCTURE.updateToCurrentVersion(
                         DataFixers.getDataFixer(), tag.copy(), version);
         return NbtUtils.addCurrentDataVersion(upgraded);
@@ -103,12 +104,14 @@ class BundledStructureDataVersionTest {
 
     @Test
     void everyBundledTemplateIsAtTheGamesDataVersion() throws IOException {
-        List<Path> templates = templates();
+        final List<Path> templates = templates();
         assertFalse(templates.isEmpty(), "no bundled templates under " + TEMPLATES);
-        List<String> old = new ArrayList<>();
+        final List<String> old = new ArrayList<>();
         for (Path template : templates) {
-            int version = dataVersion(root().resolve(template));
-            if (version != current()) old.add(template + " (DataVersion " + version + ")");
+            final int version = dataVersion(root().resolve(template));
+            if (version != current()) {
+                old.add(template + " (DataVersion " + version + ")");
+            }
         }
         assertTrue(
                 old.isEmpty(),
@@ -124,14 +127,18 @@ class BundledStructureDataVersionTest {
      */
     @Test
     void upgradeWhenAsked() throws IOException {
-        if (!Boolean.getBoolean("procedural_dungeon.structure_upgrade")) return;
-        Map<String, Integer> changed = new TreeMap<>();
+        if (!Boolean.getBoolean("procedural_dungeon.structure_upgrade")) {
+            return;
+        }
+        final Map<String, Integer> changed = new TreeMap<>();
         int upgraded = 0;
         for (Path template : templates()) {
-            Path file = root().resolve(template);
-            CompoundTag tag = read(file);
-            if (NbtUtils.getDataVersion(tag, 500) == current()) continue;
-            CompoundTag fixed = fixed(tag);
+            final Path file = root().resolve(template);
+            final CompoundTag tag = read(file);
+            if (NbtUtils.getDataVersion(tag, 500) == current()) {
+                continue;
+            }
+            final CompoundTag fixed = fixed(tag);
             differences("", tag, fixed, changed);
             NbtIo.writeCompressed(fixed, file);
             upgraded++;
@@ -149,17 +156,19 @@ class BundledStructureDataVersionTest {
      */
     @Test
     void upgradedTemplatesHoldWhatTheGameReadFromTheOldOnes() throws IOException {
-        String baseline = System.getProperty("procedural_dungeon.structure_baseline");
-        if (baseline == null || baseline.isEmpty()) return;
-        Path before = Path.of(baseline);
-        List<Path> templates = templates();
+        final String baseline = System.getProperty("procedural_dungeon.structure_baseline");
+        if (baseline == null || baseline.isEmpty()) {
+            return;
+        }
+        final Path before = Path.of(baseline);
+        final List<Path> templates = templates();
         int compared = 0;
         for (Path template : templates) {
-            Path old = before.resolve(template);
+            final Path old = before.resolve(template);
             assertTrue(Files.isRegularFile(old), "no baseline for " + template);
-            CompoundTag oldFixed = fixed(read(old));
-            CompoundTag shipped = read(root().resolve(template));
-            Map<String, Integer> differences = new TreeMap<>();
+            final CompoundTag oldFixed = fixed(read(old));
+            final CompoundTag shipped = read(root().resolve(template));
+            final Map<String, Integer> differences = new TreeMap<>();
             differences("", oldFixed, shipped, differences);
             assertEquals(
                     Map.of(),
@@ -167,9 +176,9 @@ class BundledStructureDataVersionTest {
                     template + ": the upgraded file differs from the old one as the game read it");
             assertEquals(oldFixed, shipped, template + ": tags differ");
             // And as the game reads each: the new one through the same datafixer (a no-op now).
-            StructureTemplate fromOld = new StructureTemplate();
+            final StructureTemplate fromOld = new StructureTemplate();
             fromOld.load(BuiltInRegistries.BLOCK, oldFixed);
-            StructureTemplate fromNew = new StructureTemplate();
+            final StructureTemplate fromNew = new StructureTemplate();
             fromNew.load(BuiltInRegistries.BLOCK, fixed(shipped));
             assertEquals(
                     fromOld.save(new CompoundTag()),
@@ -187,17 +196,25 @@ class BundledStructureDataVersionTest {
     }
 
     /** Counts the differing paths of two tags, with list indexes folded to {@code []}. */
-    private static void differences(String path, Tag a, Tag b, Map<String, Integer> out) {
+    private static void differences(
+            final String path, final Tag a, final Tag b, final Map<String, Integer> out) {
         if (a instanceof CompoundTag left && b instanceof CompoundTag right) {
             for (String key : left.keySet()) {
-                if (!right.contains(key)) out.merge(path + "/" + key + " removed", 1, Integer::sum);
-                else differences(path + "/" + key, left.get(key), right.get(key), out);
+                if (!right.contains(key)) {
+                    out.merge(path + "/" + key + " removed", 1, Integer::sum);
+                } else {
+                    differences(path + "/" + key, left.get(key), right.get(key), out);
+                }
             }
             for (String key : right.keySet()) {
-                if (!left.contains(key)) out.merge(path + "/" + key + " added", 1, Integer::sum);
+                if (!left.contains(key)) {
+                    out.merge(path + "/" + key + " added", 1, Integer::sum);
+                }
             }
         } else if (a instanceof ListTag left && b instanceof ListTag right) {
-            if (left.size() != right.size()) out.merge(path + " size", 1, Integer::sum);
+            if (left.size() != right.size()) {
+                out.merge(path + " size", 1, Integer::sum);
+            }
             for (int index = 0; index < Math.min(left.size(), right.size()); index++) {
                 differences(path + "[]", left.get(index), right.get(index), out);
             }

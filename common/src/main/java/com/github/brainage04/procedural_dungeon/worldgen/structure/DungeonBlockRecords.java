@@ -35,48 +35,48 @@ public final class DungeonBlockRecords {
      */
     private final LongSet noBuild = new LongOpenHashSet();
 
-    public void record(BlockPos pos, byte kind) {
+    public void record(final BlockPos pos, final byte kind) {
         if (kind == NONE) {
-            kinds.remove(pos.asLong());
+            this.kinds.remove(pos.asLong());
             return;
         }
-        kinds.put(pos.asLong(), kind);
+        this.kinds.put(pos.asLong(), kind);
     }
 
     /** Marks a position players may not place a block in, whatever it holds. */
-    public void forbidBuilding(BlockPos pos) {
-        noBuild.add(pos.asLong());
+    public void forbidBuilding(final BlockPos pos) {
+        this.noBuild.add(pos.asLong());
     }
 
-    public byte kind(BlockPos pos) {
-        return kinds.getOrDefault(pos.asLong(), NONE);
+    public byte kind(final BlockPos pos) {
+        return this.kinds.getOrDefault(pos.asLong(), NONE);
     }
 
-    public boolean isBreakable(BlockPos pos) {
-        return kind(pos) == BREAKABLE;
+    public boolean isBreakable(final BlockPos pos) {
+        return this.kind(pos) == BREAKABLE;
     }
 
     /** Structure, a locked container, or a cell of a puzzle room or doorway. */
-    public boolean blocksBuilding(BlockPos pos) {
-        long key = pos.asLong();
-        return noBuild.contains(key) || kinds.getOrDefault(key, NONE) == STRUCTURE;
+    public boolean blocksBuilding(final BlockPos pos) {
+        final long key = pos.asLong();
+        return this.noBuild.contains(key) || this.kinds.getOrDefault(key, NONE) == STRUCTURE;
     }
 
     /**
      * Forgets a position's record, once its block is gone: a new block there is not an obstacle.
      */
-    public void forget(BlockPos pos) {
-        kinds.remove(pos.asLong());
+    public void forget(final BlockPos pos) {
+        this.kinds.remove(pos.asLong());
     }
 
     /** Turns a breakable position back into structure, once the lock plan protects it. */
-    public void protect(BlockPos pos) {
-        if (kind(pos) == BREAKABLE) {
-            kinds.put(pos.asLong(), STRUCTURE);
+    public void protect(final BlockPos pos) {
+        if (this.kind(pos) == BREAKABLE) {
+            this.kinds.put(pos.asLong(), STRUCTURE);
         }
     }
 
     public int size() {
-        return kinds.size();
+        return this.kinds.size();
     }
 }

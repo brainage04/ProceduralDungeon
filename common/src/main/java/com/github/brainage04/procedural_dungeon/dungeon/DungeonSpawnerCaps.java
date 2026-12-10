@@ -40,7 +40,7 @@ public final class DungeonSpawnerCaps {
      * The dungeon tier of a spawner's spawn data, or 0 for a spawner Procedural Dungeon did not
      * configure.
      */
-    public static int dungeonTier(SpawnData spawnData) {
+    public static int dungeonTier(final SpawnData spawnData) {
         if (spawnData == null) {
             return 0;
         }
@@ -51,11 +51,12 @@ public final class DungeonSpawnerCaps {
      * Whether spawning {@code spawnCount} mobs now would take the area past its cap. The batch is
      * refused before it starts, so the cap holds even when a spawner spawns several mobs at once.
      */
-    public static boolean atAreaCap(ServerLevel level, BlockPos pos, int tier, int spawnCount) {
+    public static boolean atAreaCap(
+            final ServerLevel level, final BlockPos pos, final int tier, final int spawnCount) {
         if (tier < 1) {
             return false;
         }
-        int cap = DungeonTier.countValue(tier, t -> t.spawnerAreaMobCap);
+        final int cap = DungeonTier.countValue(tier, t -> t.spawnerAreaMobCap);
         return cap > 0 && monstersWithin(level, pos, AREA_RADIUS) + Math.max(1, spawnCount) > cap;
     }
 
@@ -63,8 +64,9 @@ public final class DungeonSpawnerCaps {
      * Hostile mobs that count towards a cap: monsters, not named or summoned companions, and not
      * dungeon guardians.
      */
-    public static int monstersWithin(ServerLevel level, BlockPos pos, int radius) {
-        AABB area =
+    public static int monstersWithin(
+            final ServerLevel level, final BlockPos pos, final int radius) {
+        final AABB area =
                 new AABB(
                         pos.getX() - radius,
                         pos.getY() - radius,
@@ -79,7 +81,7 @@ public final class DungeonSpawnerCaps {
                 .size();
     }
 
-    private static boolean countsTowardsCap(Mob mob) {
+    private static boolean countsTowardsCap(final Mob mob) {
         return mob.getType().getCategory() == MobCategory.MONSTER && !mob.isPersistenceRequired();
     }
 }

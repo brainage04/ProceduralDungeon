@@ -38,17 +38,18 @@ public final class DungeonGameRules {
 
     private DungeonGameRules() {}
 
-    public static void register(BiConsumer<Identifier, GameRule<?>> registry) {
+    public static void register(final BiConsumer<Identifier, GameRule<?>> registry) {
         registry.accept(ProceduralDungeon.of("natural_generation"), NATURAL_GENERATION);
         registry.accept(ProceduralDungeon.of("grindstone_salvage"), GRINDSTONE_SALVAGE);
         registry.accept(ProceduralDungeon.of("guardian_name_tags"), GUARDIAN_NAME_TAGS);
     }
 
-    private static GameRule<Boolean> bool(GameRuleCategory category) {
+    private static GameRule<Boolean> bool(final GameRuleCategory category) {
         return bool(category, true);
     }
 
-    private static GameRule<Boolean> bool(GameRuleCategory category, boolean defaultValue) {
+    private static GameRule<Boolean> bool(
+            final GameRuleCategory category, final boolean defaultValue) {
         return new GameRule<>(
                 category,
                 GameRuleType.BOOL,

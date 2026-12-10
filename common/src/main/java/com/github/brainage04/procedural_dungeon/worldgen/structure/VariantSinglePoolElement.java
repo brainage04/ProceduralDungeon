@@ -94,7 +94,10 @@ public class VariantSinglePoolElement extends StructurePoolElement {
             new AtomicReference<>();
 
     public VariantSinglePoolElement(
-            SinglePoolElement delegate, Identifier variant, int spawnerTier, int branchLimit) {
+            final SinglePoolElement delegate,
+            final Identifier variant,
+            final int spawnerTier,
+            final int branchLimit) {
         super(delegate.getProjection());
         this.delegate = delegate;
         this.variant = variant;
@@ -103,29 +106,31 @@ public class VariantSinglePoolElement extends StructurePoolElement {
     }
 
     public Identifier templateLocation() {
-        return delegate.getTemplateLocation();
+        return this.delegate.getTemplateLocation();
     }
 
     public Identifier variant() {
-        return variant;
+        return this.variant;
     }
 
     public int spawnerTier() {
-        return spawnerTier;
+        return this.spawnerTier;
     }
 
     @Override
-    public Vec3i getSize(StructureTemplateManager structureTemplateManager, Rotation rotation) {
-        return delegate.getSize(structureTemplateManager, rotation);
+    public Vec3i getSize(
+            final StructureTemplateManager structureTemplateManager, final Rotation rotation) {
+        return this.delegate.getSize(structureTemplateManager, rotation);
     }
 
     @Override
     public List<StructureTemplate.JigsawBlockInfo> getShuffledJigsawBlocks(
-            StructureTemplateManager structureTemplateManager,
-            BlockPos pos,
-            Rotation rotation,
-            RandomSource random) {
-        return limitedJigsaws(structureTemplateManager, pos, rotation, random, branchLimit);
+            final StructureTemplateManager structureTemplateManager,
+            final BlockPos pos,
+            final Rotation rotation,
+            final RandomSource random) {
+        return this.limitedJigsaws(
+                structureTemplateManager, pos, rotation, random, this.branchLimit);
     }
 
     /**
@@ -136,27 +141,27 @@ public class VariantSinglePoolElement extends StructurePoolElement {
      * #getShuffledJigsawBlocks} does.
      */
     public List<StructureTemplate.JigsawBlockInfo> getShuffledJigsawBlocksAtTier(
-            StructureTemplateManager structureTemplateManager,
-            BlockPos pos,
-            Rotation rotation,
-            RandomSource random,
-            int tier) {
-        int limit =
-                branchLimit == Integer.MAX_VALUE
+            final StructureTemplateManager structureTemplateManager,
+            final BlockPos pos,
+            final Rotation rotation,
+            final RandomSource random,
+            final int tier) {
+        final int limit =
+                this.branchLimit == Integer.MAX_VALUE
                         ? Integer.MAX_VALUE
-                        : DungeonPieceKind.of(templateLocation()).branchLimit(tier);
-        return limitedJigsaws(structureTemplateManager, pos, rotation, random, limit);
+                        : DungeonPieceKind.of(this.templateLocation()).branchLimit(tier);
+        return this.limitedJigsaws(structureTemplateManager, pos, rotation, random, limit);
     }
 
     private List<StructureTemplate.JigsawBlockInfo> limitedJigsaws(
-            StructureTemplateManager structureTemplateManager,
-            BlockPos pos,
-            Rotation rotation,
-            RandomSource random,
-            int limit) {
-        List<StructureTemplate.JigsawBlockInfo> jigsaws =
-                shuffledTranslatedJigsaws(structureTemplateManager, pos, rotation, random);
-        int expandableJigsaws = countExpandable(jigsaws);
+            final StructureTemplateManager structureTemplateManager,
+            final BlockPos pos,
+            final Rotation rotation,
+            final RandomSource random,
+            final int limit) {
+        final List<StructureTemplate.JigsawBlockInfo> jigsaws =
+                this.shuffledTranslatedJigsaws(structureTemplateManager, pos, rotation, random);
+        final int expandableJigsaws = countExpandable(jigsaws);
 
         if (limit == Integer.MAX_VALUE || pos.equals(BlockPos.ZERO)) {
             DungeonGenerationProfiler.recordJigsaws(
@@ -164,8 +169,8 @@ public class VariantSinglePoolElement extends StructurePoolElement {
             return jigsaws;
         }
 
-        long branchStart = DungeonGenerationProfiler.start();
-        List<StructureTemplate.JigsawBlockInfo> limited = new ArrayList<>(jigsaws.size());
+        final long branchStart = DungeonGenerationProfiler.start();
+        final List<StructureTemplate.JigsawBlockInfo> limited = new ArrayList<>(jigsaws.size());
         int branches = 0;
         int keptExpandable = 0;
         for (StructureTemplate.JigsawBlockInfo info : jigsaws) {
@@ -186,13 +191,13 @@ public class VariantSinglePoolElement extends StructurePoolElement {
     }
 
     private List<StructureTemplate.JigsawBlockInfo> shuffledTranslatedJigsaws(
-            StructureTemplateManager structureTemplateManager,
-            BlockPos pos,
-            Rotation rotation,
-            RandomSource random) {
-        List<StructureTemplate.JigsawBlockInfo> base =
-                cachedJigsaws(structureTemplateManager, rotation);
-        List<StructureTemplate.JigsawBlockInfo> translated =
+            final StructureTemplateManager structureTemplateManager,
+            final BlockPos pos,
+            final Rotation rotation,
+            final RandomSource random) {
+        final List<StructureTemplate.JigsawBlockInfo> base =
+                this.cachedJigsaws(structureTemplateManager, rotation);
+        final List<StructureTemplate.JigsawBlockInfo> translated =
                 pos.equals(BlockPos.ZERO) ? new ArrayList<>(base) : translateJigsaws(base, pos);
         Util.shuffle(translated, random);
         translated.sort(HIGHEST_SELECTION_PRIORITY_FIRST);
@@ -200,26 +205,27 @@ public class VariantSinglePoolElement extends StructurePoolElement {
     }
 
     private List<StructureTemplate.JigsawBlockInfo> cachedJigsaws(
-            StructureTemplateManager structureTemplateManager, Rotation rotation) {
-        StructureTemplate template =
-                structureTemplateManager.getOrCreate(delegate.getTemplateLocation());
-        TemplateCache<List<StructureTemplate.JigsawBlockInfo>> cached = jigsawCache.get(rotation);
+            final StructureTemplateManager structureTemplateManager, final Rotation rotation) {
+        final StructureTemplate template =
+                structureTemplateManager.getOrCreate(this.delegate.getTemplateLocation());
+        final TemplateCache<List<StructureTemplate.JigsawBlockInfo>> cached =
+                this.jigsawCache.get(rotation);
         if (cached != null && cached.template() == template) {
             return cached.value();
         }
 
-        long jigsawStart = DungeonGenerationProfiler.start();
-        List<StructureTemplate.JigsawBlockInfo> delegateJigsaws =
+        final long jigsawStart = DungeonGenerationProfiler.start();
+        final List<StructureTemplate.JigsawBlockInfo> delegateJigsaws =
                 template.getJigsaws(BlockPos.ZERO, rotation);
         if (jigsawStart != 0L) {
             DungeonGenerationProfiler.recordJigsawBlockLookup(System.nanoTime() - jigsawStart);
         }
 
-        long replacementStart = DungeonGenerationProfiler.start();
+        final long replacementStart = DungeonGenerationProfiler.start();
         ArrayList<StructureTemplate.JigsawBlockInfo> replacedJigsaws = null;
         for (int i = 0; i < delegateJigsaws.size(); i++) {
-            StructureTemplate.JigsawBlockInfo original = delegateJigsaws.get(i);
-            StructureTemplate.JigsawBlockInfo replaced = replacePool(original);
+            final StructureTemplate.JigsawBlockInfo original = delegateJigsaws.get(i);
+            final StructureTemplate.JigsawBlockInfo replaced = this.replacePool(original);
             if (replacedJigsaws != null) {
                 replacedJigsaws.add(replaced);
             } else if (replaced != original) {
@@ -234,22 +240,23 @@ public class VariantSinglePoolElement extends StructurePoolElement {
             DungeonGenerationProfiler.recordPoolReplacement(System.nanoTime() - replacementStart);
         }
 
-        List<StructureTemplate.JigsawBlockInfo> jigsaws =
+        final List<StructureTemplate.JigsawBlockInfo> jigsaws =
                 List.copyOf(replacedJigsaws == null ? delegateJigsaws : replacedJigsaws);
-        jigsawCache.put(rotation, new TemplateCache<>(template, jigsaws));
+        this.jigsawCache.put(rotation, new TemplateCache<>(template, jigsaws));
         return jigsaws;
     }
 
     private static ArrayList<StructureTemplate.JigsawBlockInfo> translateJigsaws(
-            List<StructureTemplate.JigsawBlockInfo> jigsaws, BlockPos offset) {
-        ArrayList<StructureTemplate.JigsawBlockInfo> translated = new ArrayList<>(jigsaws.size());
+            final List<StructureTemplate.JigsawBlockInfo> jigsaws, final BlockPos offset) {
+        final ArrayList<StructureTemplate.JigsawBlockInfo> translated =
+                new ArrayList<>(jigsaws.size());
         for (StructureTemplate.JigsawBlockInfo jigsaw : jigsaws) {
             translated.add(jigsaw.withInfo(jigsaw.pos().offset(offset), jigsaw.state()));
         }
         return translated;
     }
 
-    private static int countExpandable(List<StructureTemplate.JigsawBlockInfo> jigsaws) {
+    private static int countExpandable(final List<StructureTemplate.JigsawBlockInfo> jigsaws) {
         int expandable = 0;
         for (StructureTemplate.JigsawBlockInfo jigsaw : jigsaws) {
             if (isExpandable(jigsaw)) {
@@ -259,14 +266,15 @@ public class VariantSinglePoolElement extends StructurePoolElement {
         return expandable;
     }
 
-    private static boolean isExpandable(StructureTemplate.JigsawBlockInfo info) {
+    private static boolean isExpandable(final StructureTemplate.JigsawBlockInfo info) {
         return !info.pool().identifier().equals(EMPTY_POOL);
     }
 
-    private StructureTemplate.JigsawBlockInfo replacePool(StructureTemplate.JigsawBlockInfo info) {
-        ResourceKey<StructureTemplatePool> pool = info.pool();
-        ResourceKey<StructureTemplatePool> replacement =
-                poolReplacementCache.computeIfAbsent(pool, this::replacementPool);
+    private StructureTemplate.JigsawBlockInfo replacePool(
+            final StructureTemplate.JigsawBlockInfo info) {
+        final ResourceKey<StructureTemplatePool> pool = info.pool();
+        final ResourceKey<StructureTemplatePool> replacement =
+                this.poolReplacementCache.computeIfAbsent(pool, this::replacementPool);
         if (replacement == pool) {
             return info;
         }
@@ -283,10 +291,10 @@ public class VariantSinglePoolElement extends StructurePoolElement {
     }
 
     private ResourceKey<StructureTemplatePool> replacementPool(
-            ResourceKey<StructureTemplatePool> pool) {
-        Identifier replacement =
+            final ResourceKey<StructureTemplatePool> pool) {
+        final Identifier replacement =
                 DungeonJigsawPoolReplacements.getReplacement(
-                        pool.identifier(), variant, spawnerTier);
+                        pool.identifier(), this.variant, this.spawnerTier);
         if (replacement.equals(pool.identifier())) {
             return pool;
         }
@@ -296,42 +304,45 @@ public class VariantSinglePoolElement extends StructurePoolElement {
 
     @Override
     public BoundingBox getBoundingBox(
-            StructureTemplateManager structureTemplateManager, BlockPos pos, Rotation rotation) {
-        StructureTemplate template =
-                structureTemplateManager.getOrCreate(delegate.getTemplateLocation());
-        TemplateCache<BoundingBox> cached = boundingBoxCache.get(rotation);
+            final StructureTemplateManager structureTemplateManager,
+            final BlockPos pos,
+            final Rotation rotation) {
+        final StructureTemplate template =
+                structureTemplateManager.getOrCreate(this.delegate.getTemplateLocation());
+        TemplateCache<BoundingBox> cached = this.boundingBoxCache.get(rotation);
         if (cached == null || cached.template() != template) {
-            long start = DungeonGenerationProfiler.start();
+            final long start = DungeonGenerationProfiler.start();
             cached =
                     new TemplateCache<>(
                             template,
-                            delegate.getBoundingBox(
+                            this.delegate.getBoundingBox(
                                     structureTemplateManager, BlockPos.ZERO, rotation));
             if (start != 0L) {
                 DungeonGenerationProfiler.recordBoundingBoxLookup(System.nanoTime() - start);
             }
-            boundingBoxCache.put(rotation, cached);
+            this.boundingBoxCache.put(rotation, cached);
         }
         return cached.value().moved(pos.getX(), pos.getY(), pos.getZ());
     }
 
     @Override
     public boolean place(
-            StructureTemplateManager structureTemplateManager,
-            WorldGenLevel world,
-            StructureManager structureAccessor,
-            ChunkGenerator chunkGenerator,
-            BlockPos pos,
-            BlockPos pivot,
-            Rotation rotation,
-            BoundingBox box,
-            RandomSource random,
-            LiquidSettings liquidSettings,
-            boolean keepJigsaws) {
-        BoundingBox boundingBox = getBoundingBox(structureTemplateManager, pos, rotation);
-        long placementStart = System.nanoTime();
-        boolean placed =
-                placeFast(
+            final StructureTemplateManager structureTemplateManager,
+            final WorldGenLevel world,
+            final StructureManager structureAccessor,
+            final ChunkGenerator chunkGenerator,
+            final BlockPos pos,
+            final BlockPos pivot,
+            final Rotation rotation,
+            final BoundingBox box,
+            final RandomSource random,
+            final LiquidSettings liquidSettings,
+            final boolean keepJigsaws) {
+        final BoundingBox boundingBox =
+                this.getBoundingBox(structureTemplateManager, pos, rotation);
+        final long placementStart = System.nanoTime();
+        final boolean placed =
+                this.placeFast(
                         structureTemplateManager,
                         world,
                         structureAccessor,
@@ -346,13 +357,13 @@ public class VariantSinglePoolElement extends StructurePoolElement {
         if (placed) {
             assignLootSeeds(
                     world,
-                    structureTemplateManager.getOrCreate(delegate.getTemplateLocation()),
+                    structureTemplateManager.getOrCreate(this.delegate.getTemplateLocation()),
                     rotation,
                     pos,
                     box,
-                    StagedPlacementContext.fightTier(spawnerTier));
-            placeGuardians(structureTemplateManager, world, pos, rotation, box);
-            BoundingBox placedBox =
+                    StagedPlacementContext.fightTier(this.spawnerTier));
+            this.placeGuardians(structureTemplateManager, world, pos, rotation, box);
+            final BoundingBox placedBox =
                     new BoundingBox(
                             Math.max(boundingBox.minX(), box.minX()),
                             Math.max(boundingBox.minY(), box.minY()),
@@ -365,25 +376,26 @@ public class VariantSinglePoolElement extends StructurePoolElement {
             // chests, doors, and puzzle mechanisms stay usable.
             DungeonInteractionClearance.clear(
                     world,
-                    clearanceCells(
-                            structureTemplateManager.getOrCreate(delegate.getTemplateLocation())),
+                    this.clearanceCells(
+                            structureTemplateManager.getOrCreate(
+                                    this.delegate.getTemplateLocation())),
                     pos,
                     rotation,
                     placedBox);
             if (world instanceof ServerLevel level
-                    && DungeonPuzzleRooms.isPuzzle(delegate.getTemplateLocation())) {
+                    && DungeonPuzzleRooms.isPuzzle(this.delegate.getTemplateLocation())) {
                 DungeonPuzzleRooms.finishPlacement(
                         level,
                         placedBox,
                         StagedPlacementContext.fightTier(
-                                DungeonPuzzleRooms.tierOf(delegate.getTemplateLocation())),
-                        DungeonTheme.variantTheme(variant));
+                                DungeonPuzzleRooms.tierOf(this.delegate.getTemplateLocation())),
+                        DungeonTheme.variantTheme(this.variant));
             }
         }
         if (DungeonGenerationProfiler.isActive()) {
             DungeonGenerationProfiler.recordPiece(
-                    variant,
-                    delegate.getTemplateLocation(),
+                    this.variant,
+                    this.delegate.getTemplateLocation(),
                     boundingBox,
                     placed,
                     System.nanoTime() - placementStart);
@@ -405,19 +417,19 @@ public class VariantSinglePoolElement extends StructurePoolElement {
      * a replay of the same dungeon rolls the same loot again.
      */
     private static void assignLootSeeds(
-            WorldGenLevel world,
-            StructureTemplate template,
-            Rotation rotation,
-            BlockPos pos,
-            BoundingBox box,
-            int tier) {
-        StructurePlaceSettings settings = new StructurePlaceSettings().setRotation(rotation);
+            final WorldGenLevel world,
+            final StructureTemplate template,
+            final Rotation rotation,
+            final BlockPos pos,
+            final BoundingBox box,
+            final int tier) {
+        final StructurePlaceSettings settings = new StructurePlaceSettings().setRotation(rotation);
         for (StructureTemplate.Palette palette : template.palettes) {
             for (StructureTemplate.StructureBlockInfo block : palette.blocks()) {
                 if (block.nbt() == null || !block.nbt().contains("LootTable")) {
                     continue;
                 }
-                BlockPos at =
+                final BlockPos at =
                         StructureTemplate.calculateRelativePosition(settings, block.pos())
                                 .offset(pos);
                 if (!box.isInside(at)
@@ -439,7 +451,7 @@ public class VariantSinglePoolElement extends StructurePoolElement {
      * The loot seed of a container at {@code pos}: a mix of the level seed and the position that is
      * distinct for every position, so two chests never share the seed that decides their loot.
      */
-    private static long lootSeed(long levelSeed, BlockPos pos) {
+    private static long lootSeed(final long levelSeed, final BlockPos pos) {
         long mixed = levelSeed ^ (pos.asLong() * 0x9E3779B97F4A7C15L);
         mixed = (mixed ^ (mixed >>> 30)) * 0xBF58476D1CE4E5B9L;
         mixed = (mixed ^ (mixed >>> 27)) * 0x94D049BB133111EBL;
@@ -461,20 +473,20 @@ public class VariantSinglePoolElement extends StructurePoolElement {
      * rock in a room buried in stone, and the water or lava of an aquifer in one carved into it.
      */
     private void placeGuardians(
-            StructureTemplateManager structureTemplateManager,
-            WorldGenLevel world,
-            BlockPos pos,
-            Rotation rotation,
-            BoundingBox box) {
-        StructureTemplate template =
-                structureTemplateManager.getOrCreate(delegate.getTemplateLocation());
-        StructurePlaceSettings settings = new StructurePlaceSettings().setRotation(rotation);
-        StagedPlacementContext context = StagedPlacementContext.current();
-        List<StructureTemplate.StructureBlockInfo> markers =
-                getDataMarkerBlocks(structureTemplateManager, template, pos, rotation);
+            final StructureTemplateManager structureTemplateManager,
+            final WorldGenLevel world,
+            final BlockPos pos,
+            final Rotation rotation,
+            final BoundingBox box) {
+        final StructureTemplate template =
+                structureTemplateManager.getOrCreate(this.delegate.getTemplateLocation());
+        final StructurePlaceSettings settings = new StructurePlaceSettings().setRotation(rotation);
+        final StagedPlacementContext context = StagedPlacementContext.current();
+        final List<StructureTemplate.StructureBlockInfo> markers =
+                this.getDataMarkerBlocks(structureTemplateManager, template, pos, rotation);
         for (int index = 0; index < markers.size(); index++) {
-            StructureTemplate.StructureBlockInfo marker = markers.get(index);
-            BlockPos markerPos =
+            final StructureTemplate.StructureBlockInfo marker = markers.get(index);
+            final BlockPos markerPos =
                     StructureTemplate.calculateRelativePosition(settings, marker.pos()).offset(pos);
             if (marker.nbt() == null || !box.isInside(markerPos)) {
                 continue;
@@ -483,8 +495,8 @@ public class VariantSinglePoolElement extends StructurePoolElement {
             // puzzle room's lane, clue and domain markers) is cleared too, and a replay clears it
             // again rather than leaving whatever a player put there.
             world.setBlock(markerPos, Blocks.CAVE_AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
-            String metadata = marker.nbt().getStringOr("metadata", "");
-            boolean frame = metadata.startsWith(DungeonPuzzleRooms.FRAME_MARKER);
+            final String metadata = marker.nbt().getStringOr("metadata", "");
+            final boolean frame = metadata.startsWith(DungeonPuzzleRooms.FRAME_MARKER);
             if (!frame && DungeonGuardian.fromMarker(metadata).isEmpty()) {
                 continue;
             }
@@ -493,7 +505,7 @@ public class VariantSinglePoolElement extends StructurePoolElement {
                     && context.spawned(level, index)) {
                 continue;
             }
-            Optional<? extends Entity> spawned;
+            final Optional<? extends Entity> spawned;
             if (frame) {
                 spawned =
                         world instanceof ServerLevel level
@@ -509,10 +521,10 @@ public class VariantSinglePoolElement extends StructurePoolElement {
                                         world,
                                         markerPos,
                                         rotation,
-                                        StagedPlacementContext.fightTier(spawnerTier));
+                                        StagedPlacementContext.fightTier(this.spawnerTier));
             }
             if (context != null) {
-                int markerIndex = index;
+                final int markerIndex = index;
                 spawned.ifPresent(entity -> context.tag(entity, markerIndex));
             }
         }
@@ -524,24 +536,24 @@ public class VariantSinglePoolElement extends StructurePoolElement {
      * entities loaded first, so a replay can find the tagged spawns it already made.
      */
     public boolean spawnsEntitiesIn(
-            StructureTemplateManager structureTemplateManager,
-            BlockPos pos,
-            Rotation rotation,
-            BoundingBox box) {
-        StructureTemplate template =
-                structureTemplateManager.getOrCreate(delegate.getTemplateLocation());
+            final StructureTemplateManager structureTemplateManager,
+            final BlockPos pos,
+            final Rotation rotation,
+            final BoundingBox box) {
+        final StructureTemplate template =
+                structureTemplateManager.getOrCreate(this.delegate.getTemplateLocation());
         if (!template.entityInfoList.isEmpty()) {
             return true;
         }
-        StructurePlaceSettings settings = new StructurePlaceSettings().setRotation(rotation);
+        final StructurePlaceSettings settings = new StructurePlaceSettings().setRotation(rotation);
         for (StructureTemplate.StructureBlockInfo marker :
-                getDataMarkerBlocks(structureTemplateManager, template, pos, rotation)) {
-            BlockPos markerPos =
+                this.getDataMarkerBlocks(structureTemplateManager, template, pos, rotation)) {
+            final BlockPos markerPos =
                     StructureTemplate.calculateRelativePosition(settings, marker.pos()).offset(pos);
             if (marker.nbt() == null || !box.isInside(markerPos)) {
                 continue;
             }
-            String metadata = marker.nbt().getStringOr("metadata", "");
+            final String metadata = marker.nbt().getStringOr("metadata", "");
             if (metadata.startsWith(DungeonPuzzleRooms.FRAME_MARKER)
                     || DungeonGuardian.fromMarker(metadata).isPresent()) {
                 return true;
@@ -551,21 +563,21 @@ public class VariantSinglePoolElement extends StructurePoolElement {
     }
 
     private boolean placeFast(
-            StructureTemplateManager structureTemplateManager,
-            WorldGenLevel world,
-            StructureManager structureAccessor,
-            ChunkGenerator chunkGenerator,
-            BlockPos pos,
-            BlockPos pivot,
-            Rotation rotation,
-            BoundingBox box,
-            RandomSource random,
-            LiquidSettings liquidSettings,
-            boolean keepJigsaws) {
-        Identifier template = delegate.getTemplateLocation();
+            final StructureTemplateManager structureTemplateManager,
+            final WorldGenLevel world,
+            final StructureManager structureAccessor,
+            final ChunkGenerator chunkGenerator,
+            final BlockPos pos,
+            final BlockPos pivot,
+            final Rotation rotation,
+            final BoundingBox box,
+            final RandomSource random,
+            final LiquidSettings liquidSettings,
+            final boolean keepJigsaws) {
+        final Identifier template = this.delegate.getTemplateLocation();
         if (!DungeonPuzzleRooms.isPuzzle(template)
                 && !DungeonPieceKind.of(template).placedWhole()) {
-            return placeBlocks(
+            return this.placeBlocks(
                     structureTemplateManager,
                     world,
                     structureAccessor,
@@ -578,11 +590,11 @@ public class VariantSinglePoolElement extends StructurePoolElement {
                     liquidSettings,
                     keepJigsaws);
         }
-        Supplier<Boolean> whole =
+        final Supplier<Boolean> whole =
                 () ->
                         StagedPlacementContext.placingWholeTemplate(
                                 () ->
-                                        placeBlocks(
+                                        this.placeBlocks(
                                                 structureTemplateManager,
                                                 world,
                                                 structureAccessor,
@@ -600,23 +612,23 @@ public class VariantSinglePoolElement extends StructurePoolElement {
     }
 
     private boolean placeBlocks(
-            StructureTemplateManager structureTemplateManager,
-            WorldGenLevel world,
-            StructureManager structureAccessor,
-            ChunkGenerator chunkGenerator,
-            BlockPos pos,
-            BlockPos pivot,
-            Rotation rotation,
-            BoundingBox box,
-            RandomSource random,
-            LiquidSettings liquidSettings,
-            boolean keepJigsaws) {
-        StructureTemplate template =
-                structureTemplateManager.getOrCreate(delegate.getTemplateLocation());
-        StructurePlaceSettings settings =
-                delegate.getSettings(rotation, box, liquidSettings, keepJigsaws);
+            final StructureTemplateManager structureTemplateManager,
+            final WorldGenLevel world,
+            final StructureManager structureAccessor,
+            final ChunkGenerator chunkGenerator,
+            final BlockPos pos,
+            final BlockPos pivot,
+            final Rotation rotation,
+            final BoundingBox box,
+            final RandomSource random,
+            final LiquidSettings liquidSettings,
+            final boolean keepJigsaws) {
+        final StructureTemplate template =
+                structureTemplateManager.getOrCreate(this.delegate.getTemplateLocation());
+        final StructurePlaceSettings settings =
+                this.delegate.getSettings(rotation, box, liquidSettings, keepJigsaws);
         if (!canUseFastPlacement(template, settings)) {
-            return delegate.place(
+            return this.delegate.place(
                     structureTemplateManager,
                     world,
                     structureAccessor,
@@ -630,7 +642,7 @@ public class VariantSinglePoolElement extends StructurePoolElement {
                     keepJigsaws);
         }
 
-        List<StructureTemplate.StructureBlockInfo> blocks =
+        final List<StructureTemplate.StructureBlockInfo> blocks =
                 settings.getRandomPalette(template.palettes, pos).blocks();
         if (blocks.isEmpty()
                 || template.getSize().getX() < 1
@@ -639,13 +651,13 @@ public class VariantSinglePoolElement extends StructurePoolElement {
             return false;
         }
 
-        BoundingBox boundingBox = settings.getBoundingBox();
+        final BoundingBox boundingBox = settings.getBoundingBox();
         try (ProblemReporter.ScopedCollector problems =
                 new ProblemReporter.ScopedCollector(ProceduralDungeon.LOGGER)) {
             placeProcessedBlocks(
                     world,
                     settings,
-                    processBlockInfos(world, pos, pivot, settings, blocks, spawnerTier),
+                    processBlockInfos(world, pos, pivot, settings, blocks, this.spawnerTier),
                     boundingBox,
                     random,
                     problems);
@@ -655,41 +667,41 @@ public class VariantSinglePoolElement extends StructurePoolElement {
     }
 
     private List<StructureTemplate.StructureBlockInfo> getDataMarkerBlocks(
-            StructureTemplateManager structureTemplateManager,
-            StructureTemplate template,
-            BlockPos pos,
-            Rotation rotation) {
+            final StructureTemplateManager structureTemplateManager,
+            final StructureTemplate template,
+            final BlockPos pos,
+            final Rotation rotation) {
         if (template.palettes.size() == 1) {
             TemplateCache<List<StructureTemplate.StructureBlockInfo>> cached =
-                    dataMarkerCache.get(rotation);
+                    this.dataMarkerCache.get(rotation);
             if (cached == null || cached.template() != template) {
                 cached =
                         new TemplateCache<>(
                                 template,
                                 List.copyOf(
-                                        delegate.getDataMarkers(
+                                        this.delegate.getDataMarkers(
                                                 structureTemplateManager,
                                                 BlockPos.ZERO,
                                                 rotation,
                                                 false)));
-                dataMarkerCache.put(rotation, cached);
+                this.dataMarkerCache.put(rotation, cached);
             }
             return cached.value();
         }
-        return delegate.getDataMarkers(structureTemplateManager, pos, rotation, false);
+        return this.delegate.getDataMarkers(structureTemplateManager, pos, rotation, false);
     }
 
     /**
      * The template air cells in front of interactive blocks, read once per template: a resource
      * reload replaces the template object, and the next placement then reads the new cells.
      */
-    private List<BlockPos> clearanceCells(StructureTemplate template) {
-        TemplateCache<List<BlockPos>> cached = clearanceCache.get();
+    private List<BlockPos> clearanceCells(final StructureTemplate template) {
+        TemplateCache<List<BlockPos>> cached = this.clearanceCache.get();
         if (cached == null || cached.template() != template) {
             cached =
                     new TemplateCache<>(
                             template, List.copyOf(DungeonInteractionClearance.cells(template)));
-            clearanceCache.set(cached);
+            this.clearanceCache.set(cached);
         }
         return cached.value();
     }
@@ -701,15 +713,15 @@ public class VariantSinglePoolElement extends StructurePoolElement {
      * once instead of once per chunk.
      */
     private static List<StructureTemplate.StructureBlockInfo> processBlockInfos(
-            WorldGenLevel world,
-            BlockPos pos,
-            BlockPos pivot,
-            StructurePlaceSettings settings,
-            List<StructureTemplate.StructureBlockInfo> blocks,
-            int spawnerTier) {
-        List<StructureProcessor> processors = settings.getProcessors();
-        BoundingBox clip = settings.getBoundingBox();
-        boolean perBlock =
+            final WorldGenLevel world,
+            final BlockPos pos,
+            final BlockPos pivot,
+            final StructurePlaceSettings settings,
+            final List<StructureTemplate.StructureBlockInfo> blocks,
+            final int spawnerTier) {
+        final List<StructureProcessor> processors = settings.getProcessors();
+        final BoundingBox clip = settings.getBoundingBox();
+        final boolean perBlock =
                 clip != null
                         && processors.stream()
                                 .noneMatch(StructureProcessor::evaluatesEntirePieceState);
@@ -717,18 +729,18 @@ public class VariantSinglePoolElement extends StructurePoolElement {
         // The count comes
         // from the whole template, not from the part being placed, so a room split over chunks
         // still shares one cap.
-        int roomSpawners = spawnerMarkers(blocks);
-        ArrayList<StructureTemplate.StructureBlockInfo> originalBlocks =
+        final int roomSpawners = spawnerMarkers(blocks);
+        final ArrayList<StructureTemplate.StructureBlockInfo> originalBlocks =
                 new ArrayList<>(blocks.size());
         List<StructureTemplate.StructureBlockInfo> processedBlocks = new ArrayList<>(blocks.size());
         for (StructureTemplate.StructureBlockInfo original : blocks) {
-            BlockPos transformedPos =
+            final BlockPos transformedPos =
                     StructureTemplate.calculateRelativePosition(settings, original.pos())
                             .offset(pos);
             if (perBlock && !clip.isInside(transformedPos)) {
                 continue;
             }
-            CompoundTag nbt = original.nbt() == null ? null : original.nbt().copy();
+            final CompoundTag nbt = original.nbt() == null ? null : original.nbt().copy();
             if (FusedDungeonProcessor.isSpawnerMarker(original.state(), nbt)) {
                 nbt.putInt(FusedDungeonProcessor.SPAWNER_TIER_TAG, spawnerTier);
                 nbt.putInt(FusedDungeonProcessor.SPAWNER_ROOM_COUNT_TAG, roomSpawners);
@@ -762,7 +774,7 @@ public class VariantSinglePoolElement extends StructurePoolElement {
      * from the whole template so every spawner of a room gets the same budget, even when the room
      * is placed chunk by chunk.
      */
-    private static int spawnerMarkers(List<StructureTemplate.StructureBlockInfo> blocks) {
+    private static int spawnerMarkers(final List<StructureTemplate.StructureBlockInfo> blocks) {
         int count = 0;
         for (StructureTemplate.StructureBlockInfo block : blocks) {
             if (FusedDungeonProcessor.isSpawnerMarker(block.state(), block.nbt())) {
@@ -773,12 +785,12 @@ public class VariantSinglePoolElement extends StructurePoolElement {
     }
 
     private static void placeProcessedBlocks(
-            WorldGenLevel world,
-            StructurePlaceSettings settings,
-            List<StructureTemplate.StructureBlockInfo> blocks,
-            BoundingBox boundingBox,
-            RandomSource random,
-            ProblemReporter.ScopedCollector problems) {
+            final WorldGenLevel world,
+            final StructurePlaceSettings settings,
+            final List<StructureTemplate.StructureBlockInfo> blocks,
+            final BoundingBox boundingBox,
+            final RandomSource random,
+            final ProblemReporter.ScopedCollector problems) {
         ArrayList<BlockPos> nbtPositions = null;
         for (StructureTemplate.StructureBlockInfo blockInfo : blocks) {
             nbtPositions =
@@ -795,21 +807,21 @@ public class VariantSinglePoolElement extends StructurePoolElement {
     }
 
     private static ArrayList<BlockPos> placeProcessedBlock(
-            WorldGenLevel world,
-            StructurePlaceSettings settings,
-            StructureTemplate.StructureBlockInfo blockInfo,
-            BoundingBox boundingBox,
-            RandomSource random,
-            ProblemReporter.ScopedCollector problems,
+            final WorldGenLevel world,
+            final StructurePlaceSettings settings,
+            final StructureTemplate.StructureBlockInfo blockInfo,
+            final BoundingBox boundingBox,
+            final RandomSource random,
+            final ProblemReporter.ScopedCollector problems,
             ArrayList<BlockPos> nbtPositions) {
-        BlockPos blockPos = blockInfo.pos();
+        final BlockPos blockPos = blockInfo.pos();
         if (boundingBox != null && !boundingBox.isInside(blockPos)) {
             return nbtPositions;
         }
 
-        BlockState state =
+        final BlockState state =
                 blockInfo.state().mirror(settings.getMirror()).rotate(settings.getRotation());
-        CompoundTag nbt = blockInfo.nbt();
+        final CompoundTag nbt = blockInfo.nbt();
         if (nbt != null) {
             world.setBlock(blockPos, Blocks.BARRIER.defaultBlockState(), 820);
         }
@@ -821,7 +833,7 @@ public class VariantSinglePoolElement extends StructurePoolElement {
             nbtPositions = new ArrayList<>();
         }
         nbtPositions.add(blockPos);
-        BlockEntity blockEntity = world.getBlockEntity(blockPos);
+        final BlockEntity blockEntity = world.getBlockEntity(blockPos);
         if (blockEntity == null) {
             return nbtPositions;
         }
@@ -838,12 +850,13 @@ public class VariantSinglePoolElement extends StructurePoolElement {
         return nbtPositions;
     }
 
-    private static void markBlockEntitiesChanged(WorldGenLevel world, List<BlockPos> nbtPositions) {
+    private static void markBlockEntitiesChanged(
+            final WorldGenLevel world, final List<BlockPos> nbtPositions) {
         if (nbtPositions == null) {
             return;
         }
         for (BlockPos blockPos : nbtPositions) {
-            BlockEntity blockEntity = world.getBlockEntity(blockPos);
+            final BlockEntity blockEntity = world.getBlockEntity(blockPos);
             if (blockEntity != null) {
                 blockEntity.setChanged();
             }
@@ -851,15 +864,15 @@ public class VariantSinglePoolElement extends StructurePoolElement {
     }
 
     private static boolean canUseFastPlacement(
-            StructureTemplate template, StructurePlaceSettings settings) {
+            final StructureTemplate template, final StructurePlaceSettings settings) {
         return settings.getKnownShape()
                 && !settings.shouldApplyWaterlogging()
                 && (settings.isIgnoreEntities() || template.entityInfoList.isEmpty());
     }
 
     @Override
-    public StructurePoolElement setProjection(StructureTemplatePool.Projection projection) {
-        delegate.setProjection(projection);
+    public StructurePoolElement setProjection(final StructureTemplatePool.Projection projection) {
+        this.delegate.setProjection(projection);
         return super.setProjection(projection);
     }
 
@@ -871,11 +884,11 @@ public class VariantSinglePoolElement extends StructurePoolElement {
     @Override
     public String toString() {
         return "VariantSingle["
-                + delegate
+                + this.delegate
                 + " -> "
-                + variant
+                + this.variant
                 + ", branches <= "
-                + branchLimit
+                + this.branchLimit
                 + "]";
     }
 

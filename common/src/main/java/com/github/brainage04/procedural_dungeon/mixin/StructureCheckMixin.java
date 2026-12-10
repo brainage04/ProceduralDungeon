@@ -24,7 +24,9 @@ public class StructureCheckMixin {
 
     @Inject(method = "canCreateStructure", at = @At("HEAD"), cancellable = true)
     private void proceduralDungeon$naturalGeneration(
-            ChunkPos pos, Structure structure, CallbackInfoReturnable<Boolean> cir) {
+            final ChunkPos pos,
+            final Structure structure,
+            final CallbackInfoReturnable<Boolean> cir) {
         if (structure instanceof StagedDungeonStructure
                 && !DungeonSwitches.naturalGeneration(this.dimension)) {
             cir.setReturnValue(false);

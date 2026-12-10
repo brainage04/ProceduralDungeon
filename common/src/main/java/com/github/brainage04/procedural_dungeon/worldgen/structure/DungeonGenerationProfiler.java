@@ -32,7 +32,7 @@ public final class DungeonGenerationProfiler {
     }
 
     public static synchronized Snapshot finish() {
-        Run run = CURRENT.get();
+        final Run run = CURRENT.get();
         if (run != null) {
             CURRENT.remove();
             activeRuns = Math.max(0, activeRuns - 1);
@@ -42,63 +42,64 @@ public final class DungeonGenerationProfiler {
 
     /** Counts one staged piece spec encoded (job SavedData or a natural start's marker piece). */
     public static void recordPieceEncode() {
-        Run run = CURRENT.get();
+        final Run run = CURRENT.get();
         if (run != null) {
             run.pieceEncodes++;
         }
     }
 
-    public static void recordLayoutStubSetup(long nanos) {
-        Run run = CURRENT.get();
+    public static void recordLayoutStubSetup(final long nanos) {
+        final Run run = CURRENT.get();
         if (run != null) {
             run.layoutStubSetupNanos += nanos;
         }
     }
 
-    public static void recordGraphExpansion(long nanos) {
-        Run run = CURRENT.get();
+    public static void recordGraphExpansion(final long nanos) {
+        final Run run = CURRENT.get();
         if (run != null) {
             run.graphExpansionNanos += nanos;
         }
     }
 
-    public static void recordSolidDensity(long nanos) {
-        Run run = CURRENT.get();
+    public static void recordSolidDensity(final long nanos) {
+        final Run run = CURRENT.get();
         if (run != null) {
             run.solidDensityNanos += nanos;
         }
     }
 
-    public static void recordJigsawBlockLookup(long nanos) {
-        Run run = CURRENT.get();
+    public static void recordJigsawBlockLookup(final long nanos) {
+        final Run run = CURRENT.get();
         if (run != null) {
             run.jigsawBlockLookupNanos += nanos;
         }
     }
 
-    public static void recordPoolReplacement(long nanos) {
-        Run run = CURRENT.get();
+    public static void recordPoolReplacement(final long nanos) {
+        final Run run = CURRENT.get();
         if (run != null) {
             run.poolReplacementNanos += nanos;
         }
     }
 
-    public static void recordBranchLimit(long nanos) {
-        Run run = CURRENT.get();
+    public static void recordBranchLimit(final long nanos) {
+        final Run run = CURRENT.get();
         if (run != null) {
             run.branchLimitNanos += nanos;
         }
     }
 
-    public static void recordBoundingBoxLookup(long nanos) {
-        Run run = CURRENT.get();
+    public static void recordBoundingBoxLookup(final long nanos) {
+        final Run run = CURRENT.get();
         if (run != null) {
             run.boundingBoxLookupNanos += nanos;
         }
     }
 
-    public static void recordJigsaws(int total, int expandable, int kept, int keptExpandable) {
-        Run run = CURRENT.get();
+    public static void recordJigsaws(
+            final int total, final int expandable, final int kept, final int keptExpandable) {
+        final Run run = CURRENT.get();
         if (run == null) {
             return;
         }
@@ -110,131 +111,131 @@ public final class DungeonGenerationProfiler {
     }
 
     public static void recordGraphSourceJigsaw() {
-        Run run = CURRENT.get();
+        final Run run = CURRENT.get();
         if (run != null) {
             run.graphSourceJigsaws++;
         }
     }
 
     public static void recordGraphCandidateElement() {
-        Run run = CURRENT.get();
+        final Run run = CURRENT.get();
         if (run != null) {
             run.graphCandidateElements++;
         }
     }
 
-    public static void recordGraphCandidateTemplate(String template) {
-        GraphCandidateCount.Mutable count = graphCandidateCount(template);
+    public static void recordGraphCandidateTemplate(final String template) {
+        final GraphCandidateCount.Mutable count = graphCandidateCount(template);
         if (count != null) {
             count.attempts++;
         }
     }
 
-    public static void recordGraphCandidateTemplateAttachMatch(String template) {
-        GraphCandidateCount.Mutable count = graphCandidateCount(template);
+    public static void recordGraphCandidateTemplateAttachMatch(final String template) {
+        final GraphCandidateCount.Mutable count = graphCandidateCount(template);
         if (count != null) {
             count.attachMatches++;
         }
     }
 
-    public static void recordGraphCandidateTemplateRejectedOutOfBounds(String template) {
-        GraphCandidateCount.Mutable count = graphCandidateCount(template);
+    public static void recordGraphCandidateTemplateRejectedOutOfBounds(final String template) {
+        final GraphCandidateCount.Mutable count = graphCandidateCount(template);
         if (count != null) {
             count.outOfBounds++;
         }
     }
 
-    public static void recordGraphCandidateTemplateRejectedCollision(String template) {
-        GraphCandidateCount.Mutable count = graphCandidateCount(template);
+    public static void recordGraphCandidateTemplateRejectedCollision(final String template) {
+        final GraphCandidateCount.Mutable count = graphCandidateCount(template);
         if (count != null) {
             count.collision++;
         }
     }
 
-    public static void recordGraphCandidateTemplateAccepted(String template) {
-        GraphCandidateCount.Mutable count = graphCandidateCount(template);
+    public static void recordGraphCandidateTemplateAccepted(final String template) {
+        final GraphCandidateCount.Mutable count = graphCandidateCount(template);
         if (count != null) {
             count.accepted++;
         }
     }
 
     public static void recordGraphAttachMatch() {
-        Run run = CURRENT.get();
+        final Run run = CURRENT.get();
         if (run != null) {
             run.graphAttachMatches++;
         }
     }
 
     public static void recordGraphAcceptedPiece() {
-        Run run = CURRENT.get();
+        final Run run = CURRENT.get();
         if (run != null) {
             run.graphAcceptedPieces++;
         }
     }
 
     public static void recordGraphRejectedEmptyPool() {
-        Run run = CURRENT.get();
+        final Run run = CURRENT.get();
         if (run != null) {
             run.graphRejectedEmptyPool++;
         }
     }
 
     public static void recordGraphRejectedEmptyFallback() {
-        Run run = CURRENT.get();
+        final Run run = CURRENT.get();
         if (run != null) {
             run.graphRejectedEmptyFallback++;
         }
     }
 
     public static void recordGraphRejectedNoCandidate() {
-        Run run = CURRENT.get();
+        final Run run = CURRENT.get();
         if (run != null) {
             run.graphRejectedNoCandidate++;
         }
     }
 
     public static void recordGraphRejectedNoAttach() {
-        Run run = CURRENT.get();
+        final Run run = CURRENT.get();
         if (run != null) {
             run.graphRejectedNoAttach++;
         }
     }
 
     public static void recordGraphRejectedOutOfBounds() {
-        Run run = CURRENT.get();
+        final Run run = CURRENT.get();
         if (run != null) {
             run.graphRejectedOutOfBounds++;
         }
     }
 
     public static void recordGraphRejectedCollision() {
-        Run run = CURRENT.get();
+        final Run run = CURRENT.get();
         if (run != null) {
             run.graphRejectedCollision++;
         }
     }
 
     public static void recordGraphSourceTerminalOutOfBounds() {
-        Run run = CURRENT.get();
+        final Run run = CURRENT.get();
         if (run != null) {
             run.graphSourceTerminalOutOfBounds++;
         }
     }
 
     public static void recordGraphSourceTerminalCollision() {
-        Run run = CURRENT.get();
+        final Run run = CURRENT.get();
         if (run != null) {
             run.graphSourceTerminalCollision++;
         }
     }
 
     public static void recordPiece(
-            Identifier variant,
-            Identifier template,
-            BoundingBox boundingBox,
-            boolean placed,
-            long placementNanos) {
-        Run run = CURRENT.get();
+            final Identifier variant,
+            final Identifier template,
+            final BoundingBox boundingBox,
+            final boolean placed,
+            final long placementNanos) {
+        final Run run = CURRENT.get();
         if (run == null) {
             return;
         }
@@ -249,7 +250,7 @@ public final class DungeonGenerationProfiler {
         run.piecePlacementNanos += placementNanos;
         run.maxPiecePlacementNanos = Math.max(run.maxPiecePlacementNanos, placementNanos);
 
-        PieceCount.Mutable pieceCount =
+        final PieceCount.Mutable pieceCount =
                 run.pieceCounts.computeIfAbsent(template.toString(), PieceCount.Mutable::new);
         pieceCount.total++;
         if (placed) {
@@ -259,28 +260,28 @@ public final class DungeonGenerationProfiler {
         }
     }
 
-    public static void recordProcessor(String id, long nanos) {
-        Run run = CURRENT.get();
+    public static void recordProcessor(final String id, final long nanos) {
+        final Run run = CURRENT.get();
         if (run == null) {
             return;
         }
 
-        ProcessorTiming.Mutable timing =
+        final ProcessorTiming.Mutable timing =
                 run.processorTimings.computeIfAbsent(
                         id, ignored -> new ProcessorTiming.Mutable(id));
         timing.calls++;
         timing.nanos += nanos;
     }
 
-    private static GraphCandidateCount.Mutable graphCandidateCount(String template) {
-        Run run = CURRENT.get();
+    private static GraphCandidateCount.Mutable graphCandidateCount(final String template) {
+        final Run run = CURRENT.get();
         if (run == null) {
             return null;
         }
         return run.graphCandidateCounts.computeIfAbsent(template, GraphCandidateCount.Mutable::new);
     }
 
-    private static long volume(BoundingBox boundingBox) {
+    private static long volume(final BoundingBox boundingBox) {
         return (long) boundingBox.getXSpan() * boundingBox.getYSpan() * boundingBox.getZSpan();
     }
 
@@ -322,41 +323,41 @@ public final class DungeonGenerationProfiler {
 
         private Snapshot snapshot() {
             return new Snapshot(
-                    pieces,
-                    placedPieces,
-                    failedPieces,
-                    boundingBoxVolume,
-                    jigsaws,
-                    expandableJigsaws,
-                    keptJigsaws,
-                    keptExpandableJigsaws,
-                    graphSourceJigsaws,
-                    graphCandidateElements,
-                    graphAttachMatches,
-                    graphAcceptedPieces,
-                    graphRejectedEmptyPool,
-                    graphRejectedEmptyFallback,
-                    graphRejectedNoCandidate,
-                    graphRejectedNoAttach,
-                    graphRejectedOutOfBounds,
-                    graphRejectedCollision,
-                    graphSourceTerminalOutOfBounds,
-                    graphSourceTerminalCollision,
-                    layoutStubSetupNanos,
-                    graphExpansionNanos,
-                    solidDensityNanos,
-                    jigsawBlockLookupNanos,
-                    poolReplacementNanos,
-                    branchLimitNanos,
-                    boundingBoxLookupNanos,
-                    piecePlacementNanos,
-                    maxPiecePlacementNanos,
-                    pieceEncodes,
-                    processorTimings.values().stream()
+                    this.pieces,
+                    this.placedPieces,
+                    this.failedPieces,
+                    this.boundingBoxVolume,
+                    this.jigsaws,
+                    this.expandableJigsaws,
+                    this.keptJigsaws,
+                    this.keptExpandableJigsaws,
+                    this.graphSourceJigsaws,
+                    this.graphCandidateElements,
+                    this.graphAttachMatches,
+                    this.graphAcceptedPieces,
+                    this.graphRejectedEmptyPool,
+                    this.graphRejectedEmptyFallback,
+                    this.graphRejectedNoCandidate,
+                    this.graphRejectedNoAttach,
+                    this.graphRejectedOutOfBounds,
+                    this.graphRejectedCollision,
+                    this.graphSourceTerminalOutOfBounds,
+                    this.graphSourceTerminalCollision,
+                    this.layoutStubSetupNanos,
+                    this.graphExpansionNanos,
+                    this.solidDensityNanos,
+                    this.jigsawBlockLookupNanos,
+                    this.poolReplacementNanos,
+                    this.branchLimitNanos,
+                    this.boundingBoxLookupNanos,
+                    this.piecePlacementNanos,
+                    this.maxPiecePlacementNanos,
+                    this.pieceEncodes,
+                    this.processorTimings.values().stream()
                             .map(ProcessorTiming.Mutable::snapshot)
                             .toList(),
-                    pieceCounts.values().stream().map(PieceCount.Mutable::snapshot).toList(),
-                    graphCandidateCounts.values().stream()
+                    this.pieceCounts.values().stream().map(PieceCount.Mutable::snapshot).toList(),
+                    this.graphCandidateCounts.values().stream()
                             .map(GraphCandidateCount.Mutable::snapshot)
                             .toList());
         }
@@ -402,11 +403,11 @@ public final class DungeonGenerationProfiler {
                         0, 0, 0, 0, 0, List.of(), List.of(), List.of());
 
         public int prunedExpandableJigsaws() {
-            return Math.max(0, expandableJigsaws - keptExpandableJigsaws);
+            return Math.max(0, this.expandableJigsaws - this.keptExpandableJigsaws);
         }
 
         public double averagePieceVolume() {
-            return pieces == 0 ? 0.0 : (double) boundingBoxVolume / pieces;
+            return this.pieces == 0 ? 0.0 : (double) this.boundingBoxVolume / this.pieces;
         }
     }
 
@@ -416,12 +417,12 @@ public final class DungeonGenerationProfiler {
             private int calls;
             private long nanos;
 
-            private Mutable(String id) {
+            private Mutable(final String id) {
                 this.id = id;
             }
 
             private ProcessorTiming snapshot() {
-                return new ProcessorTiming(id, calls, nanos);
+                return new ProcessorTiming(this.id, this.calls, this.nanos);
             }
         }
     }
@@ -433,12 +434,12 @@ public final class DungeonGenerationProfiler {
             private int placed;
             private int failed;
 
-            private Mutable(String template) {
+            private Mutable(final String template) {
                 this.template = template;
             }
 
             private PieceCount snapshot() {
-                return new PieceCount(template, total, placed, failed);
+                return new PieceCount(this.template, this.total, this.placed, this.failed);
             }
         }
     }
@@ -458,13 +459,18 @@ public final class DungeonGenerationProfiler {
             private int collision;
             private int accepted;
 
-            private Mutable(String template) {
+            private Mutable(final String template) {
                 this.template = template;
             }
 
             private GraphCandidateCount snapshot() {
                 return new GraphCandidateCount(
-                        template, attempts, attachMatches, outOfBounds, collision, accepted);
+                        this.template,
+                        this.attempts,
+                        this.attachMatches,
+                        this.outOfBounds,
+                        this.collision,
+                        this.accepted);
             }
         }
     }

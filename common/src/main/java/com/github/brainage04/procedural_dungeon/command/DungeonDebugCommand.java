@@ -37,7 +37,7 @@ import net.minecraft.world.level.storage.LevelResource;
 public final class DungeonDebugCommand {
     private DungeonDebugCommand() {}
 
-    public static void initialize(CommandDispatcher<CommandSourceStack> dispatcher) {
+    public static void initialize(final CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
                 literal("dungeondebug")
                         .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
@@ -108,14 +108,14 @@ public final class DungeonDebugCommand {
                         .then(literal("verify").executes(context -> verify(context.getSource()))));
     }
 
-    private static UUID job(CommandContext<CommandSourceStack> context) {
+    private static UUID job(final CommandContext<CommandSourceStack> context) {
         return UUID.fromString(StringArgumentType.getString(context, "job"));
     }
 
-    private static int jobs(CommandSourceStack source) {
-        ServerLevel level = source.getLevel();
-        List<JobView> jobs = StagedDungeonGenerationManager.jobs(level);
-        List<String> unreadable = StagedDungeonGenerationManager.unreadableJobs(level);
+    private static int jobs(final CommandSourceStack source) {
+        final ServerLevel level = source.getLevel();
+        final List<JobView> jobs = StagedDungeonGenerationManager.jobs(level);
+        final List<String> unreadable = StagedDungeonGenerationManager.unreadableJobs(level);
         source.sendSuccess(
                 () ->
                         Component.literal(
@@ -144,7 +144,7 @@ public final class DungeonDebugCommand {
         return jobs.size() + unreadable.size();
     }
 
-    private static int retry(CommandSourceStack source, UUID id) {
+    private static int retry(final CommandSourceStack source, final UUID id) {
         if (!StagedDungeonGenerationManager.retry(source.getLevel(), id)) {
             source.sendFailure(Component.literal("No failed job " + id + " in this level."));
             return 0;
@@ -153,7 +153,7 @@ public final class DungeonDebugCommand {
         return 1;
     }
 
-    private static int cancel(CommandSourceStack source, UUID id) {
+    private static int cancel(final CommandSourceStack source, final UUID id) {
         if (!StagedDungeonGenerationManager.cancel(source.getLevel(), id)) {
             source.sendFailure(Component.literal("No running job " + id + " in this level."));
             return 0;
@@ -166,21 +166,24 @@ public final class DungeonDebugCommand {
 
     /** Schedules a dungeon whose record stays after completion, so {@code verify} can check it. */
     private static int build(
-            CommandSourceStack source, Identifier themeId, int tierNumber, int depth) {
-        DungeonTheme theme = GenerateDungeonCommand.getTheme(themeId);
+            final CommandSourceStack source,
+            final Identifier themeId,
+            final int tierNumber,
+            final int depth) {
+        final DungeonTheme theme = GenerateDungeonCommand.getTheme(themeId);
         if (theme == null) {
             source.sendFailure(Component.literal("Invalid dungeon theme!"));
             return 0;
         }
-        DungeonTier tier = GenerateDungeonCommand.getTier(tierNumber);
-        BlockPos pos = BlockPos.containing(source.getPosition());
-        var layout =
+        final DungeonTier tier = GenerateDungeonCommand.getTier(tierNumber);
+        final BlockPos pos = BlockPos.containing(source.getPosition());
+        final var layout =
                 GenerateDungeonCommand.compileLayout(source.getLevel(), theme, tier, depth, pos);
         if (layout.isEmpty()) {
             source.sendFailure(Component.literal("Failed to compile dungeon layout."));
             return 0;
         }
-        var result =
+        final var result =
                 StagedDungeonGenerationManager.enqueue(
                         source.getLevel(),
                         layout.get(),
@@ -207,16 +210,16 @@ public final class DungeonDebugCommand {
      * record is ahead of the chunks on disk. It goes through the level's data storage, which orders
      * the write after any autosave still in flight.
      */
-    private static int saveProgress(CommandSourceStack source) {
-        ServerLevel level = source.getLevel();
-        StagedDungeonSaveData data = level.getDataStorage().get(StagedDungeonSaveData.TYPE);
+    private static int saveProgress(final CommandSourceStack source) {
+        final ServerLevel level = source.getLevel();
+        final StagedDungeonSaveData data = level.getDataStorage().get(StagedDungeonSaveData.TYPE);
         if (data == null) {
             source.sendFailure(Component.literal("This level has no staged dungeon record."));
             return 0;
         }
         data.setDirty();
         level.getDataStorage().scheduleSave().join();
-        Path file =
+        final Path file =
                 StagedDungeonSaveData.TYPE
                         .id()
                         .withSuffix(".dat")
@@ -233,7 +236,7 @@ public final class DungeonDebugCommand {
      * Saves this level's chunks only (not the staged job record), so the chunks are ahead of the
      * record on disk.
      */
-    private static int saveChunks(CommandSourceStack source) {
+    private static int saveChunks(final CommandSourceStack source) {
         source.getLevel().getChunkSource().save(true);
         source.sendSuccess(
                 () ->
@@ -245,8 +248,8 @@ public final class DungeonDebugCommand {
         return 1;
     }
 
-    private static int verify(CommandSourceStack source) {
-        List<StagedDungeonVerifier.Report> reports =
+    private static int verify(final CommandSourceStack source) {
+        final List<StagedDungeonVerifier.Report> reports =
                 StagedDungeonVerifier.verifyAll(source.getLevel());
         int failures = 0;
         for (StagedDungeonVerifier.Report report : reports) {
@@ -255,8 +258,8 @@ public final class DungeonDebugCommand {
             }
             source.sendSuccess(() -> Component.literal(report.toString()), false);
         }
-        int checked = reports.size();
-        int failed = failures;
+        final int checked = reports.size();
+        final int failed = failures;
         source.sendSuccess(
                 () ->
                         Component.literal(

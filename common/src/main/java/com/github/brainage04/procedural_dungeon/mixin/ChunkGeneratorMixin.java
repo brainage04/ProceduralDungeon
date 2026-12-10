@@ -23,17 +23,17 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public class ChunkGeneratorMixin {
     @Inject(method = "tryGenerateStructure", at = @At("HEAD"), cancellable = true)
     private void proceduralDungeon$naturalGeneration(
-            StructureSet.StructureSelectionEntry entry,
-            StructureManager structureManager,
-            RegistryAccess registryAccess,
-            RandomState randomState,
-            StructureTemplateManager templateManager,
-            long seed,
-            ChunkAccess chunk,
-            ChunkPos chunkPos,
-            ResourceKey<Level> dimension,
-            Climate.Sampler climateSampler,
-            CallbackInfoReturnable<Boolean> cir) {
+            final StructureSet.StructureSelectionEntry entry,
+            final StructureManager structureManager,
+            final RegistryAccess registryAccess,
+            final RandomState randomState,
+            final StructureTemplateManager templateManager,
+            final long seed,
+            final ChunkAccess chunk,
+            final ChunkPos chunkPos,
+            final ResourceKey<Level> dimension,
+            final Climate.Sampler climateSampler,
+            final CallbackInfoReturnable<Boolean> cir) {
         if (entry.structure().value() instanceof StagedDungeonStructure
                 && !DungeonSwitches.naturalGeneration(dimension)) {
             cir.setReturnValue(false);

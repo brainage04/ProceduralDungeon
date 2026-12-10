@@ -41,19 +41,19 @@ public class BaseSpawnerFinalizeMixin {
                             target =
                                     "Lnet/neoforged/neoforge/event/EventHooks;finalizeMobSpawnSpawner(Lnet/minecraft/world/entity/Mob;Lnet/minecraft/world/level/ServerLevelAccessor;Lnet/minecraft/world/DifficultyInstance;Lnet/minecraft/world/entity/EntitySpawnReason;Lnet/minecraft/world/entity/SpawnGroupData;Lnet/neoforged/neoforge/common/extensions/IOwnedSpawner;Z)Lnet/neoforged/neoforge/event/entity/living/FinalizeSpawnEvent;"))
     private FinalizeSpawnEvent proceduralDungeon$tierDifficulty(
-            Mob mob,
-            ServerLevelAccessor level,
-            DifficultyInstance difficulty,
-            EntitySpawnReason reason,
-            SpawnGroupData groupData,
-            IOwnedSpawner owner,
-            boolean finalize,
-            Operation<FinalizeSpawnEvent> original,
-            @Local(argsOnly = true) BlockPos spawner) {
-        int tier = DungeonSpawnerCaps.dungeonTier(this.nextSpawnData);
-        DungeonTheme theme = DungeonSpawners.spawnerTheme(this.nextSpawnData);
-        DifficultyInstance tierDifficulty = DungeonSpawners.difficultyFor(difficulty, tier);
-        FinalizeSpawnEvent event =
+            final Mob mob,
+            final ServerLevelAccessor level,
+            final DifficultyInstance difficulty,
+            final EntitySpawnReason reason,
+            final SpawnGroupData groupData,
+            final IOwnedSpawner owner,
+            final boolean finalize,
+            final Operation<FinalizeSpawnEvent> original,
+            @Local(argsOnly = true) final BlockPos spawner) {
+        final int tier = DungeonSpawnerCaps.dungeonTier(this.nextSpawnData);
+        final DungeonTheme theme = DungeonSpawners.spawnerTheme(this.nextSpawnData);
+        final DifficultyInstance tierDifficulty = DungeonSpawners.difficultyFor(difficulty, tier);
+        final FinalizeSpawnEvent event =
                 original.call(mob, level, tierDifficulty, reason, groupData, owner, finalize);
         if (finalize && !event.isCanceled()) {
             DungeonMobEffects.apply(mob, tier, theme, spawner);

@@ -30,15 +30,16 @@ public final class DungeonEnchantmentTagProviders {
 
     public static class ItemTagProvider extends FabricTagsProvider<Item> {
         public ItemTagProvider(
-                FabricPackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
+                final FabricPackOutput output,
+                final CompletableFuture<HolderLookup.Provider> registries) {
             super(output, Registries.ITEM, registries);
         }
 
         @Override
-        protected void addTags(HolderLookup.Provider registries) {
+        protected void addTags(final HolderLookup.Provider registries) {
             // Vanilla tags are absent from the datagen lookup, so they are referenced as optional;
             // they always exist at runtime.
-            builder(DungeonEnchantments.AFFLICTION_ENCHANTABLE)
+            this.builder(DungeonEnchantments.AFFLICTION_ENCHANTABLE)
                     .addOptionalTag(ItemTags.WEAPON_ENCHANTABLE)
                     .addOptionalTag(ItemTags.BOW_ENCHANTABLE)
                     .addOptionalTag(ItemTags.CROSSBOW_ENCHANTABLE)
@@ -48,14 +49,16 @@ public final class DungeonEnchantmentTagProviders {
 
     public static class EntityTypeTagProvider extends FabricTagsProvider<EntityType<?>> {
         public EntityTypeTagProvider(
-                FabricPackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
+                final FabricPackOutput output,
+                final CompletableFuture<HolderLookup.Provider> registries) {
             super(output, Registries.ENTITY_TYPE, registries);
         }
 
         @Override
-        protected void addTags(HolderLookup.Provider registries) {
-            builder(DungeonEnchantments.SENSITIVE_TO_BANE_OF_THE_DEEP).add(key(EntityTypes.WARDEN));
-            builder(DungeonEnchantments.SENSITIVE_TO_BANE_OF_THE_NETHER)
+        protected void addTags(final HolderLookup.Provider registries) {
+            this.builder(DungeonEnchantments.SENSITIVE_TO_BANE_OF_THE_DEEP)
+                    .add(key(EntityTypes.WARDEN));
+            this.builder(DungeonEnchantments.SENSITIVE_TO_BANE_OF_THE_NETHER)
                     .addAll(
                             List.of(
                                     key(EntityTypes.BLAZE),
@@ -68,32 +71,33 @@ public final class DungeonEnchantmentTagProviders {
                                     key(EntityTypes.ZOGLIN),
                                     key(EntityTypes.WITHER),
                                     key(EntityTypes.WITHER_SKELETON)));
-            builder(DungeonEnchantments.SENSITIVE_TO_BANE_OF_THE_END)
+            this.builder(DungeonEnchantments.SENSITIVE_TO_BANE_OF_THE_END)
                     .addAll(
                             List.of(
                                     key(EntityTypes.ENDER_DRAGON),
                                     key(EntityTypes.ENDERMAN),
                                     key(EntityTypes.ENDERMITE),
                                     key(EntityTypes.SHULKER)));
-            builder(DungeonEnchantments.SENSITIVE_TO_BANE_OF_ILLAGERS)
+            this.builder(DungeonEnchantments.SENSITIVE_TO_BANE_OF_ILLAGERS)
                     .addOptionalTag(EntityTypeTags.RAIDERS)
                     .add(key(EntityTypes.VEX));
         }
 
-        private static ResourceKey<EntityType<?>> key(EntityType<?> type) {
+        private static ResourceKey<EntityType<?>> key(final EntityType<?> type) {
             return BuiltInRegistries.ENTITY_TYPE.getResourceKey(type).orElseThrow();
         }
     }
 
     public static class EnchantmentTagProvider extends FabricTagsProvider<Enchantment> {
         public EnchantmentTagProvider(
-                FabricPackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
+                final FabricPackOutput output,
+                final CompletableFuture<HolderLookup.Provider> registries) {
             super(output, Registries.ENCHANTMENT, registries);
         }
 
         @Override
-        protected void addTags(HolderLookup.Provider registries) {
-            builder(DungeonEnchantments.LOOT_DAMAGE_OPTIONS)
+        protected void addTags(final HolderLookup.Provider registries) {
+            this.builder(DungeonEnchantments.LOOT_DAMAGE_OPTIONS)
                     .addAll(
                             List.of(
                                     Enchantments.SHARPNESS,
@@ -102,24 +106,26 @@ public final class DungeonEnchantmentTagProviders {
                                     Enchantments.IMPALING,
                                     Enchantments.DENSITY,
                                     Enchantments.BREACH));
-            var damageExclusive =
-                    builder(EnchantmentTags.DAMAGE_EXCLUSIVE).add(DungeonEnchantments.ANNIHILATION);
+            final var damageExclusive =
+                    this.builder(EnchantmentTags.DAMAGE_EXCLUSIVE)
+                            .add(DungeonEnchantments.ANNIHILATION);
             DungeonEnchantments.BANES.forEach(bane -> damageExclusive.add(bane.key()));
-            builder(DungeonEnchantments.DETONATION_EXCLUSIVE)
+            this.builder(DungeonEnchantments.DETONATION_EXCLUSIVE)
                     .addAll(List.of(DungeonEnchantments.VOLATILE, DungeonEnchantments.CATACLYSM));
         }
     }
 
     public static class DamageTypeTagProvider extends FabricTagsProvider<DamageType> {
         public DamageTypeTagProvider(
-                FabricPackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
+                final FabricPackOutput output,
+                final CompletableFuture<HolderLookup.Provider> registries) {
             super(output, Registries.DAMAGE_TYPE, registries);
         }
 
         @Override
-        protected void addTags(HolderLookup.Provider registries) {
-            builder(DungeonDamageTypes.SPARES_ALLIES).add(DungeonDamageTypes.DUNGEON_BLAST);
-            builder(DamageTypeTags.IS_EXPLOSION).add(DungeonDamageTypes.DUNGEON_BLAST);
+        protected void addTags(final HolderLookup.Provider registries) {
+            this.builder(DungeonDamageTypes.SPARES_ALLIES).add(DungeonDamageTypes.DUNGEON_BLAST);
+            this.builder(DamageTypeTags.IS_EXPLOSION).add(DungeonDamageTypes.DUNGEON_BLAST);
         }
     }
 }

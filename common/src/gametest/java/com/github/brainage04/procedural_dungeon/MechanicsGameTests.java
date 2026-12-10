@@ -86,43 +86,43 @@ public final class MechanicsGameTests {
      * An Overworld chunk that starts a natural dungeon starts none while the game rule is off, or
      * while the API predicate rejects the dimension, and starts it again once both allow it.
      */
-    public static void naturalGenerationSwitchesStopNewDungeonStarts(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        MinecraftServer server = level.getServer();
-        RegistryAccess access = level.registryAccess();
-        Holder<StructureSet> set =
+    public static void naturalGenerationSwitchesStopNewDungeonStarts(final GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final MinecraftServer server = level.getServer();
+        final RegistryAccess access = level.registryAccess();
+        final Holder<StructureSet> set =
                 access.lookupOrThrow(Registries.STRUCTURE_SET)
                         .getOrThrow(
                                 ResourceKey.create(
                                         Registries.STRUCTURE_SET,
                                         ProceduralDungeon.of("dungeon/overworld")));
-        BiomeSource biomes =
+        final BiomeSource biomes =
                 MultiNoiseBiomeSource.createFromPreset(
                         access.lookupOrThrow(Registries.MULTI_NOISE_BIOME_SOURCE_PARAMETER_LIST)
                                 .getOrThrow(MultiNoiseBiomeSourceParameterLists.OVERWORLD));
-        ChunkGenerator generator =
+        final ChunkGenerator generator =
                 new NoiseBasedChunkGenerator(
                         biomes,
                         access.lookupOrThrow(Registries.NOISE_SETTINGS)
                                 .getOrThrow(NoiseGeneratorSettings.OVERWORLD));
-        long seed = 0x5EED_D06EL;
-        RandomState randomState =
+        final long seed = 0x5EED_D06EL;
+        final RandomState randomState =
                 RandomState.create(
                         access.lookupOrThrow(Registries.NOISE),
                         seed,
                         access.lookupOrThrow(Registries.NOISE_SETTINGS)
                                 .getOrThrow(NoiseGeneratorSettings.OVERWORLD)
                                 .value());
-        ChunkGeneratorStructureState state =
+        final ChunkGeneratorStructureState state =
                 ChunkGeneratorStructureState.createForFlat(
                         randomState, seed, ChunkPos.ZERO, biomes, Stream.of(set));
-        RandomSpreadStructurePlacement placement =
+        final RandomSpreadStructurePlacement placement =
                 (RandomSpreadStructurePlacement) set.value().placement();
-        ResourceKey<Level> overworld = Level.OVERWORLD;
+        final ResourceKey<Level> overworld = Level.OVERWORLD;
 
         ChunkPos start = null;
         for (int region = 0; region < NATURAL_START_SEARCH_REGIONS && start == null; region++) {
-            ChunkPos candidate = placement.getPotentialStructureChunk(seed, region, 0);
+            final ChunkPos candidate = placement.getPotentialStructureChunk(seed, region, 0);
             if (startsDungeon(level, generator, state, candidate, overworld)) {
                 start = candidate;
             }
@@ -132,7 +132,7 @@ public final class MechanicsGameTests {
                 "One of %d Overworld candidate chunks must start a natural dungeon"
                         .formatted(NATURAL_START_SEARCH_REGIONS));
 
-        boolean ruleBefore = server.getGameRules().get(DungeonGameRules.NATURAL_GENERATION);
+        final boolean ruleBefore = server.getGameRules().get(DungeonGameRules.NATURAL_GENERATION);
         try {
             server.getGameRules().set(DungeonGameRules.NATURAL_GENERATION, false, server);
             helper.assertTrue(
@@ -159,36 +159,37 @@ public final class MechanicsGameTests {
 
     /** With the game rule off, a grindstone is vanilla again: no book salvage, no essence. */
     public static void grindstoneSalvageGameRuleRestoresTheVanillaGrindstone(
-            GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        MinecraftServer server = level.getServer();
-        HolderLookup.RegistryLookup<Enchantment> enchantments =
+            final GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final MinecraftServer server = level.getServer();
+        final HolderLookup.RegistryLookup<Enchantment> enchantments =
                 level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
-        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
-        ContainerLevelAccess grindstoneAt =
+        final Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        final ContainerLevelAccess grindstoneAt =
                 ContainerLevelAccess.create(level, helper.absolutePos(BlockPos.ZERO));
 
         helper.assertTrue(
                 grind(player, grindstoneAt, enchanted(enchantments, Items.IRON_SWORD, 3))
                         .is(Items.ENCHANTED_BOOK),
                 "With the game rule on, an enchanted sword and a book must make a book");
-        boolean ruleBefore = server.getGameRules().get(DungeonGameRules.GRINDSTONE_SALVAGE);
+        final boolean ruleBefore = server.getGameRules().get(DungeonGameRules.GRINDSTONE_SALVAGE);
         try {
             server.getGameRules().set(DungeonGameRules.GRINDSTONE_SALVAGE, false, server);
-            GrindstoneMenu vanilla = new GrindstoneMenu(0, player.getInventory(), grindstoneAt);
+            final GrindstoneMenu vanilla =
+                    new GrindstoneMenu(0, player.getInventory(), grindstoneAt);
             helper.assertTrue(
                     !vanilla.getSlot(1).mayPlace(new ItemStack(Items.BOOK)),
                     "With the game rule off, a grindstone must refuse a plain book");
-            ItemStack result =
+            final ItemStack result =
                     grind(player, grindstoneAt, enchanted(enchantments, Items.IRON_SWORD, 3));
             helper.assertTrue(
                     !result.is(Items.ENCHANTED_BOOK),
                     "With the game rule off, a sword and a book must not make a book, got "
                             + result);
-            GrindstoneMenu relicGrindstone =
+            final GrindstoneMenu relicGrindstone =
                     new GrindstoneMenu(0, player.getInventory(), grindstoneAt);
             relicGrindstone.getSlot(0).set(relic());
-            ItemStack ground = relicGrindstone.getSlot(2).getItem();
+            final ItemStack ground = relicGrindstone.getSlot(2).getItem();
             helper.assertTrue(
                     !RelicEssence.isEssence(ground),
                     "With the game rule off, a relic must not grind into essence, got " + ground);
@@ -203,16 +204,16 @@ public final class MechanicsGameTests {
      * cap, no relic essence on anvils and no Soulbound.
      */
     public static void globalMechanicsScopeTurnsOffSalvageAnvilsAndSoulbound(
-            GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        HolderLookup.RegistryLookup<Enchantment> enchantments =
+            final GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final HolderLookup.RegistryLookup<Enchantment> enchantments =
                 level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
-        Holder<Enchantment> sharpness = enchantments.getOrThrow(Enchantments.SHARPNESS);
-        Player player = helper.makeMockPlayer(GameType.CREATIVE);
-        ContainerLevelAccess grindstoneAt =
+        final Holder<Enchantment> sharpness = enchantments.getOrThrow(Enchantments.SHARPNESS);
+        final Player player = helper.makeMockPlayer(GameType.CREATIVE);
+        final ContainerLevelAccess grindstoneAt =
                 ContainerLevelAccess.create(level, helper.absolutePos(BlockPos.ZERO));
-        ItemStack sixBook = new ItemStack(Items.ENCHANTED_BOOK);
-        ItemEnchantments.Mutable six = new ItemEnchantments.Mutable(ItemEnchantments.EMPTY);
+        final ItemStack sixBook = new ItemStack(Items.ENCHANTED_BOOK);
+        final ItemEnchantments.Mutable six = new ItemEnchantments.Mutable(ItemEnchantments.EMPTY);
         six.set(sharpness, 6);
         sixBook.set(DataComponents.STORED_ENCHANTMENTS, six.toImmutable());
 
@@ -222,23 +223,23 @@ public final class MechanicsGameTests {
                                 .getLevel(sharpness)
                         == 6,
                 "In scope, a Sharpness VI book must give Sharpness VI");
-        ServerPlayer dying = GameTestPlayers.mockServerPlayerInLevel(helper);
+        final ServerPlayer dying = GameTestPlayers.mockServerPlayerInLevel(helper);
         ServerPlayer respawned = null;
         ProceduralDungeonApi.globalMechanics(scoped -> scoped != level);
         try {
-            ItemStack result =
+            final ItemStack result =
                     grind(player, grindstoneAt, enchanted(enchantments, Items.IRON_SWORD, 3));
             helper.assertTrue(
                     !result.is(Items.ENCHANTED_BOOK),
                     "Out of scope, a grindstone must not salvage a book, got " + result);
-            int carried =
+            final int carried =
                     anvil(player, new ItemStack(Items.IRON_SWORD), sixBook)
                             .getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY)
                             .getLevel(sharpness);
             helper.assertTrue(
                     carried <= 5, "Out of scope, an anvil must cap Sharpness at V, got " + carried);
-            ItemStack essence = RelicEssence.extract(relic());
-            ItemStack helmet = anvil(player, new ItemStack(Items.IRON_HELMET), essence);
+            final ItemStack essence = RelicEssence.extract(relic());
+            final ItemStack helmet = anvil(player, new ItemStack(Items.IRON_HELMET), essence);
             helper.assertTrue(
                     !RelicEssence.hasBonuses(helmet),
                     "Out of scope, an anvil must not apply relic essence, got " + helmet);
@@ -252,7 +253,7 @@ public final class MechanicsGameTests {
                                     Items.IRON_SWORD,
                                     DungeonEnchantments.SOULBOUND,
                                     1));
-            Vec3 deathPos = dying.position();
+            final Vec3 deathPos = dying.position();
             // A mock player's client never finishes loading, which makes it invulnerable.
             dying.setHealth(0.0F);
             dying.die(level.damageSources().genericKill());
@@ -282,10 +283,11 @@ public final class MechanicsGameTests {
      * while {@code procedural_dungeon:guardian_name_tags} is off, its default: the tag names the
      * boss room from 64 blocks away, through walls. With the rule on, the tag comes back.
      */
-    public static void guardianNameTagsAreOffUntilTheGameRuleShowsThem(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        MinecraftServer server = level.getServer();
-        boolean ruleBefore = server.getGameRules().get(DungeonGameRules.GUARDIAN_NAME_TAGS);
+    public static void guardianNameTagsAreOffUntilTheGameRuleShowsThem(
+            final GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final MinecraftServer server = level.getServer();
+        final boolean ruleBefore = server.getGameRules().get(DungeonGameRules.GUARDIAN_NAME_TAGS);
         helper.assertTrue(
                 !ruleBefore,
                 "procedural_dungeon:guardian_name_tags must default to off, was " + ruleBefore);
@@ -338,12 +340,12 @@ public final class MechanicsGameTests {
     }
 
     private static boolean startsDungeon(
-            ServerLevel level,
-            ChunkGenerator generator,
-            ChunkGeneratorStructureState state,
-            ChunkPos pos,
-            ResourceKey<Level> dimension) {
-        ProtoChunk chunk =
+            final ServerLevel level,
+            final ChunkGenerator generator,
+            final ChunkGeneratorStructureState state,
+            final ChunkPos pos,
+            final ResourceKey<Level> dimension) {
+        final ProtoChunk chunk =
                 new ProtoChunk(
                         pos,
                         UpgradeData.EMPTY,
@@ -365,15 +367,16 @@ public final class MechanicsGameTests {
     }
 
     private static ItemStack grind(
-            Player player, ContainerLevelAccess access, ItemStack enchantedItem) {
-        GrindstoneMenu menu = new GrindstoneMenu(0, player.getInventory(), access);
+            final Player player, final ContainerLevelAccess access, final ItemStack enchantedItem) {
+        final GrindstoneMenu menu = new GrindstoneMenu(0, player.getInventory(), access);
         menu.getSlot(0).set(enchantedItem);
         menu.getSlot(1).set(new ItemStack(Items.BOOK));
         return menu.getSlot(2).getItem();
     }
 
-    private static ItemStack anvil(Player player, ItemStack input, ItemStack addition) {
-        AnvilMenu menu = new AnvilMenu(0, player.getInventory(), ContainerLevelAccess.NULL);
+    private static ItemStack anvil(
+            final Player player, final ItemStack input, final ItemStack addition) {
+        final AnvilMenu menu = new AnvilMenu(0, player.getInventory(), ContainerLevelAccess.NULL);
         menu.getSlot(0).set(input);
         menu.getSlot(1).set(addition);
         menu.createResult();
@@ -381,7 +384,7 @@ public final class MechanicsGameTests {
     }
 
     private static ItemStack relic() {
-        ItemStack relic = new ItemStack(Items.IRON_CHESTPLATE);
+        final ItemStack relic = new ItemStack(Items.IRON_CHESTPLATE);
         relic.set(
                 DataComponents.ATTRIBUTE_MODIFIERS,
                 relic.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY)
@@ -396,16 +399,18 @@ public final class MechanicsGameTests {
     }
 
     private static ItemStack enchanted(
-            HolderLookup.RegistryLookup<Enchantment> enchantments, Item item, int sharpness) {
+            final HolderLookup.RegistryLookup<Enchantment> enchantments,
+            final Item item,
+            final int sharpness) {
         return enchanted(enchantments, item, Enchantments.SHARPNESS, sharpness);
     }
 
     private static ItemStack enchanted(
-            HolderLookup.RegistryLookup<Enchantment> enchantments,
-            Item item,
-            ResourceKey<Enchantment> key,
-            int level) {
-        ItemStack stack = new ItemStack(item);
+            final HolderLookup.RegistryLookup<Enchantment> enchantments,
+            final Item item,
+            final ResourceKey<Enchantment> key,
+            final int level) {
+        final ItemStack stack = new ItemStack(item);
         stack.enchant(enchantments.getOrThrow(key), level);
         return stack;
     }

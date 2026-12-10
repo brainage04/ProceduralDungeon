@@ -15,7 +15,7 @@ public final class NeoForgeStagedJobGameTests {
     private NeoForgeStagedJobGameTests() {}
 
     @SubscribeEvent
-    public static void registerTestFunctions(RegisterEvent event) {
+    public static void registerTestFunctions(final RegisterEvent event) {
         for (DungeonGameTestSuite.TestCase test : StagedJobGameTests.tests()) {
             event.register(
                     BuiltInRegistries.TEST_FUNCTION.key(),

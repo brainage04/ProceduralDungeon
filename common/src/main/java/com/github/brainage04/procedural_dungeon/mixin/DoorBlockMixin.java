@@ -24,13 +24,13 @@ public class DoorBlockMixin {
     /** Redstone must not open a locked door. */
     @Inject(method = "neighborChanged", at = @At("HEAD"), cancellable = true)
     private void proceduralDungeon$holdLockedDoor(
-            BlockState state,
-            Level level,
-            BlockPos pos,
-            Block source,
-            Orientation orientation,
-            boolean moved,
-            CallbackInfo ci) {
+            final BlockState state,
+            final Level level,
+            final BlockPos pos,
+            final Block source,
+            final Orientation orientation,
+            final boolean moved,
+            final CallbackInfo ci) {
         if (level instanceof ServerLevel serverLevel
                 && DungeonLockManager.isDoorLocked(serverLevel, pos)) {
             ci.cancel();
@@ -40,15 +40,15 @@ public class DoorBlockMixin {
     /** Losing the block underneath (or the other half) must not pop a locked door off. */
     @Inject(method = "updateShape", at = @At("RETURN"), cancellable = true)
     private void proceduralDungeon$keepLockedDoorStanding(
-            BlockState state,
-            LevelReader level,
-            ScheduledTickAccess ticks,
-            BlockPos pos,
-            Direction direction,
-            BlockPos neighborPos,
-            BlockState neighborState,
-            RandomSource random,
-            CallbackInfoReturnable<BlockState> cir) {
+            final BlockState state,
+            final LevelReader level,
+            final ScheduledTickAccess ticks,
+            final BlockPos pos,
+            final Direction direction,
+            final BlockPos neighborPos,
+            final BlockState neighborState,
+            final RandomSource random,
+            final CallbackInfoReturnable<BlockState> cir) {
         if (!cir.getReturnValue().is(state.getBlock())
                 && level instanceof ServerLevel serverLevel
                 && DungeonLockManager.isDoorLocked(serverLevel, pos)) {

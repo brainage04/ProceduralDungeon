@@ -19,7 +19,7 @@ import net.minecraft.network.chat.Component;
 public final class DungeonCommand {
     private DungeonCommand() {}
 
-    public static void initialize(CommandDispatcher<CommandSourceStack> dispatcher) {
+    public static void initialize(final CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
                 literal("dungeon")
                         .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
@@ -43,7 +43,7 @@ public final class DungeonCommand {
                                                                                                                 "dungeon")))))));
     }
 
-    private static int reissue(CommandSourceStack source, BlockPos near) {
+    private static int reissue(final CommandSourceStack source, final BlockPos near) {
         return DungeonBossKeys.reissueNear(source.getLevel(), near)
                 .map(
                         vault -> {

@@ -18,7 +18,8 @@ public final class DungeonEvents {
     private DungeonEvents() {}
 
     /** Applies the build's guardian health scale, then reports the spawn. */
-    public static void guardianSpawned(ServerLevel level, Mob guardian, boolean boss) {
+    public static void guardianSpawned(
+            final ServerLevel level, final Mob guardian, final boolean boss) {
         ApiDungeons.at(level, guardian.blockPosition())
                 .ifPresent(
                         dungeon -> {
@@ -29,7 +30,10 @@ public final class DungeonEvents {
     }
 
     public static void guardianKilled(
-            ServerLevel level, Mob guardian, @Nullable ServerPlayer killer, boolean boss) {
+            final ServerLevel level,
+            final Mob guardian,
+            @Nullable final ServerPlayer killer,
+            final boolean boss) {
         ApiDungeons.at(level, guardian.blockPosition())
                 .ifPresent(
                         dungeon ->
@@ -39,7 +43,8 @@ public final class DungeonEvents {
                                                         dungeon, guardian, killer, boss)));
     }
 
-    public static void unlocked(ServerLevel level, Player player, String key, BlockPos pos) {
+    public static void unlocked(
+            final ServerLevel level, final Player player, final String key, final BlockPos pos) {
         if (!(player instanceof ServerPlayer serverPlayer)) {
             return;
         }
@@ -52,7 +57,7 @@ public final class DungeonEvents {
                                                         dungeon, serverPlayer, key, pos)));
     }
 
-    public static void puzzleSolved(ServerLevel level, BlockPos chest) {
+    public static void puzzleSolved(final ServerLevel level, final BlockPos chest) {
         ApiDungeons.at(level, chest)
                 .ifPresent(
                         dungeon ->
@@ -61,7 +66,7 @@ public final class DungeonEvents {
     }
 
     /** {@code pos} is where the key was lost, which finds the dungeon it belonged to. */
-    public static void keyDestroyed(ServerLevel level, BlockPos pos, String key) {
+    public static void keyDestroyed(final ServerLevel level, final BlockPos pos, final String key) {
         ApiDungeons.at(level, pos)
                 .ifPresent(
                         dungeon ->
@@ -69,12 +74,12 @@ public final class DungeonEvents {
                                         listener -> listener.keyDestroyed(dungeon, key)));
     }
 
-    private static void scaleHealth(DungeonHandle dungeon, Mob guardian) {
-        double scale =
+    private static void scaleHealth(final DungeonHandle dungeon, final Mob guardian) {
+        final double scale =
                 ApiDungeons.options(dungeon)
                         .map(options -> options.guardianHealthScale())
                         .orElse(1.0);
-        AttributeInstance maxHealth = guardian.getAttribute(Attributes.MAX_HEALTH);
+        final AttributeInstance maxHealth = guardian.getAttribute(Attributes.MAX_HEALTH);
         if (scale != 1.0 && maxHealth != null) {
             maxHealth.setBaseValue(maxHealth.getBaseValue() * scale);
             guardian.setHealth(guardian.getMaxHealth());

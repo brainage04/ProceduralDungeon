@@ -139,11 +139,11 @@ public final class ApiGameTests {
      * and the enchanter, so a new template under {@code hallway/room/} cannot count as a room
      * unseen. Every kind but {@code OTHER} must be met somewhere.
      */
-    public static void apiEveryPoolTemplateHasAKind(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        RandomSource random = RandomSource.create(SEED);
-        Set<DungeonPieceKind> seen = EnumSet.noneOf(DungeonPieceKind.class);
-        List<String> unclassified = new ArrayList<>();
+    public static void apiEveryPoolTemplateHasAKind(final GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final RandomSource random = RandomSource.create(SEED);
+        final Set<DungeonPieceKind> seen = EnumSet.noneOf(DungeonPieceKind.class);
+        final List<String> unclassified = new ArrayList<>();
         int templates = 0;
         for (Holder.Reference<StructureTemplatePool> pool :
                 level.registryAccess()
@@ -157,20 +157,24 @@ public final class ApiGameTests {
                                                 .equals(ProceduralDungeon.MOD_ID))
                         .toList()) {
             for (StructurePoolElement element : pool.value().getShuffledTemplates(random)) {
-                if (!(element instanceof VariantSinglePoolElement variant)) continue;
+                if (!(element instanceof VariantSinglePoolElement variant)) {
+                    continue;
+                }
                 templates++;
-                Identifier template = variant.templateLocation();
-                DungeonPieceKind kind = DungeonPieceKind.of(template);
+                final Identifier template = variant.templateLocation();
+                final DungeonPieceKind kind = DungeonPieceKind.of(template);
                 seen.add(kind);
-                String path = template.getPath();
-                if (kind == DungeonPieceKind.OTHER && !path.startsWith("dungeon/entrance/"))
+                final String path = template.getPath();
+                if (kind == DungeonPieceKind.OTHER && !path.startsWith("dungeon/entrance/")) {
                     unclassified.add(template.toString());
-                if (kind == DungeonPieceKind.WORKSHOP)
+                }
+                if (kind == DungeonPieceKind.WORKSHOP) {
                     helper.assertTrue(
                             path.matches(
                                     "dungeon/hallway/room/(armorsmith|toolsmith|weaponsmith"
                                             + "|enchanter)(/tier_[1-5])?"),
                             "%s is not a known workshop template".formatted(template));
+                }
             }
         }
         helper.assertTrue(templates > 0, "No ProceduralDungeon pool held a dungeon template");
@@ -178,7 +182,7 @@ public final class ApiGameTests {
                 unclassified.isEmpty(),
                 "Templates without a piece kind: %s"
                         .formatted(unclassified.stream().distinct().sorted().toList()));
-        Set<DungeonPieceKind> expected = EnumSet.allOf(DungeonPieceKind.class);
+        final Set<DungeonPieceKind> expected = EnumSet.allOf(DungeonPieceKind.class);
         expected.remove(DungeonPieceKind.OTHER);
         expected.removeAll(seen);
         helper.assertTrue(
@@ -206,28 +210,29 @@ public final class ApiGameTests {
      * at depth 1, so that plan is empty for every seed.
      */
     public static void apiUntargetedPlansKeepTheirLayoutAndDepthBoundsTargets(
-            GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        Object[][] golden = {
+            final GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final Object[][] golden = {
             {1, 8, 0L, "fc3f75136d1f7719702fcdeb7b2d1441fc558b016a82d8f997b4f43e505cc7fd"},
             {3, 20, 1L, "6117adb4fabee90c2b17efc0df797ab05320faa1826eeb7a83583f94e158551c"},
             {5, 20, 1L, "20126c9866eec7baaddf8600be19cba193f2eb60226239a37c1bb59652fbecff"}
         };
-        List<String> changed = new ArrayList<>();
+        final List<String> changed = new ArrayList<>();
         for (Object[] row : golden) {
-            int tier = (int) row[0];
-            int depth = (int) row[1];
-            long seed = (long) row[2];
-            Optional<?> plan =
+            final int tier = (int) row[0];
+            final int depth = (int) row[1];
+            final long seed = (long) row[2];
+            final Optional<?> plan =
                     DungeonPlanner.planNow(
                             level.getServer(),
                             new DungeonRequest("cobblestone", tier, depth, seed, false));
-            String label = "cobblestone tier %d depth %d seed %d".formatted(tier, depth, seed);
+            final String label =
+                    "cobblestone tier %d depth %d seed %d".formatted(tier, depth, seed);
             if (plan.isEmpty()) {
                 changed.add(label + " compiled no layout");
                 continue;
             }
-            String digest = digest(((CompiledPlan) plan.get()).layout());
+            final String digest = digest(((CompiledPlan) plan.get()).layout());
             if (!digest.equals(row[3])) {
                 changed.add(label + " changed layout: " + digest);
             }
@@ -248,8 +253,8 @@ public final class ApiGameTests {
     }
 
     /** SHA-256 of everything a layout is made of, in hex. */
-    private static String digest(StagedDungeonLayout layout) {
-        StringBuilder text = new StringBuilder();
+    private static String digest(final StagedDungeonLayout layout) {
+        final StringBuilder text = new StringBuilder();
         text.append(layout.startChunk()).append(layout.locator()).append(layout.boundingBox());
         for (StagedDungeonPieceSpec piece : layout.pieces()) {
             text.append('|')
@@ -277,15 +282,15 @@ public final class ApiGameTests {
      * keeps its tier's branching, and targets outside 3-100 are refused. Five seeds each: a seed
      * may have no layout, but every plan that compiles must meet the target.
      */
-    public static void apiRoomTargetsGiveExactlyThatManyRooms(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        int[][] targets = {{1, 5}, {1, 20}, {5, 5}, {5, 20}, {5, 100}};
+    public static void apiRoomTargetsGiveExactlyThatManyRooms(final GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final int[][] targets = {{1, 5}, {1, 20}, {5, 5}, {5, 20}, {5, 100}};
         for (int[] target : targets) {
-            int tier = target[0];
-            int rooms = target[1];
+            final int tier = target[0];
+            final int rooms = target[1];
             int compiled = 0;
             for (long seed = 0; seed < 5; seed++) {
-                Optional<DungeonPlan> plan =
+                final Optional<DungeonPlan> plan =
                         DungeonPlanner.planNow(
                                 level.getServer(),
                                 new DungeonRequest(
@@ -295,7 +300,9 @@ public final class ApiGameTests {
                                         seed,
                                         false,
                                         rooms));
-                if (plan.isEmpty()) continue;
+                if (plan.isEmpty()) {
+                    continue;
+                }
                 compiled++;
                 helper.assertTrue(
                         plan.get().rooms() == rooms,
@@ -307,7 +314,7 @@ public final class ApiGameTests {
                     "Some seed must meet a tier %d target of %d rooms".formatted(tier, rooms));
         }
         for (long seed = 0; seed < 5; seed++) {
-            DungeonPlan untargeted =
+            final DungeonPlan untargeted =
                     DungeonPlanner.planNow(
                                     level.getServer(),
                                     new DungeonRequest(
@@ -365,12 +372,12 @@ public final class ApiGameTests {
      * one theme, so a target a tier accepts is one a retrying caller gets; one room more is refused
      * instead of planning an empty dungeon seed after seed.
      */
-    public static void apiEveryTierReachesItsRoomCap(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
+    public static void apiEveryTierReachesItsRoomCap(final GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
         for (int tier = ProceduralDungeonApi.MIN_TIER;
                 tier <= ProceduralDungeonApi.MAX_BUILT_TIER;
                 tier++) {
-            int cap = ProceduralDungeonApi.maxRooms(tier);
+            final int cap = ProceduralDungeonApi.maxRooms(tier);
             helper.assertTrue(
                     cap >= ProceduralDungeonApi.MIN_ROOMS && cap <= ProceduralDungeonApi.MAX_ROOMS,
                     "Tier %d's room cap %d is outside %d-%d"
@@ -382,7 +389,7 @@ public final class ApiGameTests {
             for (String theme : ProceduralDungeonApi.themes()) {
                 boolean met = false;
                 for (long seed = 0; seed < 4 && !met; seed++) {
-                    Optional<DungeonPlan> plan =
+                    final Optional<DungeonPlan> plan =
                             DungeonPlanner.planNow(
                                     level.getServer(),
                                     new DungeonRequest(
@@ -425,10 +432,10 @@ public final class ApiGameTests {
      * boss chests carry tier 8's key, and every other chest keeps a tier 5 table that exists.
      */
     public static void apiATierEightDungeonBuildsTierFiveRoomsAndFightsAtTierEight(
-            GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        int tier = 8;
-        int deepestBuilt = 5;
+            final GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final int tier = 8;
+        final int deepestBuilt = 5;
         helper.assertTrue(
                 ProceduralDungeonApi.maxRooms(tier) == Integer.MAX_VALUE,
                 "A deep tier's room target has no top");
@@ -447,8 +454,10 @@ public final class ApiGameTests {
                             .orElse(null);
         }
         helper.assertTrue(found != null, "A seed of 0-7 must plan a tier 8 dungeon of 10 rooms");
-        if (found == null) return;
-        DungeonPlan plan = found;
+        if (found == null) {
+            return;
+        }
+        final DungeonPlan plan = found;
         for (StagedDungeonPieceSpec piece : ((CompiledPlan) plan).layout().pieces()) {
             if (piece.element() instanceof VariantSinglePoolElement variant) {
                 helper.assertTrue(
@@ -457,8 +466,8 @@ public final class ApiGameTests {
                                 .formatted(variant.spawnerTier(), variant.templateLocation()));
             }
         }
-        BlockPos origin = helper.absolutePos(new BlockPos(16384, 32, 16384));
-        DungeonHandle[] built = new DungeonHandle[1];
+        final BlockPos origin = helper.absolutePos(new BlockPos(16384, 32, 16384));
+        final DungeonHandle[] built = new DungeonHandle[1];
         helper.startSequence()
                 .thenExecute(
                         () -> {
@@ -479,7 +488,7 @@ public final class ApiGameTests {
                                         helper, level, built[0], "a tier 8 dungeon must build"))
                 .thenExecute(
                         () -> {
-                            BoundingBox bounds = built[0].bounds();
+                            final BoundingBox bounds = built[0].bounds();
                             int spawners = 0;
                             int bossChests = 0;
                             int otherChests = 0;
@@ -493,8 +502,8 @@ public final class ApiGameTests {
                                             bounds.maxZ())) {
                                 if (level.getBlockEntity(pos) instanceof RandomizableContainer chest
                                         && chest.getLootTable() != null) {
-                                    ResourceKey<LootTable> key = chest.getLootTable();
-                                    String path = key.identifier().getPath();
+                                    final ResourceKey<LootTable> key = chest.getLootTable();
+                                    final String path = key.identifier().getPath();
                                     if (path.startsWith("boss_room/")) {
                                         bossChests++;
                                         helper.assertTrue(
@@ -528,7 +537,7 @@ public final class ApiGameTests {
                                     continue;
                                 }
                                 spawners++;
-                                int carried =
+                                final int carried =
                                         spawner.saveWithoutMetadata(level.registryAccess())
                                                 .getCompoundOrEmpty("SpawnData")
                                                 .getCompoundOrEmpty("entity")
@@ -542,7 +551,7 @@ public final class ApiGameTests {
                             helper.assertTrue(spawners > 0, "A tier 8 dungeon has spawners");
                             helper.assertTrue(bossChests > 0, "A tier 8 dungeon has boss chests");
                             helper.assertTrue(otherChests > 0, "A tier 8 dungeon has other chests");
-                            List<Mob> bosses =
+                            final List<Mob> bosses =
                                     level.getEntitiesOfClass(
                                             Mob.class,
                                             AABB.of(bounds),
@@ -551,7 +560,7 @@ public final class ApiGameTests {
                                                             .map(DungeonGuardian::boss)
                                                             .orElse(false));
                             helper.assertTrue(bosses.size() == 1, "One boss guards the dungeon");
-                            Mob boss = bosses.getFirst();
+                            final Mob boss = bosses.getFirst();
                             helper.assertTrue(
                                     DungeonGuardian.tier(boss) == tier,
                                     "The boss fights at tier %d, not %d"
@@ -583,15 +592,15 @@ public final class ApiGameTests {
      * ({@code ApiGameTest}, and the NeoForge test instance) is a hang guard for that reason; the
      * latency this test pins is the under-5 ms call above.
      */
-    public static void apiPlansCompileOffThreadFromTheRequestAlone(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
+    public static void apiPlansCompileOffThreadFromTheRequestAlone(final GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
         // Compiling once on this thread also loads the compiler and templates, so the timed plan
         // below and the worker's compile measure a warm compiler, not the server's first compile.
-        DungeonPlan now = DungeonPlanner.planNow(level.getServer(), TIER_1).orElseThrow();
-        long start = System.nanoTime();
-        CompletableFuture<Optional<DungeonPlan>> first =
+        final DungeonPlan now = DungeonPlanner.planNow(level.getServer(), TIER_1).orElseThrow();
+        final long start = System.nanoTime();
+        final CompletableFuture<Optional<DungeonPlan>> first =
                 ProceduralDungeonApi.plan(level.getServer(), TIER_1);
-        long elapsed = System.nanoTime() - start;
+        final long elapsed = System.nanoTime() - start;
         helper.assertTrue(
                 !first.isDone(), "plan must return before the layout is compiled and published");
         helper.assertTrue(
@@ -607,9 +616,9 @@ public final class ApiGameTests {
                                                 .map(DungeonTheme::getSerializedName)
                                                 .toList()),
                 "themes() must list every released theme plan accepts");
-        CompletableFuture<Optional<DungeonPlan>> again =
+        final CompletableFuture<Optional<DungeonPlan>> again =
                 ProceduralDungeonApi.plan(level.getServer(), TIER_1);
-        CompletableFuture<Optional<DungeonPlan>> other =
+        final CompletableFuture<Optional<DungeonPlan>> other =
                 ProceduralDungeonApi.plan(
                         level.getServer(),
                         new DungeonRequest("cobblestone", 1, 1, SEED + 1, false));
@@ -618,7 +627,7 @@ public final class ApiGameTests {
                     helper.assertTrue(
                             first.isDone() && again.isDone() && other.isDone(),
                             "Plans must complete");
-                    DungeonPlan plan = first.join().orElseThrow();
+                    final DungeonPlan plan = first.join().orElseThrow();
                     helper.assertTrue(
                             plan.totalPieces() > 1 && plan.request().equals(TIER_1),
                             "A tier 1 plan must have pieces and keep its request");
@@ -640,13 +649,13 @@ public final class ApiGameTests {
      * {@code cancel} releases every one of them.
      */
     public static void apiBuildFollowsTheCallersBudgetAndCancelReleasesItsTickets(
-            GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
+            final GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
         RECORDER.listen();
-        DungeonPlan plan = DungeonPlanner.planNow(level.getServer(), TIER_1).orElseThrow();
-        BlockPos origin = helper.absolutePos(new BlockPos(12288, 32, 12288));
-        BlockPos cancelledOrigin = helper.absolutePos(new BlockPos(-12288, 32, 12288));
-        DungeonHandle[] built = new DungeonHandle[2];
+        final DungeonPlan plan = DungeonPlanner.planNow(level.getServer(), TIER_1).orElseThrow();
+        final BlockPos origin = helper.absolutePos(new BlockPos(12288, 32, 12288));
+        final BlockPos cancelledOrigin = helper.absolutePos(new BlockPos(-12288, 32, 12288));
+        final DungeonHandle[] built = new DungeonHandle[2];
         helper.startSequence()
                 .thenExecute(
                         () -> {
@@ -685,7 +694,7 @@ public final class ApiGameTests {
                         })
                 .thenExecute(
                         () -> {
-                            DungeonHandle handle = built[0];
+                            final DungeonHandle handle = built[0];
                             helper.assertTrue(
                                     handle.placedPieces() == handle.totalPieces(),
                                     "A complete build must have placed every piece");
@@ -700,12 +709,12 @@ public final class ApiGameTests {
                                     StagedDungeonGenerationManager.heldChunks(level, handle.id())
                                             == 0,
                                     "A complete build must hold no chunk tickets");
-                            BlockPos door = handle.bossDoor().orElseThrow();
+                            final BlockPos door = handle.bossDoor().orElseThrow();
                             helper.assertTrue(
                                     level.getBlockState(door).is(Blocks.IRON_DOOR)
                                             && DungeonLockManager.isDoorLocked(level, door),
                                     "The boss door must be placed and locked");
-                            BlockPos spawn = handle.startSpawn();
+                            final BlockPos spawn = handle.startSpawn();
                             helper.assertTrue(
                                     level.getBlockState(spawn).isAir()
                                             && level.getBlockState(spawn.above()).isAir()
@@ -719,7 +728,7 @@ public final class ApiGameTests {
                                     "handle must find the build by id");
 
                             // A destroyed Boss Key is reissued to the vault, and listeners hear it.
-                            ItemEntity burnt =
+                            final ItemEntity burnt =
                                     new ItemEntity(
                                             level,
                                             door.getX() + 0.5,
@@ -736,7 +745,8 @@ public final class ApiGameTests {
                                     "Listeners must hear that the boss key was destroyed: "
                                             + RECORDER.keysDestroyed);
 
-                            ServerPlayer player = GameTestPlayers.mockServerPlayerInLevel(helper);
+                            final ServerPlayer player =
+                                    GameTestPlayers.mockServerPlayerInLevel(helper);
                             try {
                                 // The door opens only for the key bound to it: the reissued one.
                                 player.getInventory().add(takeBossKey(level, door));
@@ -768,7 +778,7 @@ public final class ApiGameTests {
                                     StagedDungeonGenerationManager.heldChunks(level, built[1].id())
                                             == 0,
                                     "cancel must release every ticket of the build");
-                            BoundingBox bounds = built[1].bounds();
+                            final BoundingBox bounds = built[1].bounds();
                             for (int x = bounds.minX() >> 4; x <= bounds.maxX() >> 4; x++) {
                                 for (int z = bounds.minZ() >> 4; z <= bounds.maxZ() >> 4; z++) {
                                     helper.assertTrue(
@@ -797,15 +807,15 @@ public final class ApiGameTests {
      * applies the guardian health scale; {@code forget} drops the build, its locks and its
      * guardians.
      */
-    public static void apiResetAndForgetRebuildAndDropADungeon(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
+    public static void apiResetAndForgetRebuildAndDropADungeon(final GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
         RECORDER.listen();
-        DungeonPlan plan = DungeonPlanner.planNow(level.getServer(), TIER_1).orElseThrow();
-        BlockPos origin = helper.absolutePos(new BlockPos(12288, 32, -12288));
-        DungeonHandle[] handles = new DungeonHandle[2];
-        BlockPos[] broken = new BlockPos[1];
-        BlockState[] beforeBreak = new BlockState[1];
-        BoundingBox[] oldBounds = new BoundingBox[1];
+        final DungeonPlan plan = DungeonPlanner.planNow(level.getServer(), TIER_1).orElseThrow();
+        final BlockPos origin = helper.absolutePos(new BlockPos(12288, 32, -12288));
+        final DungeonHandle[] handles = new DungeonHandle[2];
+        final BlockPos[] broken = new BlockPos[1];
+        final BlockState[] beforeBreak = new BlockState[1];
+        final BoundingBox[] oldBounds = new BoundingBox[1];
         helper.startSequence()
                 .thenExecute(
                         () -> {
@@ -827,7 +837,7 @@ public final class ApiGameTests {
                         })
                 .thenExecute(
                         () -> {
-                            Mob boss = boss(level, handles[0].bounds());
+                            final Mob boss = boss(level, handles[0].bounds());
                             helper.assertTrue(
                                     boss != null
                                             && boss.getMaxHealth()
@@ -839,8 +849,8 @@ public final class ApiGameTests {
                             // The block to break must be there to begin with: the build's rot
                             // pass leaves a few cells of any room empty, and a cell that was
                             // never placed cannot be placed again.
-                            BlockPos under = handles[0].bossDoor().orElseThrow().below();
-                            List<String> seen = new ArrayList<>();
+                            final BlockPos under = handles[0].bossDoor().orElseThrow().below();
+                            final List<String> seen = new ArrayList<>();
                             for (BlockPos candidate :
                                     List.of(
                                             under,
@@ -848,7 +858,7 @@ public final class ApiGameTests {
                                             under.south(),
                                             under.east(),
                                             under.west())) {
-                                BlockState state = level.getBlockState(candidate);
+                                final BlockState state = level.getBlockState(candidate);
                                 seen.add(candidate.toShortString() + "=" + state);
                                 if (broken[0] == null && !state.isAir()) {
                                     broken[0] = candidate;
@@ -877,8 +887,8 @@ public final class ApiGameTests {
                         })
                 .thenExecute(
                         () -> {
-                            DungeonHandle handle = handles[1];
-                            BoundingBox bounds = handle.bounds();
+                            final DungeonHandle handle = handles[1];
+                            final BoundingBox bounds = handle.bounds();
                             helper.assertTrue(
                                     !level.getBlockState(broken[0]).isAir(),
                                     "reset must place the broken block again: "
@@ -889,7 +899,7 @@ public final class ApiGameTests {
                             helper.assertTrue(
                                     bounds.equals(oldBounds[0]),
                                     "reset must build in the same place");
-                            BlockPos door = handle.bossDoor().orElseThrow();
+                            final BlockPos door = handle.bossDoor().orElseThrow();
                             helper.assertTrue(
                                     DungeonLockManager.isDoorLocked(level, door),
                                     "reset must lock the boss door again");
@@ -918,8 +928,8 @@ public final class ApiGameTests {
      * whose layout holds a puzzle room, so a pool change that moves the puzzle room out of one seed
      * does not drop the puzzle-room checks.
      */
-    public static void apiBlockRecordsSeparateObstaclesFromStructure(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
+    public static void apiBlockRecordsSeparateObstaclesFromStructure(final GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
         DungeonPlan plan = null;
         for (long seed = 0xB10C_0000L; plan == null && seed < 0xB10C_0040L; seed++) {
             plan =
@@ -930,11 +940,11 @@ public final class ApiGameTests {
                             .orElse(null);
         }
         helper.assertTrue(plan != null, "64 deepslate tier 3 seeds must hold a puzzle room");
-        DungeonPlan chosen = plan;
+        final DungeonPlan chosen = plan;
         // Its own origin: forget() drops every build in its bounds, and the reset and furnishing
         // tests build at (12288, 32, -12288), which crashed the NeoForge run when they overlapped.
-        BlockPos origin = helper.absolutePos(new BlockPos(-12288, 32, -12288));
-        DungeonHandle[] built = new DungeonHandle[1];
+        final BlockPos origin = helper.absolutePos(new BlockPos(-12288, 32, -12288));
+        final DungeonHandle[] built = new DungeonHandle[1];
         helper.startSequence()
                 .thenExecute(
                         () -> {
@@ -958,8 +968,8 @@ public final class ApiGameTests {
                                         "block records need a complete build"))
                 .thenExecute(
                         () -> {
-                            DungeonHandle handle = built[0];
-                            BoundingBox box = handle.bounds();
+                            final DungeonHandle handle = built[0];
+                            final BoundingBox box = handle.bounds();
                             int breakables = 0;
                             int structures = 0;
                             int buildableFluids = 0;
@@ -1010,7 +1020,7 @@ public final class ApiGameTests {
                                     "Forgetting a broken obstacle stops its old cell answering"
                                             + " breakable");
 
-                            BlockPos door = handle.bossDoor().orElseThrow();
+                            final BlockPos door = handle.bossDoor().orElseThrow();
                             helper.assertTrue(
                                     handle.blocksBuilding(door),
                                     "The boss door's own cell must refuse building");
@@ -1025,7 +1035,7 @@ public final class ApiGameTests {
                                     "Both sides of the boss door must refuse building, found "
                                             + sides);
 
-                            StagedDungeonLayout layout =
+                            final StagedDungeonLayout layout =
                                     StagedDungeonGenerationManager.layout(level, handle.id())
                                             .orElseThrow();
                             boolean sawPuzzleRoom = false;
@@ -1036,7 +1046,7 @@ public final class ApiGameTests {
                                     continue;
                                 }
                                 sawPuzzleRoom = true;
-                                BoundingBox room = piece.boundingBox();
+                                final BoundingBox room = piece.boundingBox();
                                 boolean airRefused = false;
                                 for (BlockPos pos :
                                         BlockPos.betweenClosed(
@@ -1077,12 +1087,12 @@ public final class ApiGameTests {
      * structure those rooms are built from stays unbreakable; BM's
      * dcb68_dungeon_room_furnishings_break checks a player's break of the wall beside a shelf.
      */
-    public static void apiRoomFurnishingsAreBreakable(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        DungeonRequest request = new DungeonRequest("deepslate", 1, 12, 42L, false);
-        DungeonPlan plan = DungeonPlanner.planNow(level.getServer(), request).orElseThrow();
-        BlockPos origin = helper.absolutePos(new BlockPos(12288, 32, -12288));
-        DungeonHandle[] built = new DungeonHandle[1];
+    public static void apiRoomFurnishingsAreBreakable(final GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final DungeonRequest request = new DungeonRequest("deepslate", 1, 12, 42L, false);
+        final DungeonPlan plan = DungeonPlanner.planNow(level.getServer(), request).orElseThrow();
+        final BlockPos origin = helper.absolutePos(new BlockPos(12288, 32, -12288));
+        final DungeonHandle[] built = new DungeonHandle[1];
         helper.startSequence()
                 .thenExecute(
                         () -> {
@@ -1106,10 +1116,10 @@ public final class ApiGameTests {
                                         "room furnishings need a complete build"))
                 .thenExecute(
                         () -> {
-                            DungeonHandle handle = built[0];
-                            BoundingBox startRoom = handle.startRoom();
-                            List<BoundingBox> sealedRooms = sealedRoomBoxes(level, handle);
-                            List<BlockPos> furnishings = furnishingPositions(handle, level);
+                            final DungeonHandle handle = built[0];
+                            final BoundingBox startRoom = handle.startRoom();
+                            final List<BoundingBox> sealedRooms = sealedRoomBoxes(level, handle);
+                            final List<BlockPos> furnishings = furnishingPositions(handle, level);
                             helper.assertTrue(
                                     furnishings.stream()
                                             .anyMatch(
@@ -1140,29 +1150,33 @@ public final class ApiGameTests {
      * theme's generic mineral rules can turn into its raw block or an ore, so all of those answer.
      * The nether ores are not among them: the nether_wastes theme builds walls from them.
      */
-    public static void apiEntranceFurnishingsAreBreakable(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
+    public static void apiEntranceFurnishingsAreBreakable(final GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
         // The first of 40 seeds whose 10-room tier-5 plan starts at a surface entrance and holds
         // all
         // three loot rooms: the entrance always has its fire, cauldron and lanterns, the loot rooms
         // their gold, iron and copper piles.
         DungeonPlan found = null;
         for (long seed = 1; seed <= 40 && found == null; seed++) {
-            DungeonPlan planned =
+            final DungeonPlan planned =
                     DungeonPlanner.planNow(
                                     level.getServer(),
                                     new DungeonRequest("deepslate", 5, 20, seed, true, 10))
                             .orElse(null);
-            if (planned != null && hasEveryLootRoom(planned)) found = planned;
+            if (planned != null && hasEveryLootRoom(planned)) {
+                found = planned;
+            }
         }
         helper.assertTrue(
                 found != null, "A seed within 40 must plan a surface entrance with all loot rooms");
-        if (found == null) return;
-        DungeonPlan plan = found;
+        if (found == null) {
+            return;
+        }
+        final DungeonPlan plan = found;
         // Its own region: a tier-5 ten-room floor is far larger than the room test's, and a build
         // that overlapped it would leave its blocks in this floor's scan.
-        BlockPos origin = helper.absolutePos(new BlockPos(16384, 32, -16384));
-        DungeonHandle[] built = new DungeonHandle[1];
+        final BlockPos origin = helper.absolutePos(new BlockPos(16384, 32, -16384));
+        final DungeonHandle[] built = new DungeonHandle[1];
         helper.startSequence()
                 .thenExecute(
                         () -> {
@@ -1186,10 +1200,10 @@ public final class ApiGameTests {
                                         "entrance furnishings need a complete build"))
                 .thenExecute(
                         () -> {
-                            DungeonHandle handle = built[0];
-                            BoundingBox box = handle.bounds();
-                            List<BoundingBox> sealedRooms = sealedRoomBoxes(level, handle);
-                            List<BlockPos> furnishings = furnishingPositions(handle, level);
+                            final DungeonHandle handle = built[0];
+                            final BoundingBox box = handle.bounds();
+                            final List<BoundingBox> sealedRooms = sealedRoomBoxes(level, handle);
+                            final List<BlockPos> furnishings = furnishingPositions(handle, level);
                             helper.assertTrue(
                                     furnishings.stream()
                                             .anyMatch(pos -> isCampfire(level.getBlockState(pos))),
@@ -1234,21 +1248,21 @@ public final class ApiGameTests {
      * progression room it must answer breakable, and inside one it must not.
      */
     private static void assertBreakableOutsideSealedRooms(
-            GameTestHelper helper,
-            DungeonHandle handle,
-            ServerLevel level,
-            List<BoundingBox> sealedRooms,
-            List<BlockPos> positions) {
-        StagedDungeonLayout layout =
+            final GameTestHelper helper,
+            final DungeonHandle handle,
+            final ServerLevel level,
+            final List<BoundingBox> sealedRooms,
+            final List<BlockPos> positions) {
+        final StagedDungeonLayout layout =
                 StagedDungeonGenerationManager.layout(level, handle.id()).orElseThrow();
         for (BlockPos pos : positions) {
-            String what =
+            final String what =
                     level.getBlockState(pos).getBlock()
                             + " at "
                             + pos.toShortString()
                             + " in "
                             + pieceTemplateAt(layout, pos);
-            boolean sealed =
+            final boolean sealed =
                     sealedRooms.stream().anyMatch(room -> room.isInside(pos))
                             || DungeonLockManager.isProtectedFrom(level, pos, null);
             if (sealed) {
@@ -1270,7 +1284,7 @@ public final class ApiGameTests {
     }
 
     /** The structure template of the piece whose box holds {@code pos}, for failure messages. */
-    private static String pieceTemplateAt(StagedDungeonLayout layout, BlockPos pos) {
+    private static String pieceTemplateAt(final StagedDungeonLayout layout, final BlockPos pos) {
         for (StagedDungeonPieceSpec piece : layout.pieces()) {
             if (piece.boundingBox().isInside(pos)) {
                 return piece.element() instanceof VariantSinglePoolElement variant
@@ -1286,23 +1300,24 @@ public final class ApiGameTests {
      * floor's pieces count: the test level keeps whatever an earlier test built in the same region,
      * and a leftover block is not the floor's.
      */
-    private static List<BlockPos> furnishingPositions(DungeonHandle handle, ServerLevel level) {
-        BoundingBox box = handle.bounds();
-        List<BoundingBox> pieces =
+    private static List<BlockPos> furnishingPositions(
+            final DungeonHandle handle, final ServerLevel level) {
+        final BoundingBox box = handle.bounds();
+        final List<BoundingBox> pieces =
                 StagedDungeonGenerationManager.layout(level, handle.id())
                         .orElseThrow()
                         .pieces()
                         .stream()
                         .map(StagedDungeonPieceSpec::boundingBox)
                         .toList();
-        List<BlockPos> positions = new ArrayList<>();
+        final List<BlockPos> positions = new ArrayList<>();
         for (BlockPos pos :
                 BlockPos.betweenClosed(
                         box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
             if (pieces.stream().noneMatch(piece -> piece.isInside(pos))) {
                 continue;
             }
-            BlockState state = level.getBlockState(pos);
+            final BlockState state = level.getBlockState(pos);
             if (isBookshelf(state)
                     || isLapis(state)
                     || isLantern(state)
@@ -1319,12 +1334,14 @@ public final class ApiGameTests {
      * Whether a plan holds all three loot rooms a party loots: the large one's gold, the medium
      * one's iron and the small one's copper.
      */
-    private static boolean hasEveryLootRoom(DungeonPlan plan) {
-        Set<String> kinds = new HashSet<>();
+    private static boolean hasEveryLootRoom(final DungeonPlan plan) {
+        final Set<String> kinds = new HashSet<>();
         for (StagedDungeonPieceSpec piece : ((CompiledPlan) plan).layout().pieces()) {
             if (piece.element() instanceof VariantSinglePoolElement variant) {
-                String path = variant.templateLocation().getPath();
-                if (path.startsWith("dungeon/hallway/loot/")) kinds.add(path);
+                final String path = variant.templateLocation().getPath();
+                if (path.startsWith("dungeon/hallway/loot/")) {
+                    kinds.add(path);
+                }
             }
         }
         return kinds.containsAll(
@@ -1334,26 +1351,26 @@ public final class ApiGameTests {
                         "dungeon/hallway/loot/small"));
     }
 
-    private static boolean isBookshelf(BlockState state) {
+    private static boolean isBookshelf(final BlockState state) {
         return state.is(Blocks.BOOKSHELF) || state.is(Blocks.CHISELED_BOOKSHELF);
     }
 
     /** The lapis of a pile, as the theme leaves it. */
-    private static boolean isLapis(BlockState state) {
+    private static boolean isLapis(final BlockState state) {
         return state.is(Blocks.LAPIS_BLOCK)
                 || state.is(Blocks.LAPIS_ORE)
                 || state.is(Blocks.DEEPSLATE_LAPIS_ORE);
     }
 
-    private static boolean isLantern(BlockState state) {
+    private static boolean isLantern(final BlockState state) {
         return state.is(Blocks.LANTERN) || state.is(Blocks.SOUL_LANTERN);
     }
 
-    private static boolean isCampfire(BlockState state) {
+    private static boolean isCampfire(final BlockState state) {
         return state.is(Blocks.CAMPFIRE) || state.is(Blocks.SOUL_CAMPFIRE);
     }
 
-    private static boolean isCauldron(BlockState state) {
+    private static boolean isCauldron(final BlockState state) {
         return state.is(Blocks.CAULDRON)
                 || state.is(Blocks.WATER_CAULDRON)
                 || state.is(Blocks.LAVA_CAULDRON)
@@ -1364,25 +1381,25 @@ public final class ApiGameTests {
      * A loot room's mineral pile, as its block, its raw block or the ore a theme's generic mineral
      * rules leave. The nether ores are not piles: the nether_wastes theme builds walls from them.
      */
-    private static boolean isMineralPile(BlockState state) {
+    private static boolean isMineralPile(final BlockState state) {
         return isGoldPile(state) || isIronPile(state) || isCopperPile(state) || isLapis(state);
     }
 
-    private static boolean isGoldPile(BlockState state) {
+    private static boolean isGoldPile(final BlockState state) {
         return state.is(Blocks.GOLD_BLOCK)
                 || state.is(Blocks.RAW_GOLD_BLOCK)
                 || state.is(Blocks.GOLD_ORE)
                 || state.is(Blocks.DEEPSLATE_GOLD_ORE);
     }
 
-    private static boolean isIronPile(BlockState state) {
+    private static boolean isIronPile(final BlockState state) {
         return state.is(Blocks.IRON_BLOCK)
                 || state.is(Blocks.RAW_IRON_BLOCK)
                 || state.is(Blocks.IRON_ORE)
                 || state.is(Blocks.DEEPSLATE_IRON_ORE);
     }
 
-    private static boolean isCopperPile(BlockState state) {
+    private static boolean isCopperPile(final BlockState state) {
         return Blocks.COPPER_BLOCK.asList().contains(state.getBlock())
                 || state.is(Blocks.RAW_COPPER_BLOCK)
                 || state.is(Blocks.COPPER_ORE)
@@ -1393,13 +1410,16 @@ public final class ApiGameTests {
      * The boxes of the pieces whose blocks stay the dungeon's while they hold their guardian or
      * chest: puzzle rooms, the boss room, the boss key vault and miniboss rooms.
      */
-    private static List<BoundingBox> sealedRoomBoxes(ServerLevel level, DungeonHandle handle) {
-        List<BoundingBox> boxes = new ArrayList<>();
-        StagedDungeonLayout layout =
+    private static List<BoundingBox> sealedRoomBoxes(
+            final ServerLevel level, final DungeonHandle handle) {
+        final List<BoundingBox> boxes = new ArrayList<>();
+        final StagedDungeonLayout layout =
                 StagedDungeonGenerationManager.layout(level, handle.id()).orElseThrow();
         for (StagedDungeonPieceSpec piece : layout.pieces()) {
-            if (!(piece.element() instanceof VariantSinglePoolElement variant)) continue;
-            Identifier template = variant.templateLocation();
+            if (!(piece.element() instanceof VariantSinglePoolElement variant)) {
+                continue;
+            }
+            final Identifier template = variant.templateLocation();
             if (DungeonPuzzleRooms.isPuzzle(template)
                     || template.equals(DungeonProgressionRooms.BOSS_ROOM)
                     || template.equals(DungeonProgressionRooms.BOSS_KEY_VAULT)
@@ -1416,11 +1436,14 @@ public final class ApiGameTests {
      * or waited for chunks.
      */
     private static void advanceUntilComplete(
-            GameTestHelper helper, ServerLevel level, DungeonHandle handle, String message) {
-        long start = System.nanoTime();
-        long spent = handle.advance(ADVANCE_BUDGET_NANOS);
+            final GameTestHelper helper,
+            final ServerLevel level,
+            final DungeonHandle handle,
+            final String message) {
+        final long start = System.nanoTime();
+        final long spent = handle.advance(ADVANCE_BUDGET_NANOS);
         if (!handle.complete()) {
-            long rest = TICK_NANOS - (System.nanoTime() - start);
+            final long rest = TICK_NANOS - (System.nanoTime() - start);
             if (rest > 0) {
                 LockSupport.parkNanos(rest);
             }
@@ -1442,14 +1465,14 @@ public final class ApiGameTests {
     }
 
     /** Takes the Boss Key bound to {@code door} out of its vault chest. */
-    private static ItemStack takeBossKey(ServerLevel level, BlockPos door) {
-        DungeonLockSaveData data = level.getDataStorage().get(DungeonLockSaveData.TYPE);
-        DungeonLockSaveData.BossKey record =
+    private static ItemStack takeBossKey(final ServerLevel level, final BlockPos door) {
+        final DungeonLockSaveData data = level.getDataStorage().get(DungeonLockSaveData.TYPE);
+        final DungeonLockSaveData.BossKey record =
                 data.bossKeys().stream()
                         .filter(key -> key.door() == door.asLong())
                         .findFirst()
                         .orElseThrow(() -> new AssertionError("The boss door must have a key"));
-        Container vault = (Container) level.getBlockEntity(BlockPos.of(record.vault()));
+        final Container vault = (Container) level.getBlockEntity(BlockPos.of(record.vault()));
         for (int slot = 0; slot < vault.getContainerSize(); slot++) {
             if (DungeonKeyType.BOSS.matches(vault.getItem(slot))) {
                 return vault.removeItemNoUpdate(slot);
@@ -1458,7 +1481,7 @@ public final class ApiGameTests {
         throw new AssertionError("The boss key vault must hold the key");
     }
 
-    private static @Nullable Mob boss(ServerLevel level, BoundingBox bounds) {
+    private static @Nullable Mob boss(final ServerLevel level, final BoundingBox bounds) {
         return level
                 .getEntitiesOfClass(
                         Mob.class,
@@ -1471,7 +1494,7 @@ public final class ApiGameTests {
                 .orElse(null);
     }
 
-    private static boolean holdsAPuzzleRoom(DungeonPlan plan) {
+    private static boolean holdsAPuzzleRoom(final DungeonPlan plan) {
         return ((CompiledPlan) plan)
                 .layout().pieces().stream()
                         .anyMatch(
@@ -1481,8 +1504,8 @@ public final class ApiGameTests {
                                                         variant.templateLocation()));
     }
 
-    private static List<String> describe(DungeonPlan plan) {
-        List<String> pieces = new ArrayList<>();
+    private static List<String> describe(final DungeonPlan plan) {
+        final List<String> pieces = new ArrayList<>();
         for (StagedDungeonPieceSpec piece : ((CompiledPlan) plan).layout().pieces()) {
             pieces.add(
                     piece.element()
@@ -1505,42 +1528,48 @@ public final class ApiGameTests {
         private boolean listening;
 
         void listen() {
-            if (!listening) {
-                listening = true;
+            if (!this.listening) {
+                this.listening = true;
                 ProceduralDungeonApi.listen(this);
             }
         }
 
         @Override
-        public void progressed(DungeonHandle dungeon, int placedPieces, int totalPieces) {
-            progress.put(dungeon.id(), placedPieces);
+        public void progressed(
+                final DungeonHandle dungeon, final int placedPieces, final int totalPieces) {
+            this.progress.put(dungeon.id(), placedPieces);
         }
 
         @Override
-        public void completed(DungeonHandle dungeon) {
-            completed.add(dungeon.id());
+        public void completed(final DungeonHandle dungeon) {
+            this.completed.add(dungeon.id());
         }
 
         @Override
-        public void cancelled(DungeonHandle dungeon) {
-            cancelled.add(dungeon.id());
+        public void cancelled(final DungeonHandle dungeon) {
+            this.cancelled.add(dungeon.id());
         }
 
         @Override
-        public void guardianSpawned(DungeonHandle dungeon, Mob guardian, boolean boss) {
+        public void guardianSpawned(
+                final DungeonHandle dungeon, final Mob guardian, final boolean boss) {
             if (boss) {
-                bossSpawns.add(dungeon.id());
+                this.bossSpawns.add(dungeon.id());
             }
         }
 
         @Override
-        public void unlocked(DungeonHandle dungeon, ServerPlayer player, String key, BlockPos pos) {
-            unlocked.add(dungeon.id());
+        public void unlocked(
+                final DungeonHandle dungeon,
+                final ServerPlayer player,
+                final String key,
+                final BlockPos pos) {
+            this.unlocked.add(dungeon.id());
         }
 
         @Override
-        public void keyDestroyed(DungeonHandle dungeon, String key) {
-            keysDestroyed.add(dungeon.id() + " " + key);
+        public void keyDestroyed(final DungeonHandle dungeon, final String key) {
+            this.keysDestroyed.add(dungeon.id() + " " + key);
         }
     }
 }

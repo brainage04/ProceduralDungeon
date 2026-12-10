@@ -27,7 +27,7 @@ public class PistonStructureResolverMixin {
     @Shadow @Final private List<BlockPos> toDestroy;
 
     @Inject(method = "resolve", at = @At("RETURN"), cancellable = true)
-    private void proceduralDungeon$spareProtectedRooms(CallbackInfoReturnable<Boolean> cir) {
+    private void proceduralDungeon$spareProtectedRooms(final CallbackInfoReturnable<Boolean> cir) {
         if (!cir.getReturnValueZ() || !(this.level instanceof ServerLevel serverLevel)) {
             return;
         }

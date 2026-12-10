@@ -14,16 +14,16 @@ public record CompiledPlan(DungeonRequest request, StagedDungeonLayout layout)
         implements DungeonPlan {
     @Override
     public int totalPieces() {
-        return layout.pieces().size();
+        return this.layout.pieces().size();
     }
 
     @Override
     public int rooms() {
-        return StagedDungeonLayoutCompiler.countRooms(layout.pieces());
+        return StagedDungeonLayoutCompiler.countRooms(this.layout.pieces());
     }
 
     @Override
     public BoundingBox bounds() {
-        return layout.boundingBox();
+        return this.layout.boundingBox();
     }
 }

@@ -10,12 +10,13 @@ public final class ModStructurePoolElementTypes {
     private ModStructurePoolElementTypes() {}
 
     public static void registerAll(
-            BiConsumer<String, StructurePoolElementType<VariantSinglePoolElement>> registrar) {
+            final BiConsumer<String, StructurePoolElementType<VariantSinglePoolElement>>
+                    registrar) {
         registrar.accept("variant_single_pool_element", () -> VariantSinglePoolElement.CODEC);
     }
 
     public static void setVariantSinglePoolElement(
-            StructurePoolElementType<VariantSinglePoolElement> type) {
+            final StructurePoolElementType<VariantSinglePoolElement> type) {
         VARIANT_SINGLE_POOL_ELEMENT = Objects.requireNonNull(type);
     }
 }

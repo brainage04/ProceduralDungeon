@@ -37,17 +37,17 @@ public class BaseSpawnerFinalizeMixin {
                             target =
                                     "Lnet/minecraft/world/entity/Mob;finalizeSpawn(Lnet/minecraft/world/level/ServerLevelAccessor;Lnet/minecraft/world/DifficultyInstance;Lnet/minecraft/world/entity/EntitySpawnReason;Lnet/minecraft/world/entity/SpawnGroupData;)Lnet/minecraft/world/entity/SpawnGroupData;"))
     private SpawnGroupData proceduralDungeon$tierDifficulty(
-            Mob mob,
-            ServerLevelAccessor level,
-            DifficultyInstance difficulty,
-            EntitySpawnReason reason,
-            SpawnGroupData groupData,
-            Operation<SpawnGroupData> original,
-            @Local(argsOnly = true) BlockPos spawner) {
-        int tier = DungeonSpawnerCaps.dungeonTier(this.nextSpawnData);
-        DungeonTheme theme = DungeonSpawners.spawnerTheme(this.nextSpawnData);
-        DifficultyInstance tierDifficulty = DungeonSpawners.difficultyFor(difficulty, tier);
-        SpawnGroupData result = original.call(mob, level, tierDifficulty, reason, groupData);
+            final Mob mob,
+            final ServerLevelAccessor level,
+            final DifficultyInstance difficulty,
+            final EntitySpawnReason reason,
+            final SpawnGroupData groupData,
+            final Operation<SpawnGroupData> original,
+            @Local(argsOnly = true) final BlockPos spawner) {
+        final int tier = DungeonSpawnerCaps.dungeonTier(this.nextSpawnData);
+        final DungeonTheme theme = DungeonSpawners.spawnerTheme(this.nextSpawnData);
+        final DifficultyInstance tierDifficulty = DungeonSpawners.difficultyFor(difficulty, tier);
+        final SpawnGroupData result = original.call(mob, level, tierDifficulty, reason, groupData);
         DungeonMobEffects.apply(mob, tier, theme, spawner);
         DungeonSpawners.finalizePassengers(
                 mob, level, tierDifficulty, reason, tier, theme, spawner);

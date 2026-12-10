@@ -21,12 +21,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class FlowingFluidMixin {
     @Inject(method = "spreadTo", at = @At("HEAD"), cancellable = true)
     private void proceduralDungeon$stayOutOfProtectedRooms(
-            LevelAccessor level,
-            BlockPos pos,
-            BlockState state,
-            Direction direction,
-            FluidState fluid,
-            CallbackInfo ci) {
+            final LevelAccessor level,
+            final BlockPos pos,
+            final BlockState state,
+            final Direction direction,
+            final FluidState fluid,
+            final CallbackInfo ci) {
         if (level instanceof ServerLevel serverLevel
                 && DungeonLockManager.isProtectedFrom(
                         serverLevel, pos, pos.relative(direction.getOpposite()))) {

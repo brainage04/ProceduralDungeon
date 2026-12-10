@@ -35,7 +35,7 @@ public class LivingEntityMixin {
             at = @At("HEAD"),
             argsOnly = true)
     private float proceduralDungeon$deepTierDamage(
-            float damage, ServerLevel level, DamageSource source) {
+            final float damage, final ServerLevel level, final DamageSource source) {
         return DungeonMobEffects.scaledDamage(source, damage);
     }
 
@@ -52,12 +52,12 @@ public class LivingEntityMixin {
                             target =
                                     "Lnet/minecraft/world/damagesource/CombatRules;getDamageAfterAbsorb(Lnet/minecraft/world/entity/LivingEntity;FLnet/minecraft/world/damagesource/DamageSource;FF)F"))
     private float proceduralDungeon$deepArmour(
-            LivingEntity victim,
-            float damage,
-            DamageSource source,
-            float armour,
-            float toughness,
-            Operation<Float> original) {
+            final LivingEntity victim,
+            final float damage,
+            final DamageSource source,
+            final float armour,
+            final float toughness,
+            final Operation<Float> original) {
         if (victim instanceof Mob mob && DungeonMobEffects.deepArmour(mob)) {
             return DungeonMobEffects.damageAfterArmour(mob, damage, source, toughness);
         }
@@ -78,16 +78,16 @@ public class LivingEntityMixin {
                     @At(
                             value = "INVOKE",
                             target = "Lnet/minecraft/world/entity/LivingEntity;setHealth(F)V"))
-    private float proceduralDungeon$scaledPastAttributeCaps(float health) {
-        LivingEntity self = (LivingEntity) (Object) this;
+    private float proceduralDungeon$scaledPastAttributeCaps(final float health) {
+        final LivingEntity self = (LivingEntity) (Object) this;
         if (!(self instanceof Mob mob)) {
             return health;
         }
-        float scale = DungeonMobEffects.damageTakenScale(mob);
+        final float scale = DungeonMobEffects.damageTakenScale(mob);
         if (scale == 1.0F) {
             return health;
         }
-        float before = self.getHealth();
+        final float before = self.getHealth();
         return before - (before - health) * scale;
     }
 
@@ -99,8 +99,8 @@ public class LivingEntityMixin {
                             value = "INVOKE",
                             target =
                                     "Lnet/minecraft/world/entity/LivingEntity;handleKillingBlow()V"))
-    private void proceduralDungeon$killEffects(DamageSource source, CallbackInfo ci) {
-        LivingEntity victim = (LivingEntity) (Object) this;
+    private void proceduralDungeon$killEffects(final DamageSource source, final CallbackInfo ci) {
+        final LivingEntity victim = (LivingEntity) (Object) this;
         if (victim.level() instanceof ServerLevel level) {
             DungeonKillEffects.onKill(level, victim, source);
             if (victim instanceof Mob mob) {
@@ -130,10 +130,10 @@ public class LivingEntityMixin {
                     "hurtServer(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;F)Z",
             at = @At("RETURN"))
     private void proceduralDungeon$guardianTookAHit(
-            ServerLevel level,
-            DamageSource source,
-            float damage,
-            CallbackInfoReturnable<Boolean> callback) {
+            final ServerLevel level,
+            final DamageSource source,
+            final float damage,
+            final CallbackInfoReturnable<Boolean> callback) {
         if (!callback.getReturnValueZ()) {
             return;
         }
@@ -150,8 +150,8 @@ public class LivingEntityMixin {
      */
     @Inject(method = "dropAllDeathLoot", at = @At("HEAD"), cancellable = true)
     private void proceduralDungeon$noWaveLoot(
-            ServerLevel level, DamageSource source, CallbackInfo ci) {
-        LivingEntity victim = (LivingEntity) (Object) this;
+            final ServerLevel level, final DamageSource source, final CallbackInfo ci) {
+        final LivingEntity victim = (LivingEntity) (Object) this;
         if (victim.entityTags().contains(PuzzleWrongAnswers.TAG)) {
             ci.cancel();
         }

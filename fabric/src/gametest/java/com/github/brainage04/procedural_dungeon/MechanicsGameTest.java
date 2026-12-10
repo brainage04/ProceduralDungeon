@@ -5,22 +5,22 @@ import net.minecraft.gametest.framework.GameTestHelper;
 
 public final class MechanicsGameTest {
     @GameTest(maxTicks = 400)
-    public void naturalGenerationSwitchesStopNewDungeonStarts(GameTestHelper helper) {
+    public void naturalGenerationSwitchesStopNewDungeonStarts(final GameTestHelper helper) {
         MechanicsGameTests.naturalGenerationSwitchesStopNewDungeonStarts(helper);
     }
 
     @GameTest
-    public void grindstoneSalvageGameRuleRestoresTheVanillaGrindstone(GameTestHelper helper) {
+    public void grindstoneSalvageGameRuleRestoresTheVanillaGrindstone(final GameTestHelper helper) {
         MechanicsGameTests.grindstoneSalvageGameRuleRestoresTheVanillaGrindstone(helper);
     }
 
     @GameTest
-    public void globalMechanicsScopeTurnsOffSalvageAnvilsAndSoulbound(GameTestHelper helper) {
+    public void globalMechanicsScopeTurnsOffSalvageAnvilsAndSoulbound(final GameTestHelper helper) {
         MechanicsGameTests.globalMechanicsScopeTurnsOffSalvageAnvilsAndSoulbound(helper);
     }
 
     @GameTest
-    public void guardianNameTagsAreOffUntilTheGameRuleShowsThem(GameTestHelper helper) {
+    public void guardianNameTagsAreOffUntilTheGameRuleShowsThem(final GameTestHelper helper) {
         MechanicsGameTests.guardianNameTagsAreOffUntilTheGameRuleShowsThem(helper);
     }
 }

@@ -26,30 +26,35 @@ public class DungeonVariantSmokeTester {
     public record Result(int attempted, List<String> variants) {}
 
     public static Result placeRandomVariants(
-            CommandSourceStack source, int count, int spacing, long seed)
+            final CommandSourceStack source, final int count, final int spacing, final long seed)
             throws CommandSyntaxException {
-        BlockPos origin = BlockPos.containing(source.getPosition());
+        final BlockPos origin = BlockPos.containing(source.getPosition());
         return placeRandomVariants(source, origin, count, spacing, seed);
     }
 
     public static Result placeRandomVariants(
-            CommandSourceStack source, BlockPos origin, int count, int spacing, long seed)
+            final CommandSourceStack source,
+            final BlockPos origin,
+            final int count,
+            final int spacing,
+            final long seed)
             throws CommandSyntaxException {
-        List<String> variants = new ArrayList<>(getVariantKeys());
+        final List<String> variants = new ArrayList<>(getVariantKeys());
         Collections.shuffle(variants, new Random(seed));
 
-        int attempts = Math.min(count, variants.size());
-        int columns = (int) Math.ceil(Math.sqrt(attempts));
-        List<String> placed = new ArrayList<>(attempts);
-        ServerLevel world = source.getLevel();
+        final int attempts = Math.min(count, variants.size());
+        final int columns = (int) Math.ceil(Math.sqrt(attempts));
+        final List<String> placed = new ArrayList<>(attempts);
+        final ServerLevel world = source.getLevel();
 
         for (int i = 0; i < attempts; i++) {
-            String variant = variants.get(i);
-            BlockPos pos = origin.offset((i % columns) * spacing, 0, (i / columns) * spacing);
+            final String variant = variants.get(i);
+            final BlockPos pos = origin.offset((i % columns) * spacing, 0, (i / columns) * spacing);
             loadNearbyChunks(world, pos, 8);
 
-            ResourceKey<Structure> key = RegistryKeyUtils.create(Registries.STRUCTURE, variant);
-            var structure =
+            final ResourceKey<Structure> key =
+                    RegistryKeyUtils.create(Registries.STRUCTURE, variant);
+            final var structure =
                     source.registryAccess().lookupOrThrow(Registries.STRUCTURE).getOrThrow(key);
             PlaceCommand.placeStructure(
                     source.withPosition(Vec3.atBottomCenterOf(pos)), structure, pos);
@@ -60,7 +65,7 @@ public class DungeonVariantSmokeTester {
     }
 
     public static List<String> getVariantKeys() {
-        List<String> variants = new ArrayList<>();
+        final List<String> variants = new ArrayList<>();
 
         for (DungeonTheme theme : DungeonTheme.values()) {
             for (DungeonTier tier : DungeonTier.values()) {
@@ -71,8 +76,9 @@ public class DungeonVariantSmokeTester {
         return variants;
     }
 
-    private static void loadNearbyChunks(ServerLevel world, BlockPos pos, int radius) {
-        ChunkPos center = ChunkPos.containing(pos);
+    private static void loadNearbyChunks(
+            final ServerLevel world, final BlockPos pos, final int radius) {
+        final ChunkPos center = ChunkPos.containing(pos);
 
         for (int x = center.x() - radius; x <= center.x() + radius; x++) {
             for (int z = center.z() - radius; z <= center.z() + radius; z++) {

@@ -29,7 +29,8 @@ final class PlacedFloors {
     private PlacedFloors() {}
 
     /** Compiles {@code theme}'s floor at {@code tier}, carves it into stone and places it. */
-    static StagedDungeonLayout placeFloor(ServerLevel level, DungeonTheme theme, DungeonTier tier) {
+    static StagedDungeonLayout placeFloor(
+            final ServerLevel level, final DungeonTheme theme, final DungeonTier tier) {
         return placeFloor(level, theme, tier, Blocks.STONE);
     }
 
@@ -38,9 +39,12 @@ final class PlacedFloors {
      * with {@code host}, the world the floor is carved into, and places it.
      */
     static StagedDungeonLayout placeFloor(
-            ServerLevel level, DungeonTheme theme, DungeonTier tier, Block host) {
-        BlockPos origin = nextOrigin();
-        StagedDungeonLayout layout =
+            final ServerLevel level,
+            final DungeonTheme theme,
+            final DungeonTier tier,
+            final Block host) {
+        final BlockPos origin = nextOrigin();
+        final StagedDungeonLayout layout =
                 GenerateDungeonCommand.compileLayout(level, theme, tier, tier.size, origin)
                         .orElseThrow(
                                 () ->
@@ -59,13 +63,14 @@ final class PlacedFloors {
     }
 
     /** Carves {@code element} alone into stone at a fresh region and places it. */
-    static StagedDungeonPieceSpec placePiece(ServerLevel level, StructurePoolElement element) {
-        BlockPos origin = nextOrigin();
-        BoundingBox box =
+    static StagedDungeonPieceSpec placePiece(
+            final ServerLevel level, final StructurePoolElement element) {
+        final BlockPos origin = nextOrigin();
+        final BoundingBox box =
                 element.getBoundingBox(level.getStructureTemplateManager(), origin, Rotation.NONE);
         generateChunks(level, box.inflatedBy(1));
         fill(level, box.inflatedBy(1), Blocks.STONE);
-        StagedDungeonPieceSpec piece =
+        final StagedDungeonPieceSpec piece =
                 new StagedDungeonPieceSpec(element, origin, Rotation.NONE, box, 0);
         StagedDungeonGenerationManager.placeSynchronously(
                 level, List.of(piece), LiquidSettings.IGNORE_WATERLOGGING);
@@ -76,9 +81,10 @@ final class PlacedFloors {
      * Forces or releases the chunks under {@code layout}'s pieces, so fluids in them tick; the
      * empty chunks between the pieces stay unloaded.
      */
-    static void forceChunks(ServerLevel level, StagedDungeonLayout layout, boolean forced) {
+    static void forceChunks(
+            final ServerLevel level, final StagedDungeonLayout layout, final boolean forced) {
         for (StagedDungeonPieceSpec piece : layout.pieces()) {
-            BoundingBox box = piece.boundingBox();
+            final BoundingBox box = piece.boundingBox();
             for (int x = box.minX() >> 4; x <= box.maxX() >> 4; x++) {
                 for (int z = box.minZ() >> 4; z <= box.maxZ() >> 4; z++) {
                     level.setChunkForced(x, z, forced);
@@ -88,11 +94,11 @@ final class PlacedFloors {
     }
 
     private static BlockPos nextOrigin() {
-        int region = REGIONS.getAndIncrement();
+        final int region = REGIONS.getAndIncrement();
         return new BlockPos(40960 + (region % 8) * 4096, 60, 40960 + (region / 8) * 4096);
     }
 
-    private static void fill(ServerLevel level, BoundingBox box, Block host) {
+    private static void fill(final ServerLevel level, final BoundingBox box, final Block host) {
         for (BlockPos pos :
                 BlockPos.betweenClosed(
                         box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
@@ -100,7 +106,7 @@ final class PlacedFloors {
         }
     }
 
-    private static void generateChunks(ServerLevel level, BoundingBox box) {
+    private static void generateChunks(final ServerLevel level, final BoundingBox box) {
         for (int x = box.minX() >> 4; x <= box.maxX() >> 4; x++) {
             for (int z = box.minZ() >> 4; z <= box.maxZ() >> 4; z++) {
                 level.getChunk(x, z);

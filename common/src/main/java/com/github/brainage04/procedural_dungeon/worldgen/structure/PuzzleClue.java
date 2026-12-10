@@ -59,39 +59,53 @@ public final class PuzzleClue {
      * @param value the pinned answer of an {@link Kind#ANCHOR}, or -1
      */
     public record Clause(Kind kind, int a, int b, int c, int value) {
-        public boolean holds(int[] answers) {
-            return switch (kind) {
-                case SAME -> answers[a] == answers[b];
-                case DIFFER -> answers[a] != answers[b];
+        public boolean holds(final int[] answers) {
+            return switch (this.kind) {
+                case SAME -> answers[this.a] == answers[this.b];
+                case DIFFER -> answers[this.a] != answers[this.b];
                 case ONE_OF3 ->
-                        (answers[a] == 1 ? 1 : 0)
-                                        + (answers[b] == 1 ? 1 : 0)
-                                        + (answers[c] == 1 ? 1 : 0)
+                        (answers[this.a] == 1 ? 1 : 0)
+                                        + (answers[this.b] == 1 ? 1 : 0)
+                                        + (answers[this.c] == 1 ? 1 : 0)
                                 == 1;
-                case ANCHOR -> answers[a] == value;
+                case ANCHOR -> answers[this.a] == this.value;
             };
         }
 
         /** The lane indexes this clause names, in order. */
         public List<Integer> lanes() {
-            List<Integer> lanes = new ArrayList<>(3);
-            lanes.add(a);
-            if (b >= 0) lanes.add(b);
-            if (c >= 0) lanes.add(c);
+            final List<Integer> lanes = new ArrayList<>(3);
+            lanes.add(this.a);
+            if (this.b >= 0) {
+                lanes.add(this.b);
+            }
+            if (this.c >= 0) {
+                lanes.add(this.c);
+            }
             return lanes;
         }
 
         /** This clause as marker text, e.g. {@code same/0/2/-1/-1}. */
         public String encode() {
-            return kind.name().toLowerCase(Locale.ROOT) + "/" + a + "/" + b + "/" + c + "/" + value;
+            return this.kind.name().toLowerCase(Locale.ROOT)
+                    + "/"
+                    + this.a
+                    + "/"
+                    + this.b
+                    + "/"
+                    + this.c
+                    + "/"
+                    + this.value;
         }
 
         /** The clause {@code text} states, or empty when it is not a clause marker. */
-        public static Optional<Clause> decode(String text) {
-            String[] parts = text.split("/");
-            if (parts.length != 5) return Optional.empty();
+        public static Optional<Clause> decode(final String text) {
+            final String[] parts = text.split("/");
+            if (parts.length != 5) {
+                return Optional.empty();
+            }
             try {
-                Kind kind = Kind.valueOf(parts[0].toUpperCase(Locale.ROOT));
+                final Kind kind = Kind.valueOf(parts[0].toUpperCase(Locale.ROOT));
                 return Optional.of(
                         new Clause(
                                 kind,
@@ -104,19 +118,19 @@ public final class PuzzleClue {
             }
         }
 
-        static Clause same(int a, int b) {
+        static Clause same(final int a, final int b) {
             return new Clause(Kind.SAME, a, b, -1, -1);
         }
 
-        static Clause differ(int a, int b) {
+        static Clause differ(final int a, final int b) {
             return new Clause(Kind.DIFFER, a, b, -1, -1);
         }
 
-        static Clause oneOf3(int a, int b, int c) {
+        static Clause oneOf3(final int a, final int b, final int c) {
             return new Clause(Kind.ONE_OF3, a, b, c, -1);
         }
 
-        static Clause anchor(int a, int value) {
+        static Clause anchor(final int a, final int value) {
             return new Clause(Kind.ANCHOR, a, -1, -1, value);
         }
     }
@@ -124,18 +138,25 @@ public final class PuzzleClue {
     private PuzzleClue() {}
 
     /** Every answer of {@code lanes} lanes over {@code domain} values that satisfies the clue. */
-    public static List<int[]> solutions(List<Clause> clue, int lanes, int domain) {
-        List<int[]> solutions = new ArrayList<>();
-        int[] answer = new int[lanes];
+    public static List<int[]> solutions(
+            final List<Clause> clue, final int lanes, final int domain) {
+        final List<int[]> solutions = new ArrayList<>();
+        final int[] answer = new int[lanes];
         collect(clue, answer, 0, domain, solutions);
         return solutions;
     }
 
     private static void collect(
-            List<Clause> clue, int[] answer, int index, int domain, List<int[]> solutions) {
+            final List<Clause> clue,
+            final int[] answer,
+            final int index,
+            final int domain,
+            final List<int[]> solutions) {
         if (index == answer.length) {
             for (Clause clause : clue) {
-                if (!clause.holds(answer)) return;
+                if (!clause.holds(answer)) {
+                    return;
+                }
             }
             solutions.add(answer.clone());
             return;
@@ -151,7 +172,7 @@ public final class PuzzleClue {
      * A room with two or more controls never gets "every control on" or "every control off": those
      * are the answers a player reaches without reading a sign.
      */
-    public static int[] drawAnswers(Random random, int lanes, int minOnes) {
+    public static int[] drawAnswers(final Random random, final int lanes, final int minOnes) {
         if (minOnes > lanes || (lanes >= 2 && minOnes >= lanes)) {
             // Asking for every lane on leaves only "every control on", which is never drawn: the
             // loop below would never end.
@@ -159,7 +180,7 @@ public final class PuzzleClue {
                     minOnes + " ones leave no answer to draw for " + lanes + " lanes");
         }
         while (true) {
-            int[] answers = new int[lanes];
+            final int[] answers = new int[lanes];
             int ones = 0;
             for (int lane = 0; lane < lanes; lane++) {
                 answers[lane] = random.nextBoolean() ? 1 : 0;
@@ -179,8 +200,9 @@ public final class PuzzleClue {
      * to room; anchors are added only when no relation can narrow the answer further. Every clause
      * holds for {@code answers}, so the one answer the set leaves is the room's own.
      */
-    public static List<Clause> randomClues(Random random, int[] answers, int domain) {
-        List<Clause> relations = new ArrayList<>();
+    public static List<Clause> randomClues(
+            final Random random, final int[] answers, final int domain) {
+        final List<Clause> relations = new ArrayList<>();
         for (int a = 0; a < answers.length; a++) {
             for (int b = a + 1; b < answers.length; b++) {
                 relations.add(Clause.same(a, b));
@@ -198,13 +220,13 @@ public final class PuzzleClue {
                 }
             }
         }
-        List<Clause> anchors = new ArrayList<>();
+        final List<Clause> anchors = new ArrayList<>();
         for (int lane = 0; lane < answers.length; lane++) {
             for (int value = 0; value < domain; value++) {
                 anchors.add(Clause.anchor(lane, value));
             }
         }
-        List<Clause> chosen = new ArrayList<>();
+        final List<Clause> chosen = new ArrayList<>();
         while (solutions(chosen, answers.length, domain).size() > 1) {
             Clause next = narrowing(random, relations, chosen, answers, domain);
             if (next == null) {
@@ -223,20 +245,20 @@ public final class PuzzleClue {
      * answer, or {@code null} when no candidate narrows it.
      */
     private static Clause narrowing(
-            Random random,
-            List<Clause> candidates,
-            List<Clause> chosen,
-            int[] answers,
-            int domain) {
-        int current = solutions(chosen, answers.length, domain).size();
-        List<Clause> narrowing = new ArrayList<>();
+            final Random random,
+            final List<Clause> candidates,
+            final List<Clause> chosen,
+            final int[] answers,
+            final int domain) {
+        final int current = solutions(chosen, answers.length, domain).size();
+        final List<Clause> narrowing = new ArrayList<>();
         for (Clause candidate : candidates) {
             if (chosen.contains(candidate) || !candidate.holds(answers)) {
                 continue;
             }
-            List<Clause> trial = new ArrayList<>(chosen);
+            final List<Clause> trial = new ArrayList<>(chosen);
             trial.add(candidate);
-            int size = solutions(trial, answers.length, domain).size();
+            final int size = solutions(trial, answers.length, domain).size();
             if (size > 0 && size < current) {
                 narrowing.add(candidate);
             }

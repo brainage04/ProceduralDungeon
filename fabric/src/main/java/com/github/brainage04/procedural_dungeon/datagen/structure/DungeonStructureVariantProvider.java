@@ -34,23 +34,23 @@ public class DungeonStructureVariantProvider implements DataProvider {
 
     private final PackOutput.PathProvider structureResolver;
 
-    public DungeonStructureVariantProvider(FabricPackOutput output) {
+    public DungeonStructureVariantProvider(final FabricPackOutput output) {
         this.structureResolver =
                 output.createPathProvider(PackOutput.Target.DATA_PACK, "structure");
     }
 
     @Override
-    public CompletableFuture<?> run(CachedOutput writer) {
-        List<CompletableFuture<?>> futures = new ArrayList<>();
+    public CompletableFuture<?> run(final CachedOutput writer) {
+        final List<CompletableFuture<?>> futures = new ArrayList<>();
         for (String room : SMITH_ROOMS) {
             for (DungeonTier tier : DungeonTier.values()) {
-                CompoundTag nbt = readStructure("dungeon/hallway/room/%s".formatted(room));
+                final CompoundTag nbt = readStructure("dungeon/hallway/room/%s".formatted(room));
                 equipArmorStands(nbt, room, tier);
                 futures.add(
                         saveNbt(
                                 writer,
                                 nbt,
-                                structurePath(
+                                this.structurePath(
                                         "dungeon/hallway/room/%s/tier_%d"
                                                 .formatted(room, tier.tier))));
             }
@@ -61,18 +61,18 @@ public class DungeonStructureVariantProvider implements DataProvider {
                         writer,
                         staircaseUpVariant(
                                 readStructure("dungeon/hallway/room/staircase_diagonal_down")),
-                        structurePath("dungeon/hallway/room/staircase_diagonal_up")));
+                        this.structurePath("dungeon/hallway/room/staircase_diagonal_up")));
         futures.add(
                 saveNbt(
                         writer,
                         staircaseUpVariant(
                                 readStructure("dungeon/hallway/room/staircase_spiral_down")),
-                        structurePath("dungeon/hallway/room/staircase_spiral_up")));
+                        this.structurePath("dungeon/hallway/room/staircase_spiral_up")));
         futures.add(
                 saveNbt(
                         writer,
                         startShaftVariant(readStructure("dungeon/start")),
-                        structurePath(DungeonShaft.START_TEMPLATE)));
+                        this.structurePath(DungeonShaft.START_TEMPLATE)));
         return CompletableFuture.allOf(futures.toArray(CompletableFuture[]::new));
     }
 
@@ -80,14 +80,14 @@ public class DungeonStructureVariantProvider implements DataProvider {
      * The start room with a jigsaw in the centre of its ceiling, where a surface entrance's shaft
      * attaches, and a scaffolding column from the floor up through that ceiling hole.
      */
-    private static CompoundTag startShaftVariant(CompoundTag structure) {
-        CompoundTag copy = structure.copy();
-        ListTag size = copy.getListOrEmpty("size");
-        int centerX = size.getIntOr(0, 0) / 2;
-        int ceilingY = size.getIntOr(1, 0) - 1;
-        int centerZ = size.getIntOr(2, 0) / 2;
+    private static CompoundTag startShaftVariant(final CompoundTag structure) {
+        final CompoundTag copy = structure.copy();
+        final ListTag size = copy.getListOrEmpty("size");
+        final int centerX = size.getIntOr(0, 0) / 2;
+        final int ceilingY = size.getIntOr(1, 0) - 1;
+        final int centerZ = size.getIntOr(2, 0) / 2;
 
-        CompoundTag jigsaw = new CompoundTag();
+        final CompoundTag jigsaw = new CompoundTag();
         jigsaw.put("components", new CompoundTag());
         jigsaw.putString("joint", "aligned");
         jigsaw.putString("name", DungeonShaft.JIGSAW_NAME);
@@ -122,18 +122,24 @@ public class DungeonStructureVariantProvider implements DataProvider {
      * field-name datafixer, so the older {@code Name}/{@code Properties} spelling would load as
      * air.
      */
-    private static CompoundTag paletteEntry(String name, Map<String, String> properties) {
-        CompoundTag entry = new CompoundTag();
+    private static CompoundTag paletteEntry(
+            final String name, final Map<String, String> properties) {
+        final CompoundTag entry = new CompoundTag();
         entry.putString("id", name);
-        CompoundTag propertiesTag = new CompoundTag();
+        final CompoundTag propertiesTag = new CompoundTag();
         properties.forEach(propertiesTag::putString);
         entry.put("properties", propertiesTag);
         return entry;
     }
 
     private static void setBlock(
-            CompoundTag structure, int x, int y, int z, CompoundTag state, CompoundTag nbt) {
-        ListTag palette = structure.getListOrEmpty("palette");
+            final CompoundTag structure,
+            final int x,
+            final int y,
+            final int z,
+            final CompoundTag state,
+            final CompoundTag nbt) {
+        final ListTag palette = structure.getListOrEmpty("palette");
         int stateIndex = palette.indexOf(state);
         if (stateIndex < 0) {
             stateIndex = palette.size();
@@ -141,10 +147,10 @@ public class DungeonStructureVariantProvider implements DataProvider {
             structure.put("palette", palette);
         }
 
-        ListTag blocks = structure.getListOrEmpty("blocks");
+        final ListTag blocks = structure.getListOrEmpty("blocks");
         CompoundTag block = null;
         for (int i = 0; i < blocks.size() && block == null; i++) {
-            ListTag pos = blocks.getCompoundOrEmpty(i).getListOrEmpty("pos");
+            final ListTag pos = blocks.getCompoundOrEmpty(i).getListOrEmpty("pos");
             if (pos.getIntOr(0, -1) == x && pos.getIntOr(1, -1) == y && pos.getIntOr(2, -1) == z) {
                 block = blocks.getCompoundOrEmpty(i);
             }
@@ -161,8 +167,8 @@ public class DungeonStructureVariantProvider implements DataProvider {
         }
     }
 
-    private Path structurePath(String path) {
-        return structureResolver.file(ProceduralDungeon.of(path), "nbt");
+    private Path structurePath(final String path) {
+        return this.structureResolver.file(ProceduralDungeon.of(path), "nbt");
     }
 
     /**
@@ -171,9 +177,9 @@ public class DungeonStructureVariantProvider implements DataProvider {
      * (and the old {@code Name}/{@code Properties} spelling this provider does not touch), so its
      * readers would datafix it on every read.
      */
-    private static CompoundTag readStructure(String path) {
-        String resource = "data/procedural_dungeon/structure/%s.nbt".formatted(path);
-        InputStream input =
+    private static CompoundTag readStructure(final String path) {
+        final String resource = "data/procedural_dungeon/structure/%s.nbt".formatted(path);
+        final InputStream input =
                 DungeonStructureVariantProvider.class
                         .getClassLoader()
                         .getResourceAsStream(resource);
@@ -182,8 +188,8 @@ public class DungeonStructureVariantProvider implements DataProvider {
         }
 
         try (input) {
-            CompoundTag tag = NbtIo.readCompressed(input, NbtAccounter.unlimitedHeap());
-            CompoundTag fixed =
+            final CompoundTag tag = NbtIo.readCompressed(input, NbtAccounter.unlimitedHeap());
+            final CompoundTag fixed =
                     DataFixTypes.STRUCTURE.updateToCurrentVersion(
                             DataFixers.getDataFixer(), tag, NbtUtils.getDataVersion(tag, 500));
             return NbtUtils.addCurrentDataVersion(fixed);
@@ -192,17 +198,18 @@ public class DungeonStructureVariantProvider implements DataProvider {
         }
     }
 
-    private static void equipArmorStands(CompoundTag structure, String room, DungeonTier tier) {
-        ListTag entities = structure.getListOrEmpty("entities");
+    private static void equipArmorStands(
+            final CompoundTag structure, final String room, final DungeonTier tier) {
+        final ListTag entities = structure.getListOrEmpty("entities");
         int armorStand = 0;
         for (int i = 0; i < entities.size(); i++) {
-            CompoundTag entityInfo = entities.getCompoundOrEmpty(i);
-            CompoundTag entity = entityInfo.getCompoundOrEmpty("nbt");
+            final CompoundTag entityInfo = entities.getCompoundOrEmpty(i);
+            final CompoundTag entity = entityInfo.getCompoundOrEmpty("nbt");
             if (!entity.getStringOr("id", "").equals("minecraft:armor_stand")) {
                 continue;
             }
 
-            Random random = new Random(31L * room.hashCode() + 17L * tier.tier + armorStand);
+            final Random random = new Random(31L * room.hashCode() + 17L * tier.tier + armorStand);
             entity.remove("UUID");
             entity.remove("ArmorItems");
             entity.remove("HandItems");
@@ -214,17 +221,19 @@ public class DungeonStructureVariantProvider implements DataProvider {
         }
     }
 
-    private static CompoundTag equipment(String room, DungeonTier tier, Random random) {
-        CompoundTag equipment = new CompoundTag();
+    private static CompoundTag equipment(
+            final String room, final DungeonTier tier, final Random random) {
+        final CompoundTag equipment = new CompoundTag();
         if (room.equals("armorsmith")) {
-            List<String> slots = new ArrayList<>(List.of("feet", "legs", "chest", "head"));
-            int itemCount = 1 + random.nextInt(2);
+            final List<String> slots = new ArrayList<>(List.of("feet", "legs", "chest", "head"));
+            final int itemCount = 1 + random.nextInt(2);
             for (int i = 0; i < itemCount; i++) {
-                String slot = slots.remove(random.nextInt(slots.size()));
+                final String slot = slots.remove(random.nextInt(slots.size()));
                 putStack(equipment, slot, armorItem(slot, tier, random));
             }
         } else if (room.equals("toolsmith")) {
-            List<String> toolSlots = new ArrayList<>(List.of("axe", "shovel", "pickaxe", "hoe"));
+            final List<String> toolSlots =
+                    new ArrayList<>(List.of("axe", "shovel", "pickaxe", "hoe"));
             putStack(
                     equipment,
                     "mainhand",
@@ -236,7 +245,7 @@ public class DungeonStructureVariantProvider implements DataProvider {
                         toolItem(toolSlots.remove(random.nextInt(toolSlots.size())), tier, random));
             }
         } else if (room.equals("weaponsmith")) {
-            List<String> weaponSlots = new ArrayList<>(List.of("sword", "axe"));
+            final List<String> weaponSlots = new ArrayList<>(List.of("sword", "axe"));
             putStack(
                     equipment,
                     "mainhand",
@@ -255,8 +264,8 @@ public class DungeonStructureVariantProvider implements DataProvider {
         return equipment;
     }
 
-    private static Item armorItem(String slot, DungeonTier tier, Random random) {
-        DungeonTier itemTier = tier.randomLootTier(random);
+    private static Item armorItem(final String slot, final DungeonTier tier, final Random random) {
+        final DungeonTier itemTier = tier.randomLootTier(random);
         return switch (slot) {
             case "head" -> itemTier.helmet;
             case "chest" -> itemTier.chestplate;
@@ -266,8 +275,8 @@ public class DungeonStructureVariantProvider implements DataProvider {
         };
     }
 
-    private static Item toolItem(String tool, DungeonTier tier, Random random) {
-        DungeonTier itemTier = tier.randomLootTier(random);
+    private static Item toolItem(final String tool, final DungeonTier tier, final Random random) {
+        final DungeonTier itemTier = tier.randomLootTier(random);
         return switch (tool) {
             case "axe" -> itemTier.axe;
             case "shovel" -> itemTier.shovel;
@@ -277,8 +286,9 @@ public class DungeonStructureVariantProvider implements DataProvider {
         };
     }
 
-    private static Item weaponItem(String weapon, DungeonTier tier, Random random) {
-        DungeonTier itemTier = tier.randomLootTier(random);
+    private static Item weaponItem(
+            final String weapon, final DungeonTier tier, final Random random) {
+        final DungeonTier itemTier = tier.randomLootTier(random);
         return switch (weapon) {
             case "sword" -> itemTier.sword;
             case "axe" -> itemTier.axe;
@@ -286,15 +296,15 @@ public class DungeonStructureVariantProvider implements DataProvider {
         };
     }
 
-    private static void putStack(CompoundTag equipment, String slot, Item item) {
+    private static void putStack(final CompoundTag equipment, final String slot, final Item item) {
         if (item != null) {
             equipment.put(slot, stack(item));
         }
     }
 
-    private static CompoundTag stack(Item item) {
-        CompoundTag tag = new CompoundTag();
-        Identifier id = BuiltInRegistries.ITEM.getKey(item);
+    private static CompoundTag stack(final Item item) {
+        final CompoundTag tag = new CompoundTag();
+        final Identifier id = BuiltInRegistries.ITEM.getKey(item);
         tag.putString("id", id.toString());
         tag.putInt("count", 1);
         return tag;
@@ -307,16 +317,16 @@ public class DungeonStructureVariantProvider implements DataProvider {
      * placeable reshuffles the tier 1 and 2 layouts and breaks the tier 1 room cap within four
      * seeds (ThemeStairsGameTests leaves it out of its counts).
      */
-    private static CompoundTag staircaseUpVariant(CompoundTag structure) {
-        CompoundTag copy = structure.copy();
-        int splitY = copy.getListOrEmpty("size").getIntOr(1, 0) / 2;
-        ListTag palette = copy.getListOrEmpty("palette");
-        ListTag blocks = copy.getListOrEmpty("blocks");
-        List<CompoundTag> bottomJigsaws = new ArrayList<>();
-        List<CompoundTag> topJigsaws = new ArrayList<>();
+    private static CompoundTag staircaseUpVariant(final CompoundTag structure) {
+        final CompoundTag copy = structure.copy();
+        final int splitY = copy.getListOrEmpty("size").getIntOr(1, 0) / 2;
+        final ListTag palette = copy.getListOrEmpty("palette");
+        final ListTag blocks = copy.getListOrEmpty("blocks");
+        final List<CompoundTag> bottomJigsaws = new ArrayList<>();
+        final List<CompoundTag> topJigsaws = new ArrayList<>();
 
         for (int i = 0; i < blocks.size(); i++) {
-            CompoundTag block = blocks.getCompoundOrEmpty(i);
+            final CompoundTag block = blocks.getCompoundOrEmpty(i);
             if (!isJigsaw(block, palette)) {
                 continue;
             }
@@ -327,7 +337,7 @@ public class DungeonStructureVariantProvider implements DataProvider {
             }
         }
 
-        Comparator<CompoundTag> byHorizontalPosition =
+        final Comparator<CompoundTag> byHorizontalPosition =
                 Comparator.comparingInt(
                                 (CompoundTag block) -> block.getListOrEmpty("pos").getIntOr(0, 0))
                         .thenComparingInt(block -> block.getListOrEmpty("pos").getIntOr(2, 0));
@@ -344,17 +354,17 @@ public class DungeonStructureVariantProvider implements DataProvider {
         return copy;
     }
 
-    private static boolean isJigsaw(CompoundTag block, ListTag palette) {
-        int state = block.getIntOr("state", -1);
+    private static boolean isJigsaw(final CompoundTag block, final ListTag palette) {
+        final int state = block.getIntOr("state", -1);
         if (state < 0 || state >= palette.size()) {
             return false;
         }
         return palette.getCompoundOrEmpty(state).getStringOr("id", "").equals("minecraft:jigsaw");
     }
 
-    private static void swapJigsaw(CompoundTag first, CompoundTag second) {
-        int firstState = first.getIntOr("state", -1);
-        CompoundTag firstNbt = first.getCompound("nbt").map(CompoundTag::copy).orElse(null);
+    private static void swapJigsaw(final CompoundTag first, final CompoundTag second) {
+        final int firstState = first.getIntOr("state", -1);
+        final CompoundTag firstNbt = first.getCompound("nbt").map(CompoundTag::copy).orElse(null);
 
         first.putInt("state", second.getIntOr("state", -1));
         second.getCompound("nbt")
@@ -368,11 +378,12 @@ public class DungeonStructureVariantProvider implements DataProvider {
         }
     }
 
-    private static CompletableFuture<?> saveNbt(CachedOutput writer, CompoundTag nbt, Path path) {
+    private static CompletableFuture<?> saveNbt(
+            final CachedOutput writer, final CompoundTag nbt, final Path path) {
         return CompletableFuture.runAsync(
                 () -> {
                     try {
-                        byte[] bytes = writeCompressed(nbt);
+                        final byte[] bytes = writeCompressed(nbt);
                         writer.writeIfNeeded(path, bytes, Hashing.sha256().hashBytes(bytes));
                     } catch (IOException e) {
                         throw new IllegalStateException(
@@ -381,8 +392,8 @@ public class DungeonStructureVariantProvider implements DataProvider {
                 });
     }
 
-    private static byte[] writeCompressed(CompoundTag nbt) throws IOException {
-        ByteArrayOutputStream output = new ByteArrayOutputStream();
+    private static byte[] writeCompressed(final CompoundTag nbt) throws IOException {
+        final ByteArrayOutputStream output = new ByteArrayOutputStream();
         NbtIo.writeCompressed(nbt, output);
         return output.toByteArray();
     }

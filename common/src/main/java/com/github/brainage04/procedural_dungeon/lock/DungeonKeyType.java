@@ -51,7 +51,12 @@ public enum DungeonKeyType implements StringRepresentable {
     private final Item item;
     private final Rarity rarity;
 
-    DungeonKeyType(String name, String displayName, String description, Item item, Rarity rarity) {
+    DungeonKeyType(
+            final String name,
+            final String displayName,
+            final String description,
+            final Item item,
+            final Rarity rarity) {
         this.name = name;
         this.displayName = displayName;
         this.description = description;
@@ -60,36 +65,36 @@ public enum DungeonKeyType implements StringRepresentable {
     }
 
     public String displayName() {
-        return displayName;
+        return this.displayName;
     }
 
     public Item item() {
-        return item;
+        return this.item;
     }
 
     /** The components that turn a plain {@link #item()} into this key. */
     public DataComponentMap components() {
         return DataComponentMap.builder()
-                .set(DataComponents.ITEM_NAME, Component.literal(displayName))
-                .set(DataComponents.RARITY, rarity)
+                .set(DataComponents.ITEM_NAME, Component.literal(this.displayName))
+                .set(DataComponents.RARITY, this.rarity)
                 .set(
                         DataComponents.LORE,
                         new ItemLore(
                                 List.of(
-                                        Component.literal(description)
+                                        Component.literal(this.description)
                                                 .withStyle(
                                                         style ->
                                                                 style.withItalic(false)
                                                                         .withColor(
                                                                                 ChatFormatting
                                                                                         .GRAY)))))
-                .set(DataComponents.CUSTOM_DATA, CustomData.of(identityTag()))
+                .set(DataComponents.CUSTOM_DATA, CustomData.of(this.identityTag()))
                 .build();
     }
 
     public ItemStack createStack() {
-        ItemStack stack = new ItemStack(item);
-        stack.applyComponents(components());
+        final ItemStack stack = new ItemStack(this.item);
+        stack.applyComponents(this.components());
         return stack;
     }
 
@@ -97,14 +102,15 @@ public enum DungeonKeyType implements StringRepresentable {
      * A key bound to one lock record: {@code id} is the record's current key id and {@code dungeon}
      * the dimension that holds the record, so the key can be traced back wherever it is destroyed.
      */
-    public ItemStack createStack(UUID id, ResourceKey<Level> dungeon) {
-        ItemStack stack = createStack();
+    public ItemStack createStack(final UUID id, final ResourceKey<Level> dungeon) {
+        final ItemStack stack = this.createStack();
         bind(stack, id, dungeon);
         return stack;
     }
 
     /** Stamps {@code stack} with a key id and the dimension of its lock record. */
-    public static void bind(ItemStack stack, UUID id, ResourceKey<Level> dungeon) {
+    public static void bind(
+            final ItemStack stack, final UUID id, final ResourceKey<Level> dungeon) {
         CustomData.update(
                 DataComponents.CUSTOM_DATA,
                 stack,
@@ -114,36 +120,36 @@ public enum DungeonKeyType implements StringRepresentable {
                 });
     }
 
-    public boolean matches(ItemStack stack) {
-        if (!stack.is(item)) {
+    public boolean matches(final ItemStack stack) {
+        if (!stack.is(this.item)) {
             return false;
         }
-        CustomData data = stack.get(DataComponents.CUSTOM_DATA);
-        return data != null && data.matchedBy(identityTag());
+        final CustomData data = stack.get(DataComponents.CUSTOM_DATA);
+        return data != null && data.matchedBy(this.identityTag());
     }
 
     /** The id {@link #bind} stamped on a key, or empty for an unbound key or any other item. */
-    public static Optional<UUID> keyId(ItemStack stack) {
-        CustomData data = stack.get(DataComponents.CUSTOM_DATA);
+    public static Optional<UUID> keyId(final ItemStack stack) {
+        final CustomData data = stack.get(DataComponents.CUSTOM_DATA);
         return data == null ? Optional.empty() : data.copyTag().read(KEY_ID_TAG, UUIDUtil.CODEC);
     }
 
     /** The dimension whose lock record a bound key belongs to. */
-    public static Optional<ResourceKey<Level>> keyDungeon(ItemStack stack) {
-        CustomData data = stack.get(DataComponents.CUSTOM_DATA);
+    public static Optional<ResourceKey<Level>> keyDungeon(final ItemStack stack) {
+        final CustomData data = stack.get(DataComponents.CUSTOM_DATA);
         return data == null
                 ? Optional.empty()
                 : data.copyTag().read(DUNGEON_TAG, Level.RESOURCE_KEY_CODEC);
     }
 
     private CompoundTag identityTag() {
-        CompoundTag tag = new CompoundTag();
-        tag.putString(KEY_TAG, name);
+        final CompoundTag tag = new CompoundTag();
+        tag.putString(KEY_TAG, this.name);
         return tag;
     }
 
     @Override
     public String getSerializedName() {
-        return name;
+        return this.name;
     }
 }

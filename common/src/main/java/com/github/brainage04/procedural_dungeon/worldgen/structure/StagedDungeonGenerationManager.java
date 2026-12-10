@@ -87,9 +87,9 @@ public final class StagedDungeonGenerationManager {
      * Server stopping, before the final save: the jobs' records are saved together with every
      * chunk, so the next start resumes from each cursor instead of walking every piece again.
      */
-    public static void serverStopping(MinecraftServer server) {
+    public static void serverStopping(final MinecraftServer server) {
         for (ServerLevel level : server.getAllLevels()) {
-            StagedDungeonSaveData data = existingData(level);
+            final StagedDungeonSaveData data = existingData(level);
             if (data != null) {
                 data.markStopping();
             }
@@ -97,7 +97,7 @@ public final class StagedDungeonGenerationManager {
         resetSession();
     }
 
-    public static void setListener(StagedJobListener jobListener) {
+    public static void setListener(final StagedJobListener jobListener) {
         listener = jobListener == null ? new StagedJobListener() {} : jobListener;
     }
 
@@ -105,20 +105,20 @@ public final class StagedDungeonGenerationManager {
      * Test hook: replaces the clock the budget loop reads; {@code null} restores {@link
      * System#nanoTime()}.
      */
-    public static void setNanoClock(@Nullable LongSupplier clock) {
+    public static void setNanoClock(@Nullable final LongSupplier clock) {
         nanoClock = clock == null ? System::nanoTime : clock;
     }
 
     /** Test hook: a fixed budget per tick; negative restores the adaptive budget. */
-    public static void setBudgetOverride(long nanos) {
+    public static void setBudgetOverride(final long nanos) {
         budgetOverrideNanos = nanos;
     }
 
     public static EnqueueResult enqueue(
-            ServerLevel level,
-            ChunkPos startChunk,
-            List<StagedDungeonPieceSpec> pieces,
-            LiquidSettings liquidSettings) {
+            final ServerLevel level,
+            final ChunkPos startChunk,
+            final List<StagedDungeonPieceSpec> pieces,
+            final LiquidSettings liquidSettings) {
         return enqueue(level, startChunk, pieces, liquidSettings, DungeonLockPlan.EMPTY);
     }
 
@@ -127,11 +127,11 @@ public final class StagedDungeonGenerationManager {
      * already has one.
      */
     public static EnqueueResult enqueue(
-            ServerLevel level,
-            ChunkPos startChunk,
-            List<StagedDungeonPieceSpec> pieces,
-            LiquidSettings liquidSettings,
-            DungeonLockPlan lockPlan) {
+            final ServerLevel level,
+            final ChunkPos startChunk,
+            final List<StagedDungeonPieceSpec> pieces,
+            final LiquidSettings liquidSettings,
+            final DungeonLockPlan lockPlan) {
         return enqueue(
                 level,
                 startChunk,
@@ -148,10 +148,10 @@ public final class StagedDungeonGenerationManager {
      * ends, until {@link #forget} drops it.
      */
     public static EnqueueResult enqueue(
-            ServerLevel level,
-            StagedDungeonLayout layout,
-            LiquidSettings liquidSettings,
-            JobOptions options) {
+            final ServerLevel level,
+            final StagedDungeonLayout layout,
+            final LiquidSettings liquidSettings,
+            final JobOptions options) {
         return enqueue(
                 level,
                 layout.startChunk(),
@@ -164,11 +164,11 @@ public final class StagedDungeonGenerationManager {
     }
 
     public static void enqueueFromWorldgenMarker(
-            ServerLevel level,
-            ChunkPos startChunk,
-            List<StagedDungeonPieceSpec> pieces,
-            LiquidSettings liquidSettings,
-            DungeonLockPlan lockPlan) {
+            final ServerLevel level,
+            final ChunkPos startChunk,
+            final List<StagedDungeonPieceSpec> pieces,
+            final LiquidSettings liquidSettings,
+            final DungeonLockPlan lockPlan) {
         enqueue(
                 level,
                 startChunk,
@@ -181,18 +181,18 @@ public final class StagedDungeonGenerationManager {
     }
 
     private static EnqueueResult enqueue(
-            ServerLevel level,
-            ChunkPos startChunk,
-            List<StagedDungeonPieceSpec> pieces,
-            LiquidSettings liquidSettings,
-            DungeonLockPlan lockPlan,
-            boolean tracked,
-            boolean retain,
-            JobOptions options) {
+            final ServerLevel level,
+            final ChunkPos startChunk,
+            final List<StagedDungeonPieceSpec> pieces,
+            final LiquidSettings liquidSettings,
+            final DungeonLockPlan lockPlan,
+            final boolean tracked,
+            final boolean retain,
+            final JobOptions options) {
         if (pieces.isEmpty()) {
             return EnqueueResult.rejected("the layout has no pieces");
         }
-        StagedDungeonSaveData existing = existingData(level);
+        final StagedDungeonSaveData existing = existingData(level);
         if (tracked && existing != null) {
             // Every chunk of a natural start decorates its marker piece, so the same start arrives
             // many times.
@@ -206,9 +206,9 @@ public final class StagedDungeonGenerationManager {
             }
         }
 
-        StagedDungeonSaveData data =
+        final StagedDungeonSaveData data =
                 level.getDataStorage().computeIfAbsent(StagedDungeonSaveData.TYPE);
-        StagedDungeonJob job =
+        final StagedDungeonJob job =
                 new StagedDungeonJob(
                         UUID.randomUUID(),
                         startChunk,
@@ -230,8 +230,8 @@ public final class StagedDungeonGenerationManager {
         return EnqueueResult.accepted(job.id);
     }
 
-    public static Status status(ServerLevel level) {
-        StagedDungeonSaveData data = existingData(level);
+    public static Status status(final ServerLevel level) {
+        final StagedDungeonSaveData data = existingData(level);
         if (data == null) {
             return Status.EMPTY;
         }
@@ -249,14 +249,14 @@ public final class StagedDungeonGenerationManager {
         return new Status(running, pendingPieces, failed);
     }
 
-    public static Optional<JobView> job(ServerLevel level, UUID id) {
-        StagedDungeonSaveData data = existingData(level);
-        StagedDungeonJob job = data == null ? null : data.jobs().get(id);
+    public static Optional<JobView> job(final ServerLevel level, final UUID id) {
+        final StagedDungeonSaveData data = existingData(level);
+        final StagedDungeonJob job = data == null ? null : data.jobs().get(id);
         return job == null ? Optional.empty() : Optional.of(job.view());
     }
 
-    public static List<JobView> jobs(ServerLevel level) {
-        StagedDungeonSaveData data = existingData(level);
+    public static List<JobView> jobs(final ServerLevel level) {
+        final StagedDungeonSaveData data = existingData(level);
         return data == null
                 ? List.of()
                 : data.jobList().stream().map(StagedDungeonJob::view).toList();
@@ -267,16 +267,16 @@ public final class StagedDungeonGenerationManager {
      * dungeon, and where players must not build. Empty for a forgotten build, and for one read back
      * after a restart, since the records are not saved.
      */
-    public static DungeonBlockRecords blockRecords(ServerLevel level, UUID id) {
-        StagedDungeonSaveData data = existingData(level);
-        StagedDungeonJob job = data == null ? null : data.jobs().get(id);
+    public static DungeonBlockRecords blockRecords(final ServerLevel level, final UUID id) {
+        final StagedDungeonSaveData data = existingData(level);
+        final StagedDungeonJob job = data == null ? null : data.jobs().get(id);
         return job == null ? DungeonBlockRecords.EMPTY : job.blockRecords();
     }
 
     /** Test hook: the job's record as it would be saved now. */
-    public static Tag snapshot(ServerLevel level, UUID id) {
-        StagedDungeonSaveData data = existingData(level);
-        StagedDungeonJob job = data == null ? null : data.jobs().get(id);
+    public static Tag snapshot(final ServerLevel level, final UUID id) {
+        final StagedDungeonSaveData data = existingData(level);
+        final StagedDungeonJob job = data == null ? null : data.jobs().get(id);
         if (job == null) {
             throw new IllegalArgumentException("No staged job " + id);
         }
@@ -290,16 +290,17 @@ public final class StagedDungeonGenerationManager {
      * Test hook: replaces the job's record with {@code record}, as a restart that read it would.
      * Without a clean shutdown the job walks every part again from the first piece.
      */
-    public static void restore(ServerLevel level, Tag record, boolean cleanShutdown) {
-        StagedDungeonJob job =
+    public static void restore(
+            final ServerLevel level, final Tag record, final boolean cleanShutdown) {
+        final StagedDungeonJob job =
                 StagedDungeonJob.CODEC
                         .parse(
                                 level.registryAccess().createSerializationContext(NbtOps.INSTANCE),
                                 record)
                         .getOrThrow();
-        StagedDungeonSaveData data =
+        final StagedDungeonSaveData data =
                 level.getDataStorage().computeIfAbsent(StagedDungeonSaveData.TYPE);
-        StagedDungeonJob previous = data.jobs().put(job.id, job);
+        final StagedDungeonJob previous = data.jobs().put(job.id, job);
         if (previous != null) {
             previous.releaseTickets(level);
         }
@@ -314,13 +315,13 @@ public final class StagedDungeonGenerationManager {
      * the first piece's). The record keeps no compiler parents, so the layout's {@code parents} is
      * empty.
      */
-    public static Optional<StagedDungeonLayout> layout(ServerLevel level, UUID id) {
-        StagedDungeonSaveData data = existingData(level);
-        StagedDungeonJob job = data == null ? null : data.jobs().get(id);
+    public static Optional<StagedDungeonLayout> layout(final ServerLevel level, final UUID id) {
+        final StagedDungeonSaveData data = existingData(level);
+        final StagedDungeonJob job = data == null ? null : data.jobs().get(id);
         if (job == null) {
             return Optional.empty();
         }
-        BlockPos locator =
+        final BlockPos locator =
                 job.pieces.stream()
                         .filter(StagedDungeonPieceSpec::startPiece)
                         .findFirst()
@@ -332,15 +333,15 @@ public final class StagedDungeonGenerationManager {
     }
 
     /** Chunks the job currently holds a ticket for. */
-    public static int heldChunks(ServerLevel level, UUID id) {
-        StagedDungeonSaveData data = existingData(level);
-        StagedDungeonJob job = data == null ? null : data.jobs().get(id);
+    public static int heldChunks(final ServerLevel level, final UUID id) {
+        final StagedDungeonSaveData data = existingData(level);
+        final StagedDungeonJob job = data == null ? null : data.jobs().get(id);
         return job == null ? 0 : job.heldChunks().size();
     }
 
     /** Records kept because they could not be read; each is a failed job with its decoder error. */
-    public static List<String> unreadableJobs(ServerLevel level) {
-        StagedDungeonSaveData data = existingData(level);
+    public static List<String> unreadableJobs(final ServerLevel level) {
+        final StagedDungeonSaveData data = existingData(level);
         return data == null
                 ? List.of()
                 : data.unreadableJobs().stream()
@@ -349,9 +350,9 @@ public final class StagedDungeonGenerationManager {
     }
 
     /** Stops a running job and releases its chunk tickets; placed blocks stay. */
-    public static boolean cancel(ServerLevel level, UUID id) {
-        StagedDungeonSaveData data = existingData(level);
-        StagedDungeonJob job = data == null ? null : data.jobs().get(id);
+    public static boolean cancel(final ServerLevel level, final UUID id) {
+        final StagedDungeonSaveData data = existingData(level);
+        final StagedDungeonJob job = data == null ? null : data.jobs().get(id);
         if (job == null || job.state() != JobState.RUNNING) {
             return false;
         }
@@ -360,9 +361,9 @@ public final class StagedDungeonGenerationManager {
     }
 
     /** Runs a failed job again from the piece that failed. */
-    public static boolean retry(ServerLevel level, UUID id) {
-        StagedDungeonSaveData data = existingData(level);
-        StagedDungeonJob job = data == null ? null : data.jobs().get(id);
+    public static boolean retry(final ServerLevel level, final UUID id) {
+        final StagedDungeonSaveData data = existingData(level);
+        final StagedDungeonJob job = data == null ? null : data.jobs().get(id);
         if (job == null || !job.retry()) {
             return false;
         }
@@ -376,16 +377,16 @@ public final class StagedDungeonGenerationManager {
      *
      * @return nanoseconds used
      */
-    public static long advance(ServerLevel level, UUID id, long budgetNanos) {
-        long start = nanoClock.getAsLong();
-        StagedDungeonSaveData data = existingData(level);
-        StagedDungeonJob job = data == null ? null : data.jobs().get(id);
+    public static long advance(final ServerLevel level, final UUID id, final long budgetNanos) {
+        final long start = nanoClock.getAsLong();
+        final StagedDungeonSaveData data = existingData(level);
+        final StagedDungeonJob job = data == null ? null : data.jobs().get(id);
         if (job == null || !job.options.callerDrivesBudget()) {
             return 0L;
         }
-        long deadline = start + budgetNanos;
+        final long deadline = start + budgetNanos;
         while (nanoClock.getAsLong() < deadline) {
-            StagedDungeonJob.StepResult result = job.step(level);
+            final StagedDungeonJob.StepResult result = job.step(level);
             if (result != StagedDungeonJob.StepResult.IDLE) {
                 data.jobChanged(job);
             }
@@ -402,15 +403,15 @@ public final class StagedDungeonGenerationManager {
      *
      * @return the number of jobs dropped
      */
-    public static int forget(ServerLevel level, BoundingBox box) {
-        StagedDungeonSaveData data = existingData(level);
+    public static int forget(final ServerLevel level, final BoundingBox box) {
+        final StagedDungeonSaveData data = existingData(level);
         if (data == null) {
             return 0;
         }
-        List<StagedDungeonJob> dropped = new ArrayList<>();
+        final List<StagedDungeonJob> dropped = new ArrayList<>();
         for (Iterator<StagedDungeonJob> iterator = data.jobList().iterator();
                 iterator.hasNext(); ) {
-            StagedDungeonJob job = iterator.next();
+            final StagedDungeonJob job = iterator.next();
             if (job.bounds.intersects(box)) {
                 job.releaseTickets(level);
                 iterator.remove();
@@ -426,7 +427,7 @@ public final class StagedDungeonGenerationManager {
             for (int chunkZ = SectionPos.blockToSectionCoord(box.minZ());
                     chunkZ <= SectionPos.blockToSectionCoord(box.maxZ());
                     chunkZ++) {
-                LevelChunk chunk = level.getChunkSource().getChunkNow(chunkX, chunkZ);
+                final LevelChunk chunk = level.getChunkSource().getChunkNow(chunkX, chunkZ);
                 if (chunk != null) {
                     dropped.forEach(job -> DungeonChunkLedger.forget(chunk, job.id));
                 }
@@ -436,15 +437,15 @@ public final class StagedDungeonGenerationManager {
         return dropped.size();
     }
 
-    public static void runServerTick(MinecraftServer server) {
-        long start = nanoClock.getAsLong();
-        long budgetNanos = budgetNanos(server);
-        long deadline = start + budgetNanos;
+    public static void runServerTick(final MinecraftServer server) {
+        final long start = nanoClock.getAsLong();
+        final long budgetNanos = budgetNanos(server);
+        final long deadline = start + budgetNanos;
         int placedParts = 0;
 
         ACTIVE_LEVELS.clear();
         for (ServerLevel level : server.getAllLevels()) {
-            StagedDungeonSaveData data = existingData(level);
+            final StagedDungeonSaveData data = existingData(level);
             if (data == null) {
                 continue;
             }
@@ -453,10 +454,10 @@ public final class StagedDungeonGenerationManager {
             }
         }
 
-        int levels = ACTIVE_LEVELS.size();
+        final int levels = ACTIVE_LEVELS.size();
         int idleLevels = 0;
         while (levels > 0 && idleLevels < levels && nanoClock.getAsLong() < deadline) {
-            ServerLevel level = ACTIVE_LEVELS.get(Math.floorMod(levelCursor++, levels));
+            final ServerLevel level = ACTIVE_LEVELS.get(Math.floorMod(levelCursor++, levels));
             if (stepLevel(level, existingData(level))) {
                 idleLevels = 0;
                 placedParts++;
@@ -469,7 +470,7 @@ public final class StagedDungeonGenerationManager {
         logBudgetUse(server, budgetNanos, nanoClock.getAsLong() - start, placedParts);
     }
 
-    private static boolean hasBackgroundWork(StagedDungeonSaveData data) {
+    private static boolean hasBackgroundWork(final StagedDungeonSaveData data) {
         for (StagedDungeonJob job : data.jobList()) {
             if (job.state() == JobState.RUNNING && !job.options.callerDrivesBudget()) {
                 return true;
@@ -483,8 +484,8 @@ public final class StagedDungeonGenerationManager {
      *
      * @return whether a part was placed
      */
-    private static boolean stepLevel(ServerLevel level, StagedDungeonSaveData data) {
-        List<StagedDungeonJob> admitted = new ArrayList<>(MAX_ACTIVE_JOBS_PER_LEVEL);
+    private static boolean stepLevel(final ServerLevel level, final StagedDungeonSaveData data) {
+        final List<StagedDungeonJob> admitted = new ArrayList<>(MAX_ACTIVE_JOBS_PER_LEVEL);
         for (StagedDungeonJob job : data.jobList()) {
             if (job.state() == JobState.RUNNING && !job.options.callerDrivesBudget()) {
                 admitted.add(job);
@@ -494,8 +495,9 @@ public final class StagedDungeonGenerationManager {
             }
         }
         for (int tried = 0; tried < admitted.size(); tried++) {
-            StagedDungeonJob job = admitted.get(Math.floorMod(data.jobCursor++, admitted.size()));
-            StagedDungeonJob.StepResult result = job.step(level);
+            final StagedDungeonJob job =
+                    admitted.get(Math.floorMod(data.jobCursor++, admitted.size()));
+            final StagedDungeonJob.StepResult result = job.step(level);
             if (result != StagedDungeonJob.StepResult.WAITING
                     && result != StagedDungeonJob.StepResult.IDLE) {
                 data.jobChanged(job);
@@ -507,7 +509,7 @@ public final class StagedDungeonGenerationManager {
         return false;
     }
 
-    static void progressed(ServerLevel level, StagedDungeonJob job) {
+    static void progressed(final ServerLevel level, final StagedDungeonJob job) {
         listener.progressed(level, job.id, job.cursor(), job.pieces.size());
     }
 
@@ -515,8 +517,8 @@ public final class StagedDungeonGenerationManager {
      * A job left the RUNNING state. Completed and cancelled jobs are dropped unless an API caller
      * asked to keep them; failed jobs stay for {@code /dungeondebug}.
      */
-    static void finished(ServerLevel level, StagedDungeonJob job) {
-        StagedDungeonSaveData data = existingData(level);
+    static void finished(final ServerLevel level, final StagedDungeonJob job) {
+        final StagedDungeonSaveData data = existingData(level);
         if (data == null) {
             return;
         }
@@ -536,12 +538,12 @@ public final class StagedDungeonGenerationManager {
         }
     }
 
-    private static long budgetNanos(MinecraftServer server) {
+    private static long budgetNanos(final MinecraftServer server) {
         if (budgetOverrideNanos >= 0L) {
             return budgetOverrideNanos;
         }
-        long target = server.tickRateManager().nanosecondsPerTick();
-        long remaining = Math.max(0L, target - averageTickNanos());
+        final long target = server.tickRateManager().nanosecondsPerTick();
+        final long remaining = Math.max(0L, target - averageTickNanos());
         return Math.clamp(remaining / 2L, MIN_BUDGET_NANOS, MAX_BUDGET_NANOS);
     }
 
@@ -554,7 +556,7 @@ public final class StagedDungeonGenerationManager {
             return;
         }
 
-        long elapsed = Math.max(0L, nanoClock.getAsLong() - serverTickStartNanos);
+        final long elapsed = Math.max(0L, nanoClock.getAsLong() - serverTickStartNanos);
         if (tickTimeCount < TICK_TIMES.length) {
             tickTimeCount++;
         } else {
@@ -571,7 +573,10 @@ public final class StagedDungeonGenerationManager {
     }
 
     private static void logBudgetUse(
-            MinecraftServer server, long budgetNanos, long usedNanos, int placedParts) {
+            final MinecraftServer server,
+            final long budgetNanos,
+            final long usedNanos,
+            final int placedParts) {
         if (!ProceduralDungeon.LOGGER.isDebugEnabled() || placedParts == 0) {
             return;
         }
@@ -579,7 +584,7 @@ public final class StagedDungeonGenerationManager {
         int jobCount = 0;
         int pendingPieces = 0;
         for (ServerLevel level : server.getAllLevels()) {
-            Status status = status(level);
+            final Status status = status(level);
             jobCount += status.jobs();
             pendingPieces += status.pendingPieces();
         }
@@ -594,7 +599,7 @@ public final class StagedDungeonGenerationManager {
     }
 
     /** The level's job data, without creating it: levels that never had a job keep no PD file. */
-    static @Nullable StagedDungeonSaveData existingData(ServerLevel level) {
+    static @Nullable StagedDungeonSaveData existingData(final ServerLevel level) {
         return level.getDataStorage().get(StagedDungeonSaveData.TYPE);
     }
 
@@ -604,13 +609,15 @@ public final class StagedDungeonGenerationManager {
      * anything players wait on.
      */
     public static int placeSynchronously(
-            ServerLevel level, List<StagedDungeonPieceSpec> pieces, LiquidSettings liquidSettings) {
+            final ServerLevel level,
+            final List<StagedDungeonPieceSpec> pieces,
+            final LiquidSettings liquidSettings) {
         int placed = 0;
-        RandomSource random = RandomSource.create(0L);
-        List<List<BlockPos>> closures =
+        final RandomSource random = RandomSource.create(0L);
+        final List<List<BlockPos>> closures =
                 DungeonDoorways.closures(pieces, level.getStructureTemplateManager());
         for (int i = 0; i < pieces.size(); i++) {
-            StagedDungeonPieceSpec piece = pieces.get(i);
+            final StagedDungeonPieceSpec piece = pieces.get(i);
             if (placePiece(
                     level,
                     piece,
@@ -633,17 +640,17 @@ public final class StagedDungeonGenerationManager {
      * @return the element's result: false when its template is missing or empty
      */
     static boolean placePiece(
-            ServerLevel level,
-            StagedDungeonPieceSpec piece,
-            BoundingBox box,
-            List<BlockPos> closure,
-            LiquidSettings liquidSettings,
-            RandomSource random,
-            @Nullable StagedPlacementContext context) {
-        long start = System.nanoTime();
+            final ServerLevel level,
+            final StagedDungeonPieceSpec piece,
+            final BoundingBox box,
+            final List<BlockPos> closure,
+            final LiquidSettings liquidSettings,
+            final RandomSource random,
+            @Nullable final StagedPlacementContext context) {
+        final long start = System.nanoTime();
         random.setSeed(level.getSeed() ^ piece.position().asLong());
         StagedPlacementContext.set(context);
-        boolean placed;
+        final boolean placed;
         try {
             placed =
                     piece.element()
@@ -663,7 +670,7 @@ public final class StagedDungeonGenerationManager {
             StagedPlacementContext.set(null);
         }
         if (placed && !closure.isEmpty()) {
-            BlockState rock = DungeonDoorways.closingBlock(piece);
+            final BlockState rock = DungeonDoorways.closingBlock(piece);
             for (BlockPos cell : closure) {
                 if (box.isInside(cell)) {
                     level.setBlock(cell, rock, Block.UPDATE_CLIENTS);
@@ -673,7 +680,7 @@ public final class StagedDungeonGenerationManager {
                 }
             }
         }
-        long elapsed = System.nanoTime() - start;
+        final long elapsed = System.nanoTime() - start;
         if (elapsed > MAX_BUDGET_NANOS) {
             ProceduralDungeon.LOGGER.debug(
                     "Staged dungeon piece {} at {} (box {}) exceeded max dynamic budget: {} ms",
@@ -695,7 +702,7 @@ public final class StagedDungeonGenerationManager {
 
         @Override
         public String getSerializedName() {
-            return name().toLowerCase(Locale.ROOT);
+            return this.name().toLowerCase(Locale.ROOT);
         }
     }
 
@@ -742,16 +749,16 @@ public final class StagedDungeonGenerationManager {
     }
 
     public record EnqueueResult(@Nullable UUID id, @Nullable String rejection) {
-        static EnqueueResult accepted(UUID id) {
+        static EnqueueResult accepted(final UUID id) {
             return new EnqueueResult(id, null);
         }
 
-        static EnqueueResult rejected(String reason) {
+        static EnqueueResult rejected(final String reason) {
             return new EnqueueResult(null, reason);
         }
 
         public boolean accepted() {
-            return id != null;
+            return this.id != null;
         }
     }
 

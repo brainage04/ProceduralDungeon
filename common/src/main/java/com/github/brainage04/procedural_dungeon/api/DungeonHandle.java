@@ -45,7 +45,7 @@ public interface DungeonHandle {
 
     /** Whether {@link #state()} is {@link DungeonState#COMPLETE}. */
     default boolean complete() {
-        return state() == DungeonState.COMPLETE;
+        return this.state() == DungeonState.COMPLETE;
     }
 
     /**

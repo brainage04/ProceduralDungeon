@@ -25,7 +25,7 @@ public class StructureTemplatePaletteMixin {
 
     @Inject(method = "<init>", at = @At("RETURN"))
     private void proceduralDungeon$concurrentCache(
-            List<StructureTemplate.StructureBlockInfo> blocks, CallbackInfo ci) {
+            final List<StructureTemplate.StructureBlockInfo> blocks, final CallbackInfo ci) {
         this.cache = new ConcurrentHashMap<>();
     }
 }

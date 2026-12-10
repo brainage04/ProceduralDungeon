@@ -40,7 +40,7 @@ public final class DungeonLocksCommand {
 
     private DungeonLocksCommand() {}
 
-    public static void initialize(CommandDispatcher<CommandSourceStack> dispatcher) {
+    public static void initialize(final CommandDispatcher<CommandSourceStack> dispatcher) {
         registerRevealLifecycle();
 
         dispatcher.register(
@@ -223,9 +223,10 @@ public final class DungeonLocksCommand {
                                                                                                                 "radius")))))));
     }
 
-    private static int list(CommandSourceStack source, Target target, int limit) {
-        List<BlockPos> positions = sortedPositions(source.getLevel(), source.getPosition(), target);
-        int shown = Math.min(limit, positions.size());
+    private static int list(final CommandSourceStack source, final Target target, final int limit) {
+        final List<BlockPos> positions =
+                sortedPositions(source.getLevel(), source.getPosition(), target);
+        final int shown = Math.min(limit, positions.size());
         source.sendSuccess(
                 () ->
                         Component.literal(
@@ -237,11 +238,11 @@ public final class DungeonLocksCommand {
                                                 shown)),
                 false);
 
-        Vec3 origin = source.getPosition();
+        final Vec3 origin = source.getPosition();
         for (int i = 0; i < shown; i++) {
-            int index = i + 1;
-            BlockPos pos = positions.get(i);
-            double distance = Math.sqrt(pos.distToCenterSqr(origin));
+            final int index = i + 1;
+            final BlockPos pos = positions.get(i);
+            final double distance = Math.sqrt(pos.distToCenterSqr(origin));
             source.sendSuccess(
                     () ->
                             Component.literal(
@@ -257,8 +258,8 @@ public final class DungeonLocksCommand {
         return positions.size();
     }
 
-    private static int nearest(CommandSourceStack source, Target target) {
-        BlockPos nearest = nearest(source.getLevel(), source.getPosition(), target);
+    private static int nearest(final CommandSourceStack source, final Target target) {
+        final BlockPos nearest = nearest(source.getLevel(), source.getPosition(), target);
         if (nearest == null) {
             source.sendFailure(
                     Component.literal(
@@ -267,7 +268,7 @@ public final class DungeonLocksCommand {
             return 0;
         }
 
-        double distance = Math.sqrt(nearest.distToCenterSqr(source.getPosition()));
+        final double distance = Math.sqrt(nearest.distToCenterSqr(source.getPosition()));
         source.sendSuccess(
                 () ->
                         Component.literal(
@@ -283,10 +284,11 @@ public final class DungeonLocksCommand {
         return 1;
     }
 
-    private static int reveal(CommandSourceStack source, Target target, int radius) {
-        ServerLevel level = source.getLevel();
-        Vec3 origin = source.getPosition();
-        double maxDistanceSqr = radius * radius;
+    private static int reveal(
+            final CommandSourceStack source, final Target target, final int radius) {
+        final ServerLevel level = source.getLevel();
+        final Vec3 origin = source.getPosition();
+        final double maxDistanceSqr = radius * radius;
         int matched = 0;
         int spawned = 0;
         clearTaggedRevealMarkers(level);
@@ -300,8 +302,8 @@ public final class DungeonLocksCommand {
             }
         }
 
-        int finalMatched = matched;
-        int finalSpawned = spawned;
+        final int finalMatched = matched;
+        final int finalSpawned = spawned;
         source.sendSuccess(
                 () ->
                         Component.literal(
@@ -321,22 +323,24 @@ public final class DungeonLocksCommand {
         return matched;
     }
 
-    private static List<BlockPos> sortedPositions(ServerLevel level, Vec3 origin, Target target) {
+    private static List<BlockPos> sortedPositions(
+            final ServerLevel level, final Vec3 origin, final Target target) {
         return positions(level, target).stream()
                 .sorted(Comparator.comparingDouble(pos -> pos.distToCenterSqr(origin)))
                 .toList();
     }
 
-    private static BlockPos nearest(ServerLevel level, Vec3 origin, Target target) {
+    private static BlockPos nearest(
+            final ServerLevel level, final Vec3 origin, final Target target) {
         return sortedPositions(level, origin, target).stream().findFirst().orElse(null);
     }
 
-    private static List<BlockPos> positions(ServerLevel level, Target target) {
-        DungeonLockSaveData data = level.getDataStorage().get(DungeonLockSaveData.TYPE);
+    private static List<BlockPos> positions(final ServerLevel level, final Target target) {
+        final DungeonLockSaveData data = level.getDataStorage().get(DungeonLockSaveData.TYPE);
         if (data == null) {
             return List.of();
         }
-        List<Long> positions =
+        final List<Long> positions =
                 switch (target) {
                     case LOCKED_CHEST -> data.getLockedChests();
                     case LOCKED_DOOR -> lockedDoorLowerHalves(data);
@@ -345,10 +349,11 @@ public final class DungeonLocksCommand {
         return positions.stream().map(BlockPos::of).toList();
     }
 
-    private static boolean mark(ServerLevel level, BlockPos pos) {
+    private static boolean mark(final ServerLevel level, final BlockPos pos) {
         removeExistingMarker(level, pos);
 
-        Display.BlockDisplay marker = new Display.BlockDisplay(EntityTypes.BLOCK_DISPLAY, level);
+        final Display.BlockDisplay marker =
+                new Display.BlockDisplay(EntityTypes.BLOCK_DISPLAY, level);
         marker.setPos(pos.getX(), pos.getY(), pos.getZ());
         marker.setBlockState(markerBlockState(level, pos));
         marker.setTransformation(
@@ -373,11 +378,11 @@ public final class DungeonLocksCommand {
     }
 
     /** Locked doors are stored per block; list each door once, by its lower half. */
-    private static List<Long> lockedDoorLowerHalves(DungeonLockSaveData data) {
-        List<Long> doors = new ArrayList<>();
+    private static List<Long> lockedDoorLowerHalves(final DungeonLockSaveData data) {
+        final List<Long> doors = new ArrayList<>();
         for (DungeonKeyType key : DungeonKeyType.values()) {
-            List<Long> halves = data.getLockedDoors(key);
-            Set<Long> positions = new HashSet<>(halves);
+            final List<Long> halves = data.getLockedDoors(key);
+            final Set<Long> positions = new HashSet<>(halves);
             for (long pos : halves) {
                 if (!positions.contains(BlockPos.of(pos).below().asLong())) {
                     doors.add(pos);
@@ -387,8 +392,8 @@ public final class DungeonLocksCommand {
         return doors;
     }
 
-    private static BlockState markerBlockState(ServerLevel level, BlockPos pos) {
-        BlockState state = level.getBlockState(pos);
+    private static BlockState markerBlockState(final ServerLevel level, final BlockPos pos) {
+        final BlockState state = level.getBlockState(pos);
         if (state.getBlock() instanceof ChestBlock || state.getBlock() instanceof DoorBlock) {
             return state;
         }
@@ -400,9 +405,9 @@ public final class DungeonLocksCommand {
     }
 
     public static void tickRevealMarkers() {
-        Iterator<RevealMarker> iterator = REVEAL_MARKERS.iterator();
+        final Iterator<RevealMarker> iterator = REVEAL_MARKERS.iterator();
         while (iterator.hasNext()) {
-            RevealMarker marker = iterator.next();
+            final RevealMarker marker = iterator.next();
             if (!marker.entity().isAlive() || marker.level().getGameTime() >= marker.expiresAt()) {
                 marker.entity().discard();
                 iterator.remove();
@@ -410,10 +415,10 @@ public final class DungeonLocksCommand {
         }
     }
 
-    private static void removeExistingMarker(ServerLevel level, BlockPos pos) {
-        Iterator<RevealMarker> iterator = REVEAL_MARKERS.iterator();
+    private static void removeExistingMarker(final ServerLevel level, final BlockPos pos) {
+        final Iterator<RevealMarker> iterator = REVEAL_MARKERS.iterator();
         while (iterator.hasNext()) {
-            RevealMarker marker = iterator.next();
+            final RevealMarker marker = iterator.next();
             if (marker.level() == level && marker.pos().equals(pos)) {
                 marker.entity().discard();
                 iterator.remove();
@@ -428,8 +433,8 @@ public final class DungeonLocksCommand {
         REVEAL_MARKERS.clear();
     }
 
-    private static void clearTaggedRevealMarkers(ServerLevel level) {
-        List<Entity> existingMarkers = new ArrayList<>();
+    private static void clearTaggedRevealMarkers(final ServerLevel level) {
+        final List<Entity> existingMarkers = new ArrayList<>();
         for (Entity entity : level.getAllEntities()) {
             if (entity.entityTags().contains(REVEAL_MARKER_TAG)) {
                 existingMarkers.add(entity);
@@ -449,17 +454,17 @@ public final class DungeonLocksCommand {
         private final String label;
         private final String singularLabel;
 
-        Target(String label, String singularLabel) {
+        Target(final String label, final String singularLabel) {
             this.label = label;
             this.singularLabel = singularLabel;
         }
 
         private String label() {
-            return label;
+            return this.label;
         }
 
         private String singularLabel() {
-            return singularLabel;
+            return this.singularLabel;
         }
     }
 

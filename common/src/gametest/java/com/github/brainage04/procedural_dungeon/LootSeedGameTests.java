@@ -42,12 +42,12 @@ public final class LootSeedGameTests {
                         LootSeedGameTests::lootSeedsAreIndependentOfPlacementParts));
     }
 
-    public static void lootSeedsAreIndependentOfPlacementParts(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
+    public static void lootSeedsAreIndependentOfPlacementParts(final GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
         int checked = 0;
         for (Placement placement : placements(helper)) {
-            String label = placement.label();
-            StagedDungeonLayout layout =
+            final String label = placement.label();
+            final StagedDungeonLayout layout =
                     GenerateDungeonCommand.compileLayout(
                                     level,
                                     placement.theme(),
@@ -56,16 +56,16 @@ public final class LootSeedGameTests {
                                     placement.origin())
                             .orElseThrow(() -> new AssertionError("Layout must compile: " + label));
             placeAsTheJobDoes(level, layout);
-            List<Chest> chests = chests(level, layout);
+            final List<Chest> chests = chests(level, layout);
             helper.assertTrue(
                     chests.size() > 1,
                     "A dungeon must hold several chests: " + label + ", found " + chests.size());
 
-            Map<Long, List<Chest>> bySeed = new LinkedHashMap<>();
+            final Map<Long, List<Chest>> bySeed = new LinkedHashMap<>();
             for (Chest chest : chests) {
                 bySeed.computeIfAbsent(chest.seed(), seed -> new ArrayList<>()).add(chest);
             }
-            List<String> shared = new ArrayList<>();
+            final List<String> shared = new ArrayList<>();
             bySeed.forEach(
                     (seed, group) -> {
                         if (group.size() > 1) {
@@ -88,7 +88,7 @@ public final class LootSeedGameTests {
 
             // A replay of the same dungeon rolls the same loot: after a restart a chest must not
             // change what it holds for the same position.
-            Map<BlockPos, Long> before = seedsByPos(chests);
+            final Map<BlockPos, Long> before = seedsByPos(chests);
             placeAsTheJobDoes(level, layout);
             helper.assertTrue(
                     before.equals(seedsByPos(chests(level, layout))),
@@ -105,8 +105,8 @@ public final class LootSeedGameTests {
      * The dungeon the owner reported (crimson, floor 4 of 5) at three origins, so the rooms land in
      * different places within their chunks, and a second, smaller one.
      */
-    private static List<Placement> placements(GameTestHelper helper) {
-        BlockPos base = helper.absolutePos(BlockPos.ZERO);
+    private static List<Placement> placements(final GameTestHelper helper) {
+        final BlockPos base = helper.absolutePos(BlockPos.ZERO);
         return List.of(
                 new Placement(
                         DungeonTheme.CRIMSON_FOREST,
@@ -136,9 +136,10 @@ public final class LootSeedGameTests {
      * room whole, every other piece in parts of one chunk, each part restarting the placement
      * random from the piece's seed.
      */
-    private static void placeAsTheJobDoes(ServerLevel level, StagedDungeonLayout layout) {
+    private static void placeAsTheJobDoes(
+            final ServerLevel level, final StagedDungeonLayout layout) {
         for (StagedDungeonPieceSpec piece : layout.pieces()) {
-            BoundingBox box = piece.boundingBox();
+            final BoundingBox box = piece.boundingBox();
             if (isPuzzleRoom(piece)) {
                 placePart(level, piece, box);
                 continue;
@@ -156,8 +157,9 @@ public final class LootSeedGameTests {
     }
 
     private static void placePart(
-            ServerLevel level, StagedDungeonPieceSpec piece, BoundingBox part) {
-        RandomSource random = RandomSource.create(level.getSeed() ^ piece.position().asLong());
+            final ServerLevel level, final StagedDungeonPieceSpec piece, final BoundingBox part) {
+        final RandomSource random =
+                RandomSource.create(level.getSeed() ^ piece.position().asLong());
         piece.element()
                 .place(
                         level.getStructureTemplateManager(),
@@ -173,14 +175,14 @@ public final class LootSeedGameTests {
                         false);
     }
 
-    private static boolean isPuzzleRoom(StagedDungeonPieceSpec piece) {
+    private static boolean isPuzzleRoom(final StagedDungeonPieceSpec piece) {
         return piece.element() instanceof VariantSinglePoolElement variant
                 && DungeonPuzzleRooms.isPuzzle(variant.templateLocation());
     }
 
-    private static BoundingBox clip(BoundingBox box, int chunkX, int chunkZ) {
-        int minX = SectionPos.sectionToBlockCoord(chunkX);
-        int minZ = SectionPos.sectionToBlockCoord(chunkZ);
+    private static BoundingBox clip(final BoundingBox box, final int chunkX, final int chunkZ) {
+        final int minX = SectionPos.sectionToBlockCoord(chunkX);
+        final int minZ = SectionPos.sectionToBlockCoord(chunkZ);
         return new BoundingBox(
                 Math.max(box.minX(), minX),
                 box.minY(),
@@ -193,22 +195,22 @@ public final class LootSeedGameTests {
     /**
      * Every container the layout places, read from the templates so nothing in the area is missed.
      */
-    private static List<Chest> chests(ServerLevel level, StagedDungeonLayout layout) {
-        Map<BlockPos, Chest> chests = new LinkedHashMap<>();
-        StructureTemplateManager templates = level.getStructureTemplateManager();
+    private static List<Chest> chests(final ServerLevel level, final StagedDungeonLayout layout) {
+        final Map<BlockPos, Chest> chests = new LinkedHashMap<>();
+        final StructureTemplateManager templates = level.getStructureTemplateManager();
         for (StagedDungeonPieceSpec piece : layout.pieces()) {
             if (!(piece.element() instanceof VariantSinglePoolElement variant)) {
                 continue;
             }
-            StructureTemplate template = templates.getOrCreate(variant.templateLocation());
-            StructurePlaceSettings settings =
+            final StructureTemplate template = templates.getOrCreate(variant.templateLocation());
+            final StructurePlaceSettings settings =
                     new StructurePlaceSettings().setRotation(piece.rotation());
             for (StructureTemplate.Palette palette : template.palettes) {
                 for (StructureTemplate.StructureBlockInfo block : palette.blocks()) {
                     if (block.nbt() == null || !block.nbt().contains("LootTable")) {
                         continue;
                     }
-                    BlockPos at =
+                    final BlockPos at =
                             StructureTemplate.calculateRelativePosition(settings, block.pos())
                                     .offset(piece.position());
                     if (!piece.boundingBox().isInside(at)) {
@@ -230,8 +232,8 @@ public final class LootSeedGameTests {
         return List.copyOf(chests.values());
     }
 
-    private static Map<BlockPos, Long> seedsByPos(List<Chest> chests) {
-        Map<BlockPos, Long> seeds = new LinkedHashMap<>();
+    private static Map<BlockPos, Long> seedsByPos(final List<Chest> chests) {
+        final Map<BlockPos, Long> seeds = new LinkedHashMap<>();
         for (Chest chest : chests) {
             seeds.put(chest.pos(), chest.seed());
         }
@@ -241,7 +243,10 @@ public final class LootSeedGameTests {
     private record Placement(DungeonTheme theme, DungeonTier tier, int depth, BlockPos origin) {
         String label() {
             return "%s tier %d at %s"
-                    .formatted(theme.getSerializedName(), tier.tier, origin.toShortString());
+                    .formatted(
+                            this.theme.getSerializedName(),
+                            this.tier.tier,
+                            this.origin.toShortString());
         }
     }
 

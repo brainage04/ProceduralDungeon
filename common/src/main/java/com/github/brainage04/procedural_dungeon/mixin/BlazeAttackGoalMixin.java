@@ -19,7 +19,7 @@ public abstract class BlazeAttackGoalMixin {
     @ModifyConstant(
             method = "tick",
             constant = {@Constant(intValue = 60), @Constant(intValue = 100)})
-    private int proceduralDungeon$volleySooner(int ticks) {
-        return DungeonMobEffects.attackInterval(blaze, ticks);
+    private int proceduralDungeon$volleySooner(final int ticks) {
+        return DungeonMobEffects.attackInterval(this.blaze, ticks);
     }
 }

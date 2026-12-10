@@ -18,7 +18,7 @@ public final class DungeonSwarmRooms {
     /**
      * The roost template of {@code tier}, e.g. {@code dungeon/hallway/room/phantom_roost/tier_4}.
      */
-    public static Identifier phantomRoost(int tier) {
+    public static Identifier phantomRoost(final int tier) {
         return ProceduralDungeon.of(
                 "dungeon/hallway/room/%s/tier_%d".formatted(PHANTOM_ROOST, tier));
     }

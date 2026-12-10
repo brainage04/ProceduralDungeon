@@ -79,22 +79,22 @@ public record StagedDungeonPieceSpec(
                                                             startPiece)));
 
     public StagedDungeonPieceSpec(
-            StructurePoolElement element,
-            BlockPos position,
-            Rotation rotation,
-            BoundingBox boundingBox,
-            int groundLevelDelta) {
+            final StructurePoolElement element,
+            final BlockPos position,
+            final Rotation rotation,
+            final BoundingBox boundingBox,
+            final int groundLevelDelta) {
         this(element, position, rotation, boundingBox, groundLevelDelta, false);
     }
 
     /** The same piece moved by the given offset. */
-    public StagedDungeonPieceSpec moved(int dx, int dy, int dz) {
+    public StagedDungeonPieceSpec moved(final int dx, final int dy, final int dz) {
         return new StagedDungeonPieceSpec(
-                element,
-                position.offset(dx, dy, dz),
-                rotation,
-                boundingBox.moved(dx, dy, dz),
-                groundLevelDelta,
-                startPiece);
+                this.element,
+                this.position.offset(dx, dy, dz),
+                this.rotation,
+                this.boundingBox.moved(dx, dy, dz),
+                this.groundLevelDelta,
+                this.startPiece);
     }
 }

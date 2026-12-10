@@ -15,13 +15,14 @@ import net.minecraft.world.item.enchantment.Enchantment;
  */
 public class DungeonEnchantmentProvider extends FabricDynamicRegistryProvider {
     public DungeonEnchantmentProvider(
-            FabricPackOutput output, CompletableFuture<HolderLookup.Provider> registriesFuture) {
+            final FabricPackOutput output,
+            final CompletableFuture<HolderLookup.Provider> registriesFuture) {
         super(output, registriesFuture);
     }
 
     @Override
-    protected void configure(HolderLookup.Provider registries, Entries entries) {
-        HolderLookup.RegistryLookup<Enchantment> enchantments =
+    protected void configure(final HolderLookup.Provider registries, final Entries entries) {
+        final HolderLookup.RegistryLookup<Enchantment> enchantments =
                 registries.lookupOrThrow(Registries.ENCHANTMENT);
         DungeonEnchantments.all().forEach(key -> entries.add(enchantments.getOrThrow(key)));
         entries.add(

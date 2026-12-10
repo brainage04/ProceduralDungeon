@@ -72,7 +72,7 @@ public final class GuardianAnswerGameTests {
      * knockback runs along the negative of the vector it is given, so a vector that points the
      * wrong way drags the player into the melee reach the party was keeping out of.
      */
-    public static void bossShockwavePushesPlayersAwayFromTheBoss(GameTestHelper helper) {
+    public static void bossShockwavePushesPlayersAwayFromTheBoss(final GameTestHelper helper) {
         withBoss(
                 helper,
                 3,
@@ -89,7 +89,7 @@ public final class GuardianAnswerGameTests {
                                         + side * FAR
                                         + " blocks, health "
                                         + player.getHealth());
-                        double pushed = player.getDeltaMovement().x * side;
+                        final double pushed = player.getDeltaMovement().x * side;
                         helper.assertTrue(
                                 pushed > 0.3,
                                 "The shockwave must push a player standing "
@@ -109,23 +109,24 @@ public final class GuardianAnswerGameTests {
      * enrages, and +2 attack damage on top was 21. Each kind at each tier is enraged, ticked so its
      * sword's modifier applies, and made to hit a player at 20 health.
      */
-    public static void enragedGuardiansNeverKillAFullHealthPlayerInOneHit(GameTestHelper helper) {
+    public static void enragedGuardiansNeverKillAFullHealthPlayerInOneHit(
+            final GameTestHelper helper) {
         withPlayer(
                 helper,
                 player -> {
-                    ServerLevel level = helper.getLevel();
+                    final ServerLevel level = helper.getLevel();
                     level.getServer().setDifficulty(Difficulty.HARD, true);
                     for (DungeonGuardian kind : DungeonGuardian.values()) {
                         for (int tier = 1; tier <= 5; tier++) {
-                            Mob guardian = spawn(helper, kind, tier);
+                            final Mob guardian = spawn(helper, kind, tier);
                             guardian.tick();
-                            float calm = hitDamage(level, guardian, player);
+                            final float calm = hitDamage(level, guardian, player);
                             guardian.setHealth(guardian.getMaxHealth() * 0.4F);
                             GuardianCombat.updateEnrage(guardian);
                             helper.assertTrue(
                                     GuardianCombat.enraged(guardian),
                                     "A " + kind + " at 40% health must be enraged");
-                            float enraged = hitDamage(level, guardian, player);
+                            final float enraged = hitDamage(level, guardian, player);
                             helper.assertTrue(
                                     enraged <= 19.0F,
                                     "An enraged tier-"
@@ -169,13 +170,13 @@ public final class GuardianAnswerGameTests {
      * that was being counted, discarded, or unloaded with its chunk. The record used to live until
      * the server stopped, and the lethal hit even put a dead boss's record back.
      */
-    public static void guardianRecordsAreFreedOnEveryWayOut(GameTestHelper helper) {
+    public static void guardianRecordsAreFreedOnEveryWayOut(final GameTestHelper helper) {
         withPlayer(
                 helper,
                 player -> {
-                    ServerLevel level = helper.getLevel();
-                    int before = GuardianCombat.tracked();
-                    Mob killed = spawn(helper, DungeonGuardian.BOSS, 1);
+                    final ServerLevel level = helper.getLevel();
+                    final int before = GuardianCombat.tracked();
+                    final Mob killed = spawn(helper, DungeonGuardian.BOSS, 1);
                     placePlayer(killed, player, FAR);
                     hitFromOutOfReach(helper, killed, player, 2);
                     helper.assertTrue(
@@ -193,7 +194,7 @@ public final class GuardianAnswerGameTests {
                             List.of(
                                     Entity.RemovalReason.DISCARDED,
                                     Entity.RemovalReason.UNLOADED_TO_CHUNK)) {
-                        Mob gone = spawn(helper, DungeonGuardian.MINIBOSS, 1);
+                        final Mob gone = spawn(helper, DungeonGuardian.MINIBOSS, 1);
                         hitFromOutOfReach(helper, gone, player, 1);
                         helper.assertTrue(
                                 GuardianCombat.tracked() == before + 1,
@@ -216,7 +217,7 @@ public final class GuardianAnswerGameTests {
      * and its cooldown stays unstarted, so the party gets the charge it earned the moment the
      * miniboss has a target, instead of a free window.
      */
-    public static void minibossKeepsItsAnswerUntilItHasATarget(GameTestHelper helper) {
+    public static void minibossKeepsItsAnswerUntilItHasATarget(final GameTestHelper helper) {
         with(
                 helper,
                 DungeonGuardian.MINIBOSS,
@@ -248,17 +249,17 @@ public final class GuardianAnswerGameTests {
      * An enraged guardian that is saved and loaded is still enraged: its speed and damage bonuses
      * are saved with it, where transient ones came back calm until its next hit.
      */
-    public static void enragedGuardianStaysEnragedAfterAReload(GameTestHelper helper) {
+    public static void enragedGuardianStaysEnragedAfterAReload(final GameTestHelper helper) {
         withPlayer(
                 helper,
                 player -> {
-                    ServerLevel level = helper.getLevel();
-                    Mob boss = spawn(helper, DungeonGuardian.BOSS, 1);
-                    double calmSpeed = boss.getAttributeValue(Attributes.MOVEMENT_SPEED);
-                    double calmDamage = boss.getAttributeValue(Attributes.ATTACK_DAMAGE);
+                    final ServerLevel level = helper.getLevel();
+                    final Mob boss = spawn(helper, DungeonGuardian.BOSS, 1);
+                    final double calmSpeed = boss.getAttributeValue(Attributes.MOVEMENT_SPEED);
+                    final double calmDamage = boss.getAttributeValue(Attributes.ATTACK_DAMAGE);
                     boss.setHealth(boss.getMaxHealth() * 0.4F);
                     GuardianCombat.updateEnrage(boss);
-                    Mob back = DungeonGameTestSuite.reloaded(level, boss);
+                    final Mob back = DungeonGameTestSuite.reloaded(level, boss);
                     helper.assertTrue(
                             back.getAttributeValue(Attributes.MOVEMENT_SPEED) > calmSpeed,
                             "A reloaded enraged boss must still be faster: calm "
@@ -282,17 +283,17 @@ public final class GuardianAnswerGameTests {
      * The shockwave's damage is {@code 2 + tier} at every tier: 3 at tier 1, 7 at tier 5, through
      * the normal hurt path on Normal, where a mob's damage is not scaled.
      */
-    public static void shockwaveDamageGrowsWithTheBossTier(GameTestHelper helper) {
+    public static void shockwaveDamageGrowsWithTheBossTier(final GameTestHelper helper) {
         withPlayer(
                 helper,
                 player -> {
                     for (int tier : new int[] {1, 5}) {
-                        Mob boss = spawn(helper, DungeonGuardian.BOSS, tier);
+                        final Mob boss = spawn(helper, DungeonGuardian.BOSS, tier);
                         placePlayer(boss, player, FAR);
                         player.setHealth(20.0F);
                         player.damageCooldownTime = 0;
                         hitFromOutOfReach(helper, boss, player, GuardianCombat.HITS_TO_ANSWER);
-                        float lost = 20.0F - player.getHealth();
+                        final float lost = 20.0F - player.getHealth();
                         helper.assertTrue(
                                 lost == GuardianCombat.SHOCKWAVE_DAMAGE + tier,
                                 "A tier-"
@@ -311,12 +312,12 @@ public final class GuardianAnswerGameTests {
      * A hit from inside the guardian's own reach clears the hits counted from outside it: a party
      * that closes in is not answered with the long-range answer for hits it landed up close.
      */
-    public static void aHitFromInsideItsReachClearsTheCount(GameTestHelper helper) {
+    public static void aHitFromInsideItsReachClearsTheCount(final GameTestHelper helper) {
         withBoss(
                 helper,
                 2,
                 (boss, player) -> {
-                    int needed = GuardianCombat.HITS_TO_ANSWER;
+                    final int needed = GuardianCombat.HITS_TO_ANSWER;
                     placePlayer(boss, player, FAR);
                     hitFromOutOfReach(helper, boss, player, needed - 1);
                     placePlayer(boss, player, NEAR);
@@ -341,7 +342,7 @@ public final class GuardianAnswerGameTests {
      * ticks, where a calm one waits {@link GuardianCombat#ANSWER_COOLDOWN_TICKS}: 60 ticks after
      * its first answer the enraged boss answers a second time and the calm one does not.
      */
-    public static void anEnragedGuardianAnswersAgainSooner(GameTestHelper helper) {
+    public static void anEnragedGuardianAnswersAgainSooner(final GameTestHelper helper) {
         withBoss(
                 helper,
                 2,
@@ -354,7 +355,7 @@ public final class GuardianAnswerGameTests {
                             true,
                             () -> {
                                 boss.discard();
-                                Mob calm = spawn(helper, DungeonGuardian.BOSS, 2);
+                                final Mob calm = spawn(helper, DungeonGuardian.BOSS, 2);
                                 answerTwice(helper, calm, player, false, helper::succeed);
                             });
                 });
@@ -364,11 +365,11 @@ public final class GuardianAnswerGameTests {
      * Answers {@code guardian} once, 60 ticks later hits it again, and checks for a second answer.
      */
     private static void answerTwice(
-            GameTestHelper helper,
-            Mob guardian,
-            ServerPlayer player,
-            boolean expectSecond,
-            Runnable then) {
+            final GameTestHelper helper,
+            final Mob guardian,
+            final ServerPlayer player,
+            final boolean expectSecond,
+            final Runnable then) {
         placePlayer(guardian, player, FAR);
         player.setHealth(20.0F);
         player.damageCooldownTime = 0;
@@ -393,13 +394,13 @@ public final class GuardianAnswerGameTests {
     }
 
     /** A guardian healed back above half its health loses its enrage. */
-    public static void aHealedGuardianIsNoLongerEnraged(GameTestHelper helper) {
+    public static void aHealedGuardianIsNoLongerEnraged(final GameTestHelper helper) {
         withBoss(
                 helper,
                 1,
                 (boss, player) -> {
-                    double calmSpeed = boss.getAttributeValue(Attributes.MOVEMENT_SPEED);
-                    double calmDamage = boss.getAttributeValue(Attributes.ATTACK_DAMAGE);
+                    final double calmSpeed = boss.getAttributeValue(Attributes.MOVEMENT_SPEED);
+                    final double calmDamage = boss.getAttributeValue(Attributes.ATTACK_DAMAGE);
                     boss.setHealth(boss.getMaxHealth() * 0.4F);
                     GuardianCombat.updateEnrage(boss);
                     helper.assertTrue(GuardianCombat.enraged(boss), "The boss must enrage first");
@@ -429,7 +430,7 @@ public final class GuardianAnswerGameTests {
      * The miniboss answers with a charge: Speed II and an impulse toward its target, and no
      * shockwave, so the party standing outside its reach takes no damage from the answer itself.
      */
-    public static void minibossChargesAtItsTarget(GameTestHelper helper) {
+    public static void minibossChargesAtItsTarget(final GameTestHelper helper) {
         with(
                 helper,
                 DungeonGuardian.MINIBOSS,
@@ -438,7 +439,7 @@ public final class GuardianAnswerGameTests {
                     placePlayer(miniboss, player, FAR);
                     miniboss.setTarget(player);
                     hitFromOutOfReach(helper, miniboss, player, GuardianCombat.HITS_TO_ANSWER);
-                    MobEffectInstance speed = miniboss.getEffect(MobEffects.SPEED);
+                    final MobEffectInstance speed = miniboss.getEffect(MobEffects.SPEED);
                     helper.assertTrue(
                             speed != null && speed.getAmplifier() == 1,
                             "The miniboss's answer must give it Speed II");
@@ -459,7 +460,8 @@ public final class GuardianAnswerGameTests {
     /**
      * The health one hit from {@code guardian} takes off a full-health player standing next to it.
      */
-    private static float hitDamage(ServerLevel level, Mob guardian, ServerPlayer player) {
+    private static float hitDamage(
+            final ServerLevel level, final Mob guardian, final ServerPlayer player) {
         player.teleportTo(guardian.getX() + NEAR, guardian.getY(), guardian.getZ());
         player.setHealth(20.0F);
         player.damageCooldownTime = 0;
@@ -473,7 +475,10 @@ public final class GuardianAnswerGameTests {
      * reach.
      */
     private static void hitFromOutOfReach(
-            GameTestHelper helper, Mob guardian, ServerPlayer player, int hits) {
+            final GameTestHelper helper,
+            final Mob guardian,
+            final ServerPlayer player,
+            final int hits) {
         for (int hit = 0; hit < hits; hit++) {
             GuardianCombat.recordHit(helper.getLevel(), guardian, player);
         }
@@ -482,13 +487,14 @@ public final class GuardianAnswerGameTests {
     /**
      * Puts {@code player} {@code eastOfGuardian} blocks east of {@code guardian}, level with it.
      */
-    private static void placePlayer(Mob guardian, ServerPlayer player, double eastOfGuardian) {
+    private static void placePlayer(
+            final Mob guardian, final ServerPlayer player, final double eastOfGuardian) {
         player.teleportTo(guardian.getX() + eastOfGuardian, guardian.getY(), guardian.getZ());
     }
 
     /** Runs {@code body} with a tier-{@code tier} boss and a vulnerable survival player. */
     private static void withBoss(
-            GameTestHelper helper, int tier, BiConsumer<Mob, ServerPlayer> body) {
+            final GameTestHelper helper, final int tier, final BiConsumer<Mob, ServerPlayer> body) {
         with(helper, DungeonGuardian.BOSS, tier, body);
     }
 
@@ -498,25 +504,26 @@ public final class GuardianAnswerGameTests {
      * a mob hit is its attack damage unchanged.
      */
     private static void with(
-            GameTestHelper helper,
-            DungeonGuardian kind,
-            int tier,
-            BiConsumer<Mob, ServerPlayer> body) {
+            final GameTestHelper helper,
+            final DungeonGuardian kind,
+            final int tier,
+            final BiConsumer<Mob, ServerPlayer> body) {
         withPlayer(helper, player -> body.accept(spawn(helper, kind, tier), player));
     }
 
     /** Runs {@code body} with a vulnerable survival player, once the world is on Normal. */
-    private static void withPlayer(GameTestHelper helper, Consumer<ServerPlayer> body) {
+    private static void withPlayer(final GameTestHelper helper, final Consumer<ServerPlayer> body) {
         helper.getLevel().getServer().setDifficulty(Difficulty.NORMAL, true);
-        ServerPlayer player = GameTestPlayers.mockSurvivalPlayerInLevel(helper);
+        final ServerPlayer player = GameTestPlayers.mockSurvivalPlayerInLevel(helper);
         player.getAbilities().invulnerable = false;
         whenVulnerable(helper, player, 0, () -> body.accept(player));
     }
 
     /** A tier-{@code tier} guardian of {@code kind} with no AI and no gravity, where it is put. */
-    private static Mob spawn(GameTestHelper helper, DungeonGuardian kind, int tier) {
-        BlockPos pos = helper.absolutePos(new BlockPos(1, 2, 1));
-        Mob guardian =
+    private static Mob spawn(
+            final GameTestHelper helper, final DungeonGuardian kind, final int tier) {
+        final BlockPos pos = helper.absolutePos(new BlockPos(1, 2, 1));
+        final Mob guardian =
                 kind.spawn(helper.getLevel(), pos, Rotation.NONE, tier)
                         .orElseThrow(() -> new AssertionError("A " + kind + " must spawn"));
         guardian.setNoAi(true);
@@ -529,7 +536,10 @@ public final class GuardianAnswerGameTests {
      * refuses every damage source for 60 ticks, so a hit before then measures nothing.
      */
     private static void whenVulnerable(
-            GameTestHelper helper, ServerPlayer player, int waited, Runnable action) {
+            final GameTestHelper helper,
+            final ServerPlayer player,
+            final int waited,
+            final Runnable action) {
         if (player.connection.hasClientLoaded()) {
             action.run();
             return;

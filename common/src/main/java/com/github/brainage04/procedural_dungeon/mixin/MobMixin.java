@@ -16,17 +16,17 @@ public abstract class MobMixin implements DungeonChampions.StateHolder {
 
     @Override
     public DungeonChampions.State proceduralDungeon$champion() {
-        return proceduralDungeon$championState;
+        return this.proceduralDungeon$championState;
     }
 
     @Override
-    public void proceduralDungeon$champion(DungeonChampions.State state) {
-        proceduralDungeon$championState = state;
+    public void proceduralDungeon$champion(final DungeonChampions.State state) {
+        this.proceduralDungeon$championState = state;
     }
 
     @Inject(method = "serverAiStep", at = @At("TAIL"))
-    private void proceduralDungeon$championTick(CallbackInfo ci) {
-        Mob mob = (Mob) (Object) this;
+    private void proceduralDungeon$championTick(final CallbackInfo ci) {
+        final Mob mob = (Mob) (Object) this;
         if (mob.level() instanceof ServerLevel level) {
             DungeonChampions.tick(level, mob);
         }

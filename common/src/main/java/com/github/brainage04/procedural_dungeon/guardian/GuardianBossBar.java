@@ -37,7 +37,7 @@ public final class GuardianBossBar {
      * Gives {@code guardian} the boss room's bar, once its room exists. Called for every guardian;
      * only a boss gets one.
      */
-    public static void adopt(ServerLevel level, Mob guardian) {
+    public static void adopt(final ServerLevel level, final Mob guardian) {
         DungeonGuardian.of(guardian)
                 .filter(DungeonGuardian::boss)
                 .filter(kind -> !BARS.containsKey(guardian.getUUID()))
@@ -60,7 +60,7 @@ public final class GuardianBossBar {
      * the boss's health, everyone else sees nothing. A bar whose boss is gone, or whose room's
      * record is gone, is dropped.
      */
-    public static void tick(MinecraftServer server) {
+    public static void tick(final MinecraftServer server) {
         BARS.values().removeIf(bar -> bar.tick(server));
     }
 
@@ -78,12 +78,12 @@ public final class GuardianBossBar {
      * The bar of {@code guardian}, for tests and diagnostics; empty for a guardian that never got
      * one.
      */
-    public static Optional<ServerBossEvent> bar(Mob guardian) {
+    public static Optional<ServerBossEvent> bar(final Mob guardian) {
         return Optional.ofNullable(BARS.get(guardian.getUUID())).map(bar -> bar.event);
     }
 
-    private static Component name(Mob guardian) {
-        Component custom = guardian.getCustomName();
+    private static Component name(final Mob guardian) {
+        final Component custom = guardian.getCustomName();
         return custom != null ? custom : guardian.getType().getDescription();
     }
 
@@ -92,7 +92,7 @@ public final class GuardianBossBar {
         private final Mob guardian;
         private final ServerBossEvent event;
 
-        private Bar(ServerLevel level, Mob guardian, ServerBossEvent event) {
+        private Bar(final ServerLevel level, final Mob guardian, final ServerBossEvent event) {
             this.level = level;
             this.guardian = guardian;
             this.event = event;
@@ -106,8 +106,8 @@ public final class GuardianBossBar {
          * match's own world, once its match ended) is dropped too: nothing else holds it, and its
          * records would keep the bar alive otherwise.
          */
-        private boolean tick(MinecraftServer server) {
-            Optional<BoundingBox> room = room();
+        private boolean tick(final MinecraftServer server) {
+            final Optional<BoundingBox> room = this.room();
             if (room.isEmpty()
                     || this.guardian.isRemoved()
                     || !this.guardian.isAlive()
@@ -116,7 +116,7 @@ public final class GuardianBossBar {
                 return true;
             }
             this.event.setProgress(this.guardian.getHealth() / this.guardian.getMaxHealth());
-            showRoom(room.get());
+            this.showRoom(room.get());
             return false;
         }
 
@@ -125,7 +125,7 @@ public final class GuardianBossBar {
                     .flatMap(home -> DungeonLockManager.roomBoxAt(this.level, home));
         }
 
-        private void showRoom(BoundingBox room) {
+        private void showRoom(final BoundingBox room) {
             for (ServerPlayer player : this.level.players()) {
                 if (room.isInside(player.blockPosition())
                         && !this.event.getPlayers().contains(player)) {

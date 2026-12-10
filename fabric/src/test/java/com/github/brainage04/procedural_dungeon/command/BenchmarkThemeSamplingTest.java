@@ -47,13 +47,13 @@ class BenchmarkThemeSamplingTest {
                 .normalize();
     }
 
-    private static Set<String> themes(boolean hidden) throws IOException {
-        Set<String> names = new TreeSet<>();
+    private static Set<String> themes(final boolean hidden) throws IOException {
+        final Set<String> names = new TreeSet<>();
         try (Reader reader = Files.newBufferedReader(root().resolve(THEMES))) {
-            JsonObject spec = JsonParser.parseReader(reader).getAsJsonObject();
+            final JsonObject spec = JsonParser.parseReader(reader).getAsJsonObject();
             for (JsonElement element : spec.getAsJsonArray("themes")) {
-                JsonObject theme = element.getAsJsonObject();
-                boolean isHidden = theme.has("hidden") && theme.get("hidden").getAsBoolean();
+                final JsonObject theme = element.getAsJsonObject();
+                final boolean isHidden = theme.has("hidden") && theme.get("hidden").getAsBoolean();
                 if (isHidden == hidden) {
                     names.add(theme.get("name").getAsString());
                 }
@@ -71,23 +71,23 @@ class BenchmarkThemeSamplingTest {
 
     @Test
     void everySampleIsAReleasedTheme() throws IOException {
-        Set<String> released = themes(false);
-        Set<String> hidden = themes(true);
+        final Set<String> released = themes(false);
+        final Set<String> hidden = themes(true);
         assertTrue(
                 Collections.disjoint(released, hidden),
                 "a theme is both released and hidden: " + released + " / " + hidden);
 
-        List<String> faults = new ArrayList<>();
+        final List<String> faults = new ArrayList<>();
         for (long seed = 0; seed < 32; seed++) {
             for (int samples = 1; samples <= released.size(); samples++) {
-                List<BenchmarkDungeonCommand.GenerationSample> picked =
+                final List<BenchmarkDungeonCommand.GenerationSample> picked =
                         BenchmarkDungeonCommand.tierFiveSamples(samples, seed);
                 if (picked.size() != samples) {
                     faults.add("seed %d asked %d, got %d".formatted(seed, samples, picked.size()));
                     continue;
                 }
                 for (BenchmarkDungeonCommand.GenerationSample sample : picked) {
-                    String name = sample.theme().getSerializedName();
+                    final String name = sample.theme().getSerializedName();
                     if (hidden.contains(name)) {
                         faults.add(
                                 "seed %d samples %d picked the hidden %s"

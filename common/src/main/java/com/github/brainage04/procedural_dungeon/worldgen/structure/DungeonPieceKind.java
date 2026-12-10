@@ -46,22 +46,22 @@ public enum DungeonPieceKind {
     private final boolean room;
     private final BranchRole branchRole;
 
-    DungeonPieceKind(boolean room, BranchRole branchRole) {
+    DungeonPieceKind(final boolean room, final BranchRole branchRole) {
         this.room = room;
         this.branchRole = branchRole;
     }
 
     /** Whether a player would call this piece a room; a room target counts these. */
     public boolean isRoom() {
-        return room;
+        return this.room;
     }
 
     /**
      * How many of this kind's expandable jigsaws may grow a branch at {@code tier} (1-5), as the
      * generated pools bake it in: the start room and plain corridors branch more than the rest.
      */
-    public int branchLimit(int tier) {
-        return branchRole.limit(tier);
+    public int branchLimit(final int tier) {
+        return this.branchRole.limit(tier);
     }
 
     /**
@@ -75,7 +75,7 @@ public enum DungeonPieceKind {
     }
 
     /** The kind of a pool element; {@link #OTHER} for one without a dungeon template. */
-    public static DungeonPieceKind of(StructurePoolElement element) {
+    public static DungeonPieceKind of(final StructurePoolElement element) {
         return element instanceof VariantSinglePoolElement variant
                 ? of(variant.templateLocation())
                 : OTHER;
@@ -86,37 +86,63 @@ public enum DungeonPieceKind {
      * #OTHER} for a template of another namespace or one outside the known families (the entrances
      * are such templates).
      */
-    public static DungeonPieceKind of(Identifier template) {
+    public static DungeonPieceKind of(final Identifier template) {
         String path = template.getPath();
-        if (!template.getNamespace().equals(ProceduralDungeon.MOD_ID) || !path.startsWith(PREFIX))
+        if (!template.getNamespace().equals(ProceduralDungeon.MOD_ID) || !path.startsWith(PREFIX)) {
             return OTHER;
+        }
         path = path.substring(PREFIX.length());
-        if (path.equals("start") || path.equals("start_shaft")) return START;
-        if (path.equals("critical/boss_key_vault")) return BOSS_KEY_VAULT;
-        if (path.equals("critical/boss_room")) return BOSS_ROOM;
-        if (sized(path, "hallway/end/")) return HALLWAY_END;
-        if (sized(path, "hallway/loot/")) return LOOT_ROOM;
-        if (path.startsWith("hallway/trap/")) return TRAP;
-        if (path.startsWith("hallway/room/staircase_")) return STAIRS;
-        if (path.equals("hallway/room/spawner_corridor")) return SPAWNER_CORRIDOR;
-        if (path.equals("hallway/room/miniboss")) return MINIBOSS_ROOM;
-        if (path.startsWith("hallway/room/" + DungeonSwarmRooms.PHANTOM_ROOST + "/"))
+        if (path.equals("start") || path.equals("start_shaft")) {
+            return START;
+        }
+        if (path.equals("critical/boss_key_vault")) {
+            return BOSS_KEY_VAULT;
+        }
+        if (path.equals("critical/boss_room")) {
+            return BOSS_ROOM;
+        }
+        if (sized(path, "hallway/end/")) {
+            return HALLWAY_END;
+        }
+        if (sized(path, "hallway/loot/")) {
+            return LOOT_ROOM;
+        }
+        if (path.startsWith("hallway/trap/")) {
+            return TRAP;
+        }
+        if (path.startsWith("hallway/room/staircase_")) {
+            return STAIRS;
+        }
+        if (path.equals("hallway/room/spawner_corridor")) {
+            return SPAWNER_CORRIDOR;
+        }
+        if (path.equals("hallway/room/miniboss")) {
+            return MINIBOSS_ROOM;
+        }
+        if (path.startsWith("hallway/room/" + DungeonSwarmRooms.PHANTOM_ROOST + "/")) {
             return SWARM_ROOM;
-        if (path.startsWith("hallway/room/puzzle/")) return PUZZLE_ROOM;
-        if (path.startsWith("hallway/room/") && workshop(path.substring("hallway/room/".length())))
+        }
+        if (path.startsWith("hallway/room/puzzle/")) {
+            return PUZZLE_ROOM;
+        }
+        if (path.startsWith("hallway/room/")
+                && workshop(path.substring("hallway/room/".length()))) {
             return WORKSHOP;
-        if (sized(path, "hallway/")) return CORRIDOR;
+        }
+        if (sized(path, "hallway/")) {
+            return CORRIDOR;
+        }
         return OTHER;
     }
 
     /** Whether {@code path} is {@code family} followed by one of the {@link #SIZES}. */
-    private static boolean sized(String path, String family) {
+    private static boolean sized(final String path, final String family) {
         return path.startsWith(family) && SIZES.contains(path.substring(family.length()));
     }
 
     /** Whether {@code name} is a workshop template, plain or one of its tier variants. */
-    private static boolean workshop(String name) {
-        int slash = name.indexOf('/');
+    private static boolean workshop(final String name) {
+        final int slash = name.indexOf('/');
         return WORKSHOPS.contains(slash < 0 ? name : name.substring(0, slash));
     }
 
@@ -128,13 +154,13 @@ public enum DungeonPieceKind {
 
         private final int[] limits;
 
-        BranchRole(int... limits) {
+        BranchRole(final int... limits) {
             this.limits = limits;
         }
 
         /** The limit at {@code tier}, 1 to 5. */
-        public int limit(int tier) {
-            return limits[tier - 1];
+        public int limit(final int tier) {
+            return this.limits[tier - 1];
         }
     }
 }

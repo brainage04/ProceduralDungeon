@@ -36,10 +36,10 @@ class InlineFqnCheckTest {
 
     @Test
     void failsOnAnInlineNameWithoutAClash() throws Exception {
-        Path directory = Files.createTempDirectory("fqn-check");
+        final Path directory = Files.createTempDirectory("fqn-check");
         try {
-            Path source = write(directory, "plain/Clean.java", CLASH_FREE);
-            Result result = run(directory, "--check");
+            final Path source = write(directory, "plain/Clean.java", CLASH_FREE);
+            final Result result = run(directory, "--check");
             assertEquals(1, result.exit, result.output);
             assertTrue(
                     result.output.contains(
@@ -54,9 +54,9 @@ class InlineFqnCheckTest {
 
     @Test
     void keepsAnInlineNameThatAClashExplains() throws Exception {
-        Path directory = Files.createTempDirectory("fqn-clash");
+        final Path directory = Files.createTempDirectory("fqn-clash");
         try {
-            String clash =
+            final String clash =
                     "package clash;\n"
                             + "\n"
                             + "import com.example.ItemStack;\n"
@@ -65,8 +65,8 @@ class InlineFqnCheckTest {
                             + "    Object other = new ItemStack();\n"
                             + "    Object field = net.minecraft.world.item.ItemStack.EMPTY;\n"
                             + "}\n";
-            Path source = write(directory, "clash/Clash.java", clash);
-            Result result = run(directory, "--check");
+            final Path source = write(directory, "clash/Clash.java", clash);
+            final Result result = run(directory, "--check");
             assertEquals(0, result.exit, result.output);
             assertTrue(
                     result.output.contains("kept net.minecraft.world.item.ItemStack"),
@@ -79,11 +79,11 @@ class InlineFqnCheckTest {
 
     @Test
     void writeIsIdempotent() throws Exception {
-        Path directory = Files.createTempDirectory("fqn-write");
+        final Path directory = Files.createTempDirectory("fqn-write");
         try {
-            Path source = write(directory, "plain/Clean.java", CLASH_FREE);
+            final Path source = write(directory, "plain/Clean.java", CLASH_FREE);
             assertEquals(0, run(directory, "--write").exit);
-            String written = Files.readString(source);
+            final String written = Files.readString(source);
             assertTrue(written.contains("import net.minecraft.world.item.ItemStack;"), written);
             assertTrue(written.contains("Object field = ItemStack.EMPTY;"), written);
             assertEquals(0, run(directory, "--write").exit);
@@ -102,8 +102,9 @@ class InlineFqnCheckTest {
      */
     @Test
     void neverEntersABuildOutput() throws Exception {
-        Path directory = Files.createTempDirectory("fqn-build");
-        Path locked = Files.createDirectories(directory.resolve("build/resources/main/locked"));
+        final Path directory = Files.createTempDirectory("fqn-build");
+        final Path locked =
+                Files.createDirectories(directory.resolve("build/resources/main/locked"));
         try {
             write(
                     directory,
@@ -112,7 +113,7 @@ class InlineFqnCheckTest {
             write(directory, "build/generated/src/main/java/plain/Generated.java", CLASH_FREE);
             Files.setPosixFilePermissions(locked, Set.of());
             assumeFalse(Files.isReadable(locked), "this user can list any directory (root)");
-            Result result = run(directory, "--check");
+            final Result result = run(directory, "--check");
             assertEquals(0, result.exit, result.output);
             assertTrue(result.output.contains("FQN_SUMMARY mode=check files=1 "), result.output);
         } finally {
@@ -121,8 +122,8 @@ class InlineFqnCheckTest {
         }
     }
 
-    private static Result run(Path directory, String mode) throws Exception {
-        ProcessBuilder builder =
+    private static Result run(final Path directory, final String mode) throws Exception {
+        final ProcessBuilder builder =
                 new ProcessBuilder(
                         "bash",
                         REPO.resolve("tools/fqn-imports.sh").toString(),
@@ -130,23 +131,25 @@ class InlineFqnCheckTest {
                         directory.toString());
         builder.directory(REPO.toFile());
         builder.redirectErrorStream(true);
-        Path javaHome = Path.of(System.getProperty("java.home"));
+        final Path javaHome = Path.of(System.getProperty("java.home"));
         builder.environment().put("FQN_JAVA", javaHome.resolve("bin/java").toString());
         builder.environment().put("FQN_JAVAC", javaHome.resolve("bin/javac").toString());
-        Process process = builder.start();
-        String output = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+        final Process process = builder.start();
+        final String output =
+                new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
         assertTrue(process.waitFor(120, TimeUnit.SECONDS), "the check did not finish: " + output);
         return new Result(process.exitValue(), output);
     }
 
-    private static Path write(Path directory, String relative, String content) throws IOException {
-        Path file = directory.resolve(relative);
+    private static Path write(final Path directory, final String relative, final String content)
+            throws IOException {
+        final Path file = directory.resolve(relative);
         Files.createDirectories(file.getParent());
         Files.writeString(file, content, StandardCharsets.UTF_8);
         return file;
     }
 
-    private static void delete(Path directory) throws IOException {
+    private static void delete(final Path directory) throws IOException {
         try (Stream<Path> walk = Files.walk(directory)) {
             walk.sorted(Comparator.reverseOrder()).forEach(path -> path.toFile().delete());
         }

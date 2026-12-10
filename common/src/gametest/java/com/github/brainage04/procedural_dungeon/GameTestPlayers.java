@@ -20,7 +20,7 @@ final class GameTestPlayers {
      * connection. The same steps as 26.3's {@code GameTestHelper#makeMockServerPlayerInLevel},
      * which is deprecated for removal.
      */
-    static ServerPlayer mockServerPlayerInLevel(GameTestHelper helper) {
+    static ServerPlayer mockServerPlayerInLevel(final GameTestHelper helper) {
         return joined(helper, GameType.CREATIVE);
     }
 
@@ -28,16 +28,16 @@ final class GameTestPlayers {
      * A survival player joined to the test level, so a mob may see it, path to it and hurt it: a
      * creative player is invulnerable and takes no damage.
      */
-    static ServerPlayer mockSurvivalPlayerInLevel(GameTestHelper helper) {
+    static ServerPlayer mockSurvivalPlayerInLevel(final GameTestHelper helper) {
         return joined(helper, GameType.SURVIVAL);
     }
 
-    private static ServerPlayer joined(GameTestHelper helper, GameType mode) {
-        ServerLevel level = helper.getLevel();
-        CommonListenerCookie cookie =
+    private static ServerPlayer joined(final GameTestHelper helper, final GameType mode) {
+        final ServerLevel level = helper.getLevel();
+        final CommonListenerCookie cookie =
                 CommonListenerCookie.createInitial(
                         new GameProfile(UUID.randomUUID(), "test-mock-player"), false);
-        ServerPlayer player =
+        final ServerPlayer player =
                 new ServerPlayer(
                         level.getServer(),
                         level,
@@ -48,7 +48,7 @@ final class GameTestPlayers {
                         return mode;
                     }
                 };
-        Connection connection = new Connection(PacketFlow.SERVERBOUND);
+        final Connection connection = new Connection(PacketFlow.SERVERBOUND);
         new EmbeddedChannel(connection);
         level.getServer().getPlayerList().placeNewPlayer(connection, player, cookie);
         return player;

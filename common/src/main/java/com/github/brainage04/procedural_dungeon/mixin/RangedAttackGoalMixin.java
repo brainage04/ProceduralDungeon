@@ -21,7 +21,7 @@ public abstract class RangedAttackGoalMixin {
     @ModifyExpressionValue(
             method = "tick",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/util/Mth;floor(F)I"))
-    private int proceduralDungeon$throwSooner(int ticks) {
-        return DungeonMobEffects.attackInterval(mob, ticks);
+    private int proceduralDungeon$throwSooner(final int ticks) {
+        return DungeonMobEffects.attackInterval(this.mob, ticks);
     }
 }

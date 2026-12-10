@@ -24,13 +24,13 @@ public final class DungeonSpecLoader {
 
     private DungeonSpecLoader() {}
 
-    static JsonObject load(String fileName) {
+    static JsonObject load(final String fileName) {
         return load(fileName, Path.of("").toAbsolutePath());
     }
 
     /** Loads {@code fileName} as a server started in {@code workingDirectory} would. */
-    public static JsonObject load(String fileName, Path workingDirectory) {
-        Path specPath =
+    public static JsonObject load(final String fileName, final Path workingDirectory) {
+        final Path specPath =
                 Boolean.getBoolean(SOURCE_SPECS_PROPERTY)
                         ? resolveSourcePath(fileName, workingDirectory)
                         : null;
@@ -42,7 +42,7 @@ public final class DungeonSpecLoader {
             }
         }
 
-        String resourcePath = RESOURCE_ROOT + fileName;
+        final String resourcePath = RESOURCE_ROOT + fileName;
         try (Reader reader =
                 new InputStreamReader(
                         DungeonSpecLoader.class.getResourceAsStream(resourcePath),
@@ -57,10 +57,10 @@ public final class DungeonSpecLoader {
         }
     }
 
-    private static Path resolveSourcePath(String fileName, Path workingDirectory) {
+    private static Path resolveSourcePath(final String fileName, final Path workingDirectory) {
         Path currentDirectory = workingDirectory.toAbsolutePath();
         while (currentDirectory != null) {
-            Path specPath = currentDirectory.resolve(SOURCE_ROOT).resolve(fileName);
+            final Path specPath = currentDirectory.resolve(SOURCE_ROOT).resolve(fileName);
             if (Files.exists(specPath)) {
                 return specPath;
             }

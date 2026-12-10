@@ -61,7 +61,7 @@ public final class DungeonPlanner {
      *     target
      */
     public static CompletableFuture<Optional<DungeonPlan>> plan(
-            MinecraftServer server, DungeonRequest request) {
+            final MinecraftServer server, final DungeonRequest request) {
         return onServer(
                 server,
                 CompletableFuture.supplyAsync(prepare(server, request), Util.backgroundExecutor()));
@@ -72,7 +72,8 @@ public final class DungeonPlanner {
      * GameTests and benchmarks that build a plan and must not race a worker against a tick
      * deadline; it stalls the tick for the whole compile.
      */
-    public static Optional<DungeonPlan> planNow(MinecraftServer server, DungeonRequest request) {
+    public static Optional<DungeonPlan> planNow(
+            final MinecraftServer server, final DungeonRequest request) {
         return prepare(server, request).get();
     }
 
@@ -80,18 +81,19 @@ public final class DungeonPlanner {
      * Checks the request and resolves its pool on the server thread; the result compiles anywhere.
      */
     private static Supplier<Optional<DungeonPlan>> prepare(
-            MinecraftServer server, DungeonRequest request) {
+            final MinecraftServer server, final DungeonRequest request) {
         if (!server.isSameThread()) {
             throw new IllegalStateException(
                     "ProceduralDungeonApi.plan must run on the server thread");
         }
-        DungeonTheme theme =
+        final DungeonTheme theme =
                 DungeonTheme.find(request.theme())
                         .orElseThrow(
                                 () ->
                                         new IllegalArgumentException(
                                                 "Unknown dungeon theme: " + request.theme()));
-        DungeonTier tier = DungeonTier.values()[ProceduralDungeonApi.builtTier(request.tier()) - 1];
+        final DungeonTier tier =
+                DungeonTier.values()[ProceduralDungeonApi.builtTier(request.tier()) - 1];
         if (request.depth() < ProceduralDungeonApi.MIN_DEPTH
                 || request.depth() > ProceduralDungeonApi.MAX_DEPTH) {
             throw new IllegalArgumentException(
@@ -101,7 +103,7 @@ public final class DungeonPlanner {
                                     ProceduralDungeonApi.MAX_DEPTH,
                                     request.depth()));
         }
-        int maxRooms = ProceduralDungeonApi.maxRooms(request.tier());
+        final int maxRooms = ProceduralDungeonApi.maxRooms(request.tier());
         if (request.rooms() != 0
                 && (request.rooms() < ProceduralDungeonApi.MIN_ROOMS
                         || request.rooms() > maxRooms)) {
@@ -113,10 +115,10 @@ public final class DungeonPlanner {
                                     maxRooms,
                                     request.rooms()));
         }
-        String poolName =
+        final String poolName =
                 RegistryKeyUtils.getKeyString(theme, tier)
                         + (request.surfaceEntrance() ? "/entrance" : "/start");
-        Holder<StructureTemplatePool> pool =
+        final Holder<StructureTemplatePool> pool =
                 server.registryAccess()
                         .lookupOrThrow(Registries.TEMPLATE_POOL)
                         .get(RegistryKeyUtils.create(Registries.TEMPLATE_POOL, poolName))
@@ -127,28 +129,29 @@ public final class DungeonPlanner {
 
         // The generator, biome source and noise only serve heightmap projection, which plans never
         // use; the random comes from the request's seed alone.
-        ServerLevel overworld = server.overworld();
-        ChunkGenerator generator = overworld.getChunkSource().getGenerator();
+        final ServerLevel overworld = server.overworld();
+        final ChunkGenerator generator = overworld.getChunkSource().getGenerator();
         // A target past MAX_ROOMS widens the layout across and lets it grow further from the start;
         // its height stays the tier's, as the world's height does not grow.
-        double scale = ProceduralDungeonApi.roomScale(request.rooms());
-        JigsawStructure.MaxDistance maxDistance =
+        final double scale = ProceduralDungeonApi.roomScale(request.rooms());
+        final JigsawStructure.MaxDistance maxDistance =
                 new JigsawStructure.MaxDistance(
                         (int) Math.ceil(tier.maxDistanceFromCenter * scale),
                         tier.maxDistanceFromCenter);
-        int depth = (int) Math.ceil(request.depth() * scale);
+        final int depth = (int) Math.ceil(request.depth() * scale);
         // A request without a room target may fail to fit its seed on a deep floor (the boss room
         // is big), and a caller that builds it has nothing to build. So it also tries a few seeds
         // derived from its own, in a fixed order: the plan still depends on the request alone, and
         // a seed that fits is planned exactly as it always was. A targeted request keeps its seed:
         // its callers already retry another seed by design.
-        int attempts = request.rooms() == 0 ? PLAN_ATTEMPTS : 1;
+        final int attempts = request.rooms() == 0 ? PLAN_ATTEMPTS : 1;
         // Everything the contexts share is gathered here, on the server thread; a context itself is
         // only its seed's random beside them, so the retries build theirs on the worker when they
         // are needed and a plan's cost to the calling tick does not grow.
-        RandomState randomState = overworld.getChunkSource().randomState();
-        Climate.Sampler climate = randomState.createClimateSampler(SamplerContext.EMPTY_UNCACHED);
-        LongFunction<Structure.GenerationContext> contextFor =
+        final RandomState randomState = overworld.getChunkSource().randomState();
+        final Climate.Sampler climate =
+                randomState.createClimateSampler(SamplerContext.EMPTY_UNCACHED);
+        final LongFunction<Structure.GenerationContext> contextFor =
                 seed ->
                         new Structure.GenerationContext(
                                 server.registryAccess(),
@@ -161,10 +164,10 @@ public final class DungeonPlanner {
                                 ChunkPos.containing(CANONICAL_ORIGIN),
                                 CANONICAL_HEIGHT,
                                 biome -> true);
-        Structure.GenerationContext firstContext = contextFor.apply(request.seed());
+        final Structure.GenerationContext firstContext = contextFor.apply(request.seed());
         return () -> {
             for (int attempt = 0; attempt < attempts; attempt++) {
-                Optional<StagedDungeonLayout> layout =
+                final Optional<StagedDungeonLayout> layout =
                         compile(
                                 attempt == 0
                                         ? firstContext
@@ -198,7 +201,7 @@ public final class DungeonPlanner {
      * The seed of a request's {@code attempt}th try: the request's own for the first, then fixed
      * steps from it.
      */
-    static long attemptSeed(long seed, int attempt) {
+    static long attemptSeed(final long seed, final int attempt) {
         return seed + attempt * RETRY_SEED_STEP;
     }
 
@@ -209,12 +212,12 @@ public final class DungeonPlanner {
      * both compile here.
      */
     public static CompletableFuture<Optional<StagedDungeonLayout>> compileOffThread(
-            MinecraftServer server,
-            Structure.GenerationContext context,
-            Holder<StructureTemplatePool> pool,
-            int depth,
-            BlockPos start,
-            JigsawStructure.MaxDistance maxDistance) {
+            final MinecraftServer server,
+            final Structure.GenerationContext context,
+            final Holder<StructureTemplatePool> pool,
+            final int depth,
+            final BlockPos start,
+            final JigsawStructure.MaxDistance maxDistance) {
         return onServer(
                 server,
                 CompletableFuture.supplyAsync(
@@ -223,21 +226,21 @@ public final class DungeonPlanner {
     }
 
     private static Optional<StagedDungeonLayout> compile(
-            Structure.GenerationContext context,
-            Holder<StructureTemplatePool> pool,
-            int depth,
-            BlockPos start,
-            JigsawStructure.MaxDistance maxDistance) {
+            final Structure.GenerationContext context,
+            final Holder<StructureTemplatePool> pool,
+            final int depth,
+            final BlockPos start,
+            final JigsawStructure.MaxDistance maxDistance) {
         return compile(context, pool, depth, start, maxDistance, 0);
     }
 
     private static Optional<StagedDungeonLayout> compile(
-            Structure.GenerationContext context,
-            Holder<StructureTemplatePool> pool,
-            int depth,
-            BlockPos start,
-            JigsawStructure.MaxDistance maxDistance,
-            int rooms) {
+            final Structure.GenerationContext context,
+            final Holder<StructureTemplatePool> pool,
+            final int depth,
+            final BlockPos start,
+            final JigsawStructure.MaxDistance maxDistance,
+            final int rooms) {
         return StagedDungeonLayoutCompiler.compile(
                 context,
                 pool,
@@ -256,7 +259,7 @@ public final class DungeonPlanner {
      * tick when the worker finishes before this stage is attached.
      */
     private static <T> CompletableFuture<T> onServer(
-            MinecraftServer server, CompletableFuture<T> worker) {
+            final MinecraftServer server, final CompletableFuture<T> worker) {
         return worker.thenApplyAsync(
                 result -> result, task -> server.schedule(server.wrapRunnable(task)));
     }

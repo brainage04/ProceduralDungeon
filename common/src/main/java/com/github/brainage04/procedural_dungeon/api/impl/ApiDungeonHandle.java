@@ -18,22 +18,22 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 public record ApiDungeonHandle(ServerLevel level, UUID id) implements DungeonHandle {
     @Override
     public BoundingBox bounds() {
-        return view().bounds();
+        return this.view().bounds();
     }
 
     @Override
     public BoundingBox startRoom() {
-        return startPiece(layout()).boundingBox();
+        return startPiece(this.layout()).boundingBox();
     }
 
     @Override
     public BlockPos startSpawn() {
-        BoundingBox box = startPiece(layout()).boundingBox();
-        BlockPos middle = box.getCenter();
-        if (state() == DungeonState.COMPLETE) {
+        final BoundingBox box = startPiece(this.layout()).boundingBox();
+        final BlockPos middle = box.getCenter();
+        if (this.state() == DungeonState.COMPLETE) {
             for (int y = box.minY() + 1; y < box.maxY(); y++) {
-                BlockPos feet = new BlockPos(middle.getX(), y, middle.getZ());
-                if (standable(feet)) {
+                final BlockPos feet = new BlockPos(middle.getX(), y, middle.getZ());
+                if (this.standable(feet)) {
                     return feet;
                 }
             }
@@ -43,7 +43,7 @@ public record ApiDungeonHandle(ServerLevel level, UUID id) implements DungeonHan
 
     @Override
     public Optional<BlockPos> bossDoor() {
-        return layout().lockPlan().doors().stream()
+        return this.layout().lockPlan().doors().stream()
                 .filter(door -> door.lock().equals(Optional.of(DungeonKeyType.BOSS)))
                 .map(door -> BlockPos.of(door.pos()))
                 .findFirst();
@@ -51,86 +51,89 @@ public record ApiDungeonHandle(ServerLevel level, UUID id) implements DungeonHan
 
     @Override
     public int placedPieces() {
-        return view().placedPieces();
+        return this.view().placedPieces();
     }
 
     @Override
     public int totalPieces() {
-        return view().totalPieces();
+        return this.view().totalPieces();
     }
 
     @Override
     public DungeonState state() {
-        return ApiDungeons.state(view().state());
+        return ApiDungeons.state(this.view().state());
     }
 
     @Override
     public Optional<String> failure() {
-        return Optional.ofNullable(view().failure());
+        return Optional.ofNullable(this.view().failure());
     }
 
     @Override
-    public boolean isBreakable(BlockPos pos) {
-        return StagedDungeonGenerationManager.blockRecords(level, id).isBreakable(pos);
+    public boolean isBreakable(final BlockPos pos) {
+        return StagedDungeonGenerationManager.blockRecords(this.level, this.id).isBreakable(pos);
     }
 
     @Override
-    public boolean blocksBuilding(BlockPos pos) {
+    public boolean blocksBuilding(final BlockPos pos) {
         // A record that is gone with its job says nothing about the cell: refuse, as the
         // interface's
         // default does, rather than open a forgotten build's whole volume to building.
-        if (StagedDungeonGenerationManager.job(level, id).isEmpty()) {
+        if (StagedDungeonGenerationManager.job(this.level, this.id).isEmpty()) {
             return true;
         }
         // A guardian's room stays sealed while it lives, and a puzzle room while its chest is shut:
         // neither may be walled off or bridged around, and its doorway cells are already recorded.
-        return StagedDungeonGenerationManager.blockRecords(level, id).blocksBuilding(pos)
-                || DungeonLockManager.isProtectedFrom(level, pos, null);
+        return StagedDungeonGenerationManager.blockRecords(this.level, this.id).blocksBuilding(pos)
+                || DungeonLockManager.isProtectedFrom(this.level, pos, null);
     }
 
     @Override
-    public void forgetBreakable(BlockPos pos) {
-        StagedDungeonGenerationManager.blockRecords(level, id).forget(pos);
+    public void forgetBreakable(final BlockPos pos) {
+        StagedDungeonGenerationManager.blockRecords(this.level, this.id).forget(pos);
     }
 
     @Override
-    public long advance(long budgetNanos) {
-        ApiDungeons.requireServerThread(level);
-        if (!view().options().callerDrivesBudget()) {
+    public long advance(final long budgetNanos) {
+        ApiDungeons.requireServerThread(this.level);
+        if (!this.view().options().callerDrivesBudget()) {
             return 0L;
         }
-        return StagedDungeonGenerationManager.advance(level, id, budgetNanos);
+        return StagedDungeonGenerationManager.advance(this.level, this.id, budgetNanos);
     }
 
     @Override
     public void cancel() {
-        ApiDungeons.requireServerThread(level);
-        StagedDungeonGenerationManager.cancel(level, id);
+        ApiDungeons.requireServerThread(this.level);
+        StagedDungeonGenerationManager.cancel(this.level, this.id);
     }
 
     private StagedDungeonGenerationManager.JobView view() {
-        return StagedDungeonGenerationManager.job(level, id)
-                .orElseThrow(() -> new IllegalStateException("Dungeon " + id + " was forgotten"));
+        return StagedDungeonGenerationManager.job(this.level, this.id)
+                .orElseThrow(
+                        () -> new IllegalStateException("Dungeon " + this.id + " was forgotten"));
     }
 
     private StagedDungeonLayout layout() {
-        return StagedDungeonGenerationManager.layout(level, id)
-                .orElseThrow(() -> new IllegalStateException("Dungeon " + id + " was forgotten"));
+        return StagedDungeonGenerationManager.layout(this.level, this.id)
+                .orElseThrow(
+                        () -> new IllegalStateException("Dungeon " + this.id + " was forgotten"));
     }
 
-    private static StagedDungeonPieceSpec startPiece(StagedDungeonLayout layout) {
+    private static StagedDungeonPieceSpec startPiece(final StagedDungeonLayout layout) {
         return layout.pieces().stream()
                 .filter(StagedDungeonPieceSpec::startPiece)
                 .findFirst()
                 .orElse(layout.pieces().getFirst());
     }
 
-    private boolean standable(BlockPos feet) {
-        BlockPos floor = feet.below();
-        return level.getBlockState(floor).isFaceSturdy(level, floor, Direction.UP)
-                && level.getBlockState(feet).getCollisionShape(level, feet).isEmpty()
-                && level.getBlockState(feet.above())
-                        .getCollisionShape(level, feet.above())
+    private boolean standable(final BlockPos feet) {
+        final BlockPos floor = feet.below();
+        return this.level.getBlockState(floor).isFaceSturdy(this.level, floor, Direction.UP)
+                && this.level.getBlockState(feet).getCollisionShape(this.level, feet).isEmpty()
+                && this.level
+                        .getBlockState(feet.above())
+                        .getCollisionShape(this.level, feet.above())
                         .isEmpty();
     }
 }

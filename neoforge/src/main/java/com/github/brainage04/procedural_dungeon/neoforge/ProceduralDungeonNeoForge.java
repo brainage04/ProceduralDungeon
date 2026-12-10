@@ -102,7 +102,7 @@ public final class ProceduralDungeonNeoForge {
                                                     data -> !data.isEmpty())
                                             .build());
 
-    public ProceduralDungeonNeoForge(IEventBus modBus) {
+    public ProceduralDungeonNeoForge(final IEventBus modBus) {
         PROCESSORS.register(modBus);
         POOL_ELEMENTS.register(modBus);
         STRUCTURES.register(modBus);
@@ -114,12 +114,12 @@ public final class ProceduralDungeonNeoForge {
         DungeonChunkLedger.setBackend(
                 new DungeonChunkLedger.Backend() {
                     @Override
-                    public DungeonChunkLedger.Data get(LevelChunk chunk) {
+                    public DungeonChunkLedger.Data get(final LevelChunk chunk) {
                         return chunk.getExistingDataOrNull(PLACED.get());
                     }
 
                     @Override
-                    public void set(LevelChunk chunk, DungeonChunkLedger.Data data) {
+                    public void set(final LevelChunk chunk, final DungeonChunkLedger.Data data) {
                         if (data == null) {
                             chunk.removeData(PLACED.get());
                         } else {
@@ -147,24 +147,24 @@ public final class ProceduralDungeonNeoForge {
     }
 
     @SubscribeEvent
-    public static void registerCommands(RegisterCommandsEvent event) {
+    public static void registerCommands(final RegisterCommandsEvent event) {
         ModCommands.register(event.getDispatcher());
     }
 
     @SubscribeEvent
-    public static void serverAboutToStart(ServerAboutToStartEvent event) {
+    public static void serverAboutToStart(final ServerAboutToStartEvent event) {
         DungeonSwitches.serverStarting(event.getServer());
     }
 
     @SubscribeEvent
-    public static void serverStopped(ServerStoppedEvent event) {
+    public static void serverStopped(final ServerStoppedEvent event) {
         DungeonSwitches.serverStopped(event.getServer());
     }
 
     @SubscribeEvent
-    public static void useBlock(PlayerInteractEvent.RightClickBlock event) {
+    public static void useBlock(final PlayerInteractEvent.RightClickBlock event) {
         if (event.getLevel() instanceof ServerLevel level) {
-            var result =
+            final var result =
                     DungeonLockManager.useBlock(
                             event.getEntity(), level, event.getPos(), event.getHand());
             // A refusal is FAIL, which does not consume the action; any non-PASS result must stop
@@ -177,14 +177,14 @@ public final class ProceduralDungeonNeoForge {
     }
 
     @SubscribeEvent
-    public static void chunkLoad(ChunkEvent.Load event) {
+    public static void chunkLoad(final ChunkEvent.Load event) {
         if (event.getLevel() instanceof ServerLevel level) {
             DungeonLockManager.onChunkLoad(level, event.getChunk());
         }
     }
 
     @SubscribeEvent
-    public static void breakBlock(BreakBlockEvent event) {
+    public static void breakBlock(final BreakBlockEvent event) {
         if (event.getLevel() instanceof ServerLevel level
                 && !DungeonLockManager.canBreak(event.getPlayer(), level, event.getPos())) {
             event.setNotifyClient(true);
@@ -193,12 +193,12 @@ public final class ProceduralDungeonNeoForge {
     }
 
     @SubscribeEvent
-    public static void serverTick(ServerTickEvent.Pre event) {
+    public static void serverTick(final ServerTickEvent.Pre event) {
         StagedDungeonGenerationManager.beginServerTick();
     }
 
     @SubscribeEvent
-    public static void serverTick(ServerTickEvent.Post event) {
+    public static void serverTick(final ServerTickEvent.Post event) {
         StagedDungeonGenerationManager.runServerTick(event.getServer());
         DungeonLocksCommand.tickRevealMarkers();
         DungeonBossKeys.tick(event.getServer());
@@ -208,13 +208,13 @@ public final class ProceduralDungeonNeoForge {
     }
 
     @SubscribeEvent
-    public static void serverStarted(ServerStartedEvent event) {
+    public static void serverStarted(final ServerStartedEvent event) {
         StagedDungeonGenerationManager.resetSession();
         StructureGalleryCommand.initializeAutobuild(event.getServer());
     }
 
     @SubscribeEvent
-    public static void serverStopping(ServerStoppingEvent event) {
+    public static void serverStopping(final ServerStoppingEvent event) {
         DungeonLocksCommand.clearRevealMarkers();
         DungeonBossKeys.clear();
         GuardianBossBar.clear();

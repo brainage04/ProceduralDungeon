@@ -21,11 +21,11 @@ public abstract class RangedBowAttackGoalMixin {
 
     @Inject(method = "<init>", at = @At("TAIL"))
     private void init$tail(
-            @Coerce Mob mob,
-            double speedModifier,
-            int attackIntervalMin,
-            float attackRadius,
-            CallbackInfo ci) {
+            @Coerce final Mob mob,
+            final double speedModifier,
+            final int attackIntervalMin,
+            final float attackRadius,
+            final CallbackInfo ci) {
         this.proceduralDungeon$mob = mob;
     }
 
@@ -36,7 +36,7 @@ public abstract class RangedBowAttackGoalMixin {
                             value = "FIELD",
                             target =
                                     "Lnet/minecraft/world/entity/ai/goal/RangedBowAttackGoal;attackIntervalMin:I"))
-    private int proceduralDungeon$shootSooner(int ticks) {
+    private int proceduralDungeon$shootSooner(final int ticks) {
         return DungeonMobEffects.attackInterval(this.proceduralDungeon$mob, ticks);
     }
 }

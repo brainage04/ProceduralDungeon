@@ -23,11 +23,11 @@ public class StagedDungeonMarkerPiece extends StructurePiece {
     private final DungeonLockPlan lockPlan;
 
     public StagedDungeonMarkerPiece(
-            ChunkPos startChunk,
-            BoundingBox boundingBox,
-            List<StagedDungeonPieceSpec> pieces,
-            LiquidSettings liquidSettings,
-            DungeonLockPlan lockPlan) {
+            final ChunkPos startChunk,
+            final BoundingBox boundingBox,
+            final List<StagedDungeonPieceSpec> pieces,
+            final LiquidSettings liquidSettings,
+            final DungeonLockPlan lockPlan) {
         super(ModStructureTypes.STAGED_DUNGEON_MARKER, 0, boundingBox);
         this.startChunk = startChunk;
         this.pieces = List.copyOf(pieces);
@@ -35,7 +35,8 @@ public class StagedDungeonMarkerPiece extends StructurePiece {
         this.lockPlan = lockPlan;
     }
 
-    public StagedDungeonMarkerPiece(StructurePieceSerializationContext context, CompoundTag tag) {
+    public StagedDungeonMarkerPiece(
+            final StructurePieceSerializationContext context, final CompoundTag tag) {
         super(ModStructureTypes.STAGED_DUNGEON_MARKER, tag);
         this.startChunk =
                 new ChunkPos(tag.getIntOr("start_chunk_x", 0), tag.getIntOr("start_chunk_z", 0));
@@ -44,39 +45,43 @@ public class StagedDungeonMarkerPiece extends StructurePiece {
                         .orElse(LiquidSettings.IGNORE_WATERLOGGING);
         this.lockPlan = tag.read("lock_plan", DungeonLockPlan.CODEC).orElse(DungeonLockPlan.EMPTY);
 
-        var ops = context.registryAccess().createSerializationContext(NbtOps.INSTANCE);
+        final var ops = context.registryAccess().createSerializationContext(NbtOps.INSTANCE);
         this.pieces =
                 tag.read("pieces", StagedDungeonPieceSpec.CODEC.listOf(), ops).orElse(List.of());
     }
 
     @Override
     protected void addAdditionalSaveData(
-            StructurePieceSerializationContext context, CompoundTag tag) {
-        tag.putInt("start_chunk_x", startChunk.x());
-        tag.putInt("start_chunk_z", startChunk.z());
-        tag.store("liquid_settings", LiquidSettings.CODEC, liquidSettings);
-        tag.store("lock_plan", DungeonLockPlan.CODEC, lockPlan);
+            final StructurePieceSerializationContext context, final CompoundTag tag) {
+        tag.putInt("start_chunk_x", this.startChunk.x());
+        tag.putInt("start_chunk_z", this.startChunk.z());
+        tag.store("liquid_settings", LiquidSettings.CODEC, this.liquidSettings);
+        tag.store("lock_plan", DungeonLockPlan.CODEC, this.lockPlan);
 
-        var ops = context.registryAccess().createSerializationContext(NbtOps.INSTANCE);
-        tag.store("pieces", StagedDungeonPieceSpec.CODEC.listOf(), ops, pieces);
+        final var ops = context.registryAccess().createSerializationContext(NbtOps.INSTANCE);
+        tag.store("pieces", StagedDungeonPieceSpec.CODEC.listOf(), ops, this.pieces);
     }
 
     @Override
     public void postProcess(
-            WorldGenLevel world,
-            StructureManager structureManager,
-            ChunkGenerator chunkGenerator,
-            RandomSource random,
-            BoundingBox box,
-            ChunkPos chunkPos,
-            BlockPos pivot) {
+            final WorldGenLevel world,
+            final StructureManager structureManager,
+            final ChunkGenerator chunkGenerator,
+            final RandomSource random,
+            final BoundingBox box,
+            final ChunkPos chunkPos,
+            final BlockPos pivot) {
         // Features are decorated on worker threads, but the staged job queue belongs to the server
         // thread.
-        ServerLevel level = world.getLevel();
+        final ServerLevel level = world.getLevel();
         level.getServer()
                 .execute(
                         () ->
                                 StagedDungeonGenerationManager.enqueueFromWorldgenMarker(
-                                        level, startChunk, pieces, liquidSettings, lockPlan));
+                                        level,
+                                        this.startChunk,
+                                        this.pieces,
+                                        this.liquidSettings,
+                                        this.lockPlan));
     }
 }

@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(Vex.class)
 public abstract class VexMixin {
     @Inject(method = "setLimitedLife", at = @At("TAIL"))
-    private void proceduralDungeon$markSummoned(int lifeTicks, CallbackInfo ci) {
+    private void proceduralDungeon$markSummoned(final int lifeTicks, final CallbackInfo ci) {
         DungeonMobEffects.markSummoned((Vex) (Object) this);
     }
 }

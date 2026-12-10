@@ -63,7 +63,7 @@ final class StagedDungeonJob {
                     .listOf()
                     .xmap(
                             flat -> {
-                                Long2LongOpenHashMap map =
+                                final Long2LongOpenHashMap map =
                                         new Long2LongOpenHashMap(flat.size() / 2);
                                 for (int i = 0; i + 1 < flat.size(); i += 2) {
                                     map.put(flat.get(i).longValue(), flat.get(i + 1).longValue());
@@ -71,7 +71,7 @@ final class StagedDungeonJob {
                                 return map;
                             },
                             map -> {
-                                List<Long> flat = new ArrayList<>(map.size() * 2);
+                                final List<Long> flat = new ArrayList<>(map.size() * 2);
                                 map.long2LongEntrySet()
                                         .forEach(
                                                 entry -> {
@@ -181,14 +181,14 @@ final class StagedDungeonJob {
     private @Nullable List<List<BlockPos>> closures;
 
     StagedDungeonJob(
-            UUID id,
-            ChunkPos startChunk,
-            List<StagedDungeonPieceSpec> pieces,
-            LiquidSettings liquidSettings,
-            DungeonLockPlan lockPlan,
-            boolean tracked,
-            boolean retain,
-            JobOptions options) {
+            final UUID id,
+            final ChunkPos startChunk,
+            final List<StagedDungeonPieceSpec> pieces,
+            final LiquidSettings liquidSettings,
+            final DungeonLockPlan lockPlan,
+            final boolean tracked,
+            final boolean retain,
+            final JobOptions options) {
         this(
                 id,
                 startChunk,
@@ -206,19 +206,19 @@ final class StagedDungeonJob {
     }
 
     private StagedDungeonJob(
-            UUID id,
-            ChunkPos startChunk,
-            List<StagedDungeonPieceSpec> pieces,
-            LiquidSettings liquidSettings,
-            DungeonLockPlan lockPlan,
-            boolean tracked,
-            boolean retain,
-            JobOptions options,
-            int cursor,
-            JobState state,
-            @Nullable String failure,
-            int skippedParts,
-            Long2LongOpenHashMap presenceBaselines) {
+            final UUID id,
+            final ChunkPos startChunk,
+            final List<StagedDungeonPieceSpec> pieces,
+            final LiquidSettings liquidSettings,
+            final DungeonLockPlan lockPlan,
+            final boolean tracked,
+            final boolean retain,
+            final JobOptions options,
+            final int cursor,
+            final JobState state,
+            @Nullable final String failure,
+            final int skippedParts,
+            final Long2LongOpenHashMap presenceBaselines) {
         if (pieces.isEmpty()) {
             throw new IllegalArgumentException("A staged dungeon job needs at least one piece");
         }
@@ -244,19 +244,19 @@ final class StagedDungeonJob {
     }
 
     private static StagedDungeonJob decoded(
-            UUID id,
-            long startChunk,
-            List<StagedDungeonPieceSpec> pieces,
-            LiquidSettings liquidSettings,
-            DungeonLockPlan lockPlan,
-            boolean tracked,
-            boolean retain,
-            JobOptions options,
-            int cursor,
-            JobState state,
-            Optional<String> failure,
-            int skippedParts,
-            Optional<Long2LongOpenHashMap> presenceBaselines) {
+            final UUID id,
+            final long startChunk,
+            final List<StagedDungeonPieceSpec> pieces,
+            final LiquidSettings liquidSettings,
+            final DungeonLockPlan lockPlan,
+            final boolean tracked,
+            final boolean retain,
+            final JobOptions options,
+            final int cursor,
+            final JobState state,
+            final Optional<String> failure,
+            final int skippedParts,
+            final Optional<Long2LongOpenHashMap> presenceBaselines) {
         return new StagedDungeonJob(
                 id,
                 ChunkPos.unpack(startChunk),
@@ -274,43 +274,51 @@ final class StagedDungeonJob {
     }
 
     JobState state() {
-        return state;
+        return this.state;
     }
 
     int cursor() {
-        return cursor;
+        return this.cursor;
     }
 
     @Nullable String failure() {
-        return failure;
+        return this.failure;
     }
 
     int skippedParts() {
-        return skippedParts;
+        return this.skippedParts;
     }
 
     int remainingPieces() {
-        return state == JobState.RUNNING ? pieces.size() - cursor : 0;
+        return this.state == JobState.RUNNING ? this.pieces.size() - this.cursor : 0;
     }
 
     JobView view() {
-        return new JobView(id, state, cursor, pieces.size(), bounds, failure, options, retain);
+        return new JobView(
+                this.id,
+                this.state,
+                this.cursor,
+                this.pieces.size(),
+                this.bounds,
+                this.failure,
+                this.options,
+                this.retain);
     }
 
     DungeonBlockRecords blockRecords() {
-        return blockRecords;
+        return this.blockRecords;
     }
 
-    private static boolean isPuzzleRoom(StagedDungeonPieceSpec piece) {
+    private static boolean isPuzzleRoom(final StagedDungeonPieceSpec piece) {
         return piece.element() instanceof VariantSinglePoolElement variant
                 && DungeonPuzzleRooms.isPuzzle(variant.templateLocation());
     }
 
-    private static boolean isProgressionRoom(StagedDungeonPieceSpec piece) {
+    private static boolean isProgressionRoom(final StagedDungeonPieceSpec piece) {
         if (!(piece.element() instanceof VariantSinglePoolElement variant)) {
             return false;
         }
-        Identifier template = variant.templateLocation();
+        final Identifier template = variant.templateLocation();
         return template.equals(DungeonProgressionRooms.BOSS_ROOM)
                 || template.equals(DungeonProgressionRooms.BOSS_KEY_VAULT)
                 || template.equals(DungeonProgressionRooms.MINIBOSS_ROOM);
@@ -322,76 +330,76 @@ final class StagedDungeonJob {
      * the same way, since its chunks may have lost parts it placed.
      */
     void rewindForUncleanShutdown() {
-        if (state == JobState.RUNNING || state == JobState.COMPLETE) {
-            state = JobState.RUNNING;
-            cursor = 0;
-            currentPieceDone.clear();
-            windowCursor = -1;
+        if (this.state == JobState.RUNNING || this.state == JobState.COMPLETE) {
+            this.state = JobState.RUNNING;
+            this.cursor = 0;
+            this.currentPieceDone.clear();
+            this.windowCursor = -1;
         }
     }
 
     /** Places at most one (piece, chunk) part. */
-    StepResult step(ServerLevel level) {
-        if (state != JobState.RUNNING) {
+    StepResult step(final ServerLevel level) {
+        if (this.state != JobState.RUNNING) {
             return StepResult.IDLE;
         }
-        if (cursor >= pieces.size()) {
-            complete(level);
+        if (this.cursor >= this.pieces.size()) {
+            this.complete(level);
             return StepResult.FINISHED;
         }
 
-        updateWindow(level);
-        recordPendingBaselines(level);
-        StagedDungeonPieceSpec piece = pieces.get(cursor);
-        BoundingBox box = piece.boundingBox();
+        this.updateWindow(level);
+        this.recordPendingBaselines(level);
+        final StagedDungeonPieceSpec piece = this.pieces.get(this.cursor);
+        final BoundingBox box = piece.boundingBox();
         if (isPuzzle(piece)) {
-            return stepWholePiece(level, piece, box);
+            return this.stepWholePiece(level, piece, box);
         }
 
         boolean waiting = false;
-        int minChunkX = SectionPos.blockToSectionCoord(box.minX());
-        int maxChunkX = SectionPos.blockToSectionCoord(box.maxX());
-        int minChunkZ = SectionPos.blockToSectionCoord(box.minZ());
-        int maxChunkZ = SectionPos.blockToSectionCoord(box.maxZ());
+        final int minChunkX = SectionPos.blockToSectionCoord(box.minX());
+        final int maxChunkX = SectionPos.blockToSectionCoord(box.maxX());
+        final int minChunkZ = SectionPos.blockToSectionCoord(box.minZ());
+        final int maxChunkZ = SectionPos.blockToSectionCoord(box.maxZ());
         for (int chunkX = minChunkX; chunkX <= maxChunkX; chunkX++) {
             for (int chunkZ = minChunkZ; chunkZ <= maxChunkZ; chunkZ++) {
-                long packed = ChunkPos.pack(chunkX, chunkZ);
-                if (currentPieceDone.contains(packed)) {
+                final long packed = ChunkPos.pack(chunkX, chunkZ);
+                if (this.currentPieceDone.contains(packed)) {
                     continue;
                 }
-                LevelChunk chunk = level.getChunkSource().getChunkNow(chunkX, chunkZ);
+                final LevelChunk chunk = level.getChunkSource().getChunkNow(chunkX, chunkZ);
                 if (chunk == null) {
                     waiting = true;
                     continue;
                 }
-                if (DungeonChunkLedger.isPlaced(chunk, id, cursor)) {
-                    currentPieceDone.add(packed);
+                if (DungeonChunkLedger.isPlaced(chunk, this.id, this.cursor)) {
+                    this.currentPieceDone.add(packed);
                     continue;
                 }
-                if (playersChanged(chunk, packed)) {
-                    skipPart(packed);
+                if (this.playersChanged(chunk, packed)) {
+                    this.skipPart(packed);
                     continue;
                 }
-                BoundingBox part = clip(box, chunkX, chunkZ);
+                final BoundingBox part = clip(box, chunkX, chunkZ);
                 // A part that spawns entities waits for the chunk's entities, so a replay finds the
                 // tagged spawns it already made instead of spawning twice.
                 if (!level.areEntitiesLoaded(packed) && spawnsEntities(level, piece, part)) {
                     waiting = true;
                     continue;
                 }
-                return placePart(level, piece, chunk, part, List.of(chunk));
+                return this.placePart(level, piece, chunk, part, List.of(chunk));
             }
         }
 
         if (waiting) {
             return StepResult.WAITING;
         }
-        advance(level);
+        this.advance(level);
         return StepResult.PLACED;
     }
 
     private static boolean spawnsEntities(
-            ServerLevel level, StagedDungeonPieceSpec piece, BoundingBox part) {
+            final ServerLevel level, final StagedDungeonPieceSpec piece, final BoundingBox part) {
         // Elements other than PD's own may place template entities PD cannot recognise: wait.
         return !(piece.element() instanceof VariantSinglePoolElement variant)
                 || variant.spawnsEntitiesIn(
@@ -407,15 +415,15 @@ final class StagedDungeonJob {
      * are placed and the whole room is settled again.
      */
     private StepResult stepWholePiece(
-            ServerLevel level, StagedDungeonPieceSpec piece, BoundingBox box) {
-        List<LevelChunk> chunks = new ArrayList<>();
-        int minChunkX = SectionPos.blockToSectionCoord(box.minX());
-        int maxChunkX = SectionPos.blockToSectionCoord(box.maxX());
-        int minChunkZ = SectionPos.blockToSectionCoord(box.minZ());
-        int maxChunkZ = SectionPos.blockToSectionCoord(box.maxZ());
+            final ServerLevel level, final StagedDungeonPieceSpec piece, final BoundingBox box) {
+        final List<LevelChunk> chunks = new ArrayList<>();
+        final int minChunkX = SectionPos.blockToSectionCoord(box.minX());
+        final int maxChunkX = SectionPos.blockToSectionCoord(box.maxX());
+        final int minChunkZ = SectionPos.blockToSectionCoord(box.minZ());
+        final int maxChunkZ = SectionPos.blockToSectionCoord(box.maxZ());
         for (int chunkX = minChunkX; chunkX <= maxChunkX; chunkX++) {
             for (int chunkZ = minChunkZ; chunkZ <= maxChunkZ; chunkZ++) {
-                LevelChunk chunk = level.getChunkSource().getChunkNow(chunkX, chunkZ);
+                final LevelChunk chunk = level.getChunkSource().getChunkNow(chunkX, chunkZ);
                 if (chunk == null || !level.areEntitiesLoaded(ChunkPos.pack(chunkX, chunkZ))) {
                     return StepResult.WAITING;
                 }
@@ -423,28 +431,28 @@ final class StagedDungeonJob {
             }
         }
 
-        List<LevelChunk> missing = new ArrayList<>(chunks.size());
+        final List<LevelChunk> missing = new ArrayList<>(chunks.size());
         for (LevelChunk chunk : chunks) {
-            long packed = chunk.getPos().pack();
-            if (!DungeonChunkLedger.isPlaced(chunk, id, cursor)) {
-                if (playersChanged(chunk, packed)) {
-                    skipPart(packed);
+            final long packed = chunk.getPos().pack();
+            if (!DungeonChunkLedger.isPlaced(chunk, this.id, this.cursor)) {
+                if (this.playersChanged(chunk, packed)) {
+                    this.skipPart(packed);
                 } else {
                     missing.add(chunk);
                 }
             }
         }
         if (missing.isEmpty()) {
-            advance(level);
+            this.advance(level);
             return StepResult.PLACED;
         }
         if (missing.size() == chunks.size()) {
-            return placePart(level, piece, null, box, missing);
+            return this.placePart(level, piece, null, box, missing);
         }
 
         for (LevelChunk chunk : missing) {
-            StepResult result =
-                    placePart(
+            final StepResult result =
+                    this.placePart(
                             level,
                             piece,
                             chunk,
@@ -460,7 +468,8 @@ final class StagedDungeonJob {
                     level,
                     box,
                     StagedPlacementContext.fightTier(
-                            DungeonPuzzleRooms.tierOf(variant.templateLocation()), options.tier()),
+                            DungeonPuzzleRooms.tierOf(variant.templateLocation()),
+                            this.options.tier()),
                     DungeonTheme.variantTheme(variant.variant()));
         } else {
             DungeonPuzzleRooms.finishPlacement(level, box);
@@ -469,95 +478,97 @@ final class StagedDungeonJob {
     }
 
     private StepResult placePart(
-            ServerLevel level,
-            StagedDungeonPieceSpec piece,
-            @Nullable LevelChunk single,
-            BoundingBox box,
-            List<LevelChunk> chunks) {
-        boolean placed;
-        boolean puzzle = isPuzzleRoom(piece);
-        boolean protectedRoom = puzzle || isProgressionRoom(piece);
-        List<BlockPos> functional = new ArrayList<>();
+            final ServerLevel level,
+            final StagedDungeonPieceSpec piece,
+            @Nullable final LevelChunk single,
+            final BoundingBox box,
+            final List<LevelChunk> chunks) {
+        final boolean placed;
+        final boolean puzzle = isPuzzleRoom(piece);
+        final boolean protectedRoom = puzzle || isProgressionRoom(piece);
+        final List<BlockPos> functional = new ArrayList<>();
         try {
             placed =
                     StagedDungeonGenerationManager.placePiece(
                             level,
                             piece,
                             box,
-                            closures(level).get(cursor),
-                            liquidSettings,
-                            placementRandom,
+                            this.closures(level).get(this.cursor),
+                            this.liquidSettings,
+                            this.placementRandom,
                             new StagedPlacementContext(
-                                    id,
-                                    cursor,
-                                    AABB.of(bounds),
-                                    blockRecords,
+                                    this.id,
+                                    this.cursor,
+                                    AABB.of(this.bounds),
+                                    this.blockRecords,
                                     puzzle,
                                     protectedRoom,
                                     functional,
-                                    options.tier()));
+                                    this.options.tier()));
         } catch (RuntimeException exception) {
-            attempts++;
+            this.attempts++;
             ProceduralDungeon.LOGGER.warn(
                     "Staged dungeon job {} piece {} ({}) threw on attempt {} of {}.",
-                    id,
-                    cursor,
+                    this.id,
+                    this.cursor,
                     templateName(piece),
-                    attempts,
+                    this.attempts,
                     MAX_ATTEMPTS,
                     exception);
-            if (attempts >= MAX_ATTEMPTS) {
-                fail(
+            if (this.attempts >= MAX_ATTEMPTS) {
+                this.fail(
                         level,
-                        "piece %d (%s) threw %s".formatted(cursor, templateName(piece), exception));
+                        "piece %d (%s) threw %s"
+                                .formatted(this.cursor, templateName(piece), exception));
                 return StepResult.FAILED;
             }
             return StepResult.WAITING;
         }
         if (!placed) {
-            fail(
+            this.fail(
                     level,
                     "piece %d (%s) could not be placed: its template is missing or empty"
-                            .formatted(cursor, templateName(piece)));
+                            .formatted(this.cursor, templateName(piece)));
             return StepResult.FAILED;
         }
 
-        attempts = 0;
-        DungeonLockManager.applyPlanForPiece(level, lockPlan, box);
+        this.attempts = 0;
+        DungeonLockManager.applyPlanForPiece(level, this.lockPlan, box);
         // A container the lock plan protects (loot, key, scroll or encounter chest) is part of the
         // dungeon even where a free-standing workstation would be a decoration.
         for (BlockPos pos : functional) {
             if (DungeonLockManager.isProtectedContainer(level, pos)) {
-                blockRecords.protect(pos);
+                this.blockRecords.protect(pos);
             }
         }
         for (LevelChunk chunk : chunks) {
-            long packed = chunk.getPos().pack();
-            DungeonChunkLedger.markPlaced(chunk, id, cursor);
-            currentPieceDone.add(packed);
+            final long packed = chunk.getPos().pack();
+            DungeonChunkLedger.markPlaced(chunk, this.id, this.cursor);
+            this.currentPieceDone.add(packed);
             // Presence counts from the job's last write into the chunk.
-            presenceBaselines.put(packed, chunk.getInhabitedTime());
+            this.presenceBaselines.put(packed, chunk.getInhabitedTime());
         }
         if (single == null) {
             // The whole piece is placed.
-            advance(level);
+            this.advance(level);
         }
         return StepResult.PLACED;
     }
 
-    private List<List<BlockPos>> closures(ServerLevel level) {
-        if (closures == null) {
-            closures = DungeonDoorways.closures(pieces, level.getStructureTemplateManager());
+    private List<List<BlockPos>> closures(final ServerLevel level) {
+        if (this.closures == null) {
+            this.closures =
+                    DungeonDoorways.closures(this.pieces, level.getStructureTemplateManager());
         }
-        return closures;
+        return this.closures;
     }
 
-    private void advance(ServerLevel level) {
-        cursor++;
-        currentPieceDone.clear();
+    private void advance(final ServerLevel level) {
+        this.cursor++;
+        this.currentPieceDone.clear();
         StagedDungeonGenerationManager.progressed(level, this);
-        if (cursor >= pieces.size()) {
-            complete(level);
+        if (this.cursor >= this.pieces.size()) {
+            this.complete(level);
         }
     }
 
@@ -566,75 +577,75 @@ final class StagedDungeonJob {
      * chunk entered the window is left alone. The baseline is taken when the chunk is first seen
      * loaded inside the window, which in normal operation is shortly before the job writes into it.
      */
-    private boolean playersChanged(LevelChunk chunk, long packed) {
-        long baseline = presenceBaselines.getOrDefault(packed, Long.MIN_VALUE);
+    private boolean playersChanged(final LevelChunk chunk, final long packed) {
+        final long baseline = this.presenceBaselines.getOrDefault(packed, Long.MIN_VALUE);
         if (baseline == Long.MIN_VALUE) {
-            presenceBaselines.put(packed, chunk.getInhabitedTime());
+            this.presenceBaselines.put(packed, chunk.getInhabitedTime());
             return false;
         }
         return chunk.getInhabitedTime() - baseline > PLAYER_PRESENCE_LIMIT_TICKS;
     }
 
-    private void recordPendingBaselines(ServerLevel level) {
-        if (unbaselinedChunks.isEmpty()) {
+    private void recordPendingBaselines(final ServerLevel level) {
+        if (this.unbaselinedChunks.isEmpty()) {
             return;
         }
-        LongIterator iterator = unbaselinedChunks.iterator();
+        final LongIterator iterator = this.unbaselinedChunks.iterator();
         while (iterator.hasNext()) {
-            long packed = iterator.nextLong();
-            LevelChunk chunk =
+            final long packed = iterator.nextLong();
+            final LevelChunk chunk =
                     level.getChunkSource()
                             .getChunkNow(ChunkPos.getX(packed), ChunkPos.getZ(packed));
             if (chunk != null) {
-                presenceBaselines.putIfAbsent(packed, chunk.getInhabitedTime());
+                this.presenceBaselines.putIfAbsent(packed, chunk.getInhabitedTime());
                 iterator.remove();
             }
         }
     }
 
-    private void skipPart(long packed) {
-        currentPieceDone.add(packed);
-        skippedParts++;
+    private void skipPart(final long packed) {
+        this.currentPieceDone.add(packed);
+        this.skippedParts++;
         ProceduralDungeon.LOGGER.warn(
                 "Staged dungeon job {} left piece {} alone in chunk {}: players were there while it"
                         + " waited.",
-                id,
-                cursor,
+                this.id,
+                this.cursor,
                 ChunkPos.unpack(packed));
     }
 
-    private void complete(ServerLevel level) {
-        state = JobState.COMPLETE;
-        releaseTickets(level);
+    private void complete(final ServerLevel level) {
+        this.state = JobState.COMPLETE;
+        this.releaseTickets(level);
         StagedDungeonGenerationManager.finished(level, this);
     }
 
-    void fail(ServerLevel level, String reason) {
-        state = JobState.FAILED;
-        failure = reason;
-        releaseTickets(level);
-        ProceduralDungeon.LOGGER.error("Staged dungeon job {} failed: {}", id, reason);
+    void fail(final ServerLevel level, final String reason) {
+        this.state = JobState.FAILED;
+        this.failure = reason;
+        this.releaseTickets(level);
+        ProceduralDungeon.LOGGER.error("Staged dungeon job {} failed: {}", this.id, reason);
         StagedDungeonGenerationManager.finished(level, this);
     }
 
-    void cancel(ServerLevel level) {
-        if (state != JobState.RUNNING) {
+    void cancel(final ServerLevel level) {
+        if (this.state != JobState.RUNNING) {
             return;
         }
-        state = JobState.CANCELLED;
-        releaseTickets(level);
+        this.state = JobState.CANCELLED;
+        this.releaseTickets(level);
         StagedDungeonGenerationManager.finished(level, this);
     }
 
     /** Runs a failed job again from its cursor. */
     boolean retry() {
-        if (state != JobState.FAILED) {
+        if (this.state != JobState.FAILED) {
             return false;
         }
-        state = JobState.RUNNING;
-        failure = null;
-        attempts = 0;
-        windowCursor = -1;
+        this.state = JobState.RUNNING;
+        this.failure = null;
+        this.attempts = 0;
+        this.windowCursor = -1;
         return true;
     }
 
@@ -642,70 +653,70 @@ final class StagedDungeonJob {
      * Holds the chunks of the current piece and of following pieces up to {@link #WINDOW_CHUNKS};
      * releases the rest.
      */
-    private void updateWindow(ServerLevel level) {
-        if (windowCursor == cursor) {
+    private void updateWindow(final ServerLevel level) {
+        if (this.windowCursor == this.cursor) {
             return;
         }
-        windowCursor = cursor;
-        LongLinkedOpenHashSet wanted = new LongLinkedOpenHashSet();
-        for (int index = cursor; index < pieces.size(); index++) {
-            if (index > cursor
-                    && (wanted.size() >= WINDOW_CHUNKS || index - cursor >= WINDOW_PIECES)) {
+        this.windowCursor = this.cursor;
+        final LongLinkedOpenHashSet wanted = new LongLinkedOpenHashSet();
+        for (int index = this.cursor; index < this.pieces.size(); index++) {
+            if (index > this.cursor
+                    && (wanted.size() >= WINDOW_CHUNKS || index - this.cursor >= WINDOW_PIECES)) {
                 break;
             }
-            addChunks(wanted, pieces.get(index).boundingBox());
+            addChunks(wanted, this.pieces.get(index).boundingBox());
         }
 
-        LongArrayList released = new LongArrayList();
-        LongIterator held = heldChunks.iterator();
+        final LongArrayList released = new LongArrayList();
+        final LongIterator held = this.heldChunks.iterator();
         while (held.hasNext()) {
-            long chunk = held.nextLong();
+            final long chunk = held.nextLong();
             if (!wanted.contains(chunk)) {
                 released.add(chunk);
             }
         }
         for (int i = 0; i < released.size(); i++) {
-            long chunk = released.getLong(i);
-            heldChunks.remove(chunk);
-            unbaselinedChunks.remove(chunk);
+            final long chunk = released.getLong(i);
+            this.heldChunks.remove(chunk);
+            this.unbaselinedChunks.remove(chunk);
             DungeonChunkTickets.release(level, chunk);
         }
-        LongIterator iterator = wanted.iterator();
+        final LongIterator iterator = wanted.iterator();
         while (iterator.hasNext()) {
-            long chunk = iterator.nextLong();
-            if (heldChunks.add(chunk)) {
+            final long chunk = iterator.nextLong();
+            if (this.heldChunks.add(chunk)) {
                 DungeonChunkTickets.acquire(level, chunk);
-                if (!presenceBaselines.containsKey(chunk)) {
-                    unbaselinedChunks.add(chunk);
+                if (!this.presenceBaselines.containsKey(chunk)) {
+                    this.unbaselinedChunks.add(chunk);
                 }
             }
         }
     }
 
-    void releaseTickets(ServerLevel level) {
-        LongIterator iterator = heldChunks.iterator();
+    void releaseTickets(final ServerLevel level) {
+        final LongIterator iterator = this.heldChunks.iterator();
         while (iterator.hasNext()) {
             DungeonChunkTickets.release(level, iterator.nextLong());
         }
-        heldChunks.clear();
-        unbaselinedChunks.clear();
-        windowCursor = -1;
+        this.heldChunks.clear();
+        this.unbaselinedChunks.clear();
+        this.windowCursor = -1;
     }
 
     LongSet heldChunks() {
-        return heldChunks;
+        return this.heldChunks;
     }
 
     /** Every chunk this job's pieces touch. */
     LongSet footprint() {
-        LongSet chunks = new LongOpenHashSet();
-        for (StagedDungeonPieceSpec piece : pieces) {
+        final LongSet chunks = new LongOpenHashSet();
+        for (StagedDungeonPieceSpec piece : this.pieces) {
             addChunks(chunks, piece.boundingBox());
         }
         return chunks;
     }
 
-    private static void addChunks(LongSet chunks, BoundingBox box) {
+    private static void addChunks(final LongSet chunks, final BoundingBox box) {
         for (int chunkX = SectionPos.blockToSectionCoord(box.minX());
                 chunkX <= SectionPos.blockToSectionCoord(box.maxX());
                 chunkX++) {
@@ -717,9 +728,9 @@ final class StagedDungeonJob {
         }
     }
 
-    private static BoundingBox clip(BoundingBox box, int chunkX, int chunkZ) {
-        int minX = SectionPos.sectionToBlockCoord(chunkX);
-        int minZ = SectionPos.sectionToBlockCoord(chunkZ);
+    private static BoundingBox clip(final BoundingBox box, final int chunkX, final int chunkZ) {
+        final int minX = SectionPos.sectionToBlockCoord(chunkX);
+        final int minZ = SectionPos.sectionToBlockCoord(chunkZ);
         return new BoundingBox(
                 Math.max(box.minX(), minX),
                 box.minY(),
@@ -729,12 +740,12 @@ final class StagedDungeonJob {
                 Math.min(box.maxZ(), minZ + 15));
     }
 
-    private static boolean isPuzzle(StagedDungeonPieceSpec piece) {
+    private static boolean isPuzzle(final StagedDungeonPieceSpec piece) {
         return piece.element() instanceof VariantSinglePoolElement variant
                 && DungeonPuzzleRooms.isPuzzle(variant.templateLocation());
     }
 
-    static String templateName(StagedDungeonPieceSpec piece) {
+    static String templateName(final StagedDungeonPieceSpec piece) {
         return piece.element() instanceof VariantSinglePoolElement variant
                 ? variant.templateLocation().toString()
                 : piece.element().toString();

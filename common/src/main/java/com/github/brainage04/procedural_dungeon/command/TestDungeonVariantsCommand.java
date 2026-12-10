@@ -13,9 +13,10 @@ import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 
 public class TestDungeonVariantsCommand {
-    public static int execute(CommandSourceStack source, int count, int spacing, long seed)
+    public static int execute(
+            final CommandSourceStack source, final int count, final int spacing, final long seed)
             throws CommandSyntaxException {
-        DungeonVariantSmokeTester.Result result =
+        final DungeonVariantSmokeTester.Result result =
                 DungeonVariantSmokeTester.placeRandomVariants(
                         source.withSuppressedOutput(), count, spacing, seed);
 
@@ -29,7 +30,7 @@ public class TestDungeonVariantsCommand {
         return result.attempted();
     }
 
-    public static void initialize(CommandDispatcher<CommandSourceStack> dispatcher) {
+    public static void initialize(final CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
                 literal("testdungeonvariants")
                         .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))

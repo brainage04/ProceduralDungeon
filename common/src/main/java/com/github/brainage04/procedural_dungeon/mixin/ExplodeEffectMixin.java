@@ -20,13 +20,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class ExplodeEffectMixin {
     @Inject(method = "apply", at = @At("HEAD"))
     private void proceduralDungeon$markOwner(
-            ServerLevel level,
-            int enchantmentLevel,
-            EnchantedItemInUse item,
-            Entity entity,
-            Vec3 position,
-            CallbackInfo ci) {
-        boolean sparesAllies =
+            final ServerLevel level,
+            final int enchantmentLevel,
+            final EnchantedItemInUse item,
+            final Entity entity,
+            final Vec3 position,
+            final CallbackInfo ci) {
+        final boolean sparesAllies =
                 ((ExplodeEffect) (Object) this)
                         .damageType()
                         .map(type -> type.is(DungeonDamageTypes.SPARES_ALLIES))
@@ -38,12 +38,12 @@ public class ExplodeEffectMixin {
 
     @Inject(method = "apply", at = @At("RETURN"))
     private void proceduralDungeon$clearOwner(
-            ServerLevel level,
-            int enchantmentLevel,
-            EnchantedItemInUse item,
-            Entity entity,
-            Vec3 position,
-            CallbackInfo ci) {
+            final ServerLevel level,
+            final int enchantmentLevel,
+            final EnchantedItemInUse item,
+            final Entity entity,
+            final Vec3 position,
+            final CallbackInfo ci) {
         DungeonAllies.endBlast();
     }
 }

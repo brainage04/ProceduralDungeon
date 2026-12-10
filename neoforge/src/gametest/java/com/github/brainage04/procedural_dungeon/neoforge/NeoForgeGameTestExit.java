@@ -15,7 +15,7 @@ public final class NeoForgeGameTestExit {
     private NeoForgeGameTestExit() {}
 
     @SubscribeEvent
-    public static void serverStopping(ServerStoppingEvent event) {
+    public static void serverStopping(final ServerStoppingEvent event) {
         GameTestExit.haltIfTestsDone(event.getServer());
     }
 }

@@ -34,8 +34,8 @@ public final class DungeonMobTiers {
      * The weight a veteran gains past the built tiers: 3 at tiers 6-8, then one more every two
      * tiers, with no top.
      */
-    public static int veteranWeight(int tier) {
-        int deep = tier - ProceduralDungeonApi.MAX_BUILT_TIER;
+    public static int veteranWeight(final int tier) {
+        final int deep = tier - ProceduralDungeonApi.MAX_BUILT_TIER;
         return deep <= 0 ? VETERAN_WEIGHT : VETERAN_WEIGHT + 1 + Math.max(0, deep - 2) / 2;
     }
 
@@ -43,8 +43,8 @@ public final class DungeonMobTiers {
      * The weight a heavyweight gains past the built tiers: 2 at tiers 6-7, 3 at 8-9, and one more
      * every two tiers, with no top.
      */
-    public static int heavyweightWeight(int tier) {
-        int deep = tier - ProceduralDungeonApi.MAX_BUILT_TIER;
+    public static int heavyweightWeight(final int tier) {
+        final int deep = tier - ProceduralDungeonApi.MAX_BUILT_TIER;
         return deep <= 0 ? HEAVYWEIGHT_WEIGHT : HEAVYWEIGHT_WEIGHT + (deep + 1) / 2;
     }
 
@@ -108,8 +108,10 @@ public final class DungeonMobTiers {
      * #HEAVYWEIGHT_TIER} and each of its tier mobs from that mob's own tier. Past the built tiers
      * the veteran and the heavyweight weigh more, so deep floors roll them more often.
      */
-    public static List<DungeonTheme.WeightedEntitySpec> pool(DungeonTheme theme, int tier) {
-        List<DungeonTheme.WeightedEntitySpec> pool = new ArrayList<>(theme.profile.spawnerMobs());
+    public static List<DungeonTheme.WeightedEntitySpec> pool(
+            final DungeonTheme theme, final int tier) {
+        final List<DungeonTheme.WeightedEntitySpec> pool =
+                new ArrayList<>(theme.profile.spawnerMobs());
         if (tier >= VETERAN_TIER) {
             add(pool, VETERANS.get(theme), veteranWeight(tier));
         }
@@ -125,16 +127,17 @@ public final class DungeonMobTiers {
     }
 
     /** The theme's veteran, or null for a theme without one. */
-    public static String veteran(DungeonTheme theme) {
+    public static String veteran(final DungeonTheme theme) {
         return VETERANS.get(theme);
     }
 
     /** The theme's heavyweight, or null for a theme without one. */
-    public static String heavyweight(DungeonTheme theme) {
+    public static String heavyweight(final DungeonTheme theme) {
         return HEAVYWEIGHTS.get(theme);
     }
 
-    private static void add(List<DungeonTheme.WeightedEntitySpec> pool, String mob, int weight) {
+    private static void add(
+            final List<DungeonTheme.WeightedEntitySpec> pool, final String mob, final int weight) {
         if (mob == null) {
             return;
         }
@@ -142,9 +145,10 @@ public final class DungeonMobTiers {
     }
 
     private static void addEntity(
-            List<DungeonTheme.WeightedEntitySpec> pool, DungeonTheme.WeightedEntitySpec mob) {
+            final List<DungeonTheme.WeightedEntitySpec> pool,
+            final DungeonTheme.WeightedEntitySpec mob) {
         for (int index = 0; index < pool.size(); index++) {
-            DungeonTheme.WeightedEntitySpec spec = pool.get(index);
+            final DungeonTheme.WeightedEntitySpec spec = pool.get(index);
             if (spec.sameMob(mob)) {
                 pool.set(index, spec.withWeight(spec.weight() + mob.weight()));
                 return;
@@ -153,11 +157,11 @@ public final class DungeonMobTiers {
         pool.add(mob);
     }
 
-    private static void veteran(DungeonTheme theme, String mob) {
+    private static void veteran(final DungeonTheme theme, final String mob) {
         VETERANS.put(theme, mob);
     }
 
-    private static void heavyweight(DungeonTheme theme, String mob) {
+    private static void heavyweight(final DungeonTheme theme, final String mob) {
         HEAVYWEIGHTS.put(theme, mob);
     }
 }

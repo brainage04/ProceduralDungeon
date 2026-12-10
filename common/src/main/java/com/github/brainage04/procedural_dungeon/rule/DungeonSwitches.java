@@ -26,39 +26,40 @@ public final class DungeonSwitches {
 
     private DungeonSwitches() {}
 
-    public static void setNaturalGeneration(Predicate<ResourceKey<Level>> enabled) {
+    public static void setNaturalGeneration(final Predicate<ResourceKey<Level>> enabled) {
         naturalGeneration = Objects.requireNonNull(enabled);
     }
 
-    public static void setGlobalMechanics(Predicate<ServerLevel> enabled) {
+    public static void setGlobalMechanics(final Predicate<ServerLevel> enabled) {
         globalMechanics = Objects.requireNonNull(enabled);
     }
 
     public static void setEliteLoot(
-            BiFunction<ServerLevel, ResourceKey<LootTable>, ResourceKey<LootTable>> redirect) {
+            final BiFunction<ServerLevel, ResourceKey<LootTable>, ResourceKey<LootTable>>
+                    redirect) {
         eliteLoot = Objects.requireNonNull(redirect);
     }
 
     /** The loot table an elite killed in {@code level} rolls, given the one it would roll. */
     public static ResourceKey<LootTable> eliteLoot(
-            ServerLevel level, ResourceKey<LootTable> table) {
+            final ServerLevel level, final ResourceKey<LootTable> table) {
         return Objects.requireNonNull(eliteLoot.apply(level, table));
     }
 
     /** Called before the server creates its levels, so worldgen can read the game rules. */
-    public static void serverStarting(MinecraftServer starting) {
+    public static void serverStarting(final MinecraftServer starting) {
         server = starting;
     }
 
-    public static void serverStopped(MinecraftServer stopped) {
+    public static void serverStopped(final MinecraftServer stopped) {
         if (server == stopped) {
             server = null;
         }
     }
 
     /** Whether new chunks of {@code dimension} may start a natural dungeon, or locate one. */
-    public static boolean naturalGeneration(ResourceKey<Level> dimension) {
-        MinecraftServer current = server;
+    public static boolean naturalGeneration(final ResourceKey<Level> dimension) {
+        final MinecraftServer current = server;
         if (current != null && !current.getGameRules().get(DungeonGameRules.NATURAL_GENERATION)) {
             return false;
         }
@@ -70,12 +71,12 @@ public final class DungeonSwitches {
      * and relic essence, Soulbound) apply in {@code level}. A client-side level, which only
      * predicts the server's menus, always answers true.
      */
-    public static boolean globalMechanics(@Nullable Level level) {
+    public static boolean globalMechanics(@Nullable final Level level) {
         return !(level instanceof ServerLevel serverLevel) || globalMechanics.test(serverLevel);
     }
 
     /** Grindstone salvage needs its game rule as well as the global-mechanics scope. */
-    public static boolean grindstoneSalvage(@Nullable Level level) {
+    public static boolean grindstoneSalvage(@Nullable final Level level) {
         if (!(level instanceof ServerLevel serverLevel)) {
             return true;
         }

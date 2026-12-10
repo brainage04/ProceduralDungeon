@@ -35,15 +35,15 @@ final class LockSounds {
      * Knocks at {@code pos} for {@code player}, unless they heard a refusal within the last half
      * second.
      */
-    static void denied(Player player, BlockPos pos) {
+    static void denied(final Player player, final BlockPos pos) {
         if (!(player instanceof ServerPlayer listener)) {
             return;
         }
-        long now = listener.level().getGameTime();
+        final long now = listener.level().getGameTime();
         LAST_DENIAL
                 .values()
                 .removeIf(last -> now - last >= DungeonLockManager.REFUSAL_SOUND_INTERVAL_TICKS);
-        Long last = LAST_DENIAL.put(listener.getUUID(), now);
+        final Long last = LAST_DENIAL.put(listener.getUUID(), now);
         if (last != null && now - last < DungeonLockManager.REFUSAL_SOUND_INTERVAL_TICKS) {
             return;
         }
@@ -51,7 +51,7 @@ final class LockSounds {
     }
 
     /** The clunk of a key turning, at {@code pos}, for {@code player}. */
-    static void unlocked(Player player, BlockPos pos) {
+    static void unlocked(final Player player, final BlockPos pos) {
         if (player instanceof ServerPlayer listener) {
             play(listener, pos, SoundEvents.VAULT_OPEN_SHUTTER, 1.0F, 1.0F);
         }
@@ -59,7 +59,11 @@ final class LockSounds {
 
     /** Plays {@code sound} at {@code pos} to {@code player} only: nobody else hears the lock. */
     private static void play(
-            ServerPlayer player, BlockPos pos, SoundEvent sound, float volume, float pitch) {
+            final ServerPlayer player,
+            final BlockPos pos,
+            final SoundEvent sound,
+            final float volume,
+            final float pitch) {
         player.connection.send(
                 new ClientboundSoundPacket(
                         BuiltInRegistries.SOUND_EVENT.wrapAsHolder(sound),

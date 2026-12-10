@@ -16,7 +16,7 @@ public class ServerPlayerMixin {
      */
     @Inject(method = "restoreFrom", at = @At("TAIL"))
     private void proceduralDungeon$restoreSoulbound(
-            ServerPlayer oldPlayer, boolean restoreAll, CallbackInfo ci) {
+            final ServerPlayer oldPlayer, final boolean restoreAll, final CallbackInfo ci) {
         if (!restoreAll && DungeonSwitches.globalMechanics(oldPlayer.level())) {
             DungeonSoulbound.transfer(
                     oldPlayer.getInventory(), ((ServerPlayer) (Object) this).getInventory());

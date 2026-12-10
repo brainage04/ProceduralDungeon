@@ -26,8 +26,8 @@ public abstract class MeleeAttackGoalMixin {
                             value = "FIELD",
                             target =
                                     "Lnet/minecraft/world/entity/ai/goal/MeleeAttackGoal;speedModifier:D"))
-    private double proceduralDungeon$chase(double speedModifier) {
-        return DungeonMobEffects.chaseModifier(mob, speedModifier);
+    private double proceduralDungeon$chase(final double speedModifier) {
+        return DungeonMobEffects.chaseModifier(this.mob, speedModifier);
     }
 
     @ModifyExpressionValue(
@@ -37,12 +37,12 @@ public abstract class MeleeAttackGoalMixin {
                             value = "INVOKE",
                             target =
                                     "Lnet/minecraft/world/entity/ai/goal/MeleeAttackGoal;adjustedTickDelay(I)I"))
-    private int proceduralDungeon$swingSooner(int ticks) {
-        return DungeonMobEffects.attackInterval(mob, ticks);
+    private int proceduralDungeon$swingSooner(final int ticks) {
+        return DungeonMobEffects.attackInterval(this.mob, ticks);
     }
 
     @ModifyReturnValue(method = "getAttackInterval", at = @At("RETURN"))
-    private int proceduralDungeon$attackInterval(int ticks) {
-        return DungeonMobEffects.attackInterval(mob, ticks);
+    private int proceduralDungeon$attackInterval(final int ticks) {
+        return DungeonMobEffects.attackInterval(this.mob, ticks);
     }
 }

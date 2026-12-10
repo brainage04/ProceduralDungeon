@@ -11,7 +11,7 @@ fabricApi {
 // a 7.8 GiB CI runner, 1.9 GiB, on which the GameTest server ran out of heap. Each run writes its per-test JUnit
 // report to build/gametest-reports/. A JVM that runs out of heap exits at once with a non-zero code: otherwise the
 // server swallowed the OutOfMemoryErrors of its worker threads and kept collecting a full heap until the job was killed.
-List<String> gameTestJvmArgs(String run) {
+List<String> gameTestJvmArgs(final String run) {
 	[
 		"-Xmx${providers.gradleProperty('gametest_heap').get()}",
 		'-XX:+ExitOnOutOfMemoryError',

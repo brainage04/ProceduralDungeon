@@ -52,23 +52,23 @@ public final class LavaTrapGameTests {
      * No theme's trap pool, at any tier, offers the lava trap, and every trap pool still offers a
      * trap.
      */
-    public static void lavaTrapIsInNoTrapPool(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        List<String> offered = new ArrayList<>();
-        List<String> empty = new ArrayList<>();
+    public static void lavaTrapIsInNoTrapPool(final GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final List<String> offered = new ArrayList<>();
+        final List<String> empty = new ArrayList<>();
         for (DungeonTheme theme : DungeonTheme.values()) {
             for (DungeonTier tier : DungeonTier.values()) {
-                Identifier poolId =
+                final Identifier poolId =
                         ProceduralDungeon.of(
                                 RegistryKeyUtils.getKeyString(theme, tier) + "/hallway/trap");
-                StructureTemplatePool pool =
+                final StructureTemplatePool pool =
                         level.registryAccess()
                                 .lookupOrThrow(Registries.TEMPLATE_POOL)
                                 .get(poolId)
                                 .orElseThrow(
                                         () -> new AssertionError("Missing trap pool " + poolId))
                                 .value();
-                List<Pair<StructurePoolElement, Integer>> templates = pool.getTemplates();
+                final List<Pair<StructurePoolElement, Integer>> templates = pool.getTemplates();
                 if (templates.isEmpty()) {
                     empty.add(poolId.toString());
                 }
@@ -92,13 +92,13 @@ public final class LavaTrapGameTests {
      * came after the removal, so no saved dungeon of it holds the trap, and lava beside its water
      * turns to obsidian ({@code LiquidBlock.shouldSpreadLiquid}, LiquidBlock.java:196 in 26.3).
      */
-    public static void lavaTrapTakesTheThemeAndKeepsItsLava(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
+    public static void lavaTrapTakesTheThemeAndKeepsItsLava(final GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
         for (DungeonTheme theme : DungeonTheme.values()) {
             if (theme.flooded) {
                 continue;
             }
-            Placed trapPlaced = placeTrap(level, savedLavaTrap(helper, theme));
+            final Placed trapPlaced = placeTrap(level, savedLavaTrap(helper, theme));
             checkPlacedTrap(helper, level, theme, trapPlaced);
         }
         helper.succeed();
@@ -106,8 +106,8 @@ public final class LavaTrapGameTests {
 
     /** The lava trap element a tier 1 dungeon of {@code theme} saved before the removal. */
     private static VariantSinglePoolElement savedLavaTrap(
-            GameTestHelper helper, DungeonTheme theme) {
-        JsonObject json = new JsonObject();
+            final GameTestHelper helper, final DungeonTheme theme) {
+        final JsonObject json = new JsonObject();
         json.addProperty("branch_limit", 1);
         json.addProperty("element_type", "procedural_dungeon:variant_single_pool_element");
         json.addProperty("location", LAVA_TRAP.toString());
@@ -122,7 +122,7 @@ public final class LavaTrapGameTests {
                 "variant",
                 ProceduralDungeon.of(RegistryKeyUtils.getKeyString(theme, DungeonTier.TIER_1))
                         .toString());
-        StructurePoolElement element =
+        final StructurePoolElement element =
                 StructurePoolElement.CODEC
                         .parse(
                                 helper.getLevel()
@@ -142,13 +142,13 @@ public final class LavaTrapGameTests {
     }
 
     /** Fills ground under the trap and pastes it, returning its placed box and slab cells. */
-    private static Placed placeTrap(ServerLevel level, VariantSinglePoolElement trap) {
-        int region = REGIONS.getAndIncrement();
-        BlockPos origin =
+    private static Placed placeTrap(final ServerLevel level, final VariantSinglePoolElement trap) {
+        final int region = REGIONS.getAndIncrement();
+        final BlockPos origin =
                 new BlockPos(-49152 + (region % 8) * 4096, 60, -49152 + (region / 8) * 4096);
-        BoundingBox box =
+        final BoundingBox box =
                 trap.getBoundingBox(level.getStructureTemplateManager(), origin, Rotation.NONE);
-        List<BlockPos> stoneCells = new ArrayList<>();
+        final List<BlockPos> stoneCells = new ArrayList<>();
         for (StructureTemplate.StructureBlockInfo stone :
                 level.getStructureTemplateManager()
                         .getOrCreate(LAVA_TRAP)
@@ -176,19 +176,22 @@ public final class LavaTrapGameTests {
     }
 
     private static void checkPlacedTrap(
-            GameTestHelper helper, ServerLevel level, DungeonTheme theme, Placed placed) {
-        String label = theme.getSerializedName();
-        BoundingBox box = placed.box();
-        List<String> notThemed = new ArrayList<>();
-        List<String> notWalkable = new ArrayList<>();
+            final GameTestHelper helper,
+            final ServerLevel level,
+            final DungeonTheme theme,
+            final Placed placed) {
+        final String label = theme.getSerializedName();
+        final BoundingBox box = placed.box();
+        final List<String> notThemed = new ArrayList<>();
+        final List<String> notWalkable = new ArrayList<>();
         int smoothStone = 0;
         int lava = 0;
-        Identifier fallback = Identifier.parse(theme.shapeReplacements.fallback());
-        Block groundBlock = BuiltInRegistries.BLOCK.getValue(fallback);
+        final Identifier fallback = Identifier.parse(theme.shapeReplacements.fallback());
+        final Block groundBlock = BuiltInRegistries.BLOCK.getValue(fallback);
         for (BlockPos pos :
                 BlockPos.betweenClosed(
                         box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
-            BlockState state = level.getBlockState(pos);
+            final BlockState state = level.getBlockState(pos);
             if (state.is(Blocks.SMOOTH_STONE)) {
                 smoothStone++;
             }
@@ -201,7 +204,7 @@ public final class LavaTrapGameTests {
             }
         }
         for (BlockPos pos : placed.stoneCells()) {
-            BlockState state = level.getBlockState(pos);
+            final BlockState state = level.getBlockState(pos);
             if (groundBlock == null || !state.is(groundBlock)) {
                 notThemed.add(
                         "%s=%s"
@@ -219,7 +222,7 @@ public final class LavaTrapGameTests {
                                 .toShortString());
             }
         }
-        TreeMap<String, Integer> counts = new TreeMap<>();
+        final TreeMap<String, Integer> counts = new TreeMap<>();
         for (BlockPos pos :
                 BlockPos.betweenClosed(
                         box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {

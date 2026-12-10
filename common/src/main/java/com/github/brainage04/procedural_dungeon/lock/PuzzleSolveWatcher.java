@@ -32,7 +32,7 @@ final class PuzzleSolveWatcher {
     private PuzzleSolveWatcher() {}
 
     /** Checks every locked puzzle chest of every level for a solve that has just happened. */
-    static void tick(MinecraftServer server) {
+    static void tick(final MinecraftServer server) {
         for (ServerLevel level : server.getAllLevels()) {
             watchLevel(level);
         }
@@ -43,26 +43,29 @@ final class PuzzleSolveWatcher {
         WATCHES.clear();
     }
 
-    private static void watchLevel(ServerLevel level) {
-        DungeonLockSaveData data = DungeonLockManager.existingData(level);
+    private static void watchLevel(final ServerLevel level) {
+        final DungeonLockSaveData data = DungeonLockManager.existingData(level);
         if (data == null || !data.hasPuzzleChests()) {
             WATCHES.remove(level);
             return;
         }
-        Long2ObjectMap<Watch> watches =
+        final Long2ObjectMap<Watch> watches =
                 WATCHES.computeIfAbsent(level, ignored -> new Long2ObjectOpenHashMap<>());
         data.forEachPuzzleChest(pos -> watch(level, data, watches, pos));
         watches.keySet().removeIf(pos -> !data.isPuzzleLocked(pos));
     }
 
     private static void watch(
-            ServerLevel level, DungeonLockSaveData data, Long2ObjectMap<Watch> watches, long pos) {
-        BlockPos chest = BlockPos.of(pos);
+            final ServerLevel level,
+            final DungeonLockSaveData data,
+            final Long2ObjectMap<Watch> watches,
+            final long pos) {
+        final BlockPos chest = BlockPos.of(pos);
         if (!level.isLoaded(chest)) {
             return;
         }
-        boolean solved = DungeonPuzzleRooms.isSolvedIfLoaded(level, chest);
-        Watch watch = watches.get(pos);
+        final boolean solved = DungeonPuzzleRooms.isSolvedIfLoaded(level, chest);
+        final Watch watch = watches.get(pos);
         if (watch == null) {
             // A chest already solved when it is first seen was solved before anyone was watching.
             watches.put(pos, new Watch(solved, solved));
@@ -86,7 +89,7 @@ final class PuzzleSolveWatcher {
         /** Whether that solve has already been answered with its fanfare. */
         private boolean announced;
 
-        private Watch(boolean solved, boolean announced) {
+        private Watch(final boolean solved, final boolean announced) {
             this.solved = solved;
             this.announced = announced;
         }

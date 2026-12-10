@@ -43,7 +43,7 @@ class CobwebAirRuleTest {
                 .normalize();
     }
 
-    private static JsonObject read(Path file) throws IOException {
+    private static JsonObject read(final Path file) throws IOException {
         try (Reader reader = Files.newBufferedReader(file)) {
             return JsonParser.parseReader(reader).getAsJsonObject();
         }
@@ -51,14 +51,14 @@ class CobwebAirRuleTest {
 
     @Test
     void everyThemeSharesOneAirRuleOfHalfAPercentCobwebs() throws IOException {
-        JsonElement air = read(root().resolve(THEMES)).getAsJsonObject("generic").get("air");
+        final JsonElement air = read(root().resolve(THEMES)).getAsJsonObject("generic").get("air");
         assertTrue(
                 air.isJsonArray(),
                 "generic.air must be one rule list for every dimension, not one per dimension: "
                         + air);
-        JsonArray rules = air.getAsJsonArray();
+        final JsonArray rules = air.getAsJsonArray();
         assertEquals(1, rules.size(), "generic.air must hold the cobweb rule alone: " + rules);
-        JsonObject rule = rules.get(0).getAsJsonObject();
+        final JsonObject rule = rules.get(0).getAsJsonObject();
         assertEquals(AIR, rule.get("input").getAsString());
         assertEquals(COBWEB, rule.get("output").getAsString());
         assertEquals(RATE, rule.get("probability").getAsDouble());
@@ -66,24 +66,25 @@ class CobwebAirRuleTest {
 
     @Test
     void everyShippedDungeonProcessorListHangsCobwebsInHalfAPercentOfAir() throws IOException {
-        Path lists = root().resolve(PROCESSOR_LISTS);
-        List<Path> files;
+        final Path lists = root().resolve(PROCESSOR_LISTS);
+        final List<Path> files;
         try (Stream<Path> walk = Files.walk(lists)) {
             files = walk.filter(path -> path.toString().endsWith(".json")).sorted().toList();
         }
         assertFalse(files.isEmpty(), "No dungeon processor lists under " + lists);
 
-        List<String> wrong = new ArrayList<>();
+        final List<String> wrong = new ArrayList<>();
         for (Path file : files) {
-            List<String> airRules = new ArrayList<>();
+            final List<String> airRules = new ArrayList<>();
             for (JsonElement processor : read(file).getAsJsonArray("processors")) {
-                JsonArray groups = processor.getAsJsonObject().getAsJsonArray("pre_rule_groups");
+                final JsonArray groups =
+                        processor.getAsJsonObject().getAsJsonArray("pre_rule_groups");
                 if (groups == null) {
                     continue;
                 }
                 for (JsonElement group : groups) {
                     for (JsonElement element : group.getAsJsonArray()) {
-                        JsonObject rule = element.getAsJsonObject();
+                        final JsonObject rule = element.getAsJsonObject();
                         if (rule.get("input").getAsString().equals(AIR)) {
                             airRules.add(
                                     rule.get("output").getAsString()
@@ -110,14 +111,14 @@ class CobwebAirRuleTest {
 
     @Test
     void everyDimensionWithAThemeHasItsProcessorLists() throws IOException {
-        Set<String> dimensions = new TreeSet<>();
+        final Set<String> dimensions = new TreeSet<>();
         for (JsonElement theme : read(root().resolve(THEMES)).getAsJsonArray("themes")) {
-            String dimension = theme.getAsJsonObject().get("dimension").getAsString();
+            final String dimension = theme.getAsJsonObject().get("dimension").getAsString();
             dimensions.add(dimension.substring(dimension.indexOf(':') + 1));
         }
         assertFalse(dimensions.isEmpty(), "themes.json names no dimension");
         for (String dimension : dimensions) {
-            Path folder = root().resolve(PROCESSOR_LISTS).resolve(dimension);
+            final Path folder = root().resolve(PROCESSOR_LISTS).resolve(dimension);
             assertTrue(
                     Files.isDirectory(folder),
                     "No processor lists for the " + dimension + " themes: " + folder);

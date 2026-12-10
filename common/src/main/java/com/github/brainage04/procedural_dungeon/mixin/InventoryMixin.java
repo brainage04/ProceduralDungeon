@@ -26,14 +26,14 @@ public class InventoryMixin {
     @Unique private Map<Integer, ItemStack> proceduralDungeon$soulbound = Map.of();
 
     @Inject(method = "dropAll", at = @At("HEAD"))
-    private void proceduralDungeon$holdBackSoulbound(CallbackInfo ci) {
+    private void proceduralDungeon$holdBackSoulbound(final CallbackInfo ci) {
         if (this.player.isDeadOrDying() && DungeonSwitches.globalMechanics(this.player.level())) {
             this.proceduralDungeon$soulbound = DungeonSoulbound.holdBack((Inventory) (Object) this);
         }
     }
 
     @Inject(method = "dropAll", at = @At("TAIL"))
-    private void proceduralDungeon$putBackSoulbound(CallbackInfo ci) {
+    private void proceduralDungeon$putBackSoulbound(final CallbackInfo ci) {
         DungeonSoulbound.putBack((Inventory) (Object) this, this.proceduralDungeon$soulbound);
         this.proceduralDungeon$soulbound = Map.of();
     }

@@ -18,11 +18,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class ReloadableServerRegistriesHolderMixin {
     @Inject(method = "getLootTable", at = @At("RETURN"), cancellable = true)
     private void proceduralDungeon$deepBossTable(
-            ResourceKey<LootTable> id, CallbackInfoReturnable<LootTable> cir) {
+            final ResourceKey<LootTable> id, final CallbackInfoReturnable<LootTable> cir) {
         if (cir.getReturnValue() != LootTable.EMPTY) {
             return;
         }
-        LootTable deep =
+        final LootTable deep =
                 DeepBossTables.table((ReloadableServerRegistries.Holder) (Object) this, id);
         if (deep != null) {
             cir.setReturnValue(deep);

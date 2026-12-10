@@ -33,12 +33,13 @@ public class BaseSpawnerMixin {
     @Shadow private SpawnData nextSpawnData;
 
     @Inject(method = "serverTick", at = @At("HEAD"), cancellable = true)
-    private void proceduralDungeon$areaCap(ServerLevel level, BlockPos pos, CallbackInfo ci) {
+    private void proceduralDungeon$areaCap(
+            final ServerLevel level, final BlockPos pos, final CallbackInfo ci) {
         // Leave the vanilla countdown alone: the cap is only worth a check when a spawn is due.
         if (this.spawnDelay > 0 || this.nextSpawnData == null) {
             return;
         }
-        int tier = DungeonSpawnerCaps.dungeonTier(this.nextSpawnData);
+        final int tier = DungeonSpawnerCaps.dungeonTier(this.nextSpawnData);
         if (tier <= 0) {
             return;
         }
@@ -58,7 +59,7 @@ public class BaseSpawnerMixin {
             method = "serverTick",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/nbt/CompoundTag;size()I"))
     private int proceduralDungeon$dungeonTagIsNoConfiguration(
-            CompoundTag entityTag, Operation<Integer> original) {
+            final CompoundTag entityTag, final Operation<Integer> original) {
         return DungeonSpawners.markerOnlyEntityTag(entityTag) ? 1 : original.call(entityTag);
     }
 }

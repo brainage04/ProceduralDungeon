@@ -65,15 +65,15 @@ public final class DeadEndGameTests {
      * passage reaches a destination; a trap sits on a corridor the layout keeps. A seed with no
      * layout for its target is skipped.
      */
-    public static void everyPassageLeadsToADestination(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
+    public static void everyPassageLeadsToADestination(final GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
         int plans = 0;
-        List<String> faults = new ArrayList<>();
+        final List<String> faults = new ArrayList<>();
         for (DungeonTheme theme : DungeonTheme.values()) {
             for (int tier = ProceduralDungeonApi.MIN_TIER;
                     tier <= ProceduralDungeonApi.MAX_BUILT_TIER;
                     tier++) {
-                int[][] requests = {
+                final int[][] requests = {
                     {8, 0},
                     {
                         ProceduralDungeonApi.MAX_DEPTH,
@@ -82,7 +82,7 @@ public final class DeadEndGameTests {
                 };
                 for (int[] request : requests) {
                     for (long seed = 0; seed < SEEDS; seed++) {
-                        Optional<DungeonPlan> plan =
+                        final Optional<DungeonPlan> plan =
                                 DungeonPlanner.planNow(
                                         level.getServer(),
                                         new DungeonRequest(
@@ -96,13 +96,13 @@ public final class DeadEndGameTests {
                             continue;
                         }
                         plans++;
-                        StagedDungeonLayout layout = ((CompiledPlan) plan.get()).layout();
-                        List<StagedDungeonPieceSpec> pieces = layout.pieces();
-                        List<Integer> parents = layout.parents();
-                        boolean[] leadsOn = new boolean[pieces.size()];
+                        final StagedDungeonLayout layout = ((CompiledPlan) plan.get()).layout();
+                        final List<StagedDungeonPieceSpec> pieces = layout.pieces();
+                        final List<Integer> parents = layout.parents();
+                        final boolean[] leadsOn = new boolean[pieces.size()];
                         for (int piece = 0; piece < pieces.size(); piece++) {
-                            int parent = parents.get(piece);
-                            DungeonPieceKind kind =
+                            final int parent = parents.get(piece);
+                            final DungeonPieceKind kind =
                                     DungeonPieceKind.of(pieces.get(piece).element());
                             if (parent >= 0 && kind != DungeonPieceKind.TRAP) {
                                 leadsOn[parent] = true;
@@ -121,7 +121,7 @@ public final class DeadEndGameTests {
                             }
                         }
                         for (int piece = 0; piece < pieces.size(); piece++) {
-                            DungeonPieceKind kind =
+                            final DungeonPieceKind kind =
                                     DungeonPieceKind.of(pieces.get(piece).element());
                             if ((kind == DungeonPieceKind.CORRIDOR
                                             || kind == DungeonPieceKind.STAIRS)
@@ -164,14 +164,14 @@ public final class DeadEndGameTests {
      * before the lock plan is made, so no chest, key source, door or guarded room can point at a
      * removed piece. A plan always has its boss key vault, so the check is not empty.
      */
-    public static void lockPlanPointsAtKeptPieces(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
+    public static void lockPlanPointsAtKeptPieces(final GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
         int plans = 0;
         for (int tier = ProceduralDungeonApi.MIN_TIER;
                 tier <= ProceduralDungeonApi.MAX_BUILT_TIER;
                 tier++) {
             for (long seed = 0; seed < SEEDS; seed++) {
-                Optional<DungeonPlan> plan =
+                final Optional<DungeonPlan> plan =
                         DungeonPlanner.planNow(
                                 level.getServer(),
                                 new DungeonRequest(
@@ -185,11 +185,11 @@ public final class DeadEndGameTests {
                     continue;
                 }
                 plans++;
-                StagedDungeonLayout layout = ((CompiledPlan) plan.get()).layout();
-                List<BoundingBox> kept =
+                final StagedDungeonLayout layout = ((CompiledPlan) plan.get()).layout();
+                final List<BoundingBox> kept =
                         layout.pieces().stream().map(StagedDungeonPieceSpec::boundingBox).toList();
-                String where = "tier %d seed %d".formatted(tier, seed);
-                DungeonLockPlan locks = layout.lockPlan();
+                final String where = "tier %d seed %d".formatted(tier, seed);
+                final DungeonLockPlan locks = layout.lockPlan();
                 helper.assertTrue(
                         !locks.keySources().isEmpty(),
                         where + " has no key source: the boss key vault must be kept");
@@ -224,16 +224,16 @@ public final class DeadEndGameTests {
      * where a rotted cell in the corner of a corridor's doorway would keep the stone and cut that
      * corner off the opening.
      */
-    public static void placedFloorsHaveNoBlindDoorwayOrStub(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        List<String> faults = new ArrayList<>();
+    public static void placedFloorsHaveNoBlindDoorwayOrStub(final GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final List<String> faults = new ArrayList<>();
         int passages = 0;
         for (DungeonTheme theme : DungeonTheme.values()) {
             for (DungeonTier tier :
                     new DungeonTier[] {
                         DungeonTier.TIER_3, DungeonTier.TIER_4, DungeonTier.TIER_5
                     }) {
-                StagedDungeonLayout layout = PlacedFloors.placeFloor(level, theme, tier);
+                final StagedDungeonLayout layout = PlacedFloors.placeFloor(level, theme, tier);
                 passages += checkPieces(level, theme, layout.pieces(), faults);
             }
         }
@@ -250,20 +250,20 @@ public final class DeadEndGameTests {
      * job must close the same doorways and stubs as a whole-floor placement, read back by {@link
      * #checkPieces}.
      */
-    public static void stagedBuildsHaveNoBlindDoorwayOrStub(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        String[] themes = {"nether_wastes", "deepslate", "frozen"};
-        DungeonHandle[] built = new DungeonHandle[themes.length];
-        List<List<StagedDungeonPieceSpec>> placed = new ArrayList<>();
+    public static void stagedBuildsHaveNoBlindDoorwayOrStub(final GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final String[] themes = {"nether_wastes", "deepslate", "frozen"};
+        final DungeonHandle[] built = new DungeonHandle[themes.length];
+        final List<List<StagedDungeonPieceSpec>> placed = new ArrayList<>();
         for (int i = 0; i < themes.length; i++) {
-            DungeonPlan plan =
+            final DungeonPlan plan =
                     DungeonPlanner.planNow(
                                     level.getServer(),
                                     new DungeonRequest(themes[i], 2, 12, 7L + i, false))
                             .orElseThrow();
-            BlockPos origin = new BlockPos(-20480 - i * 4096, 40, 20480);
-            BlockPos offset = origin.subtract(DungeonPlanner.CANONICAL_ORIGIN);
-            List<StagedDungeonPieceSpec> pieces = new ArrayList<>();
+            final BlockPos origin = new BlockPos(-20480 - i * 4096, 40, 20480);
+            final BlockPos offset = origin.subtract(DungeonPlanner.CANONICAL_ORIGIN);
+            final List<StagedDungeonPieceSpec> pieces = new ArrayList<>();
             for (StagedDungeonPieceSpec piece : ((CompiledPlan) plan).layout().pieces()) {
                 pieces.add(piece.moved(offset.getX(), offset.getY(), offset.getZ()));
             }
@@ -272,7 +272,7 @@ public final class DeadEndGameTests {
                     level,
                     plan.bounds().moved(origin.getX(), origin.getY(), origin.getZ()).inflatedBy(2));
             for (StagedDungeonPieceSpec piece : pieces) {
-                BoundingBox box = piece.boundingBox().inflatedBy(1);
+                final BoundingBox box = piece.boundingBox().inflatedBy(1);
                 for (BlockPos pos :
                         BlockPos.betweenClosed(
                                 box.minX(),
@@ -302,7 +302,7 @@ public final class DeadEndGameTests {
                         })
                 .thenExecute(
                         () -> {
-                            List<String> faults = new ArrayList<>();
+                            final List<String> faults = new ArrayList<>();
                             int passages = 0;
                             for (int i = 0; i < themes.length; i++) {
                                 passages +=
@@ -346,23 +346,23 @@ public final class DeadEndGameTests {
      * @return how many corridors and staircases were read
      */
     private static int checkPieces(
-            ServerLevel level,
-            DungeonTheme theme,
-            List<StagedDungeonPieceSpec> pieces,
-            List<String> faults) {
+            final ServerLevel level,
+            final DungeonTheme theme,
+            final List<StagedDungeonPieceSpec> pieces,
+            final List<String> faults) {
         int passages = 0;
         for (StagedDungeonPieceSpec piece : pieces) {
-            DungeonPieceKind kind = DungeonPieceKind.of(piece.element());
+            final DungeonPieceKind kind = DungeonPieceKind.of(piece.element());
             if (kind == DungeonPieceKind.TRAP) {
                 continue;
             }
-            String label =
+            final String label =
                     "%s %s at %s"
                             .formatted(theme.getSerializedName(), name(piece), piece.boundingBox());
-            BoundingBox box = piece.boundingBox();
+            final BoundingBox box = piece.boundingBox();
 
             // Step 1: every doorway on the box's sides opens into another piece.
-            Map<BlockPos, BlockPos> beyond = new HashMap<>();
+            final Map<BlockPos, BlockPos> beyond = new HashMap<>();
             for (Direction side : Direction.Plane.HORIZONTAL) {
                 for (BlockPos cell : sideCells(box, side)) {
                     if (open(level.getBlockState(cell), theme)) {
@@ -370,12 +370,12 @@ public final class DeadEndGameTests {
                     }
                 }
             }
-            List<BlockPos> exits = new ArrayList<>();
+            final List<BlockPos> exits = new ArrayList<>();
             int doorways = 0;
             for (List<BlockPos> doorway : groups(beyond.keySet())) {
                 boolean leadsOn = false;
                 for (BlockPos cell : doorway) {
-                    BlockState next = level.getBlockState(beyond.get(cell));
+                    final BlockState next = level.getBlockState(beyond.get(cell));
                     if (open(next, theme) || next.getBlock() instanceof DoorBlock) {
                         leadsOn = true;
                         break;
@@ -385,7 +385,7 @@ public final class DeadEndGameTests {
                     doorways++;
                     exits.addAll(doorway);
                 } else {
-                    BlockPos sample = doorway.getFirst();
+                    final BlockPos sample = doorway.getFirst();
                     faults.add(
                             label
                                     + " has a doorway onto "
@@ -408,7 +408,7 @@ public final class DeadEndGameTests {
             }
 
             // Step 3: no air past the outermost doorways along the corridor.
-            Direction.Axis axis =
+            final Direction.Axis axis =
                     box.getXSpan() > box.getZSpan() ? Direction.Axis.X : Direction.Axis.Z;
             int first = Integer.MAX_VALUE;
             int last = Integer.MIN_VALUE;
@@ -427,8 +427,8 @@ public final class DeadEndGameTests {
                             box.maxX(),
                             box.maxY(),
                             box.maxZ())) {
-                int along = cell.get(axis);
-                BlockState state = level.getBlockState(cell);
+                final int along = cell.get(axis);
+                final BlockState state = level.getBlockState(cell);
                 if ((along < first || along > last) && open(state, theme)) {
                     stub++;
                     stubFrom = Math.min(stubFrom, along);
@@ -453,11 +453,11 @@ public final class DeadEndGameTests {
     }
 
     /** The cells of the side of {@code box} that faces {@code side}. */
-    private static Iterable<BlockPos> sideCells(BoundingBox box, Direction side) {
-        int x0 = side == Direction.EAST ? box.maxX() : box.minX();
-        int x1 = side == Direction.WEST ? box.minX() : box.maxX();
-        int z0 = side == Direction.SOUTH ? box.maxZ() : box.minZ();
-        int z1 = side == Direction.NORTH ? box.minZ() : box.maxZ();
+    private static Iterable<BlockPos> sideCells(final BoundingBox box, final Direction side) {
+        final int x0 = side == Direction.EAST ? box.maxX() : box.minX();
+        final int x1 = side == Direction.WEST ? box.minX() : box.maxX();
+        final int z0 = side == Direction.SOUTH ? box.maxZ() : box.minZ();
+        final int z1 = side == Direction.NORTH ? box.minZ() : box.maxZ();
         return BlockPos.betweenClosed(x0, box.minY(), z0, x1, box.maxY(), z1);
     }
 
@@ -467,25 +467,25 @@ public final class DeadEndGameTests {
      * water, so counting water as open there would let a doorway onto a neighbour's water pass as a
      * way on.
      */
-    private static boolean open(BlockState state, DungeonTheme theme) {
+    private static boolean open(final BlockState state, final DungeonTheme theme) {
         return state.isAir()
                 || state.is(Blocks.COBWEB)
                 || (theme.flooded && state.is(Blocks.WATER));
     }
 
     /** {@code cells} split into groups of face-adjacent cells. */
-    private static List<List<BlockPos>> groups(Set<BlockPos> cells) {
-        Set<BlockPos> left = new HashSet<>(cells);
-        List<List<BlockPos>> groups = new ArrayList<>();
+    private static List<List<BlockPos>> groups(final Set<BlockPos> cells) {
+        final Set<BlockPos> left = new HashSet<>(cells);
+        final List<List<BlockPos>> groups = new ArrayList<>();
         while (!left.isEmpty()) {
-            BlockPos seed = left.iterator().next();
+            final BlockPos seed = left.iterator().next();
             left.remove(seed);
-            List<BlockPos> group = new ArrayList<>(List.of(seed));
-            ArrayDeque<BlockPos> frontier = new ArrayDeque<>(group);
+            final List<BlockPos> group = new ArrayList<>(List.of(seed));
+            final ArrayDeque<BlockPos> frontier = new ArrayDeque<>(group);
             while (!frontier.isEmpty()) {
-                BlockPos cell = frontier.poll();
+                final BlockPos cell = frontier.poll();
                 for (Direction step : Direction.values()) {
-                    BlockPos next = cell.relative(step);
+                    final BlockPos next = cell.relative(step);
                     if (left.remove(next)) {
                         frontier.add(next);
                         group.add(next);
@@ -498,14 +498,17 @@ public final class DeadEndGameTests {
     }
 
     private static void inside(
-            GameTestHelper helper, List<BoundingBox> kept, long position, String what) {
-        BlockPos pos = BlockPos.of(position);
+            final GameTestHelper helper,
+            final List<BoundingBox> kept,
+            final long position,
+            final String what) {
+        final BlockPos pos = BlockPos.of(position);
         helper.assertTrue(
                 kept.stream().anyMatch(box -> box.isInside(pos)),
                 "%s at %s is not inside any kept piece".formatted(what, pos));
     }
 
-    private static boolean contains(BoundingBox outer, BoundingBox inner) {
+    private static boolean contains(final BoundingBox outer, final BoundingBox inner) {
         return outer.minX() <= inner.minX()
                 && outer.minY() <= inner.minY()
                 && outer.minZ() <= inner.minZ()
@@ -514,7 +517,7 @@ public final class DeadEndGameTests {
                 && outer.maxZ() >= inner.maxZ();
     }
 
-    static String name(StagedDungeonPieceSpec piece) {
+    static String name(final StagedDungeonPieceSpec piece) {
         return piece.element() instanceof VariantSinglePoolElement variant
                 ? variant.templateLocation().getPath()
                 : piece.element().toString();

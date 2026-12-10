@@ -25,11 +25,11 @@ public abstract class MeleeAttackMixin {
                             target =
                                     "Lnet/minecraft/world/entity/ai/behavior/declarative/MemoryAccessor;setWithExpiry(Ljava/lang/Object;J)V"))
     private static void proceduralDungeon$swingSooner(
-            MemoryAccessor<?, ?> cooldown,
-            Object value,
-            long ticks,
-            Operation<Void> original,
-            @Local(argsOnly = true) Mob body) {
+            final MemoryAccessor<?, ?> cooldown,
+            final Object value,
+            final long ticks,
+            final Operation<Void> original,
+            final @Local(argsOnly = true) Mob body) {
         original.call(cooldown, value, (long) DungeonMobEffects.attackInterval(body, (int) ticks));
     }
 }

@@ -17,25 +17,26 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSeriali
  * staged generation job builds the piece.
  */
 public class StagedDungeonBoundsPiece extends StructurePiece {
-    public StagedDungeonBoundsPiece(BoundingBox boundingBox) {
+    public StagedDungeonBoundsPiece(final BoundingBox boundingBox) {
         super(ModStructureTypes.STAGED_DUNGEON_BOUNDS, 0, boundingBox);
     }
 
-    public StagedDungeonBoundsPiece(StructurePieceSerializationContext context, CompoundTag tag) {
+    public StagedDungeonBoundsPiece(
+            final StructurePieceSerializationContext context, final CompoundTag tag) {
         super(ModStructureTypes.STAGED_DUNGEON_BOUNDS, tag);
     }
 
     @Override
     protected void addAdditionalSaveData(
-            StructurePieceSerializationContext context, CompoundTag tag) {}
+            final StructurePieceSerializationContext context, final CompoundTag tag) {}
 
     @Override
     public void postProcess(
-            WorldGenLevel world,
-            StructureManager structureManager,
-            ChunkGenerator chunkGenerator,
-            RandomSource random,
-            BoundingBox box,
-            ChunkPos chunkPos,
-            BlockPos pivot) {}
+            final WorldGenLevel world,
+            final StructureManager structureManager,
+            final ChunkGenerator chunkGenerator,
+            final RandomSource random,
+            final BoundingBox box,
+            final ChunkPos chunkPos,
+            final BlockPos pivot) {}
 }

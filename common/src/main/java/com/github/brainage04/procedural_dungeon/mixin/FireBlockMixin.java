@@ -22,11 +22,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class FireBlockMixin {
     @Inject(method = "tick", at = @At("HEAD"), cancellable = true)
     private void proceduralDungeon$noFireInProtectedRooms(
-            BlockState state,
-            ServerLevel level,
-            BlockPos pos,
-            RandomSource random,
-            CallbackInfo ci) {
+            final BlockState state,
+            final ServerLevel level,
+            final BlockPos pos,
+            final RandomSource random,
+            final CallbackInfo ci) {
         if (DungeonLockManager.isInProtectedRoom(level, pos)) {
             level.removeBlock(pos, false);
             ci.cancel();

@@ -32,7 +32,10 @@ public class GrindstoneMenuMixin {
                     "<init>(ILnet/minecraft/world/entity/player/Inventory;Lnet/minecraft/world/inventory/ContainerLevelAccess;)V",
             at = @At("TAIL"))
     private void proceduralDungeon$wrapSlots(
-            int containerId, Inventory inventory, ContainerLevelAccess access, CallbackInfo ci) {
+            final int containerId,
+            final Inventory inventory,
+            final ContainerLevelAccess access,
+            final CallbackInfo ci) {
         this.proceduralDungeon$salvage =
                 access.evaluate((level, pos) -> DungeonSwitches.grindstoneSalvage(level), true);
         if (this.proceduralDungeon$salvage) {
@@ -43,7 +46,9 @@ public class GrindstoneMenuMixin {
 
     @Inject(method = "computeResult", at = @At("HEAD"), cancellable = true)
     private void proceduralDungeon$salvage(
-            ItemStack input, ItemStack additional, CallbackInfoReturnable<ItemStack> cir) {
+            final ItemStack input,
+            final ItemStack additional,
+            final CallbackInfoReturnable<ItemStack> cir) {
         if (this.proceduralDungeon$salvage) {
             DungeonSalvage.grind(input, additional)
                     .ifPresent(grind -> cir.setReturnValue(grind.result()));

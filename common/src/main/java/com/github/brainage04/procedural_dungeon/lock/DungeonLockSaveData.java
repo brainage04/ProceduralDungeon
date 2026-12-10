@@ -209,17 +209,17 @@ public class DungeonLockSaveData extends SavedData {
     public DungeonLockSaveData() {}
 
     private DungeonLockSaveData(
-            int formatVersion,
-            List<Long> lockedChests,
-            List<LockedDoor> lockedDoors,
-            List<Long> keySourceChests,
-            List<Long> puzzleChests,
-            List<Room> rooms,
-            List<Long> completedRooms,
-            List<Long> encounterChests,
-            List<BossKey> bossKeys,
-            List<WaveRecord> waveRecords,
-            List<Long> submittedChests) {
+            final int formatVersion,
+            final List<Long> lockedChests,
+            final List<LockedDoor> lockedDoors,
+            final List<Long> keySourceChests,
+            final List<Long> puzzleChests,
+            final List<Room> rooms,
+            final List<Long> completedRooms,
+            final List<Long> encounterChests,
+            final List<BossKey> bossKeys,
+            final List<WaveRecord> waveRecords,
+            final List<Long> submittedChests) {
         this.lockedChests.addAll(lockedChests);
         lockedDoors.forEach(door -> this.lockedDoors.put(door.pos(), door.key()));
         this.keySourceChests.addAll(keySourceChests);
@@ -237,114 +237,114 @@ public class DungeonLockSaveData extends SavedData {
                         this.keySourceChests,
                         this.puzzleChests,
                         this.encounterChests)) {
-            set.forEach((long pos) -> index(pos));
+            set.forEach((long pos) -> this.index(pos));
         }
     }
 
     // ---- Chests and doors
 
     /** Whether {@code pos} is a puzzle reward chest that its room's mechanism still holds shut. */
-    public boolean isPuzzleLocked(long pos) {
-        return puzzleChests.contains(pos);
+    public boolean isPuzzleLocked(final long pos) {
+        return this.puzzleChests.contains(pos);
     }
 
     /** Whether any puzzle reward chest is still held shut. */
     public boolean hasPuzzleChests() {
-        return !puzzleChests.isEmpty();
+        return !this.puzzleChests.isEmpty();
     }
 
     /** Hands every puzzle reward chest still held shut to {@code consumer}. */
-    public void forEachPuzzleChest(LongConsumer consumer) {
-        puzzleChests.forEach(consumer);
+    public void forEachPuzzleChest(final LongConsumer consumer) {
+        this.puzzleChests.forEach(consumer);
     }
 
-    public void addPuzzleChest(long pos) {
-        if (puzzleChests.add(pos)) {
-            touched(pos);
+    public void addPuzzleChest(final long pos) {
+        if (this.puzzleChests.add(pos)) {
+            this.touched(pos);
         }
     }
 
     /**
      * Whether {@code pos} is a guarded room's reward chest whose guardian is still in the world.
      */
-    public boolean isEncounterLocked(long pos) {
-        return encounterChests.contains(pos);
+    public boolean isEncounterLocked(final long pos) {
+        return this.encounterChests.contains(pos);
     }
 
-    public void addEncounterChest(long pos) {
-        if (encounterChests.add(pos)) {
-            touched(pos);
+    public void addEncounterChest(final long pos) {
+        if (this.encounterChests.add(pos)) {
+            this.touched(pos);
         }
     }
 
     /** The key needed to open the block at {@code pos}, or empty when it is not locked. */
-    public Optional<DungeonKeyType> requiredKey(long pos) {
-        if (lockedChests.contains(pos)) {
+    public Optional<DungeonKeyType> requiredKey(final long pos) {
+        if (this.lockedChests.contains(pos)) {
             return Optional.of(DungeonKeyType.RUSTED);
         }
-        return Optional.ofNullable(lockedDoors.get(pos));
+        return Optional.ofNullable(this.lockedDoors.get(pos));
     }
 
-    public boolean isLockedDoor(long pos) {
-        return lockedDoors.containsKey(pos);
+    public boolean isLockedDoor(final long pos) {
+        return this.lockedDoors.containsKey(pos);
     }
 
     /** Whether {@code pos} itself is a lock, a key source or a puzzle or encounter chest. */
-    public boolean isLockedBlock(long pos) {
-        return lockedChests.contains(pos)
-                || lockedDoors.containsKey(pos)
-                || puzzleChests.contains(pos)
-                || encounterChests.contains(pos);
+    public boolean isLockedBlock(final long pos) {
+        return this.lockedChests.contains(pos)
+                || this.lockedDoors.containsKey(pos)
+                || this.puzzleChests.contains(pos)
+                || this.encounterChests.contains(pos);
     }
 
     /**
      * Whether explosions must spare {@code pos}: a lock or a key source, as recorded (the manager
      * also checks the key source still stands).
      */
-    public boolean isExplosionProtected(long pos) {
-        return isLockedBlock(pos) || keySourceChests.contains(pos);
+    public boolean isExplosionProtected(final long pos) {
+        return this.isLockedBlock(pos) || this.keySourceChests.contains(pos);
     }
 
-    public boolean isKeySource(long pos) {
-        return keySourceChests.contains(pos);
+    public boolean isKeySource(final long pos) {
+        return this.keySourceChests.contains(pos);
     }
 
     public List<Long> getLockedChests() {
-        return List.copyOf(lockedChests);
+        return List.copyOf(this.lockedChests);
     }
 
-    public List<Long> getLockedDoors(DungeonKeyType key) {
-        return lockedDoors.long2ObjectEntrySet().stream()
+    public List<Long> getLockedDoors(final DungeonKeyType key) {
+        return this.lockedDoors.long2ObjectEntrySet().stream()
                 .filter(entry -> entry.getValue() == key)
                 .map(Long2ObjectMap.Entry::getLongKey)
                 .toList();
     }
 
     public List<Long> getKeySourceChests() {
-        return List.copyOf(keySourceChests);
+        return List.copyOf(this.keySourceChests);
     }
 
-    public void addLockedChest(long pos) {
-        if (lockedChests.add(pos)) {
-            touched(pos);
+    public void addLockedChest(final long pos) {
+        if (this.lockedChests.add(pos)) {
+            this.touched(pos);
         }
     }
 
-    public void addLockedDoor(long pos, DungeonKeyType key) {
-        if (lockedDoors.put(pos, key) != key) {
-            touched(pos);
+    public void addLockedDoor(final long pos, final DungeonKeyType key) {
+        if (this.lockedDoors.put(pos, key) != key) {
+            this.touched(pos);
         }
     }
 
-    public void addKeySourceChest(long pos) {
-        if (keySourceChests.add(pos)) {
-            touched(pos);
+    public void addKeySourceChest(final long pos) {
+        if (this.keySourceChests.add(pos)) {
+            this.touched(pos);
         }
     }
 
-    public void removeKeySource(long pos) {
-        if (keySourceChests.remove(pos)) {
-            touched(pos);
+    public void removeKeySource(final long pos) {
+        if (this.keySourceChests.remove(pos)) {
+            this.touched(pos);
         }
     }
 
@@ -352,20 +352,20 @@ public class DungeonLockSaveData extends SavedData {
      * Opens whatever lock sits at {@code pos}: a rusted, puzzle or encounter chest, a door, or a
      * key source. A room whose last lock this was stops being protected.
      */
-    public void unlock(long pos) {
-        if (submittedChests.remove(pos)) {
-            setDirty();
+    public void unlock(final long pos) {
+        if (this.submittedChests.remove(pos)) {
+            this.setDirty();
         }
-        boolean changed =
-                lockedChests.remove(pos)
-                        | lockedDoors.remove(pos) != null
-                        | puzzleChests.remove(pos)
-                        | encounterChests.remove(pos)
-                        | keySourceChests.remove(pos)
-                        | bossKeys.remove(pos) != null;
+        final boolean changed =
+                this.lockedChests.remove(pos)
+                        | this.lockedDoors.remove(pos) != null
+                        | this.puzzleChests.remove(pos)
+                        | this.encounterChests.remove(pos)
+                        | this.keySourceChests.remove(pos)
+                        | this.bossKeys.remove(pos) != null;
         if (changed) {
-            touched(pos);
-            pruneRooms();
+            this.touched(pos);
+            this.pruneRooms();
         }
     }
 
@@ -375,25 +375,25 @@ public class DungeonLockSaveData extends SavedData {
      * The lock state at {@code pos} as a chunk ledger entry, or {@code null} when nothing is locked
      * or kept there.
      */
-    public CompoundTag ledgerEntry(long pos) {
-        if (!hasPosition(pos)) {
+    public CompoundTag ledgerEntry(final long pos) {
+        if (!this.hasPosition(pos)) {
             return null;
         }
-        CompoundTag entry = new CompoundTag();
-        if (lockedChests.contains(pos)) {
+        final CompoundTag entry = new CompoundTag();
+        if (this.lockedChests.contains(pos)) {
             entry.putBoolean(LEDGER_RUSTED, true);
         }
-        DungeonKeyType door = lockedDoors.get(pos);
+        final DungeonKeyType door = this.lockedDoors.get(pos);
         if (door != null) {
             entry.store(LEDGER_DOOR, DungeonKeyType.CODEC, door);
         }
-        if (keySourceChests.contains(pos)) {
+        if (this.keySourceChests.contains(pos)) {
             entry.putBoolean(LEDGER_KEY_SOURCE, true);
         }
-        if (puzzleChests.contains(pos)) {
+        if (this.puzzleChests.contains(pos)) {
             entry.putBoolean(LEDGER_PUZZLE, true);
         }
-        if (encounterChests.contains(pos)) {
+        if (this.encounterChests.contains(pos)) {
             entry.putBoolean(LEDGER_ENCOUNTER, true);
         }
         return entry;
@@ -404,82 +404,84 @@ public class DungeonLockSaveData extends SavedData {
      * ledger entries, which were saved together with the chunk's blocks. Rooms whose last lock is
      * gone stop being protected.
      */
-    public void replaceChunk(long chunk, Map<Long, CompoundTag> entries) {
-        LongSet stale = positionsByChunk.get(chunk);
-        LongOpenHashSet affected =
+    public void replaceChunk(final long chunk, final Map<Long, CompoundTag> entries) {
+        final LongSet stale = this.positionsByChunk.get(chunk);
+        final LongOpenHashSet affected =
                 stale == null ? new LongOpenHashSet() : new LongOpenHashSet(stale);
         entries.keySet().forEach(pos -> affected.add(pos.longValue()));
         boolean changed = false;
         for (long pos : affected) {
-            CompoundTag entry = entries.get(pos);
-            boolean rusted = entry != null && entry.getBooleanOr(LEDGER_RUSTED, false);
-            Optional<DungeonKeyType> door =
+            final CompoundTag entry = entries.get(pos);
+            final boolean rusted = entry != null && entry.getBooleanOr(LEDGER_RUSTED, false);
+            final Optional<DungeonKeyType> door =
                     entry == null
                             ? Optional.empty()
                             : entry.read(LEDGER_DOOR, DungeonKeyType.CODEC);
-            boolean keySource = entry != null && entry.getBooleanOr(LEDGER_KEY_SOURCE, false);
-            boolean puzzle = entry != null && entry.getBooleanOr(LEDGER_PUZZLE, false);
-            boolean encounter = entry != null && entry.getBooleanOr(LEDGER_ENCOUNTER, false);
+            final boolean keySource = entry != null && entry.getBooleanOr(LEDGER_KEY_SOURCE, false);
+            final boolean puzzle = entry != null && entry.getBooleanOr(LEDGER_PUZZLE, false);
+            final boolean encounter = entry != null && entry.getBooleanOr(LEDGER_ENCOUNTER, false);
             changed |=
-                    set(lockedChests, pos, rusted)
-                            | set(keySourceChests, pos, keySource)
-                            | set(puzzleChests, pos, puzzle)
-                            | set(encounterChests, pos, encounter);
-            DungeonKeyType previous =
-                    door.isPresent() ? lockedDoors.put(pos, door.get()) : lockedDoors.remove(pos);
+                    set(this.lockedChests, pos, rusted)
+                            | set(this.keySourceChests, pos, keySource)
+                            | set(this.puzzleChests, pos, puzzle)
+                            | set(this.encounterChests, pos, encounter);
+            final DungeonKeyType previous =
+                    door.isPresent()
+                            ? this.lockedDoors.put(pos, door.get())
+                            : this.lockedDoors.remove(pos);
             changed |= previous != door.orElse(null);
-            index(pos);
+            this.index(pos);
         }
         if (changed) {
-            setDirty();
-            pruneRooms();
+            this.setDirty();
+            this.pruneRooms();
         }
     }
 
-    public boolean hasPositionsIn(long chunk) {
-        LongSet positions = positionsByChunk.get(chunk);
+    public boolean hasPositionsIn(final long chunk) {
+        final LongSet positions = this.positionsByChunk.get(chunk);
         return positions != null && !positions.isEmpty();
     }
 
-    public LongSet positionsIn(long chunk) {
-        LongSet positions = positionsByChunk.get(chunk);
+    public LongSet positionsIn(final long chunk) {
+        final LongSet positions = this.positionsByChunk.get(chunk);
         return positions == null ? new LongOpenHashSet() : new LongOpenHashSet(positions);
     }
 
     /** The positions changed since the last call, for copying into their chunks' ledgers. */
     public LongSet drainChangedPositions() {
-        LongSet drained = new LongOpenHashSet(changedPositions);
-        changedPositions.clear();
+        final LongSet drained = new LongOpenHashSet(this.changedPositions);
+        this.changedPositions.clear();
         return drained;
     }
 
-    private static boolean set(LongSet set, long pos, boolean present) {
+    private static boolean set(final LongSet set, final long pos, final boolean present) {
         return present ? set.add(pos) : set.remove(pos);
     }
 
-    private boolean hasPosition(long pos) {
-        return lockedChests.contains(pos)
-                || lockedDoors.containsKey(pos)
-                || keySourceChests.contains(pos)
-                || puzzleChests.contains(pos)
-                || encounterChests.contains(pos);
+    private boolean hasPosition(final long pos) {
+        return this.lockedChests.contains(pos)
+                || this.lockedDoors.containsKey(pos)
+                || this.keySourceChests.contains(pos)
+                || this.puzzleChests.contains(pos)
+                || this.encounterChests.contains(pos);
     }
 
-    private void touched(long pos) {
-        changedPositions.add(pos);
-        index(pos);
-        setDirty();
+    private void touched(final long pos) {
+        this.changedPositions.add(pos);
+        this.index(pos);
+        this.setDirty();
     }
 
-    private void index(long pos) {
-        BlockPos block = BlockPos.of(pos);
-        long chunk = ChunkPos.pack(block.getX() >> 4, block.getZ() >> 4);
-        if (hasPosition(pos)) {
-            positionsByChunk.computeIfAbsent(chunk, ignored -> new LongOpenHashSet()).add(pos);
+    private void index(final long pos) {
+        final BlockPos block = BlockPos.of(pos);
+        final long chunk = ChunkPos.pack(block.getX() >> 4, block.getZ() >> 4);
+        if (this.hasPosition(pos)) {
+            this.positionsByChunk.computeIfAbsent(chunk, ignored -> new LongOpenHashSet()).add(pos);
         } else {
-            LongSet positions = positionsByChunk.get(chunk);
+            final LongSet positions = this.positionsByChunk.get(chunk);
             if (positions != null && positions.remove(pos) && positions.isEmpty()) {
-                positionsByChunk.remove(chunk);
+                this.positionsByChunk.remove(chunk);
             }
         }
     }
@@ -490,12 +492,13 @@ public class DungeonLockSaveData extends SavedData {
      * Records a guarded room (once): protected while {@code door} stays locked or its guardian
      * lives.
      */
-    public void addGuardedRoom(BoundingBox box, long door, List<Long> rewardChests) {
-        long key = roomKey(box);
-        if (rooms.containsKey(key) || completedRooms.contains(key)) {
+    public void addGuardedRoom(
+            final BoundingBox box, final long door, final List<Long> rewardChests) {
+        final long key = roomKey(box);
+        if (this.rooms.containsKey(key) || this.completedRooms.contains(key)) {
             return;
         }
-        putRoom(
+        this.putRoom(
                 new Room(
                         box,
                         Optional.of(door),
@@ -505,7 +508,7 @@ public class DungeonLockSaveData extends SavedData {
                         1,
                         "",
                         Optional.empty()));
-        setDirty();
+        this.setDirty();
     }
 
     /**
@@ -514,12 +517,16 @@ public class DungeonLockSaveData extends SavedData {
      * asks for the wave.
      */
     public void addPuzzleRoom(
-            BoundingBox box, long chest, int tier, String theme, Optional<Long> submit) {
-        long key = roomKey(box);
-        if (rooms.containsKey(key)) {
+            final BoundingBox box,
+            final long chest,
+            final int tier,
+            final String theme,
+            final Optional<Long> submit) {
+        final long key = roomKey(box);
+        if (this.rooms.containsKey(key)) {
             return;
         }
-        putRoom(
+        this.putRoom(
                 new Room(
                         box,
                         Optional.empty(),
@@ -529,7 +536,7 @@ public class DungeonLockSaveData extends SavedData {
                         tier,
                         theme,
                         submit));
-        setDirty();
+        this.setDirty();
     }
 
     /**
@@ -537,8 +544,8 @@ public class DungeonLockSaveData extends SavedData {
      * reward chest, its tier, its theme and its submit button.
      */
     public List<PuzzleRoom> puzzleRooms() {
-        List<PuzzleRoom> found = new ArrayList<>();
-        for (Room room : rooms.values()) {
+        final List<PuzzleRoom> found = new ArrayList<>();
+        for (Room room : this.rooms.values()) {
             room.puzzleChest()
                     .ifPresent(
                             chest ->
@@ -558,8 +565,8 @@ public class DungeonLockSaveData extends SavedData {
      * placed piece by piece can be recorded more than once, and only the record that holds the
      * button names it.
      */
-    public Optional<Long> submitFor(long chest) {
-        for (Room room : rooms.values()) {
+    public Optional<Long> submitFor(final long chest) {
+        for (Room room : this.rooms.values()) {
             if (room.puzzleChest().filter(candidate -> candidate == chest).isPresent()
                     && room.submit().isPresent()) {
                 return room.submit();
@@ -572,48 +579,49 @@ public class DungeonLockSaveData extends SavedData {
      * Whether the room whose reward chest is {@code chest} still waits for a player to press its
      * submit button: it has one, and nobody has pressed it with the mechanism set.
      */
-    public boolean awaitsSubmission(long chest) {
-        return !submittedChests.contains(chest) && submitFor(chest).isPresent();
+    public boolean awaitsSubmission(final long chest) {
+        return !this.submittedChests.contains(chest) && this.submitFor(chest).isPresent();
     }
 
     /** Records that a player submitted the right answer of the room at {@code chest}. */
-    public void markSubmitted(long chest) {
-        if (submittedChests.add(chest)) {
-            setDirty();
+    public void markSubmitted(final long chest) {
+        if (this.submittedChests.add(chest)) {
+            this.setDirty();
         }
     }
 
     /** Whether a player has submitted the right answer of the room at {@code chest}. */
-    public boolean isSubmitted(long chest) {
-        return submittedChests.contains(chest);
+    public boolean isSubmitted(final long chest) {
+        return this.submittedChests.contains(chest);
     }
 
     /** The game tick of the room's last wrong-answer wave, or 0 when it never sent one. */
-    public long waveTime(long chest) {
-        return waveCooldowns.get(chest);
+    public long waveTime(final long chest) {
+        return this.waveCooldowns.get(chest);
     }
 
     /** Records that the room at {@code chest} sent a wrong-answer wave at {@code time}. */
-    public void recordWave(long chest, long time) {
-        waveCooldowns.put(chest, time);
-        setDirty();
+    public void recordWave(final long chest, final long time) {
+        this.waveCooldowns.put(chest, time);
+        this.setDirty();
     }
 
     /** Forgets the room's wrong-answer cooldown, e.g. when the room is solved. */
-    public void clearWave(long chest) {
-        if (waveCooldowns.remove(chest) != 0L) {
-            setDirty();
+    public void clearWave(final long chest) {
+        if (this.waveCooldowns.remove(chest) != 0L) {
+            this.setDirty();
         }
     }
 
     private List<WaveRecord> waveRecords() {
-        List<WaveRecord> records = new ArrayList<>();
-        waveCooldowns.forEach((long chest, long time) -> records.add(new WaveRecord(chest, time)));
+        final List<WaveRecord> records = new ArrayList<>();
+        this.waveCooldowns.forEach(
+                (long chest, long time) -> records.add(new WaveRecord(chest, time)));
         return records;
     }
 
-    public boolean isRoomCompleted(BoundingBox box) {
-        return completedRooms.contains(roomKey(box));
+    public boolean isRoomCompleted(final BoundingBox box) {
+        return this.completedRooms.contains(roomKey(box));
     }
 
     /**
@@ -621,8 +629,8 @@ public class DungeonLockSaveData extends SavedData {
      * must stand in to hear its puzzle's fanfare. Read before the chest's lock is released, which
      * stops the room being protected and drops its record.
      */
-    public Optional<BoundingBox> puzzleRoomBox(long chest) {
-        for (Room room : rooms.values()) {
+    public Optional<BoundingBox> puzzleRoomBox(final long chest) {
+        for (Room room : this.rooms.values()) {
             if (room.puzzleChest().filter(candidate -> candidate == chest).isPresent()) {
                 return Optional.of(room.box());
             }
@@ -635,11 +643,11 @@ public class DungeonLockSaveData extends SavedData {
      * reward chests unlock. Returns the reward chests released, or an empty list when no living
      * encounter holds that point.
      */
-    public List<Long> endEncounter(BlockPos home) {
-        for (Room room : roomsAt(home)) {
+    public List<Long> endEncounter(final BlockPos home) {
+        for (Room room : this.roomsAt(home)) {
             if (room.guardianAlive() && room.box().isInside(home)) {
-                long key = roomKey(room.box());
-                putRoom(
+                final long key = roomKey(room.box());
+                this.putRoom(
                         new Room(
                                 room.box(),
                                 room.door(),
@@ -649,16 +657,16 @@ public class DungeonLockSaveData extends SavedData {
                                 room.puzzleTier(),
                                 room.puzzleTheme(),
                                 room.submit()));
-                completedRooms.add(key);
+                this.completedRooms.add(key);
                 room.rewardChests()
                         .forEach(
                                 chest -> {
-                                    if (encounterChests.remove(chest.longValue())) {
-                                        touched(chest);
+                                    if (this.encounterChests.remove(chest.longValue())) {
+                                        this.touched(chest);
                                     }
                                 });
-                setDirty();
-                pruneRooms();
+                this.setDirty();
+                this.pruneRooms();
                 return room.rewardChests();
             }
         }
@@ -669,8 +677,8 @@ public class DungeonLockSaveData extends SavedData {
      * The box of the guarded room holding {@code pos} while its guardian lives, or empty. The box
      * is the room's interior, which a boss room's boss bar scans for its viewers.
      */
-    public Optional<BoundingBox> roomBoxAt(BlockPos pos) {
-        for (Room room : roomsAt(pos)) {
+    public Optional<BoundingBox> roomBoxAt(final BlockPos pos) {
+        for (Room room : this.roomsAt(pos)) {
             if (room.guardianAlive() && room.box().isInside(pos)) {
                 return Optional.of(room.box());
             }
@@ -683,11 +691,11 @@ public class DungeonLockSaveData extends SavedData {
      * hold {@code from} (a piston or a fluid source moving something inside one room is that room's
      * own business).
      */
-    public boolean isProtectedFrom(BlockPos pos, BlockPos from) {
-        for (Room room : roomsAt(pos)) {
+    public boolean isProtectedFrom(final BlockPos pos, final BlockPos from) {
+        for (Room room : this.roomsAt(pos)) {
             if (room.box().isInside(pos)
                     && (from == null || !room.box().isInside(from))
-                    && isProtected(room)) {
+                    && this.isProtected(room)) {
                 return true;
             }
         }
@@ -695,67 +703,70 @@ public class DungeonLockSaveData extends SavedData {
     }
 
     public boolean hasRooms() {
-        return !rooms.isEmpty();
+        return !this.rooms.isEmpty();
     }
 
-    private List<Room> roomsAt(BlockPos pos) {
-        List<Room> found = roomsByChunk.get(ChunkPos.pack(pos.getX() >> 4, pos.getZ() >> 4));
+    private List<Room> roomsAt(final BlockPos pos) {
+        final List<Room> found =
+                this.roomsByChunk.get(ChunkPos.pack(pos.getX() >> 4, pos.getZ() >> 4));
         return found == null ? List.of() : found;
     }
 
-    private boolean isProtected(Room room) {
+    private boolean isProtected(final Room room) {
         return room.guardianAlive()
-                || room.door().filter(door -> lockedDoors.containsKey(door.longValue())).isPresent()
+                || room.door()
+                        .filter(door -> this.lockedDoors.containsKey(door.longValue()))
+                        .isPresent()
                 || room.puzzleChest()
-                        .filter(chest -> puzzleChests.contains(chest.longValue()))
+                        .filter(chest -> this.puzzleChests.contains(chest.longValue()))
                         .isPresent();
     }
 
     private void pruneRooms() {
-        List<Room> released = new ArrayList<>();
-        for (Room room : rooms.values()) {
-            if (!isProtected(room)) {
+        final List<Room> released = new ArrayList<>();
+        for (Room room : this.rooms.values()) {
+            if (!this.isProtected(room)) {
                 released.add(room);
             }
         }
         released.forEach(this::removeRoom);
     }
 
-    private void putRoom(Room room) {
-        long key = roomKey(room.box());
-        Room previous = rooms.put(key, room);
+    private void putRoom(final Room room) {
+        final long key = roomKey(room.box());
+        final Room previous = this.rooms.put(key, room);
         if (previous != null) {
-            forEachChunk(previous.box(), chunk -> roomsByChunk.get(chunk).remove(previous));
+            forEachChunk(previous.box(), chunk -> this.roomsByChunk.get(chunk).remove(previous));
         }
         forEachChunk(
                 room.box(),
                 chunk ->
-                        roomsByChunk
+                        this.roomsByChunk
                                 .computeIfAbsent(chunk, ignored -> new ArrayList<>())
                                 .add(room));
     }
 
-    private void removeRoom(Room room) {
-        rooms.remove(roomKey(room.box()));
+    private void removeRoom(final Room room) {
+        this.rooms.remove(roomKey(room.box()));
         room.puzzleChest()
                 .ifPresent(
                         chest -> {
-                            waveCooldowns.remove(chest.longValue());
-                            submittedChests.remove(chest.longValue());
+                            this.waveCooldowns.remove(chest.longValue());
+                            this.submittedChests.remove(chest.longValue());
                         });
         forEachChunk(
                 room.box(),
                 chunk -> {
-                    List<Room> list = roomsByChunk.get(chunk);
+                    final List<Room> list = this.roomsByChunk.get(chunk);
                     list.remove(room);
                     if (list.isEmpty()) {
-                        roomsByChunk.remove(chunk);
+                        this.roomsByChunk.remove(chunk);
                     }
                 });
-        setDirty();
+        this.setDirty();
     }
 
-    private static void forEachChunk(BoundingBox box, LongConsumer action) {
+    private static void forEachChunk(final BoundingBox box, final LongConsumer action) {
         for (int x = box.minX() >> 4; x <= box.maxX() >> 4; x++) {
             for (int z = box.minZ() >> 4; z <= box.maxZ() >> 4; z++) {
                 action.accept(ChunkPos.pack(x, z));
@@ -763,23 +774,23 @@ public class DungeonLockSaveData extends SavedData {
         }
     }
 
-    private static long roomKey(BoundingBox box) {
+    private static long roomKey(final BoundingBox box) {
         return BlockPos.asLong(box.minX(), box.minY(), box.minZ());
     }
 
     // ---- Boss keys
 
-    public Optional<BossKey> bossKey(long door) {
-        return Optional.ofNullable(bossKeys.get(door));
+    public Optional<BossKey> bossKey(final long door) {
+        return Optional.ofNullable(this.bossKeys.get(door));
     }
 
     public List<BossKey> bossKeys() {
-        return List.copyOf(bossKeys.values());
+        return List.copyOf(this.bossKeys.values());
     }
 
     /** The boss-key record whose current key carries {@code id}. */
-    public Optional<BossKey> bossKeyById(UUID id) {
-        return bossKeys.values().stream()
+    public Optional<BossKey> bossKeyById(final UUID id) {
+        return this.bossKeys.values().stream()
                 .filter(record -> record.keyId().equals(Optional.of(id)))
                 .findFirst();
     }
@@ -788,10 +799,10 @@ public class DungeonLockSaveData extends SavedData {
      * Records that the boss door at {@code door} takes its key from {@code vault}, before that
      * vault is placed.
      */
-    public void reserveBossKey(long door, long vault) {
-        if (!bossKeys.containsKey(door)) {
-            bossKeys.put(door, new BossKey(door, vault, Optional.empty()));
-            setDirty();
+    public void reserveBossKey(final long door, final long vault) {
+        if (!this.bossKeys.containsKey(door)) {
+            this.bossKeys.put(door, new BossKey(door, vault, Optional.empty()));
+            this.setDirty();
         }
     }
 
@@ -799,10 +810,10 @@ public class DungeonLockSaveData extends SavedData {
      * Gives the boss door at {@code door} a key from {@code vault} with a new id, retiring any
      * earlier one.
      */
-    public UUID issueBossKey(long door, long vault) {
-        UUID id = UUID.randomUUID();
-        bossKeys.put(door, new BossKey(door, vault, Optional.of(id)));
-        setDirty();
+    public UUID issueBossKey(final long door, final long vault) {
+        final UUID id = UUID.randomUUID();
+        this.bossKeys.put(door, new BossKey(door, vault, Optional.of(id)));
+        this.setDirty();
         return id;
     }
 
@@ -812,10 +823,10 @@ public class DungeonLockSaveData extends SavedData {
      * Drops every record inside {@code box}: locks, key sources, puzzle and encounter chests, rooms
      * and boss keys.
      */
-    public void forget(BoundingBox box) {
-        LongPredicate inside = pos -> box.isInside(BlockPos.of(pos));
-        LongOpenHashSet removed = new LongOpenHashSet();
-        for (LongSet positions : positionsByChunk.values()) {
+    public void forget(final BoundingBox box) {
+        final LongPredicate inside = pos -> box.isInside(BlockPos.of(pos));
+        final LongOpenHashSet removed = new LongOpenHashSet();
+        for (LongSet positions : this.positionsByChunk.values()) {
             positions.forEach(
                     (long pos) -> {
                         if (inside.test(pos)) {
@@ -823,27 +834,27 @@ public class DungeonLockSaveData extends SavedData {
                         }
                     });
         }
-        boolean changed =
-                lockedChests.removeIf(inside)
-                        | lockedDoors.keySet().removeIf(inside)
-                        | keySourceChests.removeIf(inside)
-                        | puzzleChests.removeIf(inside)
-                        | encounterChests.removeIf(inside)
-                        | bossKeys.keySet().removeIf(inside)
-                        | completedRooms.removeIf(inside)
-                        | waveCooldowns.keySet().removeIf(inside)
-                        | submittedChests.removeIf(inside);
-        removed.forEach((long pos) -> touched(pos));
-        List<Room> dropped =
-                rooms.values().stream().filter(room -> box.intersects(room.box())).toList();
+        final boolean changed =
+                this.lockedChests.removeIf(inside)
+                        | this.lockedDoors.keySet().removeIf(inside)
+                        | this.keySourceChests.removeIf(inside)
+                        | this.puzzleChests.removeIf(inside)
+                        | this.encounterChests.removeIf(inside)
+                        | this.bossKeys.keySet().removeIf(inside)
+                        | this.completedRooms.removeIf(inside)
+                        | this.waveCooldowns.keySet().removeIf(inside)
+                        | this.submittedChests.removeIf(inside);
+        removed.forEach((long pos) -> this.touched(pos));
+        final List<Room> dropped =
+                this.rooms.values().stream().filter(room -> box.intersects(room.box())).toList();
         dropped.forEach(this::removeRoom);
         if (changed || !dropped.isEmpty()) {
-            setDirty();
+            this.setDirty();
         }
     }
 
     private List<LockedDoor> lockedDoors() {
-        return lockedDoors.long2ObjectEntrySet().stream()
+        return this.lockedDoors.long2ObjectEntrySet().stream()
                 .map(entry -> new LockedDoor(entry.getLongKey(), entry.getValue()))
                 .toList();
     }

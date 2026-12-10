@@ -33,14 +33,14 @@ public final class NeoForgeGameTestChunkWrites {
     private NeoForgeGameTestChunkWrites() {}
 
     @SubscribeEvent
-    public static void serverStarting(ServerStartingEvent event) {
+    public static void serverStarting(final ServerStartingEvent event) {
         if (!(event.getServer() instanceof GameTestServer)) {
             return;
         }
         try {
-            Field worker = SimpleRegionStorage.class.getDeclaredField("worker");
-            Field storage = IOWorker.class.getDeclaredField("storage");
-            Field sync = RegionFileStorage.class.getDeclaredField("sync");
+            final Field worker = SimpleRegionStorage.class.getDeclaredField("worker");
+            final Field storage = IOWorker.class.getDeclaredField("storage");
+            final Field sync = RegionFileStorage.class.getDeclaredField("sync");
             worker.setAccessible(true);
             storage.setAccessible(true);
             sync.setAccessible(true);

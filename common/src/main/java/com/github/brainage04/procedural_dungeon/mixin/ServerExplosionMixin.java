@@ -18,8 +18,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(ServerExplosion.class)
 public class ServerExplosionMixin {
     @Inject(method = "interactWithBlocks", at = @At("HEAD"))
-    private void proceduralDungeon$protectLockedBlocks(List<BlockPos> blocks, CallbackInfo ci) {
-        ServerLevel level = ((ServerExplosion) (Object) this).level();
+    private void proceduralDungeon$protectLockedBlocks(
+            final List<BlockPos> blocks, final CallbackInfo ci) {
+        final ServerLevel level = ((ServerExplosion) (Object) this).level();
         blocks.removeIf(pos -> DungeonLockManager.isExplosionProtected(level, pos));
     }
 
@@ -32,7 +33,7 @@ public class ServerExplosionMixin {
                             target =
                                     "Lnet/minecraft/world/entity/Entity;ignoreExplosion(Lnet/minecraft/world/level/Explosion;)Z"))
     private boolean proceduralDungeon$spareAllies(
-            Entity entity, Explosion explosion, Operation<Boolean> original) {
+            final Entity entity, final Explosion explosion, final Operation<Boolean> original) {
         return original.call(entity, explosion) || DungeonAllies.sparedByCurrentBlast(entity);
     }
 }

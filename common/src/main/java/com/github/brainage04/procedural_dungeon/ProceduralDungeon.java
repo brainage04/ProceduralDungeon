@@ -11,7 +11,7 @@ public final class ProceduralDungeon {
     public static final String MOD_NAME = "Procedural Dungeon";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_NAME);
 
-    public static Identifier of(String namespace) {
+    public static Identifier of(final String namespace) {
         return Identifier.fromNamespaceAndPath(MOD_ID, namespace);
     }
 

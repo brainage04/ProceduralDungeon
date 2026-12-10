@@ -23,8 +23,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(Entity.class)
 public class EntityMixin {
     @Inject(method = "setRemoved", at = @At("HEAD"))
-    private void proceduralDungeon$onRemoved(Entity.RemovalReason reason, CallbackInfo ci) {
-        Entity entity = (Entity) (Object) this;
+    private void proceduralDungeon$onRemoved(
+            final Entity.RemovalReason reason, final CallbackInfo ci) {
+        final Entity entity = (Entity) (Object) this;
         if (entity instanceof Mob mob && mob.entityTags().contains(DungeonGuardian.TAG)) {
             // Every way out, an unload too: a guardian's unanswered hits are not worth keeping.
             GuardianCombat.forget(mob);
@@ -42,7 +43,7 @@ public class EntityMixin {
     }
 
     @Inject(method = "startSeenByPlayer", at = @At("HEAD"))
-    private void proceduralDungeon$onSeen(ServerPlayer player, CallbackInfo ci) {
+    private void proceduralDungeon$onSeen(final ServerPlayer player, final CallbackInfo ci) {
         if ((Object) this instanceof Mob mob) {
             DungeonChampions.seenBy(mob, player);
         }
