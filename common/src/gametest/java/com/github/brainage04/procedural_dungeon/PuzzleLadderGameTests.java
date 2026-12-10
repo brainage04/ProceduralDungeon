@@ -1,11 +1,11 @@
 package com.github.brainage04.procedural_dungeon;
 
-import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
-import com.github.brainage04.procedural_dungeon.dungeon.DungeonTier;
+import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTheme;
+import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTier;
 import com.github.brainage04.procedural_dungeon.lock.DungeonLockManager;
 import com.github.brainage04.procedural_dungeon.util.RegistryKeyUtils;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonPuzzleRooms;
-import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonPuzzleRooms.Puzzle;
+import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonPuzzleRooms.EnumPuzzle;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.PuzzleClue;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.PuzzleClue.Clause;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.SignText;
@@ -77,14 +77,14 @@ public final class PuzzleLadderGameTests {
     static final int SETTLE_TICKS = 40;
 
     /** The families whose rooms are redstone machines with a chest behind them. */
-    private static final List<Puzzle> MACHINES =
+    private static final List<EnumPuzzle> MACHINES =
             List.of(
-                    Puzzle.FRAMES,
-                    Puzzle.BOOKSHELVES,
-                    Puzzle.TARGETS,
-                    Puzzle.CHORD,
-                    Puzzle.SLUICE,
-                    Puzzle.CRAFTER);
+                    EnumPuzzle.FRAMES,
+                    EnumPuzzle.BOOKSHELVES,
+                    EnumPuzzle.TARGETS,
+                    EnumPuzzle.CHORD,
+                    EnumPuzzle.SLUICE,
+                    EnumPuzzle.CRAFTER);
 
     /** The longest a room may take to open after its last control is set. */
     static final int OPEN_TICKS = 300;
@@ -198,14 +198,14 @@ public final class PuzzleLadderGameTests {
      * templates exactly as datagen wrote them.
      */
     public static void cluesPinTheirAnswer(final GameTestHelper helper) {
-        for (Puzzle puzzle : Puzzle.values()) {
-            if (puzzle == Puzzle.STEALTH) {
+        for (EnumPuzzle puzzle : EnumPuzzle.values()) {
+            if (puzzle == EnumPuzzle.STEALTH) {
                 continue;
             }
             int previous = -1;
             for (int tier = 1; tier <= DungeonPuzzleRooms.TIERS; tier++) {
                 final int steps =
-                        puzzle == Puzzle.PARKOUR
+                        puzzle == EnumPuzzle.PARKOUR
                                 ? stones(helper, tier)
                                 : measure(helper, puzzle, tier);
                 if (tier == 1) {
@@ -240,9 +240,9 @@ public final class PuzzleLadderGameTests {
         final ServerLevel level = helper.getLevel();
         final List<Placed> rooms = new ArrayList<>();
         for (int copy = 0; copy < 2; copy++) {
-            for (Puzzle puzzle : MACHINES) {
+            for (EnumPuzzle puzzle : MACHINES) {
                 for (int tier = 1; tier <= DungeonPuzzleRooms.TIERS; tier++) {
-                    rooms.add(place(helper, puzzle, tier, DungeonTheme.NETHER_WASTES));
+                    rooms.add(place(helper, puzzle, tier, EnumDungeonTheme.NETHER_WASTES));
                 }
             }
         }
@@ -352,11 +352,11 @@ public final class PuzzleLadderGameTests {
     public static void answersAndCluesVary(final GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final List<String> faults = new ArrayList<>();
-        final Set<PuzzleClue.Kind> kinds = EnumSet.noneOf(PuzzleClue.Kind.class);
+        final Set<PuzzleClue.EnumKind> kinds = EnumSet.noneOf(PuzzleClue.EnumKind.class);
         boolean anchorOn = false;
         boolean anchorOff = false;
         int rooms = 0;
-        for (Puzzle puzzle : MACHINES) {
+        for (EnumPuzzle puzzle : MACHINES) {
             for (int tier = 2; tier <= DungeonPuzzleRooms.TIERS; tier++) {
                 final Reading reading = read(level, puzzle.template(tier));
                 final List<Lane> clued =
@@ -378,7 +378,7 @@ public final class PuzzleLadderGameTests {
                 }
                 for (Clause clause : reading.clue()) {
                     kinds.add(clause.kind());
-                    if (clause.kind() == PuzzleClue.Kind.ANCHOR) {
+                    if (clause.kind() == PuzzleClue.EnumKind.ANCHOR) {
                         anchorOn |= clause.value() == 1;
                         anchorOff |= clause.value() == 0;
                     }
@@ -388,7 +388,7 @@ public final class PuzzleLadderGameTests {
         helper.assertTrue(rooms == 4 * MACHINES.size(), "Every machine room must be read");
         helper.assertTrue(faults.isEmpty(), "Rooms with a poor answer: " + faults);
         helper.assertTrue(
-                kinds.equals(EnumSet.allOf(PuzzleClue.Kind.class)),
+                kinds.equals(EnumSet.allOf(PuzzleClue.EnumKind.class)),
                 "The shipped clues must use every kind of statement, but only use " + kinds);
         helper.assertTrue(
                 anchorOn && anchorOff, "An anchor must name both answers somewhere: " + kinds);
@@ -401,12 +401,12 @@ public final class PuzzleLadderGameTests {
      * The rooms of one theme are placed together and the next theme follows once they settle.
      */
     public static void everyRoomOpensForItsOwnAnswer(final GameTestHelper helper) {
-        sweep(helper, List.of(DungeonTheme.values()), 0, new ArrayList<>(), new int[1]);
+        sweep(helper, List.of(EnumDungeonTheme.values()), 0, new ArrayList<>(), new int[1]);
     }
 
     private static void sweep(
             final GameTestHelper helper,
-            final List<DungeonTheme> themes,
+            final List<EnumDungeonTheme> themes,
             final int index,
             final List<String> faults,
             final int[] total) {
@@ -418,9 +418,9 @@ public final class PuzzleLadderGameTests {
             helper.succeed();
             return;
         }
-        final DungeonTheme theme = themes.get(index);
+        final EnumDungeonTheme theme = themes.get(index);
         final List<Placed> placed = new ArrayList<>();
-        for (Puzzle puzzle : MACHINES) {
+        for (EnumPuzzle puzzle : MACHINES) {
             for (int tier = 1; tier <= DungeonPuzzleRooms.TIERS; tier++) {
                 placed.add(place(helper, puzzle, tier, theme));
             }
@@ -496,13 +496,13 @@ public final class PuzzleLadderGameTests {
         return "lava " + lava + ", fire " + fire + ", controls " + lanes;
     }
 
-    private static String describe(final DungeonTheme theme, final Placed room) {
+    private static String describe(final EnumDungeonTheme theme, final Placed room) {
         return theme + " " + room.puzzle() + " tier " + room.tier() + " rot " + room.rotation();
     }
 
     private static void pollOpen(
             final GameTestHelper helper,
-            final DungeonTheme theme,
+            final EnumDungeonTheme theme,
             final List<Placed> placed,
             final long solvedAt,
             final List<String> faults,
@@ -539,7 +539,7 @@ public final class PuzzleLadderGameTests {
         final ServerLevel level = helper.getLevel();
         final List<String> faults = new ArrayList<>();
         int measured = 0;
-        for (Puzzle puzzle : Puzzle.values()) {
+        for (EnumPuzzle puzzle : EnumPuzzle.values()) {
             for (int tier = 1; tier <= DungeonPuzzleRooms.TIERS; tier++) {
                 final StructureTemplate template =
                         level.getStructureTemplateManager().getOrCreate(puzzle.template(tier));
@@ -607,7 +607,7 @@ public final class PuzzleLadderGameTests {
     private static int stones(final GameTestHelper helper, final int tier) {
         final ServerLevel level = helper.getLevel();
         final StructureTemplate template =
-                level.getStructureTemplateManager().getOrCreate(Puzzle.PARKOUR.template(tier));
+                level.getStructureTemplateManager().getOrCreate(EnumPuzzle.PARKOUR.template(tier));
         final int width = template.getSize().getX();
         int stones = 0;
         for (StructureTemplate.Palette palette : template.palettes) {
@@ -626,7 +626,8 @@ public final class PuzzleLadderGameTests {
     }
 
     /** Measures one room's minimum interactions from the states its template places. */
-    private static int measure(final GameTestHelper helper, final Puzzle puzzle, final int tier) {
+    private static int measure(
+            final GameTestHelper helper, final EnumPuzzle puzzle, final int tier) {
         final ServerLevel level = helper.getLevel();
         final Reading reading = read(level, puzzle.template(tier));
         helper.assertTrue(
@@ -668,7 +669,7 @@ public final class PuzzleLadderGameTests {
             final GameTestHelper helper,
             final StructureTemplate template,
             final Lane lane,
-            final Puzzle puzzle,
+            final EnumPuzzle puzzle,
             final int tier) {
         final String label = puzzle + " tier " + tier + " lane " + lane.ordinal();
         switch (lane.kind()) {
@@ -793,7 +794,7 @@ public final class PuzzleLadderGameTests {
         final ServerLevel level = helper.getLevel();
         final List<String> faults = new ArrayList<>();
         int winches = 0;
-        for (Puzzle puzzle : MACHINES) {
+        for (EnumPuzzle puzzle : MACHINES) {
             for (int tier = 2; tier <= DungeonPuzzleRooms.TIERS; tier++) {
                 final String room = puzzle + " tier " + tier + ": ";
                 final Identifier id = puzzle.template(tier);
@@ -860,7 +861,7 @@ public final class PuzzleLadderGameTests {
         final List<String> faults = new ArrayList<>();
         int levers = 0;
         for (int tier = 2; tier <= DungeonPuzzleRooms.TIERS; tier++) {
-            final Identifier id = Puzzle.CRAFTER.template(tier);
+            final Identifier id = EnumPuzzle.CRAFTER.template(tier);
             final Reading reading = read(level, id);
             int crafter = -1;
             for (Lane lane : reading.lanes()) {
@@ -918,7 +919,7 @@ public final class PuzzleLadderGameTests {
         final int spreadBefore =
                 level.getGameRules().get(GameRules.FIRE_SPREAD_RADIUS_AROUND_PLAYER);
         level.getGameRules().set(GameRules.FIRE_SPREAD_RADIUS_AROUND_PLAYER, -1, level.getServer());
-        final Placed room = place(helper, Puzzle.TARGETS, 2, DungeonTheme.NETHER_FORTRESS);
+        final Placed room = place(helper, EnumPuzzle.TARGETS, 2, EnumDungeonTheme.NETHER_FORTRESS);
         final BlockPos control = room.origin().offset(0, 40, 0);
         for (int dx = -1; dx <= 1; dx++) {
             for (int dz = -1; dz <= 1; dz++) {
@@ -994,7 +995,7 @@ public final class PuzzleLadderGameTests {
     public static void solvesAtEveryTier(final GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final List<Placed> rooms = new ArrayList<>();
-        for (Puzzle puzzle : MACHINES) {
+        for (EnumPuzzle puzzle : MACHINES) {
             for (int tier = 1; tier <= DungeonPuzzleRooms.TIERS; tier++) {
                 rooms.add(place(helper, puzzle, tier));
             }
@@ -1123,7 +1124,7 @@ public final class PuzzleLadderGameTests {
      */
     public static void roomsWaitForEntityTicking(final GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
-        final Placed room = place(helper, Puzzle.FRAMES, 1, DungeonTheme.SCULK);
+        final Placed room = place(helper, EnumPuzzle.FRAMES, 1, EnumDungeonTheme.SCULK);
         waitTicking(
                 helper,
                 List.of(room),
@@ -1238,7 +1239,7 @@ public final class PuzzleLadderGameTests {
     /** A bookshelf room solved by a player who owns nothing: the room supplies its books. */
     public static void bookshelfSolvableEmptyHanded(final GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
-        final Placed room = place(helper, Puzzle.BOOKSHELVES, 1);
+        final Placed room = place(helper, EnumPuzzle.BOOKSHELVES, 1);
         waitTicking(
                 helper,
                 List.of(room),
@@ -1274,7 +1275,7 @@ public final class PuzzleLadderGameTests {
     /** A room placed in the world, with the rotation-aware positions its tests press and read. */
     record Placed(
             ServerLevel level,
-            Puzzle puzzle,
+            EnumPuzzle puzzle,
             int tier,
             BlockPos origin,
             Rotation rotation,
@@ -1359,8 +1360,9 @@ public final class PuzzleLadderGameTests {
         }
     }
 
-    private static Placed place(final GameTestHelper helper, final Puzzle puzzle, final int tier) {
-        return place(helper, puzzle, tier, DungeonTheme.SCULK);
+    private static Placed place(
+            final GameTestHelper helper, final EnumPuzzle puzzle, final int tier) {
+        return place(helper, puzzle, tier, EnumDungeonTheme.SCULK);
     }
 
     private static BlockPos slotOrigin(final int slot) {
@@ -1379,14 +1381,14 @@ public final class PuzzleLadderGameTests {
     /** Places the room of {@code puzzle} at {@code tier} from {@code theme}'s own room pool. */
     static Placed place(
             final GameTestHelper helper,
-            final Puzzle puzzle,
+            final EnumPuzzle puzzle,
             final int tier,
-            final DungeonTheme theme) {
+            final EnumDungeonTheme theme) {
         final ServerLevel level = helper.getLevel();
         final ResourceKey<StructureTemplatePool> poolKey =
                 RegistryKeyUtils.create(
                         Registries.TEMPLATE_POOL,
-                        RegistryKeyUtils.getKeyString(theme, DungeonTier.values()[tier - 1])
+                        RegistryKeyUtils.getKeyString(theme, EnumDungeonTier.values()[tier - 1])
                                 + "/hallway/room");
         final StructurePoolElement element =
                 level

@@ -1,7 +1,7 @@
 package com.github.brainage04.procedural_dungeon.lock;
 
 import com.github.brainage04.procedural_dungeon.api.impl.DungeonEvents;
-import com.github.brainage04.procedural_dungeon.guardian.DungeonGuardian;
+import com.github.brainage04.procedural_dungeon.guardian.EnumDungeonGuardian;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonChunkLedger;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonPuzzleRooms;
 import it.unimi.dsi.fastutil.longs.LongSet;
@@ -122,16 +122,16 @@ public final class DungeonLockManager {
             refusal(player, lockPos, "The room's guardian still holds this chest shut.", hand);
             return InteractionResult.FAIL;
         }
-        final Optional<DungeonKeyType> requiredKey = data.requiredKey(lockPos.asLong());
+        final Optional<EnumDungeonKeyType> requiredKey = data.requiredKey(lockPos.asLong());
         if (requiredKey.isEmpty()) {
             return InteractionResult.PASS;
         }
 
-        final DungeonKeyType key = requiredKey.get();
+        final EnumDungeonKeyType key = requiredKey.get();
         final boolean door = data.isLockedDoor(lockPos.asLong());
         // A boss door with a key record opens only for the key carrying the record's current id.
         final Optional<DungeonLockSaveData.BossKey> bossKey =
-                door && key == DungeonKeyType.BOSS
+                door && key == EnumDungeonKeyType.BOSS
                         ? data.bossKey(lowerDoorHalf(level, lockPos).asLong())
                         : Optional.empty();
         if (bossKey.isPresent()
@@ -167,7 +167,7 @@ public final class DungeonLockManager {
             refusal(player, pos, "The room's guardian still holds this chest shut.", null);
             return false;
         }
-        final Optional<DungeonKeyType> requiredKey = data.requiredKey(pos.asLong());
+        final Optional<EnumDungeonKeyType> requiredKey = data.requiredKey(pos.asLong());
         if (requiredKey.isPresent()) {
             refusal(
                     player,
@@ -270,11 +270,11 @@ public final class DungeonLockManager {
             boolean bound = false;
             for (int slot = 0; slot < container.getContainerSize(); slot++) {
                 final ItemStack stack = container.getItem(slot);
-                if (DungeonKeyType.BOSS.matches(stack)) {
+                if (EnumDungeonKeyType.BOSS.matches(stack)) {
                     if (bound) {
                         container.setItem(slot, ItemStack.EMPTY);
                     } else {
-                        DungeonKeyType.bind(stack, id, level.dimension());
+                        EnumDungeonKeyType.bind(stack, id, level.dimension());
                         bound = true;
                     }
                 }
@@ -283,7 +283,7 @@ public final class DungeonLockManager {
                 DungeonBossKeys.deliver(
                         level,
                         BlockPos.of(keySource.pos()),
-                        DungeonKeyType.BOSS.createStack(id, level.dimension()));
+                        EnumDungeonKeyType.BOSS.createStack(id, level.dimension()));
             }
             ((BlockEntity) container).setChanged();
         }
@@ -307,7 +307,8 @@ public final class DungeonLockManager {
         }
         data.addLockedDoor(lower.asLong(), door.lock().get());
         data.addLockedDoor(lower.above().asLong(), door.lock().get());
-        if (door.lock().get() == DungeonKeyType.BOSS && data.bossKey(lower.asLong()).isEmpty()) {
+        if (door.lock().get() == EnumDungeonKeyType.BOSS
+                && data.bossKey(lower.asLong()).isEmpty()) {
             // The vault may be placed later; until it is, no key opens this door.
             plan.keySources().stream()
                     .filter(DungeonLockPlan::isBossKeyVault)
@@ -448,7 +449,7 @@ public final class DungeonLockManager {
     public static void onGuardianRemoved(final ServerLevel level, final Mob guardian) {
         final DungeonLockSaveData data = existingData(level);
         if (data != null) {
-            data.endEncounter(DungeonGuardian.home(guardian).orElse(guardian.blockPosition()));
+            data.endEncounter(EnumDungeonGuardian.home(guardian).orElse(guardian.blockPosition()));
             flushToLedger(level, data);
         }
     }
@@ -649,7 +650,7 @@ public final class DungeonLockManager {
         }
     }
 
-    private static boolean consumeKey(final Player player, final DungeonKeyType type) {
+    private static boolean consumeKey(final Player player, final EnumDungeonKeyType type) {
         return consumeFirst(player, type::matches);
     }
 
@@ -661,8 +662,8 @@ public final class DungeonLockManager {
                 && consumeFirst(
                         player,
                         stack ->
-                                DungeonKeyType.BOSS.matches(stack)
-                                        && DungeonKeyType.keyId(stack).equals(id));
+                                EnumDungeonKeyType.BOSS.matches(stack)
+                                        && EnumDungeonKeyType.keyId(stack).equals(id));
     }
 
     private static boolean consumeFirst(final Player player, final Predicate<ItemStack> key) {

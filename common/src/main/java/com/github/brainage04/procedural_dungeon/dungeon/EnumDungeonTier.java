@@ -9,7 +9,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 
-public enum DungeonTier {
+public enum EnumDungeonTier {
     TIER_1,
     TIER_2,
     TIER_3,
@@ -103,7 +103,7 @@ public enum DungeonTier {
 
         for (JsonElement element : tiers) {
             final JsonObject spec = element.getAsJsonObject();
-            final DungeonTier tier = getById(spec.get("id").getAsInt());
+            final EnumDungeonTier tier = getById(spec.get("id").getAsInt());
             tier.load(spec);
         }
         crowdStep =
@@ -118,8 +118,8 @@ public enum DungeonTier {
      * past it, with no top. Vanilla saves a spawner's numbers as shorts (BaseSpawner.java:228-233),
      * so the value stops at {@link Short#MAX_VALUE}.
      */
-    public static int spawnerValue(final int tier, final ToIntFunction<DungeonTier> value) {
-        final DungeonTier[] tiers = values();
+    public static int spawnerValue(final int tier, final ToIntFunction<EnumDungeonTier> value) {
+        final EnumDungeonTier[] tiers = values();
         if (tier <= tiers.length) {
             return value.applyAsInt(tiers[Math.max(1, tier) - 1]);
         }
@@ -133,7 +133,7 @@ public enum DungeonTier {
      * #spawnerValue} up to {@link #MOB_BUDGET_TIER}, and that tier's value past it. A floor past
      * the budget keeps the budget tier's crowd and scales its mobs' strength instead.
      */
-    public static int countValue(final int tier, final ToIntFunction<DungeonTier> value) {
+    public static int countValue(final int tier, final ToIntFunction<EnumDungeonTier> value) {
         return spawnerValue(Math.min(Math.max(1, tier), MOB_BUDGET_TIER), value);
     }
 
@@ -160,8 +160,8 @@ public enum DungeonTier {
         return Math.min(grown, Short.MAX_VALUE) / (double) budget;
     }
 
-    private static DungeonTier getById(final int id) {
-        for (DungeonTier tier : values()) {
+    private static EnumDungeonTier getById(final int id) {
+        for (EnumDungeonTier tier : values()) {
             if (tier.ordinal() + 1 == id) {
                 return tier;
             }
@@ -189,7 +189,7 @@ public enum DungeonTier {
         return weightedTiers;
     }
 
-    public DungeonTier randomLootTier(final Random random) {
+    public EnumDungeonTier randomLootTier(final Random random) {
         final int[] weights = LOOT_TIER_WEIGHTS[this.ordinal()];
         int total = 0;
         for (int weight : weights) {
@@ -259,5 +259,5 @@ public enum DungeonTier {
         return BuiltInRegistries.ITEM.getValue(identifier);
     }
 
-    public record WeightedTier(DungeonTier tier, int weight) {}
+    public record WeightedTier(EnumDungeonTier tier, int weight) {}
 }

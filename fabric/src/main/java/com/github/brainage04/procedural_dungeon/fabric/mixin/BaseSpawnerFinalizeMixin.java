@@ -3,7 +3,7 @@ package com.github.brainage04.procedural_dungeon.fabric.mixin;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonMobEffects;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonSpawnerCaps;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonSpawners;
-import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
+import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTheme;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -45,7 +45,7 @@ public class BaseSpawnerFinalizeMixin {
             final Operation<SpawnGroupData> original,
             @Local(argsOnly = true) final BlockPos spawner) {
         final int tier = DungeonSpawnerCaps.dungeonTier(this.nextSpawnData);
-        final DungeonTheme theme = DungeonSpawners.spawnerTheme(this.nextSpawnData);
+        final EnumDungeonTheme theme = DungeonSpawners.spawnerTheme(this.nextSpawnData);
         final DifficultyInstance tierDifficulty = DungeonSpawners.difficultyFor(difficulty, tier);
         final SpawnGroupData result = original.call(mob, level, tierDifficulty, reason, groupData);
         DungeonMobEffects.apply(mob, tier, theme, spawner);

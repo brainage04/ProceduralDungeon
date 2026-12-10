@@ -56,7 +56,7 @@ public final class DungeonPuzzleRooms {
 
     private DungeonPuzzleRooms() {}
 
-    public enum Puzzle {
+    public enum EnumPuzzle {
         FRAMES("frames"),
         BOOKSHELVES("bookshelves"),
         TARGETS("targets"),
@@ -68,7 +68,7 @@ public final class DungeonPuzzleRooms {
 
         private final String id;
 
-        Puzzle(final String id) {
+        EnumPuzzle(final String id) {
             this.id = id;
         }
 
@@ -115,7 +115,7 @@ public final class DungeonPuzzleRooms {
     /** The tier of {@code template}, or 0 when it is not a puzzle room. */
     public static int tierOf(final Identifier template) {
         final String path = template.getPath();
-        for (Puzzle puzzle : Puzzle.values()) {
+        for (EnumPuzzle puzzle : EnumPuzzle.values()) {
             for (int tier = 1; tier <= TIERS; tier++) {
                 if (puzzle.templatePath(tier).equals(path)) {
                     return tier;

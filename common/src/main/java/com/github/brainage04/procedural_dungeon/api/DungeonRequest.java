@@ -16,7 +16,7 @@ package com.github.brainage04.procedural_dungeon.api;
  * @param surfaceEntrance start with the theme's surface entrance shaft instead of the start room
  * @param rooms 0 for none, or a room target from {@link ProceduralDungeonApi#MIN_ROOMS} to the
  *     tier's {@link ProceduralDungeonApi#maxRooms} (30, 50, 80, 100 and 100 for tiers 1-5, no top
- *     past them): the plan holds exactly this many {@linkplain DungeonPlan#rooms() rooms}, boss
+ *     past them): the plan holds exactly this many {@linkplain IDungeonPlan#rooms() rooms}, boss
  *     room and key vault included, or there is no plan for this seed: about 75-87% of seeds meet a
  *     built tier's cap (measured on 20 seeds for each theme), and fewer meet a larger deep target
  *     (see {@link ProceduralDungeonApi#maxRooms}), so a caller retries with another seed or a

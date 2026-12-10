@@ -7,7 +7,7 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
  * can be built any number of times at different origins, and each build is the same dungeon moved.
  * Only {@link ProceduralDungeonApi#plan} makes plans.
  */
-public interface DungeonPlan {
+public interface IDungeonPlan {
     DungeonRequest request();
 
     int totalPieces();

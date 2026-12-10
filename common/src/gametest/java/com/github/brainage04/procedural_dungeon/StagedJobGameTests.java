@@ -2,13 +2,13 @@ package com.github.brainage04.procedural_dungeon;
 
 import com.github.brainage04.procedural_dungeon.DungeonGameTestSuite.TestCase;
 import com.github.brainage04.procedural_dungeon.command.GenerateDungeonCommand;
-import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
-import com.github.brainage04.procedural_dungeon.dungeon.DungeonTier;
-import com.github.brainage04.procedural_dungeon.guardian.DungeonGuardian;
-import com.github.brainage04.procedural_dungeon.lock.DungeonKeyType;
+import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTheme;
+import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTier;
+import com.github.brainage04.procedural_dungeon.guardian.EnumDungeonGuardian;
 import com.github.brainage04.procedural_dungeon.lock.DungeonLockManager;
 import com.github.brainage04.procedural_dungeon.lock.DungeonLockPlan;
 import com.github.brainage04.procedural_dungeon.lock.DungeonLockSaveData;
+import com.github.brainage04.procedural_dungeon.lock.EnumDungeonKeyType;
 import com.github.brainage04.procedural_dungeon.util.RegistryKeyUtils;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonChunkLedger;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonChunkTickets;
@@ -17,8 +17,8 @@ import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonProgre
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonPuzzleRooms;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonGenerationManager;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonGenerationManager.EnqueueResult;
+import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonGenerationManager.EnumJobState;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonGenerationManager.JobOptions;
-import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonGenerationManager.JobState;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonGenerationManager.JobView;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonLayout;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonPieceSpec;
@@ -276,7 +276,8 @@ public final class StagedJobGameTests {
         helper.succeedWhen(
                 () -> {
                     helper.assertTrue(
-                            state(level, id) == JobState.COMPLETE, "The 200-piece job must finish");
+                            state(level, id) == EnumJobState.COMPLETE,
+                            "The 200-piece job must finish");
                     final int encodes = DungeonGenerationProfiler.finish().pieceEncodes();
                     helper.assertTrue(
                             encodes <= 400,
@@ -312,7 +313,7 @@ public final class StagedJobGameTests {
                         .id();
         stepOnce(level, second);
         helper.assertTrue(
-                state(level, second) == JobState.RUNNING && hasStagedTicket(level, chunk),
+                state(level, second) == EnumJobState.RUNNING && hasStagedTicket(level, chunk),
                 "The long job must be running and hold the chunk");
         final UUID first =
                 StagedDungeonGenerationManager.enqueue(
@@ -329,10 +330,10 @@ public final class StagedJobGameTests {
                     if (!checkedOverlap.get()) {
                         StagedDungeonGenerationManager.advance(level, first, 50_000_000L);
                         helper.assertTrue(
-                                state(level, first) == JobState.COMPLETE,
+                                state(level, first) == EnumJobState.COMPLETE,
                                 "The short job must finish" + describeJobs(level));
                         checkedOverlap.set(true);
-                        if (state(level, second) != JobState.RUNNING
+                        if (state(level, second) != EnumJobState.RUNNING
                                 || !hasStagedTicket(level, chunk)) {
                             overlapFailure.set(
                                     "The second job's chunk must keep its ticket after the first"
@@ -343,7 +344,7 @@ public final class StagedJobGameTests {
                             overlapFailure.get() == null, String.valueOf(overlapFailure.get()));
                     StagedDungeonGenerationManager.advance(level, second, 50_000_000L);
                     helper.assertTrue(
-                            state(level, second) == JobState.COMPLETE,
+                            state(level, second) == EnumJobState.COMPLETE,
                             "The second job must finish" + describeJobs(level));
                     helper.assertTrue(
                             !hasStagedTicket(level, chunk),
@@ -400,7 +401,7 @@ public final class StagedJobGameTests {
                     }
                     helper.assertTrue(forced.get() == null, String.valueOf(forced.get()));
                     helper.assertTrue(
-                            state(level, id) == JobState.COMPLETE,
+                            state(level, id) == EnumJobState.COMPLETE,
                             "The job must finish" + describeJobs(level));
                     for (long chunk : chunks(bounds)) {
                         helper.assertTrue(
@@ -454,7 +455,7 @@ public final class StagedJobGameTests {
                         List.of(),
                         List.of(
                                 new DungeonLockPlan.Door(
-                                        door.asLong(), Optional.of(DungeonKeyType.BOSS))),
+                                        door.asLong(), Optional.of(EnumDungeonKeyType.BOSS))),
                         List.of());
         final UUID id = enqueue(helper, level, List.of(first, broken, third), plan);
         helper.succeedWhen(
@@ -469,7 +470,7 @@ public final class StagedJobGameTests {
                                                     new AssertionError(
                                                             "A failed job must keep its record"));
                     helper.assertTrue(
-                            view.state() == JobState.FAILED,
+                            view.state() == EnumJobState.FAILED,
                             "A missing template must fail the job, not complete it: "
                                     + view.state());
                     helper.assertTrue(
@@ -515,7 +516,7 @@ public final class StagedJobGameTests {
         helper.succeedWhen(
                 () -> {
                     helper.assertTrue(
-                            state(nether, id) != JobState.RUNNING,
+                            state(nether, id) != EnumJobState.RUNNING,
                             "The other job must finish" + describeJobs(nether));
                     final CompoundTag encoded =
                             (CompoundTag)
@@ -690,7 +691,7 @@ public final class StagedJobGameTests {
                         }
                         if (!DungeonChunkLedger.isPlaced(
                                         level.getChunk(loaded.x(), loaded.z()), id, 0)
-                                || state(level, id) != JobState.RUNNING
+                                || state(level, id) != EnumJobState.RUNNING
                                 || otherParts > 0) {
                             failure.set(
                                     "The loaded part alone must be placed while the job waits for"
@@ -704,7 +705,7 @@ public final class StagedJobGameTests {
                     helper.assertTrue(failure.get() == null, String.valueOf(failure.get()));
                     StagedDungeonGenerationManager.advance(level, id, 50_000_000L);
                     helper.assertTrue(
-                            state(level, id) == JobState.COMPLETE,
+                            state(level, id) == EnumJobState.COMPLETE,
                             "The whole piece must finish" + describeJobs(level));
                     StagedDungeonGenerationManager.forget(level, piece.boundingBox());
                     releaseChunks(level, piece.boundingBox());
@@ -730,7 +731,7 @@ public final class StagedJobGameTests {
                     pace();
                     if (phase.get() == 0) {
                         helper.assertTrue(
-                                state(level, fixture.id) == JobState.COMPLETE,
+                                state(level, fixture.id) == EnumJobState.COMPLETE,
                                 "The fixture must finish" + describeJobs(level));
                         frames.set(fixture.taggedFrames(level));
                         fixture.assertWaveRecorded(helper, level);
@@ -745,7 +746,7 @@ public final class StagedJobGameTests {
                         phase.set(1);
                     }
                     helper.assertTrue(
-                            state(level, fixture.id) == JobState.COMPLETE,
+                            state(level, fixture.id) == EnumJobState.COMPLETE,
                             "The replayed job must finish" + describeJobs(level));
                     fixture.assertLooted(helper, level);
                     fixture.assertDoorOpen(helper, level);
@@ -791,7 +792,7 @@ public final class StagedJobGameTests {
                     pace();
                     if (phase.get() == 0) {
                         helper.assertTrue(
-                                state(level, fixture.id) == JobState.COMPLETE,
+                                state(level, fixture.id) == EnumJobState.COMPLETE,
                                 "The fixture must finish" + describeJobs(level));
                         final Tag finished =
                                 StagedDungeonGenerationManager.snapshot(level, fixture.id);
@@ -803,7 +804,7 @@ public final class StagedJobGameTests {
                         phase.set(1);
                     }
                     helper.assertTrue(
-                            state(level, fixture.id) == JobState.COMPLETE,
+                            state(level, fixture.id) == EnumJobState.COMPLETE,
                             "The replayed job must finish" + describeJobs(level));
                     fixture.assertBossRoomPlaced(helper, level);
                     helper.assertTrue(
@@ -853,7 +854,7 @@ public final class StagedJobGameTests {
                 () -> {
                     if (phase.get() == 0) {
                         helper.assertTrue(
-                                state(level, id) == JobState.COMPLETE,
+                                state(level, id) == EnumJobState.COMPLETE,
                                 "The piece must be placed" + describeJobs(level));
                         final Tag finished = StagedDungeonGenerationManager.snapshot(level, id);
                         placed.set(states(level, lostPart));
@@ -865,7 +866,7 @@ public final class StagedJobGameTests {
                         phase.set(1);
                     }
                     helper.assertTrue(
-                            state(level, id) == JobState.COMPLETE,
+                            state(level, id) == EnumJobState.COMPLETE,
                             "The replayed piece must finish" + describeJobs(level));
                     helper.assertTrue(
                             DungeonChunkLedger.isPlaced(level.getChunk(lost.x(), lost.z()), id, 0),
@@ -900,7 +901,7 @@ public final class StagedJobGameTests {
                     pace();
                     if (phase.get() == 0) {
                         helper.assertTrue(
-                                state(level, fixture.id) == JobState.COMPLETE,
+                                state(level, fixture.id) == EnumJobState.COMPLETE,
                                 "The fixture must finish" + describeJobs(level));
                         final Tag finished =
                                 StagedDungeonGenerationManager.snapshot(level, fixture.id);
@@ -913,7 +914,7 @@ public final class StagedJobGameTests {
                         phase.set(1);
                     }
                     helper.assertTrue(
-                            state(level, fixture.id) == JobState.COMPLETE,
+                            state(level, fixture.id) == EnumJobState.COMPLETE,
                             "The replayed job must finish" + describeJobs(level));
                     helper.assertTrue(
                             level.getBlockState(wall.get()).equals(wallState.get()),
@@ -962,7 +963,7 @@ public final class StagedJobGameTests {
                 () -> {
                     StagedDungeonGenerationManager.advance(level, id, 50_000_000L);
                     helper.assertTrue(
-                            state(level, id) == JobState.COMPLETE,
+                            state(level, id) == EnumJobState.COMPLETE,
                             "The job must finish" + describeJobs(level));
                     helper.assertTrue(
                             level.getBlockState(build).is(Blocks.GOLD_BLOCK),
@@ -1088,10 +1089,10 @@ public final class StagedJobGameTests {
         static Fixture build(final GameTestHelper helper) {
             final ServerLevel level = helper.getLevel();
             final BlockPos origin = region(level, 40);
-            final DungeonTier tier = DungeonTier.TIER_3;
+            final EnumDungeonTier tier = EnumDungeonTier.TIER_3;
             final StagedDungeonLayout compiled =
                     GenerateDungeonCommand.compileLayout(
-                                    level, DungeonTheme.COBBLESTONE, tier, tier.size, origin)
+                                    level, EnumDungeonTheme.COBBLESTONE, tier, tier.size, origin)
                             .orElseThrow(() -> new AssertionError("Layout must compile"));
             final StagedDungeonPieceSpec bossRoom =
                     pieces(compiled, DungeonProgressionRooms.BOSS_ROOM).getFirst();
@@ -1112,7 +1113,8 @@ public final class StagedJobGameTests {
                                                     planned.lock()
                                                             .equals(
                                                                     Optional.of(
-                                                                            DungeonKeyType.BOSS)))
+                                                                            EnumDungeonKeyType
+                                                                                    .BOSS)))
                                     .findFirst()
                                     .orElseThrow()
                                     .pos());
@@ -1130,7 +1132,7 @@ public final class StagedJobGameTests {
             return level.getEntitiesOfClass(
                     Mob.class,
                     AABB.of(this.layout.boundingBox()).inflate(16.0),
-                    mob -> mob.entityTags().contains(DungeonGuardian.TAG));
+                    mob -> mob.entityTags().contains(EnumDungeonGuardian.TAG));
         }
 
         /**
@@ -1188,7 +1190,7 @@ public final class StagedJobGameTests {
                                     .pos());
             final ChestBlockEntity chest = (ChestBlockEntity) level.getBlockEntity(vaultChest);
             for (int slot = 0; slot < chest.getContainerSize(); slot++) {
-                if (DungeonKeyType.BOSS.matches(chest.getItem(slot))) {
+                if (EnumDungeonKeyType.BOSS.matches(chest.getItem(slot))) {
                     player.getInventory().add(chest.removeItemNoUpdate(slot));
                 }
             }
@@ -1294,7 +1296,8 @@ public final class StagedJobGameTests {
         final ResourceKey<StructureTemplatePool> poolKey =
                 RegistryKeyUtils.create(
                         Registries.TEMPLATE_POOL,
-                        RegistryKeyUtils.getKeyString(DungeonTheme.SCULK, DungeonTier.TIER_1)
+                        RegistryKeyUtils.getKeyString(
+                                        EnumDungeonTheme.SCULK, EnumDungeonTier.TIER_1)
                                 + "/hallway/room");
         final StructurePoolElement element =
                 level
@@ -1309,7 +1312,7 @@ public final class StagedJobGameTests {
                                         candidate instanceof VariantSinglePoolElement variant
                                                 && variant.templateLocation()
                                                         .equals(
-                                                                DungeonPuzzleRooms.Puzzle.FRAMES
+                                                                DungeonPuzzleRooms.EnumPuzzle.FRAMES
                                                                         .template()))
                         .findFirst()
                         .orElseThrow(
@@ -1377,7 +1380,7 @@ public final class StagedJobGameTests {
     private static String describeJobs(final ServerLevel level) {
         final StringBuilder text = new StringBuilder(" [jobs:");
         for (JobView job : StagedDungeonGenerationManager.jobs(level)) {
-            if (job.state() == JobState.COMPLETE) {
+            if (job.state() == EnumJobState.COMPLETE) {
                 continue;
             }
             text.append(' ')
@@ -1398,10 +1401,10 @@ public final class StagedJobGameTests {
         return text.append(']').toString();
     }
 
-    private static JobState state(final ServerLevel level, final UUID id) {
+    private static EnumJobState state(final ServerLevel level, final UUID id) {
         return StagedDungeonGenerationManager.job(level, id)
                 .map(JobView::state)
-                .orElse(JobState.CANCELLED);
+                .orElse(EnumJobState.CANCELLED);
     }
 
     /**
@@ -1470,9 +1473,9 @@ public final class StagedJobGameTests {
     private static List<StagedDungeonPieceSpec> tier1Pieces(final ServerLevel level) {
         return GenerateDungeonCommand.compileLayout(
                         level,
-                        DungeonTheme.COBBLESTONE,
-                        DungeonTier.TIER_1,
-                        DungeonTier.TIER_1.size,
+                        EnumDungeonTheme.COBBLESTONE,
+                        EnumDungeonTier.TIER_1,
+                        EnumDungeonTier.TIER_1.size,
                         new BlockPos(0, 64, 0))
                 .orElseThrow(() -> new AssertionError("A tier-1 layout must compile"))
                 .pieces();

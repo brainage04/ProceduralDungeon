@@ -1,6 +1,6 @@
 package com.github.brainage04.procedural_dungeon;
 
-import com.github.brainage04.procedural_dungeon.guardian.DungeonGuardian;
+import com.github.brainage04.procedural_dungeon.guardian.EnumDungeonGuardian;
 import com.github.brainage04.procedural_dungeon.guardian.GuardianCombat;
 import java.util.List;
 import java.util.function.BiConsumer;
@@ -116,7 +116,7 @@ public final class GuardianAnswerGameTests {
                 player -> {
                     final ServerLevel level = helper.getLevel();
                     level.getServer().setDifficulty(Difficulty.HARD, true);
-                    for (DungeonGuardian kind : DungeonGuardian.values()) {
+                    for (EnumDungeonGuardian kind : EnumDungeonGuardian.values()) {
                         for (int tier = 1; tier <= 5; tier++) {
                             final Mob guardian = spawn(helper, kind, tier);
                             guardian.tick();
@@ -176,7 +176,7 @@ public final class GuardianAnswerGameTests {
                 player -> {
                     final ServerLevel level = helper.getLevel();
                     final int before = GuardianCombat.tracked();
-                    final Mob killed = spawn(helper, DungeonGuardian.BOSS, 1);
+                    final Mob killed = spawn(helper, EnumDungeonGuardian.BOSS, 1);
                     placePlayer(killed, player, FAR);
                     hitFromOutOfReach(helper, killed, player, 2);
                     helper.assertTrue(
@@ -194,7 +194,7 @@ public final class GuardianAnswerGameTests {
                             List.of(
                                     Entity.RemovalReason.DISCARDED,
                                     Entity.RemovalReason.UNLOADED_TO_CHUNK)) {
-                        final Mob gone = spawn(helper, DungeonGuardian.MINIBOSS, 1);
+                        final Mob gone = spawn(helper, EnumDungeonGuardian.MINIBOSS, 1);
                         hitFromOutOfReach(helper, gone, player, 1);
                         helper.assertTrue(
                                 GuardianCombat.tracked() == before + 1,
@@ -220,7 +220,7 @@ public final class GuardianAnswerGameTests {
     public static void minibossKeepsItsAnswerUntilItHasATarget(final GameTestHelper helper) {
         with(
                 helper,
-                DungeonGuardian.MINIBOSS,
+                EnumDungeonGuardian.MINIBOSS,
                 2,
                 (miniboss, player) -> {
                     placePlayer(miniboss, player, FAR);
@@ -254,7 +254,7 @@ public final class GuardianAnswerGameTests {
                 helper,
                 player -> {
                     final ServerLevel level = helper.getLevel();
-                    final Mob boss = spawn(helper, DungeonGuardian.BOSS, 1);
+                    final Mob boss = spawn(helper, EnumDungeonGuardian.BOSS, 1);
                     final double calmSpeed = boss.getAttributeValue(Attributes.MOVEMENT_SPEED);
                     final double calmDamage = boss.getAttributeValue(Attributes.ATTACK_DAMAGE);
                     boss.setHealth(boss.getMaxHealth() * 0.4F);
@@ -288,7 +288,7 @@ public final class GuardianAnswerGameTests {
                 helper,
                 player -> {
                     for (int tier : new int[] {1, 5}) {
-                        final Mob boss = spawn(helper, DungeonGuardian.BOSS, tier);
+                        final Mob boss = spawn(helper, EnumDungeonGuardian.BOSS, tier);
                         placePlayer(boss, player, FAR);
                         player.setHealth(20.0F);
                         player.damageCooldownTime = 0;
@@ -355,7 +355,7 @@ public final class GuardianAnswerGameTests {
                             true,
                             () -> {
                                 boss.discard();
-                                final Mob calm = spawn(helper, DungeonGuardian.BOSS, 2);
+                                final Mob calm = spawn(helper, EnumDungeonGuardian.BOSS, 2);
                                 answerTwice(helper, calm, player, false, helper::succeed);
                             });
                 });
@@ -433,7 +433,7 @@ public final class GuardianAnswerGameTests {
     public static void minibossChargesAtItsTarget(final GameTestHelper helper) {
         with(
                 helper,
-                DungeonGuardian.MINIBOSS,
+                EnumDungeonGuardian.MINIBOSS,
                 2,
                 (miniboss, player) -> {
                     placePlayer(miniboss, player, FAR);
@@ -495,7 +495,7 @@ public final class GuardianAnswerGameTests {
     /** Runs {@code body} with a tier-{@code tier} boss and a vulnerable survival player. */
     private static void withBoss(
             final GameTestHelper helper, final int tier, final BiConsumer<Mob, ServerPlayer> body) {
-        with(helper, DungeonGuardian.BOSS, tier, body);
+        with(helper, EnumDungeonGuardian.BOSS, tier, body);
     }
 
     /**
@@ -505,7 +505,7 @@ public final class GuardianAnswerGameTests {
      */
     private static void with(
             final GameTestHelper helper,
-            final DungeonGuardian kind,
+            final EnumDungeonGuardian kind,
             final int tier,
             final BiConsumer<Mob, ServerPlayer> body) {
         withPlayer(helper, player -> body.accept(spawn(helper, kind, tier), player));
@@ -521,7 +521,7 @@ public final class GuardianAnswerGameTests {
 
     /** A tier-{@code tier} guardian of {@code kind} with no AI and no gravity, where it is put. */
     private static Mob spawn(
-            final GameTestHelper helper, final DungeonGuardian kind, final int tier) {
+            final GameTestHelper helper, final EnumDungeonGuardian kind, final int tier) {
         final BlockPos pos = helper.absolutePos(new BlockPos(1, 2, 1));
         final Mob guardian =
                 kind.spawn(helper.getLevel(), pos, Rotation.NONE, tier)

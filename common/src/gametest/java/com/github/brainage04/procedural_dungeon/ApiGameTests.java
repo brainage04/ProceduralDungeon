@@ -1,24 +1,24 @@
 package com.github.brainage04.procedural_dungeon;
 
 import com.github.brainage04.procedural_dungeon.api.BuildOptions;
-import com.github.brainage04.procedural_dungeon.api.DungeonHandle;
-import com.github.brainage04.procedural_dungeon.api.DungeonListener;
-import com.github.brainage04.procedural_dungeon.api.DungeonPlan;
 import com.github.brainage04.procedural_dungeon.api.DungeonRequest;
-import com.github.brainage04.procedural_dungeon.api.DungeonState;
+import com.github.brainage04.procedural_dungeon.api.EnumDungeonState;
+import com.github.brainage04.procedural_dungeon.api.IDungeonHandle;
+import com.github.brainage04.procedural_dungeon.api.IDungeonListener;
+import com.github.brainage04.procedural_dungeon.api.IDungeonPlan;
 import com.github.brainage04.procedural_dungeon.api.ProceduralDungeonApi;
 import com.github.brainage04.procedural_dungeon.api.impl.CompiledPlan;
 import com.github.brainage04.procedural_dungeon.api.impl.DungeonPlanner;
-import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
-import com.github.brainage04.procedural_dungeon.guardian.DungeonGuardian;
-import com.github.brainage04.procedural_dungeon.lock.DungeonKeyType;
+import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTheme;
+import com.github.brainage04.procedural_dungeon.guardian.EnumDungeonGuardian;
 import com.github.brainage04.procedural_dungeon.lock.DungeonLockManager;
 import com.github.brainage04.procedural_dungeon.lock.DungeonLockSaveData;
+import com.github.brainage04.procedural_dungeon.lock.EnumDungeonKeyType;
 import com.github.brainage04.procedural_dungeon.worldgen.processor.FusedDungeonProcessor;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonChunkTickets;
-import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonPieceKind;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonProgressionRooms;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonPuzzleRooms;
+import com.github.brainage04.procedural_dungeon.worldgen.structure.EnumDungeonPieceKind;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonGenerationManager;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonLayout;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonPieceSpec;
@@ -133,16 +133,16 @@ public final class ApiGameTests {
     }
 
     /**
-     * Every template in every ProceduralDungeon pool has a {@link DungeonPieceKind}: a template a
-     * room target cannot classify ({@code OTHER}) fails the test unless it is an entrance, which is
-     * not part of a planned layout. The workshops are exactly the three smiths (plain or per tier)
-     * and the enchanter, so a new template under {@code hallway/room/} cannot count as a room
+     * Every template in every ProceduralDungeon pool has a {@link EnumDungeonPieceKind}: a template
+     * a room target cannot classify ({@code OTHER}) fails the test unless it is an entrance, which
+     * is not part of a planned layout. The workshops are exactly the three smiths (plain or per
+     * tier) and the enchanter, so a new template under {@code hallway/room/} cannot count as a room
      * unseen. Every kind but {@code OTHER} must be met somewhere.
      */
     public static void apiEveryPoolTemplateHasAKind(final GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final RandomSource random = RandomSource.create(SEED);
-        final Set<DungeonPieceKind> seen = EnumSet.noneOf(DungeonPieceKind.class);
+        final Set<EnumDungeonPieceKind> seen = EnumSet.noneOf(EnumDungeonPieceKind.class);
         final List<String> unclassified = new ArrayList<>();
         int templates = 0;
         for (Holder.Reference<StructureTemplatePool> pool :
@@ -162,13 +162,13 @@ public final class ApiGameTests {
                 }
                 templates++;
                 final Identifier template = variant.templateLocation();
-                final DungeonPieceKind kind = DungeonPieceKind.of(template);
+                final EnumDungeonPieceKind kind = EnumDungeonPieceKind.of(template);
                 seen.add(kind);
                 final String path = template.getPath();
-                if (kind == DungeonPieceKind.OTHER && !path.startsWith("dungeon/entrance/")) {
+                if (kind == EnumDungeonPieceKind.OTHER && !path.startsWith("dungeon/entrance/")) {
                     unclassified.add(template.toString());
                 }
-                if (kind == DungeonPieceKind.WORKSHOP) {
+                if (kind == EnumDungeonPieceKind.WORKSHOP) {
                     helper.assertTrue(
                             path.matches(
                                     "dungeon/hallway/room/(armorsmith|toolsmith|weaponsmith"
@@ -182,8 +182,8 @@ public final class ApiGameTests {
                 unclassified.isEmpty(),
                 "Templates without a piece kind: %s"
                         .formatted(unclassified.stream().distinct().sorted().toList()));
-        final Set<DungeonPieceKind> expected = EnumSet.allOf(DungeonPieceKind.class);
-        expected.remove(DungeonPieceKind.OTHER);
+        final Set<EnumDungeonPieceKind> expected = EnumSet.allOf(EnumDungeonPieceKind.class);
+        expected.remove(EnumDungeonPieceKind.OTHER);
         expected.removeAll(seen);
         helper.assertTrue(
                 expected.isEmpty(), "No pool template has the kinds %s".formatted(expected));
@@ -290,7 +290,7 @@ public final class ApiGameTests {
             final int rooms = target[1];
             int compiled = 0;
             for (long seed = 0; seed < 5; seed++) {
-                final Optional<DungeonPlan> plan =
+                final Optional<IDungeonPlan> plan =
                         DungeonPlanner.planNow(
                                 level.getServer(),
                                 new DungeonRequest(
@@ -314,7 +314,7 @@ public final class ApiGameTests {
                     "Some seed must meet a tier %d target of %d rooms".formatted(tier, rooms));
         }
         for (long seed = 0; seed < 5; seed++) {
-            final DungeonPlan untargeted =
+            final IDungeonPlan untargeted =
                     DungeonPlanner.planNow(
                                     level.getServer(),
                                     new DungeonRequest(
@@ -347,19 +347,20 @@ public final class ApiGameTests {
             }
         }
         helper.assertTrue(
-                DungeonPieceKind.of(DungeonProgressionRooms.BOSS_ROOM).isRoom()
-                        && DungeonPieceKind.of(DungeonProgressionRooms.MINIBOSS_ROOM).isRoom()
-                        && DungeonPieceKind.of(ProceduralDungeon.of("dungeon/hallway/loot/small"))
+                EnumDungeonPieceKind.of(DungeonProgressionRooms.BOSS_ROOM).isRoom()
+                        && EnumDungeonPieceKind.of(DungeonProgressionRooms.MINIBOSS_ROOM).isRoom()
+                        && EnumDungeonPieceKind.of(
+                                        ProceduralDungeon.of("dungeon/hallway/loot/small"))
                                 .isRoom()
-                        && !DungeonPieceKind.of(
+                        && !EnumDungeonPieceKind.of(
                                         ProceduralDungeon.of(
                                                 "dungeon/hallway/room/staircase_spiral_down"))
                                 .isRoom()
-                        && !DungeonPieceKind.of(
+                        && !EnumDungeonPieceKind.of(
                                         ProceduralDungeon.of(
                                                 "dungeon/hallway/room/spawner_corridor"))
                                 .isRoom()
-                        && !DungeonPieceKind.of(ProceduralDungeon.of("dungeon/hallway/small"))
+                        && !EnumDungeonPieceKind.of(ProceduralDungeon.of("dungeon/hallway/small"))
                                 .isRoom(),
                 "Rooms are loot, workshop, miniboss, puzzle, boss and vault pieces, not stairs, "
                         + "spawner corridors or corridors");
@@ -389,7 +390,7 @@ public final class ApiGameTests {
             for (String theme : ProceduralDungeonApi.themes()) {
                 boolean met = false;
                 for (long seed = 0; seed < 4 && !met; seed++) {
-                    final Optional<DungeonPlan> plan =
+                    final Optional<IDungeonPlan> plan =
                             DungeonPlanner.planNow(
                                     level.getServer(),
                                     new DungeonRequest(
@@ -439,7 +440,7 @@ public final class ApiGameTests {
         helper.assertTrue(
                 ProceduralDungeonApi.maxRooms(tier) == Integer.MAX_VALUE,
                 "A deep tier's room target has no top");
-        DungeonPlan found = null;
+        IDungeonPlan found = null;
         for (long seed = 0; seed < 8 && found == null; seed++) {
             found =
                     DungeonPlanner.planNow(
@@ -457,7 +458,7 @@ public final class ApiGameTests {
         if (found == null) {
             return;
         }
-        final DungeonPlan plan = found;
+        final IDungeonPlan plan = found;
         for (StagedDungeonPieceSpec piece : ((CompiledPlan) plan).layout().pieces()) {
             if (piece.element() instanceof VariantSinglePoolElement variant) {
                 helper.assertTrue(
@@ -467,7 +468,7 @@ public final class ApiGameTests {
             }
         }
         final BlockPos origin = helper.absolutePos(new BlockPos(16384, 32, 16384));
-        final DungeonHandle[] built = new DungeonHandle[1];
+        final IDungeonHandle[] built = new IDungeonHandle[1];
         helper.startSequence()
                 .thenExecute(
                         () -> {
@@ -556,18 +557,18 @@ public final class ApiGameTests {
                                             Mob.class,
                                             AABB.of(bounds),
                                             mob ->
-                                                    DungeonGuardian.of(mob)
-                                                            .map(DungeonGuardian::boss)
+                                                    EnumDungeonGuardian.of(mob)
+                                                            .map(EnumDungeonGuardian::boss)
                                                             .orElse(false));
                             helper.assertTrue(bosses.size() == 1, "One boss guards the dungeon");
                             final Mob boss = bosses.getFirst();
                             helper.assertTrue(
-                                    DungeonGuardian.tier(boss) == tier,
+                                    EnumDungeonGuardian.tier(boss) == tier,
                                     "The boss fights at tier %d, not %d"
-                                            .formatted(DungeonGuardian.tier(boss), tier));
+                                            .formatted(EnumDungeonGuardian.tier(boss), tier));
                             helper.assertTrue(
                                     boss.getAttribute(Attributes.MAX_HEALTH).getBaseValue()
-                                            == DungeonGuardian.BOSS.maxHealth(tier),
+                                            == EnumDungeonGuardian.BOSS.maxHealth(tier),
                                     "The boss has tier 8's health, got "
                                             + boss.getAttribute(Attributes.MAX_HEALTH)
                                                     .getBaseValue());
@@ -596,9 +597,9 @@ public final class ApiGameTests {
         final ServerLevel level = helper.getLevel();
         // Compiling once on this thread also loads the compiler and templates, so the timed plan
         // below and the worker's compile measure a warm compiler, not the server's first compile.
-        final DungeonPlan now = DungeonPlanner.planNow(level.getServer(), TIER_1).orElseThrow();
+        final IDungeonPlan now = DungeonPlanner.planNow(level.getServer(), TIER_1).orElseThrow();
         final long start = System.nanoTime();
-        final CompletableFuture<Optional<DungeonPlan>> first =
+        final CompletableFuture<Optional<IDungeonPlan>> first =
                 ProceduralDungeonApi.plan(level.getServer(), TIER_1);
         final long elapsed = System.nanoTime() - start;
         helper.assertTrue(
@@ -611,14 +612,14 @@ public final class ApiGameTests {
                 ProceduralDungeonApi.themes().contains(TIER_1.theme())
                         && ProceduralDungeonApi.themes()
                                 .equals(
-                                        Arrays.stream(DungeonTheme.values())
+                                        Arrays.stream(EnumDungeonTheme.values())
                                                 .filter(theme -> !theme.hidden)
-                                                .map(DungeonTheme::getSerializedName)
+                                                .map(EnumDungeonTheme::getSerializedName)
                                                 .toList()),
                 "themes() must list every released theme plan accepts");
-        final CompletableFuture<Optional<DungeonPlan>> again =
+        final CompletableFuture<Optional<IDungeonPlan>> again =
                 ProceduralDungeonApi.plan(level.getServer(), TIER_1);
-        final CompletableFuture<Optional<DungeonPlan>> other =
+        final CompletableFuture<Optional<IDungeonPlan>> other =
                 ProceduralDungeonApi.plan(
                         level.getServer(),
                         new DungeonRequest("cobblestone", 1, 1, SEED + 1, false));
@@ -627,7 +628,7 @@ public final class ApiGameTests {
                     helper.assertTrue(
                             first.isDone() && again.isDone() && other.isDone(),
                             "Plans must complete");
-                    final DungeonPlan plan = first.join().orElseThrow();
+                    final IDungeonPlan plan = first.join().orElseThrow();
                     helper.assertTrue(
                             plan.totalPieces() > 1 && plan.request().equals(TIER_1),
                             "A tier 1 plan must have pieces and keep its request");
@@ -652,10 +653,10 @@ public final class ApiGameTests {
             final GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         RECORDER.listen();
-        final DungeonPlan plan = DungeonPlanner.planNow(level.getServer(), TIER_1).orElseThrow();
+        final IDungeonPlan plan = DungeonPlanner.planNow(level.getServer(), TIER_1).orElseThrow();
         final BlockPos origin = helper.absolutePos(new BlockPos(12288, 32, 12288));
         final BlockPos cancelledOrigin = helper.absolutePos(new BlockPos(-12288, 32, 12288));
-        final DungeonHandle[] built = new DungeonHandle[2];
+        final IDungeonHandle[] built = new IDungeonHandle[2];
         helper.startSequence()
                 .thenExecute(
                         () -> {
@@ -684,7 +685,7 @@ public final class ApiGameTests {
                         () ->
                                 helper.assertTrue(
                                         built[0].placedPieces() == 0
-                                                && built[0].state() == DungeonState.RUNNING,
+                                                && built[0].state() == EnumDungeonState.RUNNING,
                                         "Procedural Dungeon's tick must not place a caller-driven"
                                                 + " build"))
                 .thenWaitUntil(
@@ -694,7 +695,7 @@ public final class ApiGameTests {
                         })
                 .thenExecute(
                         () -> {
-                            final DungeonHandle handle = built[0];
+                            final IDungeonHandle handle = built[0];
                             helper.assertTrue(
                                     handle.placedPieces() == handle.totalPieces(),
                                     "A complete build must have placed every piece");
@@ -723,7 +724,7 @@ public final class ApiGameTests {
                                             + spawn.toShortString());
                             helper.assertTrue(
                                     ProceduralDungeonApi.handle(level, handle.id())
-                                            .map(DungeonHandle::complete)
+                                            .map(IDungeonHandle::complete)
                                             .orElse(false),
                                     "handle must find the build by id");
 
@@ -741,7 +742,7 @@ public final class ApiGameTests {
                                     RECORDER.keysDestroyed.contains(
                                             handle.id()
                                                     + " "
-                                                    + DungeonKeyType.BOSS.getSerializedName()),
+                                                    + EnumDungeonKeyType.BOSS.getSerializedName()),
                                     "Listeners must hear that the boss key was destroyed: "
                                             + RECORDER.keysDestroyed);
 
@@ -771,7 +772,7 @@ public final class ApiGameTests {
                                     "A build waiting for chunks must hold tickets");
                             built[1].cancel();
                             helper.assertTrue(
-                                    built[1].state() == DungeonState.CANCELLED
+                                    built[1].state() == EnumDungeonState.CANCELLED
                                             && RECORDER.cancelled.contains(built[1].id()),
                                     "cancel must stop the build and tell listeners");
                             helper.assertTrue(
@@ -793,7 +794,7 @@ public final class ApiGameTests {
                         () -> {
                             StagedJobGameTests.releaseChunks(level, built[0].bounds());
                             // A failed step above leaves the second build unset.
-                            for (DungeonHandle handle : built) {
+                            for (IDungeonHandle handle : built) {
                                 if (handle != null) {
                                     ProceduralDungeonApi.forget(level, handle.bounds());
                                 }
@@ -810,9 +811,9 @@ public final class ApiGameTests {
     public static void apiResetAndForgetRebuildAndDropADungeon(final GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         RECORDER.listen();
-        final DungeonPlan plan = DungeonPlanner.planNow(level.getServer(), TIER_1).orElseThrow();
+        final IDungeonPlan plan = DungeonPlanner.planNow(level.getServer(), TIER_1).orElseThrow();
         final BlockPos origin = helper.absolutePos(new BlockPos(12288, 32, -12288));
-        final DungeonHandle[] handles = new DungeonHandle[2];
+        final IDungeonHandle[] handles = new IDungeonHandle[2];
         final BlockPos[] broken = new BlockPos[1];
         final BlockState[] beforeBreak = new BlockState[1];
         final BoundingBox[] oldBounds = new BoundingBox[1];
@@ -841,7 +842,7 @@ public final class ApiGameTests {
                             helper.assertTrue(
                                     boss != null
                                             && boss.getMaxHealth()
-                                                    == DungeonGuardian.BOSS.maxHealth(1) * 2.0,
+                                                    == EnumDungeonGuardian.BOSS.maxHealth(1) * 2.0,
                                     "guardianHealthScale 2 must double the boss's health");
                             helper.assertTrue(
                                     RECORDER.bossSpawns.contains(handles[0].id()),
@@ -887,7 +888,7 @@ public final class ApiGameTests {
                         })
                 .thenExecute(
                         () -> {
-                            final DungeonHandle handle = handles[1];
+                            final IDungeonHandle handle = handles[1];
                             final BoundingBox bounds = handle.bounds();
                             helper.assertTrue(
                                     !level.getBlockState(broken[0]).isAir(),
@@ -930,7 +931,7 @@ public final class ApiGameTests {
      */
     public static void apiBlockRecordsSeparateObstaclesFromStructure(final GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
-        DungeonPlan plan = null;
+        IDungeonPlan plan = null;
         for (long seed = 0xB10C_0000L; plan == null && seed < 0xB10C_0040L; seed++) {
             plan =
                     DungeonPlanner.planNow(
@@ -940,11 +941,11 @@ public final class ApiGameTests {
                             .orElse(null);
         }
         helper.assertTrue(plan != null, "64 deepslate tier 3 seeds must hold a puzzle room");
-        final DungeonPlan chosen = plan;
+        final IDungeonPlan chosen = plan;
         // Its own origin: forget() drops every build in its bounds, and the reset and furnishing
         // tests build at (12288, 32, -12288), which crashed the NeoForge run when they overlapped.
         final BlockPos origin = helper.absolutePos(new BlockPos(-12288, 32, -12288));
-        final DungeonHandle[] built = new DungeonHandle[1];
+        final IDungeonHandle[] built = new IDungeonHandle[1];
         helper.startSequence()
                 .thenExecute(
                         () -> {
@@ -968,7 +969,7 @@ public final class ApiGameTests {
                                         "block records need a complete build"))
                 .thenExecute(
                         () -> {
-                            final DungeonHandle handle = built[0];
+                            final IDungeonHandle handle = built[0];
                             final BoundingBox box = handle.bounds();
                             int breakables = 0;
                             int structures = 0;
@@ -1090,9 +1091,9 @@ public final class ApiGameTests {
     public static void apiRoomFurnishingsAreBreakable(final GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final DungeonRequest request = new DungeonRequest("deepslate", 1, 12, 42L, false);
-        final DungeonPlan plan = DungeonPlanner.planNow(level.getServer(), request).orElseThrow();
+        final IDungeonPlan plan = DungeonPlanner.planNow(level.getServer(), request).orElseThrow();
         final BlockPos origin = helper.absolutePos(new BlockPos(12288, 32, -12288));
-        final DungeonHandle[] built = new DungeonHandle[1];
+        final IDungeonHandle[] built = new IDungeonHandle[1];
         helper.startSequence()
                 .thenExecute(
                         () -> {
@@ -1116,7 +1117,7 @@ public final class ApiGameTests {
                                         "room furnishings need a complete build"))
                 .thenExecute(
                         () -> {
-                            final DungeonHandle handle = built[0];
+                            final IDungeonHandle handle = built[0];
                             final BoundingBox startRoom = handle.startRoom();
                             final List<BoundingBox> sealedRooms = sealedRoomBoxes(level, handle);
                             final List<BlockPos> furnishings = furnishingPositions(handle, level);
@@ -1156,9 +1157,9 @@ public final class ApiGameTests {
         // all
         // three loot rooms: the entrance always has its fire, cauldron and lanterns, the loot rooms
         // their gold, iron and copper piles.
-        DungeonPlan found = null;
+        IDungeonPlan found = null;
         for (long seed = 1; seed <= 40 && found == null; seed++) {
-            final DungeonPlan planned =
+            final IDungeonPlan planned =
                     DungeonPlanner.planNow(
                                     level.getServer(),
                                     new DungeonRequest("deepslate", 5, 20, seed, true, 10))
@@ -1172,11 +1173,11 @@ public final class ApiGameTests {
         if (found == null) {
             return;
         }
-        final DungeonPlan plan = found;
+        final IDungeonPlan plan = found;
         // Its own region: a tier-5 ten-room floor is far larger than the room test's, and a build
         // that overlapped it would leave its blocks in this floor's scan.
         final BlockPos origin = helper.absolutePos(new BlockPos(16384, 32, -16384));
-        final DungeonHandle[] built = new DungeonHandle[1];
+        final IDungeonHandle[] built = new IDungeonHandle[1];
         helper.startSequence()
                 .thenExecute(
                         () -> {
@@ -1200,7 +1201,7 @@ public final class ApiGameTests {
                                         "entrance furnishings need a complete build"))
                 .thenExecute(
                         () -> {
-                            final DungeonHandle handle = built[0];
+                            final IDungeonHandle handle = built[0];
                             final BoundingBox box = handle.bounds();
                             final List<BoundingBox> sealedRooms = sealedRoomBoxes(level, handle);
                             final List<BlockPos> furnishings = furnishingPositions(handle, level);
@@ -1249,7 +1250,7 @@ public final class ApiGameTests {
      */
     private static void assertBreakableOutsideSealedRooms(
             final GameTestHelper helper,
-            final DungeonHandle handle,
+            final IDungeonHandle handle,
             final ServerLevel level,
             final List<BoundingBox> sealedRooms,
             final List<BlockPos> positions) {
@@ -1301,7 +1302,7 @@ public final class ApiGameTests {
      * and a leftover block is not the floor's.
      */
     private static List<BlockPos> furnishingPositions(
-            final DungeonHandle handle, final ServerLevel level) {
+            final IDungeonHandle handle, final ServerLevel level) {
         final BoundingBox box = handle.bounds();
         final List<BoundingBox> pieces =
                 StagedDungeonGenerationManager.layout(level, handle.id())
@@ -1334,7 +1335,7 @@ public final class ApiGameTests {
      * Whether a plan holds all three loot rooms a party loots: the large one's gold, the medium
      * one's iron and the small one's copper.
      */
-    private static boolean hasEveryLootRoom(final DungeonPlan plan) {
+    private static boolean hasEveryLootRoom(final IDungeonPlan plan) {
         final Set<String> kinds = new HashSet<>();
         for (StagedDungeonPieceSpec piece : ((CompiledPlan) plan).layout().pieces()) {
             if (piece.element() instanceof VariantSinglePoolElement variant) {
@@ -1411,7 +1412,7 @@ public final class ApiGameTests {
      * chest: puzzle rooms, the boss room, the boss key vault and miniboss rooms.
      */
     private static List<BoundingBox> sealedRoomBoxes(
-            final ServerLevel level, final DungeonHandle handle) {
+            final ServerLevel level, final IDungeonHandle handle) {
         final List<BoundingBox> boxes = new ArrayList<>();
         final StagedDungeonLayout layout =
                 StagedDungeonGenerationManager.layout(level, handle.id()).orElseThrow();
@@ -1438,7 +1439,7 @@ public final class ApiGameTests {
     private static void advanceUntilComplete(
             final GameTestHelper helper,
             final ServerLevel level,
-            final DungeonHandle handle,
+            final IDungeonHandle handle,
             final String message) {
         final long start = System.nanoTime();
         final long spent = handle.advance(ADVANCE_BUDGET_NANOS);
@@ -1474,7 +1475,7 @@ public final class ApiGameTests {
                         .orElseThrow(() -> new AssertionError("The boss door must have a key"));
         final Container vault = (Container) level.getBlockEntity(BlockPos.of(record.vault()));
         for (int slot = 0; slot < vault.getContainerSize(); slot++) {
-            if (DungeonKeyType.BOSS.matches(vault.getItem(slot))) {
+            if (EnumDungeonKeyType.BOSS.matches(vault.getItem(slot))) {
                 return vault.removeItemNoUpdate(slot);
             }
         }
@@ -1487,14 +1488,16 @@ public final class ApiGameTests {
                         Mob.class,
                         AABB.of(bounds),
                         mob ->
-                                DungeonGuardian.of(mob).map(DungeonGuardian::boss).orElse(false)
+                                EnumDungeonGuardian.of(mob)
+                                                .map(EnumDungeonGuardian::boss)
+                                                .orElse(false)
                                         && !mob.isRemoved())
                 .stream()
                 .findFirst()
                 .orElse(null);
     }
 
-    private static boolean holdsAPuzzleRoom(final DungeonPlan plan) {
+    private static boolean holdsAPuzzleRoom(final IDungeonPlan plan) {
         return ((CompiledPlan) plan)
                 .layout().pieces().stream()
                         .anyMatch(
@@ -1504,7 +1507,7 @@ public final class ApiGameTests {
                                                         variant.templateLocation()));
     }
 
-    private static List<String> describe(final DungeonPlan plan) {
+    private static List<String> describe(final IDungeonPlan plan) {
         final List<String> pieces = new ArrayList<>();
         for (StagedDungeonPieceSpec piece : ((CompiledPlan) plan).layout().pieces()) {
             pieces.add(
@@ -1518,7 +1521,7 @@ public final class ApiGameTests {
     }
 
     /** Records events per build id; tests run on the server thread. */
-    private static final class Recorder implements DungeonListener {
+    private static final class Recorder implements IDungeonListener {
         private final Map<UUID, Integer> progress = new ConcurrentHashMap<>();
         private final List<UUID> completed = new ArrayList<>();
         private final List<UUID> cancelled = new ArrayList<>();
@@ -1536,23 +1539,23 @@ public final class ApiGameTests {
 
         @Override
         public void progressed(
-                final DungeonHandle dungeon, final int placedPieces, final int totalPieces) {
+                final IDungeonHandle dungeon, final int placedPieces, final int totalPieces) {
             this.progress.put(dungeon.id(), placedPieces);
         }
 
         @Override
-        public void completed(final DungeonHandle dungeon) {
+        public void completed(final IDungeonHandle dungeon) {
             this.completed.add(dungeon.id());
         }
 
         @Override
-        public void cancelled(final DungeonHandle dungeon) {
+        public void cancelled(final IDungeonHandle dungeon) {
             this.cancelled.add(dungeon.id());
         }
 
         @Override
         public void guardianSpawned(
-                final DungeonHandle dungeon, final Mob guardian, final boolean boss) {
+                final IDungeonHandle dungeon, final Mob guardian, final boolean boss) {
             if (boss) {
                 this.bossSpawns.add(dungeon.id());
             }
@@ -1560,7 +1563,7 @@ public final class ApiGameTests {
 
         @Override
         public void unlocked(
-                final DungeonHandle dungeon,
+                final IDungeonHandle dungeon,
                 final ServerPlayer player,
                 final String key,
                 final BlockPos pos) {
@@ -1568,7 +1571,7 @@ public final class ApiGameTests {
         }
 
         @Override
-        public void keyDestroyed(final DungeonHandle dungeon, final String key) {
+        public void keyDestroyed(final IDungeonHandle dungeon, final String key) {
             this.keysDestroyed.add(dungeon.id() + " " + key);
         }
     }

@@ -53,7 +53,7 @@ public final class StagedDungeonGenerationManager {
     private static long serverTickStartNanos;
     private static int levelCursor;
     private static final List<ServerLevel> ACTIVE_LEVELS = new ArrayList<>();
-    private static StagedJobListener listener = new StagedJobListener() {};
+    private static IStagedJobListener listener = new IStagedJobListener() {};
     private static LongSupplier nanoClock = System::nanoTime;
     private static long budgetOverrideNanos = -1L;
 
@@ -97,8 +97,8 @@ public final class StagedDungeonGenerationManager {
         resetSession();
     }
 
-    public static void setListener(final StagedJobListener jobListener) {
-        listener = jobListener == null ? new StagedJobListener() {} : jobListener;
+    public static void setListener(final IStagedJobListener jobListener) {
+        listener = jobListener == null ? new IStagedJobListener() {} : jobListener;
     }
 
     /**
@@ -239,10 +239,10 @@ public final class StagedDungeonGenerationManager {
         int failed = data.unreadableJobs().size();
         int pendingPieces = 0;
         for (StagedDungeonJob job : data.jobList()) {
-            if (job.state() == JobState.RUNNING) {
+            if (job.state() == EnumJobState.RUNNING) {
                 running++;
                 pendingPieces += job.remainingPieces();
-            } else if (job.state() == JobState.FAILED) {
+            } else if (job.state() == EnumJobState.FAILED) {
                 failed++;
             }
         }
@@ -353,7 +353,7 @@ public final class StagedDungeonGenerationManager {
     public static boolean cancel(final ServerLevel level, final UUID id) {
         final StagedDungeonSaveData data = existingData(level);
         final StagedDungeonJob job = data == null ? null : data.jobs().get(id);
-        if (job == null || job.state() != JobState.RUNNING) {
+        if (job == null || job.state() != EnumJobState.RUNNING) {
             return false;
         }
         job.cancel(level);
@@ -386,11 +386,11 @@ public final class StagedDungeonGenerationManager {
         }
         final long deadline = start + budgetNanos;
         while (nanoClock.getAsLong() < deadline) {
-            final StagedDungeonJob.StepResult result = job.step(level);
-            if (result != StagedDungeonJob.StepResult.IDLE) {
+            final StagedDungeonJob.EnumStepResult result = job.step(level);
+            if (result != StagedDungeonJob.EnumStepResult.IDLE) {
                 data.jobChanged(job);
             }
-            if (result != StagedDungeonJob.StepResult.PLACED) {
+            if (result != StagedDungeonJob.EnumStepResult.PLACED) {
                 break;
             }
         }
@@ -472,7 +472,7 @@ public final class StagedDungeonGenerationManager {
 
     private static boolean hasBackgroundWork(final StagedDungeonSaveData data) {
         for (StagedDungeonJob job : data.jobList()) {
-            if (job.state() == JobState.RUNNING && !job.options.callerDrivesBudget()) {
+            if (job.state() == EnumJobState.RUNNING && !job.options.callerDrivesBudget()) {
                 return true;
             }
         }
@@ -487,7 +487,7 @@ public final class StagedDungeonGenerationManager {
     private static boolean stepLevel(final ServerLevel level, final StagedDungeonSaveData data) {
         final List<StagedDungeonJob> admitted = new ArrayList<>(MAX_ACTIVE_JOBS_PER_LEVEL);
         for (StagedDungeonJob job : data.jobList()) {
-            if (job.state() == JobState.RUNNING && !job.options.callerDrivesBudget()) {
+            if (job.state() == EnumJobState.RUNNING && !job.options.callerDrivesBudget()) {
                 admitted.add(job);
                 if (admitted.size() == MAX_ACTIVE_JOBS_PER_LEVEL) {
                     break;
@@ -497,12 +497,12 @@ public final class StagedDungeonGenerationManager {
         for (int tried = 0; tried < admitted.size(); tried++) {
             final StagedDungeonJob job =
                     admitted.get(Math.floorMod(data.jobCursor++, admitted.size()));
-            final StagedDungeonJob.StepResult result = job.step(level);
-            if (result != StagedDungeonJob.StepResult.WAITING
-                    && result != StagedDungeonJob.StepResult.IDLE) {
+            final StagedDungeonJob.EnumStepResult result = job.step(level);
+            if (result != StagedDungeonJob.EnumStepResult.WAITING
+                    && result != StagedDungeonJob.EnumStepResult.IDLE) {
                 data.jobChanged(job);
             }
-            if (result == StagedDungeonJob.StepResult.PLACED) {
+            if (result == StagedDungeonJob.EnumStepResult.PLACED) {
                 return true;
             }
         }
@@ -522,10 +522,10 @@ public final class StagedDungeonGenerationManager {
         if (data == null) {
             return;
         }
-        if (job.state() == JobState.COMPLETE && job.tracked) {
+        if (job.state() == EnumJobState.COMPLETE && job.tracked) {
             data.markComplete(job.startChunk.pack());
         }
-        if ((job.state() == JobState.COMPLETE || job.state() == JobState.CANCELLED)
+        if ((job.state() == EnumJobState.COMPLETE || job.state() == EnumJobState.CANCELLED)
                 && !job.retain) {
             data.jobs().remove(job.id);
         }
@@ -692,13 +692,14 @@ public final class StagedDungeonGenerationManager {
         return placed;
     }
 
-    public enum JobState implements StringRepresentable {
+    public enum EnumJobState implements StringRepresentable {
         RUNNING,
         FAILED,
         CANCELLED,
         COMPLETE;
 
-        public static final Codec<JobState> CODEC = StringRepresentable.fromEnum(JobState::values);
+        public static final Codec<EnumJobState> CODEC =
+                StringRepresentable.fromEnum(EnumJobState::values);
 
         @Override
         public String getSerializedName() {
@@ -770,7 +771,7 @@ public final class StagedDungeonGenerationManager {
      */
     public record JobView(
             UUID id,
-            JobState state,
+            EnumJobState state,
             int placedPieces,
             int totalPieces,
             BoundingBox bounds,
@@ -788,7 +789,7 @@ public final class StagedDungeonGenerationManager {
     }
 
     /** Job events, called on the server thread after the change. */
-    public interface StagedJobListener {
+    public interface IStagedJobListener {
         default void progressed(ServerLevel level, UUID job, int placedPieces, int totalPieces) {}
 
         default void completed(ServerLevel level, UUID job) {}

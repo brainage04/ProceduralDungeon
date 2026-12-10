@@ -1,7 +1,7 @@
 package com.github.brainage04.procedural_dungeon.worldgen.structure;
 
 import com.github.brainage04.procedural_dungeon.ProceduralDungeon;
-import com.github.brainage04.procedural_dungeon.dungeon.DungeonTier;
+import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTier;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -25,7 +25,7 @@ public final class DungeonJigsawPoolReplacements {
 
     private DungeonJigsawPoolReplacements() {}
 
-    public static Map<Identifier, Identifier> create(final String key, final DungeonTier tier) {
+    public static Map<Identifier, Identifier> create(final String key, final EnumDungeonTier tier) {
         return BASE_POOLS.stream()
                 .collect(
                         Collectors.toUnmodifiableMap(

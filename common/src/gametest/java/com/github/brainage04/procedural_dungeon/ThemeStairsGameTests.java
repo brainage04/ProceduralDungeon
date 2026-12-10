@@ -1,14 +1,14 @@
 package com.github.brainage04.procedural_dungeon;
 
-import com.github.brainage04.procedural_dungeon.api.DungeonPlan;
 import com.github.brainage04.procedural_dungeon.api.DungeonRequest;
+import com.github.brainage04.procedural_dungeon.api.IDungeonPlan;
 import com.github.brainage04.procedural_dungeon.api.ProceduralDungeonApi;
 import com.github.brainage04.procedural_dungeon.api.impl.CompiledPlan;
 import com.github.brainage04.procedural_dungeon.api.impl.DungeonPlanner;
-import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
-import com.github.brainage04.procedural_dungeon.dungeon.DungeonTier;
+import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTheme;
+import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTier;
 import com.github.brainage04.procedural_dungeon.util.RegistryKeyUtils;
-import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonPieceKind;
+import com.github.brainage04.procedural_dungeon.worldgen.structure.EnumDungeonPieceKind;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonPieceSpec;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.VariantSinglePoolElement;
 import com.mojang.datafixers.util.Pair;
@@ -85,7 +85,7 @@ public final class ThemeStairsGameTests {
         final ServerLevel level = helper.getLevel();
         final List<String> faults = new ArrayList<>();
         final List<VariantSinglePoolElement> staircases =
-                staircases(level, DungeonTheme.COBBLESTONE);
+                staircases(level, EnumDungeonTheme.COBBLESTONE);
         for (VariantSinglePoolElement staircase : staircases) {
             final StructureTemplate template =
                     level.getStructureTemplateManager().getOrCreate(staircase.templateLocation());
@@ -118,7 +118,7 @@ public final class ThemeStairsGameTests {
             }
         }
         final Set<Identifier> used = new HashSet<>();
-        for (DungeonTheme theme : DungeonTheme.values()) {
+        for (EnumDungeonTheme theme : EnumDungeonTheme.values()) {
             DungeonPlanner.planNow(
                             level.getServer(),
                             new DungeonRequest(
@@ -131,8 +131,8 @@ public final class ThemeStairsGameTests {
                             plan -> {
                                 for (StagedDungeonPieceSpec piece :
                                         ((CompiledPlan) plan).layout().pieces()) {
-                                    if (DungeonPieceKind.of(piece.element())
-                                                    == DungeonPieceKind.STAIRS
+                                    if (EnumDungeonPieceKind.of(piece.element())
+                                                    == EnumDungeonPieceKind.STAIRS
                                             && piece.element()
                                                     instanceof VariantSinglePoolElement variant) {
                                         used.add(variant.templateLocation());
@@ -156,9 +156,9 @@ public final class ThemeStairsGameTests {
         final ServerLevel level = helper.getLevel();
         final List<String> faults = new ArrayList<>();
         int staircases = 0;
-        for (DungeonTheme theme : DungeonTheme.values()) {
+        for (EnumDungeonTheme theme : EnumDungeonTheme.values()) {
             // Step 1: the theme declares its own shapes.
-            final DungeonTheme.ShapeReplacementSpec shapes = theme.shapeReplacements;
+            final EnumDungeonTheme.ShapeReplacementSpec shapes = theme.shapeReplacements;
             if (shapes.stairs() == null || shapes.slab() == null || shapes.wall() == null) {
                 faults.add(theme.getSerializedName() + " declares no stairs, slab or wall block");
                 continue;
@@ -202,7 +202,7 @@ public final class ThemeStairsGameTests {
                 faults.isEmpty(),
                 faults.size() + " faults: " + faults.subList(0, Math.min(12, faults.size())));
         helper.assertTrue(
-                staircases == 3 * DungeonTheme.values().length,
+                staircases == 3 * EnumDungeonTheme.values().length,
                 "Every theme must offer its three staircases, placed " + staircases);
         helper.succeed();
     }
@@ -215,10 +215,10 @@ public final class ThemeStairsGameTests {
     public static void levelsChangeOnlyOnStaircases(final GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final List<String> faults = new ArrayList<>();
-        for (DungeonTheme theme : DungeonTheme.values()) {
+        for (EnumDungeonTheme theme : EnumDungeonTheme.values()) {
             int climbs = 0;
             for (long seed = 0; seed < 3; seed++) {
-                final Optional<DungeonPlan> plan =
+                final Optional<IDungeonPlan> plan =
                         DungeonPlanner.planNow(
                                 level.getServer(),
                                 new DungeonRequest(
@@ -247,7 +247,7 @@ public final class ThemeStairsGameTests {
                     if (heights.size() < 2) {
                         continue;
                     }
-                    if (DungeonPieceKind.of(piece.element()) == DungeonPieceKind.STAIRS) {
+                    if (EnumDungeonPieceKind.of(piece.element()) == EnumDungeonPieceKind.STAIRS) {
                         climbs++;
                     } else {
                         faults.add(
@@ -266,10 +266,11 @@ public final class ThemeStairsGameTests {
     }
 
     private static List<VariantSinglePoolElement> staircases(
-            final ServerLevel level, final DungeonTheme theme) {
+            final ServerLevel level, final EnumDungeonTheme theme) {
         final Identifier poolId =
                 ProceduralDungeon.of(
-                        RegistryKeyUtils.getKeyString(theme, DungeonTier.TIER_1) + "/hallway/room");
+                        RegistryKeyUtils.getKeyString(theme, EnumDungeonTier.TIER_1)
+                                + "/hallway/room");
         final StructureTemplatePool pool =
                 level.registryAccess().lookupOrThrow(Registries.TEMPLATE_POOL).getValue(poolId);
         final List<VariantSinglePoolElement> found = new ArrayList<>();

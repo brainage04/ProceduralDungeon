@@ -1,7 +1,7 @@
 package com.github.brainage04.procedural_dungeon.lock;
 
 import com.github.brainage04.procedural_dungeon.ProceduralDungeon;
-import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
+import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTheme;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonProgressionRooms;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonLayout;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonPieceSpec;
@@ -65,10 +65,10 @@ public final class DungeonLockPlanner {
                         .toList();
         final List<GuardedDoor> guardedDoors = findGuardedDoors(layout, templateManager);
         for (GuardedDoor door : guardedDoors) {
-            if (door.key() == DungeonKeyType.BOSS) {
+            if (door.key() == EnumDungeonKeyType.BOSS) {
                 doors.add(
                         new DungeonLockPlan.Door(
-                                door.pos().asLong(), Optional.of(DungeonKeyType.BOSS)));
+                                door.pos().asLong(), Optional.of(EnumDungeonKeyType.BOSS)));
                 continue;
             }
 
@@ -88,10 +88,10 @@ public final class DungeonLockPlanner {
             keySources.add(
                     new DungeonLockPlan.KeySource(
                             chest.pos().asLong(),
-                            keySourceLootTable(chest, DungeonKeyType.MINIBOSS)));
+                            keySourceLootTable(chest, EnumDungeonKeyType.MINIBOSS)));
             doors.add(
                     new DungeonLockPlan.Door(
-                            door.pos().asLong(), Optional.of(DungeonKeyType.MINIBOSS)));
+                            door.pos().asLong(), Optional.of(EnumDungeonKeyType.MINIBOSS)));
         }
 
         final List<Long> lockedChests =
@@ -171,7 +171,7 @@ public final class DungeonLockPlanner {
                 rustedKeySources.add(
                         new DungeonLockPlan.KeySource(
                                 chest.pos().asLong(),
-                                keySourceLootTable(chest, DungeonKeyType.RUSTED)));
+                                keySourceLootTable(chest, EnumDungeonKeyType.RUSTED)));
             }
         }
 
@@ -224,7 +224,7 @@ public final class DungeonLockPlanner {
                 continue;
             }
 
-            final Optional<DungeonKeyType> key =
+            final Optional<EnumDungeonKeyType> key =
                     DungeonProgressionRooms.guardedRoomKey(variantElement.templateLocation());
             if (key.isEmpty()) {
                 continue;
@@ -267,11 +267,11 @@ public final class DungeonLockPlanner {
     }
 
     private static String themeName(final Identifier variant) {
-        return DungeonTheme.variantTheme(variant);
+        return EnumDungeonTheme.variantTheme(variant);
     }
 
     private static Identifier keySourceLootTable(
-            final ChestTarget chest, final DungeonKeyType key) {
+            final ChestTarget chest, final EnumDungeonKeyType key) {
         final String keySource =
                 switch (key) {
                     case RUSTED -> "key_source";
@@ -298,5 +298,5 @@ public final class DungeonLockPlanner {
     private record ChestTarget(BlockPos pos, Identifier lootTable, String theme, int tier) {}
 
     private record GuardedDoor(
-            BlockPos pos, DungeonKeyType key, BoundingBox room, List<Long> rewardChests) {}
+            BlockPos pos, EnumDungeonKeyType key, BoundingBox room, List<Long> rewardChests) {}
 }

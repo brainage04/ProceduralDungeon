@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.gen.Invoker;
 
 /** A loot table's parts, so a boss table past the built tiers can be made from tier 5's. */
 @Mixin(LootTable.class)
-public interface LootTableAccessor {
+public interface LootTableAccessMixin {
     @Invoker("<init>")
     static LootTable proceduralDungeon$create(
             ContextKeySet paramSet,

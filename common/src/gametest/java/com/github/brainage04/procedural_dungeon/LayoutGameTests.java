@@ -5,11 +5,11 @@ import com.github.brainage04.procedural_dungeon.api.ProceduralDungeonApi;
 import com.github.brainage04.procedural_dungeon.api.impl.DungeonPlanner;
 import com.github.brainage04.procedural_dungeon.command.GenerateDungeonCommand;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonSpecLoader;
-import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
-import com.github.brainage04.procedural_dungeon.dungeon.DungeonTier;
-import com.github.brainage04.procedural_dungeon.guardian.DungeonGuardian;
-import com.github.brainage04.procedural_dungeon.lock.DungeonKeyType;
+import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTheme;
+import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTier;
+import com.github.brainage04.procedural_dungeon.guardian.EnumDungeonGuardian;
 import com.github.brainage04.procedural_dungeon.lock.DungeonLockManager;
+import com.github.brainage04.procedural_dungeon.lock.EnumDungeonKeyType;
 import com.github.brainage04.procedural_dungeon.util.RegistryKeyUtils;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonGenerationProfiler;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonProgressionRooms;
@@ -195,7 +195,7 @@ public final class LayoutGameTests {
         final LevelHeightAccessor height = LevelHeightAccessor.create(0, 256);
         // Solid ground from y 40 to 70, plus a solid pillar of varying height in each column.
         final AtomicInteger samples = new AtomicInteger();
-        final StagedDungeonStructure.ColumnSampler sampler =
+        final StagedDungeonStructure.IColumnSampler sampler =
                 (x, z) -> {
                     samples.incrementAndGet();
                     return syntheticColumn(height, x, z);
@@ -265,8 +265,8 @@ public final class LayoutGameTests {
             layout =
                     compile(
                             level,
-                            DungeonTheme.COBBLESTONE,
-                            DungeonTier.TIER_1,
+                            EnumDungeonTheme.COBBLESTONE,
+                            EnumDungeonTier.TIER_1,
                             origin,
                             new JigsawStructure.MaxDistance(8));
         } finally {
@@ -296,14 +296,14 @@ public final class LayoutGameTests {
      */
     public static void bossKeyVaultIsOnAnotherBranch(final GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
-        for (DungeonTier tier : DungeonTier.values()) {
+        for (EnumDungeonTier tier : EnumDungeonTier.values()) {
             int compiled = 0;
             for (int seed = 0; seed < LAYOUTS_PER_TIER; seed++) {
                 final BlockPos origin =
                         new BlockPos(16384 + seed * 1024, 40, -16384 - tier.tier * 8192);
                 final Optional<StagedDungeonLayout> layout =
                         GenerateDungeonCommand.compileLayout(
-                                level, DungeonTheme.COBBLESTONE, tier, tier.size, origin);
+                                level, EnumDungeonTheme.COBBLESTONE, tier, tier.size, origin);
                 if (layout.isEmpty()) {
                     continue;
                 }
@@ -380,10 +380,10 @@ public final class LayoutGameTests {
         final ServerLevel level = helper.getLevel();
         final int run = NATURAL_RUNS.getAndIncrement();
         final BlockPos origin = new BlockPos(-20480 - run * 512, 40, -20480);
-        final DungeonTier tier = DungeonTier.TIER_3;
+        final EnumDungeonTier tier = EnumDungeonTier.TIER_3;
         final StagedDungeonLayout layout =
                 GenerateDungeonCommand.compileLayout(
-                                level, DungeonTheme.COBBLESTONE, tier, tier.size, origin)
+                                level, EnumDungeonTheme.COBBLESTONE, tier, tier.size, origin)
                         .orElseThrow(() -> new AssertionError("Layout must compile"));
         final List<StagedDungeonPieceSpec> rooms = new ArrayList<>();
         rooms.add(layout.pieces().get(pieceIndex(layout, DungeonProgressionRooms.BOSS_ROOM)));
@@ -391,7 +391,7 @@ public final class LayoutGameTests {
         final StructurePoolElement miniboss =
                 roomPoolElement(
                         level,
-                        DungeonTheme.COBBLESTONE,
+                        EnumDungeonTheme.COBBLESTONE,
                         tier,
                         DungeonProgressionRooms.MINIBOSS_ROOM);
         final BlockPos minibossPos = origin.offset(0, 0, -256);
@@ -458,7 +458,7 @@ public final class LayoutGameTests {
             level.getEntitiesOfClass(
                             Mob.class,
                             AABB.of(box),
-                            mob -> mob.entityTags().contains(DungeonGuardian.TAG))
+                            mob -> mob.entityTags().contains(EnumDungeonGuardian.TAG))
                     .forEach(Mob::discard);
         }
         helper.succeed();
@@ -466,8 +466,8 @@ public final class LayoutGameTests {
 
     private static StructurePoolElement roomPoolElement(
             final ServerLevel level,
-            final DungeonTheme theme,
-            final DungeonTier tier,
+            final EnumDungeonTheme theme,
+            final EnumDungeonTier tier,
             final Identifier template) {
         final ResourceKey<StructureTemplatePool> roomPool =
                 RegistryKeyUtils.create(
@@ -971,7 +971,7 @@ public final class LayoutGameTests {
      * must always plan.
      */
     public static void planFailuresStayAtTheBaseRateAsTheRoomsGrow(final GameTestHelper helper) {
-        planFailures(helper, DungeonTheme.values().length, 0, new int[5], System.nanoTime());
+        planFailures(helper, EnumDungeonTheme.values().length, 0, new int[5], System.nanoTime());
     }
 
     /** Plans one theme's floors, then hands the next theme to the next tick. */
@@ -997,7 +997,7 @@ public final class LayoutGameTests {
             helper.succeed();
             return;
         }
-        final String name = DungeonTheme.values()[theme].getSerializedName();
+        final String name = EnumDungeonTheme.values()[theme].getSerializedName();
         for (int floor = 0; floor < 5; floor++) {
             for (int seed = 0; seed < 100; seed++) {
                 if (DungeonPlanner.planNow(
@@ -1032,7 +1032,7 @@ public final class LayoutGameTests {
      */
     private static void targetRates(
             final GameTestHelper helper, final int theme, final int[] met, final int[] asked) {
-        if (theme >= DungeonTheme.values().length) {
+        if (theme >= EnumDungeonTheme.values().length) {
             final StringBuilder rates = new StringBuilder("room targets met per tier:");
             int allMet = 0;
             int all = 0;
@@ -1055,7 +1055,7 @@ public final class LayoutGameTests {
             helper.succeed();
             return;
         }
-        final String name = DungeonTheme.values()[theme].getSerializedName();
+        final String name = EnumDungeonTheme.values()[theme].getSerializedName();
         for (int tier = 1; tier <= 5; tier++) {
             for (int seed = 0; seed < 20; seed++) {
                 asked[tier - 1]++;
@@ -1089,8 +1089,8 @@ public final class LayoutGameTests {
 
     private static Optional<StagedDungeonLayout> compile(
             final ServerLevel level,
-            final DungeonTheme theme,
-            final DungeonTier tier,
+            final EnumDungeonTheme theme,
+            final EnumDungeonTier tier,
             final BlockPos origin,
             final JigsawStructure.MaxDistance maxDistance) {
         final ResourceKey<StructureTemplatePool> startPool =
@@ -1147,8 +1147,8 @@ public final class LayoutGameTests {
                         box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
             if (level.getBlockEntity(pos) instanceof ChestBlockEntity chest) {
                 for (int slot = 0; slot < chest.getContainerSize(); slot++) {
-                    if (DungeonKeyType.BOSS.matches(chest.getItem(slot))
-                            && DungeonKeyType.keyId(chest.getItem(slot)).isPresent()) {
+                    if (EnumDungeonKeyType.BOSS.matches(chest.getItem(slot))
+                            && EnumDungeonKeyType.keyId(chest.getItem(slot)).isPresent()) {
                         keys++;
                     }
                 }

@@ -13,7 +13,7 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
  * ProceduralDungeonApi#reset} drops the build, every method except {@link #id()} and {@link
  * #level()} throws {@link IllegalStateException}. Server thread only.
  */
-public interface DungeonHandle {
+public interface IDungeonHandle {
     UUID id();
 
     ServerLevel level();
@@ -38,14 +38,14 @@ public interface DungeonHandle {
 
     int totalPieces();
 
-    DungeonState state();
+    EnumDungeonState state();
 
-    /** The piece and cause when {@link #state()} is {@link DungeonState#FAILED}. */
+    /** The piece and cause when {@link #state()} is {@link EnumDungeonState#FAILED}. */
     Optional<String> failure();
 
-    /** Whether {@link #state()} is {@link DungeonState#COMPLETE}. */
+    /** Whether {@link #state()} is {@link EnumDungeonState#COMPLETE}. */
     default boolean complete() {
-        return this.state() == DungeonState.COMPLETE;
+        return this.state() == EnumDungeonState.COMPLETE;
     }
 
     /**

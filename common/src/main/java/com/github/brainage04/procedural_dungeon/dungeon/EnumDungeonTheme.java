@@ -18,7 +18,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.Level;
 
-public enum DungeonTheme implements StringRepresentable {
+public enum EnumDungeonTheme implements StringRepresentable {
     COBBLESTONE,
     DEEPSLATE,
     SCULK,
@@ -130,7 +130,7 @@ public enum DungeonTheme implements StringRepresentable {
 
         for (JsonElement element : themes) {
             final JsonObject themeSpec = element.getAsJsonObject();
-            final DungeonTheme theme = getById(themeSpec.get("name").getAsString());
+            final EnumDungeonTheme theme = getById(themeSpec.get("name").getAsString());
             theme.id = themeSpec.get("name").getAsString();
             theme.dimension =
                     ResourceKey.create(
@@ -153,8 +153,8 @@ public enum DungeonTheme implements StringRepresentable {
         }
     }
 
-    private static DungeonTheme getById(final String id) {
-        for (DungeonTheme theme : values()) {
+    private static EnumDungeonTheme getById(final String id) {
+        for (EnumDungeonTheme theme : values()) {
             if (theme.name().equalsIgnoreCase(id)) {
                 return theme;
             }
@@ -252,10 +252,10 @@ public enum DungeonTheme implements StringRepresentable {
      * procedural_dungeon:sculk}), its serialized name ({@code sculk}) or its constant name, in any
      * case.
      */
-    public static Optional<DungeonTheme> find(final String name) {
+    public static Optional<EnumDungeonTheme> find(final String name) {
         final Identifier id = Identifier.tryParse(name);
         final String path = id == null ? name : id.getPath();
-        for (DungeonTheme theme : values()) {
+        for (EnumDungeonTheme theme : values()) {
             if (theme.getId().equals(id)
                     || theme.getSerializedName().equals(path)
                     || theme.name().equalsIgnoreCase(path)) {
@@ -265,7 +265,7 @@ public enum DungeonTheme implements StringRepresentable {
         return Optional.empty();
     }
 
-    private static List<String> biomes(final DungeonTheme theme, final JsonArray specs) {
+    private static List<String> biomes(final EnumDungeonTheme theme, final JsonArray specs) {
         if (specs == null || specs.isEmpty()) {
             throw new IllegalStateException("Missing biomes for dungeon theme: " + theme.name());
         }
@@ -296,7 +296,7 @@ public enum DungeonTheme implements StringRepresentable {
         return spec.has(key) ? spec.get(key).getAsString() : null;
     }
 
-    private static GenerationProfile profile(final DungeonTheme theme, final JsonObject spec) {
+    private static GenerationProfile profile(final EnumDungeonTheme theme, final JsonObject spec) {
         if (spec == null) {
             throw new IllegalStateException(
                     "Missing generation profile for dungeon theme: " + theme.name());
@@ -314,7 +314,8 @@ public enum DungeonTheme implements StringRepresentable {
         return profile;
     }
 
-    private static void validateProfile(final DungeonTheme theme, final GenerationProfile profile) {
+    private static void validateProfile(
+            final EnumDungeonTheme theme, final GenerationProfile profile) {
         if (profile.allowsTrap("spawners") && profile.spawnerMobs().isEmpty()) {
             throw new IllegalStateException(
                     "Theme allows spawner traps but has no spawner mobs: "
@@ -396,10 +397,10 @@ public enum DungeonTheme implements StringRepresentable {
     /** A tier mob's first tier: from tier 2 (a tier-1 mob is a spawner mob) to the last tier. */
     private static int minTier(final JsonObject spec) {
         final int tier = spec.get("min_tier").getAsInt();
-        if (tier < 2 || tier > DungeonTier.values().length) {
+        if (tier < 2 || tier > EnumDungeonTier.values().length) {
             throw new IllegalArgumentException(
                     "Dungeon tier mob min_tier must be from 2 to "
-                            + DungeonTier.values().length
+                            + EnumDungeonTier.values().length
                             + ": "
                             + spec);
         }

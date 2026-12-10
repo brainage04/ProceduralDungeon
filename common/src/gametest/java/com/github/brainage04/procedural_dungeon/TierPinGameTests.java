@@ -3,10 +3,10 @@ package com.github.brainage04.procedural_dungeon;
 import com.github.brainage04.procedural_dungeon.api.ProceduralDungeonApi;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonMobEffects;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonSpawners;
-import com.github.brainage04.procedural_dungeon.dungeon.DungeonTier;
-import com.github.brainage04.procedural_dungeon.guardian.DungeonGuardian;
+import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTier;
+import com.github.brainage04.procedural_dungeon.guardian.EnumDungeonGuardian;
 import com.github.brainage04.procedural_dungeon.worldgen.processor.FusedDungeonProcessor;
-import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonPieceKind;
+import com.github.brainage04.procedural_dungeon.worldgen.structure.EnumDungeonPieceKind;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mojang.serialization.JsonOps;
@@ -29,7 +29,7 @@ import net.minecraft.world.level.storage.loot.LootTable;
 
 /**
  * Today's numbers of tiers 1-5, held before tiers 6-10 arrive (A-1047). Some of them are derived
- * from how many tiers {@link DungeonTier} has: the book levels of the boss and miniboss chests
+ * from how many tiers {@link EnumDungeonTier} has: the book levels of the boss and miniboss chests
  * (LootTableUtils.bookLevel, given {@code DungeonTier.values().length} by the loot datagen) and the
  * difficulty floor a spawner mob's vanilla gear is rolled at ({@link
  * DungeonSpawners#difficultyFor}). Adding a tier would change those on tiers 1-5 too, so each value
@@ -160,10 +160,10 @@ public final class TierPinGameTests {
         final double[] bossHealth = {100.0, 140.0, 180.0, 220.0, 260.0};
         final double[] minibossHealth = {45.0, 60.0, 75.0, 90.0, 105.0};
         final int[] maxRooms = {30, 50, 80, 100, 100};
-        final Map<DungeonPieceKind.BranchRole, int[]> branches = new LinkedHashMap<>();
-        branches.put(DungeonPieceKind.BranchRole.START, new int[] {1, 2, 3, 4, 4});
-        branches.put(DungeonPieceKind.BranchRole.PRIMARY, new int[] {1, 2, 2, 3, 4});
-        branches.put(DungeonPieceKind.BranchRole.SECONDARY, new int[] {1, 1, 2, 2, 3});
+        final Map<EnumDungeonPieceKind.EnumBranchRole, int[]> branches = new LinkedHashMap<>();
+        branches.put(EnumDungeonPieceKind.EnumBranchRole.START, new int[] {1, 2, 3, 4, 4});
+        branches.put(EnumDungeonPieceKind.EnumBranchRole.PRIMARY, new int[] {1, 2, 2, 3, 4});
+        branches.put(EnumDungeonPieceKind.EnumBranchRole.SECONDARY, new int[] {1, 1, 2, 2, 3});
 
         for (int tier = 1; tier <= TIERS; tier++) {
             final int at = tier - 1;
@@ -208,7 +208,7 @@ public final class TierPinGameTests {
                             .getCompoundOrEmpty("entity")
                             .getIntOr(FusedDungeonProcessor.SPAWNER_TIER_TAG, -1));
 
-            final DungeonTier spec = DungeonTier.values()[at];
+            final EnumDungeonTier spec = EnumDungeonTier.values()[at];
             equal(helper, where + " id", tier, spec.tier);
             equal(helper, where + " room mob cap", roomCap[at], spec.spawnerRoomMobCap);
             equal(helper, where + " area mob cap", areaCap[at], spec.spawnerAreaMobCap);
@@ -218,7 +218,7 @@ public final class TierPinGameTests {
             equal(helper, where + " spread", spread[at], spec.maxDistanceFromCenter);
 
             final int[] mix = new int[TIERS];
-            for (DungeonTier.WeightedTier weighted : spec.weightedLootTiers()) {
+            for (EnumDungeonTier.WeightedTier weighted : spec.weightedLootTiers()) {
                 mix[weighted.tier().ordinal()] = weighted.weight();
             }
             helper.assertTrue(
@@ -235,14 +235,14 @@ public final class TierPinGameTests {
                     helper,
                     where + " boss health",
                     bossHealth[at],
-                    DungeonGuardian.BOSS.maxHealth(tier));
+                    EnumDungeonGuardian.BOSS.maxHealth(tier));
             close(
                     helper,
                     where + " miniboss health",
                     minibossHealth[at],
-                    DungeonGuardian.MINIBOSS.maxHealth(tier));
+                    EnumDungeonGuardian.MINIBOSS.maxHealth(tier));
             equal(helper, where + " room reach", maxRooms[at], ProceduralDungeonApi.maxRooms(tier));
-            for (Map.Entry<DungeonPieceKind.BranchRole, int[]> role : branches.entrySet()) {
+            for (Map.Entry<EnumDungeonPieceKind.EnumBranchRole, int[]> role : branches.entrySet()) {
                 equal(
                         helper,
                         where + " " + role.getKey() + " branch limit",

@@ -28,7 +28,7 @@ public class StagedDungeonMarkerPiece extends StructurePiece {
             final List<StagedDungeonPieceSpec> pieces,
             final LiquidSettings liquidSettings,
             final DungeonLockPlan lockPlan) {
-        super(ModStructureTypes.STAGED_DUNGEON_MARKER, 0, boundingBox);
+        super(ModStructureTypes.stagedDungeonMarker, 0, boundingBox);
         this.startChunk = startChunk;
         this.pieces = List.copyOf(pieces);
         this.liquidSettings = liquidSettings;
@@ -37,7 +37,7 @@ public class StagedDungeonMarkerPiece extends StructurePiece {
 
     public StagedDungeonMarkerPiece(
             final StructurePieceSerializationContext context, final CompoundTag tag) {
-        super(ModStructureTypes.STAGED_DUNGEON_MARKER, tag);
+        super(ModStructureTypes.stagedDungeonMarker, tag);
         this.startChunk =
                 new ChunkPos(tag.getIntOr("start_chunk_x", 0), tag.getIntOr("start_chunk_z", 0));
         this.liquidSettings =

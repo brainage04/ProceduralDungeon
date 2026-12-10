@@ -2,8 +2,8 @@ package com.github.brainage04.procedural_dungeon.playtest;
 
 import com.github.brainage04.procedural_dungeon.ProceduralDungeon;
 import com.github.brainage04.procedural_dungeon.command.GenerateDungeonCommand;
-import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
-import com.github.brainage04.procedural_dungeon.dungeon.DungeonTier;
+import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTheme;
+import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTier;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonGenerationManager;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonLayout;
 import java.util.ArrayList;
@@ -49,15 +49,19 @@ final class PlaytestDungeon {
 
     static boolean start(
             final ServerPlayer player,
-            final Optional<DungeonTheme> requestedTheme,
-            final Optional<DungeonTier> requestedTier) {
+            final Optional<EnumDungeonTheme> requestedTheme,
+            final Optional<EnumDungeonTier> requestedTier) {
         final RandomSource random = RandomSource.create();
-        final DungeonTheme theme =
+        final EnumDungeonTheme theme =
                 requestedTheme.orElseGet(
-                        () -> DungeonTheme.values()[random.nextInt(DungeonTheme.values().length)]);
-        final DungeonTier tier =
+                        () ->
+                                EnumDungeonTheme.values()[
+                                        random.nextInt(EnumDungeonTheme.values().length)]);
+        final EnumDungeonTier tier =
                 requestedTier.orElseGet(
-                        () -> DungeonTier.values()[random.nextInt(DungeonTier.values().length)]);
+                        () ->
+                                EnumDungeonTier.values()[
+                                        random.nextInt(EnumDungeonTier.values().length)]);
         final ServerLevel level = player.level().getServer().getLevel(theme.dimension);
         if (level == null) {
             player.sendSystemMessage(
@@ -119,15 +123,15 @@ final class PlaytestDungeon {
             final PendingBuild build = iterator.next();
             final Optional<StagedDungeonGenerationManager.JobView> job =
                     StagedDungeonGenerationManager.job(build.level(), build.job());
-            final StagedDungeonGenerationManager.JobState state =
+            final StagedDungeonGenerationManager.EnumJobState state =
                     job.map(StagedDungeonGenerationManager.JobView::state)
-                            .orElse(StagedDungeonGenerationManager.JobState.CANCELLED);
-            if (state == StagedDungeonGenerationManager.JobState.RUNNING) {
+                            .orElse(StagedDungeonGenerationManager.EnumJobState.CANCELLED);
+            if (state == StagedDungeonGenerationManager.EnumJobState.RUNNING) {
                 continue;
             }
             iterator.remove();
             StagedDungeonGenerationManager.forget(build.level(), build.layout().boundingBox());
-            if (state != StagedDungeonGenerationManager.JobState.COMPLETE
+            if (state != StagedDungeonGenerationManager.EnumJobState.COMPLETE
                     || build.player().isRemoved()) {
                 build.player()
                         .sendSystemMessage(
@@ -191,7 +195,7 @@ final class PlaytestDungeon {
             ServerLevel level,
             UUID job,
             String label,
-            DungeonTier tier,
+            EnumDungeonTier tier,
             StagedDungeonLayout layout,
             long startNanos) {}
 
@@ -233,7 +237,7 @@ final class PlaytestDungeon {
     }
 
     private static void equip(
-            final ServerPlayer player, final DungeonTier tier, final RandomSource random) {
+            final ServerPlayer player, final EnumDungeonTier tier, final RandomSource random) {
         player.setGameMode(GameType.SURVIVAL);
         final Inventory inventory = player.getInventory();
         inventory.clearContent();
@@ -268,7 +272,7 @@ final class PlaytestDungeon {
     private static ItemStack enchanted(
             final ServerPlayer player,
             final Item item,
-            final DungeonTier tier,
+            final EnumDungeonTier tier,
             final RandomSource random) {
         final var access = player.level().registryAccess();
         return EnchantmentHelper.enchantItem(

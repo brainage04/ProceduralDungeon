@@ -3,8 +3,8 @@ package com.github.brainage04.procedural_dungeon.lock;
 import com.github.brainage04.procedural_dungeon.ProceduralDungeon;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonMobEffects;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonMobTiers;
-import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
-import com.github.brainage04.procedural_dungeon.dungeon.DungeonTier;
+import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTheme;
+import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTier;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonPuzzleRooms;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -109,17 +109,18 @@ public final class PuzzleWrongAnswers {
 
     /**
      * The number of mobs a wrong answer sends at {@code tier}: two per tier, so two at tier 1 and
-     * ten at tier 5, up to {@link DungeonTier#MOB_BUDGET_TIER}'s sixty. Past it the wave keeps that
-     * size and its mobs carry the floor's own strength ({@link DungeonMobEffects#scaledDamage}).
+     * ten at tier 5, up to {@link EnumDungeonTier#MOB_BUDGET_TIER}'s sixty. Past it the wave keeps
+     * that size and its mobs carry the floor's own strength ({@link
+     * DungeonMobEffects#scaledDamage}).
      *
      * <p>A wave is not a spawner crowd: it is sent at most once a minute, into a room the party is
      * already in, and {@link #maxLive} holds it to two waves' worth. That is why it may stand above
-     * the area cap a spawner checks ({@link DungeonTier#countValue} of {@code spawnerAreaMobCap},
-     * 69 at the budget tier): the cap keeps spawners from stacking a crowd over time, and a wave is
-     * the room's own answer to a wrong guess.
+     * the area cap a spawner checks ({@link EnumDungeonTier#countValue} of {@code
+     * spawnerAreaMobCap}, 69 at the budget tier): the cap keeps spawners from stacking a crowd over
+     * time, and a wave is the room's own answer to a wrong guess.
      */
     public static int waveSize(final int tier) {
-        return 2 * Math.clamp(tier, 0, DungeonTier.MOB_BUDGET_TIER);
+        return 2 * Math.clamp(tier, 0, EnumDungeonTier.MOB_BUDGET_TIER);
     }
 
     /**
@@ -309,7 +310,7 @@ public final class PuzzleWrongAnswers {
             final DungeonLockSaveData.PuzzleRoom room,
             final BlockPos submit,
             final BlockState button) {
-        final DungeonTheme theme = DungeonTheme.find(room.theme()).orElse(null);
+        final EnumDungeonTheme theme = EnumDungeonTheme.find(room.theme()).orElse(null);
         if (theme == null || room.tier() < 1) {
             return;
         }
@@ -317,7 +318,8 @@ public final class PuzzleWrongAnswers {
                 Math.min(
                         waveSize(room.tier()),
                         maxLive(room.tier()) - liveWaveMobs(level, room.box()));
-        final List<DungeonTheme.WeightedEntitySpec> mobs = DungeonMobTiers.pool(theme, room.tier());
+        final List<EnumDungeonTheme.WeightedEntitySpec> mobs =
+                DungeonMobTiers.pool(theme, room.tier());
         final List<BlockPos> spots =
                 spots(level, room.box(), submit.relative(button.getValue(ButtonBlock.FACING)));
         final RandomSource random = level.getRandom();
@@ -393,13 +395,13 @@ public final class PuzzleWrongAnswers {
     }
 
     private static String pick(
-            final List<DungeonTheme.WeightedEntitySpec> mobs, final RandomSource random) {
+            final List<EnumDungeonTheme.WeightedEntitySpec> mobs, final RandomSource random) {
         int total = 0;
-        for (DungeonTheme.WeightedEntitySpec mob : mobs) {
+        for (EnumDungeonTheme.WeightedEntitySpec mob : mobs) {
             total += mob.weight();
         }
         int roll = random.nextInt(total);
-        for (DungeonTheme.WeightedEntitySpec mob : mobs) {
+        for (EnumDungeonTheme.WeightedEntitySpec mob : mobs) {
             roll -= mob.weight();
             if (roll < 0) {
                 return mob.entity();

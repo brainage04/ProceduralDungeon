@@ -24,7 +24,7 @@ import net.minecraft.world.level.Level;
  * vanilla clients can hold them. The extra components also stop them from opening trial chamber
  * vaults, which require an untouched key.
  */
-public enum DungeonKeyType implements StringRepresentable {
+public enum EnumDungeonKeyType implements StringRepresentable {
     RUSTED(
             "rusted_key",
             "Rusted Key",
@@ -39,8 +39,8 @@ public enum DungeonKeyType implements StringRepresentable {
             Rarity.RARE),
     BOSS("boss_key", "Boss Key", "Opens the boss room door", Items.OMINOUS_TRIAL_KEY, Rarity.EPIC);
 
-    public static final StringRepresentable.EnumCodec<DungeonKeyType> CODEC =
-            StringRepresentable.fromEnum(DungeonKeyType::values);
+    public static final StringRepresentable.EnumCodec<EnumDungeonKeyType> CODEC =
+            StringRepresentable.fromEnum(EnumDungeonKeyType::values);
     private static final String KEY_TAG = "procedural_dungeon_key";
     private static final String KEY_ID_TAG = "procedural_dungeon_key_id";
     private static final String DUNGEON_TAG = "procedural_dungeon_key_dungeon";
@@ -51,7 +51,7 @@ public enum DungeonKeyType implements StringRepresentable {
     private final Item item;
     private final Rarity rarity;
 
-    DungeonKeyType(
+    EnumDungeonKeyType(
             final String name,
             final String displayName,
             final String description,

@@ -3,8 +3,8 @@ package com.github.brainage04.procedural_dungeon.command;
 import static net.minecraft.commands.Commands.argument;
 import static net.minecraft.commands.Commands.literal;
 
-import com.github.brainage04.procedural_dungeon.lock.DungeonKeyType;
 import com.github.brainage04.procedural_dungeon.lock.DungeonLockSaveData;
+import com.github.brainage04.procedural_dungeon.lock.EnumDungeonKeyType;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.math.Transformation;
@@ -52,7 +52,7 @@ public final class DungeonLocksCommand {
                                                 context ->
                                                         list(
                                                                 context.getSource(),
-                                                                Target.LOCKED_CHEST,
+                                                                EnumTarget.LOCKED_CHEST,
                                                                 10))
                                         .then(
                                                 argument(
@@ -62,7 +62,8 @@ public final class DungeonLocksCommand {
                                                                 context ->
                                                                         list(
                                                                                 context.getSource(),
-                                                                                Target.LOCKED_CHEST,
+                                                                                EnumTarget
+                                                                                        .LOCKED_CHEST,
                                                                                 IntegerArgumentType
                                                                                         .getInteger(
                                                                                                 context,
@@ -73,14 +74,14 @@ public final class DungeonLocksCommand {
                                                 context ->
                                                         nearest(
                                                                 context.getSource(),
-                                                                Target.LOCKED_CHEST)))
+                                                                EnumTarget.LOCKED_CHEST)))
                         .then(
                                 literal("reveal")
                                         .executes(
                                                 context ->
                                                         reveal(
                                                                 context.getSource(),
-                                                                Target.LOCKED_CHEST,
+                                                                EnumTarget.LOCKED_CHEST,
                                                                 128))
                                         .then(
                                                 argument(
@@ -90,7 +91,8 @@ public final class DungeonLocksCommand {
                                                                 context ->
                                                                         reveal(
                                                                                 context.getSource(),
-                                                                                Target.LOCKED_CHEST,
+                                                                                EnumTarget
+                                                                                        .LOCKED_CHEST,
                                                                                 IntegerArgumentType
                                                                                         .getInteger(
                                                                                                 context,
@@ -103,7 +105,8 @@ public final class DungeonLocksCommand {
                                                                 context ->
                                                                         list(
                                                                                 context.getSource(),
-                                                                                Target.LOCKED_DOOR,
+                                                                                EnumTarget
+                                                                                        .LOCKED_DOOR,
                                                                                 10))
                                                         .then(
                                                                 argument(
@@ -117,7 +120,7 @@ public final class DungeonLocksCommand {
                                                                                         list(
                                                                                                 context
                                                                                                         .getSource(),
-                                                                                                Target
+                                                                                                EnumTarget
                                                                                                         .LOCKED_DOOR,
                                                                                                 IntegerArgumentType
                                                                                                         .getInteger(
@@ -129,7 +132,7 @@ public final class DungeonLocksCommand {
                                                                 context ->
                                                                         nearest(
                                                                                 context.getSource(),
-                                                                                Target
+                                                                                EnumTarget
                                                                                         .LOCKED_DOOR)))
                                         .then(
                                                 literal("reveal")
@@ -137,7 +140,8 @@ public final class DungeonLocksCommand {
                                                                 context ->
                                                                         reveal(
                                                                                 context.getSource(),
-                                                                                Target.LOCKED_DOOR,
+                                                                                EnumTarget
+                                                                                        .LOCKED_DOOR,
                                                                                 128))
                                                         .then(
                                                                 argument(
@@ -151,7 +155,7 @@ public final class DungeonLocksCommand {
                                                                                         reveal(
                                                                                                 context
                                                                                                         .getSource(),
-                                                                                                Target
+                                                                                                EnumTarget
                                                                                                         .LOCKED_DOOR,
                                                                                                 IntegerArgumentType
                                                                                                         .getInteger(
@@ -165,7 +169,7 @@ public final class DungeonLocksCommand {
                                                                 context ->
                                                                         list(
                                                                                 context.getSource(),
-                                                                                Target
+                                                                                EnumTarget
                                                                                         .KEY_SOURCE_CHEST,
                                                                                 10))
                                                         .then(
@@ -180,7 +184,7 @@ public final class DungeonLocksCommand {
                                                                                         list(
                                                                                                 context
                                                                                                         .getSource(),
-                                                                                                Target
+                                                                                                EnumTarget
                                                                                                         .KEY_SOURCE_CHEST,
                                                                                                 IntegerArgumentType
                                                                                                         .getInteger(
@@ -192,7 +196,7 @@ public final class DungeonLocksCommand {
                                                                 context ->
                                                                         nearest(
                                                                                 context.getSource(),
-                                                                                Target
+                                                                                EnumTarget
                                                                                         .KEY_SOURCE_CHEST)))
                                         .then(
                                                 literal("reveal")
@@ -200,7 +204,7 @@ public final class DungeonLocksCommand {
                                                                 context ->
                                                                         reveal(
                                                                                 context.getSource(),
-                                                                                Target
+                                                                                EnumTarget
                                                                                         .KEY_SOURCE_CHEST,
                                                                                 128))
                                                         .then(
@@ -215,7 +219,7 @@ public final class DungeonLocksCommand {
                                                                                         reveal(
                                                                                                 context
                                                                                                         .getSource(),
-                                                                                                Target
+                                                                                                EnumTarget
                                                                                                         .KEY_SOURCE_CHEST,
                                                                                                 IntegerArgumentType
                                                                                                         .getInteger(
@@ -223,7 +227,8 @@ public final class DungeonLocksCommand {
                                                                                                                 "radius")))))));
     }
 
-    private static int list(final CommandSourceStack source, final Target target, final int limit) {
+    private static int list(
+            final CommandSourceStack source, final EnumTarget target, final int limit) {
         final List<BlockPos> positions =
                 sortedPositions(source.getLevel(), source.getPosition(), target);
         final int shown = Math.min(limit, positions.size());
@@ -258,7 +263,7 @@ public final class DungeonLocksCommand {
         return positions.size();
     }
 
-    private static int nearest(final CommandSourceStack source, final Target target) {
+    private static int nearest(final CommandSourceStack source, final EnumTarget target) {
         final BlockPos nearest = nearest(source.getLevel(), source.getPosition(), target);
         if (nearest == null) {
             source.sendFailure(
@@ -285,7 +290,7 @@ public final class DungeonLocksCommand {
     }
 
     private static int reveal(
-            final CommandSourceStack source, final Target target, final int radius) {
+            final CommandSourceStack source, final EnumTarget target, final int radius) {
         final ServerLevel level = source.getLevel();
         final Vec3 origin = source.getPosition();
         final double maxDistanceSqr = radius * radius;
@@ -324,18 +329,18 @@ public final class DungeonLocksCommand {
     }
 
     private static List<BlockPos> sortedPositions(
-            final ServerLevel level, final Vec3 origin, final Target target) {
+            final ServerLevel level, final Vec3 origin, final EnumTarget target) {
         return positions(level, target).stream()
                 .sorted(Comparator.comparingDouble(pos -> pos.distToCenterSqr(origin)))
                 .toList();
     }
 
     private static BlockPos nearest(
-            final ServerLevel level, final Vec3 origin, final Target target) {
+            final ServerLevel level, final Vec3 origin, final EnumTarget target) {
         return sortedPositions(level, origin, target).stream().findFirst().orElse(null);
     }
 
-    private static List<BlockPos> positions(final ServerLevel level, final Target target) {
+    private static List<BlockPos> positions(final ServerLevel level, final EnumTarget target) {
         final DungeonLockSaveData data = level.getDataStorage().get(DungeonLockSaveData.TYPE);
         if (data == null) {
             return List.of();
@@ -380,7 +385,7 @@ public final class DungeonLocksCommand {
     /** Locked doors are stored per block; list each door once, by its lower half. */
     private static List<Long> lockedDoorLowerHalves(final DungeonLockSaveData data) {
         final List<Long> doors = new ArrayList<>();
-        for (DungeonKeyType key : DungeonKeyType.values()) {
+        for (EnumDungeonKeyType key : EnumDungeonKeyType.values()) {
             final List<Long> halves = data.getLockedDoors(key);
             final Set<Long> positions = new HashSet<>(halves);
             for (long pos : halves) {
@@ -446,7 +451,7 @@ public final class DungeonLocksCommand {
         REVEAL_MARKERS.removeIf(marker -> marker.level() == level);
     }
 
-    private enum Target {
+    private enum EnumTarget {
         LOCKED_CHEST("Locked chests", "locked chest"),
         LOCKED_DOOR("Locked doors", "locked door"),
         KEY_SOURCE_CHEST("Key chests", "key chest");
@@ -454,7 +459,7 @@ public final class DungeonLocksCommand {
         private final String label;
         private final String singularLabel;
 
-        Target(final String label, final String singularLabel) {
+        EnumTarget(final String label, final String singularLabel) {
             this.label = label;
             this.singularLabel = singularLabel;
         }

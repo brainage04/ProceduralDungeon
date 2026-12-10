@@ -9,9 +9,9 @@ public final class ModStructureTypes {
     public static final String STAGED_DUNGEON_MARKER_NAME = "staged_dungeon_marker";
     public static final String STAGED_DUNGEON_BOUNDS_NAME = "staged_dungeon_bounds";
 
-    public static StructureType<StagedDungeonStructure> STAGED_DUNGEON;
-    public static StructurePieceType STAGED_DUNGEON_MARKER;
-    public static StructurePieceType STAGED_DUNGEON_BOUNDS;
+    public static StructureType<StagedDungeonStructure> stagedDungeon;
+    public static StructurePieceType stagedDungeonMarker;
+    public static StructurePieceType stagedDungeonBounds;
 
     private ModStructureTypes() {}
 
@@ -21,7 +21,7 @@ public final class ModStructureTypes {
      */
     public static void registerAll(
             final BiConsumer<String, StructureType<StagedDungeonStructure>> structureRegistrar,
-            final PieceRegistrar pieceRegistrar) {
+            final IPieceRegistrar pieceRegistrar) {
         structureRegistrar.accept("staged_dungeon", () -> StagedDungeonStructure.CODEC);
         setStagedDungeonMarker(
                 pieceRegistrar.register(STAGED_DUNGEON_MARKER_NAME, StagedDungeonMarkerPiece::new));
@@ -30,19 +30,19 @@ public final class ModStructureTypes {
     }
 
     public static void setStagedDungeon(final StructureType<StagedDungeonStructure> type) {
-        STAGED_DUNGEON = Objects.requireNonNull(type);
+        stagedDungeon = Objects.requireNonNull(type);
     }
 
     public static void setStagedDungeonMarker(final StructurePieceType type) {
-        STAGED_DUNGEON_MARKER = Objects.requireNonNull(type);
+        stagedDungeonMarker = Objects.requireNonNull(type);
     }
 
     public static void setStagedDungeonBounds(final StructurePieceType type) {
-        STAGED_DUNGEON_BOUNDS = Objects.requireNonNull(type);
+        stagedDungeonBounds = Objects.requireNonNull(type);
     }
 
     @FunctionalInterface
-    public interface PieceRegistrar {
+    public interface IPieceRegistrar {
         StructurePieceType register(String name, StructurePieceType type);
     }
 }

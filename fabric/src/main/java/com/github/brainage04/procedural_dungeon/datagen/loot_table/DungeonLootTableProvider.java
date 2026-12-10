@@ -1,10 +1,10 @@
 package com.github.brainage04.procedural_dungeon.datagen.loot_table;
 
 import com.github.brainage04.procedural_dungeon.ProceduralDungeon;
-import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
-import com.github.brainage04.procedural_dungeon.dungeon.DungeonTier;
+import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTheme;
+import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTier;
 import com.github.brainage04.procedural_dungeon.enchantment.DungeonEnchantments;
-import com.github.brainage04.procedural_dungeon.lock.DungeonKeyType;
+import com.github.brainage04.procedural_dungeon.lock.EnumDungeonKeyType;
 import com.github.brainage04.procedural_dungeon.reward.DungeonRelics;
 import com.github.brainage04.procedural_dungeon.reward.Reward;
 import com.github.brainage04.procedural_dungeon.util.LootTableUtils;
@@ -87,35 +87,35 @@ public class DungeonLootTableProvider extends SimpleFabricLootTableSubProvider {
         return ProceduralDungeon.of(tableName);
     }
 
-    public static Identifier getLootTableId(final String tableName, final DungeonTier tier) {
+    public static Identifier getLootTableId(final String tableName, final EnumDungeonTier tier) {
         return ProceduralDungeon.of("%s/tier_%d".formatted(tableName, tier.tier));
     }
 
     public static Identifier getLootTableId(
-            final String tableName, final DungeonTheme theme, final DungeonTier tier) {
+            final String tableName, final EnumDungeonTheme theme, final EnumDungeonTier tier) {
         return ProceduralDungeon.of(
                 "%s/%s/tier_%d".formatted(tableName, theme.getSerializedName(), tier.tier));
     }
 
     public static Identifier getLootTableReplacementId(
-            final String tableName, final DungeonTheme theme, final int tier) {
-        return getLootTableReplacementId(tableName, theme, DungeonTier.values()[tier - 1]);
+            final String tableName, final EnumDungeonTheme theme, final int tier) {
+        return getLootTableReplacementId(tableName, theme, EnumDungeonTier.values()[tier - 1]);
     }
 
     public static Identifier getLootTableReplacementId(
-            final String tableName, final DungeonTheme theme, final DungeonTier tier) {
+            final String tableName, final EnumDungeonTheme theme, final EnumDungeonTier tier) {
         return THEME_FLAVOURED_TABLES.contains(tableName) && !theme.profile.lootFlavour().isEmpty()
                 ? getLootTableId(tableName, theme, tier)
                 : getLootTableId(tableName, tier);
     }
 
     private static ResourceKey<LootTable> getLootTableRegistryKey(
-            final String tableName, final DungeonTier tier) {
+            final String tableName, final EnumDungeonTier tier) {
         return ResourceKey.create(Registries.LOOT_TABLE, getLootTableId(tableName, tier));
     }
 
     private static ResourceKey<LootTable> getLootTableRegistryKey(
-            final String tableName, final DungeonTheme theme, final DungeonTier tier) {
+            final String tableName, final EnumDungeonTheme theme, final EnumDungeonTier tier) {
         return ResourceKey.create(Registries.LOOT_TABLE, getLootTableId(tableName, theme, tier));
     }
 
@@ -145,7 +145,7 @@ public class DungeonLootTableProvider extends SimpleFabricLootTableSubProvider {
     private static LootTable.Builder fromSpec(
             final JsonObject allSpecs,
             final JsonArray specs,
-            final DungeonTier dungeonTier,
+            final EnumDungeonTier dungeonTier,
             final CompletableFuture<HolderLookup.Provider> registryLookup) {
         return fromSpec(allSpecs, specs, dungeonTier, registryLookup, null, null);
     }
@@ -153,9 +153,9 @@ public class DungeonLootTableProvider extends SimpleFabricLootTableSubProvider {
     private static LootTable.Builder fromSpec(
             final JsonObject allSpecs,
             final JsonArray specs,
-            final DungeonTier dungeonTier,
+            final EnumDungeonTier dungeonTier,
             final CompletableFuture<HolderLookup.Provider> registryLookup,
-            final DungeonTheme theme,
+            final EnumDungeonTheme theme,
             final String tableName) {
         LootTable.Builder builder = new LootTable.Builder();
 
@@ -176,7 +176,7 @@ public class DungeonLootTableProvider extends SimpleFabricLootTableSubProvider {
             final JsonObject allSpecs,
             LootTable.Builder builder,
             final JsonObject spec,
-            final DungeonTier dungeonTier,
+            final EnumDungeonTier dungeonTier,
             final CompletableFuture<HolderLookup.Provider> registryLookup) {
         if (spec.has("copy")) {
             for (JsonElement element : allSpecs.getAsJsonArray(spec.get("copy").getAsString())) {
@@ -310,8 +310,8 @@ public class DungeonLootTableProvider extends SimpleFabricLootTableSubProvider {
         }
 
         if (spec.has("dungeonKey")) {
-            final DungeonKeyType key =
-                    DungeonKeyType.CODEC.byName(spec.get("dungeonKey").getAsString());
+            final EnumDungeonKeyType key =
+                    EnumDungeonKeyType.CODEC.byName(spec.get("dungeonKey").getAsString());
             if (key == null) {
                 throw new IllegalArgumentException("Unknown dungeon key: " + spec);
             }
@@ -363,7 +363,7 @@ public class DungeonLootTableProvider extends SimpleFabricLootTableSubProvider {
                     builder,
                     books,
                     dungeonTier.tier,
-                    DungeonTier.values().length,
+                    EnumDungeonTier.values().length,
                     rolls[0],
                     rolls[1],
                     registryLookup);
@@ -399,7 +399,7 @@ public class DungeonLootTableProvider extends SimpleFabricLootTableSubProvider {
                     builder,
                     weightedEnchantments,
                     dungeonTier.tier,
-                    DungeonTier.values().length,
+                    EnumDungeonTier.values().length,
                     rolls[0],
                     rolls[1],
                     registryLookup);
@@ -457,7 +457,7 @@ public class DungeonLootTableProvider extends SimpleFabricLootTableSubProvider {
         return new int[] {exactCount, exactCount};
     }
 
-    private static int[] rollsRange(final JsonObject spec, final DungeonTier dungeonTier) {
+    private static int[] rollsRange(final JsonObject spec, final EnumDungeonTier dungeonTier) {
         if (!spec.has("rolls")) {
             return new int[] {1, 1};
         }
@@ -474,12 +474,12 @@ public class DungeonLootTableProvider extends SimpleFabricLootTableSubProvider {
         return new int[] {exactRolls, exactRolls};
     }
 
-    private static double smithingTemplateChance(final DungeonTier dungeonTier) {
+    private static double smithingTemplateChance(final EnumDungeonTier dungeonTier) {
         int totalWeight = 0;
         int netheriteWeight = 0;
-        for (DungeonTier.WeightedTier weightedTier : dungeonTier.weightedLootTiers()) {
+        for (EnumDungeonTier.WeightedTier weightedTier : dungeonTier.weightedLootTiers()) {
             totalWeight += weightedTier.weight();
-            if (weightedTier.tier() == DungeonTier.TIER_5) {
+            if (weightedTier.tier() == EnumDungeonTier.TIER_5) {
                 netheriteWeight += weightedTier.weight();
             }
         }
@@ -502,15 +502,15 @@ public class DungeonLootTableProvider extends SimpleFabricLootTableSubProvider {
     }
 
     private static LootTable.Builder addThemeFlavour(
-            final LootTable.Builder builder, final DungeonTheme theme, final String tableName) {
-        final List<DungeonTheme.WeightedItemSpec> flavour = theme.profile.lootFlavour();
+            final LootTable.Builder builder, final EnumDungeonTheme theme, final String tableName) {
+        final List<EnumDungeonTheme.WeightedItemSpec> flavour = theme.profile.lootFlavour();
         if (flavour.isEmpty()) {
             return builder;
         }
 
         final LootTableUtils.WeightedItem[] items = new LootTableUtils.WeightedItem[flavour.size()];
         for (int i = 0; i < flavour.size(); i++) {
-            final DungeonTheme.WeightedItemSpec item = flavour.get(i);
+            final EnumDungeonTheme.WeightedItemSpec item = flavour.get(i);
             items[i] = new LootTableUtils.WeightedItem(item(item.item()), item.weight());
         }
 
@@ -524,9 +524,9 @@ public class DungeonLootTableProvider extends SimpleFabricLootTableSubProvider {
     }
 
     private static LootTableUtils.WeightedItem[] weightedTierItems(
-            final String key, final DungeonTier dungeonTier) {
+            final String key, final EnumDungeonTier dungeonTier) {
         final List<LootTableUtils.WeightedItem> items = new ArrayList<>();
-        for (DungeonTier.WeightedTier weightedTier : dungeonTier.weightedLootTiers()) {
+        for (EnumDungeonTier.WeightedTier weightedTier : dungeonTier.weightedLootTiers()) {
             addDistributedWeight(items, tierItems(key, weightedTier.tier()), weightedTier.weight());
         }
         return items.toArray(LootTableUtils.WeightedItem[]::new);
@@ -569,14 +569,14 @@ public class DungeonLootTableProvider extends SimpleFabricLootTableSubProvider {
         }
     }
 
-    private static Item[] tierItems(final String key, final DungeonTier dungeonTier) {
+    private static Item[] tierItems(final String key, final EnumDungeonTier dungeonTier) {
         return switch (key) {
             case "resources" -> dungeonTier.resourceItems;
             default -> new Item[] {tierItem(key, dungeonTier)};
         };
     }
 
-    private static Item tierItem(final String key, final DungeonTier dungeonTier) {
+    private static Item tierItem(final String key, final EnumDungeonTier dungeonTier) {
         return switch (key) {
             case "helmet" -> dungeonTier.helmet;
             case "chestplate" -> dungeonTier.chestplate;
@@ -604,7 +604,7 @@ public class DungeonLootTableProvider extends SimpleFabricLootTableSubProvider {
         };
     }
 
-    private static int intValue(final JsonElement element, final DungeonTier dungeonTier) {
+    private static int intValue(final JsonElement element, final EnumDungeonTier dungeonTier) {
         if (element.isJsonPrimitive() && element.getAsJsonPrimitive().isNumber()) {
             return element.getAsInt();
         }
@@ -630,7 +630,7 @@ public class DungeonLootTableProvider extends SimpleFabricLootTableSubProvider {
 
     @Override
     public void generate(final BiConsumer<ResourceKey<LootTable>, LootTable.Builder> biConsumer) {
-        for (DungeonTier dungeonTier : DungeonTier.values()) {
+        for (EnumDungeonTier dungeonTier : EnumDungeonTier.values()) {
             for (String tableName : TIERED_TABLE_ORDER) {
                 biConsumer.accept(
                         getLootTableRegistryKey(tableName, dungeonTier),
@@ -641,7 +641,7 @@ public class DungeonLootTableProvider extends SimpleFabricLootTableSubProvider {
                                 this.registryLookup));
             }
 
-            for (DungeonTheme theme : DungeonTheme.values()) {
+            for (EnumDungeonTheme theme : EnumDungeonTheme.values()) {
                 for (String tableName : THEME_FLAVOURED_TABLES) {
                     biConsumer.accept(
                             getLootTableRegistryKey(tableName, theme, dungeonTier),

@@ -73,7 +73,8 @@ public final class DungeonBossKeys {
         final Set<UUID> ids = new HashSet<>();
         for (int slot = 0; slot < container.getContainerSize(); slot++) {
             forEachBoundKey(
-                    container.getItem(slot), key -> DungeonKeyType.keyId(key).ifPresent(ids::add));
+                    container.getItem(slot),
+                    key -> EnumDungeonKeyType.keyId(key).ifPresent(ids::add));
         }
         return ids;
     }
@@ -99,13 +100,14 @@ public final class DungeonBossKeys {
      */
     public static void onCreativeSlot(
             final ServerPlayer player, final ItemStack previous, final ItemStack next) {
-        forEachBoundKey(next, key -> DungeonKeyType.keyId(key).ifPresent(PENDING_CREATIVE::remove));
+        forEachBoundKey(
+                next, key -> EnumDungeonKeyType.keyId(key).ifPresent(PENDING_CREATIVE::remove));
         final Set<UUID> kept = new HashSet<>();
-        forEachBoundKey(next, key -> DungeonKeyType.keyId(key).ifPresent(kept::add));
+        forEachBoundKey(next, key -> EnumDungeonKeyType.keyId(key).ifPresent(kept::add));
         forEachBoundKey(
                 previous,
                 key ->
-                        DungeonKeyType.keyId(key)
+                        EnumDungeonKeyType.keyId(key)
                                 .ifPresent(
                                         id -> {
                                             if (!kept.contains(id)) {
@@ -159,11 +161,12 @@ public final class DungeonBossKeys {
         }
         final Set<UUID> open = new HashSet<>();
         for (Slot slot : player.containerMenu.slots) {
-            forEachBoundKey(slot.getItem(), key -> DungeonKeyType.keyId(key).ifPresent(open::add));
+            forEachBoundKey(
+                    slot.getItem(), key -> EnumDungeonKeyType.keyId(key).ifPresent(open::add));
         }
         forEachBoundKey(
                 player.containerMenu.getCarried(),
-                key -> DungeonKeyType.keyId(key).ifPresent(open::add));
+                key -> EnumDungeonKeyType.keyId(key).ifPresent(open::add));
         return open.contains(id);
     }
 
@@ -175,9 +178,9 @@ public final class DungeonBossKeys {
         final List<ItemStack> keys = new ArrayList<>();
         forEachBoundKey(stack, keys::add);
         for (ItemStack key : keys) {
-            final UUID id = DungeonKeyType.keyId(key).orElseThrow();
+            final UUID id = EnumDungeonKeyType.keyId(key).orElseThrow();
             final Optional<ServerLevel> dungeon =
-                    DungeonKeyType.keyDungeon(key).map(server::getLevel);
+                    EnumDungeonKeyType.keyDungeon(key).map(server::getLevel);
             if (dungeon.isEmpty() || !destroyedIn(dungeon.get(), id)) {
                 destroyedId(server, id);
             }
@@ -207,7 +210,7 @@ public final class DungeonBossKeys {
                     DungeonEvents.keyDestroyed(
                             level,
                             BlockPos.of(current.door()),
-                            DungeonKeyType.BOSS.getSerializedName());
+                            EnumDungeonKeyType.BOSS.getSerializedName());
                 });
         return record.isPresent();
     }
@@ -242,7 +245,7 @@ public final class DungeonBossKeys {
             final DungeonLockSaveData.BossKey record) {
         final UUID id = data.issueBossKey(record.door(), record.vault());
         final BlockPos vault = BlockPos.of(record.vault());
-        deliver(level, vault, DungeonKeyType.BOSS.createStack(id, level.dimension()));
+        deliver(level, vault, EnumDungeonKeyType.BOSS.createStack(id, level.dimension()));
         final BlockPos door = BlockPos.of(record.door());
         final Component notice =
                 Component.literal(
@@ -279,8 +282,8 @@ public final class DungeonBossKeys {
         if (stack.isEmpty()) {
             return;
         }
-        if (DungeonKeyType.BOSS.matches(stack)) {
-            if (DungeonKeyType.keyId(stack).isPresent()) {
+        if (EnumDungeonKeyType.BOSS.matches(stack)) {
+            if (EnumDungeonKeyType.keyId(stack).isPresent()) {
                 action.accept(stack);
             }
             return;

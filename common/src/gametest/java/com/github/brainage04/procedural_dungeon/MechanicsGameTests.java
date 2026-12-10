@@ -2,7 +2,7 @@ package com.github.brainage04.procedural_dungeon;
 
 import com.github.brainage04.procedural_dungeon.api.ProceduralDungeonApi;
 import com.github.brainage04.procedural_dungeon.enchantment.DungeonEnchantments;
-import com.github.brainage04.procedural_dungeon.guardian.DungeonGuardian;
+import com.github.brainage04.procedural_dungeon.guardian.EnumDungeonGuardian;
 import com.github.brainage04.procedural_dungeon.reward.RelicEssence;
 import com.github.brainage04.procedural_dungeon.rule.DungeonGameRules;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonStructure;
@@ -296,7 +296,7 @@ public final class MechanicsGameTests {
         try {
             server.getGameRules().set(DungeonGameRules.GUARDIAN_NAME_TAGS, false, server);
             boss =
-                    DungeonGuardian.BOSS
+                    EnumDungeonGuardian.BOSS
                             .spawn(
                                     level,
                                     helper.absolutePos(new BlockPos(2, 1, 2)),
@@ -313,7 +313,7 @@ public final class MechanicsGameTests {
 
             server.getGameRules().set(DungeonGameRules.GUARDIAN_NAME_TAGS, true, server);
             miniboss =
-                    DungeonGuardian.MINIBOSS
+                    EnumDungeonGuardian.MINIBOSS
                             .spawn(
                                     level,
                                     helper.absolutePos(new BlockPos(5, 1, 2)),

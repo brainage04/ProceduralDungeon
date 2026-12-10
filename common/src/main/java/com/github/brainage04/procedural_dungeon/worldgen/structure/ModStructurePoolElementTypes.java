@@ -5,7 +5,7 @@ import java.util.function.BiConsumer;
 import net.minecraft.world.level.levelgen.structure.pools.StructurePoolElementType;
 
 public final class ModStructurePoolElementTypes {
-    public static StructurePoolElementType<VariantSinglePoolElement> VARIANT_SINGLE_POOL_ELEMENT;
+    public static StructurePoolElementType<VariantSinglePoolElement> variantSinglePoolElement;
 
     private ModStructurePoolElementTypes() {}
 
@@ -17,6 +17,6 @@ public final class ModStructurePoolElementTypes {
 
     public static void setVariantSinglePoolElement(
             final StructurePoolElementType<VariantSinglePoolElement> type) {
-        VARIANT_SINGLE_POOL_ELEMENT = Objects.requireNonNull(type);
+        variantSinglePoolElement = Objects.requireNonNull(type);
     }
 }

@@ -4,8 +4,8 @@ import static net.minecraft.commands.Commands.argument;
 import static net.minecraft.commands.Commands.literal;
 
 import com.github.brainage04.procedural_dungeon.command.core.ModSuggestionProviders;
-import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
-import com.github.brainage04.procedural_dungeon.dungeon.DungeonTier;
+import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTheme;
+import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTier;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonGenerationManager;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonGenerationManager.JobOptions;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonGenerationManager.JobView;
@@ -170,12 +170,12 @@ public final class DungeonDebugCommand {
             final Identifier themeId,
             final int tierNumber,
             final int depth) {
-        final DungeonTheme theme = GenerateDungeonCommand.getTheme(themeId);
+        final EnumDungeonTheme theme = GenerateDungeonCommand.getTheme(themeId);
         if (theme == null) {
             source.sendFailure(Component.literal("Invalid dungeon theme!"));
             return 0;
         }
-        final DungeonTier tier = GenerateDungeonCommand.getTier(tierNumber);
+        final EnumDungeonTier tier = GenerateDungeonCommand.getTier(tierNumber);
         final BlockPos pos = BlockPos.containing(source.getPosition());
         final var layout =
                 GenerateDungeonCommand.compileLayout(source.getLevel(), theme, tier, depth, pos);

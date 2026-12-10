@@ -18,21 +18,21 @@ import net.minecraft.world.level.levelgen.structure.pools.StructurePoolElement;
  * <p>Each kind also has the branch role its pool elements are generated with, which sets how many
  * of a piece's jigsaws may grow a branch at each tier ({@link #branchLimit}).
  */
-public enum DungeonPieceKind {
-    START(false, BranchRole.START),
-    CORRIDOR(false, BranchRole.PRIMARY),
-    HALLWAY_END(false, BranchRole.SECONDARY),
-    TRAP(false, BranchRole.SECONDARY),
-    STAIRS(false, BranchRole.SECONDARY),
-    SPAWNER_CORRIDOR(false, BranchRole.SECONDARY),
-    LOOT_ROOM(true, BranchRole.SECONDARY),
-    WORKSHOP(true, BranchRole.SECONDARY),
-    MINIBOSS_ROOM(true, BranchRole.SECONDARY),
-    PUZZLE_ROOM(true, BranchRole.SECONDARY),
-    SWARM_ROOM(true, BranchRole.SECONDARY),
-    BOSS_ROOM(true, BranchRole.SECONDARY),
-    BOSS_KEY_VAULT(true, BranchRole.SECONDARY),
-    OTHER(false, BranchRole.SECONDARY);
+public enum EnumDungeonPieceKind {
+    START(false, EnumBranchRole.START),
+    CORRIDOR(false, EnumBranchRole.PRIMARY),
+    HALLWAY_END(false, EnumBranchRole.SECONDARY),
+    TRAP(false, EnumBranchRole.SECONDARY),
+    STAIRS(false, EnumBranchRole.SECONDARY),
+    SPAWNER_CORRIDOR(false, EnumBranchRole.SECONDARY),
+    LOOT_ROOM(true, EnumBranchRole.SECONDARY),
+    WORKSHOP(true, EnumBranchRole.SECONDARY),
+    MINIBOSS_ROOM(true, EnumBranchRole.SECONDARY),
+    PUZZLE_ROOM(true, EnumBranchRole.SECONDARY),
+    SWARM_ROOM(true, EnumBranchRole.SECONDARY),
+    BOSS_ROOM(true, EnumBranchRole.SECONDARY),
+    BOSS_KEY_VAULT(true, EnumBranchRole.SECONDARY),
+    OTHER(false, EnumBranchRole.SECONDARY);
 
     private static final String PREFIX = "dungeon/";
 
@@ -44,9 +44,9 @@ public enum DungeonPieceKind {
     private static final Set<String> SIZES = Set.of("small", "medium", "large");
 
     private final boolean room;
-    private final BranchRole branchRole;
+    private final EnumBranchRole branchRole;
 
-    DungeonPieceKind(final boolean room, final BranchRole branchRole) {
+    EnumDungeonPieceKind(final boolean room, final EnumBranchRole branchRole) {
         this.room = room;
         this.branchRole = branchRole;
     }
@@ -75,7 +75,7 @@ public enum DungeonPieceKind {
     }
 
     /** The kind of a pool element; {@link #OTHER} for one without a dungeon template. */
-    public static DungeonPieceKind of(final StructurePoolElement element) {
+    public static EnumDungeonPieceKind of(final StructurePoolElement element) {
         return element instanceof VariantSinglePoolElement variant
                 ? of(variant.templateLocation())
                 : OTHER;
@@ -86,7 +86,7 @@ public enum DungeonPieceKind {
      * #OTHER} for a template of another namespace or one outside the known families (the entrances
      * are such templates).
      */
-    public static DungeonPieceKind of(final Identifier template) {
+    public static EnumDungeonPieceKind of(final Identifier template) {
         String path = template.getPath();
         if (!template.getNamespace().equals(ProceduralDungeon.MOD_ID) || !path.startsWith(PREFIX)) {
             return OTHER;
@@ -147,14 +147,14 @@ public enum DungeonPieceKind {
     }
 
     /** The branch limits the datagen gives pool elements, by role and tier. */
-    public enum BranchRole {
+    public enum EnumBranchRole {
         START(1, 2, 3, 4, 4),
         PRIMARY(1, 2, 2, 3, 4),
         SECONDARY(1, 1, 2, 2, 3);
 
         private final int[] limits;
 
-        BranchRole(final int... limits) {
+        EnumBranchRole(final int... limits) {
             this.limits = limits;
         }
 

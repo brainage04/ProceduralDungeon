@@ -72,7 +72,7 @@ public final class ProceduralDungeonFabric implements ModInitializer {
                         ProceduralDungeon.of(DungeonChunkLedger.ATTACHMENT_NAME),
                         builder -> builder.persistent(DungeonChunkLedger.CODEC));
         DungeonChunkLedger.setBackend(
-                new DungeonChunkLedger.Backend() {
+                new DungeonChunkLedger.IBackend() {
                     @Override
                     public DungeonChunkLedger.Data get(final LevelChunk chunk) {
                         return ((AttachmentTarget) chunk).getAttached(placed);

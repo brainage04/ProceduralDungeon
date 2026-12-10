@@ -53,10 +53,11 @@ public class StagedDungeonStructure extends Structure {
                                                             structure ->
                                                                     structure
                                                                             .projectStartToHeightmap),
-                                            PlacementHeightMode.CODEC
+                                            EnumPlacementHeightMode.CODEC
                                                     .optionalFieldOf(
                                                             "placement_height_mode",
-                                                            PlacementHeightMode.HEIGHTMAP_OFFSET)
+                                                            EnumPlacementHeightMode
+                                                                    .HEIGHTMAP_OFFSET)
                                                     .forGetter(
                                                             structure ->
                                                                     structure.placementHeightMode),
@@ -107,7 +108,7 @@ public class StagedDungeonStructure extends Structure {
     private final HeightProvider startHeight;
     private final Optional<Integer> minSurfaceY;
     private final Optional<Heightmap.Types> projectStartToHeightmap;
-    private final PlacementHeightMode placementHeightMode;
+    private final EnumPlacementHeightMode placementHeightMode;
     private final int solidDensityMinY;
     private final int solidDensityMaxY;
     private final int solidDensityWindow;
@@ -124,7 +125,7 @@ public class StagedDungeonStructure extends Structure {
             final HeightProvider startHeight,
             final Optional<Integer> minSurfaceY,
             final Optional<Heightmap.Types> projectStartToHeightmap,
-            final PlacementHeightMode placementHeightMode,
+            final EnumPlacementHeightMode placementHeightMode,
             final int solidDensityMinY,
             final int solidDensityMaxY,
             final int solidDensityWindow,
@@ -192,7 +193,7 @@ public class StagedDungeonStructure extends Structure {
         }
 
         final BlockPos startPos =
-                this.placementHeightMode == PlacementHeightMode.SOLID_DENSITY
+                this.placementHeightMode == EnumPlacementHeightMode.SOLID_DENSITY
                         ? sampledStart.atY(this.solidDensityY(context, chunkPos, sampledY))
                         : sampledStart;
         final BlockPos centre =
@@ -280,7 +281,7 @@ public class StagedDungeonStructure extends Structure {
 
     @Override
     public StructureType<?> type() {
-        return ModStructureTypes.STAGED_DUNGEON;
+        return ModStructureTypes.stagedDungeon;
     }
 
     /**
@@ -291,7 +292,7 @@ public class StagedDungeonStructure extends Structure {
      */
     public int selectSolidDensityY(
             final LevelHeightAccessor heightAccessor,
-            final ColumnSampler sampler,
+            final IColumnSampler sampler,
             final int centerX,
             final int centerZ,
             final int fallbackY) {
@@ -344,20 +345,20 @@ public class StagedDungeonStructure extends Structure {
 
     /** The terrain column at a block position, before structures and features. */
     @FunctionalInterface
-    public interface ColumnSampler {
+    public interface IColumnSampler {
         NoiseColumn column(int x, int z);
     }
 
-    public enum PlacementHeightMode {
+    public enum EnumPlacementHeightMode {
         HEIGHTMAP_OFFSET("heightmap_offset"),
         SOLID_DENSITY("solid_density");
 
-        public static final Codec<PlacementHeightMode> CODEC =
-                Codec.STRING.xmap(PlacementHeightMode::fromId, PlacementHeightMode::id);
+        public static final Codec<EnumPlacementHeightMode> CODEC =
+                Codec.STRING.xmap(EnumPlacementHeightMode::fromId, EnumPlacementHeightMode::id);
 
         private final String id;
 
-        PlacementHeightMode(final String id) {
+        EnumPlacementHeightMode(final String id) {
             this.id = id;
         }
 
@@ -365,8 +366,8 @@ public class StagedDungeonStructure extends Structure {
             return this.id;
         }
 
-        private static PlacementHeightMode fromId(final String id) {
-            for (PlacementHeightMode mode : values()) {
+        private static EnumPlacementHeightMode fromId(final String id) {
+            for (EnumPlacementHeightMode mode : values()) {
                 if (mode.id.equals(id)) {
                     return mode;
                 }

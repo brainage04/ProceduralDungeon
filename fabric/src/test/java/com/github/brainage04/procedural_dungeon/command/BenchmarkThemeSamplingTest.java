@@ -29,7 +29,7 @@ import org.junit.jupiter.api.Test;
  * sample count only the extra theme would allow.
  *
  * <p>The theme names are read from {@code themes.json}, which is also the file {@code DungeonTheme}
- * reads, and {@link DungeonTheme} itself is used for the sampler under test.
+ * reads, and {@link EnumDungeonTheme} itself is used for the sampler under test.
  */
 class BenchmarkThemeSamplingTest {
     private static final Path THEMES =

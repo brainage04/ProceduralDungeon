@@ -3,8 +3,8 @@ package com.github.brainage04.procedural_dungeon.playtest;
 import static net.minecraft.commands.Commands.argument;
 import static net.minecraft.commands.Commands.literal;
 
-import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
-import com.github.brainage04.procedural_dungeon.dungeon.DungeonTier;
+import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTheme;
+import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTier;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -55,7 +55,7 @@ public class ProceduralDungeonPlaytest implements ModInitializer {
                                                 property("tier")
                                                         .map(
                                                                 tier ->
-                                                                        DungeonTier.values()[
+                                                                        EnumDungeonTier.values()[
                                                                                 Integer.parseInt(
                                                                                                 tier)
                                                                                         - 1])));
@@ -82,10 +82,10 @@ public class ProceduralDungeonPlaytest implements ModInitializer {
                                                                                 .suggest(
                                                                                         Arrays
                                                                                                 .stream(
-                                                                                                        DungeonTheme
+                                                                                                        EnumDungeonTheme
                                                                                                                 .values())
                                                                                                 .map(
-                                                                                                        DungeonTheme
+                                                                                                        EnumDungeonTheme
                                                                                                                 ::getSerializedName),
                                                                                         builder))
                                                         .executes(
@@ -104,7 +104,7 @@ public class ProceduralDungeonPlaytest implements ModInitializer {
                                                                                 IntegerArgumentType
                                                                                         .integer(
                                                                                                 1,
-                                                                                                DungeonTier
+                                                                                                EnumDungeonTier
                                                                                                         .values()
                                                                                                         .length))
                                                                         .executes(
@@ -132,19 +132,19 @@ public class ProceduralDungeonPlaytest implements ModInitializer {
             final Optional<Integer> tier)
             throws CommandSyntaxException {
         final ServerPlayer player = source.getPlayerOrException();
-        final Optional<DungeonTheme> chosenTheme = theme.map(ProceduralDungeonPlaytest::theme);
+        final Optional<EnumDungeonTheme> chosenTheme = theme.map(ProceduralDungeonPlaytest::theme);
         if (theme.isPresent() && chosenTheme.isEmpty()) {
             source.sendFailure(Component.literal("Unknown dungeon theme: " + theme.get()));
             return 0;
         }
         return PlaytestDungeon.start(
-                        player, chosenTheme, tier.map(value -> DungeonTier.values()[value - 1]))
+                        player, chosenTheme, tier.map(value -> EnumDungeonTier.values()[value - 1]))
                 ? 1
                 : 0;
     }
 
-    private static DungeonTheme theme(final String name) {
-        return Arrays.stream(DungeonTheme.values())
+    private static EnumDungeonTheme theme(final String name) {
+        return Arrays.stream(EnumDungeonTheme.values())
                 .filter(theme -> theme.getSerializedName().equalsIgnoreCase(name))
                 .findFirst()
                 .orElse(null);

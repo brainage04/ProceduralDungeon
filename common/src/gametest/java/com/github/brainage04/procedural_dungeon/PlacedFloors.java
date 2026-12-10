@@ -1,8 +1,8 @@
 package com.github.brainage04.procedural_dungeon;
 
 import com.github.brainage04.procedural_dungeon.command.GenerateDungeonCommand;
-import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
-import com.github.brainage04.procedural_dungeon.dungeon.DungeonTier;
+import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTheme;
+import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTier;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonGenerationManager;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonLayout;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonPieceSpec;
@@ -30,7 +30,7 @@ final class PlacedFloors {
 
     /** Compiles {@code theme}'s floor at {@code tier}, carves it into stone and places it. */
     static StagedDungeonLayout placeFloor(
-            final ServerLevel level, final DungeonTheme theme, final DungeonTier tier) {
+            final ServerLevel level, final EnumDungeonTheme theme, final EnumDungeonTier tier) {
         return placeFloor(level, theme, tier, Blocks.STONE);
     }
 
@@ -40,8 +40,8 @@ final class PlacedFloors {
      */
     static StagedDungeonLayout placeFloor(
             final ServerLevel level,
-            final DungeonTheme theme,
-            final DungeonTier tier,
+            final EnumDungeonTheme theme,
+            final EnumDungeonTier tier,
             final Block host) {
         final BlockPos origin = nextOrigin();
         final StagedDungeonLayout layout =

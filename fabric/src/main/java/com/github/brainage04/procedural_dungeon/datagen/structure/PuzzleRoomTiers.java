@@ -3,7 +3,7 @@ package com.github.brainage04.procedural_dungeon.datagen.structure;
 import static com.github.brainage04.procedural_dungeon.datagen.structure.StructureBuilder.properties;
 
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonPuzzleRooms;
-import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonPuzzleRooms.Puzzle;
+import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonPuzzleRooms.EnumPuzzle;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.PuzzleClue;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.PuzzleClue.Clause;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.SignText;
@@ -97,7 +97,7 @@ final class PuzzleRoomTiers {
     }
 
     /** The room of {@code puzzle} at {@code tier} (2-{@value DungeonPuzzleRooms#TIERS}). */
-    static CompoundTag build(final Puzzle puzzle, final int tier) {
+    static CompoundTag build(final EnumPuzzle puzzle, final int tier) {
         // A room's answer comes from a seed of its own, so every run of datagen writes the same
         // room and rooms differ from one another.
         final Room room = new Room(width(tier), tier, new Random(1000L * puzzle.ordinal() + tier));
@@ -146,7 +146,7 @@ final class PuzzleRoomTiers {
      * are verb phrases that follow "must" ("Control 2 must be lit"); {@code sun} and {@code moon}
      * are what the key sign of the upper tiers says the two symbols mean.
      */
-    enum Words {
+    enum EnumWords {
         ARROWS("Arrow", "point at the sun", "point away", "aimed at the sun", "aimed away"),
         SHELVES(
                 "Shelf",
@@ -165,7 +165,7 @@ final class PuzzleRoomTiers {
         private final String sun;
         private final String moon;
 
-        Words(
+        EnumWords(
                 final String label,
                 final String yes,
                 final String no,
@@ -269,7 +269,7 @@ final class PuzzleRoomTiers {
                 lanes.add(new Lane(column, "frame", answer, costs[i], false, true));
             }
             this.andGate();
-            return this.finish(lanes, Words.ARROWS);
+            return this.finish(lanes, EnumWords.ARROWS);
         }
 
         CompoundTag bookshelves() {
@@ -289,7 +289,7 @@ final class PuzzleRoomTiers {
             }
             this.andGate();
             this.bookBarrel(2, 8);
-            return this.finish(lanes, Words.SHELVES);
+            return this.finish(lanes, EnumWords.SHELVES);
         }
 
         CompoundTag targets() {
@@ -309,7 +309,7 @@ final class PuzzleRoomTiers {
             }
             this.andGate();
             this.arrowBarrel(2, 8);
-            return this.finish(lanes, Words.TARGETS);
+            return this.finish(lanes, EnumWords.TARGETS);
         }
 
         CompoundTag chord() {
@@ -322,7 +322,7 @@ final class PuzzleRoomTiers {
                 lanes.add(new Lane(column, "lever", answers[i], 1, false, true));
             }
             this.andGate();
-            return this.finish(lanes, Words.BELLS);
+            return this.finish(lanes, EnumWords.BELLS);
         }
 
         CompoundTag sluice() {
@@ -338,7 +338,7 @@ final class PuzzleRoomTiers {
                 lanes.add(new Lane(column, "winch", answers[i], 1, false, true));
             }
             this.andGate();
-            return this.finish(lanes, Words.WINCHES);
+            return this.finish(lanes, EnumWords.WINCHES);
         }
 
         CompoundTag crafter() {
@@ -354,7 +354,7 @@ final class PuzzleRoomTiers {
                 lanes.add(new Lane(column, "winch", answers[i], 1, false, true));
             }
             this.andGate();
-            return this.finish(lanes, Words.WINCHES);
+            return this.finish(lanes, EnumWords.WINCHES);
         }
 
         CompoundTag parkour() {
@@ -413,7 +413,7 @@ final class PuzzleRoomTiers {
 
         // ---- clue --------------------------------------------------------------------------
 
-        private CompoundTag finish(final List<Lane> lanes, final Words words) {
+        private CompoundTag finish(final List<Lane> lanes, final EnumWords words) {
             final List<Integer> clued = new ArrayList<>();
             for (Lane lane : lanes) {
                 if (lane.clued()) {
@@ -474,7 +474,8 @@ final class PuzzleRoomTiers {
          * first sign is a key that says what the sun and the moon mean, and the clauses talk in the
          * key's words.
          */
-        private void writeClue(final List<Lane> lanes, final List<Clause> clue, final Words words) {
+        private void writeClue(
+                final List<Lane> lanes, final List<Clause> clue, final EnumWords words) {
             final boolean keyed = this.tier >= 4;
             final int[] numbers = numbers(lanes);
             int index = 0;
@@ -562,16 +563,18 @@ final class PuzzleRoomTiers {
         }
 
         /** The words of a control: the winch squeezed into the targets room is not a target. */
-        private static Words laneWords(final Words room, final Lane lane) {
-            return room == Words.TARGETS && lane.kind().equals("winch") ? Words.WINCHES : room;
+        private static EnumWords laneWords(final EnumWords room, final Lane lane) {
+            return room == EnumWords.TARGETS && lane.kind().equals("winch")
+                    ? EnumWords.WINCHES
+                    : room;
         }
 
         /** The key sign: what the sun and the moon stand for in this room. */
-        private static List<String> key(final Words words, final List<Lane> lanes) {
+        private static List<String> key(final EnumWords words, final List<Lane> lanes) {
             String sun = words.sun;
             String moon = words.moon;
             for (Lane lane : lanes) {
-                final Words other = laneWords(words, lane);
+                final EnumWords other = laneWords(words, lane);
                 if (lane.clued() && other != words) {
                     sun += " or " + other.sun;
                     moon += " or " + other.moon;
@@ -598,7 +601,10 @@ final class PuzzleRoomTiers {
 
         /** One clause as a sentence over the numbers the controls' signs show. */
         private static String sentence(
-                final Clause clause, final int[] numbers, final Words words, final boolean keyed) {
+                final Clause clause,
+                final int[] numbers,
+                final EnumWords words,
+                final boolean keyed) {
             final int a = numbers[clause.a()];
             return switch (clause.kind()) {
                 case SAME -> "Controls " + pair(a, numbers[clause.b()]) + " match.";

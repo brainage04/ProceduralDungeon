@@ -11,16 +11,16 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /** Gives every mob room for a champion's fight state, and runs that fight after its AI step. */
 @Mixin(Mob.class)
-public abstract class MobMixin implements DungeonChampions.StateHolder {
+public abstract class MobMixin implements DungeonChampions.StateHolderExtension {
     @Unique private DungeonChampions.State proceduralDungeon$championState;
 
     @Override
-    public DungeonChampions.State proceduralDungeon$champion() {
+    public DungeonChampions.State procedural_dungeon$champion() {
         return this.proceduralDungeon$championState;
     }
 
     @Override
-    public void proceduralDungeon$champion(final DungeonChampions.State state) {
+    public void procedural_dungeon$champion(final DungeonChampions.State state) {
         this.proceduralDungeon$championState = state;
     }
 

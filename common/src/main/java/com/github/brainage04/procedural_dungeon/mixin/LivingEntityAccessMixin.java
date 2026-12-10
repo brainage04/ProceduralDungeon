@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.gen.Invoker;
  * to see what a champion's attack asked for before armour and Resistance.
  */
 @Mixin(LivingEntity.class)
-public interface LivingEntityAccessor {
+public interface LivingEntityAccessMixin {
     @Accessor("autoSpinAttackTicks")
     void proceduralDungeon$setAutoSpinAttackTicks(int ticks);
 

@@ -16,10 +16,10 @@
 		"GrindstoneMenuMixin",
 		"HopperBlockEntityMixin",
 		"InventoryMixin",
-		"ItemCombinerMenuAccessor",
-		"LivingEntityAccessor",
+		"ItemCombinerMenuAccessMixin",
+		"LivingEntityAccessMixin",
 		"LivingEntityMixin",
-		"LootTableAccessor",
+		"LootTableAccessMixin",
 		"MeleeAttackGoalMixin",
 		"MeleeAttackMixin",
 		"MobMixin",
@@ -32,7 +32,7 @@
 		"ServerPlayerMixin",
 		"StructureCheckMixin",
 		"StructureTemplatePaletteMixin",
-		"VexAccessor",
+		"VexAccessMixin",
 		"VexMixin"
 	],
 	"injectors": {

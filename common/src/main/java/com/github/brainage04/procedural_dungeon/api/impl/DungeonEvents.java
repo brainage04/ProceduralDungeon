@@ -1,6 +1,6 @@
 package com.github.brainage04.procedural_dungeon.api.impl;
 
-import com.github.brainage04.procedural_dungeon.api.DungeonHandle;
+import com.github.brainage04.procedural_dungeon.api.IDungeonHandle;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -74,7 +74,7 @@ public final class DungeonEvents {
                                         listener -> listener.keyDestroyed(dungeon, key)));
     }
 
-    private static void scaleHealth(final DungeonHandle dungeon, final Mob guardian) {
+    private static void scaleHealth(final IDungeonHandle dungeon, final Mob guardian) {
         final double scale =
                 ApiDungeons.options(dungeon)
                         .map(options -> options.guardianHealthScale())

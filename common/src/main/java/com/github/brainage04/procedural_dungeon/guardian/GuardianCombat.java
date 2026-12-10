@@ -96,7 +96,7 @@ public final class GuardianCombat {
      */
     public static void recordHit(
             final ServerLevel level, final Mob guardian, final LivingEntity attacker) {
-        final Optional<DungeonGuardian> kind = DungeonGuardian.of(guardian);
+        final Optional<EnumDungeonGuardian> kind = EnumDungeonGuardian.of(guardian);
         if (kind.isEmpty() || guardian.isRemoved() || !guardian.isAlive()) {
             return;
         }
@@ -119,14 +119,14 @@ public final class GuardianCombat {
         if (state.answered && now - state.lastAnswer < cooldown) {
             return;
         }
-        if (kind.get() == DungeonGuardian.MINIBOSS && guardian.getTarget() == null) {
+        if (kind.get() == EnumDungeonGuardian.MINIBOSS && guardian.getTarget() == null) {
             // Nothing to charge at: keep the count, and the answer, for when it has a target.
             return;
         }
         state.outOfReach.clear();
         state.answered = true;
         state.lastAnswer = now;
-        if (kind.get() == DungeonGuardian.BOSS) {
+        if (kind.get() == EnumDungeonGuardian.BOSS) {
             shockwave(level, guardian);
         } else {
             charge(guardian);
@@ -141,8 +141,8 @@ public final class GuardianCombat {
      * loses them again. The extra damage stops short of {@link #MAX_ENRAGED_ATTACK_DAMAGE}: a
      * tier-5 guardian already hits for 18 on Hard, so its enrage adds only what keeps one hit from
      * killing a full-health player who wears nothing. A guardian past the built tiers has that cap
-     * raised by its own attack bonus ({@link DungeonGuardian#attackBonus(Mob)}), so it enrages as
-     * much as a tier-5 one and its deep-tier hits stay harder.
+     * raised by its own attack bonus ({@link EnumDungeonGuardian#attackBonus(Mob)}), so it enrages
+     * as much as a tier-5 one and its deep-tier hits stay harder.
      */
     public static void updateEnrage(final Mob guardian) {
         final AttributeInstance speed = guardian.getAttribute(Attributes.MOVEMENT_SPEED);
@@ -161,7 +161,7 @@ public final class GuardianCombat {
                         ENRAGE_SPEED,
                         AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
         damage.removeModifier(ENRAGE_DAMAGE_ID);
-        final double cap = MAX_ENRAGED_ATTACK_DAMAGE + DungeonGuardian.attackBonus(guardian);
+        final double cap = MAX_ENRAGED_ATTACK_DAMAGE + EnumDungeonGuardian.attackBonus(guardian);
         final double bonus = Math.clamp(cap - hitDamage(guardian), 0.0, ENRAGE_DAMAGE);
         damage.addOrReplacePermanentModifier(
                 new AttributeModifier(
@@ -189,7 +189,7 @@ public final class GuardianCombat {
                 guardian.getAttributeValue(Attributes.ATTACK_DAMAGE),
                 guardian.getAttributeBaseValue(Attributes.ATTACK_DAMAGE)
                         + sword[0]
-                        + DungeonGuardian.attackBonus(guardian));
+                        + EnumDungeonGuardian.attackBonus(guardian));
     }
 
     /** Whether a guardian is enraged, read from the modifier the enrage applies. */
@@ -218,7 +218,7 @@ public final class GuardianCombat {
      * tier} damage through the normal hurt path and is knocked away from the boss.
      */
     private static void shockwave(final ServerLevel level, final Mob guardian) {
-        final float damage = SHOCKWAVE_DAMAGE + DungeonGuardian.tier(guardian);
+        final float damage = SHOCKWAVE_DAMAGE + EnumDungeonGuardian.tier(guardian);
         final DamageSource source = level.damageSources().mobAttack(guardian);
         final List<Player> victims =
                 new ArrayList<>(

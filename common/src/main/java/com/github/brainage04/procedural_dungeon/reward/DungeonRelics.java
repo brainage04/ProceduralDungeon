@@ -2,7 +2,7 @@ package com.github.brainage04.procedural_dungeon.reward;
 
 import com.github.brainage04.procedural_dungeon.ProceduralDungeon;
 import com.github.brainage04.procedural_dungeon.api.ProceduralDungeonApi;
-import com.github.brainage04.procedural_dungeon.dungeon.DungeonTier;
+import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTier;
 import com.github.brainage04.procedural_dungeon.enchantment.DungeonEnchantments;
 import java.util.ArrayList;
 import java.util.List;
@@ -87,7 +87,7 @@ public enum DungeonRelics {
      * size of its pool.
      */
     public static @NotNull List<Reward> bossRelics(
-            final @NotNull DungeonTier tier, final @NotNull HolderLookup.Provider registries) {
+            final @NotNull EnumDungeonTier tier, final @NotNull HolderLookup.Provider registries) {
         return bossRelics(tier, tier.tier, registries);
     }
 
@@ -96,7 +96,7 @@ public enum DungeonRelics {
      * equipment at {@link #relicStrength}.
      */
     private static @NotNull List<Reward> bossRelics(
-            final @NotNull DungeonTier tier,
+            final @NotNull EnumDungeonTier tier,
             final int dungeonTier,
             final @NotNull HolderLookup.Provider registries) {
         final HolderLookup.RegistryLookup<Enchantment> enchantments =
@@ -247,7 +247,7 @@ public enum DungeonRelics {
      * that scale with tier. Its lore names the tier and repeats how long every buff lasts, read
      * from the consumable's own effects, so a feast from a deeper dungeon shows its longer buffs.
      */
-    public static @NotNull Reward victorsFeast(final @NotNull DungeonTier tier) {
+    public static @NotNull Reward victorsFeast(final @NotNull EnumDungeonTier tier) {
         return victorsFeast(tier.tier);
     }
 
@@ -319,7 +319,8 @@ public enum DungeonRelics {
         if (affix == null) {
             return stack;
         }
-        final DungeonTier gear = DungeonTier.values()[ProceduralDungeonApi.MAX_BUILT_TIER - 1];
+        final EnumDungeonTier gear =
+                EnumDungeonTier.values()[ProceduralDungeonApi.MAX_BUILT_TIER - 1];
         for (final Reward relic : bossRelics(gear, tier, registries)) {
             final Identifier rolled = affix;
             if (!stack.is(relic.item())

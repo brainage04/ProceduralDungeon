@@ -1,8 +1,8 @@
 package com.github.brainage04.procedural_dungeon.worldgen.structure;
 
 import com.github.brainage04.procedural_dungeon.ProceduralDungeon;
-import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
-import com.github.brainage04.procedural_dungeon.guardian.DungeonGuardian;
+import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTheme;
+import com.github.brainage04.procedural_dungeon.guardian.EnumDungeonGuardian;
 import com.github.brainage04.procedural_dungeon.reward.DeepBossTables;
 import com.github.brainage04.procedural_dungeon.worldgen.processor.FusedDungeonProcessor;
 import com.mojang.serialization.Codec;
@@ -149,7 +149,7 @@ public class VariantSinglePoolElement extends StructurePoolElement {
         final int limit =
                 this.branchLimit == Integer.MAX_VALUE
                         ? Integer.MAX_VALUE
-                        : DungeonPieceKind.of(this.templateLocation()).branchLimit(tier);
+                        : EnumDungeonPieceKind.of(this.templateLocation()).branchLimit(tier);
         return this.limitedJigsaws(structureTemplateManager, pos, rotation, random, limit);
     }
 
@@ -389,7 +389,7 @@ public class VariantSinglePoolElement extends StructurePoolElement {
                         placedBox,
                         StagedPlacementContext.fightTier(
                                 DungeonPuzzleRooms.tierOf(this.delegate.getTemplateLocation())),
-                        DungeonTheme.variantTheme(this.variant));
+                        EnumDungeonTheme.variantTheme(this.variant));
             }
         }
         if (DungeonGenerationProfiler.isActive()) {
@@ -459,7 +459,7 @@ public class VariantSinglePoolElement extends StructurePoolElement {
     }
 
     /**
-     * Spawns the guardian of every {@link DungeonGuardian} data marker and hangs the frames of
+     * Spawns the guardian of every {@link EnumDungeonGuardian} data marker and hangs the frames of
      * puzzle rooms. Markers are read straight from the template: the placement processors drop
      * structure blocks, so they never reach {@link #handleDataMarker}. Inside a staged job, each
      * spawn is tagged with the job, piece and marker index and is skipped when that entity already
@@ -497,7 +497,7 @@ public class VariantSinglePoolElement extends StructurePoolElement {
             world.setBlock(markerPos, Blocks.CAVE_AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
             final String metadata = marker.nbt().getStringOr("metadata", "");
             final boolean frame = metadata.startsWith(DungeonPuzzleRooms.FRAME_MARKER);
-            if (!frame && DungeonGuardian.fromMarker(metadata).isEmpty()) {
+            if (!frame && EnumDungeonGuardian.fromMarker(metadata).isEmpty()) {
                 continue;
             }
             if (context != null
@@ -515,7 +515,7 @@ public class VariantSinglePoolElement extends StructurePoolElement {
                                 : Optional.empty();
             } else {
                 spawned =
-                        DungeonGuardian.fromMarker(metadata)
+                        EnumDungeonGuardian.fromMarker(metadata)
                                 .orElseThrow()
                                 .spawn(
                                         world,
@@ -555,7 +555,7 @@ public class VariantSinglePoolElement extends StructurePoolElement {
             }
             final String metadata = marker.nbt().getStringOr("metadata", "");
             if (metadata.startsWith(DungeonPuzzleRooms.FRAME_MARKER)
-                    || DungeonGuardian.fromMarker(metadata).isPresent()) {
+                    || EnumDungeonGuardian.fromMarker(metadata).isPresent()) {
                 return true;
             }
         }
@@ -576,7 +576,7 @@ public class VariantSinglePoolElement extends StructurePoolElement {
             final boolean keepJigsaws) {
         final Identifier template = this.delegate.getTemplateLocation();
         if (!DungeonPuzzleRooms.isPuzzle(template)
-                && !DungeonPieceKind.of(template).placedWhole()) {
+                && !EnumDungeonPieceKind.of(template).placedWhole()) {
             return this.placeBlocks(
                     structureTemplateManager,
                     world,
@@ -878,7 +878,7 @@ public class VariantSinglePoolElement extends StructurePoolElement {
 
     @Override
     public StructurePoolElementType<?> getType() {
-        return ModStructurePoolElementTypes.VARIANT_SINGLE_POOL_ELEMENT;
+        return ModStructurePoolElementTypes.variantSinglePoolElement;
     }
 
     @Override

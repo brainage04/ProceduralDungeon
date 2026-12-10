@@ -81,8 +81,8 @@ public final class StagedDungeonLayoutCompiler {
 
     /**
      * As above, with a room target: {@code rooms} above 0 grows the layout, at tier 5's branch
-     * limits, until it holds exactly that many {@linkplain DungeonPieceKind#isRoom() rooms} with
-     * the boss room and key vault, and gives no layout when it cannot. {@code maxDepth} still
+     * limits, until it holds exactly that many {@linkplain EnumDungeonPieceKind#isRoom() rooms}
+     * with the boss room and key vault, and gives no layout when it cannot. {@code maxDepth} still
      * bounds it.
      */
     public static Optional<StagedDungeonLayout> compile(
@@ -213,11 +213,11 @@ public final class StagedDungeonLayoutCompiler {
         return new BlockPos(centreX, groundY, centreZ);
     }
 
-    /** The {@linkplain DungeonPieceKind#isRoom() rooms} among {@code pieces}. */
+    /** The {@linkplain EnumDungeonPieceKind#isRoom() rooms} among {@code pieces}. */
     public static int countRooms(final List<StagedDungeonPieceSpec> pieces) {
         int rooms = 0;
         for (StagedDungeonPieceSpec piece : pieces) {
-            if (DungeonPieceKind.of(piece.element()).isRoom()) {
+            if (EnumDungeonPieceKind.of(piece.element()).isRoom()) {
                 rooms++;
             }
         }
@@ -363,10 +363,10 @@ public final class StagedDungeonLayoutCompiler {
             final StructureTemplateManager templateManager) {
         final int count = pieces.size();
         final Map<StagedDungeonPieceSpec, Integer> indices = new IdentityHashMap<>(count);
-        final DungeonPieceKind[] kinds = new DungeonPieceKind[count];
+        final EnumDungeonPieceKind[] kinds = new EnumDungeonPieceKind[count];
         for (int i = 0; i < count; i++) {
             indices.put(pieces.get(i), i);
-            kinds[i] = DungeonPieceKind.of(pieces.get(i).element());
+            kinds[i] = EnumDungeonPieceKind.of(pieces.get(i).element());
         }
         final int[] parents = new int[count];
         final List<List<Integer>> children = new ArrayList<>(count);
@@ -383,19 +383,20 @@ public final class StagedDungeonLayoutCompiler {
 
         final boolean[] kept = new boolean[count];
         for (int i = count - 1; i >= 0; i--) {
-            if (kinds[i] != DungeonPieceKind.CORRIDOR && kinds[i] != DungeonPieceKind.STAIRS) {
+            if (kinds[i] != EnumDungeonPieceKind.CORRIDOR
+                    && kinds[i] != EnumDungeonPieceKind.STAIRS) {
                 kept[i] = true;
                 continue;
             }
             for (int child : children.get(i)) {
-                if (kept[child] && kinds[child] != DungeonPieceKind.TRAP) {
+                if (kept[child] && kinds[child] != EnumDungeonPieceKind.TRAP) {
                     kept[i] = true;
                     break;
                 }
             }
         }
         for (int i = 0; i < count; i++) {
-            if (kinds[i] == DungeonPieceKind.TRAP && parents[i] >= 0 && !kept[parents[i]]) {
+            if (kinds[i] == EnumDungeonPieceKind.TRAP && parents[i] >= 0 && !kept[parents[i]]) {
                 kept[i] = false;
             }
         }
@@ -412,7 +413,8 @@ public final class StagedDungeonLayoutCompiler {
             final StagedDungeonPieceSpec piece = pieces.get(i);
             keptTraps[i] = true;
             final StagedDungeonPieceSpec parent = nodes.get(piece).parent();
-            if (DungeonPieceKind.of(piece.element()) != DungeonPieceKind.TRAP || parent == null) {
+            if (EnumDungeonPieceKind.of(piece.element()) != EnumDungeonPieceKind.TRAP
+                    || parent == null) {
                 continue;
             }
             for (BlockPos cell : closures.get(keptIndices.get(parent))) {
@@ -1045,8 +1047,8 @@ public final class StagedDungeonLayoutCompiler {
     /**
      * How far a layout may grow. Without a room target ({@code rooms} 0) it grows until {@code
      * maxDepth} as natural generation does. With one it grows, at tier 5's branch limits, until it
-     * holds {@code rooms - 2} {@linkplain DungeonPieceKind#isRoom() rooms}, so the boss room and
-     * key vault that attach afterwards make it exactly {@code rooms}.
+     * holds {@code rooms - 2} {@linkplain EnumDungeonPieceKind#isRoom() rooms}, so the boss room
+     * and key vault that attach afterwards make it exactly {@code rooms}.
      */
     private static final class RoomGrowth {
         private static final int WIDEST_TIER = 5;
@@ -1069,7 +1071,7 @@ public final class StagedDungeonLayoutCompiler {
         }
 
         private void placed(final StagedDungeonPieceSpec piece) {
-            if (DungeonPieceKind.of(piece.element()).isRoom()) {
+            if (EnumDungeonPieceKind.of(piece.element()).isRoom()) {
                 this.grown++;
             }
         }

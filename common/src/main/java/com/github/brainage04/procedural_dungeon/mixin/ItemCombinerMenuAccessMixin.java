@@ -7,7 +7,7 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 
 /** The anvil's player, whose level decides whether the global mechanics apply. */
 @Mixin(ItemCombinerMenu.class)
-public interface ItemCombinerMenuAccessor {
+public interface ItemCombinerMenuAccessMixin {
     @Accessor("player")
     Player proceduralDungeon$player();
 }

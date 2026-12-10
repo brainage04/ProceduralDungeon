@@ -3,7 +3,7 @@ package com.github.brainage04.procedural_dungeon.datagen.structure;
 import static com.github.brainage04.procedural_dungeon.datagen.structure.StructureBuilder.properties;
 
 import com.github.brainage04.procedural_dungeon.ProceduralDungeon;
-import com.github.brainage04.procedural_dungeon.dungeon.DungeonTier;
+import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTier;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -40,7 +40,7 @@ public class EntranceStructureProvider implements DataProvider {
     @Override
     public CompletableFuture<?> run(final CachedOutput writer) {
         final List<CompletableFuture<?>> futures = new ArrayList<>();
-        for (DungeonTier tier : DungeonTier.values()) {
+        for (EnumDungeonTier tier : EnumDungeonTier.values()) {
             futures.add(
                     StructureBuilder.save(
                             writer,
@@ -61,13 +61,13 @@ public class EntranceStructureProvider implements DataProvider {
         return CompletableFuture.allOf(futures.toArray(CompletableFuture[]::new));
     }
 
-    private Path structurePath(final DungeonTier tier, final String name) {
+    private Path structurePath(final EnumDungeonTier tier, final String name) {
         final Identifier id =
                 ProceduralDungeon.of("dungeon/entrance/tier_%d/%s".formatted(tier.tier, name));
         return this.structureResolver.file(id, "nbt");
     }
 
-    private static CompoundTag ruinedArchway(final DungeonTier tier) {
+    private static CompoundTag ruinedArchway(final EnumDungeonTier tier) {
         final int depth = decorativeEntranceDepth(tier);
         final int surfaceY = depth;
         final int size = entranceFootprint(tier, 13);
@@ -157,7 +157,7 @@ public class EntranceStructureProvider implements DataProvider {
         return builder.build();
     }
 
-    private static CompoundTag sunkenCourtyard(final DungeonTier tier) {
+    private static CompoundTag sunkenCourtyard(final EnumDungeonTier tier) {
         final int depth = decorativeEntranceDepth(tier);
         final int surfaceY = depth;
         final int size = entranceFootprint(tier, 15);
@@ -253,7 +253,7 @@ public class EntranceStructureProvider implements DataProvider {
         return builder.build();
     }
 
-    private static CompoundTag ritualDescent(final DungeonTier tier) {
+    private static CompoundTag ritualDescent(final EnumDungeonTier tier) {
         final int depth = decorativeEntranceDepth(tier);
         final int surfaceY = depth;
         final int size = entranceFootprint(tier, 15);
@@ -457,19 +457,19 @@ public class EntranceStructureProvider implements DataProvider {
         }
     }
 
-    private static int decorativeEntranceDepth(final DungeonTier tier) {
+    private static int decorativeEntranceDepth(final EnumDungeonTier tier) {
         return Math.min(12 + tier.tier * 2, MAX_DECORATIVE_ENTRANCE_DEPTH);
     }
 
-    private static int entranceFootprint(final DungeonTier tier, final int baseSize) {
+    private static int entranceFootprint(final EnumDungeonTier tier, final int baseSize) {
         return Math.min(baseSize + tier.tier * 4, StructureBuilder.MAX_STRUCTURE_BLOCK_AXIS);
     }
 
-    private static int surfaceRadius(final DungeonTier tier) {
+    private static int surfaceRadius(final EnumDungeonTier tier) {
         return 4 + tier.tier * 2;
     }
 
-    private static int unevenHeight(final DungeonTier tier, final int seed, final int minimum) {
+    private static int unevenHeight(final EnumDungeonTier tier, final int seed, final int minimum) {
         return minimum + Math.floorMod(seed * 7 + tier.tier * 3, 2 + tier.tier / 2);
     }
 
@@ -615,7 +615,7 @@ public class EntranceStructureProvider implements DataProvider {
             final int startX,
             final int y,
             final int startZ,
-            final DungeonTier tier,
+            final EnumDungeonTier tier,
             final String direction) {
         final int dx =
                 switch (direction) {
@@ -653,7 +653,7 @@ public class EntranceStructureProvider implements DataProvider {
             final int y,
             final int centerZ,
             final int radius,
-            final DungeonTier tier,
+            final EnumDungeonTier tier,
             final int seed) {
         addCampfire(builder, centerX - radius + 4, y, centerZ + radius - 4, Math.floorMod(seed, 4));
 
@@ -840,7 +840,7 @@ public class EntranceStructureProvider implements DataProvider {
             final int y,
             final int centerZ,
             final int radius,
-            final DungeonTier tier,
+            final EnumDungeonTier tier,
             final int seed) {
         builder.block(centerX - radius + 2, y, centerZ - radius + 2, "minecraft:rooted_dirt");
         builder.block(centerX + radius - 2, y, centerZ + radius - 3, "minecraft:gravel");

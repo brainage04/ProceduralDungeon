@@ -93,7 +93,7 @@ public record StagedPlacementContext(
     /**
      * Runs {@code placement} with this thread marked as placing a template whole, whether or not a
      * staged job runs it: nothing in it rots. That is a puzzle room, whose machine only works
-     * complete, and a piece {@link DungeonPieceKind#placedWhole}.
+     * complete, and a piece {@link EnumDungeonPieceKind#placedWhole}.
      */
     public static <T> T placingWholeTemplate(final Supplier<T> placement) {
         WHOLE_TEMPLATES.set(WHOLE_TEMPLATES.get() + 1);

@@ -45,12 +45,12 @@ public final class DungeonChunkLedger {
                                     .apply(instance, Data::decode));
     public static final Codec<Data> CODEC = MAP_CODEC.codec();
 
-    private static Backend backend;
+    private static IBackend backend;
 
     private DungeonChunkLedger() {}
 
     /** Called once by each loader with its attachment storage. */
-    public static void setBackend(final Backend storage) {
+    public static void setBackend(final IBackend storage) {
         backend = storage;
     }
 
@@ -148,7 +148,7 @@ public final class DungeonChunkLedger {
         backend().set(chunk, data.isEmpty() ? null : data);
     }
 
-    private static Backend backend() {
+    private static IBackend backend() {
         return Objects.requireNonNull(
                 backend, "The loader did not register the procedural_dungeon:placed attachment");
     }
@@ -157,7 +157,7 @@ public final class DungeonChunkLedger {
      * Loader storage of the attachment. Implementations mark the chunk unsaved on {@link #set};
      * {@code null} removes it.
      */
-    public interface Backend {
+    public interface IBackend {
         Data get(LevelChunk chunk);
 
         void set(LevelChunk chunk, Data data);

@@ -1,7 +1,7 @@
 package com.github.brainage04.procedural_dungeon.command.core;
 
 import com.github.brainage04.procedural_dungeon.ProceduralDungeon;
-import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
+import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTheme;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import java.util.Arrays;
 import net.minecraft.commands.SharedSuggestionProvider;
@@ -14,8 +14,8 @@ public class ModSuggestionProviders {
                     Identifier.fromNamespaceAndPath(ProceduralDungeon.MOD_ID, "dungeon_themes"),
                     (context, builder) ->
                             SharedSuggestionProvider.suggestResource(
-                                    Arrays.stream(DungeonTheme.values()),
+                                    Arrays.stream(EnumDungeonTheme.values()),
                                     builder,
-                                    DungeonTheme::getId,
-                                    DungeonTheme::getName));
+                                    EnumDungeonTheme::getId,
+                                    EnumDungeonTheme::getName));
 }

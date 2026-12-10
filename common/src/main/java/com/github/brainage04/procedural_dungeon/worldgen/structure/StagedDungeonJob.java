@@ -1,11 +1,11 @@
 package com.github.brainage04.procedural_dungeon.worldgen.structure;
 
 import com.github.brainage04.procedural_dungeon.ProceduralDungeon;
-import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
+import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTheme;
 import com.github.brainage04.procedural_dungeon.lock.DungeonLockManager;
 import com.github.brainage04.procedural_dungeon.lock.DungeonLockPlan;
+import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonGenerationManager.EnumJobState;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonGenerationManager.JobOptions;
-import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonGenerationManager.JobState;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonGenerationManager.JobView;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -116,8 +116,8 @@ final class StagedDungeonJob {
                                             Codec.INT
                                                     .optionalFieldOf("cursor", 0)
                                                     .forGetter(job -> job.cursor),
-                                            JobState.CODEC
-                                                    .optionalFieldOf("state", JobState.RUNNING)
+                                            EnumJobState.CODEC
+                                                    .optionalFieldOf("state", EnumJobState.RUNNING)
                                                     .forGetter(job -> job.state),
                                             Codec.STRING
                                                     .optionalFieldOf("failure")
@@ -154,7 +154,7 @@ final class StagedDungeonJob {
     final JobOptions options;
     final BoundingBox bounds;
     private int cursor;
-    private JobState state;
+    private EnumJobState state;
     private @Nullable String failure;
     private int skippedParts;
 
@@ -199,7 +199,7 @@ final class StagedDungeonJob {
                 retain,
                 options,
                 0,
-                JobState.RUNNING,
+                EnumJobState.RUNNING,
                 null,
                 0,
                 new Long2LongOpenHashMap());
@@ -215,7 +215,7 @@ final class StagedDungeonJob {
             final boolean retain,
             final JobOptions options,
             final int cursor,
-            final JobState state,
+            final EnumJobState state,
             @Nullable final String failure,
             final int skippedParts,
             final Long2LongOpenHashMap presenceBaselines) {
@@ -253,7 +253,7 @@ final class StagedDungeonJob {
             final boolean retain,
             final JobOptions options,
             final int cursor,
-            final JobState state,
+            final EnumJobState state,
             final Optional<String> failure,
             final int skippedParts,
             final Optional<Long2LongOpenHashMap> presenceBaselines) {
@@ -273,7 +273,7 @@ final class StagedDungeonJob {
                 presenceBaselines.orElseGet(Long2LongOpenHashMap::new));
     }
 
-    JobState state() {
+    EnumJobState state() {
         return this.state;
     }
 
@@ -290,7 +290,7 @@ final class StagedDungeonJob {
     }
 
     int remainingPieces() {
-        return this.state == JobState.RUNNING ? this.pieces.size() - this.cursor : 0;
+        return this.state == EnumJobState.RUNNING ? this.pieces.size() - this.cursor : 0;
     }
 
     JobView view() {
@@ -330,8 +330,8 @@ final class StagedDungeonJob {
      * the same way, since its chunks may have lost parts it placed.
      */
     void rewindForUncleanShutdown() {
-        if (this.state == JobState.RUNNING || this.state == JobState.COMPLETE) {
-            this.state = JobState.RUNNING;
+        if (this.state == EnumJobState.RUNNING || this.state == EnumJobState.COMPLETE) {
+            this.state = EnumJobState.RUNNING;
             this.cursor = 0;
             this.currentPieceDone.clear();
             this.windowCursor = -1;
@@ -339,13 +339,13 @@ final class StagedDungeonJob {
     }
 
     /** Places at most one (piece, chunk) part. */
-    StepResult step(final ServerLevel level) {
-        if (this.state != JobState.RUNNING) {
-            return StepResult.IDLE;
+    EnumStepResult step(final ServerLevel level) {
+        if (this.state != EnumJobState.RUNNING) {
+            return EnumStepResult.IDLE;
         }
         if (this.cursor >= this.pieces.size()) {
             this.complete(level);
-            return StepResult.FINISHED;
+            return EnumStepResult.FINISHED;
         }
 
         this.updateWindow(level);
@@ -392,10 +392,10 @@ final class StagedDungeonJob {
         }
 
         if (waiting) {
-            return StepResult.WAITING;
+            return EnumStepResult.WAITING;
         }
         this.advance(level);
-        return StepResult.PLACED;
+        return EnumStepResult.PLACED;
     }
 
     private static boolean spawnsEntities(
@@ -414,7 +414,7 @@ final class StagedDungeonJob {
      * chunk is loaded. After a crash that kept only some of the room's chunks, the missing parts
      * are placed and the whole room is settled again.
      */
-    private StepResult stepWholePiece(
+    private EnumStepResult stepWholePiece(
             final ServerLevel level, final StagedDungeonPieceSpec piece, final BoundingBox box) {
         final List<LevelChunk> chunks = new ArrayList<>();
         final int minChunkX = SectionPos.blockToSectionCoord(box.minX());
@@ -425,7 +425,7 @@ final class StagedDungeonJob {
             for (int chunkZ = minChunkZ; chunkZ <= maxChunkZ; chunkZ++) {
                 final LevelChunk chunk = level.getChunkSource().getChunkNow(chunkX, chunkZ);
                 if (chunk == null || !level.areEntitiesLoaded(ChunkPos.pack(chunkX, chunkZ))) {
-                    return StepResult.WAITING;
+                    return EnumStepResult.WAITING;
                 }
                 chunks.add(chunk);
             }
@@ -444,21 +444,21 @@ final class StagedDungeonJob {
         }
         if (missing.isEmpty()) {
             this.advance(level);
-            return StepResult.PLACED;
+            return EnumStepResult.PLACED;
         }
         if (missing.size() == chunks.size()) {
             return this.placePart(level, piece, null, box, missing);
         }
 
         for (LevelChunk chunk : missing) {
-            final StepResult result =
+            final EnumStepResult result =
                     this.placePart(
                             level,
                             piece,
                             chunk,
                             clip(box, chunk.getPos().x(), chunk.getPos().z()),
                             List.of(chunk));
-            if (result != StepResult.PLACED) {
+            if (result != EnumStepResult.PLACED) {
                 return result;
             }
         }
@@ -470,14 +470,14 @@ final class StagedDungeonJob {
                     StagedPlacementContext.fightTier(
                             DungeonPuzzleRooms.tierOf(variant.templateLocation()),
                             this.options.tier()),
-                    DungeonTheme.variantTheme(variant.variant()));
+                    EnumDungeonTheme.variantTheme(variant.variant()));
         } else {
             DungeonPuzzleRooms.finishPlacement(level, box);
         }
-        return StepResult.PLACED;
+        return EnumStepResult.PLACED;
     }
 
-    private StepResult placePart(
+    private EnumStepResult placePart(
             final ServerLevel level,
             final StagedDungeonPieceSpec piece,
             @Nullable final LevelChunk single,
@@ -520,16 +520,16 @@ final class StagedDungeonJob {
                         level,
                         "piece %d (%s) threw %s"
                                 .formatted(this.cursor, templateName(piece), exception));
-                return StepResult.FAILED;
+                return EnumStepResult.FAILED;
             }
-            return StepResult.WAITING;
+            return EnumStepResult.WAITING;
         }
         if (!placed) {
             this.fail(
                     level,
                     "piece %d (%s) could not be placed: its template is missing or empty"
                             .formatted(this.cursor, templateName(piece)));
-            return StepResult.FAILED;
+            return EnumStepResult.FAILED;
         }
 
         this.attempts = 0;
@@ -552,7 +552,7 @@ final class StagedDungeonJob {
             // The whole piece is placed.
             this.advance(level);
         }
-        return StepResult.PLACED;
+        return EnumStepResult.PLACED;
     }
 
     private List<List<BlockPos>> closures(final ServerLevel level) {
@@ -615,13 +615,13 @@ final class StagedDungeonJob {
     }
 
     private void complete(final ServerLevel level) {
-        this.state = JobState.COMPLETE;
+        this.state = EnumJobState.COMPLETE;
         this.releaseTickets(level);
         StagedDungeonGenerationManager.finished(level, this);
     }
 
     void fail(final ServerLevel level, final String reason) {
-        this.state = JobState.FAILED;
+        this.state = EnumJobState.FAILED;
         this.failure = reason;
         this.releaseTickets(level);
         ProceduralDungeon.LOGGER.error("Staged dungeon job {} failed: {}", this.id, reason);
@@ -629,20 +629,20 @@ final class StagedDungeonJob {
     }
 
     void cancel(final ServerLevel level) {
-        if (this.state != JobState.RUNNING) {
+        if (this.state != EnumJobState.RUNNING) {
             return;
         }
-        this.state = JobState.CANCELLED;
+        this.state = EnumJobState.CANCELLED;
         this.releaseTickets(level);
         StagedDungeonGenerationManager.finished(level, this);
     }
 
     /** Runs a failed job again from its cursor. */
     boolean retry() {
-        if (this.state != JobState.FAILED) {
+        if (this.state != EnumJobState.FAILED) {
             return false;
         }
-        this.state = JobState.RUNNING;
+        this.state = EnumJobState.RUNNING;
         this.failure = null;
         this.attempts = 0;
         this.windowCursor = -1;
@@ -751,7 +751,7 @@ final class StagedDungeonJob {
                 : piece.element().toString();
     }
 
-    enum StepResult {
+    enum EnumStepResult {
         /** A part was placed (or the cursor moved past parts already in the world). */
         PLACED,
         /** Waiting for chunks or entities to load. */

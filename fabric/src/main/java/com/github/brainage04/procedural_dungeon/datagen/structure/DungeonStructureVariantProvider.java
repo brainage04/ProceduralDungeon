@@ -1,7 +1,7 @@
 package com.github.brainage04.procedural_dungeon.datagen.structure;
 
 import com.github.brainage04.procedural_dungeon.ProceduralDungeon;
-import com.github.brainage04.procedural_dungeon.dungeon.DungeonTier;
+import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTier;
 import com.google.common.hash.Hashing;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -43,7 +43,7 @@ public class DungeonStructureVariantProvider implements DataProvider {
     public CompletableFuture<?> run(final CachedOutput writer) {
         final List<CompletableFuture<?>> futures = new ArrayList<>();
         for (String room : SMITH_ROOMS) {
-            for (DungeonTier tier : DungeonTier.values()) {
+            for (EnumDungeonTier tier : EnumDungeonTier.values()) {
                 final CompoundTag nbt = readStructure("dungeon/hallway/room/%s".formatted(room));
                 equipArmorStands(nbt, room, tier);
                 futures.add(
@@ -199,7 +199,7 @@ public class DungeonStructureVariantProvider implements DataProvider {
     }
 
     private static void equipArmorStands(
-            final CompoundTag structure, final String room, final DungeonTier tier) {
+            final CompoundTag structure, final String room, final EnumDungeonTier tier) {
         final ListTag entities = structure.getListOrEmpty("entities");
         int armorStand = 0;
         for (int i = 0; i < entities.size(); i++) {
@@ -222,7 +222,7 @@ public class DungeonStructureVariantProvider implements DataProvider {
     }
 
     private static CompoundTag equipment(
-            final String room, final DungeonTier tier, final Random random) {
+            final String room, final EnumDungeonTier tier, final Random random) {
         final CompoundTag equipment = new CompoundTag();
         if (room.equals("armorsmith")) {
             final List<String> slots = new ArrayList<>(List.of("feet", "legs", "chest", "head"));
@@ -264,8 +264,9 @@ public class DungeonStructureVariantProvider implements DataProvider {
         return equipment;
     }
 
-    private static Item armorItem(final String slot, final DungeonTier tier, final Random random) {
-        final DungeonTier itemTier = tier.randomLootTier(random);
+    private static Item armorItem(
+            final String slot, final EnumDungeonTier tier, final Random random) {
+        final EnumDungeonTier itemTier = tier.randomLootTier(random);
         return switch (slot) {
             case "head" -> itemTier.helmet;
             case "chest" -> itemTier.chestplate;
@@ -275,8 +276,9 @@ public class DungeonStructureVariantProvider implements DataProvider {
         };
     }
 
-    private static Item toolItem(final String tool, final DungeonTier tier, final Random random) {
-        final DungeonTier itemTier = tier.randomLootTier(random);
+    private static Item toolItem(
+            final String tool, final EnumDungeonTier tier, final Random random) {
+        final EnumDungeonTier itemTier = tier.randomLootTier(random);
         return switch (tool) {
             case "axe" -> itemTier.axe;
             case "shovel" -> itemTier.shovel;
@@ -287,8 +289,8 @@ public class DungeonStructureVariantProvider implements DataProvider {
     }
 
     private static Item weaponItem(
-            final String weapon, final DungeonTier tier, final Random random) {
-        final DungeonTier itemTier = tier.randomLootTier(random);
+            final String weapon, final EnumDungeonTier tier, final Random random) {
+        final EnumDungeonTier itemTier = tier.randomLootTier(random);
         return switch (weapon) {
             case "sword" -> itemTier.sword;
             case "axe" -> itemTier.axe;

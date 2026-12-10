@@ -1,17 +1,17 @@
 package com.github.brainage04.procedural_dungeon;
 
-import com.github.brainage04.procedural_dungeon.api.DungeonPlan;
 import com.github.brainage04.procedural_dungeon.api.DungeonRequest;
+import com.github.brainage04.procedural_dungeon.api.IDungeonPlan;
 import com.github.brainage04.procedural_dungeon.api.impl.CompiledPlan;
 import com.github.brainage04.procedural_dungeon.api.impl.DungeonPlanner;
 import com.github.brainage04.procedural_dungeon.command.GenerateDungeonCommand;
-import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
-import com.github.brainage04.procedural_dungeon.dungeon.DungeonTier;
+import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTheme;
+import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTier;
 import com.github.brainage04.procedural_dungeon.util.RegistryKeyUtils;
 import com.github.brainage04.procedural_dungeon.worldgen.processor.FusedDungeonProcessor;
-import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonPieceKind;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonProgressionRooms;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonPuzzleRooms;
+import com.github.brainage04.procedural_dungeon.worldgen.structure.EnumDungeonPieceKind;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonGenerationManager;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonLayout;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonPieceSpec;
@@ -282,10 +282,10 @@ public final class GeneratorSanityGameTests {
         final Set<Identifier> variants = new HashSet<>();
         final Set<Identifier> placed = new HashSet<>();
         int plans = 0;
-        for (DungeonTheme theme : DungeonTheme.values()) {
+        for (EnumDungeonTheme theme : EnumDungeonTheme.values()) {
             for (int tier : new int[] {1, 3, 5}) {
                 for (long seed = 0; seed < 2; seed++) {
-                    final Optional<DungeonPlan> plan =
+                    final Optional<IDungeonPlan> plan =
                             DungeonPlanner.planNow(
                                     level.getServer(),
                                     new DungeonRequest(
@@ -298,8 +298,8 @@ public final class GeneratorSanityGameTests {
                             ((CompiledPlan) plan.get()).layout().pieces()) {
                         if (piece.element() instanceof VariantSinglePoolElement variant) {
                             variants.add(variant.variant());
-                            if (DungeonPieceKind.of(variant.templateLocation())
-                                    == DungeonPieceKind.TRAP) {
+                            if (EnumDungeonPieceKind.of(variant.templateLocation())
+                                    == EnumDungeonPieceKind.TRAP) {
                                 placed.add(variant.templateLocation());
                             }
                         }
@@ -343,9 +343,9 @@ public final class GeneratorSanityGameTests {
         // processor lists), so a shared template is covered once; the smith rooms and entrances are
         // per-tier
         // templates and are covered by the floor of each tier.
-        for (DungeonTier tier : DungeonTier.values()) {
+        for (EnumDungeonTier tier : EnumDungeonTier.values()) {
             final StagedDungeonLayout layout =
-                    placeWholeFloor(level, DungeonTheme.COBBLESTONE, tier);
+                    placeWholeFloor(level, EnumDungeonTheme.COBBLESTONE, tier);
             for (StagedDungeonPieceSpec piece : layout.pieces()) {
                 checked += checkPieceUsableBlocks(helper, level, piece, piece.boundingBox());
             }
@@ -362,10 +362,10 @@ public final class GeneratorSanityGameTests {
      */
     public static void everyRoomIsCrossable(final GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
-        for (DungeonTier tier : DungeonTier.values()) {
+        for (EnumDungeonTier tier : EnumDungeonTier.values()) {
             final String label = "tier %d".formatted(tier.tier);
             final StagedDungeonLayout layout =
-                    placeWholeFloor(level, DungeonTheme.COBBLESTONE, tier);
+                    placeWholeFloor(level, EnumDungeonTheme.COBBLESTONE, tier);
             helper.assertTrue(
                     !ports(level, layout.pieces().getFirst()).isEmpty(),
                     "The start piece must have a walkable port: " + label);
@@ -422,14 +422,14 @@ public final class GeneratorSanityGameTests {
      */
     public static void phantomRoostJoinsEndCityFloorsFromTierFour(final GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
-        for (DungeonTheme theme : DungeonTheme.values()) {
-            for (DungeonTier tier : DungeonTier.values()) {
+        for (EnumDungeonTheme theme : EnumDungeonTheme.values()) {
+            for (EnumDungeonTier tier : EnumDungeonTier.values()) {
                 final List<Identifier> roosts =
                         roomTemplates(level, theme, tier).stream()
                                 .filter(template -> template.getPath().startsWith(PHANTOM_ROOST))
                                 .toList();
                 final List<Identifier> expected =
-                        theme == DungeonTheme.END_CITY && tier.tier >= 4
+                        theme == EnumDungeonTheme.END_CITY && tier.tier >= 4
                                 ? List.of(phantomRoost(tier))
                                 : List.of();
                 helper.assertTrue(
@@ -439,12 +439,12 @@ public final class GeneratorSanityGameTests {
             }
         }
         helper.assertTrue(
-                DungeonPieceKind.of(phantomRoost(DungeonTier.TIER_4)).isRoom(),
+                EnumDungeonPieceKind.of(phantomRoost(EnumDungeonTier.TIER_4)).isRoom(),
                 "The phantom roost must count as a room");
         boolean grown = false;
         for (int attempt = 0; attempt < ROOST_FLOOR_ATTEMPTS && !grown; attempt++) {
             final StagedDungeonLayout layout =
-                    compileFloor(level, DungeonTheme.END_CITY, DungeonTier.TIER_4);
+                    compileFloor(level, EnumDungeonTheme.END_CITY, EnumDungeonTier.TIER_4);
             grown =
                     layout.pieces().stream()
                             .anyMatch(
@@ -464,12 +464,12 @@ public final class GeneratorSanityGameTests {
     public static void phantomRoostIsReachableAndSpawnsPhantoms(final GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final List<BoundingBox> boxes = new ArrayList<>();
-        for (DungeonTier tier : List.of(DungeonTier.TIER_4, DungeonTier.TIER_5)) {
+        for (EnumDungeonTier tier : List.of(EnumDungeonTier.TIER_4, EnumDungeonTier.TIER_5)) {
             final String label = "phantom roost at tier %d".formatted(tier.tier);
             final StructurePoolElement roost =
                     element(
                             level,
-                            DungeonTheme.END_CITY,
+                            EnumDungeonTheme.END_CITY,
                             tier,
                             "/hallway/room",
                             phantomRoost(tier).getPath());
@@ -549,11 +549,11 @@ public final class GeneratorSanityGameTests {
     public static void spawnerRoomsStayWithinTheirCap(final GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final List<Room> rooms = new ArrayList<>();
-        for (DungeonTier tier : DungeonTier.values()) {
+        for (EnumDungeonTier tier : EnumDungeonTier.values()) {
             final StructurePoolElement room =
                     element(
                             level,
-                            DungeonTheme.COBBLESTONE,
+                            EnumDungeonTheme.COBBLESTONE,
                             tier,
                             "/hallway/end",
                             "dungeon/hallway/end/large");
@@ -610,13 +610,13 @@ public final class GeneratorSanityGameTests {
      */
     public static void spawnersNearTheBossStayWithinTheAreaCap(final GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
-        final DungeonTier tier = DungeonTier.TIER_5;
+        final EnumDungeonTier tier = EnumDungeonTier.TIER_5;
         final int cap = AREA_MOB_CAP[tier.tier - 1];
         final BlockPos origin = nextOrigin();
         final StructurePoolElement endRoom =
                 element(
                         level,
-                        DungeonTheme.COBBLESTONE,
+                        EnumDungeonTheme.COBBLESTONE,
                         tier,
                         "/hallway/end",
                         "dungeon/hallway/end/large");
@@ -624,14 +624,14 @@ public final class GeneratorSanityGameTests {
         final StructurePoolElement trap =
                 element(
                         level,
-                        DungeonTheme.COBBLESTONE,
+                        EnumDungeonTheme.COBBLESTONE,
                         tier,
                         "/hallway/trap",
                         "dungeon/hallway/trap/spawners");
         final StructurePoolElement bossRoom =
                 element(
                         level,
-                        DungeonTheme.COBBLESTONE,
+                        EnumDungeonTheme.COBBLESTONE,
                         tier,
                         "/critical/boss_room",
                         "dungeon/critical/boss_room");
@@ -698,10 +698,10 @@ public final class GeneratorSanityGameTests {
      */
     public static void themedFloorsKeepTheirThemesPalette(final GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
-        for (DungeonTheme theme : DungeonTheme.values()) {
+        for (EnumDungeonTheme theme : EnumDungeonTheme.values()) {
             final Set<Identifier> allowed = themedBlocks(theme);
             final StagedDungeonLayout layout =
-                    placeWholeFloor(level, theme, DungeonTier.TIER_3, themeGround(theme));
+                    placeWholeFloor(level, theme, EnumDungeonTier.TIER_3, themeGround(theme));
             final Map<Identifier, Integer> foreign =
                     new TreeMap<>(Comparator.comparing(Identifier::toString));
             for (StagedDungeonPieceSpec piece : layout.pieces()) {
@@ -762,9 +762,9 @@ public final class GeneratorSanityGameTests {
         final ServerLevel level = helper.getLevel();
         // Per dimension: cobwebs, then air cells, in the floors' pieces.
         final Map<ResourceKey<Level>, int[]> counts = new LinkedHashMap<>();
-        for (DungeonTheme theme : DungeonTheme.values()) {
+        for (EnumDungeonTheme theme : EnumDungeonTheme.values()) {
             final StagedDungeonLayout layout =
-                    placeWholeFloor(level, theme, DungeonTier.TIER_2, themeGround(theme));
+                    placeWholeFloor(level, theme, EnumDungeonTier.TIER_2, themeGround(theme));
             final int[] count = counts.computeIfAbsent(theme.dimension, key -> new int[2]);
             for (StagedDungeonPieceSpec piece : layout.pieces()) {
                 final BoundingBox box = piece.boundingBox();
@@ -812,25 +812,25 @@ public final class GeneratorSanityGameTests {
     /**
      * Every block a floor of {@code theme} may contain: its own palette plus the shared allow-list.
      */
-    private static Set<Identifier> themedBlocks(final DungeonTheme theme) {
+    private static Set<Identifier> themedBlocks(final EnumDungeonTheme theme) {
         final Set<Identifier> allowed = new HashSet<>(SHARED_BLOCK_IDS);
-        for (DungeonTheme.ProcessorRuleSpec rule : theme.processorRules) {
+        for (EnumDungeonTheme.ProcessorRuleSpec rule : theme.processorRules) {
             allowed.add(Identifier.parse(rule.output()));
         }
-        final DungeonTheme.ShapeReplacementSpec shapes = theme.shapeReplacements;
+        final EnumDungeonTheme.ShapeReplacementSpec shapes = theme.shapeReplacements;
         allowed.add(Identifier.parse(shapes.fallback()));
         for (String shape : new String[] {shapes.stairs(), shapes.slab(), shapes.wall()}) {
             if (shape != null) {
                 allowed.add(Identifier.parse(shape));
             }
         }
-        for (DungeonTheme.ProcessorRuleSpec rule : theme.mineralRules()) {
+        for (EnumDungeonTheme.ProcessorRuleSpec rule : theme.mineralRules()) {
             allowed.add(Identifier.parse(rule.output()));
         }
-        for (DungeonTheme.ProcessorRuleSpec rule : theme.frameRules()) {
+        for (EnumDungeonTheme.ProcessorRuleSpec rule : theme.frameRules()) {
             allowed.add(Identifier.parse(rule.output()));
         }
-        for (DungeonTheme.ProcessorRuleSpec rule : theme.weatheringRules()) {
+        for (EnumDungeonTheme.ProcessorRuleSpec rule : theme.weatheringRules()) {
             allowed.add(Identifier.parse(rule.output()));
         }
         allowed.add(Identifier.withDefaultNamespace("cobweb"));
@@ -848,7 +848,7 @@ public final class GeneratorSanityGameTests {
     /**
      * The theme's own rock, which fills the test world where a real dimension's ground would stand.
      */
-    private static Block themeGround(final DungeonTheme theme) {
+    private static Block themeGround(final EnumDungeonTheme theme) {
         final Block block =
                 BuiltInRegistries.BLOCK.getValue(
                         Identifier.parse(theme.shapeReplacements.fallback()));
@@ -904,7 +904,7 @@ public final class GeneratorSanityGameTests {
     // ---------------------------------------------------------------- floors
 
     private static StagedDungeonLayout placeWholeFloor(
-            final ServerLevel level, final DungeonTheme theme, final DungeonTier tier) {
+            final ServerLevel level, final EnumDungeonTheme theme, final EnumDungeonTier tier) {
         return placeWholeFloor(level, theme, tier, Blocks.STONE);
     }
 
@@ -915,8 +915,8 @@ public final class GeneratorSanityGameTests {
      */
     private static StagedDungeonLayout placeWholeFloor(
             final ServerLevel level,
-            final DungeonTheme theme,
-            final DungeonTier tier,
+            final EnumDungeonTheme theme,
+            final EnumDungeonTier tier,
             final Block ground) {
         final StagedDungeonLayout layout = compileFloor(level, theme, tier);
         for (StagedDungeonPieceSpec piece : layout.pieces()) {
@@ -937,7 +937,7 @@ public final class GeneratorSanityGameTests {
      * #themedFloorsKeepTheirThemesPalette}, 19,216 with every floor in a region of its own.
      */
     private static StagedDungeonLayout compileFloor(
-            final ServerLevel level, final DungeonTheme theme, final DungeonTier tier) {
+            final ServerLevel level, final EnumDungeonTheme theme, final EnumDungeonTier tier) {
         while (true) {
             final int cell = FLOOR_CELLS.getAndIncrement();
             if (cell >= FLOOR_ROW * FLOOR_ROW) {
@@ -1330,8 +1330,8 @@ public final class GeneratorSanityGameTests {
     /** The pool element of {@code template} in {@code poolPath} of the theme's tier variant. */
     private static StructurePoolElement element(
             final ServerLevel level,
-            final DungeonTheme theme,
-            final DungeonTier tier,
+            final EnumDungeonTheme theme,
+            final EnumDungeonTier tier,
             final String poolPath,
             final String template) {
         final ResourceKey<StructureTemplatePool> pool =
@@ -1363,7 +1363,7 @@ public final class GeneratorSanityGameTests {
 
     /** The templates the theme's tier offers in its room pool. */
     private static List<Identifier> roomTemplates(
-            final ServerLevel level, final DungeonTheme theme, final DungeonTier tier) {
+            final ServerLevel level, final EnumDungeonTheme theme, final EnumDungeonTier tier) {
         final ResourceKey<StructureTemplatePool> pool =
                 RegistryKeyUtils.create(
                         Registries.TEMPLATE_POOL,
@@ -1381,7 +1381,7 @@ public final class GeneratorSanityGameTests {
                 .toList();
     }
 
-    private static Identifier phantomRoost(final DungeonTier tier) {
+    private static Identifier phantomRoost(final EnumDungeonTier tier) {
         return Identifier.fromNamespaceAndPath(
                 ProceduralDungeon.MOD_ID, PHANTOM_ROOST + "tier_" + tier.tier);
     }

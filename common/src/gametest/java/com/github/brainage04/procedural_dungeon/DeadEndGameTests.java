@@ -1,16 +1,16 @@
 package com.github.brainage04.procedural_dungeon;
 
 import com.github.brainage04.procedural_dungeon.api.BuildOptions;
-import com.github.brainage04.procedural_dungeon.api.DungeonHandle;
-import com.github.brainage04.procedural_dungeon.api.DungeonPlan;
 import com.github.brainage04.procedural_dungeon.api.DungeonRequest;
+import com.github.brainage04.procedural_dungeon.api.IDungeonHandle;
+import com.github.brainage04.procedural_dungeon.api.IDungeonPlan;
 import com.github.brainage04.procedural_dungeon.api.ProceduralDungeonApi;
 import com.github.brainage04.procedural_dungeon.api.impl.CompiledPlan;
 import com.github.brainage04.procedural_dungeon.api.impl.DungeonPlanner;
-import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
-import com.github.brainage04.procedural_dungeon.dungeon.DungeonTier;
+import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTheme;
+import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTier;
 import com.github.brainage04.procedural_dungeon.lock.DungeonLockPlan;
-import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonPieceKind;
+import com.github.brainage04.procedural_dungeon.worldgen.structure.EnumDungeonPieceKind;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonLayout;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonPieceSpec;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.VariantSinglePoolElement;
@@ -69,7 +69,7 @@ public final class DeadEndGameTests {
         final ServerLevel level = helper.getLevel();
         int plans = 0;
         final List<String> faults = new ArrayList<>();
-        for (DungeonTheme theme : DungeonTheme.values()) {
+        for (EnumDungeonTheme theme : EnumDungeonTheme.values()) {
             for (int tier = ProceduralDungeonApi.MIN_TIER;
                     tier <= ProceduralDungeonApi.MAX_BUILT_TIER;
                     tier++) {
@@ -82,7 +82,7 @@ public final class DeadEndGameTests {
                 };
                 for (int[] request : requests) {
                     for (long seed = 0; seed < SEEDS; seed++) {
-                        final Optional<DungeonPlan> plan =
+                        final Optional<IDungeonPlan> plan =
                                 DungeonPlanner.planNow(
                                         level.getServer(),
                                         new DungeonRequest(
@@ -102,15 +102,15 @@ public final class DeadEndGameTests {
                         final boolean[] leadsOn = new boolean[pieces.size()];
                         for (int piece = 0; piece < pieces.size(); piece++) {
                             final int parent = parents.get(piece);
-                            final DungeonPieceKind kind =
-                                    DungeonPieceKind.of(pieces.get(piece).element());
-                            if (parent >= 0 && kind != DungeonPieceKind.TRAP) {
+                            final EnumDungeonPieceKind kind =
+                                    EnumDungeonPieceKind.of(pieces.get(piece).element());
+                            if (parent >= 0 && kind != EnumDungeonPieceKind.TRAP) {
                                 leadsOn[parent] = true;
                             }
-                            if (kind == DungeonPieceKind.TRAP
+                            if (kind == EnumDungeonPieceKind.TRAP
                                     && (parent < 0
-                                            || DungeonPieceKind.of(pieces.get(parent).element())
-                                                    != DungeonPieceKind.CORRIDOR)) {
+                                            || EnumDungeonPieceKind.of(pieces.get(parent).element())
+                                                    != EnumDungeonPieceKind.CORRIDOR)) {
                                 faults.add(
                                         "%s tier %d seed %d: trap %s is not on a corridor"
                                                 .formatted(
@@ -121,10 +121,10 @@ public final class DeadEndGameTests {
                             }
                         }
                         for (int piece = 0; piece < pieces.size(); piece++) {
-                            final DungeonPieceKind kind =
-                                    DungeonPieceKind.of(pieces.get(piece).element());
-                            if ((kind == DungeonPieceKind.CORRIDOR
-                                            || kind == DungeonPieceKind.STAIRS)
+                            final EnumDungeonPieceKind kind =
+                                    EnumDungeonPieceKind.of(pieces.get(piece).element());
+                            if ((kind == EnumDungeonPieceKind.CORRIDOR
+                                            || kind == EnumDungeonPieceKind.STAIRS)
                                     && !leadsOn[piece]) {
                                 faults.add(
                                         "%s tier %d depth %d rooms %d seed %d: %s at %s leads nowhere"
@@ -171,7 +171,7 @@ public final class DeadEndGameTests {
                 tier <= ProceduralDungeonApi.MAX_BUILT_TIER;
                 tier++) {
             for (long seed = 0; seed < SEEDS; seed++) {
-                final Optional<DungeonPlan> plan =
+                final Optional<IDungeonPlan> plan =
                         DungeonPlanner.planNow(
                                 level.getServer(),
                                 new DungeonRequest(
@@ -228,10 +228,10 @@ public final class DeadEndGameTests {
         final ServerLevel level = helper.getLevel();
         final List<String> faults = new ArrayList<>();
         int passages = 0;
-        for (DungeonTheme theme : DungeonTheme.values()) {
-            for (DungeonTier tier :
-                    new DungeonTier[] {
-                        DungeonTier.TIER_3, DungeonTier.TIER_4, DungeonTier.TIER_5
+        for (EnumDungeonTheme theme : EnumDungeonTheme.values()) {
+            for (EnumDungeonTier tier :
+                    new EnumDungeonTier[] {
+                        EnumDungeonTier.TIER_3, EnumDungeonTier.TIER_4, EnumDungeonTier.TIER_5
                     }) {
                 final StagedDungeonLayout layout = PlacedFloors.placeFloor(level, theme, tier);
                 passages += checkPieces(level, theme, layout.pieces(), faults);
@@ -253,10 +253,10 @@ public final class DeadEndGameTests {
     public static void stagedBuildsHaveNoBlindDoorwayOrStub(final GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final String[] themes = {"nether_wastes", "deepslate", "frozen"};
-        final DungeonHandle[] built = new DungeonHandle[themes.length];
+        final IDungeonHandle[] built = new IDungeonHandle[themes.length];
         final List<List<StagedDungeonPieceSpec>> placed = new ArrayList<>();
         for (int i = 0; i < themes.length; i++) {
-            final DungeonPlan plan =
+            final IDungeonPlan plan =
                     DungeonPlanner.planNow(
                                     level.getServer(),
                                     new DungeonRequest(themes[i], 2, 12, 7L + i, false))
@@ -292,7 +292,7 @@ public final class DeadEndGameTests {
                 .thenWaitUntil(
                         () -> {
                             boolean complete = true;
-                            for (DungeonHandle handle : built) {
+                            for (IDungeonHandle handle : built) {
                                 if (!handle.complete()) {
                                     handle.advance(30_000_000L);
                                 }
@@ -308,7 +308,7 @@ public final class DeadEndGameTests {
                                 passages +=
                                         checkPieces(
                                                 level,
-                                                DungeonTheme.valueOf(themes[i].toUpperCase()),
+                                                EnumDungeonTheme.valueOf(themes[i].toUpperCase()),
                                                 placed.get(i),
                                                 faults);
                                 StagedJobGameTests.releaseChunks(level, built[i].bounds());
@@ -347,13 +347,13 @@ public final class DeadEndGameTests {
      */
     private static int checkPieces(
             final ServerLevel level,
-            final DungeonTheme theme,
+            final EnumDungeonTheme theme,
             final List<StagedDungeonPieceSpec> pieces,
             final List<String> faults) {
         int passages = 0;
         for (StagedDungeonPieceSpec piece : pieces) {
-            final DungeonPieceKind kind = DungeonPieceKind.of(piece.element());
-            if (kind == DungeonPieceKind.TRAP) {
+            final EnumDungeonPieceKind kind = EnumDungeonPieceKind.of(piece.element());
+            if (kind == EnumDungeonPieceKind.TRAP) {
                 continue;
             }
             final String label =
@@ -394,7 +394,7 @@ public final class DeadEndGameTests {
                                     + sample);
                 }
             }
-            if (kind != DungeonPieceKind.CORRIDOR && kind != DungeonPieceKind.STAIRS) {
+            if (kind != EnumDungeonPieceKind.CORRIDOR && kind != EnumDungeonPieceKind.STAIRS) {
                 continue;
             }
             passages++;
@@ -403,7 +403,7 @@ public final class DeadEndGameTests {
             if (doorways < 2) {
                 faults.add(label + " has " + doorways + " doorway(s) and leads nowhere");
             }
-            if (kind != DungeonPieceKind.CORRIDOR || exits.isEmpty()) {
+            if (kind != EnumDungeonPieceKind.CORRIDOR || exits.isEmpty()) {
                 continue;
             }
 
@@ -467,7 +467,7 @@ public final class DeadEndGameTests {
      * water, so counting water as open there would let a doorway onto a neighbour's water pass as a
      * way on.
      */
-    private static boolean open(final BlockState state, final DungeonTheme theme) {
+    private static boolean open(final BlockState state, final EnumDungeonTheme theme) {
         return state.isAir()
                 || state.is(Blocks.COBWEB)
                 || (theme.flooded && state.is(Blocks.WATER));

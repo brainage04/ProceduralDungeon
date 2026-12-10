@@ -1,8 +1,8 @@
 package com.github.brainage04.procedural_dungeon;
 
 import com.github.brainage04.procedural_dungeon.command.GenerateDungeonCommand;
-import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
-import com.github.brainage04.procedural_dungeon.dungeon.DungeonTier;
+import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTheme;
+import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTier;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonPuzzleRooms;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonLayout;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonPieceSpec;
@@ -109,23 +109,23 @@ public final class LootSeedGameTests {
         final BlockPos base = helper.absolutePos(BlockPos.ZERO);
         return List.of(
                 new Placement(
-                        DungeonTheme.CRIMSON_FOREST,
-                        DungeonTier.TIER_4,
+                        EnumDungeonTheme.CRIMSON_FOREST,
+                        EnumDungeonTier.TIER_4,
                         4,
                         base.offset(-6144, 0, -6144)),
                 new Placement(
-                        DungeonTheme.CRIMSON_FOREST,
-                        DungeonTier.TIER_4,
+                        EnumDungeonTheme.CRIMSON_FOREST,
+                        EnumDungeonTier.TIER_4,
                         4,
                         base.offset(-6144 + 7, 0, -6144 + 3)),
                 new Placement(
-                        DungeonTheme.CRIMSON_FOREST,
-                        DungeonTier.TIER_4,
+                        EnumDungeonTheme.CRIMSON_FOREST,
+                        EnumDungeonTier.TIER_4,
                         4,
                         base.offset(-4608, 0, -4608)),
                 new Placement(
-                        DungeonTheme.COBBLESTONE,
-                        DungeonTier.TIER_2,
+                        EnumDungeonTheme.COBBLESTONE,
+                        EnumDungeonTier.TIER_2,
                         2,
                         base.offset(6144, 0, 6144)));
     }
@@ -240,7 +240,8 @@ public final class LootSeedGameTests {
         return seeds;
     }
 
-    private record Placement(DungeonTheme theme, DungeonTier tier, int depth, BlockPos origin) {
+    private record Placement(
+            EnumDungeonTheme theme, EnumDungeonTier tier, int depth, BlockPos origin) {
         String label() {
             return "%s tier %d at %s"
                     .formatted(

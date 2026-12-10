@@ -2,7 +2,7 @@ package com.github.brainage04.procedural_dungeon.guardian;
 
 import com.github.brainage04.procedural_dungeon.ProceduralDungeon;
 import com.github.brainage04.procedural_dungeon.api.impl.DungeonEvents;
-import com.github.brainage04.procedural_dungeon.dungeon.DungeonTier;
+import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTier;
 import com.github.brainage04.procedural_dungeon.rule.DungeonGameRules;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
@@ -27,7 +27,7 @@ import net.minecraft.world.level.block.Rotation;
  * gear. Room templates mark the spawn point with a data structure block whose metadata is {@link
  * #marker()}.
  */
-public enum DungeonGuardian {
+public enum EnumDungeonGuardian {
     BOSS("boss", EntityTypes.WITHER_SKELETON, "Dungeon Warden", 60.0, 40.0, true, 1.0),
     MINIBOSS("miniboss", EntityTypes.VINDICATOR, "Dungeon Sentinel", 30.0, 15.0, false, 0.8);
 
@@ -59,7 +59,7 @@ public enum DungeonGuardian {
     private final boolean armored;
     private final double knockbackResistance;
 
-    DungeonGuardian(
+    EnumDungeonGuardian(
             final String name,
             final EntityType<? extends Mob> type,
             final String displayName,
@@ -90,8 +90,8 @@ public enum DungeonGuardian {
         return ProceduralDungeon.of(this.name).toString();
     }
 
-    public static Optional<DungeonGuardian> fromMarker(final String metadata) {
-        for (DungeonGuardian guardian : values()) {
+    public static Optional<EnumDungeonGuardian> fromMarker(final String metadata) {
+        for (EnumDungeonGuardian guardian : values()) {
             if (guardian.marker().equals(metadata)) {
                 return Optional.of(guardian);
             }
@@ -100,11 +100,11 @@ public enum DungeonGuardian {
     }
 
     /** The guardian {@code mob} is, judged by its tag and type. */
-    public static Optional<DungeonGuardian> of(final Mob mob) {
+    public static Optional<EnumDungeonGuardian> of(final Mob mob) {
         if (!mob.entityTags().contains(TAG)) {
             return Optional.empty();
         }
-        for (DungeonGuardian guardian : values()) {
+        for (EnumDungeonGuardian guardian : values()) {
             if (guardian.type == mob.getType()) {
                 return Optional.of(guardian);
             }
@@ -125,7 +125,7 @@ public enum DungeonGuardian {
      * #ATTACK_PER_DEEP_TIER} a tier, in place of a better sword than netherite.
      */
     public static double attackBonus(final int tier) {
-        return ATTACK_PER_DEEP_TIER * Math.max(0, tier - DungeonTier.values().length);
+        return ATTACK_PER_DEEP_TIER * Math.max(0, tier - EnumDungeonTier.values().length);
     }
 
     /** The attack bonus {@code guardian} carries from its tier, or 0. */
@@ -153,8 +153,8 @@ public enum DungeonGuardian {
 
         final int tierNumber = Math.max(1, requestedTier);
         // Netherite, tier 5's gear, is vanilla's last material, so a deeper guardian wears it too.
-        final DungeonTier gear =
-                DungeonTier.values()[Math.min(tierNumber, DungeonTier.values().length) - 1];
+        final EnumDungeonTier gear =
+                EnumDungeonTier.values()[Math.min(tierNumber, EnumDungeonTier.values().length) - 1];
         final float yaw = rotation.rotate(Direction.NORTH).toYRot();
         mob.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, yaw, 0.0F);
         mob.setYHeadRot(yaw);

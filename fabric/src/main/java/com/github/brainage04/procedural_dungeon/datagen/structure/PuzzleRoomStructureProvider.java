@@ -3,7 +3,7 @@ package com.github.brainage04.procedural_dungeon.datagen.structure;
 import static com.github.brainage04.procedural_dungeon.datagen.structure.StructureBuilder.properties;
 
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonPuzzleRooms;
-import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonPuzzleRooms.Puzzle;
+import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonPuzzleRooms.EnumPuzzle;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.SignText;
 import java.util.ArrayList;
 import java.util.List;
@@ -59,7 +59,7 @@ public class PuzzleRoomStructureProvider implements DataProvider {
     @Override
     public CompletableFuture<?> run(final CachedOutput writer) {
         final List<CompletableFuture<?>> futures = new ArrayList<>();
-        for (Puzzle puzzle : Puzzle.values()) {
+        for (EnumPuzzle puzzle : EnumPuzzle.values()) {
             for (int tier = 1; tier <= DungeonPuzzleRooms.TIERS; tier++) {
                 final CompoundTag room =
                         tier == 1 ? build(puzzle) : PuzzleRoomTiers.build(puzzle, tier);
@@ -78,7 +78,7 @@ public class PuzzleRoomStructureProvider implements DataProvider {
      * the room's sign instead of a clue, and they carry the same answer markers as the later tiers
      * so the GameTests can measure them.
      */
-    static CompoundTag build(final Puzzle puzzle) {
+    static CompoundTag build(final EnumPuzzle puzzle) {
         final StructureBuilder builder = shell();
         switch (puzzle) {
             case FRAMES -> frames(builder);
@@ -90,7 +90,7 @@ public class PuzzleRoomStructureProvider implements DataProvider {
             case STEALTH -> stealth(builder);
             case PARKOUR -> parkour(builder);
         }
-        if (puzzle != Puzzle.PARKOUR && puzzle != Puzzle.STEALTH) {
+        if (puzzle != EnumPuzzle.PARKOUR && puzzle != EnumPuzzle.STEALTH) {
             submitControl(builder);
         }
         PuzzleRoomTiers.markers(builder, plan(puzzle));
@@ -131,7 +131,7 @@ public class PuzzleRoomStructureProvider implements DataProvider {
      * The first tier's answer, as the answer markers describe it: every lane needs one interaction
      * except where the room already starts in the answer (the chord's three raised levers).
      */
-    static PuzzleRoomTiers.Plan plan(final Puzzle puzzle) {
+    static PuzzleRoomTiers.Plan plan(final EnumPuzzle puzzle) {
         final List<PuzzleRoomTiers.Lane> lanes = new ArrayList<>();
         switch (puzzle) {
             case FRAMES -> {

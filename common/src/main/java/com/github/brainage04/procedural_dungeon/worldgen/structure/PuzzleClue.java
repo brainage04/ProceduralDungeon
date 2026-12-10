@@ -38,7 +38,7 @@ public final class PuzzleClue {
     public static final String DOMAIN_MARKER = "procedural_dungeon:puzzle_domain/";
 
     /** What a clause states about its lanes. */
-    public enum Kind {
+    public enum EnumKind {
         /** Its two lanes have the same answer. */
         SAME,
         /** Its two lanes have different answers. */
@@ -56,9 +56,9 @@ public final class PuzzleClue {
      * @param a the first lane it names
      * @param b the second lane, or -1 when unused
      * @param c the third lane, or -1 when unused
-     * @param value the pinned answer of an {@link Kind#ANCHOR}, or -1
+     * @param value the pinned answer of an {@link EnumKind#ANCHOR}, or -1
      */
-    public record Clause(Kind kind, int a, int b, int c, int value) {
+    public record Clause(EnumKind kind, int a, int b, int c, int value) {
         public boolean holds(final int[] answers) {
             return switch (this.kind) {
                 case SAME -> answers[this.a] == answers[this.b];
@@ -105,7 +105,7 @@ public final class PuzzleClue {
                 return Optional.empty();
             }
             try {
-                final Kind kind = Kind.valueOf(parts[0].toUpperCase(Locale.ROOT));
+                final EnumKind kind = EnumKind.valueOf(parts[0].toUpperCase(Locale.ROOT));
                 return Optional.of(
                         new Clause(
                                 kind,
@@ -119,19 +119,19 @@ public final class PuzzleClue {
         }
 
         static Clause same(final int a, final int b) {
-            return new Clause(Kind.SAME, a, b, -1, -1);
+            return new Clause(EnumKind.SAME, a, b, -1, -1);
         }
 
         static Clause differ(final int a, final int b) {
-            return new Clause(Kind.DIFFER, a, b, -1, -1);
+            return new Clause(EnumKind.DIFFER, a, b, -1, -1);
         }
 
         static Clause oneOf3(final int a, final int b, final int c) {
-            return new Clause(Kind.ONE_OF3, a, b, c, -1);
+            return new Clause(EnumKind.ONE_OF3, a, b, c, -1);
         }
 
         static Clause anchor(final int a, final int value) {
-            return new Clause(Kind.ANCHOR, a, -1, -1, value);
+            return new Clause(EnumKind.ANCHOR, a, -1, -1, value);
         }
     }
 

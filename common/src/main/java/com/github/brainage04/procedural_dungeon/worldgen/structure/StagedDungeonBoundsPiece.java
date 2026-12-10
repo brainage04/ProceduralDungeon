@@ -18,12 +18,12 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSeriali
  */
 public class StagedDungeonBoundsPiece extends StructurePiece {
     public StagedDungeonBoundsPiece(final BoundingBox boundingBox) {
-        super(ModStructureTypes.STAGED_DUNGEON_BOUNDS, 0, boundingBox);
+        super(ModStructureTypes.stagedDungeonBounds, 0, boundingBox);
     }
 
     public StagedDungeonBoundsPiece(
             final StructurePieceSerializationContext context, final CompoundTag tag) {
-        super(ModStructureTypes.STAGED_DUNGEON_BOUNDS, tag);
+        super(ModStructureTypes.stagedDungeonBounds, tag);
     }
 
     @Override

@@ -3,9 +3,9 @@ package com.github.brainage04.procedural_dungeon;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonChampions;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonMobEffects;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonMobTiers;
-import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
-import com.github.brainage04.procedural_dungeon.mixin.LivingEntityAccessor;
-import com.github.brainage04.procedural_dungeon.mixin.VexAccessor;
+import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTheme;
+import com.github.brainage04.procedural_dungeon.mixin.LivingEntityAccessMixin;
+import com.github.brainage04.procedural_dungeon.mixin.VexAccessMixin;
 import io.netty.channel.embedded.EmbeddedChannel;
 import java.util.ArrayList;
 import java.util.List;
@@ -64,7 +64,7 @@ public final class ChampionGameTests {
     public static void championsGlintAndShowTheirName(final GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final Vec3 at = floor(helper);
-        for (DungeonChampions.Kind kind : DungeonChampions.Kind.values()) {
+        for (DungeonChampions.EnumKind kind : DungeonChampions.EnumKind.values()) {
             final Mob champion = champion(helper, kind, 3, at, null);
             String problem = lookProblem(champion, kind);
             helper.assertTrue(problem.isEmpty(), kind + ": " + problem);
@@ -72,7 +72,7 @@ public final class ChampionGameTests {
             problem = lookProblem(back, kind);
             helper.assertTrue(problem.isEmpty(), kind + " after a reload: " + problem);
             // Written out, so that changing the scale is a decision this test notices.
-            final double resistance = kind == DungeonChampions.Kind.CRUSHING ? 0.8 : 0.3;
+            final double resistance = kind == DungeonChampions.EnumKind.CRUSHING ? 0.8 : 0.3;
             helper.assertTrue(
                     Math.abs(
                                     champion.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE)
@@ -89,7 +89,7 @@ public final class ChampionGameTests {
         final Mob helmeted =
                 champion(
                         helper,
-                        DungeonChampions.Kind.LEAPING,
+                        DungeonChampions.EnumKind.LEAPING,
                         5,
                         at,
                         mob ->
@@ -129,7 +129,7 @@ public final class ChampionGameTests {
     public static void leapingChampionCrouchesThenPounces(final GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final Vec3 at = floor(helper);
-        final Mob champion = champion(helper, DungeonChampions.Kind.LEAPING, 3, at, null);
+        final Mob champion = champion(helper, DungeonChampions.EnumKind.LEAPING, 3, at, null);
         withPlayer(
                 helper,
                 player -> {
@@ -212,7 +212,7 @@ public final class ChampionGameTests {
     public static void crushingChampionHopsThenSlams(final GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final Vec3 at = floor(helper);
-        final Mob champion = champion(helper, DungeonChampions.Kind.CRUSHING, 3, at, null);
+        final Mob champion = champion(helper, DungeonChampions.EnumKind.CRUSHING, 3, at, null);
         withPlayer(
                 helper,
                 inside ->
@@ -247,7 +247,7 @@ public final class ChampionGameTests {
                             "Tiers 17 and 21 must have no cooldown left");
 
                     final Mob crushing =
-                            champion(helper, DungeonChampions.Kind.CRUSHING, 21, at, null);
+                            champion(helper, DungeonChampions.EnumKind.CRUSHING, 21, at, null);
                     crushing.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(1500.0);
                     crushing.setTarget(player);
                     player.teleportTo(at.x + 2.0, at.y, at.z);
@@ -263,7 +263,7 @@ public final class ChampionGameTests {
                     crushing.discard();
 
                     final Mob leaping =
-                            champion(helper, DungeonChampions.Kind.LEAPING, 21, at, null);
+                            champion(helper, DungeonChampions.EnumKind.LEAPING, 21, at, null);
                     leaping.setTarget(player);
                     leaping.setOnGround(true);
                     player.teleportTo(at.x + 6.0, at.y, at.z);
@@ -281,7 +281,8 @@ public final class ChampionGameTests {
 
                     for (int tier : new int[] {17, 21}) {
                         final Mob grasping =
-                                champion(helper, DungeonChampions.Kind.GRASPING, tier, at, null);
+                                champion(
+                                        helper, DungeonChampions.EnumKind.GRASPING, tier, at, null);
                         grasping.setTarget(player);
                         player.teleportTo(at.x + 7.0, at.y, at.z);
                         player.setDeltaMovement(Vec3.ZERO);
@@ -329,11 +330,11 @@ public final class ChampionGameTests {
     }
 
     private static float lastHurt(final LivingEntity entity) {
-        return ((LivingEntityAccessor) entity).proceduralDungeon$lastHurt();
+        return ((LivingEntityAccessMixin) entity).proceduralDungeon$lastHurt();
     }
 
     private static void setLastHurt(final LivingEntity entity, final float value) {
-        ((LivingEntityAccessor) entity).proceduralDungeon$setLastHurt(value);
+        ((LivingEntityAccessMixin) entity).proceduralDungeon$setLastHurt(value);
     }
 
     private static void slamBoth(
@@ -382,7 +383,7 @@ public final class ChampionGameTests {
     public static void graspingChampionGlowsThenPulls(final GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final Vec3 at = floor(helper);
-        final Mob champion = champion(helper, DungeonChampions.Kind.GRASPING, 3, at, null);
+        final Mob champion = champion(helper, DungeonChampions.EnumKind.GRASPING, 3, at, null);
         withPlayer(
                 helper,
                 player -> {
@@ -436,8 +437,8 @@ public final class ChampionGameTests {
     public static void championsGlowInTheirMobsColour(final GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final Vec3 at = floor(helper);
-        final Mob first = champion(helper, DungeonChampions.Kind.LEAPING, 3, at, null);
-        final Mob second = champion(helper, DungeonChampions.Kind.GRASPING, 3, at, null);
+        final Mob first = champion(helper, DungeonChampions.EnumKind.LEAPING, 3, at, null);
+        final Mob second = champion(helper, DungeonChampions.EnumKind.GRASPING, 3, at, null);
         helper.assertTrue(first.hasGlowingTag() && second.hasGlowingTag(), "A champion must glow");
         helper.assertTrue(
                 DungeonGameTestSuite.reloaded(level, first).hasGlowingTag(),
@@ -472,9 +473,9 @@ public final class ChampionGameTests {
                             + ", glow "
                             + colour);
         }
-        for (DungeonTheme theme : DungeonTheme.values()) {
+        for (EnumDungeonTheme theme : EnumDungeonTheme.values()) {
             for (int tier = 1; tier <= 5; tier++) {
-                for (DungeonTheme.WeightedEntitySpec spec : DungeonMobTiers.pool(theme, tier)) {
+                for (EnumDungeonTheme.WeightedEntitySpec spec : DungeonMobTiers.pool(theme, tier)) {
                     final EntityType<?> type =
                             BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.parse(spec.entity()));
                     final TeamColor colour = DungeonChampions.glowColour(type);
@@ -548,7 +549,7 @@ public final class ChampionGameTests {
      */
     public static void championsAttackOnTheirOwnTicks(final GameTestHelper helper) {
         final Vec3 at = floor(helper);
-        final Mob champion = champion(helper, DungeonChampions.Kind.LEAPING, 3, at, null);
+        final Mob champion = champion(helper, DungeonChampions.EnumKind.LEAPING, 3, at, null);
         withPlayer(
                 helper,
                 player -> {
@@ -581,7 +582,7 @@ public final class ChampionGameTests {
         final Mob evoker = EntityTypes.EVOKER.create(level, EntitySpawnReason.SPAWNER);
         evoker.snapTo(at.x, at.y, at.z);
         evoker.setNoAi(true);
-        DungeonMobEffects.apply(evoker, 5, DungeonTheme.COBBLESTONE, pos);
+        DungeonMobEffects.apply(evoker, 5, EnumDungeonTheme.COBBLESTONE, pos);
         level.addFreshEntity(evoker);
         final Vex marked = summon(level, evoker, pos, 600);
         final Vex plain = summon(level, null, pos, 600);
@@ -597,8 +598,8 @@ public final class ChampionGameTests {
                 DungeonMobEffects.tierOf(marked) == 5,
                 "A tier-5 evoker's vex must carry tier 5, carries "
                         + DungeonMobEffects.tierOf(marked));
-        final int life = ((VexAccessor) marked).proceduralDungeon$limitedLifeTicks();
-        final int plainLife = ((VexAccessor) plain).proceduralDungeon$limitedLifeTicks();
+        final int life = ((VexAccessMixin) marked).proceduralDungeon$limitedLifeTicks();
+        final int plainLife = ((VexAccessMixin) plain).proceduralDungeon$limitedLifeTicks();
         helper.assertTrue(
                 life == 900 && plainLife == 600,
                 "A tier-5 evoker's vex must live half again as long (900 of 600 ticks), lives "
@@ -606,7 +607,7 @@ public final class ChampionGameTests {
                         + "; one with no dungeon owner must keep 600, keeps "
                         + plainLife);
         final Mob back = DungeonGameTestSuite.reloaded(level, marked);
-        final int backLife = ((VexAccessor) back).proceduralDungeon$limitedLifeTicks();
+        final int backLife = ((VexAccessMixin) back).proceduralDungeon$limitedLifeTicks();
         helper.assertTrue(
                 back.getAttributeValue(Attributes.ARMOR) == armour
                         && backLife == 900
@@ -637,7 +638,7 @@ public final class ChampionGameTests {
     }
 
     /** Empty when {@code champion} looks as a champion of {@code kind} must, or what is wrong. */
-    private static String lookProblem(final Mob champion, final DungeonChampions.Kind kind) {
+    private static String lookProblem(final Mob champion, final DungeonChampions.EnumKind kind) {
         final Component name = champion.getCustomName();
         if (!champion.isCustomNameVisible() || name == null) {
             return "its name must always show";
@@ -687,7 +688,7 @@ public final class ChampionGameTests {
      */
     private static Mob champion(
             final GameTestHelper helper,
-            final DungeonChampions.Kind kind,
+            final DungeonChampions.EnumKind kind,
             final int tier,
             final Vec3 at,
             final Consumer<Mob> before) {
@@ -708,7 +709,7 @@ public final class ChampionGameTests {
                 before.accept(zombie);
             }
             DungeonMobEffects.makeElite(
-                    zombie, tier, DungeonTheme.COBBLESTONE, BlockPos.containing(at));
+                    zombie, tier, EnumDungeonTheme.COBBLESTONE, BlockPos.containing(at));
             level.addFreshEntity(zombie);
             return zombie;
         }

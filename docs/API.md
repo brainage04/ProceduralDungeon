@@ -1,6 +1,6 @@
 # Public API
 
-Other server-side mods build dungeons through `com.github.brainage04.procedural_dungeon.api`. Everything outside that package (and `api.impl`, which is not API) can change without notice. `ProceduralDungeonApi.VERSION` is 1; a change that breaks callers raises it. Procedural Dungeon alone implements `DungeonPlan` and `DungeonHandle`: they may gain methods in a compatible change, so callers must not implement them (`DungeonListener` is the caller's to implement and keeps default methods).
+Other server-side mods build dungeons through `com.github.brainage04.procedural_dungeon.api`. Everything outside that package (and `api.impl`, which is not API) can change without notice. `ProceduralDungeonApi.VERSION` is 1; a change that breaks callers raises it. Procedural Dungeon alone implements `IDungeonPlan` and `IDungeonHandle`: they may gain methods in a compatible change, so callers must not implement them (`IDungeonListener` is the caller's to implement and keeps default methods).
 
 ## Depending on Procedural Dungeon
 
@@ -28,7 +28,7 @@ Procedural Dungeon stays a standalone mod; an integrating mod treats it as an op
 ```java
 DungeonRequest request = new DungeonRequest("cobblestone", 3, 6, matchSeed, false);
 ProceduralDungeonApi.plan(server, request).thenAccept(plan -> plan.ifPresent(compiled -> {
-    DungeonHandle dungeon = ProceduralDungeonApi.build(
+    IDungeonHandle dungeon = ProceduralDungeonApi.build(
             level, compiled, origin, new BuildOptions(true, 1.5, false));
     // Each tick, from your own budget:
     long used = dungeon.advance(4_000_000L);
@@ -55,9 +55,9 @@ ProceduralDungeonApi.plan(server, request).thenAccept(plan -> plan.ifPresent(com
 
 ## Following a build
 
-`DungeonHandle` is a live view: `state()` (`RUNNING`, `FAILED`, `CANCELLED`, `COMPLETE`), `placedPieces()`, `totalPieces()`, `failure()`, `bounds()`, `startSpawn()` (standing room in the start room once the build is complete) and `bossDoor()`. `ProceduralDungeonApi.handle(level, id)` finds a build again, also after a restart for persistent builds. Once `forget` or `reset` drops a build, its old handle throws `IllegalStateException` from everything but `id()` and `level()`.
+`IDungeonHandle` is a live view: `state()` (`RUNNING`, `FAILED`, `CANCELLED`, `COMPLETE`), `placedPieces()`, `totalPieces()`, `failure()`, `bounds()`, `startSpawn()` (standing room in the start room once the build is complete) and `bossDoor()`. `ProceduralDungeonApi.handle(level, id)` finds a build again, also after a restart for persistent builds. Once `forget` or `reset` drops a build, its old handle throws `IllegalStateException` from everything but `id()` and `level()`.
 
-`ProceduralDungeonApi.listen(listener)` adds a `DungeonListener`. Every method is a no-op by default and runs on the server thread right after the change:
+`ProceduralDungeonApi.listen(listener)` adds a `IDungeonListener`. Every method is a no-op by default and runs on the server thread right after the change:
 
 | Event | When |
 |---|---|

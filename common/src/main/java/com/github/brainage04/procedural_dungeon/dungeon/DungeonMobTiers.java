@@ -49,55 +49,55 @@ public final class DungeonMobTiers {
     }
 
     /** The mob each theme's pool gains from {@link #VETERAN_TIER}, without its namespace. */
-    private static final Map<DungeonTheme, String> VETERANS = new LinkedHashMap<>();
+    private static final Map<EnumDungeonTheme, String> VETERANS = new LinkedHashMap<>();
 
     /** The mob each theme's pool gains from {@link #HEAVYWEIGHT_TIER}, without its namespace. */
-    private static final Map<DungeonTheme, String> HEAVYWEIGHTS = new LinkedHashMap<>();
+    private static final Map<EnumDungeonTheme, String> HEAVYWEIGHTS = new LinkedHashMap<>();
 
     static {
-        veteran(DungeonTheme.COBBLESTONE, "husk");
-        veteran(DungeonTheme.DEEPSLATE, "silverfish");
-        veteran(DungeonTheme.SCULK, "cave_spider");
-        veteran(DungeonTheme.DESERT_TOMB, "wither_skeleton");
-        veteran(DungeonTheme.LUSH, "slime");
-        veteran(DungeonTheme.DRIPSTONE, "silverfish");
-        veteran(DungeonTheme.FROZEN, "bogged");
-        veteran(DungeonTheme.OCEAN_RUIN, "drowned");
-        veteran(DungeonTheme.AMETHYST_GEODE, "cave_spider");
-        veteran(DungeonTheme.COPPER, "silverfish");
-        veteran(DungeonTheme.STRONGHOLD, "witch");
-        veteran(DungeonTheme.NETHER_WASTES, "blaze");
-        veteran(DungeonTheme.CRIMSON_FOREST, "piglin_brute");
-        veteran(DungeonTheme.WARPED_FOREST, "endermite");
-        veteran(DungeonTheme.BASALT_DELTAS, "blaze");
-        veteran(DungeonTheme.SOUL_SAND_VALLEY, "blaze");
-        veteran(DungeonTheme.NETHER_FORTRESS, "piglin_brute");
-        veteran(DungeonTheme.BASTION, "zombified_piglin");
-        veteran(DungeonTheme.END_STONE, "enderman");
-        veteran(DungeonTheme.END_CITY, "enderman");
-        veteran(DungeonTheme.DROWNED_DEPTHS, "drowned");
+        veteran(EnumDungeonTheme.COBBLESTONE, "husk");
+        veteran(EnumDungeonTheme.DEEPSLATE, "silverfish");
+        veteran(EnumDungeonTheme.SCULK, "cave_spider");
+        veteran(EnumDungeonTheme.DESERT_TOMB, "wither_skeleton");
+        veteran(EnumDungeonTheme.LUSH, "slime");
+        veteran(EnumDungeonTheme.DRIPSTONE, "silverfish");
+        veteran(EnumDungeonTheme.FROZEN, "bogged");
+        veteran(EnumDungeonTheme.OCEAN_RUIN, "drowned");
+        veteran(EnumDungeonTheme.AMETHYST_GEODE, "cave_spider");
+        veteran(EnumDungeonTheme.COPPER, "silverfish");
+        veteran(EnumDungeonTheme.STRONGHOLD, "witch");
+        veteran(EnumDungeonTheme.NETHER_WASTES, "blaze");
+        veteran(EnumDungeonTheme.CRIMSON_FOREST, "piglin_brute");
+        veteran(EnumDungeonTheme.WARPED_FOREST, "endermite");
+        veteran(EnumDungeonTheme.BASALT_DELTAS, "blaze");
+        veteran(EnumDungeonTheme.SOUL_SAND_VALLEY, "blaze");
+        veteran(EnumDungeonTheme.NETHER_FORTRESS, "piglin_brute");
+        veteran(EnumDungeonTheme.BASTION, "zombified_piglin");
+        veteran(EnumDungeonTheme.END_STONE, "enderman");
+        veteran(EnumDungeonTheme.END_CITY, "enderman");
+        veteran(EnumDungeonTheme.DROWNED_DEPTHS, "drowned");
 
-        heavyweight(DungeonTheme.COBBLESTONE, "witch");
-        heavyweight(DungeonTheme.DEEPSLATE, "witch");
-        heavyweight(DungeonTheme.SCULK, "witch");
-        heavyweight(DungeonTheme.DESERT_TOMB, "husk");
-        heavyweight(DungeonTheme.LUSH, "witch");
-        heavyweight(DungeonTheme.DRIPSTONE, "cave_spider");
-        heavyweight(DungeonTheme.FROZEN, "stray");
-        heavyweight(DungeonTheme.OCEAN_RUIN, "guardian");
-        heavyweight(DungeonTheme.AMETHYST_GEODE, "silverfish");
-        heavyweight(DungeonTheme.COPPER, "cave_spider");
-        heavyweight(DungeonTheme.STRONGHOLD, "silverfish");
-        heavyweight(DungeonTheme.NETHER_WASTES, "wither_skeleton");
-        heavyweight(DungeonTheme.CRIMSON_FOREST, "blaze");
-        heavyweight(DungeonTheme.WARPED_FOREST, "enderman");
-        heavyweight(DungeonTheme.BASALT_DELTAS, "magma_cube");
-        heavyweight(DungeonTheme.SOUL_SAND_VALLEY, "wither_skeleton");
-        heavyweight(DungeonTheme.NETHER_FORTRESS, "blaze");
-        heavyweight(DungeonTheme.BASTION, "piglin_brute");
-        heavyweight(DungeonTheme.END_STONE, "endermite");
-        heavyweight(DungeonTheme.END_CITY, "endermite");
-        heavyweight(DungeonTheme.DROWNED_DEPTHS, "guardian");
+        heavyweight(EnumDungeonTheme.COBBLESTONE, "witch");
+        heavyweight(EnumDungeonTheme.DEEPSLATE, "witch");
+        heavyweight(EnumDungeonTheme.SCULK, "witch");
+        heavyweight(EnumDungeonTheme.DESERT_TOMB, "husk");
+        heavyweight(EnumDungeonTheme.LUSH, "witch");
+        heavyweight(EnumDungeonTheme.DRIPSTONE, "cave_spider");
+        heavyweight(EnumDungeonTheme.FROZEN, "stray");
+        heavyweight(EnumDungeonTheme.OCEAN_RUIN, "guardian");
+        heavyweight(EnumDungeonTheme.AMETHYST_GEODE, "silverfish");
+        heavyweight(EnumDungeonTheme.COPPER, "cave_spider");
+        heavyweight(EnumDungeonTheme.STRONGHOLD, "silverfish");
+        heavyweight(EnumDungeonTheme.NETHER_WASTES, "wither_skeleton");
+        heavyweight(EnumDungeonTheme.CRIMSON_FOREST, "blaze");
+        heavyweight(EnumDungeonTheme.WARPED_FOREST, "enderman");
+        heavyweight(EnumDungeonTheme.BASALT_DELTAS, "magma_cube");
+        heavyweight(EnumDungeonTheme.SOUL_SAND_VALLEY, "wither_skeleton");
+        heavyweight(EnumDungeonTheme.NETHER_FORTRESS, "blaze");
+        heavyweight(EnumDungeonTheme.BASTION, "piglin_brute");
+        heavyweight(EnumDungeonTheme.END_STONE, "endermite");
+        heavyweight(EnumDungeonTheme.END_CITY, "endermite");
+        heavyweight(EnumDungeonTheme.DROWNED_DEPTHS, "guardian");
     }
 
     private DungeonMobTiers() {}
@@ -108,9 +108,9 @@ public final class DungeonMobTiers {
      * #HEAVYWEIGHT_TIER} and each of its tier mobs from that mob's own tier. Past the built tiers
      * the veteran and the heavyweight weigh more, so deep floors roll them more often.
      */
-    public static List<DungeonTheme.WeightedEntitySpec> pool(
-            final DungeonTheme theme, final int tier) {
-        final List<DungeonTheme.WeightedEntitySpec> pool =
+    public static List<EnumDungeonTheme.WeightedEntitySpec> pool(
+            final EnumDungeonTheme theme, final int tier) {
+        final List<EnumDungeonTheme.WeightedEntitySpec> pool =
                 new ArrayList<>(theme.profile.spawnerMobs());
         if (tier >= VETERAN_TIER) {
             add(pool, VETERANS.get(theme), veteranWeight(tier));
@@ -118,7 +118,7 @@ public final class DungeonMobTiers {
         if (tier >= HEAVYWEIGHT_TIER) {
             add(pool, HEAVYWEIGHTS.get(theme), heavyweightWeight(tier));
         }
-        for (DungeonTheme.TieredEntitySpec mob : theme.profile.tierMobs()) {
+        for (EnumDungeonTheme.TieredEntitySpec mob : theme.profile.tierMobs()) {
             if (tier >= mob.minTier()) {
                 addEntity(pool, mob.mob());
             }
@@ -127,28 +127,30 @@ public final class DungeonMobTiers {
     }
 
     /** The theme's veteran, or null for a theme without one. */
-    public static String veteran(final DungeonTheme theme) {
+    public static String veteran(final EnumDungeonTheme theme) {
         return VETERANS.get(theme);
     }
 
     /** The theme's heavyweight, or null for a theme without one. */
-    public static String heavyweight(final DungeonTheme theme) {
+    public static String heavyweight(final EnumDungeonTheme theme) {
         return HEAVYWEIGHTS.get(theme);
     }
 
     private static void add(
-            final List<DungeonTheme.WeightedEntitySpec> pool, final String mob, final int weight) {
+            final List<EnumDungeonTheme.WeightedEntitySpec> pool,
+            final String mob,
+            final int weight) {
         if (mob == null) {
             return;
         }
-        addEntity(pool, new DungeonTheme.WeightedEntitySpec("minecraft:" + mob, weight));
+        addEntity(pool, new EnumDungeonTheme.WeightedEntitySpec("minecraft:" + mob, weight));
     }
 
     private static void addEntity(
-            final List<DungeonTheme.WeightedEntitySpec> pool,
-            final DungeonTheme.WeightedEntitySpec mob) {
+            final List<EnumDungeonTheme.WeightedEntitySpec> pool,
+            final EnumDungeonTheme.WeightedEntitySpec mob) {
         for (int index = 0; index < pool.size(); index++) {
-            final DungeonTheme.WeightedEntitySpec spec = pool.get(index);
+            final EnumDungeonTheme.WeightedEntitySpec spec = pool.get(index);
             if (spec.sameMob(mob)) {
                 pool.set(index, spec.withWeight(spec.weight() + mob.weight()));
                 return;
@@ -157,11 +159,11 @@ public final class DungeonMobTiers {
         pool.add(mob);
     }
 
-    private static void veteran(final DungeonTheme theme, final String mob) {
+    private static void veteran(final EnumDungeonTheme theme, final String mob) {
         VETERANS.put(theme, mob);
     }
 
-    private static void heavyweight(final DungeonTheme theme, final String mob) {
+    private static void heavyweight(final EnumDungeonTheme theme, final String mob) {
         HEAVYWEIGHTS.put(theme, mob);
     }
 }

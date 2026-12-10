@@ -4,8 +4,8 @@ import com.github.brainage04.procedural_dungeon.api.ProceduralDungeonApi;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonMobEffects;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonSpawnerCaps;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonSpawners;
-import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
-import com.github.brainage04.procedural_dungeon.dungeon.DungeonTier;
+import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTheme;
+import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTier;
 import com.github.brainage04.procedural_dungeon.lock.PuzzleWrongAnswers;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -29,10 +29,10 @@ import net.minecraft.world.phys.AABB;
 /**
  * The mob budget (A-1047, Thomas 16 Nov 2026: grow the count a little, stop it before a floor takes
  * the server under 20 TPS, and put every later tier into the mobs' strength). The tier and the
- * measurement behind it are {@link DungeonTier#MOB_BUDGET_TIER}'s.
+ * measurement behind it are {@link EnumDungeonTier#MOB_BUDGET_TIER}'s.
  *
  * <p>Every count a floor's crowd comes from stops at the budget tier, and every tier past it
- * multiplies the mobs' health and damage by that tier's own {@link DungeonTier#crowdGrowth}.
+ * multiplies the mobs' health and damage by that tier's own {@link EnumDungeonTier#crowdGrowth}.
  */
 public final class MobBudgetGameTests {
     private MobBudgetGameTests() {}
@@ -60,8 +60,8 @@ public final class MobBudgetGameTests {
      * floor's spawners are not left waiting longer than a shallow one's.
      */
     public static void mobCountsStopAtTheBudgetTier(final GameTestHelper helper) {
-        final int budget = DungeonTier.MOB_BUDGET_TIER;
-        final DungeonTheme theme = DungeonTheme.find("cobblestone").orElseThrow();
+        final int budget = EnumDungeonTier.MOB_BUDGET_TIER;
+        final EnumDungeonTheme theme = EnumDungeonTheme.find("cobblestone").orElseThrow();
         final CompoundTag atBudget =
                 DungeonSpawners.spawnerTag(theme, budget, 1, RandomSource.create(47L));
         // Past the budget, never at it: the budget tier is where the growth stops, so it must still
@@ -96,10 +96,10 @@ public final class MobBudgetGameTests {
                                 > below.getIntOr("MaxNearbyEntities", -2),
                 "Tier %d, the budget, must still hold more than tier %d: %s against %s"
                         .formatted(budget, budget - 1, atBudget, below));
-        final int budgetCap = DungeonTier.countValue(budget, t -> t.spawnerAreaMobCap);
+        final int budgetCap = EnumDungeonTier.countValue(budget, t -> t.spawnerAreaMobCap);
         final int budgetWave = PuzzleWrongAnswers.waveSize(budget);
         for (int tier : new int[] {budget, budget + 1, 50, 100}) {
-            final int cap = DungeonTier.countValue(tier, t -> t.spawnerAreaMobCap);
+            final int cap = EnumDungeonTier.countValue(tier, t -> t.spawnerAreaMobCap);
             final int wave = PuzzleWrongAnswers.waveSize(tier);
             helper.assertTrue(
                     cap == budgetCap && wave == budgetWave,
@@ -111,22 +111,22 @@ public final class MobBudgetGameTests {
         helper.assertTrue(
                 PuzzleWrongAnswers.waveSize(budget) == 60
                         && PuzzleWrongAnswers.maxLive(budget) == 120
-                        && DungeonTier.countValue(budget, t -> t.spawnerAreaMobCap) == 69,
+                        && EnumDungeonTier.countValue(budget, t -> t.spawnerAreaMobCap) == 69,
                 "Tier 30 keeps its own crowd: %d a wave, %d live, area cap %d"
                         .formatted(
                                 PuzzleWrongAnswers.waveSize(budget),
                                 PuzzleWrongAnswers.maxLive(budget),
-                                DungeonTier.countValue(budget, t -> t.spawnerAreaMobCap)));
+                                EnumDungeonTier.countValue(budget, t -> t.spawnerAreaMobCap)));
         helper.succeed();
     }
 
     /**
      * Past the budget tier the crowd stops but the strength does not: a marked mob's health and the
-     * damage it deals rise with every tier, by {@link DungeonTier#crowdGrowth} on top of the built
-     * tiers' 10% a tier, and the area cap a spawner checks is the budget's.
+     * damage it deals rise with every tier, by {@link EnumDungeonTier#crowdGrowth} on top of the
+     * built tiers' 10% a tier, and the area cap a spawner checks is the budget's.
      */
     public static void mobStrengthKeepsGrowingPastTheBudgetTier(final GameTestHelper helper) {
-        final int budget = DungeonTier.MOB_BUDGET_TIER;
+        final int budget = EnumDungeonTier.MOB_BUDGET_TIER;
         double last = 0.0;
         for (int tier : new int[] {budget, budget + 1, 50, 100, 150}) {
             final double share = DungeonMobEffects.strengthShare(tier);
@@ -213,9 +213,9 @@ public final class MobBudgetGameTests {
         };
         for (int tier = 1; tier <= 5; tier++) {
             final int[] before = today[tier - 1];
-            final int near = DungeonTier.countValue(tier, t -> t.spawnerMaxNearbyEntities);
-            final int room = DungeonTier.countValue(tier, t -> t.spawnerRoomMobCap);
-            final int area = DungeonTier.countValue(tier, t -> t.spawnerAreaMobCap);
+            final int near = EnumDungeonTier.countValue(tier, t -> t.spawnerMaxNearbyEntities);
+            final int room = EnumDungeonTier.countValue(tier, t -> t.spawnerRoomMobCap);
+            final int area = EnumDungeonTier.countValue(tier, t -> t.spawnerAreaMobCap);
             final int crowd = Math.min(near, room);
             helper.assertTrue(
                     crowd == before[0] + 1 && room == before[1] + 1 && area == before[2] + 1,

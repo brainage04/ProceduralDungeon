@@ -4,7 +4,7 @@ package com.github.brainage04.procedural_dungeon.api;
  * How {@link ProceduralDungeonApi#build} places a plan.
  *
  * @param callerDrivesBudget Procedural Dungeon's own tick never places this dungeon; the caller
- *     calls {@link DungeonHandle#advance} with its own budget instead
+ *     calls {@link IDungeonHandle#advance} with its own budget instead
  * @param guardianHealthScale multiplies the maximum health of the dungeon's boss and miniboss
  *     guardians when they spawn; 1 keeps the tier's health
  * @param persistent the build survives a server restart and resumes; false suits worlds that are

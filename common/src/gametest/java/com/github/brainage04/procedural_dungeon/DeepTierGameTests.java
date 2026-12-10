@@ -1,7 +1,7 @@
 package com.github.brainage04.procedural_dungeon;
 
-import com.github.brainage04.procedural_dungeon.api.DungeonPlan;
 import com.github.brainage04.procedural_dungeon.api.DungeonRequest;
+import com.github.brainage04.procedural_dungeon.api.IDungeonPlan;
 import com.github.brainage04.procedural_dungeon.api.ProceduralDungeonApi;
 import com.github.brainage04.procedural_dungeon.api.impl.DungeonPlanner;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonChampions;
@@ -9,10 +9,10 @@ import com.github.brainage04.procedural_dungeon.dungeon.DungeonMobEffects;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonMobTiers;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonSpawnerCaps;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonSpawners;
-import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
-import com.github.brainage04.procedural_dungeon.dungeon.DungeonTier;
+import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTheme;
+import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTier;
 import com.github.brainage04.procedural_dungeon.enchantment.DungeonEnchantments;
-import com.github.brainage04.procedural_dungeon.guardian.DungeonGuardian;
+import com.github.brainage04.procedural_dungeon.guardian.EnumDungeonGuardian;
 import com.github.brainage04.procedural_dungeon.guardian.GuardianCombat;
 import com.github.brainage04.procedural_dungeon.lock.PuzzleWrongAnswers;
 import java.lang.reflect.Field;
@@ -199,7 +199,7 @@ public final class DeepTierGameTests {
                     "A tier %d room target has no top and accepts 201: top %d, refused %s"
                             .formatted(deep, ProceduralDungeonApi.maxRooms(deep), refused));
         }
-        DungeonPlan found = null;
+        IDungeonPlan found = null;
         for (long seed = 0; seed < 8 && found == null; seed++) {
             found =
                     DungeonPlanner.planNow(
@@ -265,7 +265,7 @@ public final class DeepTierGameTests {
                 "A tier 30 champion waits less than its wind-up, got "
                         + DungeonChampions.cooldownFor(30));
 
-        final DungeonTheme theme = DungeonTheme.find("cobblestone").orElseThrow();
+        final EnumDungeonTheme theme = EnumDungeonTheme.find("cobblestone").orElseThrow();
         final CompoundTag five = DungeonSpawners.spawnerTag(theme, 5, 1, RandomSource.create(47L));
         final CompoundTag ten = DungeonSpawners.spawnerTag(theme, 10, 1, RandomSource.create(47L));
         final CompoundTag thirty =
@@ -843,7 +843,7 @@ public final class DeepTierGameTests {
 
     private static void spawnerMobs(
             final GameTestHelper helper, final ServerLevel level, final BlockPos spawner) {
-        final DungeonTheme theme = DungeonTheme.find("cobblestone").orElseThrow();
+        final EnumDungeonTheme theme = EnumDungeonTheme.find("cobblestone").orElseThrow();
         final Mob five = plainZombie(level, spawner, 5);
         assertMark(helper, five, Attributes.ARMOR, ARMOUR, 2.0, "tier 5 armour");
         assertMark(helper, five, Attributes.MOVEMENT_SPEED, SPEED, 0.06, "tier 5 speed");
@@ -1016,13 +1016,13 @@ public final class DeepTierGameTests {
     /**
      * The per-tier numbers that are not a mob's body: spawner delays shorten by 5% of tier 5's a
      * tier, to 68/135 ticks at tier 10 and none from tier 25, while the reach a spawner needs keeps
-     * growing and its counts stop at {@link DungeonTier#MOB_BUDGET_TIER} (MobBudgetGameTests); a
-     * champion's cooldown loses 5 ticks a tier down to none; a puzzle wave keeps one Strength level
-     * a tier; the veteran and heavyweight weigh more; armour keeps rising; and a guardian hits one
-     * more per tier and still enrages.
+     * growing and its counts stop at {@link EnumDungeonTier#MOB_BUDGET_TIER} (MobBudgetGameTests);
+     * a champion's cooldown loses 5 ticks a tier down to none; a puzzle wave keeps one Strength
+     * level a tier; the veteran and heavyweight weigh more; armour keeps rising; and a guardian
+     * hits one more per tier and still enrages.
      */
     public static void deepTierNumbersKeepGrowingPastTierFive(final GameTestHelper helper) {
-        final DungeonTheme theme = DungeonTheme.find("cobblestone").orElseThrow();
+        final EnumDungeonTheme theme = EnumDungeonTheme.find("cobblestone").orElseThrow();
         final CompoundTag five = DungeonSpawners.spawnerTag(theme, 5, 1, RandomSource.create(47L));
         final int[][] delays = {
             {6, 86, 171}, {10, 68, 135}, {15, 45, 90}, {20, 23, 45}, {40, 0, 0}
@@ -1043,7 +1043,7 @@ public final class DeepTierGameTests {
             // The counts and the spawn range stop at the budget tier (MobBudgetGameTests); the
             // reach and the delays keep growing, so a deep floor's spawners are not left waiting
             // longer or reaching less far.
-            final int steps = Math.min(row[0], DungeonTier.MOB_BUDGET_TIER) - 5;
+            final int steps = Math.min(row[0], EnumDungeonTier.MOB_BUDGET_TIER) - 5;
             final int[][] grown = {
                 {five.getIntOr("SpawnCount", -1) + steps, deep.getIntOr("SpawnCount", -2)},
                 {
@@ -1076,7 +1076,7 @@ public final class DeepTierGameTests {
         // 2026: I at tier 5, II at 10, III at 15): none at tier 4. The wave's own size stops at the
         // budget tier (MobBudgetGameTests).
         for (int tier : new int[] {4, 5, 10, 15, 30}) {
-            final int sized = 2 * Math.min(tier, DungeonTier.MOB_BUDGET_TIER);
+            final int sized = 2 * Math.min(tier, EnumDungeonTier.MOB_BUDGET_TIER);
             helper.assertTrue(
                     PuzzleWrongAnswers.waveSize(tier) == sized
                             && PuzzleWrongAnswers.maxLive(tier) == 2 * sized
@@ -1126,8 +1126,10 @@ public final class DeepTierGameTests {
 
         final ServerLevel level = helper.getLevel();
         final BlockPos at = helper.absolutePos(new BlockPos(2, 2, 2));
-        final Mob bossFive = DungeonGuardian.BOSS.spawn(level, at, Rotation.NONE, 5).orElseThrow();
-        final Mob bossTen = DungeonGuardian.BOSS.spawn(level, at, Rotation.NONE, 10).orElseThrow();
+        final Mob bossFive =
+                EnumDungeonGuardian.BOSS.spawn(level, at, Rotation.NONE, 5).orElseThrow();
+        final Mob bossTen =
+                EnumDungeonGuardian.BOSS.spawn(level, at, Rotation.NONE, 10).orElseThrow();
         final double attackFive = bossFive.getAttributeValue(Attributes.ATTACK_DAMAGE);
         final double attackTen = bossTen.getAttributeValue(Attributes.ATTACK_DAMAGE);
         helper.assertTrue(
@@ -1148,10 +1150,10 @@ public final class DeepTierGameTests {
         // still spawns.
         final BlockPos capAt = helper.absolutePos(new BlockPos(1, 2, 1));
         final int capFive =
-                DungeonTier.values()[ProceduralDungeonApi.MAX_BUILT_TIER - 1].spawnerAreaMobCap;
+                EnumDungeonTier.values()[ProceduralDungeonApi.MAX_BUILT_TIER - 1].spawnerAreaMobCap;
         final int step =
                 capFive
-                        - DungeonTier.values()[ProceduralDungeonApi.MAX_BUILT_TIER - 2]
+                        - EnumDungeonTier.values()[ProceduralDungeonApi.MAX_BUILT_TIER - 2]
                                 .spawnerAreaMobCap;
         final int cap = capFive + 3 * step;
         helper.assertTrue(step > 0, "Tier 5's area cap is above tier 4's");
@@ -1180,7 +1182,7 @@ public final class DeepTierGameTests {
         final float lostTen = bossHealthLost(helper, level, at, 10, 2.75);
         final float lostTwenty = bossHealthLost(helper, level, at, 20, 2.75);
         final double wanted =
-                DungeonGuardian.BOSS.maxHealth(20) / DungeonGuardian.BOSS.maxHealth(10);
+                EnumDungeonGuardian.BOSS.maxHealth(20) / EnumDungeonGuardian.BOSS.maxHealth(10);
         helper.assertTrue(
                 Math.abs(lostTen / lostTwenty - wanted) < 0.01 * wanted,
                 ("A tier 20 boss must lose %s times less health to a hit than a tier 10 one, lost"
@@ -1209,7 +1211,8 @@ public final class DeepTierGameTests {
             final BlockPos at,
             final int tier,
             final double scale) {
-        final Mob boss = DungeonGuardian.BOSS.spawn(level, at, Rotation.NONE, tier).orElseThrow();
+        final Mob boss =
+                EnumDungeonGuardian.BOSS.spawn(level, at, Rotation.NONE, tier).orElseThrow();
         final AttributeInstance health = boss.getAttribute(Attributes.MAX_HEALTH);
         health.setBaseValue(health.getBaseValue() * scale);
         boss.setHealth(boss.getMaxHealth());
@@ -1294,9 +1297,10 @@ public final class DeepTierGameTests {
         return modifier == null ? 0.0 : modifier.amount();
     }
 
-    private static Map<String, Integer> weights(final List<DungeonTheme.WeightedEntitySpec> pool) {
+    private static Map<String, Integer> weights(
+            final List<EnumDungeonTheme.WeightedEntitySpec> pool) {
         final Map<String, Integer> weights = new HashMap<>();
-        for (DungeonTheme.WeightedEntitySpec mob : pool) {
+        for (EnumDungeonTheme.WeightedEntitySpec mob : pool) {
             weights.merge(mob.entity(), mob.weight(), Integer::sum);
         }
         return weights;

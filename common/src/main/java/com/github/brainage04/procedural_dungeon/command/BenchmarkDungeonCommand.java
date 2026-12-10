@@ -3,8 +3,8 @@ package com.github.brainage04.procedural_dungeon.command;
 import static net.minecraft.commands.Commands.argument;
 import static net.minecraft.commands.Commands.literal;
 
-import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
-import com.github.brainage04.procedural_dungeon.dungeon.DungeonTier;
+import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTheme;
+import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTier;
 import com.github.brainage04.procedural_dungeon.util.RegistryKeyUtils;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonGenerationProfiler;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonGenerationManager;
@@ -360,7 +360,7 @@ public class BenchmarkDungeonCommand {
                 true);
         warmupGeneration(
                 source,
-                new GenerationSample(DungeonTheme.COBBLESTONE, DungeonTier.TIER_5),
+                new GenerationSample(EnumDungeonTheme.COBBLESTONE, EnumDungeonTier.TIER_5),
                 origin.offset(-spacing, 0, 0));
 
         final long totalStart = System.nanoTime();
@@ -639,20 +639,20 @@ public class BenchmarkDungeonCommand {
      * picked, so sampling it would make the two runs' numbers incomparable.
      */
     static List<GenerationSample> tierFiveSamples(final int samples, final long seed) {
-        final List<DungeonTheme> themes = new ArrayList<>(releasedThemes());
-        Collections.shuffle(themes, new Random(seed ^ DungeonTier.TIER_5.tier));
+        final List<EnumDungeonTheme> themes = new ArrayList<>(releasedThemes());
+        Collections.shuffle(themes, new Random(seed ^ EnumDungeonTier.TIER_5.tier));
 
         final List<GenerationSample> generationSamples = new ArrayList<>(samples);
         for (int i = 0; i < samples; i++) {
-            generationSamples.add(new GenerationSample(themes.get(i), DungeonTier.TIER_5));
+            generationSamples.add(new GenerationSample(themes.get(i), EnumDungeonTier.TIER_5));
         }
 
         return generationSamples;
     }
 
     /** The themes a benchmark may sample: every theme a player can be given. */
-    private static List<DungeonTheme> releasedThemes() {
-        return Arrays.stream(DungeonTheme.values()).filter(theme -> !theme.hidden).toList();
+    private static List<EnumDungeonTheme> releasedThemes() {
+        return Arrays.stream(EnumDungeonTheme.values()).filter(theme -> !theme.hidden).toList();
     }
 
     static int releasedThemeCount() {
@@ -704,7 +704,7 @@ public class BenchmarkDungeonCommand {
         return nanos / 1_000_000.0;
     }
 
-    record GenerationSample(DungeonTheme theme, DungeonTier tier) {}
+    record GenerationSample(EnumDungeonTheme theme, EnumDungeonTier tier) {}
 
     private static final class Timing {
         private int samples;

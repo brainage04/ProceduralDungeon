@@ -1,6 +1,6 @@
 package com.github.brainage04.procedural_dungeon.worldgen.structure;
 
-import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
+import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTheme;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -95,7 +95,8 @@ public final class DungeonDoorways {
                     }
                 }
             }
-            if (DungeonPieceKind.of(variant.templateLocation()) == DungeonPieceKind.CORRIDOR) {
+            if (EnumDungeonPieceKind.of(variant.templateLocation())
+                    == EnumDungeonPieceKind.CORRIDOR) {
                 closed.addAll(stub(joined, air, size));
             }
 
@@ -118,8 +119,8 @@ public final class DungeonDoorways {
      */
     public static BlockState closingBlock(final StagedDungeonPieceSpec piece) {
         if (piece.element() instanceof VariantSinglePoolElement variant) {
-            final Optional<DungeonTheme> theme =
-                    DungeonTheme.find(DungeonTheme.variantTheme(variant.variant()));
+            final Optional<EnumDungeonTheme> theme =
+                    EnumDungeonTheme.find(EnumDungeonTheme.variantTheme(variant.variant()));
             if (theme.isPresent()) {
                 return BuiltInRegistries.BLOCK
                         .getValue(Identifier.parse(theme.get().shapeReplacements.fallback()))

@@ -3,8 +3,8 @@ package com.github.brainage04.procedural_dungeon.datagen.structure;
 import static com.github.brainage04.procedural_dungeon.datagen.structure.StructureBuilder.properties;
 
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonSpawners;
-import com.github.brainage04.procedural_dungeon.dungeon.DungeonTier;
-import com.github.brainage04.procedural_dungeon.guardian.DungeonGuardian;
+import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTier;
+import com.github.brainage04.procedural_dungeon.guardian.EnumDungeonGuardian;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonProgressionRooms;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonSwarmRooms;
 import java.util.ArrayList;
@@ -52,7 +52,7 @@ public class ProgressionRoomStructureProvider implements DataProvider {
                                         DungeonProgressionRooms.MINIBOSS_ROOM,
                                         minibossRoom())));
         for (int tier = DungeonSwarmRooms.PHANTOM_ROOST_MIN_TIER;
-                tier <= DungeonTier.values().length;
+                tier <= EnumDungeonTier.values().length;
                 tier++) {
             futures.add(
                     this.save(writer, DungeonSwarmRooms.phantomRoost(tier), phantomRoost(tier)));
@@ -95,7 +95,7 @@ public class ProgressionRoomStructureProvider implements DataProvider {
         builder.block(8, 2, 15, "minecraft:gold_block");
         chest(builder, 9, 2, 15, "boss_room");
 
-        builder.dataMarker(8, 1, 8, DungeonGuardian.BOSS.marker());
+        builder.dataMarker(8, 1, 8, EnumDungeonGuardian.BOSS.marker());
         guardedEntrance(builder, 8);
         return builder.build();
     }
@@ -136,7 +136,7 @@ public class ProgressionRoomStructureProvider implements DataProvider {
         hangingLantern(builder, 7, 5, 4, "minecraft:lantern");
         hangingLantern(builder, 7, 5, 10, "minecraft:lantern");
         chest(builder, 7, 1, 13, "miniboss_room");
-        builder.dataMarker(7, 1, 7, DungeonGuardian.MINIBOSS.marker());
+        builder.dataMarker(7, 1, 7, EnumDungeonGuardian.MINIBOSS.marker());
         guardedEntrance(builder, 7);
         return builder.build();
     }

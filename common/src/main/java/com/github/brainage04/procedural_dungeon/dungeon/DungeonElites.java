@@ -71,7 +71,8 @@ public final class DungeonElites {
                         ProceduralDungeon.MOD_ID,
                         "hallway_loot/%s/tier_%d"
                                 .formatted(
-                                        theme, Math.clamp(tier, 1, DungeonTier.values().length)));
+                                        theme,
+                                        Math.clamp(tier, 1, EnumDungeonTier.values().length)));
         final ResourceKey<LootTable> table =
                 DungeonSwitches.eliteLoot(level, ResourceKey.create(Registries.LOOT_TABLE, id));
         final LootTable loot = level.getServer().reloadableRegistries().getLootTable(table);
@@ -91,7 +92,7 @@ public final class DungeonElites {
      * with no top.
      */
     public static int lootRolls(final int tier) {
-        return 1 + (Math.max(0, tier - DungeonTier.values().length) + 1) / 2;
+        return 1 + (Math.max(0, tier - EnumDungeonTier.values().length) + 1) / 2;
     }
 
     /** Forgets what every spawner has paid, when the server stops. */

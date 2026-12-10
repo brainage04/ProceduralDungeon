@@ -56,7 +56,7 @@ public final class DungeonSpawnerCaps {
         if (tier < 1) {
             return false;
         }
-        final int cap = DungeonTier.countValue(tier, t -> t.spawnerAreaMobCap);
+        final int cap = EnumDungeonTier.countValue(tier, t -> t.spawnerAreaMobCap);
         return cap > 0 && monstersWithin(level, pos, AREA_RADIUS) + Math.max(1, spawnCount) > cap;
     }
 

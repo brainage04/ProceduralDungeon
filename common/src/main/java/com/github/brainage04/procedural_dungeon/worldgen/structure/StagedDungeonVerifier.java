@@ -2,7 +2,7 @@ package com.github.brainage04.procedural_dungeon.worldgen.structure;
 
 import com.github.brainage04.procedural_dungeon.lock.DungeonLockManager;
 import com.github.brainage04.procedural_dungeon.lock.DungeonLockPlan;
-import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonGenerationManager.JobState;
+import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonGenerationManager.EnumJobState;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -40,7 +40,7 @@ public final class StagedDungeonVerifier {
 
     static Report verify(final ServerLevel level, final StagedDungeonJob job) {
         final int placedPieces =
-                job.state() == JobState.COMPLETE ? job.pieces.size() : job.cursor();
+                job.state() == EnumJobState.COMPLETE ? job.pieces.size() : job.cursor();
         int checkedParts = 0;
         int missingMarkers = 0;
         for (int index = 0; index < placedPieces; index++) {
@@ -125,7 +125,7 @@ public final class StagedDungeonVerifier {
      */
     public record Report(
             UUID job,
-            JobState state,
+            EnumJobState state,
             int placedPieces,
             int checkedParts,
             int missingMarkers,

@@ -2,13 +2,13 @@ package com.github.brainage04.procedural_dungeon.datagen.structure;
 
 import com.github.brainage04.procedural_dungeon.ProceduralDungeon;
 import com.github.brainage04.procedural_dungeon.datagen.core.ProceduralDungeonGenerator;
-import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
-import com.github.brainage04.procedural_dungeon.dungeon.DungeonTier;
+import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTheme;
+import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTier;
 import com.github.brainage04.procedural_dungeon.util.RegistryKeyUtils;
-import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonPieceKind;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonProgressionRooms;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonPuzzleRooms;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonSwarmRooms;
+import com.github.brainage04.procedural_dungeon.worldgen.structure.EnumDungeonPieceKind;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import java.util.ArrayList;
@@ -24,8 +24,8 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
 
 public class DungeonWorldgenProvider implements DataProvider {
-    private static final int PLACEMENT_SPACING = DungeonTier.TIER_1.spacing;
-    private static final int PLACEMENT_SEPARATION = DungeonTier.TIER_1.separation;
+    private static final int PLACEMENT_SPACING = EnumDungeonTier.TIER_1.spacing;
+    private static final int PLACEMENT_SEPARATION = EnumDungeonTier.TIER_1.separation;
 
     private final FabricPackOutput output;
     private final PackOutput.PathProvider templatePoolResolver;
@@ -50,13 +50,13 @@ public class DungeonWorldgenProvider implements DataProvider {
         final List<CompletableFuture<?>> futures = new ArrayList<>();
         final Map<Identifier, List<WeightedStructure>> structureSets = new LinkedHashMap<>();
 
-        for (DungeonTheme theme : DungeonTheme.values()) {
+        for (EnumDungeonTheme theme : EnumDungeonTheme.values()) {
             futures.add(
                     DataProvider.saveStable(
                             writer,
                             createBiomeTagJson(theme),
                             this.biomeTagResolver.json(biomeTagId(theme))));
-            for (DungeonTier tier : DungeonTier.values()) {
+            for (EnumDungeonTier tier : EnumDungeonTier.values()) {
                 final String key = RegistryKeyUtils.getKeyString(theme, tier);
                 final Identifier id = ProceduralDungeon.of(key);
 
@@ -91,7 +91,7 @@ public class DungeonWorldgenProvider implements DataProvider {
             final List<CompletableFuture<?>> futures,
             final String key,
             final Identifier variantId,
-            final DungeonTheme theme) {
+            final EnumDungeonTheme theme) {
         final int tier = getTier(variantId);
         if (!theme.dimension.equals(Level.NETHER)) {
             this.addTemplatePool(
@@ -299,10 +299,10 @@ public class DungeonWorldgenProvider implements DataProvider {
                     variantId,
                     0);
         }
-        for (DungeonPuzzleRooms.Puzzle puzzle : DungeonPuzzleRooms.Puzzle.values()) {
+        for (DungeonPuzzleRooms.EnumPuzzle puzzle : DungeonPuzzleRooms.EnumPuzzle.values()) {
             // The stealth room can summon the Warden, so only themes that opt in through their room
             // weights get it.
-            final int weight = puzzle == DungeonPuzzleRooms.Puzzle.STEALTH ? 0 : 1;
+            final int weight = puzzle == DungeonPuzzleRooms.EnumPuzzle.STEALTH ? 0 : 1;
             addRoomElement(
                     roomElements,
                     puzzle.roomName(),
@@ -367,7 +367,7 @@ public class DungeonWorldgenProvider implements DataProvider {
             final List<JsonObject> elements,
             final String room,
             final Identifier template,
-            final DungeonTheme theme,
+            final EnumDungeonTheme theme,
             final Identifier variantId,
             final int defaultWeight) {
         final int weight = theme.profile.roomWeight(room, defaultWeight);
@@ -385,7 +385,7 @@ public class DungeonWorldgenProvider implements DataProvider {
             final List<JsonObject> elements,
             final String room,
             final String structure,
-            final DungeonTheme theme,
+            final EnumDungeonTheme theme,
             final int tier,
             final Identifier variantId,
             final int defaultWeight) {
@@ -397,7 +397,7 @@ public class DungeonWorldgenProvider implements DataProvider {
             final String room,
             final String processorStructure,
             final String locationStructure,
-            final DungeonTheme theme,
+            final EnumDungeonTheme theme,
             final int tier,
             final Identifier variantId,
             final int defaultWeight) {
@@ -418,7 +418,7 @@ public class DungeonWorldgenProvider implements DataProvider {
     private static void addTrapElement(
             final List<JsonObject> elements,
             final String trap,
-            final DungeonTheme theme,
+            final EnumDungeonTheme theme,
             final int tier,
             final Identifier variantId) {
         final int weight = theme.profile.trapWeight(trap);
@@ -463,7 +463,7 @@ public class DungeonWorldgenProvider implements DataProvider {
 
     private static JsonObject templatePoolElement(
             final String structure,
-            final DungeonTheme theme,
+            final EnumDungeonTheme theme,
             final int tier,
             final Identifier variantId,
             final int weight,
@@ -475,7 +475,7 @@ public class DungeonWorldgenProvider implements DataProvider {
     private static JsonObject templatePoolElement(
             final String processorStructure,
             final String locationStructure,
-            final DungeonTheme theme,
+            final EnumDungeonTheme theme,
             final int tier,
             final Identifier variantId,
             final int weight,
@@ -525,19 +525,19 @@ public class DungeonWorldgenProvider implements DataProvider {
     }
 
     private static int startBranchLimit(final Identifier variantId) {
-        return DungeonPieceKind.BranchRole.START.limit(getTier(variantId));
+        return EnumDungeonPieceKind.EnumBranchRole.START.limit(getTier(variantId));
     }
 
     private static int primaryBranchLimit(final Identifier variantId) {
-        return DungeonPieceKind.BranchRole.PRIMARY.limit(getTier(variantId));
+        return EnumDungeonPieceKind.EnumBranchRole.PRIMARY.limit(getTier(variantId));
     }
 
     private static int secondaryBranchLimit(final Identifier variantId) {
-        return DungeonPieceKind.BranchRole.SECONDARY.limit(getTier(variantId));
+        return EnumDungeonPieceKind.EnumBranchRole.SECONDARY.limit(getTier(variantId));
     }
 
     private static JsonObject createStructureJson(
-            final String key, final DungeonTier tier, final DungeonTheme theme) {
+            final String key, final EnumDungeonTier tier, final EnumDungeonTheme theme) {
         final JsonObject structure = new JsonObject();
         structure.addProperty("type", ProceduralDungeon.of("staged_dungeon").toString());
         structure.addProperty("biomes", getBiomeTag(theme));
@@ -575,7 +575,7 @@ public class DungeonWorldgenProvider implements DataProvider {
         return structure;
     }
 
-    private static String getBiomeTag(final DungeonTheme theme) {
+    private static String getBiomeTag(final EnumDungeonTheme theme) {
         return "#" + biomeTagId(theme);
     }
 
@@ -583,12 +583,12 @@ public class DungeonWorldgenProvider implements DataProvider {
      * The biomes a theme's natural dungeons start in, as a tag of their own (like vanilla's {@code
      * has_structure} tags), so a data pack can move a theme without rewriting its structures.
      */
-    private static Identifier biomeTagId(final DungeonTheme theme) {
+    private static Identifier biomeTagId(final EnumDungeonTheme theme) {
         return ProceduralDungeon.of(
                 "has_structure/dungeon/%s".formatted(theme.getSerializedName()));
     }
 
-    private static JsonObject createBiomeTagJson(final DungeonTheme theme) {
+    private static JsonObject createBiomeTagJson(final EnumDungeonTheme theme) {
         final JsonArray values = new JsonArray();
         theme.biomes.forEach(values::add);
         final JsonObject tag = new JsonObject();
@@ -618,13 +618,13 @@ public class DungeonWorldgenProvider implements DataProvider {
         return structureSet;
     }
 
-    private static Identifier createStructureSetId(final DungeonTheme theme) {
+    private static Identifier createStructureSetId(final EnumDungeonTheme theme) {
         return ProceduralDungeon.of("dungeon/%s".formatted(theme.dimension.identifier().getPath()));
     }
 
-    private static int getTierWeight(final DungeonTier tier) {
+    private static int getTierWeight(final EnumDungeonTier tier) {
         final double relativeFrequency =
-                Math.pow((double) DungeonTier.TIER_1.spacing / tier.spacing, 2);
+                Math.pow((double) EnumDungeonTier.TIER_1.spacing / tier.spacing, 2);
         return Math.max(1, (int) Math.round(relativeFrequency * 144));
     }
 

@@ -4,7 +4,7 @@ import com.github.brainage04.procedural_dungeon.api.impl.DungeonEvents;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonElites;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonMobEffects;
 import com.github.brainage04.procedural_dungeon.enchantment.DungeonKillEffects;
-import com.github.brainage04.procedural_dungeon.guardian.DungeonGuardian;
+import com.github.brainage04.procedural_dungeon.guardian.EnumDungeonGuardian;
 import com.github.brainage04.procedural_dungeon.guardian.GuardianCombat;
 import com.github.brainage04.procedural_dungeon.lock.PuzzleWrongAnswers;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -105,7 +105,7 @@ public class LivingEntityMixin {
             DungeonKillEffects.onKill(level, victim, source);
             if (victim instanceof Mob mob) {
                 DungeonElites.onDeath(level, mob, source);
-                DungeonGuardian.of(mob)
+                EnumDungeonGuardian.of(mob)
                         .ifPresent(
                                 guardian -> {
                                     GuardianCombat.forget(mob);

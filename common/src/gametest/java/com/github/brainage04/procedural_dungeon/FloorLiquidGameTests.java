@@ -1,8 +1,8 @@
 package com.github.brainage04.procedural_dungeon;
 
-import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
-import com.github.brainage04.procedural_dungeon.dungeon.DungeonTier;
-import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonPieceKind;
+import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTheme;
+import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTier;
+import com.github.brainage04.procedural_dungeon.worldgen.structure.EnumDungeonPieceKind;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonLayout;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonPieceSpec;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.VariantSinglePoolElement;
@@ -72,9 +72,9 @@ public final class FloorLiquidGameTests {
 
         // Step 1: place the floors and let their chunks tick.
         final List<StagedDungeonLayout> floors = new ArrayList<>();
-        for (DungeonTheme theme : DungeonTheme.values()) {
+        for (EnumDungeonTheme theme : EnumDungeonTheme.values()) {
             if (!theme.flooded) {
-                floors.add(PlacedFloors.placeFloor(level, theme, DungeonTier.TIER_2));
+                floors.add(PlacedFloors.placeFloor(level, theme, EnumDungeonTier.TIER_2));
             }
         }
         for (StagedDungeonLayout floor : floors) {
@@ -94,9 +94,10 @@ public final class FloorLiquidGameTests {
                         final Set<BlockPos> stairsAir = new HashSet<>();
                         final Set<BlockPos> corridorAir = new HashSet<>();
                         for (StagedDungeonPieceSpec piece : floor.pieces()) {
-                            final DungeonPieceKind kind = DungeonPieceKind.of(piece.element());
-                            if (kind == DungeonPieceKind.TRAP
-                                    || kind == DungeonPieceKind.PUZZLE_ROOM) {
+                            final EnumDungeonPieceKind kind =
+                                    EnumDungeonPieceKind.of(piece.element());
+                            if (kind == EnumDungeonPieceKind.TRAP
+                                    || kind == EnumDungeonPieceKind.PUZZLE_ROOM) {
                                 keepTheirOwn.add(piece.boundingBox());
                             }
                             if (piece.element() instanceof VariantSinglePoolElement variant) {
@@ -113,8 +114,8 @@ public final class FloorLiquidGameTests {
                                     }
                                 }
                             }
-                            if (kind == DungeonPieceKind.CORRIDOR
-                                    || kind == DungeonPieceKind.STAIRS) {
+                            if (kind == EnumDungeonPieceKind.CORRIDOR
+                                    || kind == EnumDungeonPieceKind.STAIRS) {
                                 final BoundingBox box = piece.boundingBox();
                                 for (BlockPos cell :
                                         BlockPos.betweenClosed(
@@ -125,7 +126,9 @@ public final class FloorLiquidGameTests {
                                                 box.maxY(),
                                                 box.maxZ())) {
                                     if (level.getBlockState(cell).isAir()) {
-                                        (kind == DungeonPieceKind.STAIRS ? stairsAir : corridorAir)
+                                        (kind == EnumDungeonPieceKind.STAIRS
+                                                        ? stairsAir
+                                                        : corridorAir)
                                                 .add(cell.immutable());
                                     }
                                 }
@@ -205,7 +208,7 @@ public final class FloorLiquidGameTests {
      * lie outside its walls and keep the world's block by design.)
      */
     public static void passagesKeepOutTheWaterAroundThem(final GameTestHelper helper) {
-        templateCellsKeepOutTheWater(helper, DungeonPieceKind::placedWhole, "passage");
+        templateCellsKeepOutTheWater(helper, EnumDungeonPieceKind::placedWhole, "passage");
     }
 
     /**
@@ -226,18 +229,18 @@ public final class FloorLiquidGameTests {
 
     private static void templateCellsKeepOutTheWater(
             final GameTestHelper helper,
-            final Predicate<DungeonPieceKind> read,
+            final Predicate<EnumDungeonPieceKind> read,
             final String pieces) {
         final ServerLevel level = helper.getLevel();
         final List<String> faults = new ArrayList<>();
         int cells = 0;
-        for (DungeonTheme theme : DungeonTheme.values()) {
+        for (EnumDungeonTheme theme : EnumDungeonTheme.values()) {
             if (theme.flooded) {
                 continue;
             }
             // Step 1: place the floor into water.
             final StagedDungeonLayout floor =
-                    PlacedFloors.placeFloor(level, theme, DungeonTier.TIER_2, Blocks.WATER);
+                    PlacedFloors.placeFloor(level, theme, EnumDungeonTier.TIER_2, Blocks.WATER);
 
             // Step 2: the cells the templates fill with a liquid on purpose, and the cells the
             // templates of the pieces read define.
@@ -249,7 +252,7 @@ public final class FloorLiquidGameTests {
                 }
                 final StructurePlaceSettings settings =
                         new StructurePlaceSettings().setRotation(piece.rotation());
-                final boolean readPiece = read.test(DungeonPieceKind.of(piece.element()));
+                final boolean readPiece = read.test(EnumDungeonPieceKind.of(piece.element()));
                 for (StructureTemplate.StructureBlockInfo info :
                         level.getStructureTemplateManager()
                                 .getOrCreate(variant.templateLocation())

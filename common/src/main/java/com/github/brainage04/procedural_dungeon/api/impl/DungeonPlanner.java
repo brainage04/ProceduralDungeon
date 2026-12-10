@@ -1,11 +1,11 @@
 package com.github.brainage04.procedural_dungeon.api.impl;
 
 import com.github.brainage04.procedural_dungeon.ProceduralDungeon;
-import com.github.brainage04.procedural_dungeon.api.DungeonPlan;
 import com.github.brainage04.procedural_dungeon.api.DungeonRequest;
+import com.github.brainage04.procedural_dungeon.api.IDungeonPlan;
 import com.github.brainage04.procedural_dungeon.api.ProceduralDungeonApi;
-import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
-import com.github.brainage04.procedural_dungeon.dungeon.DungeonTier;
+import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTheme;
+import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTier;
 import com.github.brainage04.procedural_dungeon.util.RegistryKeyUtils;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonLayout;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonLayoutCompiler;
@@ -60,7 +60,7 @@ public final class DungeonPlanner {
      * @throws IllegalArgumentException for an unknown theme or an out-of-range tier, depth or room
      *     target
      */
-    public static CompletableFuture<Optional<DungeonPlan>> plan(
+    public static CompletableFuture<Optional<IDungeonPlan>> plan(
             final MinecraftServer server, final DungeonRequest request) {
         return onServer(
                 server,
@@ -72,7 +72,7 @@ public final class DungeonPlanner {
      * GameTests and benchmarks that build a plan and must not race a worker against a tick
      * deadline; it stalls the tick for the whole compile.
      */
-    public static Optional<DungeonPlan> planNow(
+    public static Optional<IDungeonPlan> planNow(
             final MinecraftServer server, final DungeonRequest request) {
         return prepare(server, request).get();
     }
@@ -80,20 +80,20 @@ public final class DungeonPlanner {
     /**
      * Checks the request and resolves its pool on the server thread; the result compiles anywhere.
      */
-    private static Supplier<Optional<DungeonPlan>> prepare(
+    private static Supplier<Optional<IDungeonPlan>> prepare(
             final MinecraftServer server, final DungeonRequest request) {
         if (!server.isSameThread()) {
             throw new IllegalStateException(
                     "ProceduralDungeonApi.plan must run on the server thread");
         }
-        final DungeonTheme theme =
-                DungeonTheme.find(request.theme())
+        final EnumDungeonTheme theme =
+                EnumDungeonTheme.find(request.theme())
                         .orElseThrow(
                                 () ->
                                         new IllegalArgumentException(
                                                 "Unknown dungeon theme: " + request.theme()));
-        final DungeonTier tier =
-                DungeonTier.values()[ProceduralDungeonApi.builtTier(request.tier()) - 1];
+        final EnumDungeonTier tier =
+                EnumDungeonTier.values()[ProceduralDungeonApi.builtTier(request.tier()) - 1];
         if (request.depth() < ProceduralDungeonApi.MIN_DEPTH
                 || request.depth() > ProceduralDungeonApi.MAX_DEPTH) {
             throw new IllegalArgumentException(

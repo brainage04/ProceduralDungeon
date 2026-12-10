@@ -6,15 +6,15 @@ import com.github.brainage04.procedural_dungeon.dungeon.DungeonElites;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonMobEffects;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonMobTiers;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonSpawners;
-import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
-import com.github.brainage04.procedural_dungeon.dungeon.DungeonTier;
+import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTheme;
+import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTier;
 import com.github.brainage04.procedural_dungeon.enchantment.DungeonEnchantments;
-import com.github.brainage04.procedural_dungeon.guardian.DungeonGuardian;
+import com.github.brainage04.procedural_dungeon.guardian.EnumDungeonGuardian;
 import com.github.brainage04.procedural_dungeon.guardian.GuardianBossBar;
-import com.github.brainage04.procedural_dungeon.lock.DungeonKeyType;
 import com.github.brainage04.procedural_dungeon.lock.DungeonLockManager;
 import com.github.brainage04.procedural_dungeon.lock.DungeonLockPlan;
 import com.github.brainage04.procedural_dungeon.lock.DungeonLockSaveData;
+import com.github.brainage04.procedural_dungeon.lock.EnumDungeonKeyType;
 import com.github.brainage04.procedural_dungeon.lock.PuzzleSolveFanfare;
 import com.github.brainage04.procedural_dungeon.reward.RelicEssence;
 import com.github.brainage04.procedural_dungeon.test.DungeonVariantSmokeTester;
@@ -165,12 +165,12 @@ import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.scores.Scoreboard;
 
 public final class DungeonGameTestSuite {
-    private static final List<DungeonTheme> LAYOUT_THEMES =
+    private static final List<EnumDungeonTheme> LAYOUT_THEMES =
             List.of(
-                    DungeonTheme.COBBLESTONE,
-                    DungeonTheme.SCULK,
-                    DungeonTheme.NETHER_WASTES,
-                    DungeonTheme.END_CITY);
+                    EnumDungeonTheme.COBBLESTONE,
+                    EnumDungeonTheme.SCULK,
+                    EnumDungeonTheme.NETHER_WASTES,
+                    EnumDungeonTheme.END_CITY);
     private static final List<BlockPos> LAYOUT_ORIGINS =
             List.of(
                     new BlockPos(0, 64, 0),
@@ -380,7 +380,8 @@ public final class DungeonGameTestSuite {
     public static void variantCatalogIsStableAndComplete(final GameTestHelper helper) {
         final List<String> variants = DungeonVariantSmokeTester.getVariantKeys();
         helper.assertTrue(
-                variants.size() == DungeonTheme.values().length * DungeonTier.values().length,
+                variants.size()
+                        == EnumDungeonTheme.values().length * EnumDungeonTier.values().length,
                 "Every theme/tier pair must have one deterministic variant key");
         helper.assertTrue(
                 variants.stream().distinct().count() == variants.size(),
@@ -393,15 +394,16 @@ public final class DungeonGameTestSuite {
     }
 
     public static void seededLootSelectionIsRepeatableAndTierBounded(final GameTestHelper helper) {
-        final List<DungeonTier> first = lootSequence(0xD06E0L);
-        final List<DungeonTier> second = lootSequence(0xD06E0L);
+        final List<EnumDungeonTier> first = lootSequence(0xD06E0L);
+        final List<EnumDungeonTier> second = lootSequence(0xD06E0L);
         helper.assertTrue(first.equals(second), "A fixed seed must select the same loot tiers");
         helper.assertTrue(
                 first.stream()
                         .allMatch(
                                 tier ->
                                         tier.ordinal() >= 0
-                                                && tier.ordinal() < DungeonTier.values().length),
+                                                && tier.ordinal()
+                                                        < EnumDungeonTier.values().length),
                 "Loot selection must always return a defined dungeon tier");
         helper.succeed();
     }
@@ -413,8 +415,8 @@ public final class DungeonGameTestSuite {
      */
     public static void everyLayoutHasABossRoomAndABossKeyVault(final GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
-        for (DungeonTheme theme : LAYOUT_THEMES) {
-            for (DungeonTier tier : DungeonTier.values()) {
+        for (EnumDungeonTheme theme : LAYOUT_THEMES) {
+            for (EnumDungeonTier tier : EnumDungeonTier.values()) {
                 for (BlockPos origin : LAYOUT_ORIGINS) {
                     final String label =
                             "%s tier %d at %s"
@@ -444,7 +446,8 @@ public final class DungeonGameTestSuite {
                                                     door.lock()
                                                             .equals(
                                                                     Optional.of(
-                                                                            DungeonKeyType.BOSS)))
+                                                                            EnumDungeonKeyType
+                                                                                    .BOSS)))
                                     .toList();
                     helper.assertTrue(
                             bossDoors.size() == 1
@@ -472,7 +475,7 @@ public final class DungeonGameTestSuite {
                                                             .contains("/miniboss_key_source/"))
                                     .count();
                     helper.assertTrue(
-                            minibossKeys == plan.lockedDoorCount(DungeonKeyType.MINIBOSS),
+                            minibossKeys == plan.lockedDoorCount(EnumDungeonKeyType.MINIBOSS),
                             "Every locked miniboss door needs one key chest: " + label);
                     helper.assertTrue(
                             plan.doors().size() - bossDoors.size()
@@ -507,7 +510,7 @@ public final class DungeonGameTestSuite {
                         List.of(),
                         List.of(
                                 new DungeonLockPlan.Door(
-                                        lower.asLong(), Optional.of(DungeonKeyType.BOSS))),
+                                        lower.asLong(), Optional.of(EnumDungeonKeyType.BOSS))),
                         List.of()),
                 new BoundingBox(lower));
 
@@ -520,32 +523,32 @@ public final class DungeonGameTestSuite {
                         && !DungeonLockManager.canBreak(player, level, upper),
                 "Both halves of a locked door must be unbreakable");
 
-        player.getInventory().add(DungeonKeyType.RUSTED.createStack());
-        player.getInventory().add(DungeonKeyType.MINIBOSS.createStack());
-        final ItemStack forgedBossKey = new ItemStack(DungeonKeyType.BOSS.item());
+        player.getInventory().add(EnumDungeonKeyType.RUSTED.createStack());
+        player.getInventory().add(EnumDungeonKeyType.MINIBOSS.createStack());
+        final ItemStack forgedBossKey = new ItemStack(EnumDungeonKeyType.BOSS.item());
         forgedBossKey.set(
-                DataComponents.ITEM_NAME, Component.literal(DungeonKeyType.BOSS.displayName()));
+                DataComponents.ITEM_NAME, Component.literal(EnumDungeonKeyType.BOSS.displayName()));
         player.getInventory().add(forgedBossKey);
         helper.assertTrue(
                 DungeonLockManager.useBlock(player, level, lower) == InteractionResult.FAIL,
                 "A boss door must refuse rusted and miniboss keys, and a plain key merely named like a boss key");
         helper.assertTrue(
-                player.getInventory().countItem(DungeonKeyType.BOSS.item()) == 1,
+                player.getInventory().countItem(EnumDungeonKeyType.BOSS.item()) == 1,
                 "The forged key must not be consumed");
         helper.assertTrue(
-                keyCount(player, DungeonKeyType.RUSTED) == 1
-                        && keyCount(player, DungeonKeyType.MINIBOSS) == 1,
+                keyCount(player, EnumDungeonKeyType.RUSTED) == 1
+                        && keyCount(player, EnumDungeonKeyType.MINIBOSS) == 1,
                 "A refused key must not be consumed");
         helper.assertTrue(
                 !level.getBlockState(lower).getValue(DoorBlock.OPEN),
                 "A refused door must stay shut");
 
-        player.getInventory().add(DungeonKeyType.BOSS.createStack());
+        player.getInventory().add(EnumDungeonKeyType.BOSS.createStack());
         helper.assertTrue(
                 DungeonLockManager.useBlock(player, level, upper) == InteractionResult.SUCCESS,
                 "The boss key must unlock the boss door");
         helper.assertTrue(
-                keyCount(player, DungeonKeyType.BOSS) == 0, "Unlocking consumes the boss key");
+                keyCount(player, EnumDungeonKeyType.BOSS) == 0, "Unlocking consumes the boss key");
         helper.assertTrue(
                 level.getBlockState(lower).getValue(DoorBlock.OPEN)
                         && level.getBlockState(upper).getValue(DoorBlock.OPEN),
@@ -580,7 +583,7 @@ public final class DungeonGameTestSuite {
                 new DungeonLockPlan(List.of(left.asLong()), List.of(), List.of(), List.of()),
                 new BoundingBox(left));
         final Player player = helper.makeMockPlayer(GameType.SURVIVAL);
-        final ItemStack keys = DungeonKeyType.RUSTED.createStack();
+        final ItemStack keys = EnumDungeonKeyType.RUSTED.createStack();
         keys.setCount(2);
         player.getInventory().setItem(0, keys);
         helper.assertTrue(
@@ -595,7 +598,7 @@ public final class DungeonGameTestSuite {
                 DungeonLockManager.useBlock(player, level, right) == InteractionResult.PASS,
                 "Opening either half with its key must allow the vanilla chest interaction");
         helper.assertTrue(
-                keyCount(player, DungeonKeyType.RUSTED) == 1,
+                keyCount(player, EnumDungeonKeyType.RUSTED) == 1,
                 "One double chest must consume exactly one key");
         helper.assertTrue(
                 DungeonLockManager.canBreak(player, level, left)
@@ -607,7 +610,7 @@ public final class DungeonGameTestSuite {
                 "Unlocked double chests must no longer resist explosions");
         DungeonLockManager.useBlock(player, level, left);
         helper.assertTrue(
-                keyCount(player, DungeonKeyType.RUSTED) == 1,
+                keyCount(player, EnumDungeonKeyType.RUSTED) == 1,
                 "Reopening an unlocked chest must not consume another key");
         helper.succeed();
     }
@@ -620,8 +623,8 @@ public final class DungeonGameTestSuite {
         final long puzzleChest = new BlockPos(-13, 14, -15).asLong();
         final DungeonLockSaveData original = new DungeonLockSaveData();
         original.addLockedChest(chest);
-        original.addLockedDoor(bossDoor, DungeonKeyType.BOSS);
-        original.addLockedDoor(minibossDoor, DungeonKeyType.MINIBOSS);
+        original.addLockedDoor(bossDoor, EnumDungeonKeyType.BOSS);
+        original.addLockedDoor(minibossDoor, EnumDungeonKeyType.MINIBOSS);
         original.addKeySourceChest(keyChest);
         original.addPuzzleChest(puzzleChest);
         final var codec = DungeonLockSaveData.CODEC;
@@ -631,10 +634,10 @@ public final class DungeonGameTestSuite {
                                 codec.encodeStart(JsonOps.INSTANCE, original).getOrThrow())
                         .getOrThrow();
         helper.assertTrue(
-                restored.requiredKey(chest).orElseThrow() == DungeonKeyType.RUSTED
-                        && restored.requiredKey(bossDoor).orElseThrow() == DungeonKeyType.BOSS
+                restored.requiredKey(chest).orElseThrow() == EnumDungeonKeyType.RUSTED
+                        && restored.requiredKey(bossDoor).orElseThrow() == EnumDungeonKeyType.BOSS
                         && restored.requiredKey(minibossDoor).orElseThrow()
-                                == DungeonKeyType.MINIBOSS,
+                                == EnumDungeonKeyType.MINIBOSS,
                 "Saving and loading must retain each lock's required key");
         helper.assertTrue(
                 restored.isPuzzleLocked(puzzleChest)
@@ -657,7 +660,7 @@ public final class DungeonGameTestSuite {
                         && !savedAgain.isPuzzleLocked(puzzleChest),
                 "A second save must not resurrect unlocked blocks");
         helper.assertTrue(
-                savedAgain.requiredKey(minibossDoor).orElseThrow() == DungeonKeyType.MINIBOSS
+                savedAgain.requiredKey(minibossDoor).orElseThrow() == EnumDungeonKeyType.MINIBOSS
                         && savedAgain.isExplosionProtected(keyChest),
                 "Unlocking unrelated blocks must not clear other locks or key-source protection");
         helper.succeed();
@@ -722,7 +725,11 @@ public final class DungeonGameTestSuite {
         final BlockPos origin = helper.absolutePos(new BlockPos(8192, 32, -8192));
         final StagedDungeonLayout expected =
                 GenerateDungeonCommand.compileLayout(
-                                level, DungeonTheme.COBBLESTONE, DungeonTier.TIER_1, 1, origin)
+                                level,
+                                EnumDungeonTheme.COBBLESTONE,
+                                EnumDungeonTier.TIER_1,
+                                1,
+                                origin)
                         .orElseThrow();
         // GameTest servers advance ticks without waiting for real time. Keep disk/worldgen I/O out
         // of this
@@ -806,7 +813,7 @@ public final class DungeonGameTestSuite {
                         List.of(),
                         List.of(
                                 new DungeonLockPlan.Door(
-                                        lower.asLong(), Optional.of(DungeonKeyType.BOSS))),
+                                        lower.asLong(), Optional.of(EnumDungeonKeyType.BOSS))),
                         List.of()),
                 new BoundingBox(lower));
         for (BlockPos poweredHalf : List.of(lower, upper)) {
@@ -821,7 +828,7 @@ public final class DungeonGameTestSuite {
             level.removeBlock(power, false);
         }
         final Player player = helper.makeMockPlayer(GameType.SURVIVAL);
-        player.getInventory().add(DungeonKeyType.BOSS.createStack());
+        player.getInventory().add(EnumDungeonKeyType.BOSS.createStack());
         helper.assertTrue(
                 DungeonLockManager.useBlock(player, level, upper) == InteractionResult.SUCCESS,
                 "The matching key must still open a door after blocked redstone updates");
@@ -842,11 +849,11 @@ public final class DungeonGameTestSuite {
 
     public static void placedBossRoomIsGuardedLockedAndStocked(final GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
-        final DungeonTier tier = DungeonTier.TIER_3;
+        final EnumDungeonTier tier = EnumDungeonTier.TIER_3;
         final BlockPos origin = helper.absolutePos(BlockPos.ZERO).offset(2048, 0, 2048);
         final StagedDungeonLayout layout =
                 GenerateDungeonCommand.compileLayout(
-                                level, DungeonTheme.COBBLESTONE, tier, tier.size, origin)
+                                level, EnumDungeonTheme.COBBLESTONE, tier, tier.size, origin)
                         .orElseThrow(() -> new AssertionError("Layout must compile"));
         final StagedDungeonPieceSpec bossRoom =
                 pieces(layout, DungeonProgressionRooms.BOSS_ROOM).getFirst();
@@ -860,13 +867,13 @@ public final class DungeonGameTestSuite {
                 level.getEntitiesOfClass(
                         Mob.class,
                         AABB.of(bossBox),
-                        mob -> mob.entityTags().contains(DungeonGuardian.TAG));
+                        mob -> mob.entityTags().contains(EnumDungeonGuardian.TAG));
         helper.assertTrue(
                 guardians.size() == 1,
                 "The boss room must spawn one guardian, found " + guardians.size());
         final Mob boss = guardians.getFirst();
         helper.assertTrue(
-                boss.getMaxHealth() == (float) DungeonGuardian.BOSS.maxHealth(tier.tier)
+                boss.getMaxHealth() == (float) EnumDungeonGuardian.BOSS.maxHealth(tier.tier)
                         && boss.isPersistenceRequired(),
                 "The boss must have tier-scaled health and never despawn");
 
@@ -876,7 +883,9 @@ public final class DungeonGameTestSuite {
                                 .filter(
                                         planned ->
                                                 planned.lock()
-                                                        .equals(Optional.of(DungeonKeyType.BOSS)))
+                                                        .equals(
+                                                                Optional.of(
+                                                                        EnumDungeonKeyType.BOSS)))
                                 .findFirst()
                                 .orElseThrow()
                                 .pos());
@@ -923,7 +932,7 @@ public final class DungeonGameTestSuite {
         int otherLoot = 0;
         for (int slot = 0; slot < vaultEntity.getContainerSize(); slot++) {
             final ItemStack stack = vaultEntity.getItem(slot);
-            if (DungeonKeyType.BOSS.matches(stack)) {
+            if (EnumDungeonKeyType.BOSS.matches(stack)) {
                 vaultKeys.add(stack);
             } else if (!stack.isEmpty()) {
                 otherLoot++;
@@ -935,7 +944,7 @@ public final class DungeonGameTestSuite {
                         && otherLoot > 0,
                 "The vault chest must be rolled from its tiered loot");
         helper.assertTrue(
-                vaultKeys.size() == 1 && DungeonKeyType.keyId(vaultKeys.getFirst()).isPresent(),
+                vaultKeys.size() == 1 && EnumDungeonKeyType.keyId(vaultKeys.getFirst()).isPresent(),
                 "The vault must hold exactly one Boss Key bound to the door, found "
                         + vaultKeys.size());
 
@@ -955,11 +964,11 @@ public final class DungeonGameTestSuite {
         // A GameTest server's simulation distance is 0, which ticks only the chunks a player stands
         // in; a real server ticks 10, so the whole room and its guardian keep running.
         level.getChunkSource().setSimulationDistance(10);
-        final DungeonTier tier = DungeonTier.TIER_1;
+        final EnumDungeonTier tier = EnumDungeonTier.TIER_1;
         final BlockPos origin = helper.absolutePos(BlockPos.ZERO).offset(3072, 0, 3072);
         final StagedDungeonLayout layout =
                 GenerateDungeonCommand.compileLayout(
-                                level, DungeonTheme.COBBLESTONE, tier, tier.size, origin)
+                                level, EnumDungeonTheme.COBBLESTONE, tier, tier.size, origin)
                         .orElseThrow(() -> new AssertionError("Layout must compile"));
         final StagedDungeonPieceSpec bossRoom =
                 pieces(layout, DungeonProgressionRooms.BOSS_ROOM).getFirst();
@@ -1030,11 +1039,11 @@ public final class DungeonGameTestSuite {
     public static void bossShockwaveAnswersHitsFromOutOfReach(final GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         level.getChunkSource().setSimulationDistance(10);
-        final DungeonTier tier = DungeonTier.TIER_2;
+        final EnumDungeonTier tier = EnumDungeonTier.TIER_2;
         final BlockPos origin = helper.absolutePos(BlockPos.ZERO).offset(5120, 0, 5120);
         final StagedDungeonLayout layout =
                 GenerateDungeonCommand.compileLayout(
-                                level, DungeonTheme.COBBLESTONE, tier, tier.size, origin)
+                                level, EnumDungeonTheme.COBBLESTONE, tier, tier.size, origin)
                         .orElseThrow(() -> new AssertionError("Layout must compile"));
         final StagedDungeonPieceSpec bossRoom =
                 pieces(layout, DungeonProgressionRooms.BOSS_ROOM).getFirst();
@@ -1051,11 +1060,11 @@ public final class DungeonGameTestSuite {
     public static void enragedGuardianGainsSpeedAndDamage(final GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         level.getChunkSource().setSimulationDistance(10);
-        final DungeonTier tier = DungeonTier.TIER_3;
+        final EnumDungeonTier tier = EnumDungeonTier.TIER_3;
         final BlockPos origin = helper.absolutePos(BlockPos.ZERO).offset(7168, 0, 7168);
         final StagedDungeonLayout layout =
                 GenerateDungeonCommand.compileLayout(
-                                level, DungeonTheme.COBBLESTONE, tier, tier.size, origin)
+                                level, EnumDungeonTheme.COBBLESTONE, tier, tier.size, origin)
                         .orElseThrow(() -> new AssertionError("Layout must compile"));
         final StagedDungeonPieceSpec bossRoom =
                 pieces(layout, DungeonProgressionRooms.BOSS_ROOM).getFirst();
@@ -1071,7 +1080,7 @@ public final class DungeonGameTestSuite {
                 level.getEntitiesOfClass(
                         Mob.class,
                         AABB.of(room),
-                        mob -> mob.entityTags().contains(DungeonGuardian.TAG));
+                        mob -> mob.entityTags().contains(EnumDungeonGuardian.TAG));
         if (guardians.isEmpty()) {
             helper.assertTrue(ticksLeft > 0, "The boss room must spawn its guardian");
             helper.runAfterDelay(1, () -> enrageFight(helper, room, ticksLeft - 1));
@@ -1108,9 +1117,9 @@ public final class DungeonGameTestSuite {
      * no other theme gains a shulker.
      */
     public static void everyThemeSpawnsAWidePoolOfMobs(final GameTestHelper helper) {
-        for (DungeonTheme theme : DungeonTheme.values()) {
-            final List<DungeonTheme.WeightedEntitySpec> pool = theme.profile.spawnerMobs();
-            final int minimumKinds = theme == DungeonTheme.END_CITY ? 4 : 5;
+        for (EnumDungeonTheme theme : EnumDungeonTheme.values()) {
+            final List<EnumDungeonTheme.WeightedEntitySpec> pool = theme.profile.spawnerMobs();
+            final int minimumKinds = theme == EnumDungeonTheme.END_CITY ? 4 : 5;
             helper.assertTrue(
                     pool.size() >= minimumKinds,
                     "%s must spawn at least %d kinds of mob, found %s"
@@ -1118,9 +1127,9 @@ public final class DungeonGameTestSuite {
                                     theme.getSerializedName(),
                                     minimumKinds,
                                     describeSpawnerPool(pool)));
-            final List<DungeonTheme.WeightedEntitySpec> shulkers =
+            final List<EnumDungeonTheme.WeightedEntitySpec> shulkers =
                     pool.stream().filter(mob -> mob.entity().equals("minecraft:shulker")).toList();
-            if (theme == DungeonTheme.END_CITY) {
+            if (theme == EnumDungeonTheme.END_CITY) {
                 helper.assertTrue(
                         shulkers.size() == 1 && shulkers.getFirst().weight() == 3,
                         "End City keeps its one shulker entry at weight 3, found "
@@ -1133,21 +1142,21 @@ public final class DungeonGameTestSuite {
             }
             // The tiers add a veteran and a heavyweight: neither may be a shulker, so the count
             // stays what the theme's own pool says at every floor.
-            for (DungeonTier tier : DungeonTier.values()) {
-                final List<DungeonTheme.WeightedEntitySpec> tiered =
+            for (EnumDungeonTier tier : EnumDungeonTier.values()) {
+                final List<EnumDungeonTheme.WeightedEntitySpec> tiered =
                         DungeonMobTiers.pool(theme, tier.tier);
                 final int shulkerWeight =
                         tiered.stream()
                                 .filter(mob -> mob.entity().equals("minecraft:shulker"))
-                                .mapToInt(DungeonTheme.WeightedEntitySpec::weight)
+                                .mapToInt(EnumDungeonTheme.WeightedEntitySpec::weight)
                                 .sum();
                 helper.assertTrue(
-                        shulkerWeight == (theme == DungeonTheme.END_CITY ? 3 : 0),
+                        shulkerWeight == (theme == EnumDungeonTheme.END_CITY ? 3 : 0),
                         "%s at tier %d must have a shulker weight of %d, found %s"
                                 .formatted(
                                         theme.getSerializedName(),
                                         tier.tier,
-                                        theme == DungeonTheme.END_CITY ? 3 : 0,
+                                        theme == EnumDungeonTheme.END_CITY ? 3 : 0,
                                         describeSpawnerPool(tiered)));
             }
         }
@@ -1155,7 +1164,8 @@ public final class DungeonGameTestSuite {
     }
 
     /** A spawner pool as {@code [minecraft:zombiex4, ...]}, for a failure message. */
-    private static String describeSpawnerPool(final List<DungeonTheme.WeightedEntitySpec> pool) {
+    private static String describeSpawnerPool(
+            final List<EnumDungeonTheme.WeightedEntitySpec> pool) {
         return pool.stream().map(mob -> mob.entity() + "x" + mob.weight()).toList().toString();
     }
 
@@ -1167,9 +1177,9 @@ public final class DungeonGameTestSuite {
      */
     public static void dungeonSpawnersScaleTheirPoolWithTheTier(final GameTestHelper helper) {
         final RandomSource random = RandomSource.create(4242L);
-        for (DungeonTheme theme : DungeonTheme.values()) {
+        for (EnumDungeonTheme theme : EnumDungeonTheme.values()) {
             final Map<String, Integer> base = new LinkedHashMap<>();
-            for (DungeonTheme.WeightedEntitySpec mob : theme.profile.spawnerMobs()) {
+            for (EnumDungeonTheme.WeightedEntitySpec mob : theme.profile.spawnerMobs()) {
                 base.merge(mob.entity(), mob.weight(), Integer::sum);
             }
             final String veteran = "minecraft:" + DungeonMobTiers.veteran(theme);
@@ -1180,7 +1190,7 @@ public final class DungeonGameTestSuite {
                 final String where = "%s tier %d".formatted(theme.getSerializedName(), tier);
                 if (tier < DungeonMobTiers.VETERAN_TIER) {
                     final Map<String, Integer> due = new LinkedHashMap<>(base);
-                    for (DungeonTheme.TieredEntitySpec mob : theme.profile.tierMobs()) {
+                    for (EnumDungeonTheme.TieredEntitySpec mob : theme.profile.tierMobs()) {
                         if (tier >= mob.minTier()) {
                             due.merge(mob.entity(), mob.weight(), Integer::sum);
                         }
@@ -1283,10 +1293,10 @@ public final class DungeonGameTestSuite {
     public static void themesAddTheirNewMobTypesFromTheirTier(final GameTestHelper helper) {
         final RandomSource random = RandomSource.create(1036L);
         for (NewMobType row : NEW_MOB_TYPES) {
-            final DungeonTheme theme = DungeonTheme.find(row.theme()).orElseThrow();
-            for (DungeonTier tier : DungeonTier.values()) {
+            final EnumDungeonTheme theme = EnumDungeonTheme.find(row.theme()).orElseThrow();
+            for (EnumDungeonTier tier : EnumDungeonTier.values()) {
                 final String where = "%s tier %d".formatted(row.theme(), tier.tier);
-                final List<DungeonTheme.WeightedEntitySpec> pool =
+                final List<EnumDungeonTheme.WeightedEntitySpec> pool =
                         DungeonMobTiers.pool(theme, tier.tier);
                 final int pooled = poolWeight(pool, row.mob());
                 final int rolled =
@@ -1335,7 +1345,8 @@ public final class DungeonGameTestSuite {
                 spawner,
                 () -> {
                     for (NewMobType row : NEW_MOB_TYPES) {
-                        final DungeonTheme theme = DungeonTheme.find(row.theme()).orElseThrow();
+                        final EnumDungeonTheme theme =
+                                EnumDungeonTheme.find(row.theme()).orElseThrow();
                         helper.assertTrue(
                                 poolWeight(DungeonMobTiers.pool(theme, row.tier()), row.mob()) > 0,
                                 "%s tier %d must roll %s"
@@ -1360,10 +1371,10 @@ public final class DungeonGameTestSuite {
 
     /** The summed weight of {@code mob} in {@code pool}. */
     private static int poolWeight(
-            final List<DungeonTheme.WeightedEntitySpec> pool, final String mob) {
+            final List<EnumDungeonTheme.WeightedEntitySpec> pool, final String mob) {
         return pool.stream()
                 .filter(spec -> spec.entity().equals(mob))
-                .mapToInt(DungeonTheme.WeightedEntitySpec::weight)
+                .mapToInt(EnumDungeonTheme.WeightedEntitySpec::weight)
                 .sum();
     }
 
@@ -1405,8 +1416,8 @@ public final class DungeonGameTestSuite {
             final GameTestHelper helper) {
         final RandomSource random = RandomSource.create(1036L);
         for (SpecialMobType row : SPECIAL_MOB_TYPES) {
-            final DungeonTheme theme = DungeonTheme.find(row.theme()).orElseThrow();
-            for (DungeonTier tier : DungeonTier.values()) {
+            final EnumDungeonTheme theme = EnumDungeonTheme.find(row.theme()).orElseThrow();
+            for (EnumDungeonTier tier : EnumDungeonTier.values()) {
                 final CompoundTag tag = DungeonSpawners.spawnerTag(theme, tier.tier, 1, random);
                 final CompoundTag entry = specialEntry(tag, row);
                 final String where = "%s tier %d %s".formatted(row.theme(), tier.tier, row);
@@ -1512,7 +1523,7 @@ public final class DungeonGameTestSuite {
                 leftover.discard();
             }
         }
-        final DungeonTheme theme = DungeonTheme.find(row.theme()).orElseThrow();
+        final EnumDungeonTheme theme = EnumDungeonTheme.find(row.theme()).orElseThrow();
         final CompoundTag tag =
                 DungeonSpawners.spawnerTag(theme, row.tier(), 1, RandomSource.create(1036L));
         final CompoundTag entry = specialEntry(tag, row);
@@ -1724,7 +1735,7 @@ public final class DungeonGameTestSuite {
             final ServerLevel level,
             final BlockPos spawner,
             final ServerPlayer player) {
-        final DungeonTheme theme = DungeonTheme.find("cobblestone").orElseThrow();
+        final EnumDungeonTheme theme = EnumDungeonTheme.find("cobblestone").orElseThrow();
         double plainHealth = 0.0;
         double plainArmour = 0.0;
         boolean plainSeen = false;
@@ -1953,7 +1964,7 @@ public final class DungeonGameTestSuite {
             final ServerLevel level,
             final BlockPos spawner,
             final ServerPlayer player,
-            final DungeonTheme theme) {
+            final EnumDungeonTheme theme) {
         final Mob elite = spawnElite(level, spawner, theme, true);
         for (ItemEntity leftover :
                 level.getEntitiesOfClass(ItemEntity.class, spawnerArea(spawner))) {
@@ -2010,7 +2021,7 @@ public final class DungeonGameTestSuite {
             final GameTestHelper helper,
             final ServerLevel level,
             final BlockPos spawner,
-            final DungeonTheme theme) {
+            final EnumDungeonTheme theme) {
         Mob leader = null;
         for (int index = 0; index < 400 && leader == null; index++) {
             final Mob plain = spawnFromSpawner(level, spawner, "minecraft:zombie", 3, theme);
@@ -2068,7 +2079,7 @@ public final class DungeonGameTestSuite {
     private static Mob spawnElite(
             final ServerLevel level,
             final BlockPos spawner,
-            final DungeonTheme theme,
+            final EnumDungeonTheme theme,
             final boolean elite) {
         for (int attempt = 0; attempt < 400; attempt++) {
             final Mob zombie = spawnFromSpawner(level, spawner, "minecraft:zombie", 3, theme);
@@ -2089,7 +2100,7 @@ public final class DungeonGameTestSuite {
             final ServerLevel level,
             final BlockPos spawner,
             final ServerPlayer player,
-            final DungeonTheme theme,
+            final EnumDungeonTheme theme,
             final boolean elite) {
         final Mob zombie = spawnElite(level, spawner, theme, elite);
         for (ExperienceOrb orb :
@@ -2121,14 +2132,15 @@ public final class DungeonGameTestSuite {
                 level.getEntitiesOfClass(
                         Mob.class,
                         AABB.of(room),
-                        mob -> mob.entityTags().contains(DungeonGuardian.TAG));
+                        mob -> mob.entityTags().contains(EnumDungeonGuardian.TAG));
         if (guardians.isEmpty()) {
             helper.assertTrue(ticksLeft > 0, "The boss room must spawn its guardian");
             helper.runAfterDelay(1, () -> startFight(helper, room, ticksLeft - 1, kiting));
             return;
         }
         final Mob guardian = guardians.getFirst();
-        final BlockPos corner = cornerOfRoom(level, DungeonGuardian.home(guardian).orElseThrow());
+        final BlockPos corner =
+                cornerOfRoom(level, EnumDungeonGuardian.home(guardian).orElseThrow());
         guardian.teleportTo(corner.getX() + 0.5, corner.getY(), corner.getZ() + 0.5);
         guardian.setDeltaMovement(Vec3.ZERO);
         final ServerPlayer player = GameTestPlayers.mockSurvivalPlayerInLevel(helper);
@@ -2414,7 +2426,7 @@ public final class DungeonGameTestSuite {
     public static void guardiansIgnoreTheirKindsKnockback(final GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final BlockPos base = helper.absolutePos(BlockPos.ZERO).offset(4096, 0, 4096);
-        for (DungeonGuardian kind : DungeonGuardian.values()) {
+        for (EnumDungeonGuardian kind : EnumDungeonGuardian.values()) {
             final Mob guardian =
                     kind.spawn(level, base, Rotation.NONE, 1)
                             .orElseThrow(() -> new AssertionError("A " + kind + " must spawn"));
@@ -2430,8 +2442,8 @@ public final class DungeonGameTestSuite {
             guardian.discard();
         }
         helper.assertTrue(
-                DungeonGuardian.BOSS.knockbackResistance() == 1.0
-                        && DungeonGuardian.MINIBOSS.knockbackResistance() == 0.8,
+                EnumDungeonGuardian.BOSS.knockbackResistance() == 1.0
+                        && EnumDungeonGuardian.MINIBOSS.knockbackResistance() == 0.8,
                 "The boss must ignore all knockback and the miniboss four fifths");
         helper.succeed();
     }
@@ -2443,11 +2455,11 @@ public final class DungeonGameTestSuite {
      */
     public static void bossBarNamesTheBossOnlyInsideItsRoom(final GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
-        final DungeonTier tier = DungeonTier.TIER_2;
+        final EnumDungeonTier tier = EnumDungeonTier.TIER_2;
         final BlockPos origin = helper.absolutePos(BlockPos.ZERO).offset(0, 0, 2048);
         final StagedDungeonLayout layout =
                 GenerateDungeonCommand.compileLayout(
-                                level, DungeonTheme.DEEPSLATE, tier, tier.size, origin)
+                                level, EnumDungeonTheme.DEEPSLATE, tier, tier.size, origin)
                         .orElseThrow(() -> new AssertionError("Layout must compile"));
         final StagedDungeonPieceSpec bossRoom =
                 pieces(layout, DungeonProgressionRooms.BOSS_ROOM).getFirst();
@@ -2467,7 +2479,7 @@ public final class DungeonGameTestSuite {
                         .getEntitiesOfClass(
                                 Mob.class,
                                 AABB.of(room),
-                                mob -> mob.entityTags().contains(DungeonGuardian.TAG));
+                                mob -> mob.entityTags().contains(EnumDungeonGuardian.TAG));
         if (guardians.isEmpty()) {
             helper.assertTrue(ticksLeft > 0, "The boss room must spawn its guardian");
             helper.runAfterDelay(1, () -> awaitBoss(helper, room, ticksLeft - 1));
@@ -2533,14 +2545,14 @@ public final class DungeonGameTestSuite {
 
     public static void trialSpawnersEjectTieredDungeonLoot(final GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
-        final DungeonTier tier = DungeonTier.TIER_4;
+        final EnumDungeonTier tier = EnumDungeonTier.TIER_4;
         final ResourceKey<StructureTemplatePool> roomPool =
                 RegistryKeyUtils.create(
                         Registries.TEMPLATE_POOL,
                         "%s/hallway/room"
                                 .formatted(
                                         RegistryKeyUtils.getKeyString(
-                                                DungeonTheme.DEEPSLATE, tier)));
+                                                EnumDungeonTheme.DEEPSLATE, tier)));
         final StructurePoolElement corridor =
                 level
                         .registryAccess()
@@ -2611,8 +2623,9 @@ public final class DungeonGameTestSuite {
      */
     public static void surfaceEntrancesLeadDownIntoAFullDungeon(final GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
-        for (DungeonTheme theme : List.of(DungeonTheme.COBBLESTONE, DungeonTheme.END_CITY)) {
-            for (DungeonTier tier : DungeonTier.values()) {
+        for (EnumDungeonTheme theme :
+                List.of(EnumDungeonTheme.COBBLESTONE, EnumDungeonTheme.END_CITY)) {
+            for (EnumDungeonTier tier : EnumDungeonTier.values()) {
                 final String label = "%s tier %d".formatted(theme.getSerializedName(), tier.tier);
                 final ResourceKey<StructureTemplatePool> entrancePool =
                         RegistryKeyUtils.create(
@@ -2771,7 +2784,7 @@ public final class DungeonGameTestSuite {
                 new LootParams.Builder(level)
                         .withParameter(LootContextParams.ORIGIN, helper.absoluteVec(Vec3.ZERO))
                         .create(LootContextParamSets.CHEST);
-        for (DungeonTier tier : DungeonTier.values()) {
+        for (EnumDungeonTier tier : EnumDungeonTier.values()) {
             final LootTable bossRoom =
                     level.getServer()
                             .reloadableRegistries()
@@ -2837,7 +2850,7 @@ public final class DungeonGameTestSuite {
                         .withParameter(LootContextParams.ORIGIN, helper.absoluteVec(Vec3.ZERO))
                         .create(LootContextParamSets.CHEST);
         final List<Integer> statedBuffs = new ArrayList<>();
-        for (DungeonTier tier : DungeonTier.values()) {
+        for (EnumDungeonTier tier : EnumDungeonTier.values()) {
             final LootTable bossRoom =
                     level.getServer()
                             .reloadableRegistries()
@@ -3352,7 +3365,7 @@ public final class DungeonGameTestSuite {
         final List<String> open = new ArrayList<>();
         final List<String> unshaped = new ArrayList<>();
         try {
-            for (DungeonPuzzleRooms.Puzzle puzzle : DungeonPuzzleRooms.Puzzle.values()) {
+            for (DungeonPuzzleRooms.EnumPuzzle puzzle : DungeonPuzzleRooms.EnumPuzzle.values()) {
                 final PlacedPuzzle room = placePuzzle(helper, puzzle, Rotation.NONE);
                 placed.add(room);
                 if (room.solved()) {
@@ -3403,7 +3416,7 @@ public final class DungeonGameTestSuite {
     public static void puzzleRoomsPlaceWholeAndHoldTheirChests(final GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final List<PlacedPuzzle> placed = new ArrayList<>();
-        for (DungeonPuzzleRooms.Puzzle puzzle : DungeonPuzzleRooms.Puzzle.values()) {
+        for (DungeonPuzzleRooms.EnumPuzzle puzzle : DungeonPuzzleRooms.EnumPuzzle.values()) {
             for (Rotation rotation : List.of(Rotation.NONE, Rotation.CLOCKWISE_180)) {
                 placed.add(placePuzzle(helper, puzzle, rotation));
             }
@@ -3451,8 +3464,8 @@ public final class DungeonGameTestSuite {
                     for (PlacedPuzzle room : placed) {
                         final String label = room.puzzle() + " " + room.rotation();
                         final boolean machine =
-                                room.puzzle() != DungeonPuzzleRooms.Puzzle.PARKOUR
-                                        && room.puzzle() != DungeonPuzzleRooms.Puzzle.STEALTH;
+                                room.puzzle() != DungeonPuzzleRooms.EnumPuzzle.PARKOUR
+                                        && room.puzzle() != DungeonPuzzleRooms.EnumPuzzle.STEALTH;
                         helper.assertTrue(
                                 level.getBlockState(room.chest()).is(Blocks.CHEST),
                                 label + " must hold a reward chest");
@@ -3469,7 +3482,8 @@ public final class DungeonGameTestSuite {
                                     .filter(
                                             room ->
                                                     room.puzzle()
-                                                            == DungeonPuzzleRooms.Puzzle.STEALTH)
+                                                            == DungeonPuzzleRooms.EnumPuzzle
+                                                                    .STEALTH)
                                     .findFirst()
                                     .orElseThrow();
                     helper.assertTrue(
@@ -3481,7 +3495,8 @@ public final class DungeonGameTestSuite {
                                     .filter(
                                             room ->
                                                     room.puzzle()
-                                                            == DungeonPuzzleRooms.Puzzle.PARKOUR)
+                                                            == DungeonPuzzleRooms.EnumPuzzle
+                                                                    .PARKOUR)
                                     .findFirst()
                                     .orElseThrow();
                     helper.assertTrue(
@@ -3499,7 +3514,7 @@ public final class DungeonGameTestSuite {
     public static void framePuzzleOpensWhenEveryArrowPointsUp(final GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final PlacedPuzzle room =
-                placePuzzle(helper, DungeonPuzzleRooms.Puzzle.FRAMES, Rotation.CLOCKWISE_90);
+                placePuzzle(helper, DungeonPuzzleRooms.EnumPuzzle.FRAMES, Rotation.CLOCKWISE_90);
         whenTicking(
                 helper,
                 room,
@@ -3570,7 +3585,7 @@ public final class DungeonGameTestSuite {
             final GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final PlacedPuzzle room =
-                placePuzzle(helper, DungeonPuzzleRooms.Puzzle.BOOKSHELVES, Rotation.NONE);
+                placePuzzle(helper, DungeonPuzzleRooms.EnumPuzzle.BOOKSHELVES, Rotation.NONE);
         whenTicking(
                 helper,
                 room,
@@ -3610,7 +3625,7 @@ public final class DungeonGameTestSuite {
     public static void targetPuzzleOpensWhenEveryBulbIsLit(final GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final PlacedPuzzle room =
-                placePuzzle(helper, DungeonPuzzleRooms.Puzzle.TARGETS, Rotation.NONE);
+                placePuzzle(helper, DungeonPuzzleRooms.EnumPuzzle.TARGETS, Rotation.NONE);
         whenTicking(
                 helper,
                 room,
@@ -3644,7 +3659,7 @@ public final class DungeonGameTestSuite {
     public static void chordPuzzleOpensOnlyForItsChord(final GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final PlacedPuzzle room =
-                placePuzzle(helper, DungeonPuzzleRooms.Puzzle.CHORD, Rotation.CLOCKWISE_180);
+                placePuzzle(helper, DungeonPuzzleRooms.EnumPuzzle.CHORD, Rotation.CLOCKWISE_180);
         whenTicking(
                 helper,
                 room,
@@ -3680,7 +3695,7 @@ public final class DungeonGameTestSuite {
     public static void sluicePuzzleOpensWhenTheStreamReachesTheTorch(final GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final PlacedPuzzle room =
-                placePuzzle(helper, DungeonPuzzleRooms.Puzzle.SLUICE, Rotation.NONE);
+                placePuzzle(helper, DungeonPuzzleRooms.EnumPuzzle.SLUICE, Rotation.NONE);
         whenTicking(
                 helper,
                 room,
@@ -3723,7 +3738,7 @@ public final class DungeonGameTestSuite {
     public static void crafterPuzzleOpensWhenTheDiscPlays(final GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final PlacedPuzzle room =
-                placePuzzle(helper, DungeonPuzzleRooms.Puzzle.CRAFTER, Rotation.NONE);
+                placePuzzle(helper, DungeonPuzzleRooms.EnumPuzzle.CRAFTER, Rotation.NONE);
         whenTicking(
                 helper,
                 room,
@@ -3766,7 +3781,8 @@ public final class DungeonGameTestSuite {
                 joinMockPlayer(helper, helper.absolutePos(new BlockPos(1, 2, 1)));
         try {
             for (Rotation rotation : Rotation.values()) {
-                for (DungeonPuzzleRooms.Puzzle puzzle : DungeonPuzzleRooms.Puzzle.values()) {
+                for (DungeonPuzzleRooms.EnumPuzzle puzzle :
+                        DungeonPuzzleRooms.EnumPuzzle.values()) {
                     final PlacedPuzzle room = placePuzzle(helper, puzzle, rotation);
                     placed.add(room);
                     final String label = room.puzzle() + " " + room.rotation();
@@ -3831,7 +3847,7 @@ public final class DungeonGameTestSuite {
         final List<PlacedPuzzle> placed = new ArrayList<>();
         final List<String> leaks = new ArrayList<>();
         for (Rotation rotation : Rotation.values()) {
-            for (DungeonPuzzleRooms.Puzzle puzzle : DungeonPuzzleRooms.Puzzle.values()) {
+            for (DungeonPuzzleRooms.EnumPuzzle puzzle : DungeonPuzzleRooms.EnumPuzzle.values()) {
                 final PlacedPuzzle room = placePuzzle(helper, puzzle, rotation);
                 placed.add(room);
                 leaks.addAll(machineryInSight(level, room));
@@ -3971,7 +3987,7 @@ public final class DungeonGameTestSuite {
             final GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final PlacedPuzzle room =
-                placePuzzle(helper, DungeonPuzzleRooms.Puzzle.BOOKSHELVES, Rotation.NONE);
+                placePuzzle(helper, DungeonPuzzleRooms.EnumPuzzle.BOOKSHELVES, Rotation.NONE);
         whenTicking(
                 helper,
                 room,
@@ -4404,7 +4420,7 @@ public final class DungeonGameTestSuite {
                             sounds(channel).size() == 1,
                             "A click after the interval must knock once more");
                     clear(channel);
-                    player.getInventory().setItem(0, DungeonKeyType.RUSTED.createStack());
+                    player.getInventory().setItem(0, EnumDungeonKeyType.RUSTED.createStack());
                     helper.assertTrue(
                             DungeonLockManager.useBlock(player, level, chest)
                                     != InteractionResult.FAIL,
@@ -4442,7 +4458,7 @@ public final class DungeonGameTestSuite {
             final ServerLevel level,
             final BlockPos spawner,
             final ServerPlayer player) {
-        final int tier = DungeonTier.TIER_3.tier;
+        final int tier = EnumDungeonTier.TIER_3.tier;
 
         // A piglin adult rolls a weapon; one in five piglins is a baby, which vanilla arms with
         // nothing.
@@ -4513,7 +4529,7 @@ public final class DungeonGameTestSuite {
     public static void dungeonSpawnerGearScalesWithTier(final GameTestHelper helper) {
         final DifficultyInstance easy = new DifficultyInstance(Difficulty.EASY, 0L, 0L, 0.0F);
         float previous = -1.0F;
-        for (DungeonTier tier : DungeonTier.values()) {
+        for (EnumDungeonTier tier : EnumDungeonTier.values()) {
             final float multiplier =
                     DungeonSpawners.difficultyFor(easy, tier.tier).getSpecialMultiplier();
             final float expected = (tier.tier - 1) / 4.0F;
@@ -4537,7 +4553,7 @@ public final class DungeonGameTestSuite {
                 hard.getEffectiveDifficulty() > 4.0F,
                 "The test's hard difficulty must already be above every tier floor");
         helper.assertTrue(
-                DungeonSpawners.difficultyFor(hard, DungeonTier.TIER_5.tier) == hard,
+                DungeonSpawners.difficultyFor(hard, EnumDungeonTier.TIER_5.tier) == hard,
                 "A world harder than a tier's floor must keep its own difficulty");
 
         final ServerLevel level = helper.getLevel();
@@ -4556,7 +4572,8 @@ public final class DungeonGameTestSuite {
         int armoured = 0;
         for (int spawn = 0; spawn < 100; spawn++) {
             final Mob zombie =
-                    spawnFromSpawner(level, spawner, "minecraft:zombie", DungeonTier.TIER_5.tier);
+                    spawnFromSpawner(
+                            level, spawner, "minecraft:zombie", EnumDungeonTier.TIER_5.tier);
             if (!zombie.getItemBySlot(EquipmentSlot.HEAD).isEmpty()
                     || !zombie.getItemBySlot(EquipmentSlot.CHEST).isEmpty()
                     || !zombie.getItemBySlot(EquipmentSlot.LEGS).isEmpty()
@@ -4665,7 +4682,7 @@ public final class DungeonGameTestSuite {
             final BlockPos pos,
             final String entity,
             final int tier,
-            final DungeonTheme theme) {
+            final EnumDungeonTheme theme) {
         for (Mob leftover : level.getEntitiesOfClass(Mob.class, spawnerArea(pos))) {
             leftover.discard();
         }
@@ -4838,10 +4855,10 @@ public final class DungeonGameTestSuite {
                         List.of(),
                         List.of(
                                 new DungeonLockPlan.Door(
-                                        bossDoor.asLong(), Optional.of(DungeonKeyType.BOSS)),
+                                        bossDoor.asLong(), Optional.of(EnumDungeonKeyType.BOSS)),
                                 new DungeonLockPlan.Door(
                                         minibossDoor.asLong(),
-                                        Optional.of(DungeonKeyType.MINIBOSS))),
+                                        Optional.of(EnumDungeonKeyType.MINIBOSS))),
                         List.of()),
                 BoundingBox.fromCorners(bossDoor, puzzleChest));
         DungeonLockManager.lockPuzzleChest(level, puzzleChest);
@@ -5051,14 +5068,15 @@ public final class DungeonGameTestSuite {
 
     private static PlacedPuzzle placePuzzle(
             final GameTestHelper helper,
-            final DungeonPuzzleRooms.Puzzle puzzle,
+            final DungeonPuzzleRooms.EnumPuzzle puzzle,
             final Rotation rotation) {
         final ServerLevel level = helper.getLevel();
         // Sculk dungeons are the only ones whose room pool includes the stealth room.
         final ResourceKey<StructureTemplatePool> poolKey =
                 RegistryKeyUtils.create(
                         Registries.TEMPLATE_POOL,
-                        RegistryKeyUtils.getKeyString(DungeonTheme.SCULK, DungeonTier.TIER_1)
+                        RegistryKeyUtils.getKeyString(
+                                        EnumDungeonTheme.SCULK, EnumDungeonTier.TIER_1)
                                 + "/hallway/room");
         final StructurePoolElement element =
                 level
@@ -5172,7 +5190,7 @@ public final class DungeonGameTestSuite {
 
     private record PlacedPuzzle(
             ServerLevel level,
-            DungeonPuzzleRooms.Puzzle puzzle,
+            DungeonPuzzleRooms.EnumPuzzle puzzle,
             BlockPos origin,
             Rotation rotation,
             BoundingBox box) {
@@ -5269,7 +5287,7 @@ public final class DungeonGameTestSuite {
         return ResourceKey.create(Registries.ENCHANTMENT, ProceduralDungeon.of(name));
     }
 
-    private static int keyCount(final Player player, final DungeonKeyType type) {
+    private static int keyCount(final Player player, final EnumDungeonKeyType type) {
         int count = 0;
         for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
             final ItemStack stack = player.getInventory().getItem(slot);
@@ -5321,10 +5339,10 @@ public final class DungeonGameTestSuite {
         return lootTables.stream().map(weighted -> weighted.value().identifier()).toList();
     }
 
-    private static List<DungeonTier> lootSequence(final long seed) {
+    private static List<EnumDungeonTier> lootSequence(final long seed) {
         final Random random = new Random(seed);
-        final List<DungeonTier> result = new ArrayList<>();
-        for (DungeonTier tier : DungeonTier.values()) {
+        final List<EnumDungeonTier> result = new ArrayList<>();
+        for (EnumDungeonTier tier : EnumDungeonTier.values()) {
             for (int roll = 0; roll < 32; roll++) {
                 result.add(tier.randomLootTier(random));
             }

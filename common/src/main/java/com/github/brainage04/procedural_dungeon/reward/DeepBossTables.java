@@ -2,7 +2,7 @@ package com.github.brainage04.procedural_dungeon.reward;
 
 import com.github.brainage04.procedural_dungeon.ProceduralDungeon;
 import com.github.brainage04.procedural_dungeon.api.ProceduralDungeonApi;
-import com.github.brainage04.procedural_dungeon.mixin.LootTableAccessor;
+import com.github.brainage04.procedural_dungeon.mixin.LootTableAccessMixin;
 import com.mojang.serialization.MapCodec;
 import java.util.Optional;
 import net.minecraft.core.Holder;
@@ -76,8 +76,8 @@ public enum DeepBossTables {
         if (built == LootTable.EMPTY) {
             return null;
         }
-        final LootTableAccessor parts = (LootTableAccessor) built;
-        return LootTableAccessor.proceduralDungeon$create(
+        final LootTableAccessMixin parts = (LootTableAccessMixin) built;
+        return LootTableAccessMixin.proceduralDungeon$create(
                 parts.proceduralDungeon$paramSet(),
                 parts.proceduralDungeon$randomSequence(),
                 parts.proceduralDungeon$pools(),

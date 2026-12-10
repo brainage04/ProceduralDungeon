@@ -2,7 +2,7 @@ package com.github.brainage04.procedural_dungeon.api;
 
 import com.github.brainage04.procedural_dungeon.api.impl.ApiDungeons;
 import com.github.brainage04.procedural_dungeon.api.impl.DungeonPlanner;
-import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
+import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTheme;
 import com.github.brainage04.procedural_dungeon.rule.DungeonSwitches;
 import java.util.Arrays;
 import java.util.List;
@@ -29,9 +29,9 @@ import net.minecraft.world.level.storage.loot.LootTable;
  * server-side and runs on the server thread unless a method says otherwise.
  *
  * <p>Compatible changes keep {@link #VERSION}; a change that breaks callers raises it. Procedural
- * Dungeon alone implements {@link DungeonPlan} and {@link DungeonHandle}: they may gain methods in
- * a compatible change, so callers must not implement them ({@link DungeonListener} is the caller's
- * to implement and keeps default methods).
+ * Dungeon alone implements {@link IDungeonPlan} and {@link IDungeonHandle}: they may gain methods
+ * in a compatible change, so callers must not implement them ({@link IDungeonListener} is the
+ * caller's to implement and keeps default methods).
  */
 public final class ProceduralDungeonApi {
     /** The API version this jar implements. */
@@ -76,9 +76,9 @@ public final class ProceduralDungeonApi {
     private static final int[] MAX_ROOMS_BY_TIER = {30, 50, 80, 100, 100};
 
     private static final List<String> THEMES =
-            Arrays.stream(DungeonTheme.values())
+            Arrays.stream(EnumDungeonTheme.values())
                     .filter(theme -> !theme.hidden)
-                    .map(DungeonTheme::getSerializedName)
+                    .map(EnumDungeonTheme::getSerializedName)
                     .toList();
 
     private ProceduralDungeonApi() {}
@@ -139,9 +139,9 @@ public final class ProceduralDungeonApi {
      * rock keeps its floors in. Empty for an unknown theme or one that declares no shapes.
      */
     public static Optional<BlockState> themeGround(final String theme) {
-        return DungeonTheme.find(theme)
+        return EnumDungeonTheme.find(theme)
                 .map(found -> found.shapeReplacements)
-                .map(DungeonTheme.ShapeReplacementSpec::fallback)
+                .map(EnumDungeonTheme.ShapeReplacementSpec::fallback)
                 .flatMap(ProceduralDungeonApi::block);
     }
 
@@ -160,7 +160,7 @@ public final class ProceduralDungeonApi {
      * @throws IllegalArgumentException for an unknown theme or an out-of-range tier, depth or room
      *     target
      */
-    public static CompletableFuture<Optional<DungeonPlan>> plan(
+    public static CompletableFuture<Optional<IDungeonPlan>> plan(
             final MinecraftServer server, final DungeonRequest request) {
         return DungeonPlanner.plan(server, request);
     }
@@ -174,9 +174,9 @@ public final class ProceduralDungeonApi {
      *
      * @throws IllegalArgumentException when the moved plan does not fit the level's height
      */
-    public static DungeonHandle build(
+    public static IDungeonHandle build(
             final ServerLevel level,
-            final DungeonPlan plan,
+            final IDungeonPlan plan,
             final BlockPos origin,
             final BuildOptions options) {
         return ApiDungeons.build(level, plan, origin, options);
@@ -186,7 +186,7 @@ public final class ProceduralDungeonApi {
      * The build with this id, also after a restart for {@link BuildOptions#persistent()} builds,
      * until {@link #forget} drops it.
      */
-    public static Optional<DungeonHandle> handle(final ServerLevel level, final UUID id) {
+    public static Optional<IDungeonHandle> handle(final ServerLevel level, final UUID id) {
         return ApiDungeons.handle(level, id);
     }
 
@@ -206,12 +206,12 @@ public final class ProceduralDungeonApi {
      * every piece afresh under a new id with the same options. Costs a full placement, not a
      * compile. The old handle is forgotten.
      */
-    public static DungeonHandle reset(final DungeonHandle handle) {
+    public static IDungeonHandle reset(final IDungeonHandle handle) {
         return ApiDungeons.reset(handle);
     }
 
     /** Adds a listener for the events of every API build. Listeners cannot be removed. */
-    public static void listen(final DungeonListener listener) {
+    public static void listen(final IDungeonListener listener) {
         ApiDungeons.listen(listener);
     }
 

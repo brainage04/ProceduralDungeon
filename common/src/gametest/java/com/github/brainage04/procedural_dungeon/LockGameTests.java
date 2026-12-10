@@ -1,13 +1,13 @@
 package com.github.brainage04.procedural_dungeon;
 
 import com.github.brainage04.procedural_dungeon.command.GenerateDungeonCommand;
-import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
-import com.github.brainage04.procedural_dungeon.dungeon.DungeonTier;
-import com.github.brainage04.procedural_dungeon.guardian.DungeonGuardian;
-import com.github.brainage04.procedural_dungeon.lock.DungeonKeyType;
+import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTheme;
+import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTier;
+import com.github.brainage04.procedural_dungeon.guardian.EnumDungeonGuardian;
 import com.github.brainage04.procedural_dungeon.lock.DungeonLockManager;
 import com.github.brainage04.procedural_dungeon.lock.DungeonLockPlan;
 import com.github.brainage04.procedural_dungeon.lock.DungeonLockSaveData;
+import com.github.brainage04.procedural_dungeon.lock.EnumDungeonKeyType;
 import com.github.brainage04.procedural_dungeon.lock.PuzzleWrongAnswers;
 import com.github.brainage04.procedural_dungeon.util.RegistryKeyUtils;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonChunkLedger;
@@ -183,7 +183,7 @@ public final class LockGameTests {
                     DungeonLockManager.isPuzzleLocked(level, puzzle),
                     "The puzzle chest must stay locked");
 
-            player.getInventory().setItem(0, DungeonKeyType.RUSTED.createStack());
+            player.getInventory().setItem(0, EnumDungeonKeyType.RUSTED.createStack());
             rightClick(player, level, rusted);
             helper.assertTrue(
                     player.containerMenu instanceof ChestMenu,
@@ -301,7 +301,8 @@ public final class LockGameTests {
         final ResourceKey<StructureTemplatePool> poolKey =
                 RegistryKeyUtils.create(
                         Registries.TEMPLATE_POOL,
-                        RegistryKeyUtils.getKeyString(DungeonTheme.SCULK, DungeonTier.TIER_1)
+                        RegistryKeyUtils.getKeyString(
+                                        EnumDungeonTheme.SCULK, EnumDungeonTier.TIER_1)
                                 + "/hallway/room");
         final StructurePoolElement element =
                 level
@@ -316,7 +317,8 @@ public final class LockGameTests {
                                         candidate instanceof VariantSinglePoolElement variant
                                                 && variant.templateLocation()
                                                         .equals(
-                                                                DungeonPuzzleRooms.Puzzle.TARGETS
+                                                                DungeonPuzzleRooms.EnumPuzzle
+                                                                        .TARGETS
                                                                         .template()))
                         .findFirst()
                         .orElseThrow(
@@ -506,7 +508,7 @@ public final class LockGameTests {
         try {
             placeEdgeMechanism(level, submit, chest);
             DungeonLockManager.protectPuzzleRoom(
-                    level, box, chest, 1, DungeonTheme.SCULK.getSerializedName(), submit);
+                    level, box, chest, 1, EnumDungeonTheme.SCULK.getSerializedName(), submit);
             helper.assertTrue(
                     DungeonLockManager.isPuzzleLocked(level, chest),
                     "The chest at the chunk edge must be a locked puzzle chest");
@@ -783,7 +785,7 @@ public final class LockGameTests {
         final long door = new BlockPos(4, 5, 6).asLong();
         final DungeonLockSaveData data = new DungeonLockSaveData();
         data.addLockedChest(chest);
-        data.addLockedDoor(door, DungeonKeyType.BOSS);
+        data.addLockedDoor(door, EnumDungeonKeyType.BOSS);
         final var codec = DungeonLockSaveData.CODEC;
         final JsonObject saved =
                 codec.encodeStart(JsonOps.INSTANCE, data).getOrThrow().getAsJsonObject();
@@ -794,8 +796,8 @@ public final class LockGameTests {
                 "Saved lock data must record its format version: " + saved);
         final DungeonLockSaveData loaded = codec.parse(JsonOps.INSTANCE, saved).getOrThrow();
         helper.assertTrue(
-                loaded.requiredKey(chest).orElseThrow() == DungeonKeyType.RUSTED
-                        && loaded.requiredKey(door).orElseThrow() == DungeonKeyType.BOSS,
+                loaded.requiredKey(chest).orElseThrow() == EnumDungeonKeyType.RUSTED
+                        && loaded.requiredKey(door).orElseThrow() == EnumDungeonKeyType.BOSS,
                 "Saved lock data must load its locks");
         helper.succeed();
     }
@@ -810,9 +812,9 @@ public final class LockGameTests {
         final StagedDungeonLayout layout =
                 GenerateDungeonCommand.compileLayout(
                                 level,
-                                DungeonTheme.COBBLESTONE,
-                                DungeonTier.TIER_5,
-                                DungeonTier.TIER_5.size,
+                                EnumDungeonTheme.COBBLESTONE,
+                                EnumDungeonTier.TIER_5,
+                                EnumDungeonTier.TIER_5.size,
                                 origin)
                         .orElseThrow(
                                 () ->
@@ -1002,7 +1004,7 @@ public final class LockGameTests {
                     try {
                         helper.assertTrue(
                                 dropped.isRemoved()
-                                        && DungeonKeyType.BOSS.matches(
+                                        && EnumDungeonKeyType.BOSS.matches(
                                                 ((Container) level.getBlockEntity(hopper))
                                                         .getItem(0)),
                                 "The hopper must pick the key up");
@@ -1169,7 +1171,7 @@ public final class LockGameTests {
                             List.of(),
                             List.of(
                                     new DungeonLockPlan.Door(
-                                            lower.asLong(), Optional.of(DungeonKeyType.BOSS)))),
+                                            lower.asLong(), Optional.of(EnumDungeonKeyType.BOSS)))),
                     box);
             final var codec = DungeonLockSaveData.CODEC;
             final var indexBeforeUnlock =
@@ -1179,7 +1181,7 @@ public final class LockGameTests {
                             .getOrThrow();
 
             final Player player = helper.makeMockPlayer(GameType.SURVIVAL);
-            player.getInventory().add(DungeonKeyType.BOSS.createStack());
+            player.getInventory().add(EnumDungeonKeyType.BOSS.createStack());
             DungeonLockManager.useBlock(player, level, lower);
             helper.assertTrue(
                     level.getBlockState(lower).getValue(DoorBlock.OPEN),
@@ -1199,7 +1201,7 @@ public final class LockGameTests {
 
             // Now the chunk is the older one: it still holds the locked, shut door.
             final CompoundTag locked = new CompoundTag();
-            locked.putString("door", DungeonKeyType.BOSS.getSerializedName());
+            locked.putString("door", EnumDungeonKeyType.BOSS.getSerializedName());
             DungeonChunkLedger.putLockEntry(chunk, lower.asLong(), locked);
             DungeonChunkLedger.putLockEntry(chunk, upper.asLong(), locked);
             DungeonLockManager.onChunkLoad(level, chunk);
@@ -1257,9 +1259,9 @@ public final class LockGameTests {
         final StagedDungeonLayout layout =
                 GenerateDungeonCommand.compileLayout(
                                 level,
-                                DungeonTheme.COBBLESTONE,
-                                DungeonTier.TIER_1,
-                                DungeonTier.TIER_1.size,
+                                EnumDungeonTheme.COBBLESTONE,
+                                EnumDungeonTier.TIER_1,
+                                EnumDungeonTier.TIER_1.size,
                                 origin)
                         .orElseThrow(
                                 () ->
@@ -1288,7 +1290,9 @@ public final class LockGameTests {
                                 .filter(
                                         planned ->
                                                 planned.lock()
-                                                        .equals(Optional.of(DungeonKeyType.BOSS)))
+                                                        .equals(
+                                                                Optional.of(
+                                                                        EnumDungeonKeyType.BOSS)))
                                 .findFirst()
                                 .orElseThrow()
                                 .pos());
@@ -1327,7 +1331,7 @@ public final class LockGameTests {
             final ChestBlockEntity chest = this.vaultEntity();
             final List<ItemStack> keys = new ArrayList<>();
             for (int slot = 0; slot < chest.getContainerSize(); slot++) {
-                if (DungeonKeyType.BOSS.matches(chest.getItem(slot))) {
+                if (EnumDungeonKeyType.BOSS.matches(chest.getItem(slot))) {
                     keys.add(chest.getItem(slot));
                 }
             }
@@ -1338,7 +1342,7 @@ public final class LockGameTests {
         ItemStack takeKey() {
             final ChestBlockEntity chest = this.vaultEntity();
             for (int slot = 0; slot < chest.getContainerSize(); slot++) {
-                if (DungeonKeyType.BOSS.matches(chest.getItem(slot))) {
+                if (EnumDungeonKeyType.BOSS.matches(chest.getItem(slot))) {
                     return chest.removeItemNoUpdate(slot);
                 }
             }
@@ -1372,7 +1376,7 @@ public final class LockGameTests {
             return this.level.getEntitiesOfClass(
                     Mob.class,
                     AABB.of(this.room),
-                    mob -> mob.entityTags().contains(DungeonGuardian.TAG));
+                    mob -> mob.entityTags().contains(EnumDungeonGuardian.TAG));
         }
 
         Mob guardian() {
@@ -1380,7 +1384,7 @@ public final class LockGameTests {
                     this.level.getEntitiesOfClass(
                             Mob.class,
                             AABB.of(this.room),
-                            mob -> mob.entityTags().contains(DungeonGuardian.TAG));
+                            mob -> mob.entityTags().contains(EnumDungeonGuardian.TAG));
             if (guardians.size() != 1) {
                 throw this.helper.assertionException(
                         Component.literal(
@@ -1449,7 +1453,7 @@ public final class LockGameTests {
                             .getEntitiesOfClass(
                                     Mob.class,
                                     AABB.of(this.room),
-                                    mob -> mob.entityTags().contains(DungeonGuardian.TAG))
+                                    mob -> mob.entityTags().contains(EnumDungeonGuardian.TAG))
                             .stream()
                             .findFirst()
                             .orElse(null);

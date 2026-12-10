@@ -68,21 +68,21 @@ public final class ProceduralDungeonNeoForge {
             DeferredRegister.create(Registries.GAME_RULE, ProceduralDungeon.MOD_ID);
     private static final DeferredHolder<
                     StructurePoolElementType<?>, StructurePoolElementType<VariantSinglePoolElement>>
-            VARIANT_SINGLE_POOL_ELEMENT =
+            variantSinglePoolElement =
                     POOL_ELEMENTS.<StructurePoolElementType<VariantSinglePoolElement>>register(
                             "variant_single_pool_element",
                             () -> () -> VariantSinglePoolElement.CODEC);
     private static final DeferredHolder<StructureType<?>, StructureType<StagedDungeonStructure>>
-            STAGED_DUNGEON =
+            stagedDungeon =
                     STRUCTURES.<StructureType<StagedDungeonStructure>>register(
                             "staged_dungeon", () -> () -> StagedDungeonStructure.CODEC);
     private static final DeferredHolder<StructurePieceType, StructurePieceType>
-            STAGED_DUNGEON_MARKER =
+            stagedDungeonMarker =
                     PIECES.register(
                             ModStructureTypes.STAGED_DUNGEON_MARKER_NAME,
                             () -> StagedDungeonMarkerPiece::new);
     private static final DeferredHolder<StructurePieceType, StructurePieceType>
-            STAGED_DUNGEON_BOUNDS =
+            stagedDungeonBounds =
                     PIECES.register(
                             ModStructureTypes.STAGED_DUNGEON_BOUNDS_NAME,
                             () -> StagedDungeonBoundsPiece::new);
@@ -112,7 +112,7 @@ public final class ProceduralDungeonNeoForge {
         TICKET_TYPES.register(modBus);
         ATTACHMENT_TYPES.register(modBus);
         DungeonChunkLedger.setBackend(
-                new DungeonChunkLedger.Backend() {
+                new DungeonChunkLedger.IBackend() {
                     @Override
                     public DungeonChunkLedger.Data get(final LevelChunk chunk) {
                         return chunk.getExistingDataOrNull(PLACED.get());
@@ -136,12 +136,12 @@ public final class ProceduralDungeonNeoForge {
                         event.enqueueWork(
                                 () -> {
                                     ModStructurePoolElementTypes.setVariantSinglePoolElement(
-                                            VARIANT_SINGLE_POOL_ELEMENT.get());
-                                    ModStructureTypes.setStagedDungeon(STAGED_DUNGEON.get());
+                                            variantSinglePoolElement.get());
+                                    ModStructureTypes.setStagedDungeon(stagedDungeon.get());
                                     ModStructureTypes.setStagedDungeonMarker(
-                                            STAGED_DUNGEON_MARKER.get());
+                                            stagedDungeonMarker.get());
                                     ModStructureTypes.setStagedDungeonBounds(
-                                            STAGED_DUNGEON_BOUNDS.get());
+                                            stagedDungeonBounds.get());
                                     ProceduralDungeon.initialize();
                                 }));
     }

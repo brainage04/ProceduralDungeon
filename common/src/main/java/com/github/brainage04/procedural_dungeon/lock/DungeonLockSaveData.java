@@ -48,7 +48,7 @@ public class DungeonLockSaveData extends SavedData {
                     instance ->
                             instance.group(
                                             Codec.LONG.fieldOf("pos").forGetter(LockedDoor::pos),
-                                            DungeonKeyType.CODEC
+                                            EnumDungeonKeyType.CODEC
                                                     .fieldOf("key")
                                                     .forGetter(LockedDoor::key))
                                     .apply(instance, LockedDoor::new));
@@ -186,7 +186,7 @@ public class DungeonLockSaveData extends SavedData {
                     DataFixTypes.SAVED_DATA_COMMAND_STORAGE);
 
     private final LongSet lockedChests = new LongOpenHashSet();
-    private final Long2ObjectMap<DungeonKeyType> lockedDoors = new Long2ObjectOpenHashMap<>();
+    private final Long2ObjectMap<EnumDungeonKeyType> lockedDoors = new Long2ObjectOpenHashMap<>();
     private final LongSet keySourceChests = new LongOpenHashSet();
     private final LongSet puzzleChests = new LongOpenHashSet();
     private final Long2ObjectMap<Room> rooms = new Long2ObjectOpenHashMap<>();
@@ -278,9 +278,9 @@ public class DungeonLockSaveData extends SavedData {
     }
 
     /** The key needed to open the block at {@code pos}, or empty when it is not locked. */
-    public Optional<DungeonKeyType> requiredKey(final long pos) {
+    public Optional<EnumDungeonKeyType> requiredKey(final long pos) {
         if (this.lockedChests.contains(pos)) {
-            return Optional.of(DungeonKeyType.RUSTED);
+            return Optional.of(EnumDungeonKeyType.RUSTED);
         }
         return Optional.ofNullable(this.lockedDoors.get(pos));
     }
@@ -313,7 +313,7 @@ public class DungeonLockSaveData extends SavedData {
         return List.copyOf(this.lockedChests);
     }
 
-    public List<Long> getLockedDoors(final DungeonKeyType key) {
+    public List<Long> getLockedDoors(final EnumDungeonKeyType key) {
         return this.lockedDoors.long2ObjectEntrySet().stream()
                 .filter(entry -> entry.getValue() == key)
                 .map(Long2ObjectMap.Entry::getLongKey)
@@ -330,7 +330,7 @@ public class DungeonLockSaveData extends SavedData {
         }
     }
 
-    public void addLockedDoor(final long pos, final DungeonKeyType key) {
+    public void addLockedDoor(final long pos, final EnumDungeonKeyType key) {
         if (this.lockedDoors.put(pos, key) != key) {
             this.touched(pos);
         }
@@ -383,9 +383,9 @@ public class DungeonLockSaveData extends SavedData {
         if (this.lockedChests.contains(pos)) {
             entry.putBoolean(LEDGER_RUSTED, true);
         }
-        final DungeonKeyType door = this.lockedDoors.get(pos);
+        final EnumDungeonKeyType door = this.lockedDoors.get(pos);
         if (door != null) {
-            entry.store(LEDGER_DOOR, DungeonKeyType.CODEC, door);
+            entry.store(LEDGER_DOOR, EnumDungeonKeyType.CODEC, door);
         }
         if (this.keySourceChests.contains(pos)) {
             entry.putBoolean(LEDGER_KEY_SOURCE, true);
@@ -413,10 +413,10 @@ public class DungeonLockSaveData extends SavedData {
         for (long pos : affected) {
             final CompoundTag entry = entries.get(pos);
             final boolean rusted = entry != null && entry.getBooleanOr(LEDGER_RUSTED, false);
-            final Optional<DungeonKeyType> door =
+            final Optional<EnumDungeonKeyType> door =
                     entry == null
                             ? Optional.empty()
-                            : entry.read(LEDGER_DOOR, DungeonKeyType.CODEC);
+                            : entry.read(LEDGER_DOOR, EnumDungeonKeyType.CODEC);
             final boolean keySource = entry != null && entry.getBooleanOr(LEDGER_KEY_SOURCE, false);
             final boolean puzzle = entry != null && entry.getBooleanOr(LEDGER_PUZZLE, false);
             final boolean encounter = entry != null && entry.getBooleanOr(LEDGER_ENCOUNTER, false);
@@ -425,7 +425,7 @@ public class DungeonLockSaveData extends SavedData {
                             | set(this.keySourceChests, pos, keySource)
                             | set(this.puzzleChests, pos, puzzle)
                             | set(this.encounterChests, pos, encounter);
-            final DungeonKeyType previous =
+            final EnumDungeonKeyType previous =
                     door.isPresent()
                             ? this.lockedDoors.put(pos, door.get())
                             : this.lockedDoors.remove(pos);
@@ -859,7 +859,7 @@ public class DungeonLockSaveData extends SavedData {
                 .toList();
     }
 
-    private record LockedDoor(long pos, DungeonKeyType key) {}
+    private record LockedDoor(long pos, EnumDungeonKeyType key) {}
 
     /**
      * A protected room: a guarded room has a door (and reward chests until its guardian is gone), a

@@ -1,9 +1,9 @@
 package com.github.brainage04.procedural_dungeon.api.impl;
 
-import com.github.brainage04.procedural_dungeon.api.DungeonHandle;
-import com.github.brainage04.procedural_dungeon.api.DungeonState;
-import com.github.brainage04.procedural_dungeon.lock.DungeonKeyType;
+import com.github.brainage04.procedural_dungeon.api.EnumDungeonState;
+import com.github.brainage04.procedural_dungeon.api.IDungeonHandle;
 import com.github.brainage04.procedural_dungeon.lock.DungeonLockManager;
+import com.github.brainage04.procedural_dungeon.lock.EnumDungeonKeyType;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonGenerationManager;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonLayout;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonPieceSpec;
@@ -15,7 +15,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 /** A live view of one API build's job record in {@link StagedDungeonGenerationManager}. */
-public record ApiDungeonHandle(ServerLevel level, UUID id) implements DungeonHandle {
+public record ApiDungeonHandle(ServerLevel level, UUID id) implements IDungeonHandle {
     @Override
     public BoundingBox bounds() {
         return this.view().bounds();
@@ -30,7 +30,7 @@ public record ApiDungeonHandle(ServerLevel level, UUID id) implements DungeonHan
     public BlockPos startSpawn() {
         final BoundingBox box = startPiece(this.layout()).boundingBox();
         final BlockPos middle = box.getCenter();
-        if (this.state() == DungeonState.COMPLETE) {
+        if (this.state() == EnumDungeonState.COMPLETE) {
             for (int y = box.minY() + 1; y < box.maxY(); y++) {
                 final BlockPos feet = new BlockPos(middle.getX(), y, middle.getZ());
                 if (this.standable(feet)) {
@@ -44,7 +44,7 @@ public record ApiDungeonHandle(ServerLevel level, UUID id) implements DungeonHan
     @Override
     public Optional<BlockPos> bossDoor() {
         return this.layout().lockPlan().doors().stream()
-                .filter(door -> door.lock().equals(Optional.of(DungeonKeyType.BOSS)))
+                .filter(door -> door.lock().equals(Optional.of(EnumDungeonKeyType.BOSS)))
                 .map(door -> BlockPos.of(door.pos()))
                 .findFirst();
     }
@@ -60,7 +60,7 @@ public record ApiDungeonHandle(ServerLevel level, UUID id) implements DungeonHan
     }
 
     @Override
-    public DungeonState state() {
+    public EnumDungeonState state() {
         return ApiDungeons.state(this.view().state());
     }
 

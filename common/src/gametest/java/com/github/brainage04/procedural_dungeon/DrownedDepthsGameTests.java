@@ -4,11 +4,11 @@ import com.github.brainage04.procedural_dungeon.api.DungeonRequest;
 import com.github.brainage04.procedural_dungeon.api.ProceduralDungeonApi;
 import com.github.brainage04.procedural_dungeon.api.impl.DungeonPlanner;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonMobEffects;
-import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
-import com.github.brainage04.procedural_dungeon.dungeon.DungeonTier;
+import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTheme;
+import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTier;
 import com.github.brainage04.procedural_dungeon.util.RegistryKeyUtils;
-import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonPieceKind;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonPuzzleRooms;
+import com.github.brainage04.procedural_dungeon.worldgen.structure.EnumDungeonPieceKind;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonLayout;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonPieceSpec;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.VariantSinglePoolElement;
@@ -96,9 +96,9 @@ public final class DrownedDepthsGameTests {
                 RegistryKeyUtils.create(
                         Registries.TEMPLATE_POOL,
                         RegistryKeyUtils.getKeyString(
-                                        DungeonTheme.DROWNED_DEPTHS, DungeonTier.TIER_1)
+                                        EnumDungeonTheme.DROWNED_DEPTHS, EnumDungeonTier.TIER_1)
                                 + "/hallway/room");
-        final Identifier sluice = DungeonPuzzleRooms.Puzzle.SLUICE.template();
+        final Identifier sluice = DungeonPuzzleRooms.EnumPuzzle.SLUICE.template();
         final StructurePoolElement element =
                 level
                         .registryAccess()
@@ -161,9 +161,9 @@ public final class DrownedDepthsGameTests {
         final ServerLevel level = helper.getLevel();
         final List<String> faults = new ArrayList<>();
         int forges = 0;
-        for (DungeonTier tier : DungeonTier.values()) {
+        for (EnumDungeonTier tier : EnumDungeonTier.values()) {
             final StagedDungeonLayout floor =
-                    PlacedFloors.placeFloor(level, DungeonTheme.DROWNED_DEPTHS, tier);
+                    PlacedFloors.placeFloor(level, EnumDungeonTheme.DROWNED_DEPTHS, tier);
             for (StagedDungeonPieceSpec piece : floor.pieces()) {
                 final BoundingBox box = piece.boundingBox();
                 for (BlockPos pos :
@@ -185,7 +185,7 @@ public final class DrownedDepthsGameTests {
                                         .formatted(pos.toShortString(), below.getBlock()));
                     }
                 }
-                if (DungeonPieceKind.of(piece.element()) == DungeonPieceKind.WORKSHOP) {
+                if (EnumDungeonPieceKind.of(piece.element()) == EnumDungeonPieceKind.WORKSHOP) {
                     forges++;
                 }
             }
@@ -204,8 +204,8 @@ public final class DrownedDepthsGameTests {
      * leaves it out, while a request that names it compiles a layout at every tier.
      */
     public static void hiddenButPlansEveryTier(final GameTestHelper helper) {
-        final DungeonTheme theme =
-                DungeonTheme.find("drowned_depths")
+        final EnumDungeonTheme theme =
+                EnumDungeonTheme.find("drowned_depths")
                         .orElseThrow(() -> helper.assertionException("drowned_depths is missing"));
         helper.assertTrue(
                 theme.flooded && theme.hidden, "drowned_depths must be flooded and hidden");
@@ -213,7 +213,7 @@ public final class DrownedDepthsGameTests {
                 ProceduralDungeonApi.themes().contains(theme.getSerializedName()),
                 "themes() must leave out the hidden drowned_depths");
         helper.assertTrue(
-                ProceduralDungeonApi.themes().size() == DungeonTheme.values().length - 1,
+                ProceduralDungeonApi.themes().size() == EnumDungeonTheme.values().length - 1,
                 "themes() must list every other theme");
         final ServerLevel level = helper.getLevel();
         for (int tier = ProceduralDungeonApi.MIN_TIER;
@@ -247,7 +247,8 @@ public final class DrownedDepthsGameTests {
     public static void floorIsReachableAndBreathable(final GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final StagedDungeonLayout floor =
-                PlacedFloors.placeFloor(level, DungeonTheme.DROWNED_DEPTHS, DungeonTier.TIER_2);
+                PlacedFloors.placeFloor(
+                        level, EnumDungeonTheme.DROWNED_DEPTHS, EnumDungeonTier.TIER_2);
         PlacedFloors.forceChunks(level, floor, true);
         helper.runAfterDelay(
                 SETTLE_TICKS,
@@ -258,7 +259,8 @@ public final class DrownedDepthsGameTests {
                     StagedDungeonPieceSpec start = null;
                     for (StagedDungeonPieceSpec piece : floor.pieces()) {
                         if (start == null
-                                && DungeonPieceKind.of(piece.element()) == DungeonPieceKind.START) {
+                                && EnumDungeonPieceKind.of(piece.element())
+                                        == EnumDungeonPieceKind.START) {
                             start = piece;
                         }
                         for (BlockPos cell : cells(piece.boundingBox())) {
@@ -301,7 +303,7 @@ public final class DrownedDepthsGameTests {
                         }
                         if (hasOpen && !hit) {
                             unreached.add(
-                                    DungeonPieceKind.of(piece.element())
+                                    EnumDungeonPieceKind.of(piece.element())
                                             + " at "
                                             + piece.position());
                         }
@@ -334,7 +336,8 @@ public final class DrownedDepthsGameTests {
                     }
                     final List<String> wetPuzzles = new ArrayList<>();
                     for (StagedDungeonPieceSpec piece : floor.pieces()) {
-                        if (DungeonPieceKind.of(piece.element()) != DungeonPieceKind.PUZZLE_ROOM
+                        if (EnumDungeonPieceKind.of(piece.element())
+                                        != EnumDungeonPieceKind.PUZZLE_ROOM
                                 || !(piece.element() instanceof VariantSinglePoolElement variant)
                                 || !level.getStructureTemplateManager()
                                         .getOrCreate(variant.templateLocation())
@@ -387,34 +390,39 @@ public final class DrownedDepthsGameTests {
         final ServerLevel level = helper.getLevel();
         final BlockPos spawner = helper.absolutePos(BlockPos.ZERO);
         helper.assertTrue(
-                held(level, DungeonTheme.DROWNED_DEPTHS, DungeonMobEffects.TRIDENT_TIER, spawner),
+                held(
+                        level,
+                        EnumDungeonTheme.DROWNED_DEPTHS,
+                        DungeonMobEffects.TRIDENT_TIER,
+                        spawner),
                 "A tier 3 drowned_depths drowned must hold a trident");
         helper.assertTrue(
-                held(level, DungeonTheme.DROWNED_DEPTHS, DungeonTier.TIER_5.tier, spawner),
+                held(level, EnumDungeonTheme.DROWNED_DEPTHS, EnumDungeonTier.TIER_5.tier, spawner),
                 "A tier 5 drowned_depths drowned must hold a trident");
         helper.assertTrue(
-                heldWithRod(level, DungeonTheme.DROWNED_DEPTHS, DungeonMobEffects.TRIDENT_TIER),
+                heldWithRod(level, EnumDungeonTheme.DROWNED_DEPTHS, DungeonMobEffects.TRIDENT_TIER),
                 "A tier 3 drowned_depths drowned vanilla armed with a fishing rod must still hold"
                         + " a trident");
         helper.assertFalse(
                 held(
                         level,
-                        DungeonTheme.DROWNED_DEPTHS,
+                        EnumDungeonTheme.DROWNED_DEPTHS,
                         DungeonMobEffects.TRIDENT_TIER - 1,
                         spawner),
                 "A tier 2 drowned_depths drowned must keep an empty hand");
         helper.assertFalse(
-                heldWithRod(level, DungeonTheme.DROWNED_DEPTHS, DungeonMobEffects.TRIDENT_TIER - 1),
+                heldWithRod(
+                        level, EnumDungeonTheme.DROWNED_DEPTHS, DungeonMobEffects.TRIDENT_TIER - 1),
                 "A tier 2 drowned_depths drowned must keep the rod vanilla gave it");
         helper.assertFalse(
-                held(level, DungeonTheme.OCEAN_RUIN, DungeonTier.TIER_5.tier, spawner),
+                held(level, EnumDungeonTheme.OCEAN_RUIN, EnumDungeonTier.TIER_5.tier, spawner),
                 "An ocean_ruin drowned must not gain a trident");
         helper.succeed();
     }
 
     private static boolean held(
             final ServerLevel level,
-            final DungeonTheme theme,
+            final EnumDungeonTheme theme,
             final int tier,
             final BlockPos spawner) {
         return held(level, theme, tier, spawner, null);
@@ -422,7 +430,7 @@ public final class DrownedDepthsGameTests {
 
     /** A drowned of a flooded theme at {@code tier}, armed as vanilla arms one in sixteen. */
     private static boolean heldWithRod(
-            final ServerLevel level, final DungeonTheme theme, final int tier) {
+            final ServerLevel level, final EnumDungeonTheme theme, final int tier) {
         return held(level, theme, tier, BlockPos.ZERO, Items.FISHING_ROD);
     }
 
@@ -433,7 +441,7 @@ public final class DrownedDepthsGameTests {
      */
     private static boolean held(
             final ServerLevel level,
-            final DungeonTheme theme,
+            final EnumDungeonTheme theme,
             final int tier,
             final BlockPos spawner,
             final Item vanilla) {

@@ -82,6 +82,6 @@ public class AnvilMenuMixin {
     @Unique
     private boolean proceduralDungeon$enabled() {
         return DungeonSwitches.globalMechanics(
-                ((ItemCombinerMenuAccessor) this).proceduralDungeon$player().level());
+                ((ItemCombinerMenuAccessMixin) this).proceduralDungeon$player().level());
     }
 }

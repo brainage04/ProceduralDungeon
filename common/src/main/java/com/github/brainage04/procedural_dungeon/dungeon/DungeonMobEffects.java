@@ -2,8 +2,8 @@ package com.github.brainage04.procedural_dungeon.dungeon;
 
 import com.github.brainage04.procedural_dungeon.ProceduralDungeon;
 import com.github.brainage04.procedural_dungeon.api.ProceduralDungeonApi;
-import com.github.brainage04.procedural_dungeon.guardian.DungeonGuardian;
-import com.github.brainage04.procedural_dungeon.mixin.VexAccessor;
+import com.github.brainage04.procedural_dungeon.guardian.EnumDungeonGuardian;
+import com.github.brainage04.procedural_dungeon.mixin.VexAccessMixin;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -213,7 +213,7 @@ public final class DungeonMobEffects {
      * ({@link #scaledDamage}); a summoner carries it so what it summons can take the mark too.
      */
     public static void apply(
-            final Mob mob, final int tier, final DungeonTheme theme, final BlockPos spawner) {
+            final Mob mob, final int tier, final EnumDungeonTheme theme, final BlockPos spawner) {
         if (tier < 1) {
             return;
         }
@@ -264,7 +264,7 @@ public final class DungeonMobEffects {
             addStrength(vex, tier);
         }
         addHealth(vex, healthFor(tier));
-        final VexAccessor life = (VexAccessor) vex;
+        final VexAccessMixin life = (VexAccessMixin) vex;
         life.proceduralDungeon$setLimitedLifeTicks(
                 vexLifeFor(life.proceduralDungeon$limitedLifeTicks(), tier));
     }
@@ -413,20 +413,20 @@ public final class DungeonMobEffects {
     /**
      * How many times its vanilla health and hit damage a mob at {@code tier} gets, on the one curve
      * every strength number uses. The curve has no top of its own; the count curve it multiplies
-     * past the budget stops where a spawner's short does ({@link DungeonTier#crowdGrowth}).
+     * past the budget stops where a spawner's short does ({@link EnumDungeonTier#crowdGrowth}).
      *
      * <p>Tiers 1-5 gain {@link #LOW_TIER_PER_TIER} a tier, so a tier-5 mob has 16% more health and
      * hits 16% harder than today's. Past the built tiers it gains {@link #HEALTH_PER_DEEP_TIER} a
-     * tier as before, and past {@link DungeonTier#MOB_BUDGET_TIER}, where the crowd stops growing,
-     * that gain is multiplied by the count curve the crowd would have followed ({@link
-     * DungeonTier#crowdGrowth}), so a floor keeps getting harder after its crowd stops growing.
+     * tier as before, and past {@link EnumDungeonTier#MOB_BUDGET_TIER}, where the crowd stops
+     * growing, that gain is multiplied by the count curve the crowd would have followed ({@link
+     * EnumDungeonTier#crowdGrowth}), so a floor keeps getting harder after its crowd stops growing.
      * Tier 100 asks for 29.94 times a vanilla mob's health and damage against 10.5 before the
      * budget, and tier 150 for 66.1.
      */
     public static double strengthShare(final int tier) {
         final int built = Math.min(tier, ProceduralDungeonApi.MAX_BUILT_TIER);
         final double low = 1.0 + LOW_TIER_PER_TIER * Math.max(0, built - 1);
-        return low + HEALTH_PER_DEEP_TIER * deepTiers(tier) * DungeonTier.crowdGrowth(tier);
+        return low + HEALTH_PER_DEEP_TIER * deepTiers(tier) * EnumDungeonTier.crowdGrowth(tier);
     }
 
     /**
@@ -482,7 +482,7 @@ public final class DungeonMobEffects {
         // elite's 1.5 and vanilla's leader bonus of up to 5 (Zombie.java:521-529), which is 174.
         // Reading the modifiers costs three set copies (AttributeInstance.java:57-59), so they are
         // not read for those.
-        if (!mob.entityTags().contains(DungeonGuardian.TAG) && deepTiers(tierTag(mob)) == 0) {
+        if (!mob.entityTags().contains(EnumDungeonGuardian.TAG) && deepTiers(tierTag(mob)) == 0) {
             return 1.0F;
         }
         double scale = 1.0;
@@ -663,10 +663,10 @@ public final class DungeonMobEffects {
      * rolls (see {@link DungeonChampions}). Public for the tests.
      */
     public static void makeElite(
-            final Mob mob, final int tier, final DungeonTheme theme, final BlockPos spawner) {
+            final Mob mob, final int tier, final EnumDungeonTheme theme, final BlockPos spawner) {
         mob.addTag(
                 ELITE_TAG_PREFIX + theme.getSerializedName() + "|" + tier + "|" + spawner.asLong());
-        final DungeonChampions.Kind kind = eliteKind(mob);
+        final DungeonChampions.EnumKind kind = eliteKind(mob);
         DungeonChampions.dress(mob, kind, tier, theme.getName());
         final AttributeInstance health = mob.getAttribute(Attributes.MAX_HEALTH);
         if (health != null) {
@@ -687,8 +687,8 @@ public final class DungeonMobEffects {
     }
 
     /** The champion kind {@code mob}'s own UUID rolls, the same every time. */
-    public static DungeonChampions.Kind eliteKind(final Mob mob) {
-        final DungeonChampions.Kind[] kinds = DungeonChampions.Kind.values();
+    public static DungeonChampions.EnumKind eliteKind(final Mob mob) {
+        final DungeonChampions.EnumKind[] kinds = DungeonChampions.EnumKind.values();
         return kinds[eliteRoll(mob, kinds.length)];
     }
 

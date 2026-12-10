@@ -2,7 +2,7 @@ package com.github.brainage04.procedural_dungeon.dungeon;
 
 import com.github.brainage04.procedural_dungeon.ProceduralDungeon;
 import com.github.brainage04.procedural_dungeon.api.ProceduralDungeonApi;
-import com.github.brainage04.procedural_dungeon.mixin.LivingEntityAccessor;
+import com.github.brainage04.procedural_dungeon.mixin.LivingEntityAccessMixin;
 import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.List;
@@ -61,12 +61,12 @@ import org.jspecify.annotations.Nullable;
  * floor's tier:
  *
  * <ul>
- *   <li>{@link Kind#LEAPING} crouches, marks the spot it aims at, then pounces there in a riptide
- *       spin and hits whoever it reaches;
- *   <li>{@link Kind#CRUSHING} marks its slam's ring on the ground, hops, then swings down into a
- *       mace smash that hurts and throws every player inside the ring;
- *   <li>{@link Kind#GRASPING} draws a line to its target, then swings and yanks the target toward
- *       itself, as a fishing rod pulls.
+ *   <li>{@link EnumKind#LEAPING} crouches, marks the spot it aims at, then pounces there in a
+ *       riptide spin and hits whoever it reaches;
+ *   <li>{@link EnumKind#CRUSHING} marks its slam's ring on the ground, hops, then swings down into
+ *       a mace smash that hurts and throws every player inside the ring;
+ *   <li>{@link EnumKind#GRASPING} draws a line to its target, then swings and yanks the target
+ *       toward itself, as a fishing rod pulls.
  * </ul>
  *
  * <p>Champions also shrug off knockback, more on deeper floors. The attacks run from the mob's own
@@ -234,7 +234,7 @@ public final class DungeonChampions {
     private static final Map<Object, EnumSet<TeamColor>> SENT_TEAMS = new WeakHashMap<>();
 
     /** A champion's kind: its title, colours, effect and special attack. */
-    public enum Kind {
+    public enum EnumKind {
         LEAPING(
                 "Leaping",
                 ChatFormatting.AQUA,
@@ -260,7 +260,7 @@ public final class DungeonChampions {
         public final Holder<MobEffect> effect;
         private final SoundEvent windUpSound;
 
-        Kind(
+        EnumKind(
                 final String title,
                 final ChatFormatting nameColour,
                 final DyeColor dye,
@@ -275,15 +275,15 @@ public final class DungeonChampions {
     }
 
     /** Implemented by every {@link Mob} (see {@code MobMixin}): the champion's fight state. */
-    public interface StateHolder {
-        State proceduralDungeon$champion();
+    public interface StateHolderExtension {
+        State procedural_dungeon$champion();
 
-        void proceduralDungeon$champion(State state);
+        void procedural_dungeon$champion(State state);
     }
 
     /** What a champion is doing; kept on the mob in memory only, so a reload starts it afresh. */
     public static final class State {
-        private final Kind kind;
+        private final EnumKind kind;
         private final int tier;
         private int age;
         private int cooldown;
@@ -292,7 +292,7 @@ public final class DungeonChampions {
         private Vec3 mark;
         private int spin;
 
-        private State(final Kind kind, final int tier) {
+        private State(final EnumKind kind, final int tier) {
             this.kind = kind;
             this.tier = tier;
         }
@@ -310,7 +310,7 @@ public final class DungeonChampions {
      * armour and its knockback resistance. Called once, when the mob becomes an elite.
      */
     public static void dress(
-            final Mob mob, final Kind kind, final int tier, final Component theme) {
+            final Mob mob, final EnumKind kind, final int tier, final Component theme) {
         mob.setCustomName(
                 Component.literal(kind.title + " ")
                         .append(theme.copy())
@@ -346,9 +346,9 @@ public final class DungeonChampions {
     }
 
     /** The knockback resistance a champion of {@code kind} gains at {@code tier}. */
-    public static double knockbackResistanceFor(final Kind kind, final int tier) {
+    public static double knockbackResistanceFor(final EnumKind kind, final int tier) {
         final double resistance = KNOCKBACK_RESISTANCE_PER_TIER * tier;
-        return kind == Kind.CRUSHING ? resistance + CRUSHING_KNOCKBACK_RESISTANCE : resistance;
+        return kind == EnumKind.CRUSHING ? resistance + CRUSHING_KNOCKBACK_RESISTANCE : resistance;
     }
 
     /** Ticks a champion at {@code tier} waits between two attacks. */
@@ -462,8 +462,8 @@ public final class DungeonChampions {
         if (mob.entityTags().isEmpty()) {
             return null;
         }
-        final StateHolder holder = (StateHolder) mob;
-        State state = holder.proceduralDungeon$champion();
+        final StateHolderExtension holder = (StateHolderExtension) mob;
+        State state = holder.procedural_dungeon$champion();
         if (state == null) {
             final String tag = DungeonMobEffects.eliteTag(mob);
             if (tag == null) {
@@ -479,7 +479,7 @@ public final class DungeonChampions {
                 }
             }
             state = new State(DungeonMobEffects.eliteKind(mob), tier);
-            holder.proceduralDungeon$champion(state);
+            holder.procedural_dungeon$champion(state);
             // A champion saved before champions glowed for good glows from its first tick.
             mob.setGlowingTag(true);
         }
@@ -558,7 +558,7 @@ public final class DungeonChampions {
                 1.0F);
         // DATA_POSE is synced (Entity.java:273); a humanoid mob's model crouches on it
         // (HumanoidMobRenderer.java:60).
-        if (state.kind == Kind.LEAPING) {
+        if (state.kind == EnumKind.LEAPING) {
             mob.setPose(Pose.CROUCHING);
         }
         telegraph(level, mob, state);
@@ -572,7 +572,7 @@ public final class DungeonChampions {
         }
         state.windUp++;
         mob.getLookControl().setLookAt(target, 30.0F, 30.0F);
-        if (state.kind == Kind.CRUSHING && state.windUp == SLAM_HOP_TICK) {
+        if (state.kind == EnumKind.CRUSHING && state.windUp == SLAM_HOP_TICK) {
             final Vec3 movement = mob.getDeltaMovement();
             mob.setDeltaMovement(
                     movement.x, mob.getAttributeValue(Attributes.JUMP_STRENGTH), movement.z);
@@ -599,7 +599,7 @@ public final class DungeonChampions {
         if (speed != null) {
             speed.removeModifier(WIND_UP_ID);
         }
-        if (state.kind == Kind.LEAPING) {
+        if (state.kind == EnumKind.LEAPING) {
             mob.setPose(Pose.STANDING);
         }
     }
@@ -665,7 +665,7 @@ public final class DungeonChampions {
         state.spin = POUNCE_SPIN_TICKS;
         // The riptide spin a vanilla client draws for any living entity with this synced flag
         // (LivingEntityRenderer.java:170); its ticks let vanilla end it on a wall or a touch.
-        final LivingEntityAccessor spinning = (LivingEntityAccessor) mob;
+        final LivingEntityAccessMixin spinning = (LivingEntityAccessMixin) mob;
         spinning.proceduralDungeon$setAutoSpinAttackTicks(POUNCE_SPIN_TICKS);
         spinning.proceduralDungeon$setLivingEntityFlag(SPIN_FLAG, true);
         level.playSound(
@@ -702,7 +702,7 @@ public final class DungeonChampions {
             state.spin = 0;
         }
         if (state.spin == 0) {
-            final LivingEntityAccessor spinning = (LivingEntityAccessor) mob;
+            final LivingEntityAccessMixin spinning = (LivingEntityAccessMixin) mob;
             spinning.proceduralDungeon$setAutoSpinAttackTicks(0);
             spinning.proceduralDungeon$setLivingEntityFlag(SPIN_FLAG, false);
         }
@@ -805,12 +805,12 @@ public final class DungeonChampions {
                 && target.level() == mob.level();
     }
 
-    private static DustParticleOptions dust(final Kind kind) {
+    private static DustParticleOptions dust(final EnumKind kind) {
         return new DustParticleOptions(rgb(kind), 1.5F);
     }
 
     /** The kind's dye colour without its alpha, as dyed leather and dust take it. */
-    private static int rgb(final Kind kind) {
+    private static int rgb(final EnumKind kind) {
         return kind.dye.getTextureDiffuseColor() & 0xFFFFFF;
     }
 }

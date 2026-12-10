@@ -6,10 +6,10 @@ import static net.minecraft.commands.Commands.literal;
 import com.github.brainage04.procedural_dungeon.ProceduralDungeon;
 import com.github.brainage04.procedural_dungeon.api.impl.DungeonPlanner;
 import com.github.brainage04.procedural_dungeon.command.core.ModSuggestionProviders;
-import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
-import com.github.brainage04.procedural_dungeon.dungeon.DungeonTier;
-import com.github.brainage04.procedural_dungeon.lock.DungeonKeyType;
+import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTheme;
+import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTier;
 import com.github.brainage04.procedural_dungeon.lock.DungeonLockPlan;
+import com.github.brainage04.procedural_dungeon.lock.EnumDungeonKeyType;
 import com.github.brainage04.procedural_dungeon.util.RegistryKeyUtils;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonGenerationManager;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonLayout;
@@ -43,13 +43,13 @@ public class GenerateDungeonCommand {
             final int tierNumber,
             final int depth)
             throws CommandSyntaxException {
-        final DungeonTheme theme = getTheme(themeId);
+        final EnumDungeonTheme theme = getTheme(themeId);
         if (theme == null) {
             source.sendFailure(Component.literal("Invalid dungeon theme!"));
             return 0;
         }
 
-        final DungeonTier tier = getTier(tierNumber);
+        final EnumDungeonTier tier = getTier(tierNumber);
         final String key = RegistryKeyUtils.getKeyString(theme, tier);
         final BlockPos pos = BlockPos.containing(source.getPosition());
         final ChunkPos chunkPos = ChunkPos.containing(pos);
@@ -121,8 +121,9 @@ public class GenerateDungeonCommand {
                                                 pos.getY(),
                                                 pos.getZ(),
                                                 layout.pieces().size(),
-                                                lockPlan.lockedDoorCount(DungeonKeyType.BOSS),
-                                                lockPlan.lockedDoorCount(DungeonKeyType.MINIBOSS),
+                                                lockPlan.lockedDoorCount(EnumDungeonKeyType.BOSS),
+                                                lockPlan.lockedDoorCount(
+                                                        EnumDungeonKeyType.MINIBOSS),
                                                 lockPlan.lockedChests().size(),
                                                 lockPlan.keySources().size())),
                 true);
@@ -134,8 +135,8 @@ public class GenerateDungeonCommand {
      */
     public static Optional<StagedDungeonLayout> compileLayout(
             final ServerLevel level,
-            final DungeonTheme theme,
-            final DungeonTier tier,
+            final EnumDungeonTheme theme,
+            final EnumDungeonTier tier,
             final int depth,
             final BlockPos pos) {
         return StagedDungeonLayoutCompiler.compile(
@@ -150,7 +151,7 @@ public class GenerateDungeonCommand {
     }
 
     private static Holder<StructureTemplatePool> startPool(
-            final ServerLevel level, final DungeonTheme theme, final DungeonTier tier) {
+            final ServerLevel level, final EnumDungeonTheme theme, final EnumDungeonTier tier) {
         final ResourceKey<StructureTemplatePool> poolKey =
                 RegistryKeyUtils.create(
                         Registries.TEMPLATE_POOL,
@@ -235,8 +236,8 @@ public class GenerateDungeonCommand {
         return status.pendingPieces();
     }
 
-    static DungeonTheme getTheme(final Identifier id) {
-        for (DungeonTheme theme : DungeonTheme.values()) {
+    static EnumDungeonTheme getTheme(final Identifier id) {
+        for (EnumDungeonTheme theme : EnumDungeonTheme.values()) {
             if (theme.getId().equals(id)
                     || theme.getSerializedName().equals(id.getPath())
                     || theme.name().equalsIgnoreCase(id.getPath())) {
@@ -247,8 +248,8 @@ public class GenerateDungeonCommand {
         return null;
     }
 
-    static DungeonTier getTier(final int tierNumber) {
-        for (DungeonTier tier : DungeonTier.values()) {
+    static EnumDungeonTier getTier(final int tierNumber) {
+        for (EnumDungeonTier tier : EnumDungeonTier.values()) {
             if (tier.tier == tierNumber) {
                 return tier;
             }

@@ -1,7 +1,7 @@
 package com.github.brainage04.procedural_dungeon.worldgen.processor;
 
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonSpawners;
-import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
+import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTheme;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonBlockRecords;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonGenerationProfiler;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedPlacementContext;
@@ -494,8 +494,8 @@ public final class FusedDungeonProcessor implements StructureProcessor {
     private StructureTemplate.@NotNull StructureBlockInfo createSpawner(
             final StructureTemplate.@NotNull StructureBlockInfo blockInfo,
             final @NotNull RandomSource random) {
-        final DungeonTheme theme =
-                DungeonTheme.find(this.spawnerTheme)
+        final EnumDungeonTheme theme =
+                EnumDungeonTheme.find(this.spawnerTheme)
                         .orElseThrow(
                                 () ->
                                         new IllegalStateException(

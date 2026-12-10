@@ -3,15 +3,15 @@ package com.github.brainage04.procedural_dungeon;
 import com.github.brainage04.procedural_dungeon.PuzzleLadderGameTests.Placed;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonMobEffects;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonMobTiers;
-import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
-import com.github.brainage04.procedural_dungeon.dungeon.DungeonTier;
+import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTheme;
+import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTier;
 import com.github.brainage04.procedural_dungeon.lock.DungeonLockManager;
 import com.github.brainage04.procedural_dungeon.lock.DungeonLockSaveData;
 import com.github.brainage04.procedural_dungeon.lock.PuzzleWrongAnswers;
 import com.github.brainage04.procedural_dungeon.util.RegistryKeyUtils;
 import com.github.brainage04.procedural_dungeon.worldgen.processor.FusedDungeonProcessor;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonPuzzleRooms;
-import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonPuzzleRooms.Puzzle;
+import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonPuzzleRooms.EnumPuzzle;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedPlacementContext;
 import io.netty.channel.embedded.EmbeddedChannel;
 import java.util.ArrayList;
@@ -81,14 +81,14 @@ public final class PuzzleWrongAnswerGameTests {
     private static final int JUDGED = PuzzleWrongAnswers.JUDGE_TICKS + 5;
 
     /** The families whose rooms carry a submit button. */
-    private static final List<Puzzle> MACHINES =
+    private static final List<EnumPuzzle> MACHINES =
             List.of(
-                    Puzzle.FRAMES,
-                    Puzzle.BOOKSHELVES,
-                    Puzzle.TARGETS,
-                    Puzzle.CHORD,
-                    Puzzle.SLUICE,
-                    Puzzle.CRAFTER);
+                    EnumPuzzle.FRAMES,
+                    EnumPuzzle.BOOKSHELVES,
+                    EnumPuzzle.TARGETS,
+                    EnumPuzzle.CHORD,
+                    EnumPuzzle.SLUICE,
+                    EnumPuzzle.CRAFTER);
 
     private PuzzleWrongAnswerGameTests() {}
 
@@ -190,10 +190,13 @@ public final class PuzzleWrongAnswerGameTests {
         final ServerLevel level = helper.getLevel();
         final List<Placed> rooms = new ArrayList<>();
         for (int tier = 1; tier <= DungeonPuzzleRooms.TIERS; tier++) {
-            rooms.add(PuzzleLadderGameTests.place(helper, Puzzle.FRAMES, tier, DungeonTheme.SCULK));
+            rooms.add(
+                    PuzzleLadderGameTests.place(
+                            helper, EnumPuzzle.FRAMES, tier, EnumDungeonTheme.SCULK));
         }
         rooms.add(
-                PuzzleLadderGameTests.place(helper, Puzzle.FRAMES, 1, DungeonTheme.NETHER_WASTES));
+                PuzzleLadderGameTests.place(
+                        helper, EnumPuzzle.FRAMES, 1, EnumDungeonTheme.NETHER_WASTES));
         PuzzleLadderGameTests.waitTicking(
                 helper,
                 rooms,
@@ -256,9 +259,9 @@ public final class PuzzleWrongAnswerGameTests {
     private static void checkWave(
             final GameTestHelper helper, final ServerLevel level, final Placed room) {
         final DungeonLockSaveData.PuzzleRoom record = record(helper, level, room);
-        final DungeonTheme theme = DungeonTheme.find(record.theme()).orElseThrow();
+        final EnumDungeonTheme theme = EnumDungeonTheme.find(record.theme()).orElseThrow();
         final List<String> allowed = new ArrayList<>();
-        for (DungeonTheme.WeightedEntitySpec spec : DungeonMobTiers.pool(theme, room.tier())) {
+        for (EnumDungeonTheme.WeightedEntitySpec spec : DungeonMobTiers.pool(theme, room.tier())) {
             allowed.add(spec.entity());
         }
         final List<Mob> wave = waves(level, room);
@@ -317,9 +320,11 @@ public final class PuzzleWrongAnswerGameTests {
                 PuzzleWrongAnswers.COOLDOWN_TICKS == 20 * 60,
                 "The cooldown must be one minute, was " + PuzzleWrongAnswers.COOLDOWN_TICKS);
         final Placed a =
-                PuzzleLadderGameTests.place(helper, Puzzle.FRAMES, 2, DungeonTheme.COBBLESTONE);
+                PuzzleLadderGameTests.place(
+                        helper, EnumPuzzle.FRAMES, 2, EnumDungeonTheme.COBBLESTONE);
         final Placed b =
-                PuzzleLadderGameTests.place(helper, Puzzle.FRAMES, 1, DungeonTheme.COBBLESTONE);
+                PuzzleLadderGameTests.place(
+                        helper, EnumPuzzle.FRAMES, 1, EnumDungeonTheme.COBBLESTONE);
         final Seen seen = new Seen();
         PuzzleLadderGameTests.waitTicking(
                 helper,
@@ -471,7 +476,7 @@ public final class PuzzleWrongAnswerGameTests {
     public static void cooldownIsSaved(final GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final Placed room =
-                PuzzleLadderGameTests.place(helper, Puzzle.FRAMES, 3, DungeonTheme.SCULK);
+                PuzzleLadderGameTests.place(helper, EnumPuzzle.FRAMES, 3, EnumDungeonTheme.SCULK);
         PuzzleLadderGameTests.waitTicking(
                 helper,
                 List.of(room),
@@ -529,8 +534,8 @@ public final class PuzzleWrongAnswerGameTests {
     public static void correctAnswerIsNotPunished(final GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final List<Placed> rooms = new ArrayList<>();
-        for (Puzzle puzzle : MACHINES) {
-            rooms.add(PuzzleLadderGameTests.place(helper, puzzle, 3, DungeonTheme.COBBLESTONE));
+        for (EnumPuzzle puzzle : MACHINES) {
+            rooms.add(PuzzleLadderGameTests.place(helper, puzzle, 3, EnumDungeonTheme.COBBLESTONE));
         }
         PuzzleLadderGameTests.waitTicking(
                 helper,
@@ -607,8 +612,8 @@ public final class PuzzleWrongAnswerGameTests {
     public static void rightAnswerOpensOnlyOnSubmit(final GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final List<Placed> rooms = new ArrayList<>();
-        for (Puzzle puzzle : MACHINES) {
-            rooms.add(PuzzleLadderGameTests.place(helper, puzzle, 2, DungeonTheme.COBBLESTONE));
+        for (EnumPuzzle puzzle : MACHINES) {
+            rooms.add(PuzzleLadderGameTests.place(helper, puzzle, 2, EnumDungeonTheme.COBBLESTONE));
         }
         PuzzleLadderGameTests.waitTicking(
                 helper,
@@ -705,9 +710,9 @@ public final class PuzzleWrongAnswerGameTests {
     public static void roomWithoutAButtonOpensOnItsMechanism(final GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final Placed bare =
-                PuzzleLadderGameTests.place(helper, Puzzle.FRAMES, 1, DungeonTheme.SCULK);
+                PuzzleLadderGameTests.place(helper, EnumPuzzle.FRAMES, 1, EnumDungeonTheme.SCULK);
         final Placed withButton =
-                PuzzleLadderGameTests.place(helper, Puzzle.FRAMES, 1, DungeonTheme.SCULK);
+                PuzzleLadderGameTests.place(helper, EnumPuzzle.FRAMES, 1, EnumDungeonTheme.SCULK);
         final List<Placed> rooms = List.of(bare, withButton);
         PuzzleLadderGameTests.waitTicking(
                 helper,
@@ -765,7 +770,8 @@ public final class PuzzleWrongAnswerGameTests {
     public static void repeatPressKeepsTheJudgingTime(final GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final Placed room =
-                PuzzleLadderGameTests.place(helper, Puzzle.FRAMES, 1, DungeonTheme.COBBLESTONE);
+                PuzzleLadderGameTests.place(
+                        helper, EnumPuzzle.FRAMES, 1, EnumDungeonTheme.COBBLESTONE);
         PuzzleLadderGameTests.waitTicking(
                 helper,
                 List.of(room),
@@ -941,7 +947,8 @@ public final class PuzzleWrongAnswerGameTests {
     public static void liveWaveIsCapped(final GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final Placed room =
-                PuzzleLadderGameTests.place(helper, Puzzle.FRAMES, 1, DungeonTheme.COBBLESTONE);
+                PuzzleLadderGameTests.place(
+                        helper, EnumPuzzle.FRAMES, 1, EnumDungeonTheme.COBBLESTONE);
         helper.assertTrue(
                 PuzzleWrongAnswers.maxLive(1) == 4 && PuzzleWrongAnswers.maxLive(5) == 20,
                 "The cap must be two waves: 4 at the first tier and 20 at the fifth");
@@ -1013,7 +1020,8 @@ public final class PuzzleWrongAnswerGameTests {
         // Not the sculk theme: a sculk catalyst near a death swallows the experience, and the
         // sculk theme's walls are one catalyst in ten.
         final Placed room =
-                PuzzleLadderGameTests.place(helper, Puzzle.FRAMES, 1, DungeonTheme.COBBLESTONE);
+                PuzzleLadderGameTests.place(
+                        helper, EnumPuzzle.FRAMES, 1, EnumDungeonTheme.COBBLESTONE);
         PuzzleLadderGameTests.waitTicking(
                 helper,
                 List.of(room),
@@ -1089,8 +1097,10 @@ public final class PuzzleWrongAnswerGameTests {
      */
     public static void buttonLeavesASolvedRoom(final GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
-        final Placed a = PuzzleLadderGameTests.place(helper, Puzzle.FRAMES, 1, DungeonTheme.SCULK);
-        final Placed b = PuzzleLadderGameTests.place(helper, Puzzle.FRAMES, 1, DungeonTheme.SCULK);
+        final Placed a =
+                PuzzleLadderGameTests.place(helper, EnumPuzzle.FRAMES, 1, EnumDungeonTheme.SCULK);
+        final Placed b =
+                PuzzleLadderGameTests.place(helper, EnumPuzzle.FRAMES, 1, EnumDungeonTheme.SCULK);
         final List<Placed> rooms = List.of(a, b);
         PuzzleLadderGameTests.waitTicking(
                 helper,
@@ -1171,7 +1181,7 @@ public final class PuzzleWrongAnswerGameTests {
     public static void buttonIgnoresArrows(final GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final Placed room =
-                PuzzleLadderGameTests.place(helper, Puzzle.FRAMES, 1, DungeonTheme.SCULK);
+                PuzzleLadderGameTests.place(helper, EnumPuzzle.FRAMES, 1, EnumDungeonTheme.SCULK);
         PuzzleLadderGameTests.waitTicking(
                 helper,
                 List.of(room),
@@ -1273,8 +1283,8 @@ public final class PuzzleWrongAnswerGameTests {
     public static void templatesCarryOneButton(final GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final List<String> faults = new ArrayList<>();
-        for (Puzzle puzzle : Puzzle.values()) {
-            final boolean machine = puzzle != Puzzle.PARKOUR && puzzle != Puzzle.STEALTH;
+        for (EnumPuzzle puzzle : EnumPuzzle.values()) {
+            final boolean machine = puzzle != EnumPuzzle.PARKOUR && puzzle != EnumPuzzle.STEALTH;
             for (int tier = 1; tier <= DungeonPuzzleRooms.TIERS; tier++) {
                 final StructureTemplate template =
                         level.getStructureTemplateManager().getOrCreate(puzzle.template(tier));
@@ -1342,23 +1352,23 @@ public final class PuzzleWrongAnswerGameTests {
     public static void everyThemeHasWaveMobs(final GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final List<String> faults = new ArrayList<>();
-        for (DungeonTheme theme : DungeonTheme.values()) {
+        for (EnumDungeonTheme theme : EnumDungeonTheme.values()) {
             if (theme.profile.spawnerMobs().isEmpty()) {
                 faults.add(theme + " has no spawner mobs");
             }
-            for (DungeonTheme.WeightedEntitySpec spec : theme.profile.spawnerMobs()) {
+            for (EnumDungeonTheme.WeightedEntitySpec spec : theme.profile.spawnerMobs()) {
                 final EntityType<?> type =
                         BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.parse(spec.entity()));
                 if (!(type.create(level, EntitySpawnReason.TRIGGERED) instanceof Mob)) {
                     faults.add(theme + " lists " + spec.entity() + ", which is not a mob");
                 }
             }
-            for (DungeonTier tier : DungeonTier.values()) {
+            for (EnumDungeonTier tier : EnumDungeonTier.values()) {
                 final Identifier variant =
                         ProceduralDungeon.of(RegistryKeyUtils.getKeyString(theme, tier));
-                final String named = DungeonTheme.variantTheme(variant);
+                final String named = EnumDungeonTheme.variantTheme(variant);
                 if (!named.equals(theme.getSerializedName())
-                        || DungeonTheme.find(named).orElse(null) != theme) {
+                        || EnumDungeonTheme.find(named).orElse(null) != theme) {
                     faults.add(variant + " names the theme " + named);
                 }
             }
@@ -1379,11 +1389,14 @@ public final class PuzzleWrongAnswerGameTests {
     public static void wakeHardensWithTheTier(final GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final Placed shallow =
-                PuzzleLadderGameTests.place(helper, Puzzle.FRAMES, 1, DungeonTheme.COBBLESTONE);
+                PuzzleLadderGameTests.place(
+                        helper, EnumPuzzle.FRAMES, 1, EnumDungeonTheme.COBBLESTONE);
         final Placed deep =
-                PuzzleLadderGameTests.place(helper, Puzzle.FRAMES, 4, DungeonTheme.COBBLESTONE);
+                PuzzleLadderGameTests.place(
+                        helper, EnumPuzzle.FRAMES, 4, EnumDungeonTheme.COBBLESTONE);
         final Placed strong =
-                PuzzleLadderGameTests.place(helper, Puzzle.FRAMES, 5, DungeonTheme.COBBLESTONE);
+                PuzzleLadderGameTests.place(
+                        helper, EnumPuzzle.FRAMES, 5, EnumDungeonTheme.COBBLESTONE);
         PuzzleLadderGameTests.waitTicking(
                 helper,
                 List.of(shallow, deep, strong),
@@ -1419,8 +1432,8 @@ public final class PuzzleWrongAnswerGameTests {
             final int size,
             final int strength) {
         final List<String> pool = new ArrayList<>();
-        for (DungeonTheme.WeightedEntitySpec spec :
-                DungeonMobTiers.pool(DungeonTheme.COBBLESTONE, room.tier())) {
+        for (EnumDungeonTheme.WeightedEntitySpec spec :
+                DungeonMobTiers.pool(EnumDungeonTheme.COBBLESTONE, room.tier())) {
             pool.add(spec.entity());
         }
         final double tierArmour = DungeonMobEffects.armourFor(room.tier());
@@ -1461,9 +1474,11 @@ public final class PuzzleWrongAnswerGameTests {
      */
     public static void chestRefusesRightAndWrongAlikeBeforeSubmit(final GameTestHelper helper) {
         final Placed right =
-                PuzzleLadderGameTests.place(helper, Puzzle.FRAMES, 2, DungeonTheme.COBBLESTONE);
+                PuzzleLadderGameTests.place(
+                        helper, EnumPuzzle.FRAMES, 2, EnumDungeonTheme.COBBLESTONE);
         final Placed wrong =
-                PuzzleLadderGameTests.place(helper, Puzzle.FRAMES, 2, DungeonTheme.COBBLESTONE);
+                PuzzleLadderGameTests.place(
+                        helper, EnumPuzzle.FRAMES, 2, EnumDungeonTheme.COBBLESTONE);
         PuzzleLadderGameTests.waitTicking(
                 helper,
                 List.of(right, wrong),
@@ -1514,9 +1529,11 @@ public final class PuzzleWrongAnswerGameTests {
      */
     public static void wrongAnswerTollsTheRoomAwake(final GameTestHelper helper) {
         final Placed wrong =
-                PuzzleLadderGameTests.place(helper, Puzzle.FRAMES, 4, DungeonTheme.COBBLESTONE);
+                PuzzleLadderGameTests.place(
+                        helper, EnumPuzzle.FRAMES, 4, EnumDungeonTheme.COBBLESTONE);
         final Placed right =
-                PuzzleLadderGameTests.place(helper, Puzzle.FRAMES, 4, DungeonTheme.COBBLESTONE);
+                PuzzleLadderGameTests.place(
+                        helper, EnumPuzzle.FRAMES, 4, EnumDungeonTheme.COBBLESTONE);
         PuzzleLadderGameTests.waitTicking(
                 helper,
                 List.of(wrong, right),
@@ -1584,11 +1601,14 @@ public final class PuzzleWrongAnswerGameTests {
      */
     public static void wrongAnswerWeakensAndSlowsTheRoom(final GameTestHelper helper) {
         final Placed shallow =
-                PuzzleLadderGameTests.place(helper, Puzzle.FRAMES, 1, DungeonTheme.COBBLESTONE);
+                PuzzleLadderGameTests.place(
+                        helper, EnumPuzzle.FRAMES, 1, EnumDungeonTheme.COBBLESTONE);
         final Placed deep =
-                PuzzleLadderGameTests.place(helper, Puzzle.FRAMES, 5, DungeonTheme.COBBLESTONE);
+                PuzzleLadderGameTests.place(
+                        helper, EnumPuzzle.FRAMES, 5, EnumDungeonTheme.COBBLESTONE);
         final Placed right =
-                PuzzleLadderGameTests.place(helper, Puzzle.FRAMES, 1, DungeonTheme.COBBLESTONE);
+                PuzzleLadderGameTests.place(
+                        helper, EnumPuzzle.FRAMES, 1, EnumDungeonTheme.COBBLESTONE);
         PuzzleLadderGameTests.waitTicking(
                 helper,
                 List.of(shallow, deep, right),

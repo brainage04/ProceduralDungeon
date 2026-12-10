@@ -1,7 +1,7 @@
 package com.github.brainage04.procedural_dungeon.test;
 
-import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
-import com.github.brainage04.procedural_dungeon.dungeon.DungeonTier;
+import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTheme;
+import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTier;
 import com.github.brainage04.procedural_dungeon.util.RegistryKeyUtils;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.ArrayList;
@@ -67,8 +67,8 @@ public class DungeonVariantSmokeTester {
     public static List<String> getVariantKeys() {
         final List<String> variants = new ArrayList<>();
 
-        for (DungeonTheme theme : DungeonTheme.values()) {
-            for (DungeonTier tier : DungeonTier.values()) {
+        for (EnumDungeonTheme theme : EnumDungeonTheme.values()) {
+            for (EnumDungeonTier tier : EnumDungeonTier.values()) {
                 variants.add(RegistryKeyUtils.getKeyString(theme, tier));
             }
         }

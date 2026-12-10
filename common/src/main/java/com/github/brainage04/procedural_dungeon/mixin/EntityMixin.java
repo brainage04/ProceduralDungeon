@@ -1,7 +1,7 @@
 package com.github.brainage04.procedural_dungeon.mixin;
 
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonChampions;
-import com.github.brainage04.procedural_dungeon.guardian.DungeonGuardian;
+import com.github.brainage04.procedural_dungeon.guardian.EnumDungeonGuardian;
 import com.github.brainage04.procedural_dungeon.guardian.GuardianCombat;
 import com.github.brainage04.procedural_dungeon.lock.DungeonBossKeys;
 import com.github.brainage04.procedural_dungeon.lock.DungeonLockManager;
@@ -26,7 +26,7 @@ public class EntityMixin {
     private void proceduralDungeon$onRemoved(
             final Entity.RemovalReason reason, final CallbackInfo ci) {
         final Entity entity = (Entity) (Object) this;
-        if (entity instanceof Mob mob && mob.entityTags().contains(DungeonGuardian.TAG)) {
+        if (entity instanceof Mob mob && mob.entityTags().contains(EnumDungeonGuardian.TAG)) {
             // Every way out, an unload too: a guardian's unanswered hits are not worth keeping.
             GuardianCombat.forget(mob);
         }
@@ -37,7 +37,8 @@ public class EntityMixin {
         }
         if (entity instanceof ItemEntity item) {
             DungeonBossKeys.onItemEntityRemoved(item, reason);
-        } else if (entity instanceof Mob mob && mob.entityTags().contains(DungeonGuardian.TAG)) {
+        } else if (entity instanceof Mob mob
+                && mob.entityTags().contains(EnumDungeonGuardian.TAG)) {
             DungeonLockManager.onGuardianRemoved(level, mob);
         }
     }

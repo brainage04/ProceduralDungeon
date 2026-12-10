@@ -38,8 +38,8 @@ public final class GuardianBossBar {
      * only a boss gets one.
      */
     public static void adopt(final ServerLevel level, final Mob guardian) {
-        DungeonGuardian.of(guardian)
-                .filter(DungeonGuardian::boss)
+        EnumDungeonGuardian.of(guardian)
+                .filter(EnumDungeonGuardian::boss)
                 .filter(kind -> !BARS.containsKey(guardian.getUUID()))
                 .ifPresent(
                         kind ->
@@ -121,7 +121,7 @@ public final class GuardianBossBar {
         }
 
         private Optional<BoundingBox> room() {
-            return DungeonGuardian.home(this.guardian)
+            return EnumDungeonGuardian.home(this.guardian)
                     .flatMap(home -> DungeonLockManager.roomBoxAt(this.level, home));
         }
 

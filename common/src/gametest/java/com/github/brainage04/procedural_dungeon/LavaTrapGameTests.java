@@ -1,7 +1,7 @@
 package com.github.brainage04.procedural_dungeon;
 
-import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
-import com.github.brainage04.procedural_dungeon.dungeon.DungeonTier;
+import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTheme;
+import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTier;
 import com.github.brainage04.procedural_dungeon.util.RegistryKeyUtils;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonGenerationManager;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonPieceSpec;
@@ -56,8 +56,8 @@ public final class LavaTrapGameTests {
         final ServerLevel level = helper.getLevel();
         final List<String> offered = new ArrayList<>();
         final List<String> empty = new ArrayList<>();
-        for (DungeonTheme theme : DungeonTheme.values()) {
-            for (DungeonTier tier : DungeonTier.values()) {
+        for (EnumDungeonTheme theme : EnumDungeonTheme.values()) {
+            for (EnumDungeonTier tier : EnumDungeonTier.values()) {
                 final Identifier poolId =
                         ProceduralDungeon.of(
                                 RegistryKeyUtils.getKeyString(theme, tier) + "/hallway/trap");
@@ -94,7 +94,7 @@ public final class LavaTrapGameTests {
      */
     public static void lavaTrapTakesTheThemeAndKeepsItsLava(final GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
-        for (DungeonTheme theme : DungeonTheme.values()) {
+        for (EnumDungeonTheme theme : EnumDungeonTheme.values()) {
             if (theme.flooded) {
                 continue;
             }
@@ -106,7 +106,7 @@ public final class LavaTrapGameTests {
 
     /** The lava trap element a tier 1 dungeon of {@code theme} saved before the removal. */
     private static VariantSinglePoolElement savedLavaTrap(
-            final GameTestHelper helper, final DungeonTheme theme) {
+            final GameTestHelper helper, final EnumDungeonTheme theme) {
         final JsonObject json = new JsonObject();
         json.addProperty("branch_limit", 1);
         json.addProperty("element_type", "procedural_dungeon:variant_single_pool_element");
@@ -120,7 +120,7 @@ public final class LavaTrapGameTests {
         json.addProperty("spawner_tier", 1);
         json.addProperty(
                 "variant",
-                ProceduralDungeon.of(RegistryKeyUtils.getKeyString(theme, DungeonTier.TIER_1))
+                ProceduralDungeon.of(RegistryKeyUtils.getKeyString(theme, EnumDungeonTier.TIER_1))
                         .toString());
         final StructurePoolElement element =
                 StructurePoolElement.CODEC
@@ -178,7 +178,7 @@ public final class LavaTrapGameTests {
     private static void checkPlacedTrap(
             final GameTestHelper helper,
             final ServerLevel level,
-            final DungeonTheme theme,
+            final EnumDungeonTheme theme,
             final Placed placed) {
         final String label = theme.getSerializedName();
         final BoundingBox box = placed.box();

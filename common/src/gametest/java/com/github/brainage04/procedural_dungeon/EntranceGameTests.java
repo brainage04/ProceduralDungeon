@@ -1,7 +1,7 @@
 package com.github.brainage04.procedural_dungeon;
 
-import com.github.brainage04.procedural_dungeon.dungeon.DungeonTheme;
-import com.github.brainage04.procedural_dungeon.dungeon.DungeonTier;
+import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTheme;
+import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTier;
 import com.github.brainage04.procedural_dungeon.util.RegistryKeyUtils;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonPieceSpec;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.VariantSinglePoolElement;
@@ -43,10 +43,11 @@ public final class EntranceGameTests {
         final List<String> faults = new ArrayList<>();
         int entrances = 0;
         final Set<Identifier> themesWithEntrances = new HashSet<>();
-        for (DungeonTheme theme : DungeonTheme.values()) {
+        for (EnumDungeonTheme theme : EnumDungeonTheme.values()) {
             final Identifier poolId =
                     ProceduralDungeon.of(
-                            RegistryKeyUtils.getKeyString(theme, DungeonTier.TIER_1) + "/entrance");
+                            RegistryKeyUtils.getKeyString(theme, EnumDungeonTier.TIER_1)
+                                    + "/entrance");
             final StructureTemplatePool pool =
                     level.registryAccess().lookupOrThrow(Registries.TEMPLATE_POOL).getValue(poolId);
             if (pool == null) {

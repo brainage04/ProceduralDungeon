@@ -2,15 +2,15 @@ package com.github.brainage04.procedural_dungeon.api.impl;
 
 import com.github.brainage04.procedural_dungeon.ProceduralDungeon;
 import com.github.brainage04.procedural_dungeon.api.BuildOptions;
-import com.github.brainage04.procedural_dungeon.api.DungeonHandle;
-import com.github.brainage04.procedural_dungeon.api.DungeonListener;
-import com.github.brainage04.procedural_dungeon.api.DungeonPlan;
-import com.github.brainage04.procedural_dungeon.api.DungeonState;
+import com.github.brainage04.procedural_dungeon.api.EnumDungeonState;
+import com.github.brainage04.procedural_dungeon.api.IDungeonHandle;
+import com.github.brainage04.procedural_dungeon.api.IDungeonListener;
+import com.github.brainage04.procedural_dungeon.api.IDungeonPlan;
 import com.github.brainage04.procedural_dungeon.lock.DungeonLockManager;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonGenerationManager;
+import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonGenerationManager.IStagedJobListener;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonGenerationManager.JobOptions;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonGenerationManager.JobView;
-import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonGenerationManager.StagedJobListener;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonLayout;
 import java.util.List;
 import java.util.Objects;
@@ -29,10 +29,10 @@ import org.jspecify.annotations.Nullable;
 /**
  * Builds plans as retained jobs of {@link StagedDungeonGenerationManager} and turns that manager's
  * job events, and the lock and guardian hooks in {@link DungeonEvents}, into {@link
- * DungeonListener} calls for API builds.
+ * IDungeonListener} calls for API builds.
  */
 public final class ApiDungeons {
-    private static final List<DungeonListener> LISTENERS = new CopyOnWriteArrayList<>();
+    private static final List<IDungeonListener> LISTENERS = new CopyOnWriteArrayList<>();
     private static final String TAG_PREFIX = ProceduralDungeon.MOD_ID + ".";
 
     private ApiDungeons() {}
@@ -41,13 +41,13 @@ public final class ApiDungeons {
         StagedDungeonGenerationManager.setListener(new JobEvents());
     }
 
-    public static void listen(final DungeonListener listener) {
+    public static void listen(final IDungeonListener listener) {
         LISTENERS.add(Objects.requireNonNull(listener));
     }
 
-    public static DungeonHandle build(
+    public static IDungeonHandle build(
             final ServerLevel level,
-            final DungeonPlan plan,
+            final IDungeonPlan plan,
             final BlockPos origin,
             final BuildOptions options) {
         requireServerThread(level);
@@ -81,7 +81,7 @@ public final class ApiDungeons {
                         compiled.request().tier()));
     }
 
-    public static Optional<DungeonHandle> handle(final ServerLevel level, final UUID id) {
+    public static Optional<IDungeonHandle> handle(final ServerLevel level, final UUID id) {
         requireServerThread(level);
         return StagedDungeonGenerationManager.job(level, id)
                 .filter(JobView::retained)
@@ -110,7 +110,7 @@ public final class ApiDungeons {
         }
     }
 
-    public static DungeonHandle reset(final DungeonHandle handle) {
+    public static IDungeonHandle reset(final IDungeonHandle handle) {
         final ServerLevel level = handle.level();
         requireServerThread(level);
         final JobView view =
@@ -122,19 +122,19 @@ public final class ApiDungeons {
                                                 "Dungeon " + handle.id() + " was forgotten"));
         final StagedDungeonLayout layout =
                 StagedDungeonGenerationManager.layout(level, handle.id()).orElseThrow();
-        if (view.state() == StagedDungeonGenerationManager.JobState.RUNNING) {
+        if (view.state() == StagedDungeonGenerationManager.EnumJobState.RUNNING) {
             StagedDungeonGenerationManager.cancel(level, handle.id());
         }
         forget(level, view.bounds());
         return enqueue(level, layout, view.options());
     }
 
-    static DungeonState state(final StagedDungeonGenerationManager.JobState state) {
+    static EnumDungeonState state(final StagedDungeonGenerationManager.EnumJobState state) {
         return switch (state) {
-            case RUNNING -> DungeonState.RUNNING;
-            case FAILED -> DungeonState.FAILED;
-            case CANCELLED -> DungeonState.CANCELLED;
-            case COMPLETE -> DungeonState.COMPLETE;
+            case RUNNING -> EnumDungeonState.RUNNING;
+            case FAILED -> EnumDungeonState.FAILED;
+            case CANCELLED -> EnumDungeonState.CANCELLED;
+            case COMPLETE -> EnumDungeonState.COMPLETE;
         };
     }
 
@@ -145,7 +145,7 @@ public final class ApiDungeons {
     }
 
     /** The API build whose bounds hold {@code pos}, for the lock and guardian events. */
-    static Optional<DungeonHandle> at(final ServerLevel level, final BlockPos pos) {
+    static Optional<IDungeonHandle> at(final ServerLevel level, final BlockPos pos) {
         for (JobView view : StagedDungeonGenerationManager.jobs(level)) {
             if (view.retained() && view.bounds().isInside(pos)) {
                 return Optional.of(new ApiDungeonHandle(level, view.id()));
@@ -154,13 +154,13 @@ public final class ApiDungeons {
         return Optional.empty();
     }
 
-    static Optional<JobOptions> options(final DungeonHandle handle) {
+    static Optional<JobOptions> options(final IDungeonHandle handle) {
         return StagedDungeonGenerationManager.job(handle.level(), handle.id())
                 .map(JobView::options);
     }
 
-    static void dispatch(final Consumer<DungeonListener> event) {
-        for (DungeonListener listener : LISTENERS) {
+    static void dispatch(final Consumer<IDungeonListener> event) {
+        for (IDungeonListener listener : LISTENERS) {
             try {
                 event.accept(listener);
             } catch (RuntimeException exception) {
@@ -169,7 +169,7 @@ public final class ApiDungeons {
         }
     }
 
-    private static DungeonHandle enqueue(
+    private static IDungeonHandle enqueue(
             final ServerLevel level, final StagedDungeonLayout layout, final JobOptions options) {
         final StagedDungeonGenerationManager.EnqueueResult result =
                 StagedDungeonGenerationManager.enqueue(
@@ -180,7 +180,7 @@ public final class ApiDungeons {
         return new ApiDungeonHandle(level, result.id());
     }
 
-    private static final class JobEvents implements StagedJobListener {
+    private static final class JobEvents implements IStagedJobListener {
         @Override
         public void progressed(
                 final ServerLevel level, final UUID id, final int placed, final int total) {
@@ -211,7 +211,7 @@ public final class ApiDungeons {
                     .ifPresent(handle -> dispatch(listener -> listener.cancelled(handle)));
         }
 
-        private static Optional<DungeonHandle> retained(final ServerLevel level, final UUID id) {
+        private static Optional<IDungeonHandle> retained(final ServerLevel level, final UUID id) {
             if (LISTENERS.isEmpty()) {
                 return Optional.empty();
             }
