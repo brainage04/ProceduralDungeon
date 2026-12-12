@@ -89,18 +89,10 @@ def _tag_type(value: Any) -> int:
         return TAG_INT_ARRAY
     if isinstance(value, ListTag):
         return TAG_LIST
-    if isinstance(value, bool):
-        return TAG_BYTE
-    if isinstance(value, int):
-        return TAG_INT
-    if isinstance(value, float):
-        return TAG_DOUBLE
     if isinstance(value, str):
         return TAG_STRING
     if isinstance(value, dict):
         return TAG_COMPOUND
-    if isinstance(value, (list, tuple)):
-        return TAG_LIST
     raise TypeError(f"Unsupported NBT value type: {type(value)!r}")
 
 
@@ -131,15 +123,9 @@ def _write_payload(buf: io.BytesIO, tid: int, value: Any) -> None:
         for item in vals:
             buf.write(struct.pack(">i", item))
     elif tid == TAG_LIST:
-        if isinstance(value, ListTag):
-            elem_type = value.elem_type
-            items = value.items
-        else:
-            items = tuple(value)
-            elem_type = TAG_END if not items else _tag_type(items[0])
-        buf.write(struct.pack(">bi", elem_type, len(items)))
-        for item in items:
-            _write_payload(buf, elem_type, item)
+        buf.write(struct.pack(">bi", value.elem_type, len(value.items)))
+        for item in value.items:
+            _write_payload(buf, value.elem_type, item)
     elif tid == TAG_COMPOUND:
         for key, item in value.items():
             child_tid = _tag_type(item)

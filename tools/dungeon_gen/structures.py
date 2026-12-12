@@ -11,12 +11,10 @@ from collections.abc import Callable
 
 from .builder import (
     AIR,
-    BARREL,
     BOOKSHELF,
     CAULDRON,
     CHAIN,
     DARK,
-    DARK_OAK_FENCE,
     DARK_OAK_SLAB,
     DARK_OAK_STAIR,
     GOLD_BLOCK,
@@ -30,7 +28,6 @@ from .builder import (
     OAK_LOG,
     OAK_STAIR,
     PILLAR_WALL,
-    RAW_COPPER,
     RIB_SLAB,
     RIB_STAIR,
     SHELL,
@@ -75,7 +72,7 @@ def _add_cardinal_vault_arches(b: DungeonBuilder, cx: int, cz: int, px: int, pz:
 
 
 def build_start() -> DungeonBuilder:
-    """13x7x13 Gothic Start Hall (Astra build_dungeon_start_hall motif).
+    """13x7x13 Gothic Start Hall.
 
     Preserves all 5 jigsaws, center scaffolding shaft clearance (6,1..5,6),
     starter loot double chests, full camp workstations, beds, forge hearth,
@@ -170,7 +167,6 @@ def build_start() -> DungeonBuilder:
     for lx, lz in ((2, 2), (10, 2), (2, 10), (10, 10), (6, 3), (6, 9), (3, 6), (9, 6)):
         b.hanging_lantern(lx, 5, lz, y_ceiling=6, block_id=SOUL_LANTERN)
 
-    # Exact 5 jigsaws matching baseline contract.
     b.jigsaw(0, 0, 6, orientation="west_up", name=EMPTY_POOL, target="minecraft:start", pool=HALLWAY_POOL)
     b.jigsaw(6, 0, 0, orientation="north_up", name=EMPTY_POOL, target="minecraft:start", pool=HALLWAY_POOL)
     b.jigsaw(6, 0, 6, orientation="up_west", name="minecraft:start", target=EMPTY_POOL, pool=EMPTY_POOL)
@@ -225,7 +221,6 @@ def build_hallway(length: int) -> DungeonBuilder:
         # Hanging soul lantern centered in each room bay vault coffer.
         b.hanging_lantern(3, 5, rz, y_ceiling=6, block_id=SOUL_LANTERN)
 
-    # Exact jigsaws matching baseline contract.
     b.jigsaw(3, 0, 0, orientation="north_up", name="minecraft:start", target=EMPTY_POOL, pool=EMPTY_POOL)
     b.jigsaw(3, 0, length - 1, orientation="south_up", name=EMPTY_POOL, target="minecraft:end", pool=END_POOL)
     for rz in room_zs:
@@ -247,7 +242,7 @@ def build_hallway(length: int) -> DungeonBuilder:
 
 
 def build_end_small() -> DungeonBuilder:
-    """9x7x9 Gothic Crypt End-Chamber (Astra _crypt motif).
+    """9x7x9 Gothic Crypt End-Chamber.
 
     Preserves 4 cardinal jigsaws, 1 hallway_end chest, and 2 suspended mob spawners.
     """
@@ -279,7 +274,6 @@ def build_end_small() -> DungeonBuilder:
     b.stair(3, 5, 4, RIB_STAIR, "east", "top")
     b.stair(5, 5, 4, RIB_STAIR, "west", "top")
 
-    # Central chest + 2 stacked spawners on vertical iron_chain (exact baseline layout).
     b.chest(4, 1, 4, facing="north", loot_table="procedural_dungeon:hallway_end")
     b.set(4, 2, 4, CHAIN, axis="y")
     b.spawner(4, 3, 4, delay=226)
@@ -299,7 +293,7 @@ def build_end_small() -> DungeonBuilder:
 
 
 def build_end_medium() -> DungeonBuilder:
-    """13x7x13 Gothic Scriptorium / Library End-Chamber (Astra _archive motif).
+    """13x7x13 Gothic Scriptorium / Library End-Chamber.
 
     Preserves 4 cardinal jigsaws, 2 hallway_end chests, 4 mob spawners,
     and floor-to-vault oak-framed bookshelf alcoves.
@@ -370,7 +364,7 @@ def build_end_medium() -> DungeonBuilder:
 
 
 def build_end_large() -> DungeonBuilder:
-    """17x7x17 Grand Gothic Cathedral / Ossuary Vault (Astra start_hall + chapel motif).
+    """17x7x17 Grand Gothic Cathedral / Ossuary Vault.
 
     Preserves 4 cardinal jigsaws, 4 hallway_end chests around central reliquary spire,
     and EXACTLY 8 mob spawners (asserted by GeneratorSanityGameTests).
@@ -429,7 +423,6 @@ def build_end_large() -> DungeonBuilder:
         b.set(15, 3, z, IRON_BARS)
         b.stair(15, 4, z, RIB_STAIR, "east", "top")
 
-    # Chapel pews along the north/south outer nave aisles (Astra _chapel motif, unobstructed walkway).
     for x in (6, 10):
         b.stair(x, 1, 2, DARK_OAK_STAIR, "south", "bottom")
         b.stair(x, 1, 14, DARK_OAK_STAIR, "north", "bottom")
@@ -504,20 +497,17 @@ def build_loot_small() -> DungeonBuilder:
     for cx, cz in ((3, 1), (3, 5), (1, 3), (5, 3)):
         b.set(cx, 5, cz, KEY)
 
-    # Sculpted copper hoard along the rear vault (waxed + raw copper, zero unwaxed copper).
+    # Waxed copper hoard weathered by themes.json mineral rules across all dimensions.
     for x in range(1, 6):
-        b.set(x, 1, 5, WAXED_COPPER if x % 2 else RAW_COPPER)
-    for x in range(1, 6):
-        b.set(x, 1, 4, RAW_COPPER if x % 2 else WAXED_COPPER)
-    b.set(1, 1, 3, WAXED_COPPER)
-    b.set(2, 1, 3, RAW_COPPER)
-    b.set(4, 1, 3, WAXED_COPPER)
-    b.set(5, 1, 3, RAW_COPPER)
+        b.set(x, 1, 5, WAXED_COPPER)
+        b.set(x, 1, 4, WAXED_COPPER)
+    for x in (1, 2, 4, 5):
+        b.set(x, 1, 3, WAXED_COPPER)
     for x in (2, 3, 4):
         b.set(x, 2, 5, WAXED_COPPER)
-    b.set(2, 2, 4, RAW_COPPER)
-    b.set(4, 2, 4, WAXED_COPPER)
-    b.set(3, 3, 5, RAW_COPPER)
+    for x in (2, 4):
+        b.set(x, 2, 4, WAXED_COPPER)
+    b.set(3, 3, 5, WAXED_COPPER)
 
     # Iron-bar vault grilles on side bays.
     for x in (1, 5):
@@ -690,7 +680,7 @@ def _build_smith_shell(b: DungeonBuilder) -> None:
 
 
 def build_armorsmith() -> DungeonBuilder:
-    """9x7x9 Gothic Armor Forge (Astra _forge motif).
+    """9x7x9 Gothic Armor Forge.
 
     Preserves north jigsaw, armor_stand entity at (3,1,7), enclosed forge hearth,
     armorsmith loot chest, and reachable smithing/anvil/grindstone/blast_furnace stations.
@@ -720,9 +710,8 @@ def build_armorsmith() -> DungeonBuilder:
     b.furnace_like(7, 1, 3, "minecraft:blast_furnace", facing="west")
     b.stair(7, 2, 3, RIB_STAIR, "east", "bottom")
 
-    # Overhead chain & soul lanterns.
     b.hanging_lantern(4, 4, 4, y_ceiling=6, block_id=SOUL_LANTERN)
-    b.hanging_lantern(2, 5, 2, y_ceiling=6, block_id=LANTERN)
+    b.hanging_lantern(3, 5, 2, y_ceiling=6, block_id=LANTERN)
     return b
 
 
@@ -735,7 +724,6 @@ def build_weaponsmith() -> DungeonBuilder:
     b = DungeonBuilder(9, 7, 9)
     _build_smith_shell(b)
 
-    # Exposed timber rafters over the blade workbench (Astra _forge spruce beam detail).
     for x in (2, 3, 4, 5):
         b.slab(x, 5, 3, SPRUCE_SLAB, "top")
 
@@ -794,12 +782,12 @@ def build_toolsmith() -> DungeonBuilder:
     b.stair(7, 2, 3, RIB_STAIR, "east", "bottom")
 
     b.hanging_lantern(4, 4, 4, y_ceiling=6, block_id=SOUL_LANTERN)
-    b.hanging_lantern(2, 5, 5, y_ceiling=6, block_id=LANTERN)
+    b.hanging_lantern(3, 5, 5, y_ceiling=6, block_id=LANTERN)
     return b
 
 
 def build_enchanter() -> DungeonBuilder:
-    """9x7x9 Gothic Arcane Scriptorium (Astra _archive motif).
+    """9x7x9 Gothic Arcane Scriptorium.
 
     Preserves north jigsaw, enchanting_table at (5,1,5) with full 15+ unobstructed
     bookshelf power, 2 enchanter loot chests, and NW lapis_block crystal pile.
@@ -870,7 +858,7 @@ def build_enchanter() -> DungeonBuilder:
 
 
 def build_spawner_corridor() -> DungeonBuilder:
-    """9x7x18 Gothic Trial Nave (Astra chapel/hallway colonnade motif).
+    """9x7x18 Gothic Trial Nave.
 
     Preserves 9x7x18 size, north jigsaw (4,0,0), and both trial_spawners at
     (4,1,6) and (4,1,11) with exact pillager spawn NBT.
@@ -941,7 +929,7 @@ def build_staircase_diagonal_down() -> DungeonBuilder:
     """
     b = DungeonBuilder(7, 14, 11, fill_air=False)
 
-    # Populate exact diagonal envelope matching baseline (for y=0..13, z in [max(0, y-5)..min(10, y+2)]).
+    # Keep sparse diagonal envelope (for y=0..13, z in [max(0, y-5)..min(10, y+2)]) so stair bounding boxes nest cleanly.
     for y in range(14):
         z_min = max(0, y - 5) if y >= 7 else 0
         z_max = min(10, y + 2)

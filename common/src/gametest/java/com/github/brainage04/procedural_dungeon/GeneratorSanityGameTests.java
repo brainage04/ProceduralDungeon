@@ -115,7 +115,6 @@ public final class GeneratorSanityGameTests {
                     "clay",
                     "coarse_dirt",
                     "comparator",
-                    "copper_block",
                     "crafter",
                     "crafting_table",
                     "damaged_anvil",
@@ -150,6 +149,7 @@ public final class GeneratorSanityGameTests {
                     "piston",
                     "piston_head",
                     "pointed_dripstone",
+                    "raw_copper_block",
                     "redstone_torch",
                     "redstone_wall_torch",
                     "redstone_wire",
@@ -173,6 +173,7 @@ public final class GeneratorSanityGameTests {
                     "target",
                     "trial_spawner",
                     "water",
+                    "waxed_copper_block",
                     "waxed_copper_bulb",
                     "white_bed");
 

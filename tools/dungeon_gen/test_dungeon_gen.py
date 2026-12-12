@@ -174,7 +174,6 @@ ALLOWED_SHARED_BLOCKS = {
     "minecraft:cauldron",
     "minecraft:chest",
     "minecraft:crafting_table",
-    "minecraft:dark_oak_fence",
     "minecraft:dark_oak_slab",
     "minecraft:dark_oak_stairs",
     "minecraft:dispenser",
@@ -195,7 +194,6 @@ ALLOWED_SHARED_BLOCKS = {
     "minecraft:oak_stairs",
     "minecraft:oak_wall_sign",
     "minecraft:pointed_dripstone",
-    "minecraft:raw_copper_block",
     "minecraft:smithing_table",
     "minecraft:smoker",
     "minecraft:smooth_stone",
@@ -529,7 +527,7 @@ class DungeonGenTest(unittest.TestCase):
         _, g = _decode_grid(STRUCTURE_DIR / "hallway/loot/small.nbt")
         c = Counter(bid for bid, _, _ in g.values())
         self.assertEqual(c["minecraft:chest"], 1)
-        self.assertGreater(c["minecraft:waxed_copper_block"] + c["minecraft:raw_copper_block"], 10)
+        self.assertGreater(c["minecraft:waxed_copper_block"], 15)
 
         _, g = _decode_grid(STRUCTURE_DIR / "hallway/loot/medium.nbt")
         c = Counter(bid for bid, _, _ in g.values())
@@ -582,6 +580,67 @@ class DungeonGenTest(unittest.TestCase):
         _, g = _decode_grid(STRUCTURE_DIR / "hallway/trap/dripstone.nbt")
         c = Counter(bid for bid, _, _ in g.values())
         self.assertGreaterEqual(c["minecraft:pointed_dripstone"], 20)
+
+    def test_baked_connections_stair_shapes_and_waxed_copper_profiles(self) -> None:
+        import json
+
+        dirs = (("north", 0, -1), ("south", 0, 1), ("east", 1, 0), ("west", -1, 0))
+        opp = {"north": "south", "south": "north", "east": "west", "west": "east"}
+        for rel in sorted(STRUCTURE_BUILDERS.keys()):
+            with self.subTest(structure=rel):
+                _, g = _decode_grid(STRUCTURE_DIR / rel)
+                for (x, y, z), (bid, props, _) in g.items():
+                    if bid == "minecraft:iron_bars":
+                        for dname, dx, dz in dirs:
+                            nb = g.get((x + dx, y, z + dz))
+                            if nb is not None and nb[0].endswith("_wall"):
+                                self.assertEqual(
+                                    props.get(dname),
+                                    "true",
+                                    f"{rel}: iron_bars at {(x, y, z)} missing {dname} connection to wall",
+                                )
+                                self.assertNotEqual(
+                                    nb[1].get(opp[dname]),
+                                    "none",
+                                    f"{rel}: wall at {(x + dx, y, z + dz)} missing {opp[dname]} connection to iron_bars",
+                                )
+
+        _, loot_small = _decode_grid(STRUCTURE_DIR / "hallway/loot/small.nbt")
+        self.assertEqual(loot_small[(1, 2, 2)][1]["north"], "true")
+
+        _, armor = _decode_grid(STRUCTURE_DIR / "hallway/room/armorsmith.nbt")
+        self.assertEqual(armor[(6, 2, 5)][1]["north"], "true")
+        self.assertEqual(armor[(2, 2, 7)][1]["south"], "tall")
+        self.assertEqual(armor[(4, 2, 7)][1]["south"], "tall")
+
+        _, corridor = _decode_grid(STRUCTURE_DIR / "hallway/room/spawner_corridor.nbt")
+        self.assertEqual(corridor[(2, 1, 16)][1]["shape"], "inner_left")
+        self.assertEqual(corridor[(6, 1, 16)][1]["shape"], "inner_right")
+
+        profile_root = (
+            STRUCTURE_DIR.parents[4]
+            / "generated"
+            / "data"
+            / "procedural_dungeon"
+            / "worldgen"
+            / "processor_list"
+            / "dungeon"
+            / "profile"
+        )
+        for theme, expected_outputs in (
+            ("cobblestone", {"minecraft:raw_copper_block", "minecraft:copper_ore", "minecraft:deepslate_copper_ore"}),
+            ("nether_fortress", {"minecraft:raw_copper_block", "minecraft:nether_quartz_ore"}),
+            ("end_stone", {"minecraft:raw_copper_block"}),
+        ):
+            profile_path = profile_root / theme / "tier_1" / "hallway" / "loot" / "small.json"
+            data = json.loads(profile_path.read_text(encoding="utf-8"))
+            outputs: set[str] = set()
+            for proc in data["processors"]:
+                for group in proc.get("pre_rule_groups", ()):
+                    for rule in group:
+                        if rule.get("input") == "minecraft:waxed_copper_block":
+                            outputs.add(rule["output"])
+            self.assertEqual(outputs, expected_outputs, f"{theme}: missing waxed_copper_block mineral rules")
 
 
 if __name__ == "__main__":

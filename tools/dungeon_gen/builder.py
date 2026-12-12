@@ -1,10 +1,7 @@
 """Gothic architectural voxel builder for ProceduralDungeon MC 26.3 structures.
 
-Carries GPT 6.3 Astra's Gothic dungeon language (stone bricks, deepslate brick ribs,
-chiseled keystones, inverted stair arch corbels, deepslate tile vault coffers,
-engaged wall colonnettes, recessed iron-bar alcoves, vertical iron-chain lanterns)
-using exclusively blocks mapped across all 21 ProceduralDungeon themes or in the
-mod's shared furnishing palette.
+Builds vaulted stone-brick and deepslate-brick rooms exclusively from blocks mapped
+across all 21 ProceduralDungeon themes or in the mod's shared furnishing palette.
 """
 
 from __future__ import annotations
@@ -24,7 +21,6 @@ from .nbt import (
     Int,
     IntArray,
     ListTag,
-    Long,
     Short,
     encode_nbt_gzip,
 )
@@ -58,18 +54,14 @@ SPRUCE_SLAB = "minecraft:spruce_slab"
 SPRUCE_FENCE = "minecraft:spruce_fence"
 DARK_OAK_STAIR = "minecraft:dark_oak_stairs"
 DARK_OAK_SLAB = "minecraft:dark_oak_slab"
-DARK_OAK_FENCE = "minecraft:dark_oak_fence"
 BARREL = "minecraft:barrel"
 CAULDRON = "minecraft:cauldron"
 WAXED_COPPER = "minecraft:waxed_copper_block"
-RAW_COPPER = "minecraft:raw_copper_block"
 IRON_BLOCK = "minecraft:iron_block"
 GOLD_BLOCK = "minecraft:gold_block"
 LAPIS_BLOCK = "minecraft:lapis_block"
 LAVA = "minecraft:lava"
 SMOOTH_STONE = "minecraft:smooth_stone"
-
-OPPOSITE = {"north": "south", "south": "north", "east": "west", "west": "east"}
 
 
 def _default_props(block_id: str, props: dict[str, str]) -> dict[str, str]:
@@ -175,9 +167,6 @@ class DungeonBuilder:
         self._check_bounds(x, y, z)
         self.blocks[(x, y, z)] = (block_id, _default_props(block_id, props), nbt)
 
-    def delete(self, x: int, y: int, z: int) -> None:
-        self.blocks.pop((x, y, z), None)
-
     def get(self, x: int, y: int, z: int) -> str | None:
         entry = self.blocks.get((x, y, z))
         return None if entry is None else entry[0]
@@ -204,28 +193,27 @@ class DungeonBuilder:
     def clear(self, x0: int, y0: int, z0: int, x1: int, y1: int, z1: int) -> None:
         self.fill(x0, y0, z0, x1, y1, z1, AIR)
 
-    def hollow_shell(self, *, wall: str = STONE, floor: str = STONE, ceiling: str = SHELL) -> None:
+    def hollow_shell(self) -> None:
         """Build a watertight 1-block shell enclosing the entire bounding box."""
-        self.fill(0, 0, 0, self.sx - 1, 0, self.sz - 1, floor)
-        self.fill(0, self.sy - 1, 0, self.sx - 1, self.sy - 1, self.sz - 1, ceiling)
+        self.fill(0, 0, 0, self.sx - 1, 0, self.sz - 1, STONE)
+        self.fill(0, self.sy - 1, 0, self.sx - 1, self.sy - 1, self.sz - 1, SHELL)
         for y in range(1, self.sy - 1):
-            self.fill(0, y, 0, self.sx - 1, y, 0, wall)
-            self.fill(0, y, self.sz - 1, self.sx - 1, y, self.sz - 1, wall)
-            self.fill(0, y, 1, 0, y, self.sz - 2, wall)
-            self.fill(self.sx - 1, y, 1, self.sx - 1, y, self.sz - 2, wall)
-        # Exterior plinth and cornice bands in DARK masonry along all four walls.
+            self.fill(0, y, 0, self.sx - 1, y, 0, STONE)
+            self.fill(0, y, self.sz - 1, self.sx - 1, y, self.sz - 1, STONE)
+            self.fill(0, y, 1, 0, y, self.sz - 2, STONE)
+            self.fill(self.sx - 1, y, 1, self.sx - 1, y, self.sz - 2, STONE)
         for y in (1, self.sy - 2):
             self.fill(0, y, 0, self.sx - 1, y, 0, DARK)
             self.fill(0, y, self.sz - 1, self.sx - 1, y, self.sz - 1, DARK)
             self.fill(0, y, 1, 0, y, self.sz - 2, DARK)
             self.fill(self.sx - 1, y, 1, self.sx - 1, y, self.sz - 2, DARK)
-        # Corner exterior shafts in SHELL so theme postRules weather the outer shell cleanly.
+        # Corner exterior shafts use SHELL so theme postRules weather outer corners cleanly.
         for cx in (0, self.sx - 1):
             for cz in (0, self.sz - 1):
                 self.fill(cx, 0, cz, cx, self.sy - 1, cz, SHELL)
 
     def pavement(self, aisle_xs: tuple[int, ...] = (), aisle_zs: tuple[int, ...] = ()) -> None:
-        """Astra-inspired Gothic floor pavement with dark border, aisle bands, and keystones."""
+        """Floor pavement with dark aisle bands and keystones."""
         self.fill(0, 0, 0, self.sx - 1, 0, self.sz - 1, SHELL)
         if self.sx >= 3 and self.sz >= 3:
             self.fill(1, 0, 1, self.sx - 2, 0, self.sz - 2, STONE)
@@ -265,9 +253,8 @@ class DungeonBuilder:
         block_id: str,
         facing: str,
         half: str = "bottom",
-        shape: str = "straight",
     ) -> None:
-        self.set(x, y, z, block_id, facing=facing, half=half, shape=shape)
+        self.set(x, y, z, block_id, facing=facing, half=half, shape="straight")
 
     def slab(self, x: int, y: int, z: int, block_id: str, slab_type: str = "top") -> None:
         self.set(x, y, z, block_id, type=slab_type)
@@ -350,15 +337,12 @@ class DungeonBuilder:
         facing: str,
         loot_table: str,
         chest_type: str = "single",
-        seed: int | None = None,
     ) -> None:
         nbt: dict[str, Any] = {
             "LootTable": loot_table,
             "components": {},
             "id": "minecraft:chest",
         }
-        if seed is not None:
-            nbt["LootTableSeed"] = Long(seed)
         self.set(
             x,
             y,
@@ -429,15 +413,12 @@ class DungeonBuilder:
         *,
         facing: str = "up",
         loot_table: str,
-        seed: int | None = None,
     ) -> None:
         nbt: dict[str, Any] = {
             "LootTable": loot_table,
             "components": {},
             "id": "minecraft:dispenser",
         }
-        if seed is not None:
-            nbt["LootTableSeed"] = Long(seed)
         self.set(x, y, z, "minecraft:dispenser", nbt=nbt, facing=facing, triggered="false")
 
     def enchanting_table(self, x: int, y: int, z: int) -> None:
@@ -574,13 +555,31 @@ class DungeonBuilder:
             return True
 
         dirs = (("north", 0, -1), ("south", 0, 1), ("east", 1, 0), ("west", -1, 0))
+        dir_vec = {"north": (0, -1), "south": (0, 1), "east": (1, 0), "west": (-1, 0)}
+        opp_dir = {"north": "south", "south": "north", "east": "west", "west": "east"}
+        cw_dir = {"north": "east", "east": "south", "south": "west", "west": "north"}
+        ccw_dir = {"north": "west", "west": "south", "south": "east", "east": "north"}
+
+        def can_take_stair_shape(half: str, facing: str, nx: int, ny: int, nz: int) -> bool:
+            entry = self.blocks.get((nx, ny, nz))
+            if entry is None or not entry[0].endswith("_stairs"):
+                return True
+            return entry[1].get("facing") != facing or entry[1].get("half") != half
+
+        # ProceduralDungeon places templates with UPDATE_KNOWN_SHAPE (VariantSinglePoolElement.java:59),
+        # so block connection and stair shape states must match vanilla rules in NBT.
         updated: dict[tuple[int, int, int], tuple[str, dict[str, str], dict[str, Any] | None]] = {}
         for (x, y, z), (bid, props, nbt) in self.blocks.items():
             if bid == IRON_BARS:
                 new_props = dict(props)
                 for dname, dx, dz in dirs:
                     nb = self.get(x + dx, y, z + dz)
-                    new_props[dname] = "true" if (nb == IRON_BARS or is_full_solid(nb)) else "false"
+                    # IronBarsBlock.java:93-95 connects to IronBarsBlock, BlockTags.WALLS, and solid faces.
+                    new_props[dname] = (
+                        "true"
+                        if (nb is not None and (nb == IRON_BARS or nb.endswith("_wall") or is_full_solid(nb)))
+                        else "false"
+                    )
                 updated[(x, y, z)] = (bid, dict(sorted(new_props.items())), nbt)
             elif bid.endswith("_fence"):
                 new_props = dict(props)
@@ -590,20 +589,51 @@ class DungeonBuilder:
                 updated[(x, y, z)] = (bid, dict(sorted(new_props.items())), nbt)
             elif bid.endswith("_wall"):
                 new_props = dict(props)
-                above = self.get(x, y + 1, z)
-                above_tall = above is not None and (above.endswith("_wall") or is_full_solid(above))
-                side_count = 0
+                above_entry = self.blocks.get((x, y + 1, z))
+                above_bid = None if above_entry is None else above_entry[0]
+                above_props = {} if above_entry is None else above_entry[1]
+                # WallBlock.java:198,240-245 promotes arms to tall under full faces, bottom/double slabs, and bottom stairs.
+                above_tall = above_bid is not None and (
+                    above_bid.endswith("_wall")
+                    or is_full_solid(above_bid)
+                    or (above_bid.endswith("_slab") and above_props.get("type") in ("bottom", "double"))
+                    or (above_bid.endswith("_stairs") and above_props.get("half") == "bottom")
+                )
                 for dname, dx, dz in dirs:
                     nb = self.get(x + dx, y, z + dz)
                     if nb is not None and (nb.endswith("_wall") or nb == IRON_BARS or is_full_solid(nb)):
                         new_props[dname] = "tall" if above_tall else "low"
-                        side_count += 1
                     else:
                         new_props[dname] = "none"
                 straight_ns = new_props["north"] != "none" and new_props["south"] != "none" and new_props["east"] == "none" and new_props["west"] == "none"
                 straight_ew = new_props["east"] != "none" and new_props["west"] != "none" and new_props["north"] == "none" and new_props["south"] == "none"
                 new_props["up"] = "false" if (not above_tall and (straight_ns or straight_ew)) else "true"
                 updated[(x, y, z)] = (bid, dict(sorted(new_props.items())), nbt)
+            elif bid.endswith("_stairs"):
+                facing = props["facing"]
+                half = props["half"]
+                fx, fz = dir_vec[facing]
+                bx, bz = dir_vec[opp_dir[facing]]
+                shape = "straight"
+                front = self.blocks.get((x + fx, y, z + fz))
+                if front is not None and front[0].endswith("_stairs") and front[1].get("half") == half:
+                    ff = front[1]["facing"]
+                    if ff in (cw_dir[facing], ccw_dir[facing]):
+                        ox, oz = dir_vec[opp_dir[ff]]
+                        if can_take_stair_shape(half, facing, x + ox, y, z + oz):
+                            shape = "outer_left" if ff == ccw_dir[facing] else "outer_right"
+                if shape == "straight":
+                    back = self.blocks.get((x + bx, y, z + bz))
+                    if back is not None and back[0].endswith("_stairs") and back[1].get("half") == half:
+                        bf = back[1]["facing"]
+                        if bf in (cw_dir[facing], ccw_dir[facing]):
+                            sx, sz = dir_vec[bf]
+                            if can_take_stair_shape(half, facing, x + sx, y, z + sz):
+                                shape = "inner_left" if bf == ccw_dir[facing] else "inner_right"
+                if shape != props.get("shape"):
+                    new_props = dict(props)
+                    new_props["shape"] = shape
+                    updated[(x, y, z)] = (bid, dict(sorted(new_props.items())), nbt)
         self.blocks.update(updated)
 
     def to_nbt_dict(self) -> dict[str, Any]:

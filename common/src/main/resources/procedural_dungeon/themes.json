@@ -15,17 +15,17 @@
     "minerals": {
       "overworld": [
         {
-          "input": "minecraft:copper_block",
+          "input": "minecraft:waxed_copper_block",
           "probability": 0.1,
           "output": "minecraft:raw_copper_block"
         },
         {
-          "input": "minecraft:copper_block",
+          "input": "minecraft:waxed_copper_block",
           "probability": 0.1,
           "output": "minecraft:copper_ore"
         },
         {
-          "input": "minecraft:copper_block",
+          "input": "minecraft:waxed_copper_block",
           "probability": 0.1,
           "output": "minecraft:deepslate_copper_ore"
         },
@@ -82,12 +82,12 @@
       ],
       "the_nether": [
         {
-          "input": "minecraft:copper_block",
+          "input": "minecraft:waxed_copper_block",
           "probability": 0.1,
           "output": "minecraft:raw_copper_block"
         },
         {
-          "input": "minecraft:copper_block",
+          "input": "minecraft:waxed_copper_block",
           "probability": 0.1,
           "output": "minecraft:nether_quartz_ore"
         },
@@ -124,7 +124,7 @@
       ],
       "the_end": [
         {
-          "input": "minecraft:copper_block",
+          "input": "minecraft:waxed_copper_block",
           "probability": 0.1,
           "output": "minecraft:raw_copper_block"
         },
