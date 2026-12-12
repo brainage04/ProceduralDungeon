@@ -41,6 +41,23 @@
       "pre_rule_groups": [
         [
           {
+            "input": "minecraft:stone_bricks",
+            "output": "minecraft:tuff_bricks",
+            "probability": 1.0
+          },
+          {
+            "input": "minecraft:chiseled_stone_bricks",
+            "output": "minecraft:tuff_bricks",
+            "probability": 1.0
+          },
+          {
+            "input": "minecraft:deepslate_bricks",
+            "output": "minecraft:tuff_bricks",
+            "probability": 1.0
+          }
+        ],
+        [
+          {
             "input": "minecraft:air",
             "output": "minecraft:cobweb",
             "probability": 0.005
