@@ -617,7 +617,7 @@ class DungeonGenTest(unittest.TestCase):
         self.assertEqual(corridor[(2, 1, 16)][1]["shape"], "inner_left")
         self.assertEqual(corridor[(6, 1, 16)][1]["shape"], "inner_right")
 
-        profile_root = (
+        dungeon_proc_root = (
             STRUCTURE_DIR.parents[4]
             / "generated"
             / "data"
@@ -625,8 +625,8 @@ class DungeonGenTest(unittest.TestCase):
             / "worldgen"
             / "processor_list"
             / "dungeon"
-            / "profile"
         )
+        profile_root = dungeon_proc_root / "profile"
         for theme, expected_outputs in (
             ("cobblestone", {"minecraft:raw_copper_block", "minecraft:copper_ore", "minecraft:deepslate_copper_ore"}),
             ("nether_fortress", {"minecraft:raw_copper_block", "minecraft:nether_quartz_ore"}),
@@ -641,6 +641,14 @@ class DungeonGenTest(unittest.TestCase):
                         if rule.get("input") == "minecraft:waxed_copper_block":
                             outputs.add(rule["output"])
             self.assertEqual(outputs, expected_outputs, f"{theme}: missing waxed_copper_block mineral rules")
+
+        for proc_file in sorted(dungeon_proc_root.rglob("*.json")):
+            text = proc_file.read_text(encoding="utf-8")
+            self.assertNotIn(
+                '"minecraft:copper_block"',
+                text,
+                f"{proc_file.relative_to(dungeon_proc_root)}: stale unwaxed copper_block input rule",
+            )
 
 
 if __name__ == "__main__":

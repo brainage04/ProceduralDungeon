@@ -476,7 +476,7 @@ def build_end_large() -> DungeonBuilder:
 def build_loot_small() -> DungeonBuilder:
     """7x7x7 Gothic Copper Reliquary Vault.
 
-    Uses waxed_copper_block and raw_copper_block (zero unwaxed copper),
+    Uses waxed_copper_block (weathered by themes.json mineral rules, zero unwaxed copper),
     preserving the copper pile checked by ApiGameTests and 1 hallway_loot chest.
     """
     b = DungeonBuilder(7, 7, 7)

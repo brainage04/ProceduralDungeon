@@ -574,7 +574,7 @@ class DungeonBuilder:
                 new_props = dict(props)
                 for dname, dx, dz in dirs:
                     nb = self.get(x + dx, y, z + dz)
-                    # IronBarsBlock.java:93-95 connects to IronBarsBlock, BlockTags.WALLS, and solid faces.
+                    # IronBarsBlock.attachsTo connects to IronBarsBlock, BlockTags.WALLS, and sturdy faces.
                     new_props[dname] = (
                         "true"
                         if (nb is not None and (nb == IRON_BARS or nb.endswith("_wall") or is_full_solid(nb)))
@@ -592,7 +592,7 @@ class DungeonBuilder:
                 above_entry = self.blocks.get((x, y + 1, z))
                 above_bid = None if above_entry is None else above_entry[0]
                 above_props = {} if above_entry is None else above_entry[1]
-                # WallBlock.java:198,240-245 promotes arms to tall under full faces, bottom/double slabs, and bottom stairs.
+                # WallBlock.updateShape promotes arms to tall under full faces, bottom/double slabs, and bottom stairs.
                 above_tall = above_bid is not None and (
                     above_bid.endswith("_wall")
                     or is_full_solid(above_bid)

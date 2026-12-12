@@ -64,12 +64,12 @@
         ],
         [
           {
-            "input": "minecraft:copper_block",
+            "input": "minecraft:waxed_copper_block",
             "output": "minecraft:raw_copper_block",
             "probability": 0.1
           },
           {
-            "input": "minecraft:copper_block",
+            "input": "minecraft:waxed_copper_block",
             "output": "minecraft:nether_quartz_ore",
             "probability": 0.1
           },
