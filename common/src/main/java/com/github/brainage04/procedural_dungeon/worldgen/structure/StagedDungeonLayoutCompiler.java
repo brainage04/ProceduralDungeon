@@ -60,6 +60,7 @@ public enum StagedDungeonLayoutCompiler {
     private static final double BOX_DEFLATE_UPPER_OFFSET = 1.0 - BOX_DEFLATE_INSET;
     private static final long PACK_LOW_WORD_MASK = 0xffffffffL;
     private static final int ENTRANCE_SURFACE_INSET = 2;
+    // Natural generation GameTests stop finding stone starts at one-block drop and three-block burial.
     private static final int MAX_ENTRANCE_SURFACE_DROP = 2;
     private static final int MAX_ENTRANCE_SURFACE_BURIAL = 4;
 
