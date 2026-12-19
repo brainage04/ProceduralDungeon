@@ -47,11 +47,7 @@ public enum EnumDungeonPieceKind {
     }
 
     public boolean placedWhole() {
-        return this == START
-                || this == CORRIDOR
-                || this == TRAP
-                || this == STAIRS
-                || this == ENTRANCE;
+        return this == START || this == CORRIDOR || this == TRAP || this == STAIRS;
     }
 
     public static @NotNull EnumDungeonPieceKind of(final @NotNull StructurePoolElement element) {

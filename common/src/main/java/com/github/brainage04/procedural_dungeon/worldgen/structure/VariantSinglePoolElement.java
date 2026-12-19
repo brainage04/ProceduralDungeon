@@ -531,40 +531,29 @@ public final class VariantSinglePoolElement extends StructurePoolElement {
             final @NotNull LiquidSettings liquidSettings,
             final boolean keepJigsaws) {
         final Identifier template = this.delegate.getTemplateLocation();
-        if (!DungeonPuzzleRooms.isPuzzle(template)
-                && !EnumDungeonPieceKind.of(template).placedWhole()) {
-            return this.placeBlocks(
-                    structureTemplateManager,
-                    world,
-                    structureAccessor,
-                    chunkGenerator,
-                    pos,
-                    pivot,
-                    rotation,
-                    box,
-                    random,
-                    liquidSettings,
-                    keepJigsaws);
-        }
-        final Supplier<Boolean> whole =
+        final boolean puzzle = DungeonPuzzleRooms.isPuzzle(template);
+        final EnumDungeonPieceKind kind = EnumDungeonPieceKind.of(template);
+        final Supplier<Boolean> place =
                 () ->
-                        StagedPlacementContext.placingWholeTemplate(
-                                () ->
-                                        this.placeBlocks(
-                                                structureTemplateManager,
-                                                world,
-                                                structureAccessor,
-                                                chunkGenerator,
-                                                pos,
-                                                pivot,
-                                                rotation,
-                                                box,
-                                                random,
-                                                liquidSettings,
-                                                keepJigsaws));
-        return DungeonPuzzleRooms.isPuzzle(template)
-                ? StagedPlacementContext.placingPuzzleTemplate(whole)
-                : whole.get();
+                        this.placeBlocks(
+                                structureTemplateManager,
+                                world,
+                                structureAccessor,
+                                chunkGenerator,
+                                pos,
+                                pivot,
+                                rotation,
+                                box,
+                                random,
+                                liquidSettings,
+                                keepJigsaws);
+        if (!puzzle && !kind.placedWhole()) {
+            return kind == EnumDungeonPieceKind.ENTRANCE
+                    ? StagedPlacementContext.placingEntranceTemplate(place)
+                    : place.get();
+        }
+        final Supplier<Boolean> whole = () -> StagedPlacementContext.placingWholeTemplate(place);
+        return puzzle ? StagedPlacementContext.placingPuzzleTemplate(whole) : whole.get();
     }
 
     private boolean placeBlocks(

@@ -249,7 +249,9 @@ public final class FusedDungeonProcessor implements StructureProcessor {
 
         if (result.nbt() == null
                 && !classification.rotProtected()
-                && !StagedPlacementContext.placingWholeTemplate()) {
+                && !StagedPlacementContext.placingWholeTemplate()
+                && !(StagedPlacementContext.placingEntranceTemplate()
+                        && result.state().is(Blocks.COBBLESTONE))) {
             final boolean wasAir = result.state().isAir();
             final BlockPos rotPos = result.pos();
             final boolean rotted = this.applyRot(result, data.getRandom(rotPos)) == null;

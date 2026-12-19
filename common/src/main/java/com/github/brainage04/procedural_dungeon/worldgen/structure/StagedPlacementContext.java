@@ -33,6 +33,9 @@ public record StagedPlacementContext(
     private static final @NotNull ThreadLocal<Integer> PUZZLE_TEMPLATES =
             ThreadLocal.withInitial(() -> 0);
 
+    private static final @NotNull ThreadLocal<Integer> ENTRANCE_TEMPLATES =
+            ThreadLocal.withInitial(() -> 0);
+
     public static @Nullable StagedPlacementContext current() {
         return CURRENT.get();
     }
@@ -75,6 +78,19 @@ public record StagedPlacementContext(
 
     public static boolean placingWholeTemplate() {
         return WHOLE_TEMPLATES.get() > 0 || placingInPuzzleRoom();
+    }
+
+    public static <T> T placingEntranceTemplate(final @NotNull Supplier<T> placement) {
+        ENTRANCE_TEMPLATES.set(ENTRANCE_TEMPLATES.get() + 1);
+        try {
+            return placement.get();
+        } finally {
+            ENTRANCE_TEMPLATES.set(ENTRANCE_TEMPLATES.get() - 1);
+        }
+    }
+
+    public static boolean placingEntranceTemplate() {
+        return ENTRANCE_TEMPLATES.get() > 0;
     }
 
     public static <T> T placingPuzzleTemplate(final @NotNull Supplier<T> placement) {

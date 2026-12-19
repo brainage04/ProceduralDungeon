@@ -278,7 +278,7 @@ public enum EntranceGameTests {
                     final List<StructureTemplate.StructureBlockInfo> surfaceBlocks =
                             template.filterBlocks(
                                     entrance.position(), settings, Blocks.COBBLESTONE);
-                    BlockPos supported = null;
+                    final List<BlockPos> supportedColumns = new ArrayList<>();
                     for (final StructureTemplate.StructureBlockInfo block : surfaceBlocks) {
                         final BlockPos pos = block.pos();
                         if (pos.getY() == surfaceY + 1
@@ -293,31 +293,35 @@ public enum EntranceGameTests {
                                 && level.getBlockState(
                                                 new BlockPos(pos.getX(), surfaceY - 2, pos.getZ()))
                                         .canOcclude()) {
-                            supported = pos;
-                            break;
+                            supportedColumns.add(pos);
+                            if (supportedColumns.size() == 3) {
+                                break;
+                            }
                         }
                     }
                     helper.assertTrue(
-                            supported != null,
-                            "%s needs a peripheral surface column for the support check"
+                            supportedColumns.size() == 3,
+                            "%s needs three peripheral surface columns for the support check"
                                     .formatted(label));
-                    final BlockPos unsupported =
-                            new BlockPos(supported.getX(), surfaceY, supported.getZ());
-                    level.setBlockAndUpdate(unsupported, Blocks.AIR.defaultBlockState());
-                    level.setBlockAndUpdate(unsupported.below(), Blocks.AIR.defaultBlockState());
-                    level.setBlockAndUpdate(unsupported.below(2), Blocks.AIR.defaultBlockState());
+                    for (final BlockPos supported : supportedColumns) {
+                        final BlockPos lowered =
+                                new BlockPos(supported.getX(), surfaceY, supported.getZ());
+                        level.setBlockAndUpdate(lowered, Blocks.AIR.defaultBlockState());
+                        level.setBlockAndUpdate(lowered.below(), Blocks.AIR.defaultBlockState());
+                    }
                     StagedDungeonGenerationManager.placeSynchronously(
                             level, List.of(entrance), LiquidSettings.IGNORE_WATERLOGGING);
                     final BlockPos shaftTop = startJigsaw.pos().offset(entrance.position());
-                    helper.assertTrue(
-                            level.getBlockState(unsupported).canOcclude()
-                                    && level.getBlockState(unsupported.below()).canOcclude(),
-                            "%s surface column lost its two-block foundation at %s"
-                                    .formatted(label, unsupported));
-                    helper.assertTrue(
-                            level.getBlockState(unsupported.below(2)).isAir(),
-                            "%s built a deep exposed foundation at %s"
-                                    .formatted(label, unsupported.below(2)));
+                    for (final BlockPos supported : supportedColumns) {
+                        final BlockPos lowered =
+                                new BlockPos(supported.getX(), surfaceY, supported.getZ());
+                        helper.assertTrue(
+                                level.getBlockState(lowered).canOcclude()
+                                        && level.getBlockState(lowered.below()).canOcclude()
+                                        && level.getBlockState(lowered.below(2)).canOcclude(),
+                                "%s surface column lost its two-block foundation at %s"
+                                        .formatted(label, lowered));
+                    }
                     for (int dx = -2; dx <= 2; dx++) {
                         for (int dz = -2; dz <= 2; dz++) {
                             final BlockPos surface =
