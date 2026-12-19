@@ -225,8 +225,7 @@ public enum EntranceGameTests {
                         "%s entrance surface %d must sit on its shaft terrain top %d"
                                 .formatted(label, surfaceY, centerFirstFree - 1));
                 helper.assertTrue(
-                        StagedDungeonLayoutCompiler.fitsEntranceSurface(
-                                100, 98, 100 + 4),
+                        StagedDungeonLayoutCompiler.fitsEntranceSurface(100, 98, 100 + 4),
                         "A two-block downhill and four-block uphill footprint must fit");
                 helper.assertFalse(
                         StagedDungeonLayoutCompiler.fitsEntranceSurface(100, 97, 100),
