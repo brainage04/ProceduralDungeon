@@ -224,10 +224,21 @@ public enum EntranceGameTests {
                         surfaceY == centerFirstFree - 1,
                         "%s entrance surface %d must sit on its shaft terrain top %d"
                                 .formatted(label, surfaceY, centerFirstFree - 1));
+                helper.assertTrue(
+                        StagedDungeonLayoutCompiler.fitsEntranceSurface(100, 99, 100 + 3),
+                        "A one-block downhill and three-block uphill footprint must fit");
+                helper.assertFalse(
+                        StagedDungeonLayoutCompiler.fitsEntranceSurface(100, 98, 100),
+                        "A two-block downhill footprint must be rejected");
+                helper.assertFalse(
+                        StagedDungeonLayoutCompiler.fitsEntranceSurface(100, 100, 104),
+                        "A four-block uphill footprint must be rejected");
                 final int inset =
                         Math.min(
                                 SURFACE_FOOTPRINT_INSET,
                                 Math.min(box.maxX() - box.minX(), box.maxZ() - box.minZ()) / 2);
+                int lowestTerrain = surfaceY;
+                int highestTerrain = surfaceY;
                 for (int ix = 0; ix < SURFACE_FOOTPRINT_SAMPLES; ix++) {
                     final int x =
                             box.minX()
@@ -245,21 +256,57 @@ public enum EntranceGameTests {
                         final int firstFree =
                                 generator.getFirstFreeHeight(
                                         x, z, Heightmap.Types.WORLD_SURFACE_WG, level, randomState);
-                        helper.assertTrue(
-                                firstFree >= centerFirstFree,
-                                "%s entrance surface floats above terrain at %d, %d: surface %d, terrain %d"
-                                        .formatted(label, x, z, surfaceY, firstFree));
+                        lowestTerrain = Math.min(lowestTerrain, firstFree - 1);
+                        highestTerrain = Math.max(highestTerrain, firstFree - 1);
                     }
                 }
+                helper.assertTrue(
+                        StagedDungeonLayoutCompiler.fitsEntranceSurface(
+                                surfaceY, lowestTerrain, highestTerrain),
+                        "%s terrain around the entrance is outside the supported relief: %d..%d from %d"
+                                .formatted(label, lowestTerrain, highestTerrain, surfaceY));
                 if (!routeChecked) {
                     DungeonGameTestUtil.generateChunks(level, box.inflatedBy(1), 0);
-                    StagedDungeonGenerationManager.placeSynchronously(
-                            level, List.of(entrance), LiquidSettings.IGNORE_WATERLOGGING);
                     final StructurePlaceSettings settings =
                             new StructurePlaceSettings().setRotation(entrance.rotation());
-                    final BlockPos shaftTop =
-                            StructureTemplate.calculateRelativePosition(settings, startJigsaw.pos())
-                                    .offset(entrance.position());
+                    final List<StructureTemplate.StructureBlockInfo> surfaceBlocks =
+                            template.filterBlocks(
+                                    entrance.position(), settings, Blocks.COBBLESTONE);
+                    BlockPos supported = null;
+                    for (final StructureTemplate.StructureBlockInfo block : surfaceBlocks) {
+                        final BlockPos pos = block.pos();
+                        if (pos.getY() == surfaceY + 1
+                                && (Math.abs(pos.getX() - centerX) > 2
+                                        || Math.abs(pos.getZ() - centerZ) > 2)
+                                && level.getBlockState(
+                                                new BlockPos(pos.getX(), surfaceY, pos.getZ()))
+                                        .canOcclude()
+                                && level.getBlockState(
+                                                new BlockPos(pos.getX(), surfaceY - 1, pos.getZ()))
+                                        .canOcclude()) {
+                            supported = pos;
+                            break;
+                        }
+                    }
+                    helper.assertTrue(
+                            supported != null,
+                            "%s needs a peripheral surface column for the support check"
+                                    .formatted(label));
+                    final BlockPos unsupported =
+                            new BlockPos(supported.getX(), surfaceY, supported.getZ());
+                    level.setBlockAndUpdate(unsupported, Blocks.AIR.defaultBlockState());
+                    level.setBlockAndUpdate(unsupported.below(), Blocks.AIR.defaultBlockState());
+                    StagedDungeonGenerationManager.placeSynchronously(
+                            level, List.of(entrance), LiquidSettings.IGNORE_WATERLOGGING);
+                    final BlockPos shaftTop = startJigsaw.pos().offset(entrance.position());
+                    helper.assertTrue(
+                            level.getBlockState(unsupported).canOcclude(),
+                            "%s surface column lost its one-block foundation at %s"
+                                    .formatted(label, unsupported));
+                    helper.assertTrue(
+                            level.getBlockState(unsupported.below()).isAir(),
+                            "%s built a deep exposed foundation at %s"
+                                    .formatted(label, unsupported.below()));
                     helper.assertTrue(
                             shaftTop.getY() == surfaceY + 1,
                             "%s shaft marker must sit above the entrance surface".formatted(label));
