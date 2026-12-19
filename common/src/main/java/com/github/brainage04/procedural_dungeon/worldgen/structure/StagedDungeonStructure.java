@@ -205,21 +205,30 @@ public final class StagedDungeonStructure extends Structure {
                 this.placementHeightMode == EnumPlacementHeightMode.SOLID_DENSITY
                         ? sampledStart.atY(this.solidDensityY(context, chunkPos, sampledY))
                         : sampledStart;
-        final BlockPos centre =
+        final Optional<BlockPos> centre =
                 StagedDungeonLayoutCompiler.startCentre(
                         context, start, startPos, this.projectStartToHeightmap);
+        if (centre.isEmpty()) {
+            return Optional.empty();
+        }
+        final BlockPos startCentre = centre.get();
+        final BlockPos stubPosition =
+                this.projectStartToHeightmap.isPresent()
+                        ? startCentre
+                        : startCentre.above(start.offset().getY());
         return Optional.of(
                 new GenerationStub(
-                        centre,
+                        stubPosition,
                         builder ->
                                 StagedDungeonLayoutCompiler.compile(
                                                 context,
                                                 start,
-                                                centre,
+                                                startCentre,
                                                 this.maxDepth,
                                                 startPos,
                                                 this.maxDistanceFromCenter,
-                                                0)
+                                                0,
+                                                this.projectStartToHeightmap.isPresent())
                                         .ifPresent(
                                                 layout ->
                                                         this.addPieces(

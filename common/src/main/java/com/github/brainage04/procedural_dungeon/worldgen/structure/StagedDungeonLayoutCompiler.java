@@ -60,7 +60,8 @@ public enum StagedDungeonLayoutCompiler {
     private static final double BOX_DEFLATE_UPPER_OFFSET = 1.0 - BOX_DEFLATE_INSET;
     private static final long PACK_LOW_WORD_MASK = 0xffffffffL;
     private static final int ENTRANCE_SURFACE_INSET = 2;
-    private static final int ENTRANCE_FOOTPRINT_SAMPLES = 3;
+    private static final int MAX_ENTRANCE_SURFACE_DROP = 6;
+    private static final int MAX_ENTRANCE_SURFACE_BURIAL = 8;
 
     public static @NotNull Optional<StagedDungeonLayout> compile(
             final Structure.@NotNull GenerationContext context,
@@ -96,15 +97,19 @@ public enum StagedDungeonLayoutCompiler {
         return chooseStart(context, startPool, startJigsawName, startPos)
                 .flatMap(
                         start ->
-                                compile(
-                                        context,
-                                        start,
-                                        startCentre(
-                                                context, start, startPos, projectStartToHeightmap),
-                                        maxDepth,
-                                        startPos,
-                                        maxDistanceFromCenter,
-                                        rooms));
+                                startCentre(context, start, startPos, projectStartToHeightmap)
+                                        .flatMap(
+                                                centre ->
+                                                        compile(
+                                                                context,
+                                                                start,
+                                                                centre,
+                                                                maxDepth,
+                                                                startPos,
+                                                                maxDistanceFromCenter,
+                                                                rooms,
+                                                                projectStartToHeightmap
+                                                                        .isPresent())));
     }
 
     public static @NotNull Optional<StagedDungeonLayout> compile(
@@ -115,10 +120,30 @@ public enum StagedDungeonLayoutCompiler {
             final @NotNull BlockPos startPos,
             final JigsawStructure.@NotNull MaxDistance maxDistanceFromCenter,
             final int rooms) {
+        return compile(
+                context, start, centre, maxDepth, startPos, maxDistanceFromCenter, rooms, false);
+    }
+
+    public static @NotNull Optional<StagedDungeonLayout> compile(
+            final Structure.@NotNull GenerationContext context,
+            final @NotNull StartChoice start,
+            final @NotNull BlockPos centre,
+            final int maxDepth,
+            final @NotNull BlockPos startPos,
+            final JigsawStructure.@NotNull MaxDistance maxDistanceFromCenter,
+            final int rooms,
+            final boolean heightmapProjected) {
         final long compileStart = DungeonGenerationProfiler.start();
         final Optional<StagedDungeonLayout> layout =
                 compileWithBoundingBoxes(
-                        context, start, centre, maxDepth, startPos, maxDistanceFromCenter, rooms);
+                        context,
+                        start,
+                        centre,
+                        maxDepth,
+                        startPos,
+                        maxDistanceFromCenter,
+                        rooms,
+                        heightmapProjected);
         if (compileStart != 0L) {
             DungeonGenerationProfiler.recordGraphExpansion(System.nanoTime() - compileStart);
         }
@@ -171,7 +196,7 @@ public enum StagedDungeonLayoutCompiler {
                         start.rotation());
     }
 
-    public static @NotNull BlockPos startCentre(
+    public static @NotNull Optional<BlockPos> startCentre(
             final Structure.@NotNull GenerationContext context,
             final @NotNull StartChoice start,
             final @NotNull BlockPos startPos,
@@ -179,21 +204,13 @@ public enum StagedDungeonLayoutCompiler {
         final BoundingBox startBox = startBox(context, start, startPos);
         final int centreX = (startBox.maxX() + startBox.minX()) / 2;
         final int centreZ = (startBox.maxZ() + startBox.minZ()) / 2;
-        final int groundY =
-                projectStartToHeightmap
-                        .map(
-                                type ->
-                                        lowestFirstFreeHeight(
-                                                context, type, startBox, startPos.getY()))
-                        .orElse(startPos.getY() - start.offset().getY());
-        return new BlockPos(centreX, groundY, centreZ);
-    }
-
-    private static int lowestFirstFreeHeight(
-            final Structure.@NotNull GenerationContext context,
-            final Heightmap.@NotNull Types type,
-            final BoundingBox startBox,
-            final int baseY) {
+        if (projectStartToHeightmap.isEmpty()) {
+            return Optional.of(
+                    new BlockPos(centreX, startPos.getY() - start.offset().getY(), centreZ));
+        }
+        final Heightmap.Types type = projectStartToHeightmap.get();
+        final int baseY = startPos.getY();
+        final int centreHeight = firstFreeHeight(context, type, centreX, centreZ, baseY);
         final int inset =
                 Math.min(
                         ENTRANCE_SURFACE_INSET,
@@ -205,25 +222,35 @@ public enum StagedDungeonLayoutCompiler {
         final int maxX = startBox.maxX() - inset;
         final int minZ = startBox.minZ() + inset;
         final int maxZ = startBox.maxZ() - inset;
-        int lowest = Integer.MAX_VALUE;
-        for (int ix = 0; ix < ENTRANCE_FOOTPRINT_SAMPLES; ix++) {
-            final int x = minX + (maxX - minX) * ix / (ENTRANCE_FOOTPRINT_SAMPLES - 1);
-            for (int iz = 0; iz < ENTRANCE_FOOTPRINT_SAMPLES; iz++) {
-                final int z = minZ + (maxZ - minZ) * iz / (ENTRANCE_FOOTPRINT_SAMPLES - 1);
-                lowest =
-                        Math.min(
-                                lowest,
-                                baseY
-                                        + context.chunkGenerator()
-                                                .getFirstFreeHeight(
-                                                        x,
-                                                        z,
-                                                        type,
-                                                        context.heightAccessor(),
-                                                        context.randomState()));
+        int lowest = centreHeight;
+        int highest = centreHeight;
+        for (int x = minX; x <= maxX; x++) {
+            for (int z = minZ; z <= maxZ; z++) {
+                if (x == centreX && z == centreZ) {
+                    continue;
+                }
+                final int height = firstFreeHeight(context, type, x, z, baseY);
+                lowest = Math.min(lowest, height);
+                highest = Math.max(highest, height);
+                if (centreHeight - lowest > MAX_ENTRANCE_SURFACE_DROP
+                        || highest - centreHeight > MAX_ENTRANCE_SURFACE_BURIAL) {
+                    return Optional.empty();
+                }
             }
         }
-        return lowest;
+        return Optional.of(new BlockPos(centreX, centreHeight, centreZ));
+    }
+
+    private static int firstFreeHeight(
+            final Structure.@NotNull GenerationContext context,
+            final Heightmap.@NotNull Types type,
+            final int x,
+            final int z,
+            final int baseY) {
+        return baseY
+                + context.chunkGenerator()
+                        .getFirstFreeHeight(
+                                x, z, type, context.heightAccessor(), context.randomState());
     }
 
     public static int countRooms(final @NotNull List<StagedDungeonPieceSpec> pieces) {
@@ -243,7 +270,8 @@ public enum StagedDungeonLayoutCompiler {
             final int maxDepth,
             final @NotNull BlockPos startPos,
             final JigsawStructure.@NotNull MaxDistance maxDistanceFromCenter,
-            final int rooms) {
+            final int rooms,
+            final boolean heightmapProjected) {
         final Registry<StructureTemplatePool> pools =
                 context.registryAccess().lookupOrThrow(Registries.TEMPLATE_POOL);
         final StructureTemplateManager templateManager = context.structureTemplateManager();
@@ -256,7 +284,7 @@ public enum StagedDungeonLayoutCompiler {
         final int locatorX = centre.getX();
         final int locatorZ = centre.getZ();
         final int locatorY = centre.getY();
-        final boolean elevatedStartJigsaw = startOffset.getY() > 0;
+        final boolean elevatedStartJigsaw = heightmapProjected && startOffset.getY() > 0;
         final int anchorDelta =
                 elevatedStartJigsaw ? startOffset.getY() : startElement.getGroundLevelDelta();
         final int startGroundY = startBox.minY() + anchorDelta;
@@ -270,7 +298,10 @@ public enum StagedDungeonLayoutCompiler {
             return Optional.empty();
         }
 
-        final BlockPos locator = new BlockPos(locatorX, locatorY + startOffset.getY(), locatorZ);
+        final BlockPos locator =
+                elevatedStartJigsaw
+                        ? new BlockPos(locatorX, locatorY, locatorZ)
+                        : new BlockPos(locatorX, locatorY + startOffset.getY(), locatorZ);
         final AllowedBounds allowedBounds =
                 AllowedBounds.create(locator, maxDistanceFromCenter, context.heightAccessor());
         final BoxOccupancy occupancy = new BoxOccupancy();

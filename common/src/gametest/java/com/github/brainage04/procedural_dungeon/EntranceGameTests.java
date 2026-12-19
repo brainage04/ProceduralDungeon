@@ -3,6 +3,7 @@ package com.github.brainage04.procedural_dungeon;
 import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTheme;
 import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTier;
 import com.github.brainage04.procedural_dungeon.util.RegistryKeyUtils;
+import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonGenerationManager;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonLayout;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonLayoutCompiler;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonPieceSpec;
@@ -34,6 +35,7 @@ import net.minecraft.world.level.levelgen.structure.pools.StructurePoolElement;
 import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 import net.minecraft.world.level.levelgen.structure.structures.JigsawStructure;
 import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSettings;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import org.jetbrains.annotations.NotNull;
 
@@ -42,6 +44,8 @@ public enum EntranceGameTests {
 
     private static final int SURFACE_FOOTPRINT_INSET = 2;
     private static final int SURFACE_FOOTPRINT_SAMPLES = 3;
+    private static final int API_ORIGIN_ATTEMPTS = 48;
+    private static final int API_ORIGIN_Y = 100;
 
     public static @NotNull List<DungeonGameTestSuite.TestCase> tests() {
         return List.of(
@@ -139,6 +143,7 @@ public enum EntranceGameTests {
         final ServerLevel level = helper.getLevel();
         final ChunkGenerator generator = level.getChunkSource().getGenerator();
         final RandomState randomState = level.getChunkSource().randomState();
+        boolean routeChecked = false;
         for (final EnumDungeonTheme theme :
                 List.of(EnumDungeonTheme.COBBLESTONE, EnumDungeonTheme.DESERT_TOMB)) {
             for (final EnumDungeonTier tier :
@@ -153,7 +158,7 @@ public enum EntranceGameTests {
                                 "%s/entrance"
                                         .formatted(RegistryKeyUtils.getKeyString(theme, tier)));
                 Optional<StagedDungeonLayout> compiled = Optional.empty();
-                for (int attempt = 0; attempt < 8 && compiled.isEmpty(); attempt++) {
+                for (int attempt = 0; attempt < 32 && compiled.isEmpty(); attempt++) {
                     final BlockPos origin =
                             new BlockPos(
                                     tier.tier * 512 + attempt * 1024,
@@ -193,7 +198,7 @@ public enum EntranceGameTests {
                         (VariantSinglePoolElement) entrance.element();
                 final StructureTemplate template =
                         level.getStructureTemplateManager().getOrCreate(variant.templateLocation());
-                final int localJigsawY =
+                final StructureTemplate.JigsawBlockInfo startJigsaw =
                         template.getJigsaws(BlockPos.ZERO, entrance.rotation()).stream()
                                 .filter(
                                         jigsaw ->
@@ -202,16 +207,27 @@ public enum EntranceGameTests {
                                                                 Identifier.withDefaultNamespace(
                                                                         "start")))
                                 .findFirst()
-                                .orElseThrow()
-                                .pos()
-                                .getY();
+                                .orElseThrow();
+                final int localJigsawY = startJigsaw.pos().getY();
                 final int surfaceY = entrance.position().getY() + localJigsawY - 1;
                 final BoundingBox box = entrance.boundingBox();
+                final int centerX = (box.minX() + box.maxX()) / 2;
+                final int centerZ = (box.minZ() + box.maxZ()) / 2;
+                final int centerFirstFree =
+                        generator.getFirstFreeHeight(
+                                centerX,
+                                centerZ,
+                                Heightmap.Types.WORLD_SURFACE_WG,
+                                level,
+                                randomState);
+                helper.assertTrue(
+                        surfaceY == centerFirstFree - 1,
+                        "%s entrance surface %d must sit on its shaft terrain top %d"
+                                .formatted(label, surfaceY, centerFirstFree - 1));
                 final int inset =
                         Math.min(
                                 SURFACE_FOOTPRINT_INSET,
                                 Math.min(box.maxX() - box.minX(), box.maxZ() - box.minZ()) / 2);
-                int lowest = Integer.MAX_VALUE;
                 for (int ix = 0; ix < SURFACE_FOOTPRINT_SAMPLES; ix++) {
                     final int x =
                             box.minX()
@@ -229,19 +245,118 @@ public enum EntranceGameTests {
                         final int firstFree =
                                 generator.getFirstFreeHeight(
                                         x, z, Heightmap.Types.WORLD_SURFACE_WG, level, randomState);
-                        lowest = Math.min(lowest, firstFree);
                         helper.assertTrue(
-                                firstFree > surfaceY,
-                                "%s entrance floats above terrain at %d, %d: surface %d, terrain %d"
+                                firstFree >= centerFirstFree,
+                                "%s entrance surface floats above terrain at %d, %d: surface %d, terrain %d"
                                         .formatted(label, x, z, surfaceY, firstFree));
                     }
                 }
-                helper.assertTrue(
-                        surfaceY == lowest - 1,
-                        "%s entrance surface %d must sit on the lowest footprint terrain top %d"
-                                .formatted(label, surfaceY, lowest - 1));
+                if (!routeChecked) {
+                    DungeonGameTestUtil.generateChunks(level, box.inflatedBy(1), 0);
+                    StagedDungeonGenerationManager.placeSynchronously(
+                            level, List.of(entrance), LiquidSettings.IGNORE_WATERLOGGING);
+                    final StructurePlaceSettings settings =
+                            new StructurePlaceSettings().setRotation(entrance.rotation());
+                    final BlockPos shaftTop =
+                            StructureTemplate.calculateRelativePosition(settings, startJigsaw.pos())
+                                    .offset(entrance.position());
+                    helper.assertTrue(
+                            shaftTop.getY() == surfaceY + 1,
+                            "%s shaft marker must sit above the entrance surface".formatted(label));
+                    helper.assertTrue(
+                            level.getBlockState(shaftTop).isAir(),
+                            "%s shaft opening is blocked at %s: %s"
+                                    .formatted(label, shaftTop, level.getBlockState(shaftTop)));
+                    helper.assertTrue(
+                            level.getBlockState(shaftTop.above()).isAir(),
+                            "%s route above the shaft is blocked at %s"
+                                    .formatted(label, shaftTop.above()));
+                    helper.assertTrue(
+                            level.getBlockState(shaftTop.below()).is(Blocks.SCAFFOLDING),
+                            "%s shaft must reach its scaffolding at %s: %s"
+                                    .formatted(
+                                            label,
+                                            shaftTop.below(),
+                                            level.getBlockState(shaftTop.below())));
+                    routeChecked = true;
+                }
             }
         }
+        helper.assertTrue(routeChecked, "No entrance layout placed to check its surface route");
+
+        final ResourceKey<StructureTemplatePool> apiPool =
+                RegistryKeyUtils.create(
+                        Registries.TEMPLATE_POOL,
+                        "%s/entrance"
+                                .formatted(
+                                        RegistryKeyUtils.getKeyString(
+                                                EnumDungeonTheme.COBBLESTONE,
+                                                EnumDungeonTier.TIER_1)));
+        final Set<String> seenTemplates = new HashSet<>();
+        for (int attempt = 0; attempt < API_ORIGIN_ATTEMPTS; attempt++) {
+            final BlockPos origin =
+                    new BlockPos(4096 + attempt * 256, API_ORIGIN_Y, -4096 - attempt * 256);
+            final Structure.GenerationContext context =
+                    new Structure.GenerationContext(
+                            level.registryAccess(),
+                            generator,
+                            generator.getBiomeSource(),
+                            randomState.createClimateSampler(SamplerContext.EMPTY_UNCACHED),
+                            randomState,
+                            level.getStructureTemplateManager(),
+                            level.getSeed(),
+                            ChunkPos.containing(origin),
+                            level,
+                            ignored -> true);
+            final Optional<StagedDungeonLayout> compiled =
+                    StagedDungeonLayoutCompiler.compile(
+                            context,
+                            level.registryAccess()
+                                    .lookupOrThrow(Registries.TEMPLATE_POOL)
+                                    .getOrThrow(apiPool),
+                            Optional.of(Identifier.withDefaultNamespace("start")),
+                            EnumDungeonTier.TIER_1.worldgenSize,
+                            origin,
+                            Optional.empty(),
+                            new JigsawStructure.MaxDistance(
+                                    EnumDungeonTier.TIER_1.maxDistanceFromCenter),
+                            LiquidSettings.IGNORE_WATERLOGGING);
+            if (compiled.isEmpty()) {
+                continue;
+            }
+            final StagedDungeonPieceSpec entrance = compiled.get().pieces().getFirst();
+            final VariantSinglePoolElement variant = (VariantSinglePoolElement) entrance.element();
+            final String templateName = variant.templateLocation().getPath();
+            final StructureTemplate template =
+                    level.getStructureTemplateManager().getOrCreate(variant.templateLocation());
+            final int localJigsawY =
+                    template.getJigsaws(BlockPos.ZERO, entrance.rotation()).stream()
+                            .filter(
+                                    jigsaw ->
+                                            jigsaw.name()
+                                                    .equals(
+                                                            Identifier.withDefaultNamespace(
+                                                                    "start")))
+                            .findFirst()
+                            .orElseThrow()
+                            .pos()
+                            .getY();
+            helper.assertTrue(
+                    entrance.position().getY() == origin.getY() - localJigsawY - 1,
+                    "%s API entrance shifted off the requested origin: minY %d from origin %d and marker %d"
+                            .formatted(
+                                    templateName,
+                                    entrance.position().getY(),
+                                    origin.getY(),
+                                    localJigsawY));
+            seenTemplates.add(templateName);
+            if (seenTemplates.size() == 3) {
+                break;
+            }
+        }
+        helper.assertTrue(
+                seenTemplates.size() == 3,
+                "API entrance plans must cover all three templates, saw " + seenTemplates);
         helper.succeed();
     }
 }

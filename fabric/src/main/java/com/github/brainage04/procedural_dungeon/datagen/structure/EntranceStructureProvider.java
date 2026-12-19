@@ -67,7 +67,6 @@ public final class EntranceStructureProvider implements DataProvider {
     private static final int RITUAL_CLOSED_NORTH_WALL_MIN_TIER = 3;
     private static final int RITUAL_WEST_WALL_GAP_PERIOD = 3;
     private static final int RITUAL_BASE_PILLAR_HEIGHT = 3;
-    private static final int RITUAL_CHISELED_BAND_HEIGHT = 4;
     private static final int RITUAL_LANTERN_BASE_HEIGHT = 4;
     private static final int RITUAL_INNER_SLAB_PERIOD = 3;
     private static final int RITUAL_FEATURE_SEED = 37;
@@ -121,6 +120,7 @@ public final class EntranceStructureProvider implements DataProvider {
     private static final int STABLE_CHAIN_OFFSET_X = 3;
     private static final int RACK_BARS_OFFSET_X = 3;
 
+    private static final int SURFACE_FOUNDATION_DEPTH = 6;
     private static final int RITUAL_GRAVEL_SOUTH_INSET = 3;
     private static final int RITUAL_BONE_WEST_INSET = 3;
     private static final int RITUAL_CANDLE_WEST_INSET = 4;
@@ -264,6 +264,8 @@ public final class EntranceStructureProvider implements DataProvider {
                     properties("facing", "south", "waterlogged", "false"));
         }
 
+        builder.supportSurfaceColumns(
+                center, center, surfaceY, SHAFT_RADIUS, SURFACE_FOUNDATION_DEPTH, BASE_BLOCK);
         startJigsaw(builder, center, surfaceY + 1, center);
         shaftAccess(builder, center, surfaceY);
         return builder.build();
@@ -379,7 +381,8 @@ public final class EntranceStructureProvider implements DataProvider {
                 "south");
         addTierCampFeatures(
                 builder, center, surfaceY + 1, center, radius, tier, COURTYARD_FEATURE_SEED);
-
+        builder.supportSurfaceColumns(
+                center, center, surfaceY, SHAFT_RADIUS, SURFACE_FOUNDATION_DEPTH, BASE_BLOCK);
         startJigsaw(builder, center, surfaceY + 1, center);
         shaftAccess(builder, center, surfaceY);
         return builder.build();
@@ -492,7 +495,9 @@ public final class EntranceStructureProvider implements DataProvider {
         placeTierSkulls(builder, center + inner + 1, surfaceY + 1, center - inner, tier, "west");
         addTierCampFeatures(
                 builder, center, surfaceY + 1, center, radius, tier, RITUAL_FEATURE_SEED);
-        startJigsaw(builder, center, surfaceY + 2, center);
+        builder.supportSurfaceColumns(
+                center, center, surfaceY, SHAFT_RADIUS, SURFACE_FOUNDATION_DEPTH, BASE_BLOCK);
+        startJigsaw(builder, center, surfaceY + 1, center);
         shaftAccess(builder, center, surfaceY);
         return builder.build();
     }

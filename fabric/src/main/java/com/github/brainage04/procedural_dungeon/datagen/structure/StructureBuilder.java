@@ -5,6 +5,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -80,6 +81,45 @@ final class StructureBuilder {
         for (int x = minX; x <= maxX; x++) {
             for (int y = minY; y <= maxY; y++) {
                 for (int z = minZ; z <= maxZ; z++) {
+                    this.block(x, y, z, name);
+                }
+            }
+        }
+    }
+
+    void supportSurfaceColumns(
+            final int centerX,
+            final int centerZ,
+            final int surfaceY,
+            final int shaftRadius,
+            final int depth,
+            final @NotNull String name) {
+        final HashSet<Long> columns = new HashSet<>();
+        for (final CompoundTag block : this.blocks.values()) {
+            final ListTag pos = block.getListOrEmpty("pos");
+            final int x = pos.getIntOr(0, 0);
+            final int y = pos.getIntOr(1, 0);
+            final int z = pos.getIntOr(2, 0);
+            if (y != surfaceY + 1
+                    || (Math.abs(x - centerX) <= shaftRadius
+                            && Math.abs(z - centerZ) <= shaftRadius)) {
+                continue;
+            }
+            final int state = block.getIntOr("state", -1);
+            if (state < 0 || state >= this.palette.size()) {
+                continue;
+            }
+            final String blockName = this.palette.get(state).name();
+            if (blockName.equals("minecraft:air") || blockName.equals("minecraft:jigsaw")) {
+                continue;
+            }
+            columns.add(((long) x << 32) | (z & 0xffffffffL));
+        }
+        for (final long column : columns) {
+            final int x = (int) (column >> 32);
+            final int z = (int) column;
+            for (int y = surfaceY; y >= surfaceY - depth; y--) {
+                if (!this.blocks.containsKey("%d,%d,%d".formatted(x, y, z))) {
                     this.block(x, y, z, name);
                 }
             }
