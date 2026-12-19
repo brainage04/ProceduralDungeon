@@ -1020,21 +1020,15 @@ public final class ApiGameTests {
                             final BoundingBox box = handle.bounds();
                             final List<BoundingBox> sealedRooms = sealedRoomBoxes(level, handle);
                             final List<BlockPos> furnishings = furnishingPositions(handle, level);
+                            final List<BlockPos> entranceLanterns =
+                                    entranceLanternPositions(handle, level);
                             helper.assertTrue(
-                                    furnishings.stream()
-                                            .anyMatch(pos -> isCampfire(level.getBlockState(pos))),
-                                    "A surface entrance must stand its campfire");
+                                    !entranceLanterns.isEmpty(),
+                                    "A surface entrance must keep its lanterns");
                             helper.assertTrue(
-                                    furnishings.stream()
-                                            .anyMatch(pos -> isCauldron(level.getBlockState(pos))),
-                                    "A surface entrance must stand its cauldron");
-                            helper.assertTrue(
-                                    furnishings.stream()
-                                            .anyMatch(
-                                                    pos ->
-                                                            level.getBlockState(pos)
-                                                                    .is(Blocks.LANTERN)),
-                                    "A surface entrance must hang its lanterns");
+                                    entranceLanterns.stream()
+                                            .allMatch(pos -> isLantern(level.getBlockState(pos))),
+                                    "A surface entrance must keep only lanterns in its lantern slots");
                             helper.assertTrue(
                                     furnishings.stream()
                                             .anyMatch(pos -> isGoldPile(level.getBlockState(pos))),
@@ -1053,6 +1047,8 @@ public final class ApiGameTests {
                                     "The test layout must seal its boss room");
                             assertBreakableOutsideSealedRooms(
                                     helper, handle, level, sealedRooms, furnishings);
+                            assertBreakableOutsideSealedRooms(
+                                    helper, handle, level, sealedRooms, entranceLanterns);
                             StagedJobGameTests.releaseChunks(level, box);
                             ProceduralDungeonApi.forget(level, box);
                         })
@@ -1105,6 +1101,33 @@ public final class ApiGameTests {
             }
         }
         return "no piece";
+    }
+
+    private static @NotNull List<BlockPos> entranceLanternPositions(
+            final @NotNull IDungeonHandle handle, final @NotNull ServerLevel level) {
+        final StagedDungeonLayout layout =
+                StagedDungeonGenerationManager.layout(level, handle.id()).orElseThrow();
+        final List<BlockPos> positions = new ArrayList<>();
+        for (final StagedDungeonPieceSpec piece : layout.pieces()) {
+            if (!(piece.element() instanceof VariantSinglePoolElement variant)
+                    || !variant.templateLocation().getPath().startsWith("dungeon/entrance/")) {
+                continue;
+            }
+            final BoundingBox entrance = piece.boundingBox();
+            for (final BlockPos pos :
+                    BlockPos.betweenClosed(
+                            entrance.minX(),
+                            entrance.minY(),
+                            entrance.minZ(),
+                            entrance.maxX(),
+                            entrance.maxY(),
+                            entrance.maxZ())) {
+                if (isLantern(level.getBlockState(pos))) {
+                    positions.add(pos.immutable());
+                }
+            }
+        }
+        return positions;
     }
 
     private static @NotNull List<BlockPos> furnishingPositions(

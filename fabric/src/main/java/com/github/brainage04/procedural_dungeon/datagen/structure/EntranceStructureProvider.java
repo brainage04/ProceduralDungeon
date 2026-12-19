@@ -107,21 +107,24 @@ public final class EntranceStructureProvider implements DataProvider {
             buildWallColumn(builder, eastX, z, surfaceY, wallHeight);
         }
         for (int y = surfaceY + 1; y < beamY; y++) {
-            builder.block(westX, y, northZ, BASE_BLOCK);
-            builder.block(eastX, y, northZ, BASE_BLOCK);
+            builder.block(westX, y, northZ, SUPPORT_BLOCK);
+            builder.block(eastX, y, northZ, SUPPORT_BLOCK);
         }
         for (int x = westX; x <= eastX; x++) {
-            builder.block(x, beamY, northZ, BASE_BLOCK);
+            builder.block(x, beamY, northZ, SUPPORT_BLOCK);
         }
+        final int gatePostHeight = wallHeight + CORNER_POST_EXTRA_HEIGHT;
+        buildSupportColumn(builder, westX, southZ, surfaceY, gatePostHeight);
+        buildSupportColumn(builder, eastX, southZ, surfaceY, gatePostHeight);
         builder.block(
                 westX,
-                surfaceY + wallHeight + 1,
+                surfaceY + gatePostHeight + 1,
                 southZ,
                 "minecraft:lantern",
                 properties("hanging", "false", "waterlogged", "false"));
         builder.block(
                 eastX,
-                surfaceY + wallHeight + 1,
+                surfaceY + gatePostHeight + 1,
                 southZ,
                 tier.tier >= ARCHWAY_SOUL_LANTERN_MIN_TIER
                         ? "minecraft:soul_lantern"
@@ -167,13 +170,14 @@ public final class EntranceStructureProvider implements DataProvider {
                 tier.tier >= COURTYARD_SOUL_LANTERN_MIN_TIER
                         ? "minecraft:soul_lantern"
                         : "minecraft:lantern";
+        final int gatePostHeight = wallHeight + CORNER_POST_EXTRA_HEIGHT;
         for (final int dx : List.of(-gatePostOffset, gatePostOffset)) {
             final int gateX = center + dx;
             final int gateZ = center + outer;
-            builder.block(gateX, surfaceY + wallHeight + 1, gateZ, BASE_BLOCK);
+            buildSupportColumn(builder, gateX, gateZ, surfaceY, gatePostHeight);
             builder.block(
                     gateX,
-                    surfaceY + wallHeight + 2,
+                    surfaceY + gatePostHeight + 1,
                     gateZ,
                     gateLantern,
                     properties("hanging", "false", "waterlogged", "false"));
@@ -298,8 +302,19 @@ public final class EntranceStructureProvider implements DataProvider {
             final int postHeight) {
         for (final int dx : List.of(-outer, outer)) {
             for (final int dz : List.of(-outer, outer)) {
-                buildWallColumn(builder, centerX + dx, centerZ + dz, surfaceY, postHeight);
+                buildSupportColumn(builder, centerX + dx, centerZ + dz, surfaceY, postHeight);
             }
+        }
+    }
+
+    private static void buildSupportColumn(
+            final @NotNull StructureBuilder builder,
+            final int x,
+            final int z,
+            final int surfaceY,
+            final int height) {
+        for (int offset = 0; offset < height; offset++) {
+            builder.block(x, surfaceY + 1 + offset, z, SUPPORT_BLOCK);
         }
     }
 

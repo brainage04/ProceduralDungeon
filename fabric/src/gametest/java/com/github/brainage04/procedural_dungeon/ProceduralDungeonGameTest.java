@@ -620,6 +620,12 @@ public final class ProceduralDungeonGameTest {
     }
 
     @GameTest(maxTicks = 200)
+    public void entranceArchwaySupportsSurviveThemeWeathering(
+            final @NotNull GameTestHelper helper) {
+        EntranceGameTests.archwaySupportsSurviveThemeWeathering(helper);
+    }
+
+    @GameTest(maxTicks = 200)
     public void drownedDepthsIsHiddenButPlansEveryTier(final @NotNull GameTestHelper helper) {
         DrownedDepthsGameTests.hiddenButPlansEveryTier(helper);
     }

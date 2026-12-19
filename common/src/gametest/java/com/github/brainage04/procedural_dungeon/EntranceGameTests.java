@@ -38,6 +38,7 @@ import net.minecraft.world.level.levelgen.structure.structures.JigsawStructure;
 import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo;
 import org.jetbrains.annotations.NotNull;
 
 public enum EntranceGameTests {
@@ -47,6 +48,11 @@ public enum EntranceGameTests {
     private static final int SURFACE_FOOTPRINT_SAMPLES = 3;
     private static final int API_ORIGIN_ATTEMPTS = 48;
     private static final int API_ORIGIN_Y = 100;
+    private static final int WEATHERING_PLACEMENTS = 8;
+    private static final int WEATHERING_ORIGIN_X = 32000;
+    private static final int WEATHERING_ORIGIN_Y = 80;
+    private static final int WEATHERING_ORIGIN_Z = 32000;
+    private static final int WEATHERING_ORIGIN_STEP = 128;
 
     public static @NotNull List<DungeonGameTestSuite.TestCase> tests() {
         return List.of(
@@ -55,7 +61,74 @@ public enum EntranceGameTests {
                         EntranceGameTests::fallingBlocksRestOnTheEntrance),
                 new DungeonGameTestSuite.TestCase(
                         "entrance_surface_sits_at_terrain_height",
-                        EntranceGameTests::surfaceSitsAtTerrainHeight));
+                        EntranceGameTests::surfaceSitsAtTerrainHeight),
+                new DungeonGameTestSuite.TestCase(
+                        "entrance_archway_supports_survive_theme_weathering",
+                        EntranceGameTests::archwaySupportsSurviveThemeWeathering));
+    }
+
+    public static void archwaySupportsSurviveThemeWeathering(final @NotNull GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final VariantSinglePoolElement variant =
+                entranceVariant(
+                        level,
+                        EnumDungeonTheme.DESERT_TOMB,
+                        EnumDungeonTier.TIER_1,
+                        "dungeon/entrance/tier_1/ruined_archway");
+        final StructureTemplate template =
+                level.getStructureTemplateManager().getOrCreate(variant.templateLocation());
+        final StructureTemplate.JigsawBlockInfo start =
+                template.getJigsaws(BlockPos.ZERO, Rotation.NONE).stream()
+                        .filter(
+                                jigsaw ->
+                                        jigsaw.name()
+                                                .equals(Identifier.withDefaultNamespace("start")))
+                        .findFirst()
+                        .orElseThrow();
+        final int surfaceOffsetY = start.pos().getY() - 1;
+        boolean weatheredWall = false;
+        for (int placement = 0; placement < WEATHERING_PLACEMENTS; placement++) {
+            final BlockPos origin =
+                    new BlockPos(
+                            WEATHERING_ORIGIN_X + placement * WEATHERING_ORIGIN_STEP,
+                            WEATHERING_ORIGIN_Y,
+                            WEATHERING_ORIGIN_Z);
+            placeOnStone(level, variant, origin);
+            final int surfaceY = origin.getY() + surfaceOffsetY;
+            int raisedSupports = 0;
+            for (final StructureBlockInfo raw :
+                    template.filterBlocks(
+                            origin, new StructurePlaceSettings(), Blocks.STONE_BRICKS)) {
+                if (raw.pos().getY() <= surfaceY) {
+                    continue;
+                }
+                raisedSupports++;
+                final BlockState placed = level.getBlockState(raw.pos());
+                helper.assertFalse(
+                        placed.is(Blocks.STONE),
+                        "Desert tomb archway support at %s was discarded by theme weathering"
+                                .formatted(raw.pos().toShortString()));
+                helper.assertTrue(
+                        placed.canOcclude(),
+                        "Desert tomb archway support at %s lost its full block shape: %s"
+                                .formatted(raw.pos().toShortString(), placed));
+            }
+            helper.assertTrue(
+                    raisedSupports > 0,
+                    "Desert tomb tier 1 archway must place raised gateway supports");
+            for (final StructureBlockInfo raw :
+                    template.filterBlocks(
+                            origin, new StructurePlaceSettings(), Blocks.COBBLESTONE)) {
+                if (raw.pos().getY() > surfaceY
+                        && level.getBlockState(raw.pos()).is(Blocks.STONE)) {
+                    weatheredWall = true;
+                }
+            }
+        }
+        helper.assertTrue(
+                weatheredWall,
+                "The desert tomb theme processor must discard unprotected wall blocks");
+        helper.succeed();
     }
 
     public static void fallingBlocksRestOnTheEntrance(final @NotNull GameTestHelper helper) {
