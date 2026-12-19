@@ -555,12 +555,12 @@ public final class EntranceStructureProvider implements DataProvider {
                 }
             }
             for (int x = centerX - radius - 1; x <= centerX + radius + 1; x++) {
-                builder.block(x, y, centerZ - radius - 1, BASE_BLOCK);
-                builder.block(x, y, centerZ + radius + 1, BASE_BLOCK);
+                builder.block(x, y, centerZ - radius - 1, SUPPORT_BLOCK);
+                builder.block(x, y, centerZ + radius + 1, SUPPORT_BLOCK);
             }
             for (int z = centerZ - radius - 1; z <= centerZ + radius + 1; z++) {
-                builder.block(centerX - radius - 1, y, z, BASE_BLOCK);
-                builder.block(centerX + radius + 1, y, z, BASE_BLOCK);
+                builder.block(centerX - radius - 1, y, z, SUPPORT_BLOCK);
+                builder.block(centerX + radius + 1, y, z, SUPPORT_BLOCK);
             }
         }
     }

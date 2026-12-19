@@ -99,8 +99,8 @@ final class EntrancePaletteTest {
         }
         assertTrue(
                 faults.isEmpty(),
-                "Entrance templates must use only theme-processed cobblestone placeholders and"
-                        + " shared furnishings, found: "
+                "Entrance templates must use only theme-processed base and support placeholders"
+                        + " and shared furnishings, found: "
                         + faults.subList(0, Math.min(20, faults.size())));
         assertTrue(
                 baseBlocks.contains("minecraft:cobblestone"),

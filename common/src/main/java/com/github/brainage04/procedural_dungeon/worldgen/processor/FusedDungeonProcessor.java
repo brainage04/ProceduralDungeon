@@ -242,7 +242,7 @@ public final class FusedDungeonProcessor implements StructureProcessor {
         }
 
         StateClassification classification = this.classify(result.state());
-        if (classification.ageKind() != EnumAgeKind.NONE) {
+        if (classification.ageKind() != EnumAgeKind.NONE && !entranceSupport) {
             result = this.applyAge(result, classification.ageKind(), data.getRandom(result.pos()));
             classification = this.classify(result.state());
         }

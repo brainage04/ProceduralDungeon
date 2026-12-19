@@ -339,8 +339,8 @@ public enum EntranceGameTests {
                             level.getBlockState(sentinelLowered.below(2)).isAir(),
                             "%s built a deep exposed foundation at %s"
                                     .formatted(label, sentinelLowered.below(2)));
-                    for (int dx = -2; dx <= 2; dx++) {
-                        for (int dz = -2; dz <= 2; dz++) {
+                    for (int dx = -3; dx <= 3; dx++) {
+                        for (int dz = -3; dz <= 3; dz++) {
                             final BlockPos surface =
                                     new BlockPos(centerX + dx, surfaceY + 1, centerZ + dz);
                             if (!level.getBlockState(surface).isAir()) {
