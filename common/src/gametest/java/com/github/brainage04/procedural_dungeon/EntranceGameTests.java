@@ -457,7 +457,11 @@ public enum EntranceGameTests {
     private static void strongholdSupportSurvivesAging(
             final @NotNull ServerLevel level, final @NotNull GameTestHelper helper) {
         final VariantSinglePoolElement variant =
-                entranceVariant(level, EnumDungeonTheme.STRONGHOLD, EnumDungeonTier.TIER_1);
+                entranceVariant(
+                        level,
+                        EnumDungeonTheme.STRONGHOLD,
+                        EnumDungeonTier.TIER_1,
+                        "dungeon/entrance/tier_1/ruined_archway");
         final BlockPos origin = new BlockPos(31000, 80, 31000);
         final StructureTemplate template =
                 level.getStructureTemplateManager().getOrCreate(variant.templateLocation());
@@ -475,7 +479,11 @@ public enum EntranceGameTests {
     private static void courtyardSlabRestsOnShaftWall(
             final @NotNull ServerLevel level, final @NotNull GameTestHelper helper) {
         final VariantSinglePoolElement variant =
-                entranceVariant(level, EnumDungeonTheme.COBBLESTONE, EnumDungeonTier.TIER_3);
+                entranceVariant(
+                        level,
+                        EnumDungeonTheme.COBBLESTONE,
+                        EnumDungeonTier.TIER_3,
+                        "dungeon/entrance/tier_3/sunken_courtyard");
         final BlockPos origin = new BlockPos(31000, 80, 31500);
         final StructureTemplate template =
                 level.getStructureTemplateManager().getOrCreate(variant.templateLocation());
@@ -530,7 +538,8 @@ public enum EntranceGameTests {
     private static @NotNull VariantSinglePoolElement entranceVariant(
             final @NotNull ServerLevel level,
             final @NotNull EnumDungeonTheme theme,
-            final @NotNull EnumDungeonTier tier) {
+            final @NotNull EnumDungeonTier tier,
+            final @NotNull String templatePath) {
         final ResourceKey<StructureTemplatePool> poolKey =
                 RegistryKeyUtils.create(
                         Registries.TEMPLATE_POOL,
@@ -544,11 +553,13 @@ public enum EntranceGameTests {
                 .map(Pair::getFirst)
                 .filter(VariantSinglePoolElement.class::isInstance)
                 .map(VariantSinglePoolElement.class::cast)
+                .filter(variant -> variant.templateLocation().getPath().equals(templatePath))
                 .findFirst()
                 .orElseThrow(
                         () ->
                                 new AssertionError(
-                                        "No entrance variant in pool " + poolKey.identifier()));
+                                        "Missing entrance template %s in pool %s"
+                                                .formatted(templatePath, poolKey.identifier())));
     }
 
     private static void placeOnStone(
