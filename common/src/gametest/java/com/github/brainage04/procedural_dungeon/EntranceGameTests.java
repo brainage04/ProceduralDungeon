@@ -233,6 +233,12 @@ public enum EntranceGameTests {
                 helper.assertFalse(
                         StagedDungeonLayoutCompiler.fitsEntranceSurface(100, 100, 105),
                         "A five-block uphill footprint must be rejected");
+                helper.assertTrue(
+                        StagedDungeonLayoutCompiler.fitsEntranceGround(100, 98),
+                        "A two-block shallow shoreline must support an entrance");
+                helper.assertFalse(
+                        StagedDungeonLayoutCompiler.fitsEntranceGround(100, 97),
+                        "Deep water must reject a land entrance");
                 final int inset =
                         Math.min(
                                 SURFACE_FOOTPRINT_INSET,
@@ -312,6 +318,18 @@ public enum EntranceGameTests {
                             level.getBlockState(unsupported.below(2)).isAir(),
                             "%s built a deep exposed foundation at %s"
                                     .formatted(label, unsupported.below(2)));
+                    for (int dx = -2; dx <= 2; dx++) {
+                        for (int dz = -2; dz <= 2; dz++) {
+                            final BlockPos surface =
+                                    new BlockPos(centerX + dx, surfaceY + 1, centerZ + dz);
+                            if (!level.getBlockState(surface).isAir()) {
+                                helper.assertTrue(
+                                        level.getBlockState(surface.below()).canOcclude(),
+                                        "%s surface block floats over the shaft at %s"
+                                                .formatted(label, surface));
+                            }
+                        }
+                    }
                     helper.assertTrue(
                             shaftTop.getY() == surfaceY + 1,
                             "%s shaft marker must sit above the entrance surface".formatted(label));

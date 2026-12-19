@@ -20,6 +20,7 @@ public enum EnumDungeonPieceKind {
     SWARM_ROOM(true, EnumBranchRole.SECONDARY),
     BOSS_ROOM(true, EnumBranchRole.SECONDARY),
     BOSS_KEY_VAULT(true, EnumBranchRole.SECONDARY),
+    ENTRANCE(false, EnumBranchRole.SECONDARY),
     OTHER(false, EnumBranchRole.SECONDARY);
 
     private static final @NotNull String PREFIX = "dungeon/";
@@ -46,7 +47,11 @@ public enum EnumDungeonPieceKind {
     }
 
     public boolean placedWhole() {
-        return this == START || this == CORRIDOR || this == TRAP || this == STAIRS;
+        return this == START
+                || this == CORRIDOR
+                || this == TRAP
+                || this == STAIRS
+                || this == ENTRANCE;
     }
 
     public static @NotNull EnumDungeonPieceKind of(final @NotNull StructurePoolElement element) {
@@ -84,6 +89,9 @@ public enum EnumDungeonPieceKind {
         }
         if (path.equals("hallway/room/spawner_corridor")) {
             return SPAWNER_CORRIDOR;
+        }
+        if (path.startsWith("entrance/")) {
+            return ENTRANCE;
         }
         if (path.equals("hallway/room/miniboss")) {
             return MINIBOSS_ROOM;

@@ -182,6 +182,7 @@ public final class EntranceStructureProvider implements DataProvider {
         final int radius = surfaceRadius(tier);
 
         carveVerticalShaft(builder, center, center, surfaceY, SHAFT_RADIUS);
+        shaftRim(builder, center, surfaceY, SHAFT_RADIUS);
 
         final int westX = center - radius + 2;
         final int eastX = center + radius - 1;
@@ -281,6 +282,7 @@ public final class EntranceStructureProvider implements DataProvider {
         final int radius = surfaceRadius(tier) + 1;
 
         carveVerticalShaft(builder, center, center, surfaceY, SHAFT_RADIUS);
+        shaftRim(builder, center, surfaceY, SHAFT_RADIUS);
 
         final int min = center - radius;
         final int max = center + radius;
@@ -398,6 +400,7 @@ public final class EntranceStructureProvider implements DataProvider {
         final int radius = surfaceRadius(tier) + 1;
 
         carveVerticalShaft(builder, center, center, surfaceY, SHAFT_RADIUS);
+        shaftRim(builder, center, surfaceY, SHAFT_RADIUS);
 
         final int inner = RITUAL_BASE_INNER_RING + tier.tier / 2;
         final int outer = Math.min(radius - 2, inner + 2 + tier.tier / 2);
@@ -557,6 +560,20 @@ public final class EntranceStructureProvider implements DataProvider {
             for (int z = centerZ - radius - 1; z <= centerZ + radius + 1; z++) {
                 builder.block(centerX - radius - 1, y, z, BASE_BLOCK);
                 builder.block(centerX + radius + 1, y, z, BASE_BLOCK);
+            }
+        }
+    }
+
+    private static void shaftRim(
+            final @NotNull StructureBuilder builder,
+            final int center,
+            final int surfaceY,
+            final int radius) {
+        for (int x = center - radius; x <= center + radius; x++) {
+            for (int z = center - radius; z <= center + radius; z++) {
+                if (Math.abs(x - center) == radius || Math.abs(z - center) == radius) {
+                    builder.block(x, surfaceY, z, BASE_BLOCK);
+                }
             }
         }
     }

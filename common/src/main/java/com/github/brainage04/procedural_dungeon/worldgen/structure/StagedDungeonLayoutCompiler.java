@@ -212,6 +212,14 @@ public enum StagedDungeonLayoutCompiler {
         final Heightmap.Types type = projectStartToHeightmap.get();
         final int baseY = startPos.getY();
         final int centreHeight = firstFreeHeight(context, type, centreX, centreZ, baseY);
+        final int centreGround =
+                type == Heightmap.Types.OCEAN_FLOOR_WG
+                        ? centreHeight
+                        : firstFreeHeight(
+                                context, Heightmap.Types.OCEAN_FLOOR_WG, centreX, centreZ, baseY);
+        if (!fitsEntranceGround(centreHeight, centreGround)) {
+            return Optional.empty();
+        }
         final int inset =
                 Math.min(
                         ENTRANCE_SURFACE_INSET,
@@ -231,9 +239,15 @@ public enum StagedDungeonLayoutCompiler {
                     continue;
                 }
                 final int height = firstFreeHeight(context, type, x, z, baseY);
+                final int ground =
+                        type == Heightmap.Types.OCEAN_FLOOR_WG
+                                ? height
+                                : firstFreeHeight(
+                                        context, Heightmap.Types.OCEAN_FLOOR_WG, x, z, baseY);
                 lowest = Math.min(lowest, height);
                 highest = Math.max(highest, height);
-                if (!fitsEntranceSurface(centreHeight, lowest, highest)) {
+                if (!fitsEntranceSurface(centreHeight, lowest, highest)
+                        || !fitsEntranceGround(centreHeight, ground)) {
                     return Optional.empty();
                 }
             }
@@ -245,6 +259,10 @@ public enum StagedDungeonLayoutCompiler {
             final int centreHeight, final int lowest, final int highest) {
         return centreHeight - lowest <= MAX_ENTRANCE_SURFACE_DROP
                 && highest - centreHeight <= MAX_ENTRANCE_SURFACE_BURIAL;
+    }
+
+    public static boolean fitsEntranceGround(final int centreHeight, final int groundHeight) {
+        return centreHeight - groundHeight <= MAX_ENTRANCE_SURFACE_DROP;
     }
 
     private static int firstFreeHeight(
