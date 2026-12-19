@@ -615,6 +615,11 @@ public final class ProceduralDungeonGameTest {
     }
 
     @GameTest(maxTicks = 200)
+    public void entranceSurfaceSitsAtTerrainHeight(final @NotNull GameTestHelper helper) {
+        EntranceGameTests.surfaceSitsAtTerrainHeight(helper);
+    }
+
+    @GameTest(maxTicks = 200)
     public void drownedDepthsIsHiddenButPlansEveryTier(final @NotNull GameTestHelper helper) {
         DrownedDepthsGameTests.hiddenButPlansEveryTier(helper);
     }

@@ -59,6 +59,8 @@ public enum StagedDungeonLayoutCompiler {
 
     private static final double BOX_DEFLATE_UPPER_OFFSET = 1.0 - BOX_DEFLATE_INSET;
     private static final long PACK_LOW_WORD_MASK = 0xffffffffL;
+    private static final int ENTRANCE_SURFACE_INSET = 2;
+    private static final int ENTRANCE_FOOTPRINT_SAMPLES = 3;
 
     public static @NotNull Optional<StagedDungeonLayout> compile(
             final Structure.@NotNull GenerationContext context,
@@ -181,16 +183,47 @@ public enum StagedDungeonLayoutCompiler {
                 projectStartToHeightmap
                         .map(
                                 type ->
-                                        startPos.getY()
-                                                + context.chunkGenerator()
-                                                        .getFirstFreeHeight(
-                                                                centreX,
-                                                                centreZ,
-                                                                type,
-                                                                context.heightAccessor(),
-                                                                context.randomState()))
+                                        lowestFirstFreeHeight(
+                                                context, type, startBox, startPos.getY()))
                         .orElse(startPos.getY() - start.offset().getY());
         return new BlockPos(centreX, groundY, centreZ);
+    }
+
+    private static int lowestFirstFreeHeight(
+            final Structure.@NotNull GenerationContext context,
+            final Heightmap.@NotNull Types type,
+            final BoundingBox startBox,
+            final int baseY) {
+        final int inset =
+                Math.min(
+                        ENTRANCE_SURFACE_INSET,
+                        Math.min(
+                                        startBox.maxX() - startBox.minX(),
+                                        startBox.maxZ() - startBox.minZ())
+                                / 2);
+        final int minX = startBox.minX() + inset;
+        final int maxX = startBox.maxX() - inset;
+        final int minZ = startBox.minZ() + inset;
+        final int maxZ = startBox.maxZ() - inset;
+        int lowest = Integer.MAX_VALUE;
+        for (int ix = 0; ix < ENTRANCE_FOOTPRINT_SAMPLES; ix++) {
+            final int x = minX + (maxX - minX) * ix / (ENTRANCE_FOOTPRINT_SAMPLES - 1);
+            for (int iz = 0; iz < ENTRANCE_FOOTPRINT_SAMPLES; iz++) {
+                final int z = minZ + (maxZ - minZ) * iz / (ENTRANCE_FOOTPRINT_SAMPLES - 1);
+                lowest =
+                        Math.min(
+                                lowest,
+                                baseY
+                                        + context.chunkGenerator()
+                                                .getFirstFreeHeight(
+                                                        x,
+                                                        z,
+                                                        type,
+                                                        context.heightAccessor(),
+                                                        context.randomState()));
+            }
+        }
+        return lowest;
     }
 
     public static int countRooms(final @NotNull List<StagedDungeonPieceSpec> pieces) {
@@ -223,7 +256,10 @@ public enum StagedDungeonLayoutCompiler {
         final int locatorX = centre.getX();
         final int locatorZ = centre.getZ();
         final int locatorY = centre.getY();
-        final int startGroundY = startBox.minY() + startElement.getGroundLevelDelta();
+        final boolean elevatedStartJigsaw = startOffset.getY() > 0;
+        final int anchorDelta =
+                elevatedStartJigsaw ? startOffset.getY() : startElement.getGroundLevelDelta();
+        final int startGroundY = startBox.minY() + anchorDelta;
         final int startMoveY = locatorY - startGroundY;
         if (startMoveY != 0) {
             piecePos = piecePos.offset(0, startMoveY, 0);
@@ -240,13 +276,15 @@ public enum StagedDungeonLayoutCompiler {
         final BoxOccupancy occupancy = new BoxOccupancy();
         final ArrayList<StagedDungeonPieceSpec> pieces = new ArrayList<>();
         final Map<StagedDungeonPieceSpec, PieceNode> nodes = new IdentityHashMap<>();
+        final int startGroundLevelDelta =
+                elevatedStartJigsaw ? startOffset.getY() - 1 : startElement.getGroundLevelDelta();
         final StagedDungeonPieceSpec startPiece =
                 new StagedDungeonPieceSpec(
                         startElement,
                         piecePos,
                         startRotation,
                         startBox,
-                        startElement.getGroundLevelDelta(),
+                        startGroundLevelDelta,
                         true);
         pieces.add(startPiece);
         nodes.put(startPiece, new PieceNode(null, 0));

@@ -8,7 +8,6 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
 import net.minecraft.data.CachedOutput;
@@ -32,11 +31,9 @@ public final class EntranceStructureProvider implements DataProvider {
     private static final int COURTYARD_SURFACE_HEADROOM = 9;
     private static final int RITUAL_SURFACE_HEADROOM = 10;
 
-    private static final int ARCHWAY_SURFACE_SEED_FACTOR = 13;
     private static final int ARCHWAY_EAST_WALL_GAP_PERIOD = 3;
     private static final int ARCHWAY_EAST_WALL_SEED_OFFSET = 3;
     private static final int ARCHWAY_BASE_PILLAR_HEIGHT = 4;
-    private static final int ARCHWAY_SOUTH_PILLAR_STONE_SEED = 7;
     private static final int ARCHWAY_FULL_SOUTH_PILLAR_MIN_TIER = 3;
     private static final int ARCHWAY_SHORT_SOUTH_PILLAR_HEIGHT = 3;
     private static final int ARCHWAY_CROSSBEAM_BASE_HEIGHT = 5;
@@ -49,7 +46,6 @@ public final class EntranceStructureProvider implements DataProvider {
     private static final int ARCHWAY_SOUL_LANTERN_MIN_TIER = 3;
     private static final int ARCHWAY_SOUL_LANTERN_EAST_INSET = 4;
 
-    private static final int COURTYARD_SURFACE_SEED_FACTOR = 19;
     private static final int COURTYARD_NORTH_WALL_GAP_PERIOD = 4;
     private static final int COURTYARD_NORTH_WALL_TIER_MOD = 3;
     private static final int COURTYARD_SOUTH_WALL_GAP_PERIOD = 5;
@@ -67,7 +63,6 @@ public final class EntranceStructureProvider implements DataProvider {
     private static final int COURTYARD_FEATURE_SEED = 23;
     private static final int COURTYARD_SKULL_NORTH_INSET = 3;
 
-    private static final int RITUAL_SURFACE_SEED_FACTOR = 29;
     private static final int RITUAL_BASE_INNER_RING = 3;
     private static final int RITUAL_CLOSED_NORTH_WALL_MIN_TIER = 3;
     private static final int RITUAL_WEST_WALL_GAP_PERIOD = 3;
@@ -79,15 +74,6 @@ public final class EntranceStructureProvider implements DataProvider {
 
     private static final int UNEVEN_HEIGHT_SEED_FACTOR = 7;
     private static final int UNEVEN_HEIGHT_TIER_FACTOR = 3;
-    private static final int SURFACE_HASH_X_FACTOR = 31;
-    private static final int SURFACE_HASH_Z_FACTOR = 17;
-    private static final int SURFACE_NOISE_MODULUS = 11;
-    private static final int EDGE_SURFACE_FILL_THRESHOLD = 7;
-    private static final int SURFACE_CLUSTER_X_FACTOR = 13;
-    private static final int EDGE_SLAB_NOISE_THRESHOLD = 3;
-    private static final int MOSSY_EDGE_SLAB_PERIOD = 3;
-    private static final int WALL_HASH_X_FACTOR = 17;
-    private static final int WALL_HASH_Y_FACTOR = 7;
     private static final int RUBBLE_BASE_COUNT = 8;
     private static final int RUBBLE_PER_TIER_COUNT = 8;
     private static final int RUBBLE_X_STEP = 5;
@@ -143,12 +129,10 @@ public final class EntranceStructureProvider implements DataProvider {
     private static final int RITUAL_ANVIL_MIN_TIER = 5;
     private static final int RITUAL_ANVIL_EAST_INSET = 5;
 
-    private static final int SURFACE_GRAVEL_CASE = 3;
-    private static final int EDGE_COARSE_DIRT_PERIOD = 3;
-    private static final int STONE_PALETTE_MODULUS = 5;
-
-    private static final @NotNull Set<String> FALLING_ROOF_BLOCKS =
-            Set.of("minecraft:gravel", "minecraft:coarse_dirt", "minecraft:rooted_dirt");
+    private static final @NotNull String BASE_BLOCK = "minecraft:cobblestone";
+    private static final @NotNull String BASE_SLAB = "minecraft:cobblestone_slab";
+    private static final @NotNull String BASE_STAIRS = "minecraft:cobblestone_stairs";
+    private static final @NotNull String BASE_WALL = "minecraft:cobblestone_wall";
 
     private final PackOutput.@NotNull PathProvider structureResolver;
 
@@ -198,14 +182,6 @@ public final class EntranceStructureProvider implements DataProvider {
         final int radius = surfaceRadius(tier);
 
         carveVerticalShaft(builder, center, center, surfaceY, SHAFT_RADIUS);
-        buildBrokenSurface(
-                builder,
-                center - radius,
-                center + radius,
-                surfaceY,
-                center - radius,
-                center + radius,
-                tier.tier * ARCHWAY_SURFACE_SEED_FACTOR);
 
         final int westX = center - radius + 2;
         final int eastX = center + radius - 1;
@@ -228,14 +204,14 @@ public final class EntranceStructureProvider implements DataProvider {
         for (int y = surfaceY + 1;
                 y <= surfaceY + ARCHWAY_BASE_PILLAR_HEIGHT + tier.tier / 2;
                 y++) {
-            builder.block(westX, y, northZ, "minecraft:stone_bricks");
+            builder.block(westX, y, northZ, BASE_BLOCK);
             if (y < surfaceY + ARCHWAY_BASE_PILLAR_HEIGHT + tier.tier / 2) {
-                builder.block(eastX, y, northZ + 1, pickStone(y + tier.tier));
+                builder.block(eastX, y, northZ + 1, BASE_BLOCK);
             }
-            builder.block(westX + 1, y, southZ, pickStone(y + ARCHWAY_SOUTH_PILLAR_STONE_SEED));
+            builder.block(westX + 1, y, southZ, BASE_BLOCK);
             if (tier.tier >= ARCHWAY_FULL_SOUTH_PILLAR_MIN_TIER
                     || y <= surfaceY + ARCHWAY_SHORT_SOUTH_PILLAR_HEIGHT) {
-                builder.block(eastX, y, southZ - 1, "minecraft:mossy_cobblestone");
+                builder.block(eastX, y, southZ - 1, BASE_BLOCK);
             }
         }
         for (int x = westX + 1; x <= eastX - 1; x++) {
@@ -244,7 +220,7 @@ public final class EntranceStructureProvider implements DataProvider {
                         x,
                         surfaceY + ARCHWAY_CROSSBEAM_BASE_HEIGHT + tier.tier / 2,
                         northZ,
-                        pickStone(x + tier.tier));
+                        BASE_BLOCK);
             }
         }
         if (tier.tier >= ARCHWAY_LINTEL_MIN_TIER) {
@@ -253,7 +229,7 @@ public final class EntranceStructureProvider implements DataProvider {
                         x,
                         surfaceY + ARCHWAY_LINTEL_HEIGHT,
                         southZ,
-                        "minecraft:stone_brick_slab",
+                        BASE_SLAB,
                         properties("type", "top", "waterlogged", "false"));
             }
         }
@@ -303,14 +279,6 @@ public final class EntranceStructureProvider implements DataProvider {
         final int radius = surfaceRadius(tier) + 1;
 
         carveVerticalShaft(builder, center, center, surfaceY, SHAFT_RADIUS);
-        buildBrokenSurface(
-                builder,
-                center - radius,
-                center + radius,
-                surfaceY,
-                center - radius,
-                center + radius,
-                tier.tier * COURTYARD_SURFACE_SEED_FACTOR);
 
         final int min = center - radius;
         final int max = center + radius;
@@ -348,14 +316,14 @@ public final class EntranceStructureProvider implements DataProvider {
                     x,
                     surfaceY + 1,
                     center - ring,
-                    "minecraft:stone_brick_slab",
+                    BASE_SLAB,
                     properties("type", "bottom", "waterlogged", "false"));
             if (x != center + ring - 1) {
                 builder.block(
                         x,
                         surfaceY + 1,
                         center + ring,
-                        "minecraft:stone_brick_slab",
+                        BASE_SLAB,
                         properties("type", "bottom", "waterlogged", "false"));
             }
         }
@@ -364,14 +332,14 @@ public final class EntranceStructureProvider implements DataProvider {
                     center - ring,
                     surfaceY + 1,
                     z,
-                    "minecraft:stone_brick_slab",
+                    BASE_SLAB,
                     properties("type", "bottom", "waterlogged", "false"));
             if (z != center - 1) {
                 builder.block(
                         center + ring,
                         surfaceY + 1,
                         z,
-                        "minecraft:stone_brick_slab",
+                        BASE_SLAB,
                         properties("type", "bottom", "waterlogged", "false"));
             }
         }
@@ -379,7 +347,7 @@ public final class EntranceStructureProvider implements DataProvider {
         builder.block(center, surfaceY - 1, center, "minecraft:water", properties("level", "0"));
         builder.block(
                 center + 1, surfaceY - 1, center, "minecraft:water", properties("level", "0"));
-        builder.block(center - 1, surfaceY + 1, center + 2, "minecraft:stone_bricks");
+        builder.block(center - 1, surfaceY + 1, center + 2, BASE_BLOCK);
         builder.block(
                 min + COURTYARD_LANTERN_WEST_INSET,
                 surfaceY + 1,
@@ -427,49 +395,21 @@ public final class EntranceStructureProvider implements DataProvider {
         final int radius = surfaceRadius(tier) + 1;
 
         carveVerticalShaft(builder, center, center, surfaceY, SHAFT_RADIUS);
-        buildBrokenSurface(
-                builder,
-                center - radius,
-                center + radius,
-                surfaceY,
-                center - radius,
-                center + radius,
-                tier.tier * RITUAL_SURFACE_SEED_FACTOR);
 
         final int inner = RITUAL_BASE_INNER_RING + tier.tier / 2;
         final int outer = Math.min(radius - 2, inner + 2 + tier.tier / 2);
         for (int offset = -outer; offset <= outer; offset++) {
             if (Math.abs(offset) > 1 || tier.tier >= RITUAL_CLOSED_NORTH_WALL_MIN_TIER) {
-                builder.block(
-                        center + offset,
-                        surfaceY + 1,
-                        center - outer,
-                        "minecraft:cobbled_deepslate_wall",
-                        wall());
+                builder.block(center + offset, surfaceY + 1, center - outer, BASE_WALL, wall());
             }
             if (offset != -outer + 1) {
-                builder.block(
-                        center + offset,
-                        surfaceY + 1,
-                        center + outer,
-                        "minecraft:cobbled_deepslate_wall",
-                        wall());
+                builder.block(center + offset, surfaceY + 1, center + outer, BASE_WALL, wall());
             }
             if (offset % RITUAL_WEST_WALL_GAP_PERIOD != 0) {
-                builder.block(
-                        center - outer,
-                        surfaceY + 1,
-                        center + offset,
-                        "minecraft:cobbled_deepslate_wall",
-                        wall());
+                builder.block(center - outer, surfaceY + 1, center + offset, BASE_WALL, wall());
             }
             if (offset != outer - 2) {
-                builder.block(
-                        center + outer,
-                        surfaceY + 1,
-                        center + offset,
-                        "minecraft:cobbled_deepslate_wall",
-                        wall());
+                builder.block(center + outer, surfaceY + 1, center + offset, BASE_WALL, wall());
             }
         }
         for (final int[] pillar :
@@ -481,13 +421,7 @@ public final class EntranceStructureProvider implements DataProvider {
             for (int y = surfaceY + 1;
                     y <= surfaceY + RITUAL_BASE_PILLAR_HEIGHT + tier.tier / 2;
                     y++) {
-                builder.block(
-                        pillar[0],
-                        y,
-                        pillar[1],
-                        y == surfaceY + RITUAL_CHISELED_BAND_HEIGHT
-                                ? "minecraft:chiseled_stone_bricks"
-                                : "minecraft:deepslate_bricks");
+                builder.block(pillar[0], y, pillar[1], BASE_BLOCK);
             }
             builder.block(
                     pillar[0],
@@ -524,7 +458,7 @@ public final class EntranceStructureProvider implements DataProvider {
                     x,
                     y - 1,
                     z,
-                    "minecraft:deepslate_brick_stairs",
+                    BASE_STAIRS,
                     properties(
                             "facing",
                             facing,
@@ -543,13 +477,13 @@ public final class EntranceStructureProvider implements DataProvider {
                         center + offset,
                         surfaceY + 1,
                         center - inner,
-                        "minecraft:deepslate_tile_slab",
+                        BASE_SLAB,
                         properties("type", "bottom", "waterlogged", "false"));
                 builder.block(
                         center - inner,
                         surfaceY + 1,
                         center + offset,
-                        "minecraft:deepslate_tile_slab",
+                        BASE_SLAB,
                         properties("type", "bottom", "waterlogged", "false"));
             }
         }
@@ -612,12 +546,12 @@ public final class EntranceStructureProvider implements DataProvider {
                 }
             }
             for (int x = centerX - radius - 1; x <= centerX + radius + 1; x++) {
-                builder.block(x, y, centerZ - radius - 1, "minecraft:cobblestone");
-                builder.block(x, y, centerZ + radius + 1, "minecraft:cobblestone");
+                builder.block(x, y, centerZ - radius - 1, BASE_BLOCK);
+                builder.block(x, y, centerZ + radius + 1, BASE_BLOCK);
             }
             for (int z = centerZ - radius - 1; z <= centerZ + radius + 1; z++) {
-                builder.block(centerX - radius - 1, y, z, "minecraft:cobblestone");
-                builder.block(centerX + radius + 1, y, z, "minecraft:cobblestone");
+                builder.block(centerX - radius - 1, y, z, BASE_BLOCK);
+                builder.block(centerX + radius + 1, y, z, BASE_BLOCK);
             }
         }
     }
@@ -645,96 +579,6 @@ public final class EntranceStructureProvider implements DataProvider {
                         2 + tier.tier / 2);
     }
 
-    private static void buildBrokenSurface(
-            final @NotNull StructureBuilder builder,
-            final int minX,
-            final int maxX,
-            final int y,
-            final int minZ,
-            final int maxZ,
-            final int seed) {
-        final int centerX = (minX + maxX) / 2;
-        final int centerZ = (minZ + maxZ) / 2;
-        for (int x = minX; x <= maxX; x++) {
-            for (int z = minZ; z <= maxZ; z++) {
-                final int edgeDistance =
-                        Math.min(Math.min(x - minX, maxX - x), Math.min(z - minZ, maxZ - z));
-                final int noise =
-                        Math.floorMod(
-                                x * SURFACE_HASH_X_FACTOR + z * SURFACE_HASH_Z_FACTOR + seed,
-                                SURFACE_NOISE_MODULUS);
-                if (edgeDistance > 0 || noise < EDGE_SURFACE_FILL_THRESHOLD) {
-                    if (noise == 0 && edgeDistance > 1) {
-                        builder.block(
-                                x,
-                                y,
-                                z,
-                                "minecraft:stone_brick_slab",
-                                properties("type", "bottom", "waterlogged", "false"));
-                    } else {
-                        String surface =
-                                pickSurface(x * SURFACE_HASH_X_FACTOR + z + seed, edgeDistance);
-                        final boolean overShaft =
-                                Math.abs(x - centerX) <= SHAFT_RADIUS
-                                        && Math.abs(z - centerZ) <= SHAFT_RADIUS;
-                        if (overShaft && FALLING_ROOF_BLOCKS.contains(surface)) {
-                            surface = "minecraft:mud";
-                        }
-                        builder.block(x, y, z, surface);
-                    }
-                    if (noise == 1 && edgeDistance > 1) {
-                        builder.block(
-                                x,
-                                y + 1,
-                                z,
-                                "minecraft:stone_brick_slab",
-                                properties("type", "bottom", "waterlogged", "false"));
-                    }
-                    if (noise == 2 && edgeDistance > 2) {
-                        builder.block(
-                                x, y + 1, z, pickStone(x * SURFACE_CLUSTER_X_FACTOR + z + seed));
-                        builder.block(
-                                x + 1,
-                                y + 1,
-                                z,
-                                "minecraft:stone_brick_slab",
-                                properties("type", "bottom", "waterlogged", "false"));
-                        builder.block(
-                                x,
-                                y + 1,
-                                z + 1,
-                                "minecraft:stone_brick_slab",
-                                properties("type", "bottom", "waterlogged", "false"));
-                    }
-                }
-                if (edgeDistance == 1 && noise < EDGE_SLAB_NOISE_THRESHOLD) {
-                    builder.block(
-                            x,
-                            y + 1,
-                            z,
-                            Math.floorMod(seed + x + z, MOSSY_EDGE_SLAB_PERIOD) == 0
-                                    ? "minecraft:mossy_cobblestone_slab"
-                                    : "minecraft:stone_brick_slab",
-                            properties("type", "bottom", "waterlogged", "false"));
-                }
-            }
-        }
-    }
-
-    private static void buildRoughFloor(
-            final @NotNull StructureBuilder builder,
-            final int minX,
-            final int maxX,
-            final int y,
-            final int minZ,
-            final int maxZ) {
-        for (int x = minX; x <= maxX; x++) {
-            for (int z = minZ; z <= maxZ; z++) {
-                builder.block(x, y, z, pickStone(x * SURFACE_HASH_X_FACTOR + z));
-            }
-        }
-    }
-
     private static void buildLowRuinWall(
             final @NotNull StructureBuilder builder,
             final int x,
@@ -742,11 +586,7 @@ public final class EntranceStructureProvider implements DataProvider {
             final int z,
             final int height) {
         for (int offset = 0; offset < height; offset++) {
-            builder.block(
-                    x,
-                    y + offset,
-                    z,
-                    pickStone(x * WALL_HASH_X_FACTOR + y * WALL_HASH_Y_FACTOR + z + offset));
+            builder.block(x, y + offset, z, BASE_BLOCK);
         }
     }
 
@@ -787,12 +627,12 @@ public final class EntranceStructureProvider implements DataProvider {
                         x,
                         y,
                         z,
-                        "minecraft:cobblestone_slab",
+                        BASE_SLAB,
                         properties("type", noise < 2 ? "top" : "bottom", "waterlogged", "false"));
             } else if (noise < RUBBLE_STONE_NOISE_THRESHOLD) {
-                builder.block(x, y, z, pickStone(noise + x + z));
+                builder.block(x, y, z, BASE_BLOCK);
             } else {
-                builder.block(x, y, z, "minecraft:cobblestone_wall", wall());
+                builder.block(x, y, z, BASE_WALL, wall());
             }
         }
     }
@@ -922,7 +762,7 @@ public final class EntranceStructureProvider implements DataProvider {
                 z + 1,
                 "minecraft:candle",
                 properties("candles", "2", "lit", "false", "waterlogged", "false"));
-        builder.block(x + 1, y, z + 2, "minecraft:coarse_dirt");
+        builder.block(x + 1, y, z + 2, BASE_BLOCK);
     }
 
     private static void addMarketStall(
@@ -1025,7 +865,7 @@ public final class EntranceStructureProvider implements DataProvider {
             builder.block(x, y, z + dz, "minecraft:spruce_fence", fence());
             builder.block(x + STABLE_MAX_OFFSET_X, y, z + dz, "minecraft:dark_oak_fence", fence());
         }
-        builder.block(x + 1, y, z + 1, "minecraft:rooted_dirt");
+        builder.block(x + 1, y, z + 1, BASE_BLOCK);
         builder.block(x + 2, y, z + 1, "minecraft:bone_block", properties("axis", "x"));
         builder.block(
                 x + STABLE_CAULDRON_OFFSET_X,
@@ -1068,12 +908,9 @@ public final class EntranceStructureProvider implements DataProvider {
             final int radius,
             final @NotNull EnumDungeonTier tier,
             final int seed) {
-        builder.block(centerX - radius + 2, y, centerZ - radius + 2, "minecraft:rooted_dirt");
+        builder.block(centerX - radius + 2, y, centerZ - radius + 2, BASE_BLOCK);
         builder.block(
-                centerX + radius - 2,
-                y,
-                centerZ + radius - RITUAL_GRAVEL_SOUTH_INSET,
-                "minecraft:gravel");
+                centerX + radius - 2, y, centerZ + radius - RITUAL_GRAVEL_SOUTH_INSET, BASE_BLOCK);
         if (tier.tier >= 2) {
             builder.block(
                     centerX - radius + RITUAL_BONE_WEST_INSET,
@@ -1167,30 +1004,6 @@ public final class EntranceStructureProvider implements DataProvider {
 
     private static @NotNull Map<String, String> chain(final @NotNull String axis) {
         return properties("axis", axis, "waterlogged", "false");
-    }
-
-    private static @NotNull String pickSurface(final int value, final int edgeDistance) {
-        if (edgeDistance > 0) {
-            return switch (Math.floorMod(value, SURFACE_NOISE_MODULUS)) {
-                case 0 -> "minecraft:mud";
-                case 1 -> "minecraft:coarse_dirt";
-                case 2 -> "minecraft:rooted_dirt";
-                case SURFACE_GRAVEL_CASE -> "minecraft:gravel";
-                default -> pickStone(value);
-            };
-        }
-        return Math.floorMod(value, EDGE_COARSE_DIRT_PERIOD) == 0
-                ? "minecraft:coarse_dirt"
-                : pickStone(value);
-    }
-
-    private static @NotNull String pickStone(final int value) {
-        return switch (Math.floorMod(value, STONE_PALETTE_MODULUS)) {
-            case 0 -> "minecraft:mossy_cobblestone";
-            case 1 -> "minecraft:cracked_stone_bricks";
-            case 2 -> "minecraft:stone_bricks";
-            default -> "minecraft:cobblestone";
-        };
     }
 
     private static @NotNull Map<String, String> wall() {

@@ -715,7 +715,7 @@ public final class GeneratorSanityGameTests {
         helper.succeed();
     }
 
-    private static @NotNull Set<Identifier> themedBlocks(final @NotNull EnumDungeonTheme theme) {
+    static @NotNull Set<Identifier> themedBlocks(final @NotNull EnumDungeonTheme theme) {
         final Set<Identifier> allowed = new HashSet<>(SHARED_BLOCK_IDS);
         for (final EnumDungeonTheme.ProcessorRuleSpec rule : theme.processorRules) {
             allowed.add(Identifier.parse(rule.output()));

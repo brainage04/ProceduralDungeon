@@ -56,11 +56,18 @@ final class PlacedFloors {
 
     static @NotNull StagedDungeonPieceSpec placePiece(
             final @NotNull ServerLevel level, final @NotNull StructurePoolElement element) {
+        return placePiece(level, element, Blocks.STONE);
+    }
+
+    static @NotNull StagedDungeonPieceSpec placePiece(
+            final @NotNull ServerLevel level,
+            final @NotNull StructurePoolElement element,
+            final @NotNull Block host) {
         final BlockPos origin = nextOrigin();
         final BoundingBox box =
                 element.getBoundingBox(level.getStructureTemplateManager(), origin, Rotation.NONE);
         DungeonGameTestUtil.generateChunks(level, box.inflatedBy(1), 0);
-        DungeonGameTestUtil.fill(level, box.inflatedBy(1), Blocks.STONE);
+        DungeonGameTestUtil.fill(level, box.inflatedBy(1), host);
         final StagedDungeonPieceSpec piece =
                 new StagedDungeonPieceSpec(element, origin, Rotation.NONE, box, 0);
         StagedDungeonGenerationManager.placeSynchronously(

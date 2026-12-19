@@ -210,7 +210,7 @@ public final class StagedDungeonStructure extends Structure {
                         context, start, startPos, this.projectStartToHeightmap);
         return Optional.of(
                 new GenerationStub(
-                        centre.above(start.offset().getY()),
+                        centre,
                         builder ->
                                 StagedDungeonLayoutCompiler.compile(
                                                 context,
