@@ -7,11 +7,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Stream;
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtAccounter;
@@ -21,6 +25,7 @@ import org.junit.jupiter.api.Test;
 
 final class EntrancePaletteTest {
     private static final int ENTRANCE_TEMPLATE_COUNT = 15;
+    private static final int MAX_REPORTED_FAULTS = 20;
     private static final @NotNull Set<String> BASE_PALETTE =
             Set.of(
                     "minecraft:cobblestone",
@@ -40,10 +45,6 @@ final class EntrancePaletteTest {
                     "minecraft:chipped_anvil",
                     "minecraft:crafting_table",
                     "minecraft:damaged_anvil",
-                    "minecraft:dark_oak_fence",
-                    "minecraft:dark_oak_fence_gate",
-                    "minecraft:dark_oak_slab",
-                    "minecraft:dark_oak_stairs",
                     "minecraft:grindstone",
                     "minecraft:iron_bars",
                     "minecraft:jigsaw",
@@ -53,9 +54,6 @@ final class EntrancePaletteTest {
                     "minecraft:skeleton_skull",
                     "minecraft:smithing_table",
                     "minecraft:soul_lantern",
-                    "minecraft:spruce_fence",
-                    "minecraft:spruce_slab",
-                    "minecraft:spruce_stairs",
                     "minecraft:water");
 
     private static @NotNull Path root() {
@@ -101,9 +99,86 @@ final class EntrancePaletteTest {
                 faults.isEmpty(),
                 "Entrance templates must use only theme-processed base and support placeholders"
                         + " and shared furnishings, found: "
-                        + faults.subList(0, Math.min(20, faults.size())));
+                        + faults.subList(0, Math.min(MAX_REPORTED_FAULTS, faults.size())));
         assertTrue(
                 baseBlocks.contains("minecraft:cobblestone"),
                 "No entrance template uses the base cobblestone placeholder");
+    }
+
+    @Test
+    void everyRaisedEntranceBlockConnectsDownToItsSupport() throws IOException {
+        final List<Path> templates = new ArrayList<>();
+        try (Stream<Path> files = Files.walk(entranceRoot())) {
+            files.filter(path -> path.toString().endsWith(".nbt")).sorted().forEach(templates::add);
+        }
+        assertEquals(ENTRANCE_TEMPLATE_COUNT, templates.size(), "Entrance template count changed");
+
+        final int[][] neighbours = {
+            {1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}
+        };
+        final List<String> faults = new ArrayList<>();
+        for (final Path template : templates) {
+            final Path relative = root().relativize(template);
+            final CompoundTag tag = NbtIo.readCompressed(template, NbtAccounter.unlimitedHeap());
+            final ListTag palette = tag.getListOrEmpty("palette");
+            final ListTag blocks = tag.getListOrEmpty("blocks");
+            final Map<BlockPos, String> solid = new HashMap<>();
+            int highestJigsawY = Integer.MIN_VALUE;
+            for (int index = 0; index < blocks.size(); index++) {
+                final CompoundTag block = blocks.getCompoundOrEmpty(index);
+                final ListTag posTag = block.getListOrEmpty("pos");
+                final BlockPos pos =
+                        new BlockPos(
+                                posTag.getIntOr(0, 0),
+                                posTag.getIntOr(1, 0),
+                                posTag.getIntOr(2, 0));
+                final String name = blockName(palette, block.getIntOr("state", -1));
+                if (name.equals("minecraft:jigsaw")) {
+                    highestJigsawY = Math.max(highestJigsawY, pos.getY());
+                } else if (!name.equals("minecraft:air")) {
+                    solid.put(pos, name);
+                }
+            }
+            assertTrue(highestJigsawY > 0, relative + " has no start jigsaw above ground");
+            final int surfaceY = highestJigsawY - 1;
+            final Set<BlockPos> connected = new HashSet<>();
+            final ArrayDeque<BlockPos> queue = new ArrayDeque<>();
+            for (final BlockPos pos : solid.keySet()) {
+                if (pos.getY() <= surfaceY && connected.add(pos)) {
+                    queue.add(pos);
+                }
+            }
+            while (!queue.isEmpty()) {
+                final BlockPos current = queue.removeFirst();
+                for (final int[] offset : neighbours) {
+                    final BlockPos next =
+                            new BlockPos(
+                                    current.getX() + offset[0],
+                                    current.getY() + offset[1],
+                                    current.getZ() + offset[2]);
+                    if (solid.containsKey(next) && connected.add(next)) {
+                        queue.add(next);
+                    }
+                }
+            }
+            for (final Map.Entry<BlockPos, String> entry : solid.entrySet()) {
+                final BlockPos pos = entry.getKey();
+                if (pos.getY() > surfaceY && !connected.contains(pos)) {
+                    faults.add(relative + ": " + entry.getValue() + " at " + pos.toShortString());
+                }
+            }
+        }
+        assertTrue(
+                faults.isEmpty(),
+                "Entrance blocks above the surface must connect down to support: "
+                        + faults.subList(0, Math.min(MAX_REPORTED_FAULTS, faults.size())));
+    }
+
+    private static @NotNull String blockName(final @NotNull ListTag palette, final int index) {
+        if (index < 0 || index >= palette.size()) {
+            return "<invalid palette index>";
+        }
+        final CompoundTag entry = palette.getCompoundOrEmpty(index);
+        return entry.getString("id").or(() -> entry.getString("Name")).orElse("<missing block id>");
     }
 }

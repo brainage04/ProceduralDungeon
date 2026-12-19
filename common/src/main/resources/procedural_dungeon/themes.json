@@ -156,7 +156,7 @@
     {
       "name": "cobblestone",
       "dimension": "minecraft:overworld",
-      "biomes": ["minecraft:plains", "minecraft:sunflower_plains", "minecraft:meadow", "minecraft:forest", "minecraft:flower_forest", "minecraft:birch_forest", "minecraft:old_growth_birch_forest", "minecraft:dark_forest", "minecraft:dappled_forest", "minecraft:cherry_grove", "minecraft:taiga", "minecraft:old_growth_pine_taiga", "minecraft:old_growth_spruce_taiga", "#minecraft:is_hill", "minecraft:stony_peaks", "minecraft:stony_shore", "#minecraft:is_savanna", "minecraft:mushroom_fields", "minecraft:river"],
+      "biomes": ["minecraft:plains", "minecraft:sunflower_plains", "minecraft:meadow", "minecraft:forest", "minecraft:flower_forest", "minecraft:birch_forest", "minecraft:old_growth_birch_forest", "minecraft:dark_forest", "minecraft:dappled_forest", "minecraft:cherry_grove", "minecraft:taiga", "minecraft:old_growth_pine_taiga", "minecraft:old_growth_spruce_taiga", "#minecraft:is_hill", "minecraft:stony_peaks", "minecraft:stony_shore", "#minecraft:is_savanna", "minecraft:river"],
       "rules": [
         {
           "input": "minecraft:cobblestone",
@@ -262,7 +262,7 @@
     {
       "name": "deepslate",
       "dimension": "minecraft:overworld",
-      "biomes": ["minecraft:plains", "minecraft:sunflower_plains", "minecraft:meadow", "minecraft:forest", "minecraft:flower_forest", "minecraft:birch_forest", "minecraft:old_growth_birch_forest", "minecraft:dark_forest", "minecraft:dappled_forest", "minecraft:cherry_grove", "minecraft:taiga", "minecraft:old_growth_pine_taiga", "minecraft:old_growth_spruce_taiga", "#minecraft:is_hill", "minecraft:stony_peaks", "minecraft:stony_shore", "#minecraft:is_savanna", "minecraft:mushroom_fields", "minecraft:river"],
+      "biomes": ["minecraft:plains", "minecraft:sunflower_plains", "minecraft:meadow", "minecraft:forest", "minecraft:flower_forest", "minecraft:birch_forest", "minecraft:old_growth_birch_forest", "minecraft:dark_forest", "minecraft:dappled_forest", "minecraft:cherry_grove", "minecraft:taiga", "minecraft:old_growth_pine_taiga", "minecraft:old_growth_spruce_taiga", "#minecraft:is_hill", "minecraft:stony_peaks", "minecraft:stony_shore", "#minecraft:is_savanna", "minecraft:river"],
       "weathering": [
         {
           "input": "minecraft:mossy_cobblestone",
@@ -489,7 +489,7 @@
     {
       "name": "desert_tomb",
       "dimension": "minecraft:overworld",
-      "biomes": ["minecraft:desert", "#minecraft:is_badlands"],
+      "biomes": ["minecraft:desert"],
       "weathering": [
         {
           "input": "minecraft:mossy_cobblestone",
@@ -1331,7 +1331,7 @@
     {
       "name": "stronghold",
       "dimension": "minecraft:overworld",
-      "biomes": ["minecraft:plains", "minecraft:sunflower_plains", "minecraft:meadow", "minecraft:forest", "minecraft:flower_forest", "minecraft:birch_forest", "minecraft:old_growth_birch_forest", "minecraft:dark_forest", "minecraft:dappled_forest", "minecraft:cherry_grove", "minecraft:taiga", "minecraft:old_growth_pine_taiga", "minecraft:old_growth_spruce_taiga", "#minecraft:is_hill", "minecraft:stony_peaks", "minecraft:stony_shore", "#minecraft:is_savanna", "minecraft:mushroom_fields", "minecraft:river"],
+      "biomes": ["minecraft:plains", "minecraft:sunflower_plains", "minecraft:meadow", "minecraft:forest", "minecraft:flower_forest", "minecraft:birch_forest", "minecraft:old_growth_birch_forest", "minecraft:dark_forest", "minecraft:dappled_forest", "minecraft:cherry_grove", "minecraft:taiga", "minecraft:old_growth_pine_taiga", "minecraft:old_growth_spruce_taiga", "#minecraft:is_hill", "minecraft:stony_peaks", "minecraft:stony_shore", "#minecraft:is_savanna", "minecraft:river"],
       "rules": [
         {
           "input": "minecraft:cobblestone",

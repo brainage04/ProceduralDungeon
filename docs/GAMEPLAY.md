@@ -256,11 +256,11 @@ Each theme restyles the building blocks, picks its own spawner mobs and allowed 
 
 | Theme | Natural biomes |
 |---|---|
-| `cobblestone`, `stronghold` | plains, forests (dark forest too), cherry grove, taiga, old-growth taiga, windswept hills, stony peaks and shore, savanna, mushroom fields, river |
+| `cobblestone`, `stronghold` | plains, forests (dark forest too), cherry grove, taiga, old-growth taiga, windswept hills, stony peaks and shore, savanna, river |
 | `deepslate` | the same as `cobblestone` |
-| `dripstone`, `amethyst_geode`, `copper` | the same, without dark forest, old-growth taiga and mushroom fields |
+| `dripstone`, `amethyst_geode`, `copper` | the same, without dark forest and old-growth taiga |
 | `sculk` | dark forest, pale garden, old-growth taiga |
-| `desert_tomb` | desert, badlands |
+| `desert_tomb` | desert |
 | `lush` | jungle, swamp, mangrove swamp |
 | `frozen` | snowy plains and taiga, ice spikes, grove, snowy slopes, frozen peaks, jagged peaks, snowy beach, frozen river and ocean |
 | `ocean_ruin` | oceans and beaches; it stands on the sea floor |
