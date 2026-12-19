@@ -22,6 +22,8 @@ import org.jetbrains.annotations.Nullable;
 
 final class StructureBuilder {
     static final int MAX_STRUCTURE_BLOCK_AXIS = StructureBlockEntity.MAX_SIZE_PER_AXIS;
+    private static final int COLUMN_PACK_SHIFT = 32;
+    private static final long COLUMN_LOW_MASK = 0xffffffffL;
 
     private final int xSize;
     private final int ySize;
@@ -113,7 +115,7 @@ final class StructureBuilder {
             if (blockName.equals("minecraft:air") || blockName.equals("minecraft:jigsaw")) {
                 continue;
             }
-            columns.add(((long) x << 32) | (z & 0xffffffffL));
+            columns.add(((long) x << COLUMN_PACK_SHIFT) | (z & COLUMN_LOW_MASK));
         }
         for (final long column : columns) {
             final int x = (int) (column >> 32);

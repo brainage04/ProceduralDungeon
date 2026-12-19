@@ -24,6 +24,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FallingBlock;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -448,6 +449,119 @@ public enum EntranceGameTests {
         helper.assertTrue(
                 seenTemplates.size() == 3,
                 "API entrance plans must cover all three templates, saw " + seenTemplates);
+        strongholdSupportSurvivesAging(level, helper);
+        courtyardSlabRestsOnShaftWall(level, helper);
         helper.succeed();
+    }
+
+    private static void strongholdSupportSurvivesAging(
+            final @NotNull ServerLevel level, final @NotNull GameTestHelper helper) {
+        final VariantSinglePoolElement variant =
+                entranceVariant(level, EnumDungeonTheme.STRONGHOLD, EnumDungeonTier.TIER_1);
+        final BlockPos origin = new BlockPos(31000, 80, 31000);
+        final StructureTemplate template =
+                level.getStructureTemplateManager().getOrCreate(variant.templateLocation());
+        placeOnStone(level, variant, origin);
+        for (final StructureTemplate.StructureBlockInfo block :
+                template.filterBlocks(origin, new StructurePlaceSettings(), Blocks.STONE_BRICKS)) {
+            final BlockState state = level.getBlockState(block.pos());
+            helper.assertTrue(
+                    state.isCollisionShapeFullBlock(level, block.pos()),
+                    "Stronghold entrance support aged into a non-full block at %s: %s"
+                            .formatted(block.pos(), state));
+        }
+    }
+
+    private static void courtyardSlabRestsOnShaftWall(
+            final @NotNull ServerLevel level, final @NotNull GameTestHelper helper) {
+        final VariantSinglePoolElement variant =
+                entranceVariant(level, EnumDungeonTheme.COBBLESTONE, EnumDungeonTier.TIER_3);
+        final BlockPos origin = new BlockPos(31000, 80, 31500);
+        final StructureTemplate template =
+                level.getStructureTemplateManager().getOrCreate(variant.templateLocation());
+        final BoundingBox box =
+                variant.getBoundingBox(level.getStructureTemplateManager(), origin, Rotation.NONE);
+        final int centerX = (box.minX() + box.maxX()) / 2;
+        final int centerZ = (box.minZ() + box.maxZ()) / 2;
+        final StructureTemplate.JigsawBlockInfo start =
+                template.getJigsaws(origin, Rotation.NONE).stream()
+                        .filter(
+                                jigsaw ->
+                                        jigsaw.name()
+                                                .equals(Identifier.withDefaultNamespace("start")))
+                        .findFirst()
+                        .orElseThrow();
+        final int surfaceY = start.pos().getY() - 1;
+        final BlockPos slab =
+                template
+                        .filterBlocks(origin, new StructurePlaceSettings(), Blocks.COBBLESTONE_SLAB)
+                        .stream()
+                        .map(StructureTemplate.StructureBlockInfo::pos)
+                        .filter(
+                                pos ->
+                                        pos.getY() == surfaceY + 1
+                                                && Math.max(
+                                                                Math.abs(pos.getX() - centerX),
+                                                                Math.abs(pos.getZ() - centerZ))
+                                                        == 3)
+                        .findFirst()
+                        .orElseThrow(
+                                () ->
+                                        new AssertionError(
+                                                "Tier 3 courtyard needs a radius-three slab"));
+        DungeonGameTestUtil.generateChunks(level, box.inflatedBy(1), 0);
+        DungeonGameTestUtil.fill(level, box.inflatedBy(1), Blocks.STONE);
+        level.setBlockAndUpdate(
+                new BlockPos(slab.getX(), surfaceY, slab.getZ()), Blocks.AIR.defaultBlockState());
+        level.setBlockAndUpdate(
+                new BlockPos(slab.getX(), surfaceY - 1, slab.getZ()),
+                Blocks.AIR.defaultBlockState());
+        StagedDungeonGenerationManager.placeSynchronously(
+                level,
+                List.of(new StagedDungeonPieceSpec(variant, origin, Rotation.NONE, box, 0, true)),
+                LiquidSettings.IGNORE_WATERLOGGING);
+        final BlockPos support = new BlockPos(slab.getX(), surfaceY, slab.getZ());
+        helper.assertTrue(
+                !level.getBlockState(slab).isAir()
+                        && level.getBlockState(support).isCollisionShapeFullBlock(level, support),
+                "Courtyard slab at %s lost its shaft-wall support at %s".formatted(slab, support));
+    }
+
+    private static @NotNull VariantSinglePoolElement entranceVariant(
+            final @NotNull ServerLevel level,
+            final @NotNull EnumDungeonTheme theme,
+            final @NotNull EnumDungeonTier tier) {
+        final ResourceKey<StructureTemplatePool> poolKey =
+                RegistryKeyUtils.create(
+                        Registries.TEMPLATE_POOL,
+                        "%s/entrance".formatted(RegistryKeyUtils.getKeyString(theme, tier)));
+        final StructureTemplatePool pool =
+                level.registryAccess().lookupOrThrow(Registries.TEMPLATE_POOL).getValue(poolKey);
+        if (pool == null) {
+            throw new AssertionError("Missing entrance pool " + poolKey.identifier());
+        }
+        return pool.getTemplates().stream()
+                .map(Pair::getFirst)
+                .filter(VariantSinglePoolElement.class::isInstance)
+                .map(VariantSinglePoolElement.class::cast)
+                .findFirst()
+                .orElseThrow(
+                        () ->
+                                new AssertionError(
+                                        "No entrance variant in pool " + poolKey.identifier()));
+    }
+
+    private static void placeOnStone(
+            final @NotNull ServerLevel level,
+            final @NotNull VariantSinglePoolElement variant,
+            final @NotNull BlockPos origin) {
+        final BoundingBox box =
+                variant.getBoundingBox(level.getStructureTemplateManager(), origin, Rotation.NONE);
+        DungeonGameTestUtil.generateChunks(level, box.inflatedBy(1), 0);
+        DungeonGameTestUtil.fill(level, box.inflatedBy(1), Blocks.STONE);
+        StagedDungeonGenerationManager.placeSynchronously(
+                level,
+                List.of(new StagedDungeonPieceSpec(variant, origin, Rotation.NONE, box, 0, true)),
+                LiquidSettings.IGNORE_WATERLOGGING);
     }
 }
