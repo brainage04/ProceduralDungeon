@@ -129,6 +129,7 @@ public final class EntranceStructureProvider implements DataProvider {
     private static final int RITUAL_ANVIL_MIN_TIER = 5;
     private static final int RITUAL_ANVIL_EAST_INSET = 5;
 
+    private static final @NotNull String SUPPORT_BLOCK = "minecraft:stone_bricks";
     private static final @NotNull String BASE_BLOCK = "minecraft:cobblestone";
     private static final @NotNull String BASE_SLAB = "minecraft:cobblestone_slab";
     private static final @NotNull String BASE_STAIRS = "minecraft:cobblestone_stairs";
@@ -266,7 +267,7 @@ public final class EntranceStructureProvider implements DataProvider {
         }
 
         builder.supportSurfaceColumns(
-                center, center, surfaceY, SHAFT_RADIUS, SURFACE_FOUNDATION_DEPTH, BASE_BLOCK);
+                center, center, surfaceY, SHAFT_RADIUS, SURFACE_FOUNDATION_DEPTH, SUPPORT_BLOCK);
         startJigsaw(builder, center, surfaceY + 1, center);
         shaftAccess(builder, center, surfaceY);
         return builder.build();
@@ -384,7 +385,7 @@ public final class EntranceStructureProvider implements DataProvider {
         addTierCampFeatures(
                 builder, center, surfaceY + 1, center, radius, tier, COURTYARD_FEATURE_SEED);
         builder.supportSurfaceColumns(
-                center, center, surfaceY, SHAFT_RADIUS, SURFACE_FOUNDATION_DEPTH, BASE_BLOCK);
+                center, center, surfaceY, SHAFT_RADIUS, SURFACE_FOUNDATION_DEPTH, SUPPORT_BLOCK);
         startJigsaw(builder, center, surfaceY + 1, center);
         shaftAccess(builder, center, surfaceY);
         return builder.build();
@@ -499,7 +500,7 @@ public final class EntranceStructureProvider implements DataProvider {
         addTierCampFeatures(
                 builder, center, surfaceY + 1, center, radius, tier, RITUAL_FEATURE_SEED);
         builder.supportSurfaceColumns(
-                center, center, surfaceY, SHAFT_RADIUS, SURFACE_FOUNDATION_DEPTH, BASE_BLOCK);
+                center, center, surfaceY, SHAFT_RADIUS, SURFACE_FOUNDATION_DEPTH, SUPPORT_BLOCK);
         startJigsaw(builder, center, surfaceY + 1, center);
         shaftAccess(builder, center, surfaceY);
         return builder.build();
@@ -572,7 +573,7 @@ public final class EntranceStructureProvider implements DataProvider {
         for (int x = center - radius; x <= center + radius; x++) {
             for (int z = center - radius; z <= center + radius; z++) {
                 if (Math.abs(x - center) == radius || Math.abs(z - center) == radius) {
-                    builder.block(x, surfaceY, z, BASE_BLOCK);
+                    builder.block(x, surfaceY, z, SUPPORT_BLOCK);
                 }
             }
         }

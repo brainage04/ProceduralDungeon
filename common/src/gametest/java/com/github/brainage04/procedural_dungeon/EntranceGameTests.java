@@ -294,25 +294,33 @@ public enum EntranceGameTests {
                                                 new BlockPos(pos.getX(), surfaceY - 2, pos.getZ()))
                                         .canOcclude()) {
                             supportedColumns.add(pos);
-                            if (supportedColumns.size() == 3) {
+                            if (supportedColumns.size() == 4) {
                                 break;
                             }
                         }
                     }
                     helper.assertTrue(
-                            supportedColumns.size() == 3,
-                            "%s needs three peripheral surface columns for the support check"
+                            supportedColumns.size() == 4,
+                            "%s needs four peripheral surface columns for the support check"
                                     .formatted(label));
-                    for (final BlockPos supported : supportedColumns) {
+                    for (final BlockPos supported : supportedColumns.subList(0, 3)) {
                         final BlockPos lowered =
                                 new BlockPos(supported.getX(), surfaceY, supported.getZ());
                         level.setBlockAndUpdate(lowered, Blocks.AIR.defaultBlockState());
                         level.setBlockAndUpdate(lowered.below(), Blocks.AIR.defaultBlockState());
                     }
+                    final BlockPos sentinel = supportedColumns.get(3);
+                    final BlockPos sentinelLowered =
+                            new BlockPos(sentinel.getX(), surfaceY, sentinel.getZ());
+                    level.setBlockAndUpdate(sentinelLowered, Blocks.AIR.defaultBlockState());
+                    level.setBlockAndUpdate(
+                            sentinelLowered.below(), Blocks.AIR.defaultBlockState());
+                    level.setBlockAndUpdate(
+                            sentinelLowered.below(2), Blocks.AIR.defaultBlockState());
                     StagedDungeonGenerationManager.placeSynchronously(
                             level, List.of(entrance), LiquidSettings.IGNORE_WATERLOGGING);
                     final BlockPos shaftTop = startJigsaw.pos().offset(entrance.position());
-                    for (final BlockPos supported : supportedColumns) {
+                    for (final BlockPos supported : supportedColumns.subList(0, 3)) {
                         final BlockPos lowered =
                                 new BlockPos(supported.getX(), surfaceY, supported.getZ());
                         helper.assertTrue(
@@ -322,6 +330,15 @@ public enum EntranceGameTests {
                                 "%s surface column lost its two-block foundation at %s"
                                         .formatted(label, lowered));
                     }
+                    helper.assertTrue(
+                            level.getBlockState(sentinelLowered).canOcclude()
+                                    && level.getBlockState(sentinelLowered.below()).canOcclude(),
+                            "%s sentinel surface column lost its two-block foundation at %s"
+                                    .formatted(label, sentinelLowered));
+                    helper.assertTrue(
+                            level.getBlockState(sentinelLowered.below(2)).isAir(),
+                            "%s built a deep exposed foundation at %s"
+                                    .formatted(label, sentinelLowered.below(2)));
                     for (int dx = -2; dx <= 2; dx++) {
                         for (int dz = -2; dz <= 2; dz++) {
                             final BlockPos surface =

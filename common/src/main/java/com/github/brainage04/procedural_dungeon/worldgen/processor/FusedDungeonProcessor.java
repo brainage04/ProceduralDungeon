@@ -233,6 +233,10 @@ public final class FusedDungeonProcessor implements StructureProcessor {
             return spawner;
         }
 
+        final boolean entranceSupport =
+                StagedPlacementContext.placingEntranceTemplate()
+                        && (result.state().is(Blocks.STONE_BRICKS)
+                                || result.state().is(Blocks.SCAFFOLDING));
         if (this.hasPreRules && this.preRuleStage.mayApply(result.state().getBlock())) {
             result = this.applyRules(this.preRuleStage, result);
         }
@@ -250,8 +254,7 @@ public final class FusedDungeonProcessor implements StructureProcessor {
         if (result.nbt() == null
                 && !classification.rotProtected()
                 && !StagedPlacementContext.placingWholeTemplate()
-                && !(StagedPlacementContext.placingEntranceTemplate()
-                        && result.state().is(Blocks.COBBLESTONE))) {
+                && !entranceSupport) {
             final boolean wasAir = result.state().isAir();
             final BlockPos rotPos = result.pos();
             final boolean rotted = this.applyRot(result, data.getRandom(rotPos)) == null;

@@ -25,6 +25,7 @@ final class EntrancePaletteTest {
             Set.of(
                     "minecraft:cobblestone",
                     "minecraft:cobblestone_slab",
+                    "minecraft:stone_bricks",
                     "minecraft:cobblestone_stairs",
                     "minecraft:cobblestone_wall");
     private static final @NotNull Set<String> SHARED_FURNISHINGS =
