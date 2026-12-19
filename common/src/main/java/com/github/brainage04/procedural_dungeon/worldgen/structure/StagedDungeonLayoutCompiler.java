@@ -60,8 +60,8 @@ public enum StagedDungeonLayoutCompiler {
     private static final double BOX_DEFLATE_UPPER_OFFSET = 1.0 - BOX_DEFLATE_INSET;
     private static final long PACK_LOW_WORD_MASK = 0xffffffffL;
     private static final int ENTRANCE_SURFACE_INSET = 2;
-    private static final int MAX_ENTRANCE_SURFACE_DROP = 1;
-    private static final int MAX_ENTRANCE_SURFACE_BURIAL = 3;
+    private static final int MAX_ENTRANCE_SURFACE_DROP = 2;
+    private static final int MAX_ENTRANCE_SURFACE_BURIAL = 4;
 
     public static @NotNull Optional<StagedDungeonLayout> compile(
             final Structure.@NotNull GenerationContext context,
@@ -232,10 +232,10 @@ public enum StagedDungeonLayoutCompiler {
                 final int height = firstFreeHeight(context, type, x, z, baseY);
                 lowest = Math.min(lowest, height);
                 highest = Math.max(highest, height);
+                if (!fitsEntranceSurface(centreHeight, lowest, highest)) {
+                    return Optional.empty();
+                }
             }
-        }
-        if (!fitsEntranceSurface(centreHeight, lowest, highest)) {
-            return Optional.empty();
         }
         return Optional.of(new BlockPos(centreX, centreHeight, centreZ));
     }

@@ -118,7 +118,7 @@ final class StructureBuilder {
         for (final long column : columns) {
             final int x = (int) (column >> 32);
             final int z = (int) column;
-            for (int y = surfaceY; y >= surfaceY - depth; y--) {
+            for (int y = surfaceY; y > surfaceY - depth; y--) {
                 if (!this.blocks.containsKey("%d,%d,%d".formatted(x, y, z))) {
                     this.block(x, y, z, name);
                 }

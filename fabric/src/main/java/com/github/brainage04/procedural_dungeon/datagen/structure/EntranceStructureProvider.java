@@ -120,7 +120,7 @@ public final class EntranceStructureProvider implements DataProvider {
     private static final int STABLE_CHAIN_OFFSET_X = 3;
     private static final int RACK_BARS_OFFSET_X = 3;
 
-    private static final int SURFACE_FOUNDATION_DEPTH = 1;
+    private static final int SURFACE_FOUNDATION_DEPTH = 2;
     private static final int RITUAL_GRAVEL_SOUTH_INSET = 3;
     private static final int RITUAL_BONE_WEST_INSET = 3;
     private static final int RITUAL_CANDLE_WEST_INSET = 4;

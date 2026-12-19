@@ -225,14 +225,14 @@ public enum EntranceGameTests {
                         "%s entrance surface %d must sit on its shaft terrain top %d"
                                 .formatted(label, surfaceY, centerFirstFree - 1));
                 helper.assertTrue(
-                        StagedDungeonLayoutCompiler.fitsEntranceSurface(100, 99, 100 + 3),
-                        "A one-block downhill and three-block uphill footprint must fit");
+                        StagedDungeonLayoutCompiler.fitsEntranceSurface(100, 98, 100 + 4),
+                        "A two-block downhill and four-block uphill footprint must fit");
                 helper.assertFalse(
-                        StagedDungeonLayoutCompiler.fitsEntranceSurface(100, 98, 100),
-                        "A two-block downhill footprint must be rejected");
+                        StagedDungeonLayoutCompiler.fitsEntranceSurface(100, 97, 100),
+                        "A three-block downhill footprint must be rejected");
                 helper.assertFalse(
-                        StagedDungeonLayoutCompiler.fitsEntranceSurface(100, 100, 104),
-                        "A four-block uphill footprint must be rejected");
+                        StagedDungeonLayoutCompiler.fitsEntranceSurface(100, 100, 105),
+                        "A five-block uphill footprint must be rejected");
                 final int inset =
                         Math.min(
                                 SURFACE_FOOTPRINT_INSET,
@@ -276,13 +276,16 @@ public enum EntranceGameTests {
                     for (final StructureTemplate.StructureBlockInfo block : surfaceBlocks) {
                         final BlockPos pos = block.pos();
                         if (pos.getY() == surfaceY + 1
-                                && (Math.abs(pos.getX() - centerX) > 2
-                                        || Math.abs(pos.getZ() - centerZ) > 2)
+                                && (Math.abs(pos.getX() - centerX) > 3
+                                        || Math.abs(pos.getZ() - centerZ) > 3)
                                 && level.getBlockState(
                                                 new BlockPos(pos.getX(), surfaceY, pos.getZ()))
                                         .canOcclude()
                                 && level.getBlockState(
                                                 new BlockPos(pos.getX(), surfaceY - 1, pos.getZ()))
+                                        .canOcclude()
+                                && level.getBlockState(
+                                                new BlockPos(pos.getX(), surfaceY - 2, pos.getZ()))
                                         .canOcclude()) {
                             supported = pos;
                             break;
@@ -296,17 +299,19 @@ public enum EntranceGameTests {
                             new BlockPos(supported.getX(), surfaceY, supported.getZ());
                     level.setBlockAndUpdate(unsupported, Blocks.AIR.defaultBlockState());
                     level.setBlockAndUpdate(unsupported.below(), Blocks.AIR.defaultBlockState());
+                    level.setBlockAndUpdate(unsupported.below(2), Blocks.AIR.defaultBlockState());
                     StagedDungeonGenerationManager.placeSynchronously(
                             level, List.of(entrance), LiquidSettings.IGNORE_WATERLOGGING);
                     final BlockPos shaftTop = startJigsaw.pos().offset(entrance.position());
                     helper.assertTrue(
-                            level.getBlockState(unsupported).canOcclude(),
-                            "%s surface column lost its one-block foundation at %s"
+                            level.getBlockState(unsupported).canOcclude()
+                                    && level.getBlockState(unsupported.below()).canOcclude(),
+                            "%s surface column lost its two-block foundation at %s"
                                     .formatted(label, unsupported));
                     helper.assertTrue(
-                            level.getBlockState(unsupported.below()).isAir(),
+                            level.getBlockState(unsupported.below(2)).isAir(),
                             "%s built a deep exposed foundation at %s"
-                                    .formatted(label, unsupported.below()));
+                                    .formatted(label, unsupported.below(2)));
                     helper.assertTrue(
                             shaftTop.getY() == surfaceY + 1,
                             "%s shaft marker must sit above the entrance surface".formatted(label));
