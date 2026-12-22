@@ -273,7 +273,6 @@ def main():
     args = parser.parse_args()
     if args.self_test:
         self_test()
-        return
     found = scan(args.root)
     for path, line, what in found:
         print(f'{path.relative_to(args.root)}:{line}: player-facing text names an internal detail: {what}')
