@@ -1,15 +1,15 @@
-# A push to master or a pd/next-* branch, and a pull request, builds and runs the JUnit unit tests. The GameTests run
-# nightly on master, on release tags and on demand. Unit branches are covered by the integrator's own gates, so a push
+# A push to main or a pd/next-* branch, and a pull request, builds and runs the JUnit unit tests. The GameTests run
+# nightly on main, on release tags and on demand. Unit branches are covered by the integrator's own gates, so a push
 # to one starts no run.
 name: build
 
 on:
   pull_request:
   push:
-    branches: [master, "pd/next-*"]
+    branches: [main, "pd/next-*"]
     tags: ["v*"]
   schedule:
-    # 16:17 UTC, night in Australia. Scheduled runs use master's workflow and test master's head.
+    # 16:17 UTC, night in Australia. Scheduled runs use main's workflow and test main's head.
     - cron: "17 16 * * *"
   workflow_dispatch:
 
@@ -23,7 +23,7 @@ permissions:
   contents: read
 
 jobs:
-  # Master moves only when a release lands, so a night whose master commit already passed a scheduled run runs nothing.
+  # main moves only when a release lands, so a night whose main commit already passed a scheduled run runs nothing.
   # Every job runs self-hosted: on this private repo a GitHub-hosted job bills the account's Actions minutes.
   nightly:
     if: github.event_name == 'schedule'
