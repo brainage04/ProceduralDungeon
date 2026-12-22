@@ -48,25 +48,31 @@ OPERATOR_ONLY = 'operator-only'
 LANG_DIR = ('src', 'main', 'resources', 'assets')
 
 
+def skip_literal(text, i):
+    """Index just after the string, text block or character literal that starts at `i`."""
+    if text.startswith('"""', i):
+        end = text.find('"""', i + 3)
+        return len(text) if end < 0 else end + 3
+    quote = text[i]
+    end = i + 1
+    while end < len(text) and text[end] != quote and text[end] != '\n':
+        end += 2 if text[end] == '\\' else 1
+    return end + 1
+
+
 def mask_comments(text):
-    """The text with every comment blanked (newlines kept) and the lines that carry the operator-only marker."""
-    out, marked = [], set()
+    """The text with every comment blanked (newlines kept), and the operator-only marker lines: {line: stands_alone}."""
+    out, marked = [], {}
     i, line = 0, 1
     while i < len(text):
         two = text[i:i + 2]
-        if text.startswith('"""', i):
-            end = text.find('"""', i + 3)
-            end = len(text) if end < 0 else end + 3
-        elif text[i] == '"':
-            end = i + 1
-            while end < len(text) and text[end] != '"':
-                end += 2 if text[end] == '\\' else 1
-            end += 1
+        if text.startswith('"""', i) or text[i] in '"\'':
+            end = skip_literal(text, i)
         elif two == '//':
             end = text.find('\n', i)
             end = len(text) if end < 0 else end
             if OPERATOR_ONLY in text[i:end]:
-                marked.add(line)
+                marked[line] = not ''.join(out).rsplit('\n', 1)[-1].strip()
             out.append(' ' * (end - i))
             i = end
             continue
@@ -74,7 +80,8 @@ def mask_comments(text):
             end = text.find('*/', i + 2)
             end = len(text) if end < 0 else end + 2
             if OPERATOR_ONLY in text[i:end]:
-                marked.add(line + text.count('\n', i, end))
+                last = line + text.count('\n', i, end)
+                marked[last] = not ''.join(out).rsplit('\n', 1)[-1].strip() and not text[end:].split('\n', 1)[0].strip()
             out.append(''.join('\n' if c == '\n' else ' ' for c in text[i:end]))
             line += text.count('\n', i, end)
             i = end
@@ -88,75 +95,50 @@ def mask_comments(text):
     return ''.join(out), marked
 
 
-def statement_end(text, start):
-    """Index just after the `;` that ends the statement at `start` (or the closer of its enclosing group)."""
-    depth, i = 0, start
+def chunks(text):
+    """The statements of the masked text as (start, end): split at `;`, `{` and `}` outside literals."""
+    start, i = 0, 0
     while i < len(text):
         c = text[i]
-        if text.startswith('"""', i):
-            end = text.find('"""', i + 3)
-            i = len(text) if end < 0 else end + 3
+        if text.startswith('"""', i) or c in '"\'':
+            i = skip_literal(text, i)
             continue
-        if c == '"':
-            i += 1
-            while i < len(text) and text[i] != '"':
-                i += 2 if text[i] == '\\' else 1
-        elif c in '({[':
-            depth += 1
-        elif c in ')}]':
-            depth -= 1
-            if depth < 0:
-                return i
-        elif c == ';' and depth <= 0:
-            return i + 1
+        if c in ';{}':
+            if text[start:i].strip():
+                yield start, i + 1
+            start = i + 1
         i += 1
-    return i
-
-
-def statement_start(text, at):
-    """Start of the statement that contains `at`: just after the previous `;`, `{` or `}` outside strings."""
-    i = at
-    while i > 0 and text[i - 1] not in ';{}':
-        i -= 1
-    return i
+    if text[start:].strip():
+        yield start, len(text)
 
 
 def source_findings(path, raw, constants):
-    """`constants` maps a class name to its path constants; an unqualified name counts only inside its own class."""
+    """`constants` maps a class name to its path constants, an unqualified name counts only inside its own class."""
     text, marked = mask_comments(raw)
     found = []
-    for call in TEXT_CALL.finditer(text):
-        begin = statement_start(text, call.start())
-        end = statement_end(text, call.start())
-        first, last = text.count('\n', 0, begin) + 1, text.count('\n', 0, end) + 1
-        if any(first - 1 <= line <= last for line in marked):
-            continue
+    for begin, end in chunks(text):
         body = text[begin:end]
+        first = text.count('\n', 0, begin + len(body) - len(body.lstrip())) + 1
+        last = text.count('\n', 0, end) + 1
+        if SKIPPED_STATEMENT.match(body):
+            continue
+        if any(first <= line <= last or (line == first - 1 and alone) for line, alone in marked.items()):
+            continue
+        text_call = TEXT_CALL.search(body)
+        if not text_call and re.match(r'\s*throw\b', body):
+            continue
         for match in LITERAL.finditer(body):
             literal = match.group(1) if match.group(1) is not None else match.group(2)
-            if INTERNAL.search(literal):
-                found.append((path, text.count('\n', 0, call.start()) + 1, f'"{literal[:100]}"'))
-        stripped = LITERAL.sub('""', body)
-        for owner, names in constants.items():
-            for name, value in names.items():
-                local = r'(?<![\w.])' if owner == path.stem else r'(?<![\w.])' + re.escape(owner) + r'\.'
-                if re.search(local + name + r'\b(?!\s*=)', stripped):
-                    found.append((path, text.count('\n', 0, call.start()) + 1, f'{name} = "{value}"'))
-    # Prose outside a text call is reported too: a message built in a helper still reaches a player.
-    for match in LITERAL.finditer(text):
-        literal = match.group(1) if match.group(1) is not None else match.group(2)
-        if ' ' not in literal or not INTERNAL.search(literal):
-            continue
-        begin = statement_start(text, match.start())
-        statement = text[begin:statement_end(text, match.start())]
-        if SKIPPED_STATEMENT.match(statement) or TEXT_CALL.search(statement):
-            continue
-        line = text.count('\n', 0, match.start()) + 1
-        if any(line - 1 <= m <= text.count('\n', 0, begin + len(statement)) + 1 for m in marked):
-            continue
-        if re.match(r'\s*throw\b', statement):
-            continue
-        found.append((path, line, f'"{literal[:100]}"'))
+            if INTERNAL.search(literal) and (text_call or ' ' in literal):
+                where = first + body.count('\n', 0, match.start()) - (len(body) - len(body.lstrip()) and 0)
+                found.append((path, text.count('\n', 0, begin + match.start()) + 1, f'"{literal[:100]}"'))
+        if text_call:
+            stripped = LITERAL.sub('""', body)
+            for owner, names in constants.items():
+                for name, value in names.items():
+                    local = r'(?<![\w.])' if owner == path.stem else r'(?<![\w.])' + re.escape(owner) + r'\.'
+                    if re.search(local + name + r'\b(?!\s*=)', stripped):
+                        found.append((path, text.count('\n', 0, begin + text_call.start()) + 1, f'{name} = "{value}"'))
     return list(dict.fromkeys(found))
 
 
@@ -203,25 +185,29 @@ class A {
     static final String FILE = "config/mod/sites.json";
     static final Path DIR = Path.of("config", "mod");
     void bad(Menu m) {
-        m.set(1, Icon.of(X).name("Sites").text("Add them in " + FILE + "."));
-        player.sendSystemMessage(Component.literal("Could not read vote_sites.json"));
-        player.sendFailure(Component.literal("Failed: NullPointerException at a.b.C.d(C.java:1)"));
-        player.sendSystemMessage(Component.literal("Edit config/mod.toml"));
-        Say.to(player, "Edit ./config/mod.toml now");
-        player.sendSystemMessage(Component.literal("Edit " + DIR));
-        player.sendSystemMessage(Component.literal("""
-                Text block with java.util.List in it"""));
-        String line = "Could not load net.minecraft.world.Thing";
+        m.set(1, Icon.of(X).name("Sites").text("Add them in " + FILE + ".")); // expect
+        player.sendSystemMessage(Component.literal("Could not read vote_sites.json")); // expect
+        player.sendFailure(Component.literal("Failed: NullPointerException at a.b.C.d(C.java:1)")); // expect
+        player.sendSystemMessage(Component.literal("Edit config/mod.toml")); // expect
+        Say.to(player, "Edit ./config/mod.toml now"); // expect
+        player.sendSystemMessage(Component.literal("Edit " + DIR)); // expect
+        // expect-next
+        player.sendSystemMessage(Component.literal(\"\"\"
+                Text block with java.util.List in it\"\"\"));
+        String line = "Could not load net.minecraft.world.Thing"; // expect
+        char quote = '"';
+        source.sendFailure(Component.literal("Edit " + FILE)); // operator-only: level 2
+        source.sendFailure(Component.literal("Edit config/after.json")); // expect
     }
     void ok(Menu m) {
         m.set(1, Icon.of(X).name("Sites").text("This server lists no vote sites yet."));
         player.sendSystemMessage(Component.literal("Dates look like dd/MM/yyyy"));
-        LOGGER.info("Missing config/x.json for " + FILE);
-        source.sendFailure(Component.literal("Edit " + FILE)); // operator-only: the command needs level 2
+        LOGGER.info("Missing config/x.json for " + FILE + " " + player.name());
         // operator-only: shown to operators
         source.sendSystemMessage(
                 Component.literal("Edit " + FILE));
-        /* operator-only */ run(() -> {
+        run(() -> {
+            // operator-only: nested
             source.sendFailure(Component.literal("Edit config/x.json"));
         });
         // player.sendFailure(Component.literal("Edit config/commented.json"));
@@ -245,7 +231,10 @@ def self_test():
         (lang / 'en_us.json').write_text('{"a": "See config/x.json", "b": "Fine"}')
         found = scan(root)
         lines = sorted({f[1] for f in found if f[0].suffix == '.java'})
-        assert lines == [6, 7, 8, 9, 10, 11, 12, 14], found
+        rows = SELF_TEST_SOURCE.split('\n')
+        expected = [n + (1 if row.strip() == '// expect-next' else 0) for n, row in enumerate(rows, 1)
+                    if row.rstrip().endswith('// expect') or row.strip() == '// expect-next']
+        assert lines == expected, (lines, expected, found)
         assert not any('.gradle' in f[0].parts for f in found), found
         assert len([f for f in found if f[0].suffix == '.json']) == 1, found
     print('check_player_strings self-test: ok')
