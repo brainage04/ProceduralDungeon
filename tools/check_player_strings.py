@@ -36,9 +36,9 @@ INTERNAL = re.compile(
 PATH_VALUE = re.compile(r'(?:^|/)[\w.-]*\.(?:json|toml|ya?ml|properties|nbt|jar|log)$|(?:^|/)config(?:/|$)')
 STRING_CONSTANT = re.compile(r'\bString\s+([A-Z][A-Z0-9_]*)\s*=\s*"((?:[^"\\\n]|\\.)*)"\s*;')
 PATH_CONSTANT = re.compile(
-    r'\b(?:Path|File)\s+([A-Z][A-Z0-9_]*)\s*=\s*(?:Path\.of|Paths\.get|new\s+File)\s*\(\s*"([^"]*)"')
+    r'\b(?:Path|File)\s+([A-Z][A-Z0-9_]*)\s*=\s*(?:Path\.of|Paths\.get|new\s+File)\s*\(([^;]*)\)\s*;')
 TEXT_CALL = re.compile(
-    r'Component\s*\.\s*(?:literal|translatable)\s*\('
+    r'Component\s*\.\s*(?:literal|translatable|empty)\s*\('
     r'|\b(?:Msg|Say)\s*\.\s*\w+\s*\('
     r'|\.\s*(?:text|name|lore|line|actionBar|title|subtitle|message|feedback'
     r'|identityName|wrapped|value|flag|positive|negative|state|blocked|selected|selection|action|refusal)\s*\('
@@ -61,6 +61,11 @@ def skip_literal(text, i):
     while end < len(text) and text[end] != quote and text[end] != '\n':
         end += 2 if text[end] == '\\' else 1
     return end + 1
+
+
+def join_concatenations(text):
+    """`"a" + "b"` on one line becomes one literal of the same length, so offsets and lines stay."""
+    return re.sub(r'"([ \t]*\+[ \t]*)"', lambda m: '\x01' * (len(m.group(1)) + 2), text)
 
 
 def mask_comments(text):
@@ -118,6 +123,7 @@ def chunks(text):
 def source_findings(path, raw, constants):
     """`constants` maps a class name to its path constants, an unqualified name counts only inside its own class."""
     text, marked = mask_comments(raw)
+    text = join_concatenations(text)
     found = []
     for begin, end in chunks(text):
         body = text[begin:end]
@@ -129,8 +135,10 @@ def source_findings(path, raw, constants):
             continue
         if any(first <= line <= last or (line == first - 1 and alone) for line, alone in marked.items()):
             continue
-        if not text_call and re.match(r'\s*throw\b', body) and not PLAYER_EXCEPTION.search(body):
-            continue
+        if not text_call and re.match(r'\s*throw\b', body):
+            if not PLAYER_EXCEPTION.search(body):
+                continue
+            text_call = PLAYER_EXCEPTION.search(body)
         for match in LITERAL.finditer(body):
             literal = match.group(1) if match.group(1) is not None else match.group(2)
             if literal is None:
@@ -170,13 +178,15 @@ def scan(root):
     texts = {p: p.read_text(encoding='utf-8', errors='replace') for p in main_files(root, '*.java')}
     constants = {}
     for path, text in texts.items():
-        masked = mask_comments(text)[0]
+        masked = join_concatenations(mask_comments(text)[0])
         own = constants.setdefault(path.stem, {})
         for name, value in STRING_CONSTANT.findall(masked):
             if PATH_VALUE.search(value):
                 own[name] = value
-        for name, value in PATH_CONSTANT.findall(masked):
-            if PATH_VALUE.search(value.lstrip('./')) or re.match(r'config(?:/|$)', value.lstrip('./')):
+        for name, arguments in PATH_CONSTANT.findall(masked):
+            value = '/'.join(a or b for a, b in re.findall(r'"((?:[^"\\\n]|\\.)*)"|(\w+)', arguments) if a)
+            value = value.replace('//', '/').lstrip('./')
+            if PATH_VALUE.search(value):
                 own[name] = value
     found = []
     for path, text in texts.items():
@@ -192,6 +202,7 @@ class A {
     static final String FILE = "config/mod/sites.json";
     static final Path DIR = Path.of("config", "mod");
     static final Path HOME = Path.of("./config/home.toml");
+    static final Path SECOND = Path.of("mods", "sub", "thing.toml");
     void bad(Menu m) {
         m.set(1, Icon.of(X).name("Sites").text("Add them in " + FILE + ".")); // expect
         player.sendSystemMessage(Component.literal("Could not read vote_sites.json")); // expect
@@ -207,6 +218,8 @@ class A {
         source.sendFailure(Component.literal("Edit " + FILE)); // operator-only: level 2
         source.sendFailure(Component.literal("Edit config/after.json")); // expect
         icon.value("Path", "config/x.json"); // expect
+        source.sendFailure(Component.literal("Edit " + "config/split.json")); // expect
+        source.sendSystemMessage(Component.empty().append(Component.literal("Edit " + SECOND))); // expect
         throw new MatchException("Map file config/maps/x.nbt is missing"); // expect
         @Deprecated String prose = "Edit config/ann.json please"; // expect
         source.sendFailure(Component.literal("Edit " + A.FILE)); // expect
@@ -260,6 +273,7 @@ def main():
     args = parser.parse_args()
     if args.self_test:
         self_test()
+        return
     found = scan(args.root)
     for path, line, what in found:
         print(f'{path.relative_to(args.root)}:{line}: player-facing text names an internal detail: {what}')
