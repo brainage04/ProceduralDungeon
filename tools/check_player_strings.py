@@ -36,14 +36,15 @@ INTERNAL = re.compile(
 PATH_VALUE = re.compile(r'(?:^|/)[\w.-]*\.(?:json|toml|ya?ml|properties|nbt|jar|log)$|(?:^|/)config(?:/|$)')
 STRING_CONSTANT = re.compile(r'\bString\s+([A-Z][A-Z0-9_]*)\s*=\s*"((?:[^"\\\n]|\\.)*)"\s*;')
 PATH_CONSTANT = re.compile(
-    r'\b(?:Path|File)\s+([A-Z][A-Z0-9_]*)\s*=\s*(?:Path\.of|Paths\.get|new\s+File)\s*\(\s*"(config[^"]*)"')
+    r'\b(?:Path|File)\s+([A-Z][A-Z0-9_]*)\s*=\s*(?:Path\.of|Paths\.get|new\s+File)\s*\(\s*"([^"]*)"')
 TEXT_CALL = re.compile(
     r'Component\s*\.\s*(?:literal|translatable)\s*\('
     r'|\b(?:Msg|Say)\s*\.\s*\w+\s*\('
     r'|\.\s*(?:text|name|lore|line|actionBar|title|subtitle|message|feedback'
     r'|identityName|wrapped|value|flag|positive|negative|state|blocked|selected|selection|action|refusal)\s*\('
     r'|\b(?:sendSystemMessage|sendFailure|sendSuccess|sendMessage|disconnect|displayClientMessage)\s*\(')
-SKIPPED_STATEMENT = re.compile(r'^\s*(?:@\w+|(?:\w+\.)*(?:LOGGER|LOG|log|logger)\s*\.|assert\b|import\b|package\b)')
+SKIPPED_STATEMENT = re.compile(r'^\s*(?:(?:\w+\.)*(?:LOGGER|LOG|log|logger)\s*\.|assert\b|import\b|package\b)')
+LEADING_ANNOTATIONS = re.compile(r'^\s*(?:@\w+(?:\s*\([^)]*\))?\s*)+')
 LITERAL = re.compile(r'"""(.*?)"""|"((?:[^"\\\n]|\\.)*)"|\'(?:[^\'\\\n]|\\.)\'', re.S)
 OPERATOR_ONLY = 'operator-only'
 LANG_DIR = ('src', 'main', 'resources', 'assets')
@@ -121,8 +122,9 @@ def source_findings(path, raw, constants):
         body = text[begin:end]
         first = text.count('\n', 0, begin + len(body) - len(body.lstrip())) + 1
         last = text.count('\n', 0, end) + 1
+        body = LEADING_ANNOTATIONS.sub('', body)
         text_call = TEXT_CALL.search(body)
-        if SKIPPED_STATEMENT.match(body) and not (body.lstrip().startswith('@') and text_call):
+        if SKIPPED_STATEMENT.match(body):
             continue
         if any(first <= line <= last or (line == first - 1 and alone) for line, alone in marked.items()):
             continue
@@ -138,7 +140,8 @@ def source_findings(path, raw, constants):
             stripped = LITERAL.sub('""', body)
             for owner, names in constants.items():
                 for name, value in names.items():
-                    local = r'(?<![\w.])' if owner == path.stem else r'(?<![\w.])' + re.escape(owner) + r'\.'
+                    qualified = r'(?<![\w.])' + re.escape(owner) + r'\.'
+                    local = r'(?:' + qualified + r'|(?<![\w.]))' if owner == path.stem else qualified
                     if re.search(local + name + r'\b(?!\s*=)', stripped):
                         found.append((path, text.count('\n', 0, begin + text_call.start()) + 1, f'{name} = "{value}"'))
     return list(dict.fromkeys(found))
@@ -172,7 +175,8 @@ def scan(root):
             if PATH_VALUE.search(value):
                 own[name] = value
         for name, value in PATH_CONSTANT.findall(masked):
-            own[name] = value
+            if PATH_VALUE.search(value.lstrip('./')) or value.lstrip('./').startswith('config'):
+                own[name] = value
     found = []
     for path, text in texts.items():
         found += source_findings(path, text, constants)
@@ -186,6 +190,7 @@ SELF_TEST_SOURCE = '''
 class A {
     static final String FILE = "config/mod/sites.json";
     static final Path DIR = Path.of("config", "mod");
+    static final Path HOME = Path.of("./config/home.toml");
     void bad(Menu m) {
         m.set(1, Icon.of(X).name("Sites").text("Add them in " + FILE + ".")); // expect
         player.sendSystemMessage(Component.literal("Could not read vote_sites.json")); // expect
@@ -201,6 +206,8 @@ class A {
         source.sendFailure(Component.literal("Edit " + FILE)); // operator-only: level 2
         source.sendFailure(Component.literal("Edit config/after.json")); // expect
         icon.value("Path", "config/x.json"); // expect
+        @Deprecated String prose = "Edit config/ann.json please"; // expect
+        source.sendFailure(Component.literal("Edit " + A.FILE)); // expect
         @Deprecated String viaAnnotation = Component.literal("Edit config/a.json").getString(); // expect
     }
     void ok(Menu m) {
