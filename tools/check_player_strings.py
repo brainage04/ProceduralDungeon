@@ -40,10 +40,11 @@ PATH_CONSTANT = re.compile(
 TEXT_CALL = re.compile(
     r'Component\s*\.\s*(?:literal|translatable)\s*\('
     r'|\b(?:Msg|Say)\s*\.\s*\w+\s*\('
-    r'|\.\s*(?:text|name|lore|line|actionBar|title|subtitle|message|feedback)\s*\('
+    r'|\.\s*(?:text|name|lore|line|actionBar|title|subtitle|message|feedback'
+    r'|identityName|wrapped|value|flag|positive|negative|state|blocked|selected|selection|action|refusal)\s*\('
     r'|\b(?:sendSystemMessage|sendFailure|sendSuccess|sendMessage|disconnect|displayClientMessage)\s*\(')
 SKIPPED_STATEMENT = re.compile(r'^\s*(?:@\w+|(?:\w+\.)*(?:LOGGER|LOG|log|logger)\s*\.|assert\b|import\b|package\b)')
-LITERAL = re.compile(r'"""(.*?)"""|"((?:[^"\\\n]|\\.)*)"', re.S)
+LITERAL = re.compile(r'"""(.*?)"""|"((?:[^"\\\n]|\\.)*)"|\'(?:[^\'\\\n]|\\.)\'', re.S)
 OPERATOR_ONLY = 'operator-only'
 LANG_DIR = ('src', 'main', 'resources', 'assets')
 
@@ -120,17 +121,18 @@ def source_findings(path, raw, constants):
         body = text[begin:end]
         first = text.count('\n', 0, begin + len(body) - len(body.lstrip())) + 1
         last = text.count('\n', 0, end) + 1
-        if SKIPPED_STATEMENT.match(body):
+        text_call = TEXT_CALL.search(body)
+        if SKIPPED_STATEMENT.match(body) and not (body.lstrip().startswith('@') and text_call):
             continue
         if any(first <= line <= last or (line == first - 1 and alone) for line, alone in marked.items()):
             continue
-        text_call = TEXT_CALL.search(body)
         if not text_call and re.match(r'\s*throw\b', body):
             continue
         for match in LITERAL.finditer(body):
             literal = match.group(1) if match.group(1) is not None else match.group(2)
+            if literal is None:
+                continue
             if INTERNAL.search(literal) and (text_call or ' ' in literal):
-                where = first + body.count('\n', 0, match.start()) - (len(body) - len(body.lstrip()) and 0)
                 found.append((path, text.count('\n', 0, begin + match.start()) + 1, f'"{literal[:100]}"'))
         if text_call:
             stripped = LITERAL.sub('""', body)
@@ -195,9 +197,11 @@ class A {
         player.sendSystemMessage(Component.literal(\"\"\"
                 Text block with java.util.List in it\"\"\"));
         String line = "Could not load net.minecraft.world.Thing"; // expect
-        char quote = '"';
+        char quote = '"'; String after = "Edit config/charlit.json"; // expect
         source.sendFailure(Component.literal("Edit " + FILE)); // operator-only: level 2
         source.sendFailure(Component.literal("Edit config/after.json")); // expect
+        icon.value("Path", "config/x.json"); // expect
+        @Deprecated String viaAnnotation = Component.literal("Edit config/a.json").getString(); // expect
     }
     void ok(Menu m) {
         m.set(1, Icon.of(X).name("Sites").text("This server lists no vote sites yet."));
