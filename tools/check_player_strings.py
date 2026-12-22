@@ -11,7 +11,7 @@ and reports, per statement:
   `.log`, `.java`), a `config/` path, a stack-trace line, an exception class name or a fully qualified class name
   (`net.minecraft.world.X`), when the literal is prose (it holds a space) or sits in a text call (`Component.literal`,
   `.text(`, `.name(`, `Msg.`, `Say.`, `sendFailure`, `disconnect`, ...). Logging calls and `throw` statements without a
-  text call are skipped, resource ids without a space are skipped;
+  text call are skipped unless they throw an exception whose message reaches players (`MatchException`, `SettingsException`, ...), resource ids without a space are skipped;
 * a constant whose value is such a path (`String FILE = "config/x.json"`, `Path DIR = Path.of("config", ...)`) used inside a
   text call.
 
@@ -46,6 +46,7 @@ TEXT_CALL = re.compile(
 SKIPPED_STATEMENT = re.compile(r'^\s*(?:(?:\w+\.)*(?:LOGGER|LOG|log|logger)\s*\.|assert\b|import\b|package\b)')
 LEADING_ANNOTATIONS = re.compile(r'^\s*(?:@\w+(?:\s*\([^)]*\))?\s*)+')
 LITERAL = re.compile(r'"""(.*?)"""|"((?:[^"\\\n]|\\.)*)"|\'(?:[^\'\\\n]|\\.)\'', re.S)
+PLAYER_EXCEPTION = re.compile(r'\bnew\s+\w*(?:MatchException|SettingsException|ArenaException|CommandSyntaxException|CommandExceptionType)\b')
 OPERATOR_ONLY = 'operator-only'
 LANG_DIR = ('src', 'main', 'resources', 'assets')
 
@@ -122,13 +123,13 @@ def source_findings(path, raw, constants):
         body = text[begin:end]
         first = text.count('\n', 0, begin + len(body) - len(body.lstrip())) + 1
         last = text.count('\n', 0, end) + 1
-        body = LEADING_ANNOTATIONS.sub('', body)
+        body = LEADING_ANNOTATIONS.sub(lambda m: ' ' * len(m.group(0)), body)
         text_call = TEXT_CALL.search(body)
         if SKIPPED_STATEMENT.match(body):
             continue
         if any(first <= line <= last or (line == first - 1 and alone) for line, alone in marked.items()):
             continue
-        if not text_call and re.match(r'\s*throw\b', body):
+        if not text_call and re.match(r'\s*throw\b', body) and not PLAYER_EXCEPTION.search(body):
             continue
         for match in LITERAL.finditer(body):
             literal = match.group(1) if match.group(1) is not None else match.group(2)
@@ -175,7 +176,7 @@ def scan(root):
             if PATH_VALUE.search(value):
                 own[name] = value
         for name, value in PATH_CONSTANT.findall(masked):
-            if PATH_VALUE.search(value.lstrip('./')) or value.lstrip('./').startswith('config'):
+            if PATH_VALUE.search(value.lstrip('./')) or re.match(r'config(?:/|$)', value.lstrip('./')):
                 own[name] = value
     found = []
     for path, text in texts.items():
@@ -206,6 +207,7 @@ class A {
         source.sendFailure(Component.literal("Edit " + FILE)); // operator-only: level 2
         source.sendFailure(Component.literal("Edit config/after.json")); // expect
         icon.value("Path", "config/x.json"); // expect
+        throw new MatchException("Map file config/maps/x.nbt is missing"); // expect
         @Deprecated String prose = "Edit config/ann.json please"; // expect
         source.sendFailure(Component.literal("Edit " + A.FILE)); // expect
         @Deprecated String viaAnnotation = Component.literal("Edit config/a.json").getString(); // expect
