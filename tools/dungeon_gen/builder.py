@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from . import builds  # noqa: F401  puts mc_buildkit on the path
 from .nbt import (
     DATA_VERSION,
     TAG_COMPOUND,
@@ -24,6 +25,9 @@ from .nbt import (
     Short,
     encode_nbt_gzip,
 )
+
+from mc_buildkit import blocks
+from mc_buildkit.grid import DIRS6
 
 # Theme-mapped structural Gothic palette (100% transformed by FusedDungeonProcessor
 # across all 21 ProceduralDungeon themes via frameRules, postRules, and theme_shapes).
@@ -529,30 +533,8 @@ class DungeonBuilder:
 
     def auto_connect(self) -> None:
         """Compute clean horizontal connection states for iron bars, fences, and walls."""
-        non_solid_connect = {
-            AIR,
-            LAVA,
-            SOUL_LANTERN,
-            LANTERN,
-            SOUL_WALL_TORCH,
-            CHAIN,
-            "minecraft:stone_pressure_plate",
-            "minecraft:pointed_dripstone",
-            "minecraft:oak_wall_sign",
-            "minecraft:chest",
-            "minecraft:enchanting_table",
-            "minecraft:anvil",
-            "minecraft:grindstone",
-            "minecraft:white_bed",
-            CAULDRON,
-        }
-
         def is_full_solid(bid: str | None) -> bool:
-            if bid is None or bid in non_solid_connect:
-                return False
-            if bid.endswith("_stairs") or bid.endswith("_slab") or bid.endswith("_wall") or bid.endswith("_fence") or bid == IRON_BARS:
-                return False
-            return True
+            return bid is not None and all(blocks.face_sturdy(blocks.parse(bid.removeprefix("minecraft:")), side) for side in DIRS6)
 
         dirs = (("north", 0, -1), ("south", 0, 1), ("east", 1, 0), ("west", -1, 0))
         dir_vec = {"north": (0, -1), "south": (0, 1), "east": (1, 0), "west": (-1, 0)}

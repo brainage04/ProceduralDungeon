@@ -24,6 +24,7 @@ from mc_buildkit import load, record  # noqa: E402  found through the path set a
 SOURCES = HERE.parents[1] / "common/src/main"
 STRUCTURES = "data/procedural_dungeon/structure/dungeon"
 RECORD = HERE / "build_rules.json"
+HANGING = {"R17", "R24", "R36"}  # chains and lamps, banners, and all that is fixed to a wall
 
 
 def pieces() -> dict[str, Path]:
@@ -34,10 +35,13 @@ def pieces() -> dict[str, Path]:
 
 
 def findings(path: Path) -> list:
+    """What hangs is judged on the piece alone: nothing outside it is sure to hold a lamp. Everything else sees the ground around the piece."""
     out = []
+    for grid in load.structures(path):
+        out += mc_buildkit.run_all(grid, mc_buildkit.Ctx(archetype="dungeon"), HANGING)
     for grid in load.pieces(path):
         doors = [pos for pos, words in grid.markers if words and words[0] == "door"]
-        out += mc_buildkit.run_all(grid, mc_buildkit.Ctx(archetype="dungeon", entrances=doors))
+        out += mc_buildkit.run_all(grid, mc_buildkit.Ctx(archetype="dungeon", entrances=doors), mc_buildkit.RULES.keys() - HANGING)
     return out
 
 

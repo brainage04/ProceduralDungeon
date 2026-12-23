@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import math
+import tempfile
 import unittest
 from collections import Counter, deque
 from pathlib import Path
 from typing import Any
 
 from . import builds
+from .builder import DungeonBuilder
 from .generate import STRUCTURE_DIR
 from .nbt import DATA_VERSION, decode_nbt_gzip
 from .structures import STRUCTURE_BUILDERS
@@ -364,6 +366,18 @@ class DungeonGenTest(unittest.TestCase):
                             self.assertIsNotNone(nb, f"Lava at {(x,y,z)} reaches boundary")
                             assert nb is not None
                             self.assertNotEqual(nb[0], "minecraft:air", f"Lava at {(x,y,z)} can spill to {(x+dx,y,z+dz)}")
+
+    def test_a_torch_at_the_edge_of_a_piece_needs_a_wall_inside_it(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "piece.nbt"
+            piece = DungeonBuilder(3, 3, 3)
+            piece.set(0, 1, 1, "minecraft:soul_wall_torch", facing="east")
+            path.write_bytes(piece.to_bytes())
+            self.assertIn("R36", {f.rule for f in builds.findings(path)})
+            piece.set(0, 1, 1, "minecraft:soul_wall_torch", facing="west")
+            piece.set(1, 1, 1, "minecraft:cobblestone")
+            path.write_bytes(piece.to_bytes())
+            self.assertNotIn("R36", {f.rule for f in builds.findings(path)})
 
     def test_no_piece_breaks_more_building_rules_than_recorded(self) -> None:
         self.assertEqual(0, builds.main([]))
