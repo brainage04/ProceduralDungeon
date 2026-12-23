@@ -8,9 +8,13 @@ from collections import Counter, deque
 from pathlib import Path
 from typing import Any
 
+from . import builds
 from .generate import STRUCTURE_DIR
 from .nbt import DATA_VERSION, decode_nbt_gzip
 from .structures import STRUCTURE_BUILDERS
+
+from mc_buildkit import blocks
+from mc_buildkit.gamedata import facts
 
 # Exact jigsaw contract for all 21 structures (pos, orient, name, target, pool, final, joint).
 EXPECTED_JIGSAWS: dict[str, list[tuple[tuple[int, int, int], str, str, str, str, str, str]]] = {
@@ -253,22 +257,12 @@ def _decode_grid(path: Path) -> tuple[dict[str, Any], dict[tuple[int, int, int],
     return tag, grid
 
 
+def _block(bid: str, props: dict[str, str]) -> blocks.Block:
+    return blocks.state_of(bid.removeprefix("minecraft:"), tuple(sorted(props.items())))
+
+
 def _collision_top(bid: str, props: dict[str, str]) -> float:
-    if bid in ("minecraft:air", "minecraft:soul_wall_torch", "minecraft:oak_wall_sign", "minecraft:stone_pressure_plate"):
-        return 0.0
-    if bid == "minecraft:white_bed":
-        return 0.5625
-    if bid.endswith("_slab") and props.get("type") == "bottom":
-        return 0.5
-    if bid in ("minecraft:lantern", "minecraft:soul_lantern"):
-        return 0.5
-    if bid == "minecraft:pointed_dripstone":
-        return 0.5
-    if bid == "minecraft:chest":
-        return 0.875
-    if bid == "minecraft:enchanting_table":
-        return 0.75
-    return 1.0
+    return max((box[4] for box in facts(*_block(bid, props)).collision), default=0.0)
 
 
 def _enterable(grid: dict[tuple[int, int, int], Any], pos: tuple[int, int, int]) -> bool:
@@ -291,25 +285,9 @@ def _standable(grid: dict[tuple[int, int, int], Any], pos: tuple[int, int, int])
     return _enterable(grid, (x, y, z)) and _enterable(grid, (x, y + 1, z))
 
 
-def _is_full_solid_support(bid: str, props: dict[str, str]) -> bool:
-    if bid in (
-        "minecraft:air",
-        "minecraft:lava",
-        "minecraft:soul_lantern",
-        "minecraft:lantern",
-        "minecraft:soul_wall_torch",
-        "minecraft:iron_chain",
-        "minecraft:iron_bars",
-        "minecraft:stone_pressure_plate",
-        "minecraft:pointed_dripstone",
-        "minecraft:oak_wall_sign",
-        "minecraft:chest",
-        "minecraft:white_bed",
-    ):
-        return False
-    if bid.endswith("_stairs") or bid.endswith("_slab") or bid.endswith("_wall") or bid.endswith("_fence"):
-        return False
-    return True
+def _is_full_solid_support(bid: str, props: dict[str, str], offset: tuple[int, int, int]) -> bool:
+    """Whether the block at this offset from what hangs on it has a full face towards it."""
+    return blocks.face_sturdy(_block(bid, props), offset)
 
 
 class DungeonGenTest(unittest.TestCase):
@@ -362,48 +340,29 @@ class DungeonGenTest(unittest.TestCase):
                 tag, grid = _decode_grid(STRUCTURE_DIR / rel)
                 sx, sy, sz = tag["size"]
                 for (x, y, z), (bid, props, _) in grid.items():
-                    if bid in ("minecraft:lantern", "minecraft:soul_lantern"):
-                        if props.get("hanging") == "true":
-                            above = grid.get((x, y + 1, z))
-                            self.assertIsNotNone(above, f"Hanging lantern at {(x,y,z)} has nothing above")
-                            assert above is not None
-                            ok = (
-                                above[0] == "minecraft:iron_chain"
-                                or above[0].endswith("_wall")
-                                or (above[0].endswith("_slab") and above[1].get("type") in ("bottom", "double"))
-                                or _is_full_solid_support(above[0], above[1])
-                            )
-                            self.assertTrue(ok, f"Hanging lantern at {(x,y,z)} unsupported by {above[0]}")
-                        else:
-                            below = grid.get((x, y - 1, z))
-                            self.assertIsNotNone(below)
-                            assert below is not None
-                            self.assertTrue(_is_full_solid_support(below[0], below[1]))
-                    elif bid == "minecraft:iron_chain":
-                        self.assertEqual(props.get("axis"), "y", f"Non-vertical chain at {(x,y,z)}")
-                    elif bid == "minecraft:soul_wall_torch":
+                    if bid == "minecraft:soul_wall_torch":
                         dx, dz = {"north": (0, 1), "south": (0, -1), "east": (-1, 0), "west": (1, 0)}[props["facing"]]
                         back = grid.get((x + dx, y, z + dz))
                         self.assertIsNotNone(back)
                         assert back is not None
-                        self.assertTrue(_is_full_solid_support(back[0], back[1]), f"Torch at {(x,y,z)} unsupported")
+                        self.assertTrue(_is_full_solid_support(back[0], back[1], (dx, 0, dz)), f"Torch at {(x,y,z)} unsupported")
                     elif bid == "minecraft:oak_wall_sign":
                         dx, dz = {"north": (0, 1), "south": (0, -1), "east": (-1, 0), "west": (1, 0)}[props["facing"]]
                         back = grid.get((x + dx, y, z + dz))
                         self.assertIsNotNone(back)
                         assert back is not None
-                        self.assertTrue(_is_full_solid_support(back[0], back[1]), f"Wall sign at {(x,y,z)} unsupported")
+                        self.assertTrue(_is_full_solid_support(back[0], back[1], (dx, 0, dz)), f"Wall sign at {(x,y,z)} unsupported")
                     elif bid == "minecraft:pointed_dripstone":
                         dy = -1 if props["vertical_direction"] == "up" else 1
                         sup = grid.get((x, y + dy, z))
                         self.assertIsNotNone(sup)
                         assert sup is not None
-                        ok = sup[0] == "minecraft:pointed_dripstone" or _is_full_solid_support(sup[0], sup[1])
+                        ok = sup[0] == "minecraft:pointed_dripstone" or _is_full_solid_support(sup[0], sup[1], (0, dy, 0))
                         self.assertTrue(ok, f"Dripstone at {(x,y,z)} unsupported by {sup[0]}")
                     elif bid == "minecraft:chest":
                         above = grid.get((x, y + 1, z))
                         if above is not None:
-                            self.assertFalse(_is_full_solid_support(above[0], above[1]), f"Chest at {(x,y,z)} blocked above by {above[0]}")
+                            self.assertFalse(facts(*_block(above[0], above[1])).solid_render, f"Chest at {(x,y,z)} blocked above by {above[0]}")
                     elif bid == "minecraft:lava" and not rel.startswith("hallway/trap/"):
                         # Non-trap lava must be strictly enclosed on bottom and all 4 horizontal sides.
                         below = grid.get((x, y - 1, z))
@@ -415,6 +374,9 @@ class DungeonGenTest(unittest.TestCase):
                             self.assertIsNotNone(nb, f"Lava at {(x,y,z)} reaches boundary")
                             assert nb is not None
                             self.assertNotEqual(nb[0], "minecraft:air", f"Lava at {(x,y,z)} can spill to {(x+dx,y,z+dz)}")
+
+    def test_no_piece_breaks_more_building_rules_than_recorded(self) -> None:
+        self.assertEqual(0, builds.main([]))
 
     def test_doorway_alignment_walkability_and_interactive_reachability(self) -> None:
         for rel in sorted(STRUCTURE_BUILDERS.keys()):

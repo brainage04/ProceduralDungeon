@@ -19,6 +19,13 @@ def inlineFqnCheck = tasks.register('inlineFqnCheck', Exec) {
 	// The check reads the whole tree, so any later change may change its answer.
 	outputs.upToDateWhen { false }
 }
+// The structure files against their generators and the shared building rules (tools/mc-buildkit).
+def dungeonPieces = tasks.register('checkDungeonPieces', Exec) {
+	group = 'verification'
+	description = 'Checks the dungeon structure files against their generators and the shared building rules.'
+	commandLine 'python3', '-m', 'unittest', 'tools.dungeon_gen.test_dungeon_gen'
+	outputs.upToDateWhen { false }
+}
 // Player-facing text must not name a file, a config path or another internal detail (tools/check_player_strings.py).
 def playerStrings = tasks.register('checkPlayerStrings', Exec) {
 	group = 'verification'
@@ -49,6 +56,6 @@ ext.requireGameTestReport = { Task task, Provider<RegularFile> report ->
 
 if (providers.gradleProperty('strictQuality').map(Boolean::parseBoolean).getOrElse(false)) {
 	allprojects { sub ->
-		sub.tasks.matching { it.name == 'check' }.configureEach { dependsOn inlineFqnCheck }
+		sub.tasks.matching { it.name == 'check' }.configureEach { dependsOn inlineFqnCheck, dungeonPieces }
 	}
 }

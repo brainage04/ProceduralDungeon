@@ -1,0 +1,776 @@
+{
+ "critical/boss_key_vault": {
+  "file": "42500a1febd5f38854325c70b13601031afc5682812f515f81cce417b6e935d5",
+  "breaks": {}
+ },
+ "critical/boss_room": {
+  "file": "d5ba350883c584c187d1e1d5f9767539463e36d08c29a61971d286cb11c4cc32",
+  "breaks": {
+   "K14": 1
+  }
+ },
+ "entrance/tier_1/ritual_descent": {
+  "file": "9810a5dd768d9875348a0a0b83e9637b201a50efb80ff96471bcce70d7a11701",
+  "breaks": {
+   "R64": 9
+  }
+ },
+ "entrance/tier_1/ruined_archway": {
+  "file": "791002977f43945248c247a8b6febb2a5d39a0bc96abc02103506dcc237f7191",
+  "breaks": {
+   "R34": 2,
+   "R64": 12
+  }
+ },
+ "entrance/tier_1/sunken_courtyard": {
+  "file": "026f42b93b20b9c24a7f3e1763002a187a074dff6cd0716627366171b21ee450",
+  "breaks": {
+   "R64": 11
+  }
+ },
+ "entrance/tier_2/ritual_descent": {
+  "file": "47019e01551e46e6ac9ed6e83e7784a0b4575ddd879af45afea32b5a96422f57",
+  "breaks": {
+   "R64": 9
+  }
+ },
+ "entrance/tier_2/ruined_archway": {
+  "file": "e869ea6ddd2eebde2299273414a8ee0bca7fad155819c0516a9cb931e60a1bc8",
+  "breaks": {
+   "R34": 2,
+   "R64": 12
+  }
+ },
+ "entrance/tier_2/sunken_courtyard": {
+  "file": "a966d2126eca038bb6b4a227f4f7663b1ae2b4c19a92ba7b9d0563ec6534cd74",
+  "breaks": {
+   "R64": 11
+  }
+ },
+ "entrance/tier_3/ritual_descent": {
+  "file": "51641d183720cded170c8d46c547d9235e44309c63341682e289a5696ec8abbc",
+  "breaks": {
+   "R64": 9
+  }
+ },
+ "entrance/tier_3/ruined_archway": {
+  "file": "9cb9a225c851682d6fc5d1571fd471487d53d19722dfbe5901fa563b2ece4dba",
+  "breaks": {
+   "R34": 2,
+   "R64": 12
+  }
+ },
+ "entrance/tier_3/sunken_courtyard": {
+  "file": "4ec8d0a21030969c439c53bf13857923965e581f3194a614404d2a61eab993ac",
+  "breaks": {
+   "R64": 11
+  }
+ },
+ "entrance/tier_4/ritual_descent": {
+  "file": "0198008b134e9090eea34b9bf97340d963a77711c62110dc4f1b4b753bda27c3",
+  "breaks": {
+   "R64": 9
+  }
+ },
+ "entrance/tier_4/ruined_archway": {
+  "file": "fa0f52804f3c74644a6e83b0f691127ad2814b24191794990500af282a5c053d",
+  "breaks": {
+   "R34": 2,
+   "R64": 12
+  }
+ },
+ "entrance/tier_4/sunken_courtyard": {
+  "file": "0731ce0ab7a7b2f7162a3309f91ebd38debd67bd2ead2948689ce92a620b78ae",
+  "breaks": {
+   "R64": 11
+  }
+ },
+ "entrance/tier_5/ritual_descent": {
+  "file": "3d8cd919ef117468146e167e9252d8c637b390aa09c25f221a66d3b546dd4bef",
+  "breaks": {
+   "R64": 9
+  }
+ },
+ "entrance/tier_5/ruined_archway": {
+  "file": "e6d10aa164f6fb4effdc0454b07fc79f6422eca8987e75637713d314ea9ce6cf",
+  "breaks": {
+   "R34": 2,
+   "R64": 12
+  }
+ },
+ "entrance/tier_5/sunken_courtyard": {
+  "file": "4b780a1de520baff38c530799bd8c2fc38baa2381d8e1f1de0c21bc0339f3c43",
+  "breaks": {
+   "R64": 11
+  }
+ },
+ "hallway/end/large": {
+  "file": "7a3a220f249cb42be7ab4f606a8336a2e51b4ea66d58027ae89d4272c0e37423",
+  "breaks": {
+   "K3": 1,
+   "K9b": 8
+  }
+ },
+ "hallway/end/medium": {
+  "file": "a6c4b8c10060f7f79a0382f062fcd08b92a265e4e57110bab2de523de797bdc6",
+  "breaks": {
+   "K24": 4,
+   "R61": 8
+  }
+ },
+ "hallway/end/small": {
+  "file": "c450c4e68c9723215e07ec232e8d0f1bc81df3c204569484c177616c224a33b2",
+  "breaks": {
+   "R61": 4
+  }
+ },
+ "hallway/large": {
+  "file": "d951a931dae534e04db518f63fa088e3a52e82ebf06d1a0683062c01a8a79584",
+  "breaks": {
+   "K9": 4,
+   "K9b": 8
+  }
+ },
+ "hallway/loot/large": {
+  "file": "cb50b5a6d804e4e638dd712e710cd0abb22b0408810d8769b406f0bc0ac54b18",
+  "breaks": {
+   "K4": 8,
+   "R30b": 4,
+   "R61": 8
+  }
+ },
+ "hallway/loot/medium": {
+  "file": "c65bbf0fdda09606f991e1f49bbab016d84815c8f91592f50e28e7e80dfa09c5",
+  "breaks": {
+   "K4": 8,
+   "K9b": 6
+  }
+ },
+ "hallway/loot/small": {
+  "file": "ea74c9716ce518f783425f9cd36085570fbec5fbc03ee63a79035fd53f28a52a",
+  "breaks": {
+   "K14": 1,
+   "K4": 4,
+   "R61": 8
+  }
+ },
+ "hallway/medium": {
+  "file": "d45130a51abc2ad2d4bee6f3f242c3d5fa4cc8363c57194275fb3e8b442af345",
+  "breaks": {
+   "K9": 3,
+   "K9b": 6
+  }
+ },
+ "hallway/room/armorsmith": {
+  "file": "a6f06eaaff884068e290239da9af681b6e32b2662d82cf0dae3c54d431b746aa",
+  "breaks": {
+   "K11": 1,
+   "K4": 4,
+   "K9": 3,
+   "K9b": 3,
+   "R61": 4
+  }
+ },
+ "hallway/room/armorsmith/tier_1": {
+  "file": "51089594ccc4930e029db7228c107f8a3593cc2bd92b546f30813facfeb787ae",
+  "breaks": {
+   "K11": 1,
+   "K4": 4,
+   "K9": 3,
+   "K9b": 3,
+   "R61": 4
+  }
+ },
+ "hallway/room/armorsmith/tier_2": {
+  "file": "31263916379e2e00765d43d83a928e47ad69c0bb98af89c8c127c4359d4c7a10",
+  "breaks": {
+   "K11": 1,
+   "K4": 4,
+   "K9": 3,
+   "K9b": 3,
+   "R61": 4
+  }
+ },
+ "hallway/room/armorsmith/tier_3": {
+  "file": "61fbc63ab24a49c3817ac29843a98f77d69bd428b8fe073c4d96136449a03538",
+  "breaks": {
+   "K11": 1,
+   "K4": 4,
+   "K9": 3,
+   "K9b": 3,
+   "R61": 4
+  }
+ },
+ "hallway/room/armorsmith/tier_4": {
+  "file": "2c06ad19c831adb42b7756cb20446974749cf372094308590e34798c8794a34e",
+  "breaks": {
+   "K11": 1,
+   "K4": 4,
+   "K9": 3,
+   "K9b": 3,
+   "R61": 4
+  }
+ },
+ "hallway/room/armorsmith/tier_5": {
+  "file": "0eb5912e685842ee5be55d6c7b391c31f06949caaffc3554d86aed10cc4377bc",
+  "breaks": {
+   "K11": 1,
+   "K4": 4,
+   "K9": 3,
+   "K9b": 3,
+   "R61": 4
+  }
+ },
+ "hallway/room/enchanter": {
+  "file": "c6de6d3e325071f340c2bf7bb783512f7b2d5747084d52811a614adaf595b9ff",
+  "breaks": {
+   "K14b": 2,
+   "K24": 2,
+   "R50": 2,
+   "R61": 4
+  }
+ },
+ "hallway/room/miniboss": {
+  "file": "fb2b168b2bf8e006761bc467bb56beb10e10289eecd9b25c81dc5866df9cf91e",
+  "breaks": {
+   "K14": 1
+  }
+ },
+ "hallway/room/phantom_roost/tier_4": {
+  "file": "48a19279abe2830e572a638d7f0cb9d9741df857a4b3de8615b5807fc447c8c1",
+  "breaks": {}
+ },
+ "hallway/room/phantom_roost/tier_5": {
+  "file": "fc1738a4992204acc40c0b4e7f290501d07214ec81a33a8befb02c675f75aeaf",
+  "breaks": {}
+ },
+ "hallway/room/puzzle/bookshelves": {
+  "file": "9b6a298a7ef111135433813bc67c17a135fb12973aaf6ddfae24c063bb18f2a5",
+  "breaks": {
+   "K11": 7,
+   "R27": 1,
+   "R33": 2,
+   "R37": 2
+  }
+ },
+ "hallway/room/puzzle/bookshelves/tier_2": {
+  "file": "37116db7f202b9d9aa5036705897a39a117a479520b3825684a2648a06d437d9",
+  "breaks": {
+   "K11": 7,
+   "R33": 1,
+   "R37": 6
+  }
+ },
+ "hallway/room/puzzle/bookshelves/tier_3": {
+  "file": "3a5cb8ae2911fde235ae7712310f7b901b3e576eb6c35816e341bad1d01e87f9",
+  "breaks": {
+   "K11": 7,
+   "R33": 1,
+   "R37": 6
+  }
+ },
+ "hallway/room/puzzle/bookshelves/tier_4": {
+  "file": "658199910b323abe00984e1bc744e969a406cd1775307589f56938c3b7ca725a",
+  "breaks": {
+   "K11": 9,
+   "R33": 1,
+   "R37": 9
+  }
+ },
+ "hallway/room/puzzle/bookshelves/tier_5": {
+  "file": "d201a0ff641912eddb18a29ac2719e6b8a18098a4598563ba56428007b3fc40d",
+  "breaks": {
+   "K11": 9,
+   "R27": 1,
+   "R33": 1,
+   "R37": 8
+  }
+ },
+ "hallway/room/puzzle/chord": {
+  "file": "383cf35dbcf80c6f0ee95f6dc787b6ce875add853e7734b3e34886d339be6d90",
+  "breaks": {
+   "R27": 1,
+   "R33": 2,
+   "R37": 2
+  }
+ },
+ "hallway/room/puzzle/chord/tier_2": {
+  "file": "338a70ccdd530e847c5cf7a806262ab198bbaaa937f276575088e02471e94e5a",
+  "breaks": {
+   "R33": 1,
+   "R37": 8
+  }
+ },
+ "hallway/room/puzzle/chord/tier_3": {
+  "file": "3f88f282c5907ac66541954205adcff5e5fcf55c34be2314e35f40b6252478ef",
+  "breaks": {
+   "R27": 1,
+   "R33": 1,
+   "R37": 9
+  }
+ },
+ "hallway/room/puzzle/chord/tier_4": {
+  "file": "8ebe5bf21038d021bc7f9247d10f10a29192fed83d66c548192bc42199bd12dd",
+  "breaks": {
+   "R27": 1,
+   "R33": 1,
+   "R37": 12
+  }
+ },
+ "hallway/room/puzzle/chord/tier_5": {
+  "file": "1aff13a01bcaf77e7cb988f23d7c6d3bf03b7672caffa1b12961df92d311a57b",
+  "breaks": {
+   "R27": 1,
+   "R33": 1,
+   "R37": 15
+  }
+ },
+ "hallway/room/puzzle/crafter": {
+  "file": "02561bd61e837cd2c5e6e95e1bda85be0ebdb9b6b6e268f9758a0e2713ea8c6d",
+  "breaks": {
+   "K11": 1,
+   "R33": 2,
+   "R37": 2
+  }
+ },
+ "hallway/room/puzzle/crafter/tier_2": {
+  "file": "dbb6edf12d1ab2c828b5d3d7d2f3986467b5e013bfa065acbd58203385ae4850",
+  "breaks": {
+   "K11": 1,
+   "R33": 1,
+   "R37": 3
+  }
+ },
+ "hallway/room/puzzle/crafter/tier_3": {
+  "file": "74e55a74a29610b8a3289eafa5bee2840d75fcc2506d6b99aab8b7ec107ac0e6",
+  "breaks": {
+   "K11": 1,
+   "R33": 1,
+   "R37": 3
+  }
+ },
+ "hallway/room/puzzle/crafter/tier_4": {
+  "file": "c7bfea3007c42167e258377ca1c7f9ec394b539b6ea528aae38f7659967c4a40",
+  "breaks": {
+   "K11": 1,
+   "R33": 1,
+   "R37": 6
+  }
+ },
+ "hallway/room/puzzle/crafter/tier_5": {
+  "file": "de6fe37c6127b8cddb4b47df24bdd29070b510c0e89f4a6fc6af17c143980d14",
+  "breaks": {
+   "K11": 1,
+   "R27": 1,
+   "R33": 1,
+   "R37": 8
+  }
+ },
+ "hallway/room/puzzle/frames": {
+  "file": "51a58b46d5f33c7c5c9af0b57eccb95c828bf3d13d239e7f13081564bb7624cd",
+  "breaks": {
+   "K11": 3,
+   "R27": 1,
+   "R33": 2,
+   "R37": 2
+  }
+ },
+ "hallway/room/puzzle/frames/tier_2": {
+  "file": "9fc868db962459642378e527ae1fc2866f7171ce5552386d38b8aa670f7cc688",
+  "breaks": {
+   "K11": 3,
+   "R33": 1,
+   "R37": 6
+  }
+ },
+ "hallway/room/puzzle/frames/tier_3": {
+  "file": "d22a9bf6a2bcf2abab24a974fe1c5061650d8b15c983900b40e0963a78863f88",
+  "breaks": {
+   "K11": 3,
+   "R33": 1,
+   "R37": 6
+  }
+ },
+ "hallway/room/puzzle/frames/tier_4": {
+  "file": "2c5437e631fc0258e47f81106a6346fe69fdd45d52c1638c8d152f717d1ae7f9",
+  "breaks": {
+   "K11": 4,
+   "R33": 1,
+   "R37": 9
+  }
+ },
+ "hallway/room/puzzle/frames/tier_5": {
+  "file": "b3065635fb7a1e3cdf1c14f29f6e7f0be59727f25eba097de8026d7c16a6b80f",
+  "breaks": {
+   "K11": 4,
+   "R27": 1,
+   "R33": 1,
+   "R37": 8
+  }
+ },
+ "hallway/room/puzzle/parkour": {
+  "file": "95866eb45ec988e01ba2a9016ab5da522ebc437064ba58f3f0bd9dd03385b35e",
+  "breaks": {
+   "K14": 1,
+   "R04": 5,
+   "R33": 1,
+   "R37": 1
+  }
+ },
+ "hallway/room/puzzle/parkour/tier_2": {
+  "file": "7cce86770275ba6b0a2ad5b54cce6fc49ea8a94f93bf7f5080048145468308c1",
+  "breaks": {
+   "K14": 2,
+   "R04": 4,
+   "R37": 1
+  }
+ },
+ "hallway/room/puzzle/parkour/tier_3": {
+  "file": "a7374dd62861dc8797a91830d3830fb1929edf5b3af746d51fb8ba27c5acc0aa",
+  "breaks": {
+   "K14": 2,
+   "R04": 4,
+   "R37": 1
+  }
+ },
+ "hallway/room/puzzle/parkour/tier_4": {
+  "file": "778e6a33cea7a2e189b3205a878bfaf55d6617c8320f8f414cff884dd7a1415e",
+  "breaks": {
+   "K14": 2,
+   "R04": 5,
+   "R37": 1
+  }
+ },
+ "hallway/room/puzzle/parkour/tier_5": {
+  "file": "68f0806d80cfccf02f6cb08ad81a93952506582af32c606982456fd17282b177",
+  "breaks": {
+   "K14": 2,
+   "R04": 4,
+   "R37": 1
+  }
+ },
+ "hallway/room/puzzle/sluice": {
+  "file": "0523d3abbf15b763b4d9f31d7b365091a24a9eb2a446be900bf52a70c2c72799",
+  "breaks": {
+   "K14": 2,
+   "R03b": 1,
+   "R33": 3,
+   "R37": 1
+  }
+ },
+ "hallway/room/puzzle/sluice/tier_2": {
+  "file": "c85d08fc1e212b285c9cc8be473aee2bef59a66bd89d499bb2fd668ba92a7878",
+  "breaks": {
+   "K14": 2,
+   "R03b": 1,
+   "R33": 2,
+   "R37": 2
+  }
+ },
+ "hallway/room/puzzle/sluice/tier_3": {
+  "file": "75ae96bde3ef8a26e47f16ff047ab537400b95e856832610875a0fff32319dc2",
+  "breaks": {
+   "K14": 2,
+   "R03b": 1,
+   "R33": 2,
+   "R37": 3
+  }
+ },
+ "hallway/room/puzzle/sluice/tier_4": {
+  "file": "e39ed24d04dc3ca796fd49fa6d76e8f7906cd00c268c12a6621efef83fab354a",
+  "breaks": {
+   "K14": 2,
+   "R03b": 1,
+   "R33": 2,
+   "R37": 6
+  }
+ },
+ "hallway/room/puzzle/sluice/tier_5": {
+  "file": "c6c46cb588bd811ca08017db2e735f969931216bc5a090ed037a0a52edb0a0ac",
+  "breaks": {
+   "K14": 2,
+   "R03b": 1,
+   "R33": 2,
+   "R37": 7
+  }
+ },
+ "hallway/room/puzzle/stealth": {
+  "file": "c150de4ccac2c99bc8affb7685190a8a2451976670019634846a9eb727b59b0e",
+  "breaks": {
+   "R33": 1,
+   "R37": 1
+  }
+ },
+ "hallway/room/puzzle/stealth/tier_2": {
+  "file": "8770c47084df50df58f91d44ec7117986d4af1e6325eb64fcb8b41314782ed41",
+  "breaks": {}
+ },
+ "hallway/room/puzzle/stealth/tier_3": {
+  "file": "6d029de7c8dd1a357c4c80a8c86ba6e0c4cf40bc0f527ba4c9efd329e06c6425",
+  "breaks": {}
+ },
+ "hallway/room/puzzle/stealth/tier_4": {
+  "file": "746533373958625bd8121e54acbf2213fbe4a33f31f5ccdf994730d62248ec0f",
+  "breaks": {}
+ },
+ "hallway/room/puzzle/stealth/tier_5": {
+  "file": "746533373958625bd8121e54acbf2213fbe4a33f31f5ccdf994730d62248ec0f",
+  "breaks": {}
+ },
+ "hallway/room/puzzle/targets": {
+  "file": "ce36c5cecb77dedd38db1ff8d47f6c6c560c1388e75773c6d9139a4f57381ef6",
+  "breaks": {
+   "R27": 1,
+   "R33": 2,
+   "R37": 2
+  }
+ },
+ "hallway/room/puzzle/targets/tier_2": {
+  "file": "98db0d7eb31f8f652652bc1829f349309f686606315b29f7a600647cf7df7cd8",
+  "breaks": {
+   "K11": 1,
+   "R33": 1,
+   "R37": 8
+  }
+ },
+ "hallway/room/puzzle/targets/tier_3": {
+  "file": "8329ac2b1b39f0424d9c5afbadd4b20ddefef23619310a10f6d6d869ada39429",
+  "breaks": {
+   "K11": 1,
+   "R33": 1,
+   "R37": 10
+  }
+ },
+ "hallway/room/puzzle/targets/tier_4": {
+  "file": "e823696ef78af8c2a949dee7c9182eec88ea4590c3052d13dda44096bfae524e",
+  "breaks": {
+   "K11": 1,
+   "R27": 1,
+   "R33": 1,
+   "R37": 12
+  }
+ },
+ "hallway/room/puzzle/targets/tier_5": {
+  "file": "bde2c39347c0d44b6ececce21829b1f72e00d75d235a8068eb97327353a2acac",
+  "breaks": {
+   "K11": 1,
+   "R27": 1,
+   "R33": 1,
+   "R37": 13
+  }
+ },
+ "hallway/room/spawner_corridor": {
+  "file": "a644a87189b245dc4a1f568402ecbfcbb568c8fedb7d795fa98c1ad2129e0101",
+  "breaks": {
+   "K20": 15,
+   "K9": 3,
+   "K9b": 8
+  }
+ },
+ "hallway/room/staircase_diagonal_down": {
+  "file": "0351b3749417853ccdc899f306b448ca28c7700d26c5430514904908d43d0503",
+  "breaks": {
+   "R60": 1,
+   "R61": 37
+  }
+ },
+ "hallway/room/staircase_spiral_down": {
+  "file": "0961579070321de9360e64b38acceb11d587e5323685c1c7f9c1c4f0846c69df",
+  "breaks": {
+   "K20": 6,
+   "K9b": 4,
+   "R64": 2
+  }
+ },
+ "hallway/room/staircase_spiral_up": {
+  "file": "31113130f15435907e90905e526191905be5bf85838f1758d42b97c3e585e1ff",
+  "breaks": {
+   "K20": 6,
+   "K9b": 4,
+   "R64": 2
+  }
+ },
+ "hallway/room/toolsmith": {
+  "file": "0b3123432f935a15fe626e9e85771c382c68a8e8223a6ec88a54650467645188",
+  "breaks": {
+   "K11": 2,
+   "K4": 4,
+   "K9": 3,
+   "K9b": 6,
+   "R33": 1,
+   "R61": 4
+  }
+ },
+ "hallway/room/toolsmith/tier_1": {
+  "file": "1e384796c51b1eab383f4eb072f0d17988c956b17c47819918605d2f96e2b175",
+  "breaks": {
+   "K11": 2,
+   "K4": 4,
+   "K9": 3,
+   "K9b": 6,
+   "R33": 1,
+   "R61": 4
+  }
+ },
+ "hallway/room/toolsmith/tier_2": {
+  "file": "82e88595a6fd456a8add827a8fab9f9098b2e6113af8c48dd85c5a6b430bdc55",
+  "breaks": {
+   "K11": 2,
+   "K4": 4,
+   "K9": 3,
+   "K9b": 6,
+   "R33": 1,
+   "R61": 4
+  }
+ },
+ "hallway/room/toolsmith/tier_3": {
+  "file": "49202e0c0fe2e26f359a8955c88f41b9c278cb01b86c084b7991dabfaf95bfd5",
+  "breaks": {
+   "K11": 2,
+   "K4": 4,
+   "K9": 3,
+   "K9b": 6,
+   "R33": 1,
+   "R61": 4
+  }
+ },
+ "hallway/room/toolsmith/tier_4": {
+  "file": "3c69864a78565dd74e5b6f65b957860af4c9f844c2d2eb19e8fa60f66540b0b4",
+  "breaks": {
+   "K11": 2,
+   "K4": 4,
+   "K9": 3,
+   "K9b": 6,
+   "R33": 1,
+   "R61": 4
+  }
+ },
+ "hallway/room/toolsmith/tier_5": {
+  "file": "afec13a6b7dd65d20465e0bbdf4e540cc6ade7c5abfccde6cc9d411a666f1129",
+  "breaks": {
+   "K11": 2,
+   "K4": 4,
+   "K9": 3,
+   "K9b": 6,
+   "R33": 1,
+   "R61": 4
+  }
+ },
+ "hallway/room/weaponsmith": {
+  "file": "4b3bbb27d75bbfd9dafc3f984dbe7a6082174b37111601ddbeff6bd3e690234d",
+  "breaks": {
+   "K11": 2,
+   "K4": 4,
+   "K9": 3,
+   "K9b": 5,
+   "R61": 5
+  }
+ },
+ "hallway/room/weaponsmith/tier_1": {
+  "file": "818b7e6803c7a1b7994f5c80cca302e19f29954fd25f5bfafc881383502b6382",
+  "breaks": {
+   "K11": 2,
+   "K4": 4,
+   "K9": 3,
+   "K9b": 5,
+   "R61": 5
+  }
+ },
+ "hallway/room/weaponsmith/tier_2": {
+  "file": "0ad59c83c648da23c5b605e8e2810e457647611e89eac90c69a54304481d5f4f",
+  "breaks": {
+   "K11": 2,
+   "K4": 4,
+   "K9": 3,
+   "K9b": 5,
+   "R61": 5
+  }
+ },
+ "hallway/room/weaponsmith/tier_3": {
+  "file": "baecb18a5226fe355f436b74fcefe9f5fc23c45819b8359cdd82629923b35381",
+  "breaks": {
+   "K11": 2,
+   "K4": 4,
+   "K9": 3,
+   "K9b": 5,
+   "R61": 5
+  }
+ },
+ "hallway/room/weaponsmith/tier_4": {
+  "file": "20049f01d7723fd5635c34310272d21e50f979099a5af28f3dcb5b10db11a890",
+  "breaks": {
+   "K11": 2,
+   "K4": 4,
+   "K9": 3,
+   "K9b": 5,
+   "R61": 5
+  }
+ },
+ "hallway/room/weaponsmith/tier_5": {
+  "file": "0a80b0e1e0600a55749ea4dcca381fecaf7b6c10e328e208cb8705e3f42192d0",
+  "breaks": {
+   "K11": 2,
+   "K4": 4,
+   "K9": 3,
+   "K9b": 5,
+   "R61": 5
+  }
+ },
+ "hallway/small": {
+  "file": "767a3d5f7023fce887da327437ee10e899a81c8d3a8dd67ead3b1d155dc42f98",
+  "breaks": {
+   "K9": 2,
+   "K9b": 4
+  }
+ },
+ "hallway/trap/dripstone": {
+  "file": "920f5ff87abdf929c0ae482cb236e4ab7ec78f86ff0f190a3d93432b9de87edb",
+  "breaks": {
+   "R33": 1,
+   "R38": 9
+  }
+ },
+ "hallway/trap/lava": {
+  "file": "df80610b2ec1424604acea549b6c4b11a4e3f6c3537741dbdb11c58058a4376c",
+  "breaks": {
+   "K14": 1,
+   "R33": 1
+  }
+ },
+ "hallway/trap/negative_potions": {
+  "file": "09ce521f57dd67e246e892cc57e1fd47d5e345171edb6c7e8359763d8ba15fb3",
+  "breaks": {
+   "K14": 1
+  }
+ },
+ "hallway/trap/spawners": {
+  "file": "bf4685c021a49e37be570e4ee801374f031dced250bebc9721e01414d2ee3b2e",
+  "breaks": {
+   "K14": 1,
+   "R07": 1,
+   "R33": 1,
+   "R38": 13,
+   "R61": 2
+  }
+ },
+ "start": {
+  "file": "c07fcfc654d21d5b2de8e6047a6ae14120afaa57dbae5b75a28f8eea14e8a5bb",
+  "breaks": {
+   "K11": 11,
+   "K9": 2,
+   "K9b": 8,
+   "R30b": 2,
+   "R61": 16
+  }
+ },
+ "start_shaft": {
+  "file": "0d6ee7f0a47e67e51f198614d07edd7c9bcdf5f2b6cbb157252e5952355bee16",
+  "breaks": {
+   "K11": 11,
+   "K9": 2,
+   "K9b": 8,
+   "R30b": 2,
+   "R61": 16
+  }
+ }
+}
