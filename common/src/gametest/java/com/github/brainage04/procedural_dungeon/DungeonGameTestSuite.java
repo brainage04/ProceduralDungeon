@@ -2687,6 +2687,11 @@ public final class DungeonGameTestSuite {
                             }
                             if (json.contains("minecraft:netherite_scrap")
                                     || json.contains("minecraft:netherite_ingot")) {
+                                helper.assertTrue(
+                                        json.contains(
+                                                "minecraft:netherite_upgrade_smithing_template"),
+                                        key.identifier()
+                                                + " holds netherite and no upgrade template");
                                 addScrapAndTemplates(
                                         level,
                                         key,

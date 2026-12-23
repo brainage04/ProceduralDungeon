@@ -1,10 +1,18 @@
 package com.github.brainage04.procedural_dungeon.command;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.StringReader;
+import com.mojang.brigadier.arguments.ArgumentType;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.tree.ArgumentCommandNode;
+import com.mojang.brigadier.tree.CommandNode;
 import java.io.IOException;
 import java.io.Reader;
 import java.nio.file.Files;
@@ -14,6 +22,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
 import net.minecraft.SharedConstants;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.Bootstrap;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.BeforeAll;
@@ -73,5 +82,24 @@ final class BenchmarkThemeSamplingTest {
                 faults.size()
                         + " benchmark samples are wrong: "
                         + faults.subList(0, Math.min(MAX_REPORTED_FAULTS, faults.size())));
+    }
+
+    @Test
+    void theCommandAcceptsAtMostOneSamplePerTheme() throws IOException {
+        final CommandDispatcher<CommandSourceStack> dispatcher = new CommandDispatcher<>();
+        BenchmarkDungeonCommand.initialize(dispatcher);
+        final CommandNode<CommandSourceStack> samples =
+                dispatcher
+                        .getRoot()
+                        .getChild("benchmarkdungeons")
+                        .getChild("generation")
+                        .getChild("samples");
+        final ArgumentType<?> type =
+                ((ArgumentCommandNode<CommandSourceStack, ?>) samples).getType();
+        final int themes = themes().size();
+        assertDoesNotThrow(() -> type.parse(new StringReader(String.valueOf(themes))));
+        assertThrows(
+                CommandSyntaxException.class,
+                () -> type.parse(new StringReader(String.valueOf(themes + 1))));
     }
 }
