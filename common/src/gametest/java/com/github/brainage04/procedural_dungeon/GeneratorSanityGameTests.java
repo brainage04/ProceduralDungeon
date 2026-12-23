@@ -180,10 +180,6 @@ public final class GeneratorSanityGameTests {
                     "waxed_copper_bulb",
                     "white_bed");
 
-    private static final int @NotNull [] ROOM_MOB_CAP = {10, 12, 14, 16, 18};
-
-    private static final int @NotNull [] AREA_MOB_CAP = {12, 14, 16, 18, 20};
-
     private static final int PLAYER_RADIUS = 16;
 
     private static final int SPAWN_TICKS = 400;
@@ -462,7 +458,7 @@ public final class GeneratorSanityGameTests {
                                 .formatted(label, at.toShortString()));
                 budget += saved.getIntOr("MaxNearbyEntities", -1);
             }
-            final int cap = ROOM_MOB_CAP[tier.tier - 1];
+            final int cap = EnumDungeonTier.countValue(tier.tier, t -> t.spawnerRoomMobCap);
             helper.assertTrue(
                     budget <= cap,
                     "The %s spawners may not fill past the room cap of %d, they allow %d"
@@ -507,7 +503,7 @@ public final class GeneratorSanityGameTests {
                 helper.assertTrue(max >= 1, "Every spawner must be able to spawn: " + label);
                 budget += max;
             }
-            final int cap = ROOM_MOB_CAP[tier.tier - 1];
+            final int cap = EnumDungeonTier.countValue(tier.tier, t -> t.spawnerRoomMobCap);
             helper.assertTrue(
                     budget <= cap,
                     "A room's spawners may not be configured past its cap of %d; %s allows %d"
@@ -694,7 +690,7 @@ public final class GeneratorSanityGameTests {
             final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final EnumDungeonTier tier = EnumDungeonTier.TIER_5;
-        final int cap = AREA_MOB_CAP[tier.tier - 1];
+        final int cap = EnumDungeonTier.countValue(tier.tier, t -> t.spawnerAreaMobCap);
         final BlockPos origin = nextOrigin();
         final StructurePoolElement endRoom =
                 element(

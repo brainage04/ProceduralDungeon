@@ -35,7 +35,8 @@ public class BaseSpawnerMixin {
         if (tier <= 0) {
             return;
         }
-        if (DungeonSpawnerCaps.atAreaCap(level, pos, tier, this.spawnCount)) {
+        final int mobs = this.spawnCount * DungeonSpawnerCaps.mobsPerSpawn(this.nextSpawnData);
+        if (DungeonSpawnerCaps.atAreaCap(level, pos, tier, mobs)) {
             this.spawnDelay = DungeonSpawnerCaps.RECHECK_TICKS;
             ci.cancel();
         }

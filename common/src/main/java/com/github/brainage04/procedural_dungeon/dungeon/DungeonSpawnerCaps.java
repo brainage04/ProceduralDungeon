@@ -26,16 +26,20 @@ public enum DungeonSpawnerCaps {
         return spawnData.getEntityToSpawn().getIntOr(FusedDungeonProcessor.SPAWNER_TIER_TAG, 0);
     }
 
+    public static int mobsPerSpawn(final @NotNull SpawnData spawnData) {
+        return 1 + spawnData.getEntityToSpawn().getListOrEmpty("Passengers").size();
+    }
+
     public static boolean atAreaCap(
             final @NotNull ServerLevel level,
             final @NotNull BlockPos pos,
             final int tier,
-            final int spawnCount) {
+            final int mobs) {
         if (tier < 1) {
             return false;
         }
         final int cap = EnumDungeonTier.countValue(tier, t -> t.spawnerAreaMobCap);
-        return cap > 0 && monstersWithin(level, pos, AREA_RADIUS) + Math.max(1, spawnCount) > cap;
+        return cap > 0 && monstersWithin(level, pos, AREA_RADIUS) + Math.max(1, mobs) > cap;
     }
 
     public static int monstersWithin(

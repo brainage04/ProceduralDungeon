@@ -11,6 +11,7 @@ import com.github.brainage04.procedural_dungeon.command.GenerateDungeonCommand;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonElites;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonMobEffects;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonMobTiers;
+import com.github.brainage04.procedural_dungeon.dungeon.DungeonSpawnerCaps;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonSpawners;
 import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTheme;
 import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTier;
@@ -1424,6 +1425,7 @@ public final class DungeonGameTestSuite {
                                     where
                                             + " must have a finalized rider holding a bow: "
                                             + ((Mob) rider).getMainHandItem());
+                            checkRiderFitsTheAreaCap(helper, level, spawner, row.tier(), where);
                         }
                     }
                     for (final Entity leftover :
@@ -1434,6 +1436,36 @@ public final class DungeonGameTestSuite {
                     }
                     helper.succeed();
                 });
+    }
+
+    private static void checkRiderFitsTheAreaCap(
+            final @NotNull GameTestHelper helper,
+            final @NotNull ServerLevel level,
+            final @NotNull BlockPos pos,
+            final int tier,
+            final @NotNull String where) {
+        level.getEntitiesOfClass(Mob.class, spawnerArea(pos)).forEach(Mob::discard);
+        final int cap = EnumDungeonTier.countValue(tier, t -> t.spawnerAreaMobCap);
+        final BlockPos aside = pos.offset(DungeonSpawnerCaps.AREA_RADIUS / 2, 0, 0);
+        final List<Mob> filler = new ArrayList<>();
+        while (DungeonSpawnerCaps.monstersWithin(level, pos, DungeonSpawnerCaps.AREA_RADIUS)
+                < cap - 1) {
+            final Mob zombie = EntityTypes.ZOMBIE.create(level, EntitySpawnReason.COMMAND);
+            zombie.snapTo(aside.getX() + 0.5, aside.getY(), aside.getZ() + 0.5, 0.0F, 0.0F);
+            level.addFreshEntity(zombie);
+            filler.add(zombie);
+        }
+        final SpawnerBlockEntity spawner = (SpawnerBlockEntity) level.getBlockEntity(pos);
+        for (int tick = 0; tick < 64; tick++) {
+            spawner.getSpawner().serverTick(level, pos);
+        }
+        final int count =
+                DungeonSpawnerCaps.monstersWithin(level, pos, DungeonSpawnerCaps.AREA_RADIUS);
+        filler.forEach(Mob::discard);
+        helper.assertTrue(
+                count <= cap,
+                "%s and its rider must fit the area cap of %d, held %d"
+                        .formatted(where, cap, count));
     }
 
     private static @Nullable CompoundTag specialEntry(
