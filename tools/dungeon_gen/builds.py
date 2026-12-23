@@ -23,14 +23,12 @@ from mc_buildkit import load, record  # noqa: E402  found through the path set a
 SOURCES = HERE.parents[1] / "common/src/main"
 STRUCTURES = "data/procedural_dungeon/structure/dungeon"
 RECORD = HERE / "build_rules.json"
-UNPLACED = "hallway/room/staircase_diagonal_up"  # its jigsaws face into the piece, so no dungeon can join it (ThemeStairsGameTests)
 
 
 def pieces() -> dict[str, Path]:
     found = {}
     for root in (SOURCES / "resources" / STRUCTURES, SOURCES / "generated" / STRUCTURES):
         found |= {p.relative_to(root).with_suffix("").as_posix(): p for p in root.rglob("*.nbt")}
-    del found[UNPLACED]
     return dict(sorted(found.items()))
 
 

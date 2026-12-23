@@ -574,6 +574,16 @@
    "R61": 37
   }
  },
+ "hallway/room/staircase_diagonal_up": {
+  "file": "1610805cac30990c556d684ddd2be40925e9c5b7cdb30bd4adb3ef5a901655e2",
+  "breaks": {
+   "R01": 3,
+   "R33": 1,
+   "R59": 1,
+   "R60": 1,
+   "R61": 40
+  }
+ },
  "hallway/room/staircase_spiral_down": {
   "file": "0961579070321de9360e64b38acceb11d587e5323685c1c7f9c1c4f0846c69df",
   "breaks": {

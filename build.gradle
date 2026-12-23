@@ -19,7 +19,6 @@ def inlineFqnCheck = tasks.register('inlineFqnCheck', Exec) {
 	// The check reads the whole tree, so any later change may change its answer.
 	outputs.upToDateWhen { false }
 }
-// The structure files against their generators and the shared building rules (tools/mc-buildkit).
 def dungeonPieces = tasks.register('checkDungeonPieces', Exec) {
 	group = 'verification'
 	description = 'Checks the dungeon structure files against their generators and the shared building rules.'

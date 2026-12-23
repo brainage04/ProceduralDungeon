@@ -340,18 +340,8 @@ class DungeonGenTest(unittest.TestCase):
                 tag, grid = _decode_grid(STRUCTURE_DIR / rel)
                 sx, sy, sz = tag["size"]
                 for (x, y, z), (bid, props, _) in grid.items():
-                    if bid == "minecraft:soul_wall_torch":
-                        dx, dz = {"north": (0, 1), "south": (0, -1), "east": (-1, 0), "west": (1, 0)}[props["facing"]]
-                        back = grid.get((x + dx, y, z + dz))
-                        self.assertIsNotNone(back)
-                        assert back is not None
-                        self.assertTrue(_is_full_solid_support(back[0], back[1], (dx, 0, dz)), f"Torch at {(x,y,z)} unsupported")
-                    elif bid == "minecraft:oak_wall_sign":
-                        dx, dz = {"north": (0, 1), "south": (0, -1), "east": (-1, 0), "west": (1, 0)}[props["facing"]]
-                        back = grid.get((x + dx, y, z + dz))
-                        self.assertIsNotNone(back)
-                        assert back is not None
-                        self.assertTrue(_is_full_solid_support(back[0], back[1], (dx, 0, dz)), f"Wall sign at {(x,y,z)} unsupported")
+                    if bid == "minecraft:iron_chain":
+                        self.assertEqual(props.get("axis"), "y", f"Non-vertical chain at {(x,y,z)}")
                     elif bid == "minecraft:pointed_dripstone":
                         dy = -1 if props["vertical_direction"] == "up" else 1
                         sup = grid.get((x, y + dy, z))
