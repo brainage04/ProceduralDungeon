@@ -1,62 +1,36 @@
-# A push to main or a pd/next-* branch, and a pull request, builds and runs the JUnit unit tests. The GameTests run
-# nightly on main, on release tags and on demand. Unit branches are covered by the integrator's own gates, so a push
-# to one starts no run.
+# Build and GameTest checks for every change. Per-mod settings live in gradle.properties.
 name: build
 
 on:
   pull_request:
   push:
-    branches: [main, "pd/next-*"]
-    tags: ["v*"]
-  schedule:
-    # 16:17 UTC, night in Australia. Scheduled runs use main's workflow and test main's head.
-    - cron: "17 16 * * *"
+    branches: [main]
   workflow_dispatch:
-
-# A newer run of the same event on the same ref cancels the older queued or running one; a push does not cancel an
-# on-demand GameTest run of its branch.
-concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
-  cancel-in-progress: true
+    inputs:
+      run_client_gametests:
+        description: Run headless client GameTests
+        required: false
+        type: boolean
+        default: true
+      record_client_gametests:
+        description: Record client GameTests
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 jobs:
-  # main moves only when a release lands, so a night whose main commit already passed a scheduled run runs nothing.
-  # Every job runs self-hosted: on this private repo a GitHub-hosted job bills the account's Actions minutes.
-  nightly:
-    if: github.event_name == 'schedule'
-    runs-on: [self-hosted, minecraft]
-    permissions:
-      actions: read
-    outputs:
-      due: ${{ steps.check.outputs.due }}
-    steps:
-      - id: check
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          passed="$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/build.yml/runs?event=schedule&status=success&head_sha=${GITHUB_SHA}" --jq '.total_count')"
-          if [ "${passed}" -gt 0 ]; then
-            echo "::notice::${GITHUB_SHA} already passed a scheduled run; nothing to test"
-            echo 'due=false' >> "${GITHUB_OUTPUT}"
-          else
-            echo 'due=true' >> "${GITHUB_OUTPUT}"
-          fi
-
   build:
-    needs: nightly
-    if: ${{ !cancelled() && (github.event_name != 'schedule' || needs.nightly.outputs.due == 'true') }}
-    uses: brainage04/MinecraftModConventions/.github/workflows/reusable-mod-build.yml@v3.8.7
+    uses: brainage04/MinecraftModConventions/.github/workflows/reusable-mod-build.yml@v3.11.0
+
+  client-gametests:
+    if: ${{ vars.RUN_CLIENT_GAMETESTS != 'false' && (github.event_name != 'workflow_dispatch' || inputs.run_client_gametests || inputs.record_client_gametests) }}
+    uses: brainage04/MinecraftModConventions/.github/workflows/reusable-client-gametests.yml@v3.11.0
+    with:
+      run_client_gametests: ${{ github.event_name != 'workflow_dispatch' || inputs.run_client_gametests }}
+      record_client_gametests: ${{ github.event_name == 'workflow_dispatch' && inputs.record_client_gametests }}
 
   production-gametests:
-    needs: nightly
-    if: >-
-      ${{ !cancelled() && (startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
-      || (github.event_name == 'schedule' && needs.nightly.outputs.due == 'true')) }}
-    uses: brainage04/MinecraftModConventions/.github/workflows/reusable-production-gametests.yml@v3.8.7
-    with:
-      # Each Gradle step has 20 minutes, and the full Fabric tier (~32 min of tests on 8 threads, measured by DietPd)
-      # cannot finish in that, so CI runs the gate tier (96 tests).
-      gradle_task: runAllGameTests -Pgametest_tier=gate
+    uses: brainage04/MinecraftModConventions/.github/workflows/reusable-production-gametests.yml@v3.11.0
