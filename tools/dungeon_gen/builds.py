@@ -17,8 +17,8 @@ if not (KIT / "mc_buildkit").is_dir():
     raise SystemExit("tools/mc-buildkit is empty: run git submodule update --init tools/mc-buildkit")
 sys.path.insert(0, str(KIT))
 
-import mc_buildkit  # noqa: E402
-from mc_buildkit import load, record  # noqa: E402
+import mc_buildkit  # noqa: E402  found through the path set above
+from mc_buildkit import load, record  # noqa: E402  found through the path set above
 
 SOURCES = HERE.parents[1] / "common/src/main"
 STRUCTURES = "data/procedural_dungeon/structure/dungeon"
