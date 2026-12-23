@@ -5,6 +5,7 @@ import com.github.brainage04.procedural_dungeon.api.IDungeonPlan;
 import com.github.brainage04.procedural_dungeon.api.impl.CompiledPlan;
 import com.github.brainage04.procedural_dungeon.api.impl.DungeonPlanner;
 import com.github.brainage04.procedural_dungeon.command.GenerateDungeonCommand;
+import com.github.brainage04.procedural_dungeon.dungeon.DungeonSpawnerCaps;
 import com.github.brainage04.procedural_dungeon.dungeon.DungeonSpawners;
 import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTheme;
 import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTier;
@@ -519,13 +520,14 @@ public final class GeneratorSanityGameTests {
                     budget <= cap,
                     "A room's spawners may not be configured past its cap of %d; %s allows %d"
                             .formatted(cap, label, budget));
-            final int limit =
-                    theme == EnumDungeonTheme.FROZEN
-                            ? EnumDungeonTier.countValue(tier.tier, t -> t.spawnerAreaMobCap)
-                            : cap;
+            final BlockPos playerAt = box.getCenter().offset(0, 1, 0);
             rooms.add(
                     new Room(
-                            label, box, limit, startSpawners(helper, level, box.getCenter(), box)));
+                            label,
+                            box,
+                            EnumDungeonTier.countValue(tier.tier, t -> t.spawnerAreaMobCap),
+                            sharedReach(spawners, playerAt),
+                            startSpawners(helper, level, box.getCenter(), box)));
         }
         helper.startSequence()
                 .thenExecuteFor(
@@ -535,8 +537,7 @@ public final class GeneratorSanityGameTests {
                                 room.peak =
                                         Math.max(
                                                 room.peak,
-                                                monstersWithin(
-                                                        level, room.playerAt(), PLAYER_RADIUS));
+                                                monstersWithin(level, room.playerAt(), room.reach));
                             }
                         })
                 .thenExecute(
@@ -547,7 +548,7 @@ public final class GeneratorSanityGameTests {
                                         "%s: %d/%d, ".formatted(room.label, room.peak, room.cap));
                             }
                             ProceduralDungeon.LOGGER.info(
-                                    "Spawner room peaks (mobs/room cap): {}", peaks.toString());
+                                    "Spawner room peaks (mobs/area cap): {}", peaks.toString());
                             for (final Room room : rooms) {
                                 helper.assertTrue(
                                         room.peak > 0 && room.peak <= room.cap,
@@ -767,15 +768,12 @@ public final class GeneratorSanityGameTests {
 
         final BlockPos playerAt = roomBox.getCenter().offset(0, 1, 0);
         final ServerPlayer player = startSpawners(helper, level, playerAt, area);
+        final int reach = sharedReach(spawnersIn(level, area), playerAt);
         final int[] peak = {0};
         helper.startSequence()
                 .thenExecuteFor(
                         SPAWN_TICKS,
-                        () ->
-                                peak[0] =
-                                        Math.max(
-                                                peak[0],
-                                                monstersWithin(level, playerAt, PLAYER_RADIUS)))
+                        () -> peak[0] = Math.max(peak[0], monstersWithin(level, playerAt, reach)))
                 .thenExecute(
                         () -> {
                             helper.assertTrue(
@@ -784,7 +782,7 @@ public final class GeneratorSanityGameTests {
                                             .formatted(label, cap, peak[0]));
                             ProceduralDungeon.LOGGER.info(
                                     "Boss stack peak within {} blocks of {}: {} monsters (area cap {})",
-                                    PLAYER_RADIUS,
+                                    reach,
                                     playerAt.toShortString(),
                                     peak[0],
                                     cap);
@@ -946,6 +944,7 @@ public final class GeneratorSanityGameTests {
         private final @NotNull String label;
         private final @NotNull BoundingBox box;
         private final int cap;
+        private final int reach;
         private final @NotNull ServerPlayer player;
         private int peak;
 
@@ -953,16 +952,28 @@ public final class GeneratorSanityGameTests {
                 final @NotNull String label,
                 final @NotNull BoundingBox box,
                 final int cap,
+                final int reach,
                 final @NotNull ServerPlayer player) {
             this.label = label;
             this.box = box;
             this.cap = cap;
+            this.reach = reach;
             this.player = player;
         }
 
         private @NotNull BlockPos playerAt() {
             return this.box.getCenter().offset(0, 1, 0);
         }
+    }
+
+    // The area cap is counted around each spawner, so it bounds only the space they all see.
+    private static int sharedReach(
+            final @NotNull List<SpawnerBlockEntity> spawners, final @NotNull BlockPos centre) {
+        int farthest = 0;
+        for (final SpawnerBlockEntity spawner : spawners) {
+            farthest = Math.max(farthest, spawner.getBlockPos().distChessboard(centre));
+        }
+        return DungeonSpawnerCaps.AREA_RADIUS - farthest;
     }
 
     private static @NotNull ServerPlayer startSpawners(
