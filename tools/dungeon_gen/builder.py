@@ -533,8 +533,12 @@ class DungeonBuilder:
 
     def auto_connect(self) -> None:
         """Compute clean horizontal connection states for iron bars, fences, and walls."""
-        def is_full_solid(bid: str | None) -> bool:
-            return bid is not None and all(blocks.face_sturdy(blocks.parse(bid.removeprefix("minecraft:")), side) for side in DIRS6)
+        def neighbour(x: int, y: int, z: int) -> blocks.Block:
+            bid, props, _nbt = self.blocks.get((x, y, z), (AIR, {}, None))
+            return blocks.state_of(bid.removeprefix("minecraft:"), tuple(sorted(props.items())))
+
+        def is_full_solid(x: int, y: int, z: int, offset: tuple[int, int, int]) -> bool:
+            return blocks.face_sturdy(neighbour(x, y, z), offset)
 
         dirs = (("north", 0, -1), ("south", 0, 1), ("east", 1, 0), ("west", -1, 0))
         dir_vec = {"north": (0, -1), "south": (0, 1), "east": (1, 0), "west": (-1, 0)}
@@ -555,19 +559,13 @@ class DungeonBuilder:
             if bid == IRON_BARS:
                 new_props = dict(props)
                 for dname, dx, dz in dirs:
-                    nb = self.get(x + dx, y, z + dz)
-                    # IronBarsBlock.attachsTo connects to IronBarsBlock, BlockTags.WALLS, and sturdy faces.
-                    new_props[dname] = (
-                        "true"
-                        if (nb is not None and (nb == IRON_BARS or nb.endswith("_wall") or is_full_solid(nb)))
-                        else "false"
-                    )
+                    new_props[dname] = "true" if blocks.pane_attaches(neighbour(x + dx, y, z + dz), (dx, 0, dz)) else "false"
                 updated[(x, y, z)] = (bid, dict(sorted(new_props.items())), nbt)
             elif bid.endswith("_fence"):
                 new_props = dict(props)
                 for dname, dx, dz in dirs:
                     nb = self.get(x + dx, y, z + dz)
-                    new_props[dname] = "true" if (nb is not None and (nb.endswith("_fence") or is_full_solid(nb))) else "false"
+                    new_props[dname] = "true" if (nb is not None and (nb.endswith("_fence") or is_full_solid(x + dx, y, z + dz, (dx, 0, dz)))) else "false"
                 updated[(x, y, z)] = (bid, dict(sorted(new_props.items())), nbt)
             elif bid.endswith("_wall"):
                 new_props = dict(props)
@@ -577,13 +575,13 @@ class DungeonBuilder:
                 # WallBlock.updateShape promotes arms to tall under full faces, bottom/double slabs, and bottom stairs.
                 above_tall = above_bid is not None and (
                     above_bid.endswith("_wall")
-                    or is_full_solid(above_bid)
+                    or is_full_solid(x, y + 1, z, (0, 1, 0))
                     or (above_bid.endswith("_slab") and above_props.get("type") in ("bottom", "double"))
                     or (above_bid.endswith("_stairs") and above_props.get("half") == "bottom")
                 )
                 for dname, dx, dz in dirs:
                     nb = self.get(x + dx, y, z + dz)
-                    if nb is not None and (nb.endswith("_wall") or nb == IRON_BARS or is_full_solid(nb)):
+                    if nb is not None and (nb.endswith("_wall") or nb == IRON_BARS or is_full_solid(x + dx, y, z + dz, (dx, 0, dz))):
                         new_props[dname] = "tall" if above_tall else "low"
                     else:
                         new_props[dname] = "none"
