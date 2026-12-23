@@ -481,20 +481,31 @@ public final class GeneratorSanityGameTests {
                 });
     }
 
+    private record LiveRoom(@NotNull EnumDungeonTheme theme, @NotNull EnumDungeonTier tier) {}
+
+    // Frozen rooms hold spiders ridden by strays from tier 4.
+    private static final @NotNull List<LiveRoom> LIVE_ROOMS =
+            List.of(
+                    new LiveRoom(EnumDungeonTheme.COBBLESTONE, EnumDungeonTier.TIER_1),
+                    new LiveRoom(EnumDungeonTheme.COBBLESTONE, EnumDungeonTier.TIER_2),
+                    new LiveRoom(EnumDungeonTheme.COBBLESTONE, EnumDungeonTier.TIER_3),
+                    new LiveRoom(EnumDungeonTheme.COBBLESTONE, EnumDungeonTier.TIER_4),
+                    new LiveRoom(EnumDungeonTheme.COBBLESTONE, EnumDungeonTier.TIER_5),
+                    new LiveRoom(EnumDungeonTheme.FROZEN, EnumDungeonTier.TIER_4),
+                    new LiveRoom(EnumDungeonTheme.FROZEN, EnumDungeonTier.TIER_5));
+
     public static void spawnerRoomsStayWithinTheirCap(final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final List<Room> rooms = new ArrayList<>();
-        for (final EnumDungeonTier tier : EnumDungeonTier.values()) {
+        for (final LiveRoom live : LIVE_ROOMS) {
+            final EnumDungeonTheme theme = live.theme();
+            final EnumDungeonTier tier = live.tier();
             final StructurePoolElement room =
-                    element(
-                            level,
-                            EnumDungeonTheme.COBBLESTONE,
-                            tier,
-                            "/hallway/end",
-                            "dungeon/hallway/end/large");
+                    element(level, theme, tier, "/hallway/end", "dungeon/hallway/end/large");
             final BoundingBox box = fillAndPlace(level, room, nextOrigin());
             final List<SpawnerBlockEntity> spawners = spawnersIn(level, box);
-            final String label = "large end room at tier %d".formatted(tier.tier);
+            final String label =
+                    "%s large end room at tier %d".formatted(theme.getSerializedName(), tier.tier);
             helper.assertTrue(
                     spawners.size() == 8, "The large end room must hold 8 mob spawners: " + label);
             int budget = 0;
@@ -508,8 +519,13 @@ public final class GeneratorSanityGameTests {
                     budget <= cap,
                     "A room's spawners may not be configured past its cap of %d; %s allows %d"
                             .formatted(cap, label, budget));
+            final int limit =
+                    theme == EnumDungeonTheme.FROZEN
+                            ? EnumDungeonTier.countValue(tier.tier, t -> t.spawnerAreaMobCap)
+                            : cap;
             rooms.add(
-                    new Room(label, box, cap, startSpawners(helper, level, box.getCenter(), box)));
+                    new Room(
+                            label, box, limit, startSpawners(helper, level, box.getCenter(), box)));
         }
         final long[] last = {helper.getTick()};
         helper.succeedWhen(
@@ -519,12 +535,14 @@ public final class GeneratorSanityGameTests {
                         final int count = monstersWithin(level, room.playerAt(), PLAYER_RADIUS);
                         room.peak = Math.max(room.peak, count);
                         peaks.append("%s: %d/%d, ".formatted(room.label, room.peak, room.cap));
-                        helper.assertTrue(
-                                count <= room.cap,
-                                "A spawner room must never exceed its cap of %d; %s held %d"
-                                        .formatted(room.cap, room.label, count));
                     }
                     if (helper.getTick() - last[0] > SPAWN_TICKS) {
+                        for (final Room room : rooms) {
+                            helper.assertTrue(
+                                    room.peak > 0 && room.peak <= room.cap,
+                                    "%s must hold 1 to %d monsters at its fullest, held %d"
+                                            .formatted(room.label, room.cap, room.peak));
+                        }
                         ProceduralDungeon.LOGGER.info(
                                 "Spawner room peaks (mobs/room cap): {}", peaks.toString());
                         for (final Room room : rooms) {
@@ -747,11 +765,11 @@ public final class GeneratorSanityGameTests {
                 () -> {
                     final int count = monstersWithin(level, playerAt, PLAYER_RADIUS);
                     peak[0] = Math.max(peak[0], count);
-                    helper.assertTrue(
-                            count <= cap,
-                            "The monsters around the boss must never exceed the area cap of %d; %s held %d"
-                                    .formatted(cap, label, count));
                     if (helper.getTick() - last[0] > SPAWN_TICKS) {
+                        helper.assertTrue(
+                                peak[0] > 0 && peak[0] <= cap,
+                                "%s must hold 1 to %d monsters at its fullest, held %d"
+                                        .formatted(label, cap, peak[0]));
                         ProceduralDungeon.LOGGER.info(
                                 "Boss stack peak within {} blocks of {}: {} monsters (area cap {})",
                                 PLAYER_RADIUS,
