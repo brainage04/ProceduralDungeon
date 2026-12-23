@@ -50,8 +50,6 @@ public enum EnumDungeonTheme implements StringRepresentable {
 
     public @NotNull String startHeightmap;
 
-    public boolean hidden;
-
     public boolean flooded;
 
     public @NotNull List<ProcessorRuleSpec> processorRules;
@@ -124,7 +122,6 @@ public enum EnumDungeonTheme implements StringRepresentable {
                     themeSpec.has("start_heightmap")
                             ? themeSpec.get("start_heightmap").getAsString()
                             : "WORLD_SURFACE_WG";
-            theme.hidden = themeSpec.has("hidden") && themeSpec.get("hidden").getAsBoolean();
             theme.flooded = themeSpec.has("flooded") && themeSpec.get("flooded").getAsBoolean();
             theme.shapeReplacements = shapes(themeSpec.getAsJsonObject("shapes"));
             theme.profile = profile(theme, themeSpec.getAsJsonObject("profile"));

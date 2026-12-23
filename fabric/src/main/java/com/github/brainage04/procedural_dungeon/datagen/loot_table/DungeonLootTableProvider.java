@@ -42,7 +42,6 @@ import org.jetbrains.annotations.Nullable;
 public final class DungeonLootTableProvider extends SimpleFabricLootTableSubProvider {
     private static final int DEFAULT_EQUIPMENT_CHOICE_WEIGHT = 100;
     private static final double SCRAP_PER_INGOT = 4.0D;
-    private static final double TEMPLATES_PER_SCRAP_EQUIVALENT = 1.0D / SCRAP_PER_INGOT;
     private static final @NotNull Gson GSON = new Gson();
     private static final @NotNull Path SPEC_PATH =
             Path.of("common/src/main/datagen/procedural_dungeon/loot_tables.json");
@@ -184,13 +183,15 @@ public final class DungeonLootTableProvider extends SimpleFabricLootTableSubProv
                             registryLookup);
         }
 
-        final double scrapEquivalents = expectedScrapEquivalents(allSpecs, specs, dungeonTier);
-        if (scrapEquivalents > 0.0D) {
+        for (double templates =
+                        expectedScrapEquivalents(allSpecs, specs, dungeonTier) / SCRAP_PER_INGOT;
+                templates > 0.0D;
+                templates--) {
             builder =
                     LootTableUtils.addChancePool(
                             builder,
                             Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE,
-                            Math.min(1.0D, scrapEquivalents * TEMPLATES_PER_SCRAP_EQUIVALENT));
+                            Math.min(1.0D, templates));
         }
 
         return theme == null

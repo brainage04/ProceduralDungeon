@@ -17,7 +17,6 @@ import com.mojang.brigadier.arguments.LongArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -107,7 +106,10 @@ public enum BenchmarkDungeonCommand {
                                         DEFAULT_SPACING,
                                         tailDefault))
                 .then(
-                        argument("samples", IntegerArgumentType.integer(1, releasedThemeCount()))
+                        argument(
+                                        "samples",
+                                        IntegerArgumentType.integer(
+                                                1, EnumDungeonTheme.values().length))
                                 .executes(
                                         context ->
                                                 action.run(
@@ -539,7 +541,7 @@ public enum BenchmarkDungeonCommand {
     }
 
     static @NotNull List<GenerationSample> tierFiveSamples(final int samples, final long seed) {
-        final List<EnumDungeonTheme> themes = new ArrayList<>(releasedThemes());
+        final List<EnumDungeonTheme> themes = new ArrayList<>(List.of(EnumDungeonTheme.values()));
         Collections.shuffle(themes, new Random(seed ^ EnumDungeonTier.TIER_5.tier));
 
         final List<GenerationSample> generationSamples = new ArrayList<>(samples);
@@ -548,14 +550,6 @@ public enum BenchmarkDungeonCommand {
         }
 
         return generationSamples;
-    }
-
-    private static @NotNull List<EnumDungeonTheme> releasedThemes() {
-        return Arrays.stream(EnumDungeonTheme.values()).filter(theme -> !theme.hidden).toList();
-    }
-
-    static int releasedThemeCount() {
-        return releasedThemes().size();
     }
 
     private static @NotNull Set<ChunkPos> chunksForSamples(

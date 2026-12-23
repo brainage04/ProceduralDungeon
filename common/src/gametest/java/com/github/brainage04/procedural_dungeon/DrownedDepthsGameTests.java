@@ -176,8 +176,7 @@ public enum DrownedDepthsGameTests {
         final EnumDungeonTheme theme =
                 EnumDungeonTheme.find("drowned_depths")
                         .orElseThrow(() -> helper.assertionException("drowned_depths is missing"));
-        helper.assertTrue(
-                theme.flooded && !theme.hidden, "drowned_depths must be flooded and not hidden");
+        helper.assertTrue(theme.flooded, "drowned_depths must be flooded");
         helper.assertTrue(
                 ProceduralDungeonApi.flooded(theme.getSerializedName()),
                 "flooded() must report drowned_depths as flooded");

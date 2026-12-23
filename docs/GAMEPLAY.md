@@ -169,7 +169,7 @@ A relation is a statement about two or three controls ("the first and third bell
 
 # Rewards
 
-The best loot is reserved for the rooms that are hardest to reach. Ordinary chests never hold enchanted golden apples, heavy cores, netherite upgrade templates, Mending, relics, or dungeon enchantments.
+The best loot is reserved for the rooms that are hardest to reach. Ordinary chests never hold enchanted golden apples, heavy cores, Mending, relics, or dungeon enchantments. A chest that can hold netherite scrap or ingots also holds netherite upgrade templates, about one for every ingot of scrap.
 
 - **Miniboss chests:** an enchanted weapon or armour piece at 1.5× the tier's enchantment level, and one exclusive book: an affliction, bane, on-kill, or nova enchantment (below), or a vanilla enchantment one level above its normal maximum (for example Sharpness VI or Protection V). Anvils keep over-max levels when applying these books or combining items that already have them, but never raise a level past the highest one supplied.
 - **Boss chests:** one **relic**, a **Victor's Feast** (a golden carrot that feeds like a feast and grants Regeneration, Strength, Resistance, and Fire Resistance), an enchanted golden apple, a weapon and armour piece at twice the tier's enchantment level, and chances at a heavy core, a netherite upgrade template, Mending, and the rarest enchantments (Annihilation, Stormcaller, Volatile, Cataclysm, Warden's Wrath, Soulbound).
@@ -279,5 +279,5 @@ The biomes are the tags `procedural_dungeon:has_structure/dungeon/<theme>`, so a
 
 - Every air cell of its pieces is water, except the top cell of each column at least 4 cells tall, which stays air under a room's ceiling as a pocket to breathe in. Corridors and staircases, lower than that, are flooded to the top. Puzzle rooms stay dry.
 - The palette is prismarine, prismarine bricks, dark prismarine and sea lanterns. The forges' lava is dark prismarine: lava beside water would set to obsidian, and magma under the flood would drag a swimmer down onto a floor that burns.
-- Spawners roll drowned, guardians, pufferfish and zombie nautiluses, some with a drowned riding them. From tier 3 every drowned carries a trident, including the one in sixteen vanilla arms with a fishing rod.
+- Spawners roll drowned, guardians, pufferfish and zombie nautiluses, some with a drowned riding them. From tier 3 every drowned that spawns on its own carries a trident, including the one in sixteen vanilla arms with a fishing rod.
 - The loot adds prismarine, sea lanterns, nautilus shells, hearts of the sea and conduits.

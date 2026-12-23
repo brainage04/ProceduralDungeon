@@ -1,7 +1,5 @@
 package com.github.brainage04.procedural_dungeon.command;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonElement;
@@ -12,7 +10,6 @@ import java.io.Reader;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
@@ -40,38 +37,23 @@ final class BenchmarkThemeSamplingTest {
                 .normalize();
     }
 
-    private static @NotNull Set<String> themes(final boolean hidden) throws IOException {
+    private static @NotNull Set<String> themes() throws IOException {
         final Set<String> names = new TreeSet<>();
         try (Reader reader = Files.newBufferedReader(root().resolve(THEMES))) {
             final JsonObject spec = JsonParser.parseReader(reader).getAsJsonObject();
             for (final JsonElement element : spec.getAsJsonArray("themes")) {
-                final JsonObject theme = element.getAsJsonObject();
-                final boolean isHidden = theme.has("hidden") && theme.get("hidden").getAsBoolean();
-                if (isHidden == hidden) {
-                    names.add(theme.get("name").getAsString());
-                }
+                names.add(element.getAsJsonObject().get("name").getAsString());
             }
         }
         return names;
     }
 
     @Test
-    void drownedDepthsIsReleased() throws IOException {
-        assertTrue(themes(false).contains("drowned_depths"));
-        assertFalse(themes(true).contains("drowned_depths"));
-    }
-
-    @Test
-    void everySampleIsAReleasedTheme() throws IOException {
-        final Set<String> released = themes(false);
-        final Set<String> hidden = themes(true);
-        assertTrue(
-                Collections.disjoint(released, hidden),
-                "a theme is both released and hidden: " + released + " / " + hidden);
-
+    void everySampleIsAThemeOfTheSpec() throws IOException {
+        final Set<String> themes = themes();
         final List<String> faults = new ArrayList<>();
         for (long seed = 0; seed < TEST_SEED_COUNT; seed++) {
-            for (int samples = 1; samples <= released.size(); samples++) {
+            for (int samples = 1; samples <= themes.size(); samples++) {
                 final List<BenchmarkDungeonCommand.GenerationSample> picked =
                         BenchmarkDungeonCommand.tierFiveSamples(samples, seed);
                 if (picked.size() != samples) {
@@ -80,11 +62,7 @@ final class BenchmarkThemeSamplingTest {
                 }
                 for (final BenchmarkDungeonCommand.GenerationSample sample : picked) {
                     final String name = sample.theme().getSerializedName();
-                    if (hidden.contains(name)) {
-                        faults.add(
-                                "seed %d samples %d picked the hidden %s"
-                                        .formatted(seed, samples, name));
-                    } else if (!released.contains(name)) {
+                    if (!themes.contains(name)) {
                         faults.add("seed %d picked an unknown theme %s".formatted(seed, name));
                     }
                 }
@@ -95,13 +73,5 @@ final class BenchmarkThemeSamplingTest {
                 faults.size()
                         + " benchmark samples are wrong: "
                         + faults.subList(0, Math.min(MAX_REPORTED_FAULTS, faults.size())));
-    }
-
-    @Test
-    void theCommandAcceptsAtMostOneSamplePerReleasedTheme() throws IOException {
-        assertEquals(
-                themes(false).size(),
-                BenchmarkDungeonCommand.releasedThemeCount(),
-                "the samples bound must be the number of released themes");
     }
 }

@@ -45,7 +45,6 @@ public enum ProceduralDungeonApi {
 
     private static final @NotNull List<String> THEMES =
             Arrays.stream(EnumDungeonTheme.values())
-                    .filter(theme -> !theme.hidden)
                     .map(EnumDungeonTheme::getSerializedName)
                     .toList();
 

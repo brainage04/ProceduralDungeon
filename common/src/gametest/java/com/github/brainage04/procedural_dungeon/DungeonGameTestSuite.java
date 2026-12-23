@@ -48,6 +48,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Random;
+import java.util.TreeMap;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.locks.LockSupport;
 import java.util.function.Consumer;
@@ -1410,6 +1411,7 @@ public final class DungeonGameTestSuite {
                         level.setBlock(pos, Blocks.WATER.defaultBlockState(), 3);
                     }
                     int mobs = 0;
+                    int riders = 0;
                     for (final EnumDungeonTheme theme : EnumDungeonTheme.values()) {
                         if (!theme.flooded) {
                             continue;
@@ -1420,17 +1422,34 @@ public final class DungeonGameTestSuite {
                                             theme, tier.tier, 1, RandomSource.create(1036L));
                             final ListTag entries = tag.getListOrEmpty("SpawnPotentials").copy();
                             for (int index = 0; index < entries.size(); index++) {
-                                spawnEntry(
-                                        level,
-                                        spawner,
-                                        tag,
+                                final CompoundTag entry =
                                         entries.getCompoundOrEmpty(index)
-                                                .getCompoundOrEmpty("data"));
+                                                .getCompoundOrEmpty("data");
+                                final Mob mob = spawnEntry(level, spawner, tag, entry);
                                 mobs++;
+                                final String rider =
+                                        entry.getCompoundOrEmpty("entity")
+                                                .getListOrEmpty("Passengers")
+                                                .getCompoundOrEmpty(0)
+                                                .getStringOr("id", "");
+                                if (rider.isEmpty()) {
+                                    continue;
+                                }
+                                riders++;
+                                final Entity passenger = mob.getFirstPassenger();
+                                helper.assertTrue(
+                                        passenger != null
+                                                && BuiltInRegistries.ENTITY_TYPE
+                                                        .getKey(passenger.getType())
+                                                        .toString()
+                                                        .equals(rider),
+                                        "%s must carry a %s in water, found %s"
+                                                .formatted(entry, rider, passenger));
                             }
                         }
                     }
                     helper.assertTrue(mobs > 0, "No flooded theme has spawner mobs");
+                    helper.assertTrue(riders > 0, "No flooded theme has a mounted mob");
                     level.getEntitiesOfClass(Mob.class, spawnerArea(spawner)).forEach(Mob::discard);
                     level.setBlock(spawner, Blocks.AIR.defaultBlockState(), 3);
                     helper.succeed();
@@ -2630,6 +2649,7 @@ public final class DungeonGameTestSuite {
 
     public static void bossRewardsAreExclusiveAndRelicsKeepBaseStats(
             final @NotNull GameTestHelper helper) {
+        final Map<String, int[]> perKind = new TreeMap<>();
         final ServerLevel level = helper.getLevel();
         final HolderLookup.Provider registries = level.getServer().reloadableRegistries().lookup();
         final RegistryOps<JsonElement> ops =
@@ -2667,12 +2687,12 @@ public final class DungeonGameTestSuite {
                             }
                             if (json.contains("minecraft:netherite_scrap")
                                     || json.contains("minecraft:netherite_ingot")) {
-                                helper.assertTrue(
-                                        json.contains(
-                                                "minecraft:netherite_upgrade_smithing_template"),
-                                        key.identifier()
-                                                + " can drop netherite scrap or ingots without"
-                                                + " an upgrade template");
+                                addScrapAndTemplates(
+                                        level,
+                                        key,
+                                        perKind.computeIfAbsent(
+                                                key.identifier().getPath().split("/")[0],
+                                                ignored -> new int[2]));
                             }
                         });
 
@@ -2732,7 +2752,45 @@ public final class DungeonGameTestSuite {
                     sawAxe,
                     "64 tier %d boss chests must include a Warden's Cleaver".formatted(tier.tier));
         }
+        helper.assertTrue(!perKind.isEmpty(), "No dungeon loot table holds netherite scrap");
+        perKind.forEach(
+                (kind, counts) -> {
+                    final double perIngot = (double) SCRAP_PER_INGOT * counts[1] / counts[0];
+                    helper.assertTrue(
+                            perIngot > FEWEST_TEMPLATES_PER_INGOT
+                                    && perIngot < MOST_TEMPLATES_PER_INGOT,
+                            "%s gives %.2f upgrade templates for an ingot of scrap"
+                                    .formatted(kind, perIngot));
+                });
         helper.succeed();
+    }
+
+    private static final int TEMPLATE_ROLLS = 500;
+    private static final int SCRAP_PER_INGOT = 4;
+    private static final double FEWEST_TEMPLATES_PER_INGOT = 0.75;
+    private static final double MOST_TEMPLATES_PER_INGOT = 1.25;
+
+    private static void addScrapAndTemplates(
+            final @NotNull ServerLevel level,
+            final @NotNull ResourceKey<LootTable> key,
+            final int @NotNull [] counts) {
+        final LootTable table = level.getServer().reloadableRegistries().getLootTable(key);
+        final LootParams params =
+                new LootParams.Builder(level)
+                        .withParameter(LootContextParams.ORIGIN, Vec3.ZERO)
+                        .create(LootContextParamSets.CHEST);
+        final RandomSource random = RandomSource.create(key.identifier().hashCode());
+        for (int rolled = 0; rolled < TEMPLATE_ROLLS; rolled++) {
+            for (final ItemStack stack : table.getRandomItems(params, random)) {
+                if (stack.is(Items.NETHERITE_SCRAP)) {
+                    counts[0] += stack.getCount();
+                } else if (stack.is(Items.NETHERITE_INGOT)) {
+                    counts[0] += SCRAP_PER_INGOT * stack.getCount();
+                } else if (stack.is(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE)) {
+                    counts[1] += stack.getCount();
+                }
+            }
+        }
     }
 
     public static void feastLoreStatesItsTierAndBuffDurations(

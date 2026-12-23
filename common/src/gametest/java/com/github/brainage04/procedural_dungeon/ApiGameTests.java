@@ -531,10 +531,9 @@ public final class ApiGameTests {
                         && ProceduralDungeonApi.themes()
                                 .equals(
                                         Arrays.stream(EnumDungeonTheme.values())
-                                                .filter(theme -> !theme.hidden)
                                                 .map(EnumDungeonTheme::getSerializedName)
                                                 .toList()),
-                "themes() must list every released theme plan accepts");
+                "themes() must list every theme plan accepts");
         final CompletableFuture<Optional<IDungeonPlan>> again =
                 ProceduralDungeonApi.plan(level.getServer(), TIER_1);
         final CompletableFuture<Optional<IDungeonPlan>> other =

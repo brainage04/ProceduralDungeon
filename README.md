@@ -2,7 +2,7 @@
 
 ProceduralDungeon is a server-side only Fabric and NeoForge mod for Minecraft 26.3 that adds procedurally generated dungeons.
 
-Every dungeon is built from jigsaw pieces in one of 20 themes and 5 difficulty tiers, with themed loot, traps, spawners, locked chests, optional miniboss rooms, and a boss room at the end of a guaranteed route. Higher tiers are rarer, larger, and more dangerous: each theme's spawner pool widens from tier 3 with a veteran mob and from tier 4 with a heavyweight, several themes add new mob types at their own tier (vindicators and evokers in strongholds, breezes in copper, hoglins in the bastion), and spawner mobs wear the vanilla gear for their tier's difficulty. From tier 3 one spawner mob in twelve is an elite with more health and armour, an effect, and a capped extra loot roll (see [docs/GAMEPLAY.md](docs/GAMEPLAY.md)).
+Every dungeon is built from jigsaw pieces in one of 21 themes and 5 difficulty tiers, with themed loot, traps, spawners, locked chests, optional miniboss rooms, and a boss room at the end of a guaranteed route. Higher tiers are rarer, larger, and more dangerous: each theme's spawner pool widens from tier 3 with a veteran mob and from tier 4 with a heavyweight, several themes add new mob types at their own tier (vindicators and evokers in strongholds, breezes in copper, hoglins in the bastion), and spawner mobs wear the vanilla gear for their tier's difficulty. From tier 3 one spawner mob in twelve is an elite with more health and armour, an effect, and a capped extra loot roll (see [docs/GAMEPLAY.md](docs/GAMEPLAY.md)).
 
 ## Features
 
@@ -46,7 +46,7 @@ Each dungeon has exactly one valid Boss Key at a time, and a destroyed key is re
 
 ### Rewards and salvage
 
-The best loot is reserved for the rooms that are hardest to reach. Ordinary chests never hold enchanted golden apples, heavy cores, netherite upgrade templates, Mending, relics, or dungeon enchantments.
+The best loot is reserved for the rooms that are hardest to reach. Ordinary chests never hold enchanted golden apples, heavy cores, Mending, relics, or dungeon enchantments. A chest that can hold netherite scrap or ingots also holds netherite upgrade templates, about one for every ingot of scrap.
 
 - **Miniboss chests:** enchanted equipment, dungeon enchantments and vanilla enchantment books above their normal maximum.
 - **Boss chests:** unbreakable relics, a Victor's Feast, enchanted equipment and boss-only enchantments.
