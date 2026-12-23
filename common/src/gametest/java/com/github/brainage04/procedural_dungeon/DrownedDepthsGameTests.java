@@ -188,6 +188,20 @@ public enum DrownedDepthsGameTests {
                 ProceduralDungeonApi.themes().size() == EnumDungeonTheme.values().length,
                 "themes() must list every theme");
         final ServerLevel level = helper.getLevel();
+        helper.assertTrue(
+                level.registryAccess()
+                        .lookupOrThrow(Registries.STRUCTURE_SET)
+                        .listElements()
+                        .flatMap(set -> set.value().structures().stream())
+                        .noneMatch(
+                                entry ->
+                                        entry.structure()
+                                                .unwrapKey()
+                                                .orElseThrow()
+                                                .identifier()
+                                                .getPath()
+                                                .contains("/drowned_depths/")),
+                "drowned_depths must not generate naturally");
         for (int tier = ProceduralDungeonApi.MIN_TIER;
                 tier <= ProceduralDungeonApi.MAX_BUILT_TIER;
                 tier++) {

@@ -81,7 +81,7 @@ public final class DungeonWorldgenProvider implements DataProvider {
                                 writer,
                                 createStructureJson(key, tier, theme),
                                 this.structureResolver.json(id)));
-                if (!theme.hidden) {
+                if (!theme.hidden && !theme.flooded) {
                     structureSets
                             .computeIfAbsent(
                                     createStructureSetId(theme), ignored -> new ArrayList<>())
