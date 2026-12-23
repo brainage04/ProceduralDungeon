@@ -347,9 +347,7 @@ public enum EnumDungeonTheme implements StringRepresentable {
                                                 spec.get("entity").getAsString(),
                                                 positiveWeight(spec, "tier mob"),
                                                 optionalString(spec, "rider"),
-                                                optionalString(spec, "equipment"),
-                                                spec.has("any_light")
-                                                        && spec.get("any_light").getAsBoolean()),
+                                                optionalString(spec, "equipment")),
                                         minTier(spec)))
                 .toList();
     }
@@ -421,22 +419,19 @@ public enum EnumDungeonTheme implements StringRepresentable {
             @NotNull String entity,
             int weight,
             @Nullable String rider,
-            @Nullable String equipment,
-            boolean anyLight) {
+            @Nullable String equipment) {
         public WeightedEntitySpec(final @NotNull String entity, final int weight) {
-            this(entity, weight, null, null, false);
+            this(entity, weight, null, null);
         }
 
         public boolean sameMob(final @NotNull WeightedEntitySpec other) {
             return this.entity.equals(other.entity)
                     && Objects.equals(this.rider, other.rider)
-                    && Objects.equals(this.equipment, other.equipment)
-                    && this.anyLight == other.anyLight;
+                    && Objects.equals(this.equipment, other.equipment);
         }
 
         public @NotNull WeightedEntitySpec withWeight(final int weight) {
-            return new WeightedEntitySpec(
-                    this.entity, weight, this.rider, this.equipment, this.anyLight);
+            return new WeightedEntitySpec(this.entity, weight, this.rider, this.equipment);
         }
     }
 

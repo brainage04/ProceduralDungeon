@@ -61,7 +61,7 @@ public enum DungeonMobTiers {
                     Map.entry(EnumDungeonTheme.LUSH, "witch"),
                     Map.entry(EnumDungeonTheme.DRIPSTONE, "cave_spider"),
                     Map.entry(EnumDungeonTheme.FROZEN, "stray"),
-                    Map.entry(EnumDungeonTheme.OCEAN_RUIN, "guardian"),
+                    Map.entry(EnumDungeonTheme.OCEAN_RUIN, "husk"),
                     Map.entry(EnumDungeonTheme.AMETHYST_GEODE, "silverfish"),
                     Map.entry(EnumDungeonTheme.COPPER, "cave_spider"),
                     Map.entry(EnumDungeonTheme.STRONGHOLD, "silverfish"),

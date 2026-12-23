@@ -190,9 +190,6 @@ public enum DungeonSpawners {
             equipment.putString("loot_table", mob.equipment());
             spawnData.put("equipment", equipment);
         }
-        if (mob.anyLight()) {
-            spawnData.put("custom_spawn_rules", new CompoundTag());
-        }
         return spawnData;
     }
 
@@ -208,6 +205,7 @@ public enum DungeonSpawners {
             entityTag.putString(FusedDungeonProcessor.SPAWNER_THEME_TAG, theme.getSerializedName());
         }
         spawnData.put("entity", entityTag);
+        spawnData.put("custom_spawn_rules", new CompoundTag());
         return spawnData;
     }
 

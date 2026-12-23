@@ -557,8 +557,10 @@ public final class GeneratorSanityGameTests {
         helper.assertTrue(
                 spawners.size() == 2,
                 "The small end room must hold 2 mob spawners, found " + spawners.size());
-        final int roomCap = ROOM_MOB_CAP[tier.tier - 1];
-        final int areaCap = AREA_MOB_CAP[tier.tier - 1];
+        final int roomCap =
+                EnumDungeonTier.countValue(tier.tier, t -> t.spawnerRoomMobCap);
+        final int areaCap =
+                EnumDungeonTier.countValue(tier.tier, t -> t.spawnerAreaMobCap);
         int budget = 0;
         int maxDelay = 0;
         for (final SpawnerBlockEntity spawner : spawners) {
@@ -596,49 +598,54 @@ public final class GeneratorSanityGameTests {
         final boolean[] spawned = new boolean[spawners.size()];
         final long startTick = helper.getTick();
         final int[] peak = {0};
-        helper.succeedWhen(
-                () -> {
-                    final long elapsed = helper.getTick() - startTick;
-                    boolean allSpawned = true;
-                    for (int index = 0; index < spawners.size(); index++) {
-                        if (!spawned[index]
-                                && spawners.get(index)
-                                                .saveWithoutMetadata(level.registryAccess())
-                                                .getShortOr("Delay", (short) -1)
-                                        > 0) {
-                            spawned[index] = true;
-                        }
-                        allSpawned &= spawned[index];
-                    }
-                    helper.assertTrue(
-                            allSpawned || elapsed < spawnLimit,
-                            "Every spawner in a lit room must spawn a mob within %d ticks (Delay 0"
-                                    + " and MaxSpawnDelay %d); after %d ticks spawned=%s"
-                                    .formatted(
-                                            spawnLimit,
-                                            maxSpawnDelay,
-                                            elapsed,
-                                            Arrays.toString(spawned)));
-                    final int count = monstersWithin(level, playerAt, PLAYER_RADIUS);
-                    peak[0] = Math.max(peak[0], count);
-                    helper.assertTrue(
-                            count <= roomCap,
-                            "A lit spawner room must stay within its cap of %d, held %d"
-                                    .formatted(roomCap, count));
-                    if (elapsed < measureTicks) {
-                        return;
-                    }
-                    ProceduralDungeon.LOGGER.info(
-                            "Lit spawner room peak: {} mobs (room cap {}, area cap {}, {} ticks)",
-                            peak[0],
-                            roomCap,
-                            areaCap,
-                            measureTicks);
-                    level.getEntitiesOfClass(Mob.class, AABB.of(box).inflate(PLAYER_RADIUS))
-                            .forEach(Mob::discard);
-                    player.discard();
-                    helper.succeed();
-                });
+        helper.startSequence()
+                .thenExecuteFor(
+                        measureTicks,
+                        () -> {
+                            final long elapsed = helper.getTick() - startTick;
+                            boolean allSpawned = true;
+                            for (int index = 0; index < spawners.size(); index++) {
+                                if (!spawned[index]
+                                        && spawners.get(index)
+                                                        .saveWithoutMetadata(level.registryAccess())
+                                                        .getShortOr("Delay", (short) -1)
+                                                > 0) {
+                                    spawned[index] = true;
+                                }
+                                allSpawned &= spawned[index];
+                            }
+                            helper.assertTrue(
+                                    allSpawned || elapsed < spawnLimit,
+                                    "Every spawner in a lit room must spawn a mob within %d ticks"
+                                            + " (Delay 0 and MaxSpawnDelay %d); after %d ticks"
+                                            + " spawned=%s"
+                                            .formatted(
+                                                    spawnLimit,
+                                                    maxSpawnDelay,
+                                                    elapsed,
+                                                    Arrays.toString(spawned)));
+                            final int count = monstersWithin(level, playerAt, PLAYER_RADIUS);
+                            peak[0] = Math.max(peak[0], count);
+                            helper.assertTrue(
+                                    count <= roomCap,
+                                    "A lit spawner room must stay within its cap of %d, held %d"
+                                            .formatted(roomCap, count));
+                        })
+                .thenExecute(
+                        () -> {
+                            ProceduralDungeon.LOGGER.info(
+                                    "Lit spawner room peak: {} mobs (room cap {}, area cap {},"
+                                            + " over {} ticks)",
+                                    peak[0],
+                                    roomCap,
+                                    areaCap,
+                                    measureTicks);
+                            level.getEntitiesOfClass(
+                                            Mob.class, AABB.of(box).inflate(PLAYER_RADIUS))
+                                    .forEach(Mob::discard);
+                            player.discard();
+                        })
+                .thenSucceed();
     }
 
     public static void everySpawnerTagAllowsAnyLight(final @NotNull GameTestHelper helper) {

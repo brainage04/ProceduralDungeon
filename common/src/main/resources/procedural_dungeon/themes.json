@@ -235,8 +235,7 @@
             "entity": "minecraft:skeleton_horse",
             "weight": 1,
             "min_tier": 4,
-            "rider": "minecraft:skeleton",
-            "any_light": true
+            "rider": "minecraft:skeleton"
           }
         ],
         "loot_flavour": [
@@ -1058,7 +1057,7 @@
             "weight": 2
           },
           {
-            "entity": "minecraft:guardian",
+            "entity": "minecraft:husk",
             "weight": 1
           },
           {
@@ -1856,8 +1855,7 @@
             "entity": "minecraft:skeleton_horse",
             "weight": 1,
             "min_tier": 4,
-            "rider": "minecraft:skeleton",
-            "any_light": true
+            "rider": "minecraft:skeleton"
           }
         ],
         "loot_flavour": [

@@ -247,8 +247,8 @@ of 8 spawners fills to the room cap rather than 8 times a spawner's limit. On to
 spawning while the monsters within 24 blocks of it plus its next batch would pass the tier's area cap, which keeps a
 large room, repeated trap pieces, and a room beside the boss from stacking into a crowd no player can clear. Every one
 of those counts stops at tier 30, where a 20-room floor was measured at a small fraction of a 20 TPS tick, and a deeper
-tier keeps that crowd and scales its mobs' health and damage instead (see the deep-tier table above). Ordinary spawners
-outside dungeons keep vanilla behaviour.
+tier keeps that crowd and scales its mobs' health and damage instead (see the deep-tier table above). Dungeon spawners
+ignore light. Ordinary spawners outside dungeons keep vanilla behaviour.
 
 # Themes
 
