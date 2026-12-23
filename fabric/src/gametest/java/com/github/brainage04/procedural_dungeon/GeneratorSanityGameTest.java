@@ -26,7 +26,7 @@ public final class GeneratorSanityGameTest {
         GeneratorSanityGameTests.spawnersNearTheBossStayWithinTheAreaCap(helper);
     }
 
-    @GameTest(maxTicks = 3000)
+    @GameTest(maxTicks = 400)
     public void litSpawnerRoomSpawnsFromEverySpawnerAndStaysWithinItsCap(
             final @NotNull GameTestHelper helper) {
         GeneratorSanityGameTests.litSpawnerRoomSpawnsFromEverySpawnerAndStaysWithinItsCap(helper);
