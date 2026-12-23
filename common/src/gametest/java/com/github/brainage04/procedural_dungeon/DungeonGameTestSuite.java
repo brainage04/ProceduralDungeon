@@ -2693,6 +2693,12 @@ public final class DungeonGameTestSuite {
                                         perKind.computeIfAbsent(
                                                 key.identifier().getPath().split("/")[0],
                                                 ignored -> new int[2]));
+                            } else {
+                                helper.assertFalse(
+                                        json.contains(
+                                                "minecraft:netherite_upgrade_smithing_template"),
+                                        key.identifier()
+                                                + " holds an upgrade template and no netherite");
                             }
                         });
 
