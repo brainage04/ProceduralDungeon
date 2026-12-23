@@ -510,6 +510,20 @@
         }
       ],
       "rolls": 1
+    },
+    {
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:netherite_upgrade_smithing_template",
+          "weight": 75
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 9925
+        }
+      ],
+      "rolls": 1
     }
   ]
 }

@@ -2309,7 +2309,6 @@
     {
       "name": "drowned_depths",
       "dimension": "minecraft:overworld",
-      "hidden": true,
       "flooded": true,
       "biomes": [
         "minecraft:deep_ocean",
@@ -2393,7 +2392,7 @@
         "spawner_mobs": [
           {
             "entity": "minecraft:drowned",
-            "weight": 6
+            "weight": 7
           },
           {
             "entity": "minecraft:guardian",
@@ -2405,10 +2404,6 @@
           },
           {
             "entity": "minecraft:zombie_nautilus",
-            "weight": 1
-          },
-          {
-            "entity": "minecraft:bogged",
             "weight": 1
           }
         ],

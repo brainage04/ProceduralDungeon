@@ -263,6 +263,9 @@ public final class DungeonGameTestSuite {
                                         DungeonGameTestSuite
                                                 ::mountedAndArmedMobTypesSpawnWithTheirRiderAndGear),
                                 new TestCase(
+                                        "flooded_theme_mobs_spawn_in_water",
+                                        DungeonGameTestSuite::floodedThemeMobsSpawnInWater),
+                                new TestCase(
                                         "guardians_ignore_their_kinds_knockback",
                                         DungeonGameTestSuite::guardiansIgnoreTheirKindsKnockback),
                                 new TestCase(
@@ -1392,6 +1395,48 @@ public final class DungeonGameTestSuite {
         helper.succeed();
     }
 
+    public static void floodedThemeMobsSpawnInWater(final @NotNull GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final BlockPos spawner = darkSpawnerRoom(level, helper);
+        joinMockPlayer(helper, spawner.offset(1, 0, 0));
+        whenSpawnerTicks(
+                helper,
+                level,
+                spawner,
+                () -> {
+                    for (final BlockPos pos :
+                            BlockPos.betweenClosed(
+                                    spawner.offset(-1, 0, -1), spawner.offset(1, 3, 1))) {
+                        level.setBlock(pos, Blocks.WATER.defaultBlockState(), 3);
+                    }
+                    int mobs = 0;
+                    for (final EnumDungeonTheme theme : EnumDungeonTheme.values()) {
+                        if (!theme.flooded) {
+                            continue;
+                        }
+                        for (final EnumDungeonTier tier : EnumDungeonTier.values()) {
+                            final CompoundTag tag =
+                                    DungeonSpawners.spawnerTag(
+                                            theme, tier.tier, 1, RandomSource.create(1036L));
+                            final ListTag entries = tag.getListOrEmpty("SpawnPotentials").copy();
+                            for (int index = 0; index < entries.size(); index++) {
+                                spawnEntry(
+                                        level,
+                                        spawner,
+                                        tag,
+                                        entries.getCompoundOrEmpty(index)
+                                                .getCompoundOrEmpty("data"));
+                                mobs++;
+                            }
+                        }
+                    }
+                    helper.assertTrue(mobs > 0, "No flooded theme has spawner mobs");
+                    level.getEntitiesOfClass(Mob.class, spawnerArea(spawner)).forEach(Mob::discard);
+                    level.setBlock(spawner, Blocks.AIR.defaultBlockState(), 3);
+                    helper.succeed();
+                });
+    }
+
     public static void mountedAndArmedMobTypesSpawnWithTheirRiderAndGear(
             final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
@@ -1491,17 +1536,26 @@ public final class DungeonGameTestSuite {
             final @NotNull ServerLevel level,
             final @NotNull BlockPos pos,
             final @NotNull SpecialMobType row) {
-        for (final Entity leftover : level.getEntitiesOfClass(Entity.class, spawnerArea(pos))) {
-            if (!(leftover instanceof Player)) {
-                leftover.discard();
-            }
-        }
         final EnumDungeonTheme theme = EnumDungeonTheme.find(row.theme()).orElseThrow();
         final CompoundTag tag =
                 DungeonSpawners.spawnerTag(theme, row.tier(), 1, RandomSource.create(1036L));
         final CompoundTag entry = specialEntry(tag, row);
         if (entry == null) {
             throw new IllegalStateException(row + " is not in its theme's spawner pool");
+        }
+        return spawnEntry(level, pos, tag, entry);
+    }
+
+    private static @NotNull Mob spawnEntry(
+            final @NotNull ServerLevel level,
+            final @NotNull BlockPos pos,
+            final @NotNull CompoundTag tag,
+            final @NotNull CompoundTag entry) {
+        final String mob = entry.getCompoundOrEmpty("entity").getStringOr("id", "");
+        for (final Entity leftover : level.getEntitiesOfClass(Entity.class, spawnerArea(pos))) {
+            if (!(leftover instanceof Player)) {
+                leftover.discard();
+            }
         }
         final CompoundTag only = new CompoundTag();
         only.putInt("weight", 1);
@@ -1522,8 +1576,7 @@ public final class DungeonGameTestSuite {
         }
         spawner.loadWithComponents(
                 TagValueInput.create(new ProblemReporter.Collector(), level.registryAccess(), tag));
-        final EntityType<?> type =
-                BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.parse(row.mob()));
+        final EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.parse(mob));
         for (int attempt = 0; attempt < 64; attempt++) {
             spawner.getSpawner().serverTick(level, pos);
             for (final Mob spawned : level.getEntitiesOfClass(Mob.class, spawnerArea(pos))) {
@@ -1532,7 +1585,7 @@ public final class DungeonGameTestSuite {
                 }
             }
         }
-        throw new IllegalStateException("The dungeon spawner never spawned " + row);
+        throw new IllegalStateException("The dungeon spawner never spawned " + entry);
     }
 
     private static boolean spawnerPotentialsCarryTier(
@@ -2585,7 +2638,6 @@ public final class DungeonGameTestSuite {
                 List.of(
                         "minecraft:enchanted_golden_apple",
                         "minecraft:heavy_core",
-                        "minecraft:netherite_upgrade_smithing_template",
                         "minecraft:mending",
                         "minecraft:unbreakable",
                         "minecraft:death_protection");
@@ -2593,7 +2645,6 @@ public final class DungeonGameTestSuite {
                 .lookupOrThrow(Registries.LOOT_TABLE)
                 .listElementIds()
                 .filter(key -> key.identifier().getNamespace().equals(ProceduralDungeon.MOD_ID))
-                .filter(key -> !key.identifier().getPath().startsWith("boss_room/"))
                 .forEach(
                         key -> {
                             final String json =
@@ -2605,10 +2656,23 @@ public final class DungeonGameTestSuite {
                                                             .getLootTable(key))
                                             .getOrThrow()
                                             .toString();
-                            for (final String item : bossOnly) {
+                            if (!key.identifier().getPath().startsWith("boss_room/")) {
+                                for (final String item : bossOnly) {
+                                    helper.assertTrue(
+                                            !json.contains(item),
+                                            key.identifier()
+                                                    + " must not contain boss-only "
+                                                    + item);
+                                }
+                            }
+                            if (json.contains("minecraft:netherite_scrap")
+                                    || json.contains("minecraft:netherite_ingot")) {
                                 helper.assertTrue(
-                                        !json.contains(item),
-                                        key.identifier() + " must not contain boss-only " + item);
+                                        json.contains(
+                                                "minecraft:netherite_upgrade_smithing_template"),
+                                        key.identifier()
+                                                + " can drop netherite scrap or ingots without"
+                                                + " an upgrade template");
                             }
                         });
 

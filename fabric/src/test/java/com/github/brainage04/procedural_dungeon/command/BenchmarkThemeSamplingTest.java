@@ -52,14 +52,13 @@ final class BenchmarkThemeSamplingTest {
                 }
             }
         }
-        assertFalse(names.isEmpty(), "themes.json has no theme with hidden=" + hidden);
         return names;
     }
 
     @Test
-    void theThemeSpecStillHoldsAHiddenThemeToProveTheFilter() throws IOException {
-        themes(true);
-        themes(false);
+    void drownedDepthsIsReleased() throws IOException {
+        assertTrue(themes(false).contains("drowned_depths"));
+        assertFalse(themes(true).contains("drowned_depths"));
     }
 
     @Test

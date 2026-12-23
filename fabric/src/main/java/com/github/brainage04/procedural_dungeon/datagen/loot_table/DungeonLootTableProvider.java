@@ -41,7 +41,8 @@ import org.jetbrains.annotations.Nullable;
 
 public final class DungeonLootTableProvider extends SimpleFabricLootTableSubProvider {
     private static final int DEFAULT_EQUIPMENT_CHOICE_WEIGHT = 100;
-    private static final double SMITHING_TEMPLATE_CHANCE_SCALE = 0.05D;
+    private static final double SCRAP_PER_INGOT = 4.0D;
+    private static final double TEMPLATES_PER_SCRAP_EQUIVALENT = 1.0D / SCRAP_PER_INGOT;
     private static final @NotNull Gson GSON = new Gson();
     private static final @NotNull Path SPEC_PATH =
             Path.of("common/src/main/datagen/procedural_dungeon/loot_tables.json");
@@ -183,9 +184,66 @@ public final class DungeonLootTableProvider extends SimpleFabricLootTableSubProv
                             registryLookup);
         }
 
+        final double scrapEquivalents = expectedScrapEquivalents(allSpecs, specs, dungeonTier);
+        if (scrapEquivalents > 0.0D) {
+            builder =
+                    LootTableUtils.addChancePool(
+                            builder,
+                            Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE,
+                            Math.min(1.0D, scrapEquivalents * TEMPLATES_PER_SCRAP_EQUIVALENT));
+        }
+
         return theme == null
                 ? builder
                 : addThemeFlavour(builder, theme, Objects.requireNonNull(tableName));
+    }
+
+    private static double expectedScrapEquivalents(
+            final @NotNull JsonObject allSpecs,
+            final @NotNull JsonArray specs,
+            final @NotNull EnumDungeonTier dungeonTier) {
+        double total = 0.0D;
+        for (final JsonElement element : specs) {
+            final JsonObject spec = element.getAsJsonObject();
+            if (spec.has("copy")) {
+                total +=
+                        expectedScrapEquivalents(
+                                allSpecs,
+                                allSpecs.getAsJsonArray(spec.get("copy").getAsString()),
+                                dungeonTier);
+                continue;
+            }
+            if (!spec.has("tierItems")) {
+                continue;
+            }
+            final LootTableUtils.WeightedItem[] items =
+                    weightedTierItems(spec.get("tierItems").getAsString(), dungeonTier);
+            double itemWeight = 0.0D;
+            double scrapWeight = 0.0D;
+            for (final LootTableUtils.WeightedItem item : items) {
+                itemWeight += item.weight();
+                scrapWeight += scrapEquivalents(item.item()) * item.weight();
+            }
+            if (itemWeight <= 0.0D || scrapWeight <= 0.0D) {
+                continue;
+            }
+            final int[] count = countRange(spec);
+            final int[] rolls = rollsRange(spec, dungeonTier);
+            final double averageCount = (count[0] + count[1]) / 2.0D;
+            final double averageRolls = (rolls[0] + rolls[1]) / 2.0D;
+            total += scrapWeight / itemWeight * averageCount * averageRolls;
+        }
+        return total;
+    }
+
+    private static double scrapEquivalents(final @NotNull Item item) {
+        if (item == Items.NETHERITE_SCRAP) {
+            return 1.0D;
+        }
+        if (item == Items.NETHERITE_INGOT) {
+            return SCRAP_PER_INGOT;
+        }
+        return 0.0D;
     }
 
     private static LootTable.@NotNull Builder applySpec(
@@ -395,13 +453,6 @@ public final class DungeonLootTableProvider extends SimpleFabricLootTableSubProv
                     spec.get("chance").getAsDouble());
         }
 
-        if (spec.has("netheriteUpgradeSmithingTemplate")) {
-            return LootTableUtils.addChancePool(
-                    builder,
-                    Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE,
-                    smithingTemplateChance(dungeonTier));
-        }
-
         if (spec.has("enchantedBooks")) {
             final JsonArray enchantments = spec.getAsJsonArray("enchantedBooks");
             final LootTableUtils.WeightedEnchantment[] weightedEnchantments =
@@ -493,25 +544,6 @@ public final class DungeonLootTableProvider extends SimpleFabricLootTableSubProv
 
         final int exactRolls = intValue(rolls, dungeonTier);
         return new int[] {exactRolls, exactRolls};
-    }
-
-    private static double smithingTemplateChance(final @NotNull EnumDungeonTier dungeonTier) {
-        int totalWeight = 0;
-        int netheriteWeight = 0;
-        for (final EnumDungeonTier.WeightedTier weightedTier : dungeonTier.weightedLootTiers()) {
-            totalWeight += weightedTier.weight();
-            if (weightedTier.tier() == EnumDungeonTier.TIER_5) {
-                netheriteWeight += weightedTier.weight();
-            }
-        }
-        if (netheriteWeight <= 0 || totalWeight <= 0) {
-            return 0.0D;
-        }
-
-        final double netheriteItemChance = netheriteWeight / (double) totalWeight;
-        final double oneItemChestChance = netheriteItemChance;
-        final double twoItemChestChance = 1.0D - Math.pow(1.0D - netheriteItemChance, 2.0D);
-        return (oneItemChestChance + twoItemChestChance) * SMITHING_TEMPLATE_CHANCE_SCALE;
     }
 
     private static @NotNull Item item(final @NotNull String id) {

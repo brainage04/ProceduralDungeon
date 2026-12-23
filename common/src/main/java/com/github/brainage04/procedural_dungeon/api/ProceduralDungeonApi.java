@@ -69,6 +69,10 @@ public enum ProceduralDungeonApi {
         return THEMES;
     }
 
+    public static boolean flooded(final @NotNull String theme) {
+        return EnumDungeonTheme.find(theme).map(found -> found.flooded).orElse(false);
+    }
+
     public static @NotNull Optional<BlockState> themeGround(final @NotNull String theme) {
         return EnumDungeonTheme.find(theme)
                 .map(found -> found.shapeReplacements)

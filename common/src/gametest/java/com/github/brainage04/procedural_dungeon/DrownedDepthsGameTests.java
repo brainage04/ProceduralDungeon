@@ -58,8 +58,8 @@ public enum DrownedDepthsGameTests {
     public static @NotNull List<DungeonGameTestSuite.TestCase> tests() {
         return List.of(
                 new DungeonGameTestSuite.TestCase(
-                        "drowned_depths_is_hidden_but_plans_every_tier",
-                        DrownedDepthsGameTests::hiddenButPlansEveryTier),
+                        "drowned_depths_joins_the_rotation_and_plans_every_tier",
+                        DrownedDepthsGameTests::joinsRotationAndPlansEveryTier),
                 new DungeonGameTestSuite.TestCase(
                         "drowned_depths_floor_is_reachable_and_breathable",
                         DrownedDepthsGameTests::floorIsReachableAndBreathable),
@@ -172,18 +172,21 @@ public enum DrownedDepthsGameTests {
         helper.succeed();
     }
 
-    public static void hiddenButPlansEveryTier(final @NotNull GameTestHelper helper) {
+    public static void joinsRotationAndPlansEveryTier(final @NotNull GameTestHelper helper) {
         final EnumDungeonTheme theme =
                 EnumDungeonTheme.find("drowned_depths")
                         .orElseThrow(() -> helper.assertionException("drowned_depths is missing"));
         helper.assertTrue(
-                theme.flooded && theme.hidden, "drowned_depths must be flooded and hidden");
-        helper.assertFalse(
-                ProceduralDungeonApi.themes().contains(theme.getSerializedName()),
-                "themes() must leave out the hidden drowned_depths");
+                theme.flooded && !theme.hidden, "drowned_depths must be flooded and not hidden");
         helper.assertTrue(
-                ProceduralDungeonApi.themes().size() == EnumDungeonTheme.values().length - 1,
-                "themes() must list every other theme");
+                ProceduralDungeonApi.flooded(theme.getSerializedName()),
+                "flooded() must report drowned_depths as flooded");
+        helper.assertTrue(
+                ProceduralDungeonApi.themes().contains(theme.getSerializedName()),
+                "themes() must list drowned_depths");
+        helper.assertTrue(
+                ProceduralDungeonApi.themes().size() == EnumDungeonTheme.values().length,
+                "themes() must list every theme");
         final ServerLevel level = helper.getLevel();
         for (int tier = ProceduralDungeonApi.MIN_TIER;
                 tier <= ProceduralDungeonApi.MAX_BUILT_TIER;

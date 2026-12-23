@@ -215,8 +215,7 @@
           { "enchantment": "procedural_dungeon:soulbound", "weight": 2 }
         ],
         "rolls": [0, 1]
-      },
-      { "netheriteUpgradeSmithingTemplate": true }
+      }
     ],
     "miniboss_room": [
       {

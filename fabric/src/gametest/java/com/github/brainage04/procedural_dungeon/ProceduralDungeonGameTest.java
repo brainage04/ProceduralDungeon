@@ -361,6 +361,11 @@ public final class ProceduralDungeonGameTest {
     }
 
     @GameTest(maxTicks = 6000)
+    public void floodedThemeMobsSpawnInWater(final @NotNull GameTestHelper helper) {
+        DungeonGameTestSuite.floodedThemeMobsSpawnInWater(helper);
+    }
+
+    @GameTest(maxTicks = 6000)
     public void mountedAndArmedMobTypesSpawnWithTheirRiderAndGear(
             final @NotNull GameTestHelper helper) {
         DungeonGameTestSuite.mountedAndArmedMobTypesSpawnWithTheirRiderAndGear(helper);
@@ -626,8 +631,9 @@ public final class ProceduralDungeonGameTest {
     }
 
     @GameTest(maxTicks = 200)
-    public void drownedDepthsIsHiddenButPlansEveryTier(final @NotNull GameTestHelper helper) {
-        DrownedDepthsGameTests.hiddenButPlansEveryTier(helper);
+    public void drownedDepthsJoinsTheRotationAndPlansEveryTier(
+            final @NotNull GameTestHelper helper) {
+        DrownedDepthsGameTests.joinsRotationAndPlansEveryTier(helper);
     }
 
     @GameTest(maxTicks = 400)

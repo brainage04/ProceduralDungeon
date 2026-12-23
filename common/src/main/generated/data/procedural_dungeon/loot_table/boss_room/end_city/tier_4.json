@@ -4793,11 +4793,11 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:netherite_upgrade_smithing_template",
-          "weight": 214
+          "weight": 2400
         },
         {
           "type": "minecraft:empty",
-          "weight": 9786
+          "weight": 7600
         }
       ],
       "rolls": 1
