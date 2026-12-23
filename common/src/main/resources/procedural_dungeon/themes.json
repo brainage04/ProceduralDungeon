@@ -2405,10 +2405,13 @@
           {
             "entity": "minecraft:zombie_nautilus",
             "weight": 1
-          },
+          }
+        ],
+        "tier_mobs": [
           {
             "entity": "minecraft:zombie_nautilus",
             "weight": 1,
+            "min_tier": 3,
             "rider": "minecraft:drowned"
           }
         ],

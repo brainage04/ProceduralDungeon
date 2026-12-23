@@ -279,5 +279,5 @@ The biomes are the tags `procedural_dungeon:has_structure/dungeon/<theme>`, so a
 
 - Every air cell of its pieces is water, except the top cell of each column at least 4 cells tall, which stays air under a room's ceiling as a pocket to breathe in. Corridors and staircases, lower than that, are flooded to the top. Puzzle rooms stay dry.
 - The palette is prismarine, prismarine bricks, dark prismarine and sea lanterns. The forges' lava is dark prismarine: lava beside water would set to obsidian, and magma under the flood would drag a swimmer down onto a floor that burns.
-- Spawners roll drowned, guardians, pufferfish and zombie nautiluses, some with a drowned riding them. From tier 3 every drowned that spawns on its own carries a trident, including the one in sixteen vanilla arms with a fishing rod.
+- Spawners roll drowned, guardians, pufferfish and zombie nautiluses. From tier 3 some nautiluses carry a drowned rider, and every drowned that spawns on its own has a trident, including the one in sixteen vanilla arms with a fishing rod.
 - The loot adds prismarine, sea lanterns, nautilus shells, hearts of the sea and conduits.

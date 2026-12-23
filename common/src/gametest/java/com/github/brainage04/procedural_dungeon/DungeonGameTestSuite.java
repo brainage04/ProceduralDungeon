@@ -1094,7 +1094,7 @@ public final class DungeonGameTestSuite {
     public static void everyThemeSpawnsAWidePoolOfMobs(final @NotNull GameTestHelper helper) {
         for (final EnumDungeonTheme theme : EnumDungeonTheme.values()) {
             final List<EnumDungeonTheme.WeightedEntitySpec> pool = theme.profile.spawnerMobs();
-            final int minimumKinds = theme == EnumDungeonTheme.END_CITY ? 4 : 5;
+            final int minimumKinds = theme == EnumDungeonTheme.END_CITY || theme.flooded ? 4 : 5;
             helper.assertTrue(
                     pool.size() >= minimumKinds,
                     "%s must spawn at least %d kinds of mob, found %s"
