@@ -26,6 +26,17 @@ public final class GeneratorSanityGameTest {
         GeneratorSanityGameTests.spawnersNearTheBossStayWithinTheAreaCap(helper);
     }
 
+    @GameTest(maxTicks = 3000)
+    public void litSpawnerRoomSpawnsFromEverySpawnerAndStaysWithinItsCap(
+            final @NotNull GameTestHelper helper) {
+        GeneratorSanityGameTests.litSpawnerRoomSpawnsFromEverySpawnerAndStaysWithinItsCap(helper);
+    }
+
+    @GameTest(maxTicks = 100)
+    public void everySpawnerTagAllowsAnyLight(final @NotNull GameTestHelper helper) {
+        GeneratorSanityGameTests.everySpawnerTagAllowsAnyLight(helper);
+    }
+
     @GameTest(maxTicks = 600)
     public void themedFloorsKeepTheirThemesPalette(final @NotNull GameTestHelper helper) {
         GeneratorSanityGameTests.themedFloorsKeepTheirThemesPalette(helper);
