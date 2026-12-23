@@ -1,9 +1,10 @@
 """The dungeon's structure files against the shared building rules (tools/mc-buildkit, docs/RULES.md there).
 
-    python3 -m tools.dungeon_gen.builds [--all] [--write]
+    python3 -m tools.dungeon_gen.builds [--all] [--write [--accept-new]]
 
 Exit status 1 when a changed piece breaks a rule more often than build_rules.json records. `--all` reads the unchanged pieces too, which a
-new version of the rules needs. `--write` records the present counts.
+new version of the rules needs. `--write` records the present counts of every piece that got no worse, and `--accept-new` also
+those of the ones that did.
 """
 
 from __future__ import annotations
@@ -41,7 +42,7 @@ def findings(path: Path) -> list:
 
 
 def main(argv: list[str]) -> int:
-    worse, report = record.check(pieces(), RECORD, findings, write="--write" in argv, every="--all" in argv)
+    worse, report = record.check(pieces(), RECORD, findings, write="--write" in argv, every="--all" in argv, accept="--accept-new" in argv)
     print(*report, sep="\n")
     return 1 if worse else 0
 
