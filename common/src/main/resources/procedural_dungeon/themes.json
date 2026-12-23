@@ -2392,7 +2392,7 @@
         "spawner_mobs": [
           {
             "entity": "minecraft:drowned",
-            "weight": 7
+            "weight": 6
           },
           {
             "entity": "minecraft:guardian",
@@ -2405,6 +2405,11 @@
           {
             "entity": "minecraft:zombie_nautilus",
             "weight": 1
+          },
+          {
+            "entity": "minecraft:zombie_nautilus",
+            "weight": 1,
+            "rider": "minecraft:drowned"
           }
         ],
         "loot_flavour": [
