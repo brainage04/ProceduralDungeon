@@ -380,7 +380,7 @@ class DungeonGenTest(unittest.TestCase):
             self.assertNotIn("R36", {f.rule for f in builds.findings(path)})
 
     def test_no_piece_breaks_more_building_rules_than_recorded(self) -> None:
-        self.assertEqual(0, builds.main([]))
+        self.assertEqual(0, builds.main(["--all"]))
 
     def test_doorway_alignment_walkability_and_interactive_reachability(self) -> None:
         for rel in sorted(STRUCTURE_BUILDERS.keys()):
