@@ -546,16 +546,20 @@ public final class GeneratorSanityGameTests {
             final @NotNull GameTestHelper helper) {
         final ServerLevel level = helper.getLevel();
         final EnumDungeonTier tier = EnumDungeonTier.TIER_5;
-        final BoundingBox box =
-                fillAndPlace(
+        final StructurePoolElement room =
+                element(
                         level,
-                        element(
-                                level,
-                                EnumDungeonTheme.COBBLESTONE,
-                                tier,
-                                "/hallway/end",
-                                "dungeon/hallway/end/small"),
-                        nextOrigin());
+                        EnumDungeonTheme.COBBLESTONE,
+                        tier,
+                        "/hallway/end",
+                        "dungeon/hallway/end/small");
+        final BlockPos origin = nextOrigin();
+        final BoundingBox rock =
+                room.getBoundingBox(level.getStructureTemplateManager(), origin, Rotation.NONE)
+                        .inflatedBy(PLAYER_RADIUS);
+        DungeonGameTestUtil.generateChunks(level, rock, 1);
+        DungeonGameTestUtil.fill(level, rock, Blocks.STONE.defaultBlockState());
+        final BoundingBox box = fillAndPlace(level, room, origin);
         final List<SpawnerBlockEntity> spawners = spawnersIn(level, box);
         helper.assertTrue(
                 spawners.size() == 2,
