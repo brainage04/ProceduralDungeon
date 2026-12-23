@@ -1,0 +1,3 @@
+{
+  ".github/workflows/build.yml": "runs its GameTests nightly, and every job on the self-hosted runner, because GitHub-hosted jobs on this private repo are billed"
+}
