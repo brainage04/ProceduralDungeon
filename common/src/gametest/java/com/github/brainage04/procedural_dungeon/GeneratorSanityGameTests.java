@@ -527,33 +527,41 @@ public final class GeneratorSanityGameTests {
                     new Room(
                             label, box, limit, startSpawners(helper, level, box.getCenter(), box)));
         }
-        final long[] last = {helper.getTick()};
-        helper.succeedWhen(
-                () -> {
-                    final StringBuilder peaks = new StringBuilder();
-                    for (final Room room : rooms) {
-                        final int count = monstersWithin(level, room.playerAt(), PLAYER_RADIUS);
-                        room.peak = Math.max(room.peak, count);
-                        peaks.append("%s: %d/%d, ".formatted(room.label, room.peak, room.cap));
-                    }
-                    if (helper.getTick() - last[0] > SPAWN_TICKS) {
-                        for (final Room room : rooms) {
-                            helper.assertTrue(
-                                    room.peak > 0 && room.peak <= room.cap,
-                                    "%s must hold 1 to %d monsters at its fullest, held %d"
-                                            .formatted(room.label, room.cap, room.peak));
-                        }
-                        ProceduralDungeon.LOGGER.info(
-                                "Spawner room peaks (mobs/room cap): {}", peaks.toString());
-                        for (final Room room : rooms) {
-                            level.getEntitiesOfClass(
-                                            Mob.class, AABB.of(room.box).inflate(PLAYER_RADIUS))
-                                    .forEach(Mob::discard);
-                            room.player.discard();
-                        }
-                        helper.succeed();
-                    }
-                });
+        helper.startSequence()
+                .thenExecuteFor(
+                        SPAWN_TICKS,
+                        () -> {
+                            for (final Room room : rooms) {
+                                room.peak =
+                                        Math.max(
+                                                room.peak,
+                                                monstersWithin(
+                                                        level, room.playerAt(), PLAYER_RADIUS));
+                            }
+                        })
+                .thenExecute(
+                        () -> {
+                            final StringBuilder peaks = new StringBuilder();
+                            for (final Room room : rooms) {
+                                peaks.append(
+                                        "%s: %d/%d, ".formatted(room.label, room.peak, room.cap));
+                            }
+                            ProceduralDungeon.LOGGER.info(
+                                    "Spawner room peaks (mobs/room cap): {}", peaks.toString());
+                            for (final Room room : rooms) {
+                                helper.assertTrue(
+                                        room.peak > 0 && room.peak <= room.cap,
+                                        "%s must hold 1 to %d monsters at its fullest, held %d"
+                                                .formatted(room.label, room.cap, room.peak));
+                            }
+                            for (final Room room : rooms) {
+                                level.getEntitiesOfClass(
+                                                Mob.class, AABB.of(room.box).inflate(PLAYER_RADIUS))
+                                        .forEach(Mob::discard);
+                                room.player.discard();
+                            }
+                        })
+                .thenSucceed();
     }
 
     public static void litSpawnerRoomSpawnsFromEverySpawnerAndStaysWithinItsCap(
@@ -759,29 +767,33 @@ public final class GeneratorSanityGameTests {
 
         final BlockPos playerAt = roomBox.getCenter().offset(0, 1, 0);
         final ServerPlayer player = startSpawners(helper, level, playerAt, area);
-        final long[] last = {helper.getTick()};
         final int[] peak = {0};
-        helper.succeedWhen(
-                () -> {
-                    final int count = monstersWithin(level, playerAt, PLAYER_RADIUS);
-                    peak[0] = Math.max(peak[0], count);
-                    if (helper.getTick() - last[0] > SPAWN_TICKS) {
-                        helper.assertTrue(
-                                peak[0] > 0 && peak[0] <= cap,
-                                "%s must hold 1 to %d monsters at its fullest, held %d"
-                                        .formatted(label, cap, peak[0]));
-                        ProceduralDungeon.LOGGER.info(
-                                "Boss stack peak within {} blocks of {}: {} monsters (area cap {})",
-                                PLAYER_RADIUS,
-                                playerAt.toShortString(),
-                                peak[0],
-                                cap);
-                        level.getEntitiesOfClass(Mob.class, AABB.of(area).inflate(PLAYER_RADIUS))
-                                .forEach(Mob::discard);
-                        player.discard();
-                        helper.succeed();
-                    }
-                });
+        helper.startSequence()
+                .thenExecuteFor(
+                        SPAWN_TICKS,
+                        () ->
+                                peak[0] =
+                                        Math.max(
+                                                peak[0],
+                                                monstersWithin(level, playerAt, PLAYER_RADIUS)))
+                .thenExecute(
+                        () -> {
+                            helper.assertTrue(
+                                    peak[0] > 0 && peak[0] <= cap,
+                                    "%s must hold 1 to %d monsters at its fullest, held %d"
+                                            .formatted(label, cap, peak[0]));
+                            ProceduralDungeon.LOGGER.info(
+                                    "Boss stack peak within {} blocks of {}: {} monsters (area cap {})",
+                                    PLAYER_RADIUS,
+                                    playerAt.toShortString(),
+                                    peak[0],
+                                    cap);
+                            level.getEntitiesOfClass(
+                                            Mob.class, AABB.of(area).inflate(PLAYER_RADIUS))
+                                    .forEach(Mob::discard);
+                            player.discard();
+                        })
+                .thenSucceed();
     }
 
     public static void themedFloorsKeepTheirThemesPalette(final @NotNull GameTestHelper helper) {
