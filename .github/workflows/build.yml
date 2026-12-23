@@ -1,4 +1,4 @@
-# A push to main or a pd/next-* branch, and a pull request, builds and runs the JUnit unit tests. The GameTests run
+# A push to main or a pd/next-* branch, and a PR, builds and runs the JUnit unit tests. The GameTests run
 # nightly on main, on release tags and on demand. Unit branches are covered by the integrator's own gates, so a push
 # to one starts no run.
 name: build
