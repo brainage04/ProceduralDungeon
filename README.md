@@ -125,5 +125,5 @@ Both steps are idempotent: a second `--write` changes nothing, and Spotless is a
 - [docs/API.md](docs/API.md) - the public API for other mods, and the switches.
 - [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) - builds, server GameTests, playtesting and diagnostic commands.
 - [docs/DUNGEON_DESIGN_IDEAS.md](docs/DUNGEON_DESIGN_IDEAS.md) - dungeon design notes.
-- [docs/RELEASE.md](docs/RELEASE.md) - release workflow.
-- [docs/MODRINTH.md](docs/MODRINTH.md) - Modrinth publishing setup.
+- [Releases](https://github.com/brainage04/MinecraftModConventions/blob/main/docs/RELEASE.md) - release workflow.
+- [Modrinth publishing](https://github.com/brainage04/MinecraftModConventions/blob/main/docs/MODRINTH.md) - Modrinth publishing setup.
