@@ -1,9 +1,13 @@
-# A manual run builds and runs the JUnit unit tests. The GameTests run when dispatched with the full task.
+# A manual run builds and runs the JUnit unit tests and the GameTests.
 # The mod stays private and has no self-hosted runner yet, so no push or schedule starts a run that bills or waits.
 name: build
 
 on:
   workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   actions: read
