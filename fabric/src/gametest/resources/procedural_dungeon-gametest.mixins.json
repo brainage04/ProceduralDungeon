@@ -4,7 +4,6 @@
   "compatibilityLevel": "JAVA_25",
   "mixins": [
     "gametest.framework.GameTestServerBatchesMixin",
-    "gametest.framework.GameTestServerWritesMixin",
     "server.GameTestServerExitMixin"
   ],
   "injectors": {
