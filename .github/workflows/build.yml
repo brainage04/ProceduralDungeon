@@ -20,6 +20,7 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
+  actions: read
   contents: read
 
 jobs:
@@ -45,18 +46,27 @@ jobs:
             echo 'due=true' >> "${GITHUB_OUTPUT}"
           fi
 
-  build:
+  config:
     needs: nightly
     if: ${{ !cancelled() && (github.event_name != 'schedule' || needs.nightly.outputs.due == 'true') }}
-    uses: brainage04/MinecraftModConventions/.github/workflows/reusable-mod-build.yml@v3.11.0
+    uses: brainage04/MinecraftModConventions/.github/workflows/reusable-config.yml@v3.16.0
+
+  build:
+    needs: [nightly, config]
+    if: ${{ !cancelled() && needs.config.result == 'success' && (github.event_name != 'schedule' || needs.nightly.outputs.due == 'true') }}
+    uses: brainage04/MinecraftModConventions/.github/workflows/reusable-mod-build.yml@v3.16.0
+    with:
+      settings: ${{ needs.config.outputs.settings }}
 
   production-gametests:
-    needs: nightly
+    needs: [nightly, config]
     if: >-
-      ${{ !cancelled() && (startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
+      ${{ !cancelled() && needs.config.result == 'success' && (startsWith(github.ref, 'refs/tags/')
+      || github.event_name == 'workflow_dispatch'
       || (github.event_name == 'schedule' && needs.nightly.outputs.due == 'true')) }}
-    uses: brainage04/MinecraftModConventions/.github/workflows/reusable-production-gametests.yml@v3.11.0
+    uses: brainage04/MinecraftModConventions/.github/workflows/reusable-production-gametests.yml@v3.16.0
     with:
+      settings: ${{ needs.config.outputs.settings }}
       # The full tier takes ~32 min of tests on 8 threads for Fabric alone (measured by DietPd), so CI runs the gate tier.
       timeout_minutes: 45
       gradle_task: runAllGameTests -Pgametest_tier=gate

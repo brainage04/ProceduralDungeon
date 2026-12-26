@@ -19,11 +19,11 @@ public enum ProceduralDungeon {
     }
 
     public static void initialize() {
-        LOGGER.info("{} initialising...", MOD_NAME);
+        LOGGER.info("{} initializing...", MOD_NAME);
 
         DungeonLockManager.initialize();
         ApiDungeons.initialize();
 
-        LOGGER.info("{} initialised.", MOD_NAME);
+        LOGGER.info("{} initialized.", MOD_NAME);
     }
 }

@@ -371,7 +371,7 @@ public enum EnumDungeonTheme implements StringRepresentable {
                         spec ->
                                 new WeightedItemSpec(
                                         spec.get("item").getAsString(),
-                                        positiveWeight(spec, "loot flavour item")))
+                                        positiveWeight(spec, "loot flavor item")))
                 .toList();
     }
 

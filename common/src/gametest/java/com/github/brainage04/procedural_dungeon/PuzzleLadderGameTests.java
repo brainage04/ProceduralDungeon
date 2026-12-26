@@ -758,7 +758,7 @@ public final class PuzzleLadderGameTests {
                     final List<String> label =
                             signLines(blockEntityAt(template, lane.column(), 4, 10));
                     if (label.isEmpty() || !label.getFirst().equals("Lever")) {
-                        faults.add(room + "winch " + lane.column() + " is labelled " + label);
+                        faults.add(room + "winch " + lane.column() + " is labeled " + label);
                     }
                 }
                 final String said = text.toString();
