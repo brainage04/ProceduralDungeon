@@ -1,6 +1,6 @@
 {
   "title": "ProceduralDungeon",
-  "description": "Procedurally generated, themed dungeons with tiered loot, traps, locked vaults, a guaranteed boss room, and optional miniboss rooms.",
+  "description": "Adds dungeons with 21 themes and five difficulty tiers across all three dimensions, with locked chests, traps and boss fights.",
   "categories": [
     "worldgen",
     "adventure"
