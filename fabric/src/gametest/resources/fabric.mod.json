@@ -1,0 +1,29 @@
+{
+	"schemaVersion": 1,
+	"id": "${mod_id}-gametest",
+	"version": "${mod_version}",
+	"name": "${mod_name} Game Tests",
+	"icon": "assets/procedural_dungeon/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"fabric-gametest": [
+			"com.github.brainage04.procedural_dungeon.ProceduralDungeonGameTest",
+			"com.github.brainage04.procedural_dungeon.LockGameTest",
+			"com.github.brainage04.procedural_dungeon.StagedJobFabricGameTest",
+			"com.github.brainage04.procedural_dungeon.MechanicsGameTest",
+			"com.github.brainage04.procedural_dungeon.ApiGameTest",
+			"com.github.brainage04.procedural_dungeon.LayoutGameTest",
+			"com.github.brainage04.procedural_dungeon.GeneratorSanityGameTest",
+			"com.github.brainage04.procedural_dungeon.GuardianAnswerGameTest"
+		],
+		"main": [
+			"com.github.brainage04.procedural_dungeon.playtest.ProceduralDungeonPlaytest"
+		],
+		"client": [
+			"com.github.brainage04.procedural_dungeon.playtest.ProceduralDungeonPlaytestClient"
+		]
+	},
+	"mixins": [
+		"procedural_dungeon-gametest.mixins.json"
+	]
+}

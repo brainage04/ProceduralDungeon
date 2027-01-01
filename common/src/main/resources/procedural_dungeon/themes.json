@@ -1,0 +1,2447 @@
+{
+  "generic": {
+    "bookshelf": [
+      {
+        "input": "minecraft:bookshelf",
+        "probability": 0.3,
+        "output": "minecraft:chiseled_bookshelf"
+      },
+      {
+        "input": "minecraft:oak_log",
+        "probability": 0.3,
+        "output": "minecraft:stripped_oak_log"
+      }
+    ],
+    "minerals": {
+      "overworld": [
+        {
+          "input": "minecraft:waxed_copper_block",
+          "probability": 0.1,
+          "output": "minecraft:raw_copper_block"
+        },
+        {
+          "input": "minecraft:waxed_copper_block",
+          "probability": 0.1,
+          "output": "minecraft:copper_ore"
+        },
+        {
+          "input": "minecraft:waxed_copper_block",
+          "probability": 0.1,
+          "output": "minecraft:deepslate_copper_ore"
+        },
+        {
+          "input": "minecraft:iron_block",
+          "probability": 0.1,
+          "output": "minecraft:raw_iron_block"
+        },
+        {
+          "input": "minecraft:iron_block",
+          "probability": 0.1,
+          "output": "minecraft:iron_ore"
+        },
+        {
+          "input": "minecraft:iron_block",
+          "probability": 0.1,
+          "output": "minecraft:deepslate_iron_ore"
+        },
+        {
+          "input": "minecraft:gold_block",
+          "probability": 0.1,
+          "output": "minecraft:raw_gold_block"
+        },
+        {
+          "input": "minecraft:gold_block",
+          "probability": 0.1,
+          "output": "minecraft:gold_ore"
+        },
+        {
+          "input": "minecraft:gold_block",
+          "probability": 0.1,
+          "output": "minecraft:deepslate_gold_ore"
+        },
+        {
+          "input": "minecraft:diamond_block",
+          "probability": 0.15,
+          "output": "minecraft:diamond_ore"
+        },
+        {
+          "input": "minecraft:diamond_block",
+          "probability": 0.15,
+          "output": "minecraft:deepslate_diamond_ore"
+        },
+        {
+          "input": "minecraft:lapis_block",
+          "probability": 0.15,
+          "output": "minecraft:lapis_ore"
+        },
+        {
+          "input": "minecraft:lapis_block",
+          "probability": 0.15,
+          "output": "minecraft:deepslate_lapis_ore"
+        }
+      ],
+      "the_nether": [
+        {
+          "input": "minecraft:waxed_copper_block",
+          "probability": 0.1,
+          "output": "minecraft:raw_copper_block"
+        },
+        {
+          "input": "minecraft:waxed_copper_block",
+          "probability": 0.1,
+          "output": "minecraft:nether_quartz_ore"
+        },
+        {
+          "input": "minecraft:iron_block",
+          "probability": 0.1,
+          "output": "minecraft:raw_iron_block"
+        },
+        {
+          "input": "minecraft:iron_block",
+          "probability": 0.1,
+          "output": "minecraft:nether_quartz_ore"
+        },
+        {
+          "input": "minecraft:gold_block",
+          "probability": 0.1,
+          "output": "minecraft:raw_gold_block"
+        },
+        {
+          "input": "minecraft:gold_block",
+          "probability": 0.1,
+          "output": "minecraft:nether_gold_ore"
+        },
+        {
+          "input": "minecraft:diamond_block",
+          "probability": 0.15,
+          "output": "minecraft:nether_quartz_ore"
+        },
+        {
+          "input": "minecraft:lapis_block",
+          "probability": 0.15,
+          "output": "minecraft:nether_quartz_ore"
+        }
+      ],
+      "the_end": [
+        {
+          "input": "minecraft:waxed_copper_block",
+          "probability": 0.1,
+          "output": "minecraft:raw_copper_block"
+        },
+        {
+          "input": "minecraft:iron_block",
+          "probability": 0.1,
+          "output": "minecraft:raw_iron_block"
+        },
+        {
+          "input": "minecraft:gold_block",
+          "probability": 0.1,
+          "output": "minecraft:raw_gold_block"
+        }
+      ]
+    },
+    "air": [
+      {
+        "input": "minecraft:air",
+        "probability": 0.005,
+        "output": "minecraft:cobweb"
+      }
+    ],
+    "decay": {
+      "age": 0.4,
+      "rot": 0.98
+    }
+  },
+  "themes": [
+    {
+      "name": "cobblestone",
+      "dimension": "minecraft:overworld",
+      "biomes": ["minecraft:plains", "minecraft:sunflower_plains", "minecraft:meadow", "minecraft:forest", "minecraft:flower_forest", "minecraft:birch_forest", "minecraft:old_growth_birch_forest", "minecraft:dark_forest", "minecraft:dappled_forest", "minecraft:cherry_grove", "minecraft:taiga", "minecraft:old_growth_pine_taiga", "minecraft:old_growth_spruce_taiga", "#minecraft:is_hill", "minecraft:stony_peaks", "minecraft:stony_shore", "#minecraft:is_savanna", "minecraft:river"],
+      "rules": [
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 0.06,
+          "output": "minecraft:stone_bricks"
+        },
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 0.06,
+          "output": "minecraft:cracked_stone_bricks"
+        },
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 0.06,
+          "output": "minecraft:mossy_cobblestone"
+        }
+      ],
+      "shapes": {
+        "fallback": "minecraft:cobblestone",
+        "stairs": "minecraft:cobblestone_stairs",
+        "slab": "minecraft:cobblestone_slab",
+        "wall": "minecraft:cobblestone_wall"
+      },
+      "profile": {
+        "traps": [
+          {
+            "name": "dripstone",
+            "weight": 1
+          },
+          {
+            "name": "negative_potions",
+            "weight": 1
+          },
+          {
+            "name": "spawners",
+            "weight": 1
+          }
+        ],
+        "room_weights": {
+          "spawner_corridor": 2
+        },
+        "spawner_mobs": [
+          {
+            "entity": "minecraft:zombie",
+            "weight": 4
+          },
+          {
+            "entity": "minecraft:skeleton",
+            "weight": 3
+          },
+          {
+            "entity": "minecraft:spider",
+            "weight": 2
+          },
+          {
+            "entity": "minecraft:cave_spider",
+            "weight": 1
+          },
+          {
+            "entity": "minecraft:bogged",
+            "weight": 1
+          }
+        ],
+        "tier_mobs": [
+          {
+            "entity": "minecraft:vindicator",
+            "weight": 2,
+            "min_tier": 3
+          },
+          {
+            "entity": "minecraft:evoker",
+            "weight": 1,
+            "min_tier": 5
+          },
+          {
+            "entity": "minecraft:skeleton_horse",
+            "weight": 1,
+            "min_tier": 4,
+            "rider": "minecraft:skeleton"
+          }
+        ],
+        "loot_flavour": [
+          {
+            "item": "minecraft:cobblestone",
+            "weight": 5
+          },
+          {
+            "item": "minecraft:stone_bricks",
+            "weight": 3
+          },
+          {
+            "item": "minecraft:mossy_cobblestone",
+            "weight": 2
+          },
+          {
+            "item": "minecraft:iron_nugget",
+            "weight": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "deepslate",
+      "dimension": "minecraft:overworld",
+      "biomes": ["minecraft:plains", "minecraft:sunflower_plains", "minecraft:meadow", "minecraft:forest", "minecraft:flower_forest", "minecraft:birch_forest", "minecraft:old_growth_birch_forest", "minecraft:dark_forest", "minecraft:dappled_forest", "minecraft:cherry_grove", "minecraft:taiga", "minecraft:old_growth_pine_taiga", "minecraft:old_growth_spruce_taiga", "#minecraft:is_hill", "minecraft:stony_peaks", "minecraft:stony_shore", "#minecraft:is_savanna", "minecraft:river"],
+      "weathering": [
+        {
+          "input": "minecraft:mossy_cobblestone",
+          "probability": 1.0,
+          "output": "minecraft:cobbled_deepslate"
+        },
+        {
+          "input": "minecraft:cracked_stone_bricks",
+          "probability": 1.0,
+          "output": "minecraft:cracked_deepslate_bricks"
+        }
+      ],
+      "rules": [
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 0.06,
+          "output": "minecraft:polished_deepslate"
+        },
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 0.06,
+          "output": "minecraft:cracked_deepslate_bricks"
+        },
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 0.06,
+          "output": "minecraft:deepslate_bricks"
+        },
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 1.0,
+          "output": "minecraft:deepslate"
+        }
+      ],
+      "shapes": {
+        "fallback": "minecraft:deepslate",
+        "stairs": "minecraft:cobbled_deepslate_stairs",
+        "slab": "minecraft:cobbled_deepslate_slab",
+        "wall": "minecraft:cobbled_deepslate_wall"
+      },
+      "profile": {
+        "traps": [
+          {
+            "name": "dripstone",
+            "weight": 1
+          },
+          {
+            "name": "negative_potions",
+            "weight": 1
+          },
+          {
+            "name": "spawners",
+            "weight": 2
+          }
+        ],
+        "room_weights": {
+          "spawner_corridor": 3
+        },
+        "spawner_mobs": [
+          {
+            "entity": "minecraft:zombie",
+            "weight": 3
+          },
+          {
+            "entity": "minecraft:skeleton",
+            "weight": 3
+          },
+          {
+            "entity": "minecraft:cave_spider",
+            "weight": 2
+          },
+          {
+            "entity": "minecraft:silverfish",
+            "weight": 1
+          },
+          {
+            "entity": "minecraft:bogged",
+            "weight": 1
+          }
+        ],
+        "loot_flavour": [
+          {
+            "item": "minecraft:cobbled_deepslate",
+            "weight": 5
+          },
+          {
+            "item": "minecraft:deepslate_bricks",
+            "weight": 3
+          },
+          {
+            "item": "minecraft:coal",
+            "weight": 2
+          },
+          {
+            "item": "minecraft:raw_iron",
+            "weight": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "sculk",
+      "dimension": "minecraft:overworld",
+      "biomes": ["minecraft:dark_forest", "minecraft:pale_garden", "minecraft:old_growth_pine_taiga", "minecraft:old_growth_spruce_taiga"],
+      "weathering": [
+        {
+          "input": "minecraft:mossy_cobblestone",
+          "probability": 1.0,
+          "output": "minecraft:cobbled_deepslate"
+        },
+        {
+          "input": "minecraft:cracked_stone_bricks",
+          "probability": 1.0,
+          "output": "minecraft:cracked_deepslate_tiles"
+        },
+        {
+          "input": "minecraft:coarse_dirt",
+          "probability": 0.3,
+          "output": "minecraft:sculk"
+        }
+      ],
+      "rules": [
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 0.08,
+          "output": "minecraft:cobbled_deepslate"
+        },
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 0.05,
+          "output": "minecraft:deepslate_tiles"
+        },
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 0.01,
+          "output": "minecraft:sculk_catalyst"
+        },
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 0.01,
+          "output": "minecraft:sculk_sensor"
+        },
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 1.0,
+          "output": "minecraft:sculk"
+        }
+      ],
+      "shapes": {
+        "fallback": "minecraft:sculk",
+        "stairs": "minecraft:deepslate_tile_stairs",
+        "slab": "minecraft:deepslate_tile_slab",
+        "wall": "minecraft:deepslate_tile_wall"
+      },
+      "profile": {
+        "traps": [
+          {
+            "name": "dripstone",
+            "weight": 1
+          },
+          {
+            "name": "negative_potions",
+            "weight": 2
+          },
+          {
+            "name": "spawners",
+            "weight": 2
+          }
+        ],
+        "room_weights": {
+          "spawner_corridor": 3,
+          "enchanter": 3,
+          "puzzle_stealth": 2
+        },
+        "spawner_mobs": [
+          {
+            "entity": "minecraft:skeleton",
+            "weight": 3
+          },
+          {
+            "entity": "minecraft:zombie",
+            "weight": 2
+          },
+          {
+            "entity": "minecraft:spider",
+            "weight": 2
+          },
+          {
+            "entity": "minecraft:cave_spider",
+            "weight": 1
+          },
+          {
+            "entity": "minecraft:witch",
+            "weight": 1
+          }
+        ],
+        "tier_mobs": [
+          {
+            "entity": "minecraft:creaking",
+            "weight": 1,
+            "min_tier": 4
+          }
+        ],
+        "loot_flavour": [
+          {
+            "item": "minecraft:sculk",
+            "weight": 5
+          },
+          {
+            "item": "minecraft:bone",
+            "weight": 3
+          },
+          {
+            "item": "minecraft:echo_shard",
+            "weight": 1
+          },
+          {
+            "item": "minecraft:amethyst_shard",
+            "weight": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "desert_tomb",
+      "dimension": "minecraft:overworld",
+      "biomes": ["minecraft:desert"],
+      "weathering": [
+        {
+          "input": "minecraft:mossy_cobblestone",
+          "probability": 0.3,
+          "output": "minecraft:cut_sandstone"
+        },
+        {
+          "input": "minecraft:mossy_cobblestone",
+          "probability": 1.0,
+          "output": "minecraft:sandstone"
+        },
+        {
+          "input": "minecraft:cracked_stone_bricks",
+          "probability": 0.15,
+          "output": "minecraft:chiseled_sandstone"
+        },
+        {
+          "input": "minecraft:cracked_stone_bricks",
+          "probability": 1.0,
+          "output": "minecraft:smooth_sandstone"
+        },
+        {
+          "input": "minecraft:coarse_dirt",
+          "probability": 1.0,
+          "output": "minecraft:sand"
+        },
+        {
+          "input": "minecraft:rooted_dirt",
+          "probability": 1.0,
+          "output": "minecraft:sand"
+        },
+        {
+          "input": "minecraft:mud",
+          "probability": 1.0,
+          "output": "minecraft:sandstone"
+        },
+        {
+          "input": "minecraft:gravel",
+          "probability": 1.0,
+          "output": "minecraft:sand"
+        }
+      ],
+      "rules": [
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 0.03,
+          "output": "minecraft:chiseled_sandstone"
+        },
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 0.06,
+          "output": "minecraft:cut_sandstone"
+        },
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 0.06,
+          "output": "minecraft:smooth_sandstone"
+        },
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 1.0,
+          "output": "minecraft:sandstone"
+        }
+      ],
+      "shapes": {
+        "fallback": "minecraft:sandstone",
+        "stairs": "minecraft:sandstone_stairs",
+        "slab": "minecraft:sandstone_slab",
+        "wall": "minecraft:sandstone_wall"
+      },
+      "profile": {
+        "traps": [
+          {
+            "name": "negative_potions",
+            "weight": 2
+          },
+          {
+            "name": "spawners",
+            "weight": 2
+          }
+        ],
+        "room_weights": {
+          "spawner_corridor": 2
+        },
+        "spawner_mobs": [
+          {
+            "entity": "minecraft:husk",
+            "weight": 5
+          },
+          {
+            "entity": "minecraft:skeleton",
+            "weight": 2
+          },
+          {
+            "entity": "minecraft:spider",
+            "weight": 1
+          },
+          {
+            "entity": "minecraft:bogged",
+            "weight": 1
+          },
+          {
+            "entity": "minecraft:wither_skeleton",
+            "weight": 1
+          }
+        ],
+        "loot_flavour": [
+          {
+            "item": "minecraft:sand",
+            "weight": 5
+          },
+          {
+            "item": "minecraft:sandstone",
+            "weight": 4
+          },
+          {
+            "item": "minecraft:bone",
+            "weight": 3
+          },
+          {
+            "item": "minecraft:gold_nugget",
+            "weight": 2
+          },
+          {
+            "item": "minecraft:cactus",
+            "weight": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "lush",
+      "dimension": "minecraft:overworld",
+      "biomes": ["#minecraft:is_jungle", "minecraft:swamp", "minecraft:mangrove_swamp"],
+      "rules": [
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 0.1,
+          "output": "minecraft:moss_block"
+        },
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 0.06,
+          "output": "minecraft:mossy_stone_bricks"
+        },
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 0.05,
+          "output": "minecraft:cobblestone"
+        },
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 1.0,
+          "output": "minecraft:mossy_cobblestone"
+        }
+      ],
+      "shapes": {
+        "fallback": "minecraft:mossy_cobblestone",
+        "stairs": "minecraft:mossy_cobblestone_stairs",
+        "slab": "minecraft:mossy_cobblestone_slab",
+        "wall": "minecraft:mossy_cobblestone_wall"
+      },
+      "profile": {
+        "traps": [
+          {
+            "name": "dripstone",
+            "weight": 1
+          },
+          {
+            "name": "negative_potions",
+            "weight": 2
+          },
+          {
+            "name": "spawners",
+            "weight": 2
+          }
+        ],
+        "room_weights": {
+          "spawner_corridor": 2,
+          "enchanter": 3
+        },
+        "spawner_mobs": [
+          {
+            "entity": "minecraft:bogged",
+            "weight": 4
+          },
+          {
+            "entity": "minecraft:spider",
+            "weight": 2
+          },
+          {
+            "entity": "minecraft:cave_spider",
+            "weight": 2
+          },
+          {
+            "entity": "minecraft:zombie",
+            "weight": 1
+          },
+          {
+            "entity": "minecraft:slime",
+            "weight": 1
+          }
+        ],
+        "loot_flavour": [
+          {
+            "item": "minecraft:moss_block",
+            "weight": 5
+          },
+          {
+            "item": "minecraft:clay_ball",
+            "weight": 3
+          },
+          {
+            "item": "minecraft:glow_berries",
+            "weight": 3
+          },
+          {
+            "item": "minecraft:vine",
+            "weight": 2
+          },
+          {
+            "item": "minecraft:slime_ball",
+            "weight": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "dripstone",
+      "dimension": "minecraft:overworld",
+      "biomes": ["minecraft:plains", "minecraft:sunflower_plains", "minecraft:meadow", "minecraft:forest", "minecraft:flower_forest", "minecraft:birch_forest", "minecraft:old_growth_birch_forest", "minecraft:dappled_forest", "minecraft:cherry_grove", "minecraft:taiga", "#minecraft:is_hill", "minecraft:stony_peaks", "minecraft:stony_shore", "#minecraft:is_savanna", "minecraft:river"],
+      "weathering": [
+        {
+          "input": "minecraft:mossy_cobblestone",
+          "probability": 1.0,
+          "output": "minecraft:tuff"
+        },
+        {
+          "input": "minecraft:cracked_stone_bricks",
+          "probability": 1.0,
+          "output": "minecraft:tuff_bricks"
+        }
+      ],
+      "rules": [
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 0.1,
+          "output": "minecraft:dripstone_block"
+        },
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 0.06,
+          "output": "minecraft:tuff"
+        },
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 1.0,
+          "output": "minecraft:stone"
+        }
+      ],
+      "shapes": {
+        "fallback": "minecraft:tuff_bricks",
+        "stairs": "minecraft:tuff_brick_stairs",
+        "slab": "minecraft:tuff_brick_slab",
+        "wall": "minecraft:tuff_brick_wall"
+      },
+      "profile": {
+        "traps": [
+          {
+            "name": "dripstone",
+            "weight": 3
+          },
+          {
+            "name": "negative_potions",
+            "weight": 1
+          },
+          {
+            "name": "spawners",
+            "weight": 1
+          }
+        ],
+        "room_weights": {
+          "spawner_corridor": 2
+        },
+        "spawner_mobs": [
+          {
+            "entity": "minecraft:skeleton",
+            "weight": 3
+          },
+          {
+            "entity": "minecraft:zombie",
+            "weight": 2
+          },
+          {
+            "entity": "minecraft:cave_spider",
+            "weight": 2
+          },
+          {
+            "entity": "minecraft:spider",
+            "weight": 1
+          },
+          {
+            "entity": "minecraft:silverfish",
+            "weight": 1
+          }
+        ],
+        "tier_mobs": [
+          {
+            "entity": "minecraft:breeze",
+            "weight": 1,
+            "min_tier": 4
+          }
+        ],
+        "loot_flavour": [
+          {
+            "item": "minecraft:pointed_dripstone",
+            "weight": 5
+          },
+          {
+            "item": "minecraft:dripstone_block",
+            "weight": 3
+          },
+          {
+            "item": "minecraft:tuff",
+            "weight": 3
+          },
+          {
+            "item": "minecraft:calcite",
+            "weight": 2
+          },
+          {
+            "item": "minecraft:clay_ball",
+            "weight": 2
+          }
+        ]
+      }
+    },
+    {
+      "name": "frozen",
+      "dimension": "minecraft:overworld",
+      "biomes": ["minecraft:snowy_plains", "minecraft:ice_spikes", "minecraft:snowy_taiga", "minecraft:snowy_slopes", "minecraft:grove", "minecraft:frozen_peaks", "minecraft:jagged_peaks", "minecraft:snowy_beach", "minecraft:frozen_river", "minecraft:frozen_ocean", "minecraft:deep_frozen_ocean"],
+      "weathering": [
+        {
+          "input": "minecraft:mossy_cobblestone",
+          "probability": 0.25,
+          "output": "minecraft:packed_ice"
+        },
+        {
+          "input": "minecraft:mossy_cobblestone",
+          "probability": 1.0,
+          "output": "minecraft:diorite"
+        },
+        {
+          "input": "minecraft:cracked_stone_bricks",
+          "probability": 1.0,
+          "output": "minecraft:polished_diorite"
+        },
+        {
+          "input": "minecraft:coarse_dirt",
+          "probability": 0.6,
+          "output": "minecraft:snow_block"
+        },
+        {
+          "input": "minecraft:coarse_dirt",
+          "probability": 1.0,
+          "output": "minecraft:gravel"
+        },
+        {
+          "input": "minecraft:rooted_dirt",
+          "probability": 1.0,
+          "output": "minecraft:snow_block"
+        },
+        {
+          "input": "minecraft:mud",
+          "probability": 1.0,
+          "output": "minecraft:snow_block"
+        }
+      ],
+      "rules": [
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 0.1,
+          "output": "minecraft:packed_ice"
+        },
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 0.03,
+          "output": "minecraft:blue_ice"
+        },
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 0.04,
+          "output": "minecraft:snow_block"
+        },
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 1.0,
+          "output": "minecraft:diorite"
+        }
+      ],
+      "shapes": {
+        "fallback": "minecraft:diorite",
+        "stairs": "minecraft:diorite_stairs",
+        "slab": "minecraft:diorite_slab",
+        "wall": "minecraft:diorite_wall"
+      },
+      "profile": {
+        "traps": [
+          {
+            "name": "dripstone",
+            "weight": 1
+          },
+          {
+            "name": "negative_potions",
+            "weight": 2
+          },
+          {
+            "name": "spawners",
+            "weight": 2
+          }
+        ],
+        "room_weights": {
+          "spawner_corridor": 2
+        },
+        "spawner_mobs": [
+          {
+            "entity": "minecraft:stray",
+            "weight": 5
+          },
+          {
+            "entity": "minecraft:skeleton",
+            "weight": 2
+          },
+          {
+            "entity": "minecraft:zombie",
+            "weight": 1
+          },
+          {
+            "entity": "minecraft:bogged",
+            "weight": 1
+          },
+          {
+            "entity": "minecraft:cave_spider",
+            "weight": 1
+          }
+        ],
+        "tier_mobs": [
+          {
+            "entity": "minecraft:spider",
+            "weight": 1,
+            "min_tier": 4,
+            "rider": "minecraft:stray"
+          }
+        ],
+        "loot_flavour": [
+          {
+            "item": "minecraft:snowball",
+            "weight": 5
+          },
+          {
+            "item": "minecraft:packed_ice",
+            "weight": 3
+          },
+          {
+            "item": "minecraft:ice",
+            "weight": 2
+          },
+          {
+            "item": "minecraft:blue_ice",
+            "weight": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "ocean_ruin",
+      "dimension": "minecraft:overworld",
+      "biomes": ["minecraft:ocean", "minecraft:deep_ocean", "minecraft:cold_ocean", "minecraft:deep_cold_ocean", "minecraft:lukewarm_ocean", "minecraft:deep_lukewarm_ocean", "minecraft:warm_ocean", "minecraft:beach"],
+      "start_heightmap": "OCEAN_FLOOR_WG",
+      "weathering": [
+        {
+          "input": "minecraft:mossy_cobblestone",
+          "probability": 0.4,
+          "output": "minecraft:prismarine"
+        },
+        {
+          "input": "minecraft:cracked_stone_bricks",
+          "probability": 1.0,
+          "output": "minecraft:prismarine_bricks"
+        },
+        {
+          "input": "minecraft:coarse_dirt",
+          "probability": 1.0,
+          "output": "minecraft:sand"
+        },
+        {
+          "input": "minecraft:rooted_dirt",
+          "probability": 0.5,
+          "output": "minecraft:sand"
+        },
+        {
+          "input": "minecraft:rooted_dirt",
+          "probability": 1.0,
+          "output": "minecraft:gravel"
+        },
+        {
+          "input": "minecraft:mud",
+          "probability": 1.0,
+          "output": "minecraft:clay"
+        }
+      ],
+      "rules": [
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 0.1,
+          "output": "minecraft:prismarine_bricks"
+        },
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 0.05,
+          "output": "minecraft:dark_prismarine"
+        },
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 0.01,
+          "output": "minecraft:sea_lantern"
+        },
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 0.04,
+          "output": "minecraft:mossy_cobblestone"
+        },
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 1.0,
+          "output": "minecraft:prismarine"
+        }
+      ],
+      "shapes": {
+        "fallback": "minecraft:prismarine",
+        "stairs": "minecraft:prismarine_stairs",
+        "slab": "minecraft:prismarine_slab",
+        "wall": "minecraft:prismarine_wall"
+      },
+      "profile": {
+        "traps": [
+          {
+            "name": "negative_potions",
+            "weight": 2
+          },
+          {
+            "name": "spawners",
+            "weight": 2
+          }
+        ],
+        "room_weights": {
+          "spawner_corridor": 2
+        },
+        "spawner_mobs": [
+          {
+            "entity": "minecraft:drowned",
+            "weight": 5
+          },
+          {
+            "entity": "minecraft:skeleton",
+            "weight": 2
+          },
+          {
+            "entity": "minecraft:husk",
+            "weight": 1
+          },
+          {
+            "entity": "minecraft:bogged",
+            "weight": 1
+          },
+          {
+            "entity": "minecraft:witch",
+            "weight": 1
+          }
+        ],
+        "tier_mobs": [
+          {
+            "entity": "minecraft:drowned",
+            "weight": 2,
+            "min_tier": 3,
+            "equipment": "procedural_dungeon:equipment/trident_drowned"
+          }
+        ],
+        "loot_flavour": [
+          {
+            "item": "minecraft:prismarine_shard",
+            "weight": 5
+          },
+          {
+            "item": "minecraft:prismarine_crystals",
+            "weight": 3
+          },
+          {
+            "item": "minecraft:kelp",
+            "weight": 3
+          },
+          {
+            "item": "minecraft:nautilus_shell",
+            "weight": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "amethyst_geode",
+      "dimension": "minecraft:overworld",
+      "biomes": ["minecraft:plains", "minecraft:sunflower_plains", "minecraft:meadow", "minecraft:forest", "minecraft:flower_forest", "minecraft:birch_forest", "minecraft:old_growth_birch_forest", "minecraft:dappled_forest", "minecraft:cherry_grove", "minecraft:taiga", "#minecraft:is_hill", "minecraft:stony_peaks", "minecraft:stony_shore", "#minecraft:is_savanna", "minecraft:river"],
+      "weathering": [
+        {
+          "input": "minecraft:mossy_cobblestone",
+          "probability": 0.3,
+          "output": "minecraft:smooth_basalt"
+        },
+        {
+          "input": "minecraft:mossy_cobblestone",
+          "probability": 1.0,
+          "output": "minecraft:calcite"
+        },
+        {
+          "input": "minecraft:cracked_stone_bricks",
+          "probability": 1.0,
+          "output": "minecraft:tuff_bricks"
+        }
+      ],
+      "rules": [
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 0.05,
+          "output": "minecraft:amethyst_block"
+        },
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 0.01,
+          "output": "minecraft:budding_amethyst"
+        },
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 0.06,
+          "output": "minecraft:smooth_basalt"
+        },
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 1.0,
+          "output": "minecraft:calcite"
+        }
+      ],
+      "shapes": {
+        "fallback": "minecraft:calcite",
+        "stairs": "minecraft:tuff_brick_stairs",
+        "slab": "minecraft:tuff_brick_slab",
+        "wall": "minecraft:tuff_brick_wall"
+      },
+      "profile": {
+        "traps": [
+          {
+            "name": "dripstone",
+            "weight": 1
+          },
+          {
+            "name": "negative_potions",
+            "weight": 1
+          },
+          {
+            "name": "spawners",
+            "weight": 1
+          }
+        ],
+        "room_weights": {
+          "enchanter": 3
+        },
+        "spawner_mobs": [
+          {
+            "entity": "minecraft:skeleton",
+            "weight": 3
+          },
+          {
+            "entity": "minecraft:zombie",
+            "weight": 2
+          },
+          {
+            "entity": "minecraft:spider",
+            "weight": 1
+          },
+          {
+            "entity": "minecraft:silverfish",
+            "weight": 1
+          },
+          {
+            "entity": "minecraft:cave_spider",
+            "weight": 1
+          }
+        ],
+        "loot_flavour": [
+          {
+            "item": "minecraft:amethyst_shard",
+            "weight": 5
+          },
+          {
+            "item": "minecraft:calcite",
+            "weight": 4
+          },
+          {
+            "item": "minecraft:smooth_basalt",
+            "weight": 3
+          },
+          {
+            "item": "minecraft:tinted_glass",
+            "weight": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "copper",
+      "dimension": "minecraft:overworld",
+      "biomes": ["minecraft:plains", "minecraft:sunflower_plains", "minecraft:meadow", "minecraft:forest", "minecraft:flower_forest", "minecraft:birch_forest", "minecraft:old_growth_birch_forest", "minecraft:dappled_forest", "minecraft:cherry_grove", "minecraft:taiga", "#minecraft:is_hill", "minecraft:stony_peaks", "minecraft:stony_shore", "#minecraft:is_savanna", "minecraft:river"],
+      "weathering": [
+        {
+          "input": "minecraft:mossy_cobblestone",
+          "probability": 0.2,
+          "output": "minecraft:oxidized_copper"
+        },
+        {
+          "input": "minecraft:mossy_cobblestone",
+          "probability": 1.0,
+          "output": "minecraft:tuff"
+        },
+        {
+          "input": "minecraft:cracked_stone_bricks",
+          "probability": 1.0,
+          "output": "minecraft:tuff_bricks"
+        }
+      ],
+      "rules": [
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 0.05,
+          "output": "minecraft:exposed_copper"
+        },
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 0.04,
+          "output": "minecraft:oxidized_copper"
+        },
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 0.03,
+          "output": "minecraft:copper_grate"
+        },
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 0.03,
+          "output": "minecraft:chiseled_copper"
+        },
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 1.0,
+          "output": "minecraft:tuff_bricks"
+        }
+      ],
+      "shapes": {
+        "fallback": "minecraft:tuff_bricks",
+        "stairs": "minecraft:tuff_brick_stairs",
+        "slab": "minecraft:tuff_brick_slab",
+        "wall": "minecraft:tuff_brick_wall"
+      },
+      "profile": {
+        "traps": [
+          {
+            "name": "dripstone",
+            "weight": 1
+          },
+          {
+            "name": "negative_potions",
+            "weight": 1
+          },
+          {
+            "name": "spawners",
+            "weight": 1
+          }
+        ],
+        "room_weights": {
+          "toolsmith": 3
+        },
+        "spawner_mobs": [
+          {
+            "entity": "minecraft:zombie",
+            "weight": 3
+          },
+          {
+            "entity": "minecraft:skeleton",
+            "weight": 3
+          },
+          {
+            "entity": "minecraft:cave_spider",
+            "weight": 1
+          },
+          {
+            "entity": "minecraft:spider",
+            "weight": 1
+          },
+          {
+            "entity": "minecraft:silverfish",
+            "weight": 1
+          }
+        ],
+        "tier_mobs": [
+          {
+            "entity": "minecraft:breeze",
+            "weight": 2,
+            "min_tier": 3
+          }
+        ],
+        "loot_flavour": [
+          {
+            "item": "minecraft:copper_ingot",
+            "weight": 5
+          },
+          {
+            "item": "minecraft:raw_copper",
+            "weight": 4
+          },
+          {
+            "item": "minecraft:oxidized_copper",
+            "weight": 2
+          },
+          {
+            "item": "minecraft:lightning_rod",
+            "weight": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "stronghold",
+      "dimension": "minecraft:overworld",
+      "biomes": ["minecraft:plains", "minecraft:sunflower_plains", "minecraft:meadow", "minecraft:forest", "minecraft:flower_forest", "minecraft:birch_forest", "minecraft:old_growth_birch_forest", "minecraft:dark_forest", "minecraft:dappled_forest", "minecraft:cherry_grove", "minecraft:taiga", "minecraft:old_growth_pine_taiga", "minecraft:old_growth_spruce_taiga", "#minecraft:is_hill", "minecraft:stony_peaks", "minecraft:stony_shore", "#minecraft:is_savanna", "minecraft:river"],
+      "rules": [
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 0.02,
+          "output": "minecraft:infested_stone_bricks"
+        },
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 0.08,
+          "output": "minecraft:mossy_stone_bricks"
+        },
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 0.08,
+          "output": "minecraft:cracked_stone_bricks"
+        },
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 0.02,
+          "output": "minecraft:chiseled_stone_bricks"
+        },
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 1.0,
+          "output": "minecraft:stone_bricks"
+        }
+      ],
+      "shapes": {
+        "fallback": "minecraft:stone_bricks",
+        "stairs": "minecraft:stone_brick_stairs",
+        "slab": "minecraft:stone_brick_slab",
+        "wall": "minecraft:stone_brick_wall"
+      },
+      "profile": {
+        "traps": [
+          {
+            "name": "dripstone",
+            "weight": 1
+          },
+          {
+            "name": "negative_potions",
+            "weight": 1
+          },
+          {
+            "name": "spawners",
+            "weight": 3
+          }
+        ],
+        "room_weights": {
+          "spawner_corridor": 4,
+          "enchanter": 3
+        },
+        "spawner_mobs": [
+          {
+            "entity": "minecraft:silverfish",
+            "weight": 5
+          },
+          {
+            "entity": "minecraft:skeleton",
+            "weight": 3
+          },
+          {
+            "entity": "minecraft:zombie",
+            "weight": 1
+          },
+          {
+            "entity": "minecraft:cave_spider",
+            "weight": 1
+          },
+          {
+            "entity": "minecraft:witch",
+            "weight": 1
+          }
+        ],
+        "tier_mobs": [
+          {
+            "entity": "minecraft:vindicator",
+            "weight": 2,
+            "min_tier": 2
+          },
+          {
+            "entity": "minecraft:evoker",
+            "weight": 1,
+            "min_tier": 4
+          }
+        ],
+        "loot_flavour": [
+          {
+            "item": "minecraft:stone_bricks",
+            "weight": 5
+          },
+          {
+            "item": "minecraft:cracked_stone_bricks",
+            "weight": 3
+          },
+          {
+            "item": "minecraft:paper",
+            "weight": 2
+          },
+          {
+            "item": "minecraft:ender_pearl",
+            "weight": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "nether_wastes",
+      "dimension": "minecraft:the_nether",
+      "biomes": ["minecraft:nether_wastes"],
+      "rules": [
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 0.02,
+          "output": "minecraft:nether_gold_ore"
+        },
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 0.02,
+          "output": "minecraft:nether_quartz_ore"
+        },
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 1.0,
+          "output": "minecraft:netherrack"
+        }
+      ],
+      "shapes": {
+        "fallback": "minecraft:netherrack",
+        "stairs": "minecraft:red_nether_brick_stairs",
+        "slab": "minecraft:red_nether_brick_slab",
+        "wall": "minecraft:red_nether_brick_wall"
+      },
+      "profile": {
+        "traps": [
+          {
+            "name": "negative_potions",
+            "weight": 1
+          },
+          {
+            "name": "spawners",
+            "weight": 2
+          }
+        ],
+        "room_weights": {
+          "spawner_corridor": 3
+        },
+        "spawner_mobs": [
+          {
+            "entity": "minecraft:zombified_piglin",
+            "weight": 3
+          },
+          {
+            "entity": "minecraft:magma_cube",
+            "weight": 2
+          },
+          {
+            "entity": "minecraft:skeleton",
+            "weight": 1
+          },
+          {
+            "entity": "minecraft:wither_skeleton",
+            "weight": 1
+          },
+          {
+            "entity": "minecraft:blaze",
+            "weight": 1
+          }
+        ],
+        "loot_flavour": [
+          {
+            "item": "minecraft:quartz",
+            "weight": 5
+          },
+          {
+            "item": "minecraft:gold_nugget",
+            "weight": 4
+          },
+          {
+            "item": "minecraft:nether_wart",
+            "weight": 2
+          },
+          {
+            "item": "minecraft:magma_cream",
+            "weight": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "crimson_forest",
+      "dimension": "minecraft:the_nether",
+      "biomes": ["minecraft:crimson_forest"],
+      "rules": [
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 0.05,
+          "output": "minecraft:crimson_planks"
+        },
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 0.05,
+          "output": "minecraft:crimson_hyphae"
+        },
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 0.01,
+          "output": "minecraft:shroomlight"
+        },
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 1.0,
+          "output": "minecraft:nether_wart_block"
+        }
+      ],
+      "shapes": {
+        "fallback": "minecraft:nether_wart_block",
+        "stairs": "minecraft:crimson_stairs",
+        "slab": "minecraft:crimson_slab",
+        "wall": "minecraft:crimson_fence"
+      },
+      "profile": {
+        "traps": [
+          {
+            "name": "negative_potions",
+            "weight": 1
+          },
+          {
+            "name": "spawners",
+            "weight": 2
+          }
+        ],
+        "room_weights": {
+          "spawner_corridor": 3
+        },
+        "spawner_mobs": [
+          {
+            "entity": "minecraft:piglin",
+            "weight": 3
+          },
+          {
+            "entity": "minecraft:zombified_piglin",
+            "weight": 2
+          },
+          {
+            "entity": "minecraft:magma_cube",
+            "weight": 1
+          },
+          {
+            "entity": "minecraft:piglin_brute",
+            "weight": 1
+          },
+          {
+            "entity": "minecraft:blaze",
+            "weight": 1
+          }
+        ],
+        "tier_mobs": [
+          {
+            "entity": "minecraft:hoglin",
+            "weight": 2,
+            "min_tier": 2
+          },
+          {
+            "entity": "minecraft:zoglin",
+            "weight": 1,
+            "min_tier": 5
+          }
+        ],
+        "loot_flavour": [
+          {
+            "item": "minecraft:crimson_fungus",
+            "weight": 4
+          },
+          {
+            "item": "minecraft:crimson_roots",
+            "weight": 3
+          },
+          {
+            "item": "minecraft:nether_wart",
+            "weight": 3
+          },
+          {
+            "item": "minecraft:leather",
+            "weight": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "warped_forest",
+      "dimension": "minecraft:the_nether",
+      "biomes": ["minecraft:warped_forest"],
+      "rules": [
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 0.05,
+          "output": "minecraft:warped_planks"
+        },
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 0.05,
+          "output": "minecraft:warped_hyphae"
+        },
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 0.01,
+          "output": "minecraft:shroomlight"
+        },
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 1.0,
+          "output": "minecraft:warped_wart_block"
+        }
+      ],
+      "shapes": {
+        "fallback": "minecraft:warped_wart_block",
+        "stairs": "minecraft:warped_stairs",
+        "slab": "minecraft:warped_slab",
+        "wall": "minecraft:warped_fence"
+      },
+      "profile": {
+        "traps": [
+          {
+            "name": "negative_potions",
+            "weight": 2
+          },
+          {
+            "name": "spawners",
+            "weight": 2
+          }
+        ],
+        "room_weights": {
+          "spawner_corridor": 2,
+          "enchanter": 3
+        },
+        "spawner_mobs": [
+          {
+            "entity": "minecraft:enderman",
+            "weight": 3
+          },
+          {
+            "entity": "minecraft:zombified_piglin",
+            "weight": 2
+          },
+          {
+            "entity": "minecraft:magma_cube",
+            "weight": 1
+          },
+          {
+            "entity": "minecraft:endermite",
+            "weight": 1
+          },
+          {
+            "entity": "minecraft:skeleton",
+            "weight": 1
+          }
+        ],
+        "loot_flavour": [
+          {
+            "item": "minecraft:warped_fungus",
+            "weight": 4
+          },
+          {
+            "item": "minecraft:warped_roots",
+            "weight": 3
+          },
+          {
+            "item": "minecraft:twisting_vines",
+            "weight": 2
+          },
+          {
+            "item": "minecraft:ender_pearl",
+            "weight": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "basalt_deltas",
+      "dimension": "minecraft:the_nether",
+      "biomes": ["minecraft:basalt_deltas"],
+      "rules": [
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 0.06,
+          "output": "minecraft:polished_basalt"
+        },
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 0.06,
+          "output": "minecraft:smooth_basalt"
+        },
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 1.0,
+          "output": "minecraft:basalt"
+        }
+      ],
+      "shapes": {
+        "fallback": "minecraft:basalt",
+        "stairs": "minecraft:polished_blackstone_stairs",
+        "slab": "minecraft:polished_blackstone_slab",
+        "wall": "minecraft:polished_blackstone_wall"
+      },
+      "profile": {
+        "traps": [
+          {
+            "name": "negative_potions",
+            "weight": 1
+          },
+          {
+            "name": "spawners",
+            "weight": 2
+          }
+        ],
+        "room_weights": {
+          "spawner_corridor": 3
+        },
+        "spawner_mobs": [
+          {
+            "entity": "minecraft:magma_cube",
+            "weight": 4
+          },
+          {
+            "entity": "minecraft:skeleton",
+            "weight": 2
+          },
+          {
+            "entity": "minecraft:zombified_piglin",
+            "weight": 1
+          },
+          {
+            "entity": "minecraft:blaze",
+            "weight": 1
+          },
+          {
+            "entity": "minecraft:piglin",
+            "weight": 1
+          }
+        ],
+        "loot_flavour": [
+          {
+            "item": "minecraft:basalt",
+            "weight": 5
+          },
+          {
+            "item": "minecraft:blackstone",
+            "weight": 3
+          },
+          {
+            "item": "minecraft:magma_cream",
+            "weight": 2
+          },
+          {
+            "item": "minecraft:quartz",
+            "weight": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "soul_sand_valley",
+      "dimension": "minecraft:the_nether",
+      "biomes": ["minecraft:soul_sand_valley"],
+      "rules": [
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 0.1,
+          "output": "minecraft:soul_sand"
+        },
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 1.0,
+          "output": "minecraft:soul_soil"
+        }
+      ],
+      "shapes": {
+        "fallback": "minecraft:soul_soil",
+        "stairs": "minecraft:polished_blackstone_brick_stairs",
+        "slab": "minecraft:polished_blackstone_brick_slab",
+        "wall": "minecraft:polished_blackstone_brick_wall"
+      },
+      "profile": {
+        "traps": [
+          {
+            "name": "negative_potions",
+            "weight": 2
+          },
+          {
+            "name": "spawners",
+            "weight": 2
+          }
+        ],
+        "room_weights": {
+          "spawner_corridor": 3
+        },
+        "spawner_mobs": [
+          {
+            "entity": "minecraft:skeleton",
+            "weight": 4
+          },
+          {
+            "entity": "minecraft:wither_skeleton",
+            "weight": 2
+          },
+          {
+            "entity": "minecraft:zombified_piglin",
+            "weight": 1
+          },
+          {
+            "entity": "minecraft:blaze",
+            "weight": 1
+          },
+          {
+            "entity": "minecraft:magma_cube",
+            "weight": 1
+          }
+        ],
+        "tier_mobs": [
+          {
+            "entity": "minecraft:skeleton_horse",
+            "weight": 1,
+            "min_tier": 4,
+            "rider": "minecraft:skeleton"
+          }
+        ],
+        "loot_flavour": [
+          {
+            "item": "minecraft:soul_sand",
+            "weight": 4
+          },
+          {
+            "item": "minecraft:soul_soil",
+            "weight": 4
+          },
+          {
+            "item": "minecraft:bone",
+            "weight": 3
+          },
+          {
+            "item": "minecraft:coal",
+            "weight": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "nether_fortress",
+      "dimension": "minecraft:the_nether",
+      "biomes": ["#minecraft:is_nether"],
+      "rules": [
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 0.03,
+          "output": "minecraft:red_nether_bricks"
+        },
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 0.03,
+          "output": "minecraft:chiseled_nether_bricks"
+        },
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 0.08,
+          "output": "minecraft:cracked_nether_bricks"
+        },
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 1.0,
+          "output": "minecraft:nether_bricks"
+        }
+      ],
+      "shapes": {
+        "fallback": "minecraft:nether_bricks",
+        "stairs": "minecraft:nether_brick_stairs",
+        "slab": "minecraft:nether_brick_slab",
+        "wall": "minecraft:nether_brick_fence"
+      },
+      "profile": {
+        "traps": [
+          {
+            "name": "negative_potions",
+            "weight": 1
+          },
+          {
+            "name": "spawners",
+            "weight": 3
+          }
+        ],
+        "room_weights": {
+          "spawner_corridor": 4
+        },
+        "spawner_mobs": [
+          {
+            "entity": "minecraft:wither_skeleton",
+            "weight": 4
+          },
+          {
+            "entity": "minecraft:blaze",
+            "weight": 2
+          },
+          {
+            "entity": "minecraft:magma_cube",
+            "weight": 1
+          },
+          {
+            "entity": "minecraft:piglin_brute",
+            "weight": 1
+          },
+          {
+            "entity": "minecraft:skeleton",
+            "weight": 1
+          }
+        ],
+        "loot_flavour": [
+          {
+            "item": "minecraft:nether_wart",
+            "weight": 5
+          },
+          {
+            "item": "minecraft:blaze_powder",
+            "weight": 3
+          },
+          {
+            "item": "minecraft:coal",
+            "weight": 2
+          },
+          {
+            "item": "minecraft:gold_nugget",
+            "weight": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "bastion",
+      "dimension": "minecraft:the_nether",
+      "biomes": ["#minecraft:has_structure/bastion_remnant"],
+      "rules": [
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 0.005,
+          "output": "minecraft:gilded_blackstone"
+        },
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 0.06,
+          "output": "minecraft:polished_blackstone_bricks"
+        },
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 0.06,
+          "output": "minecraft:cracked_polished_blackstone_bricks"
+        },
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 1.0,
+          "output": "minecraft:blackstone"
+        }
+      ],
+      "shapes": {
+        "fallback": "minecraft:blackstone",
+        "stairs": "minecraft:blackstone_stairs",
+        "slab": "minecraft:blackstone_slab",
+        "wall": "minecraft:blackstone_wall"
+      },
+      "profile": {
+        "traps": [
+          {
+            "name": "negative_potions",
+            "weight": 1
+          },
+          {
+            "name": "spawners",
+            "weight": 3
+          }
+        ],
+        "room_weights": {
+          "spawner_corridor": 4,
+          "weaponsmith": 3
+        },
+        "spawner_mobs": [
+          {
+            "entity": "minecraft:piglin",
+            "weight": 3
+          },
+          {
+            "entity": "minecraft:piglin_brute",
+            "weight": 2
+          },
+          {
+            "entity": "minecraft:magma_cube",
+            "weight": 1
+          },
+          {
+            "entity": "minecraft:zombified_piglin",
+            "weight": 1
+          },
+          {
+            "entity": "minecraft:blaze",
+            "weight": 1
+          }
+        ],
+        "tier_mobs": [
+          {
+            "entity": "minecraft:hoglin",
+            "weight": 2,
+            "min_tier": 3
+          },
+          {
+            "entity": "minecraft:zoglin",
+            "weight": 1,
+            "min_tier": 5
+          }
+        ],
+        "loot_flavour": [
+          {
+            "item": "minecraft:gold_nugget",
+            "weight": 5
+          },
+          {
+            "item": "minecraft:blackstone",
+            "weight": 4
+          },
+          {
+            "item": "minecraft:gilded_blackstone",
+            "weight": 1
+          },
+          {
+            "item": "minecraft:iron_nugget",
+            "weight": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "end_stone",
+      "dimension": "minecraft:the_end",
+      "biomes": ["#minecraft:has_structure/end_city"],
+      "weathering": [
+        {
+          "input": "minecraft:mossy_cobblestone",
+          "probability": 1.0,
+          "output": "minecraft:end_stone"
+        },
+        {
+          "input": "minecraft:cracked_stone_bricks",
+          "probability": 1.0,
+          "output": "minecraft:end_stone_bricks"
+        },
+        {
+          "input": "minecraft:coarse_dirt",
+          "probability": 1.0,
+          "output": "minecraft:end_stone"
+        },
+        {
+          "input": "minecraft:rooted_dirt",
+          "probability": 1.0,
+          "output": "minecraft:end_stone"
+        },
+        {
+          "input": "minecraft:mud",
+          "probability": 1.0,
+          "output": "minecraft:end_stone"
+        },
+        {
+          "input": "minecraft:gravel",
+          "probability": 1.0,
+          "output": "minecraft:end_stone"
+        }
+      ],
+      "rules": [
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 0.1,
+          "output": "minecraft:end_stone_bricks"
+        },
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 1.0,
+          "output": "minecraft:end_stone"
+        }
+      ],
+      "shapes": {
+        "fallback": "minecraft:end_stone",
+        "stairs": "minecraft:end_stone_brick_stairs",
+        "slab": "minecraft:end_stone_brick_slab",
+        "wall": "minecraft:end_stone_brick_wall"
+      },
+      "profile": {
+        "traps": [
+          {
+            "name": "negative_potions",
+            "weight": 2
+          },
+          {
+            "name": "spawners",
+            "weight": 2
+          }
+        ],
+        "room_weights": {
+          "spawner_corridor": 2,
+          "enchanter": 3
+        },
+        "spawner_mobs": [
+          {
+            "entity": "minecraft:endermite",
+            "weight": 3
+          },
+          {
+            "entity": "minecraft:silverfish",
+            "weight": 2
+          },
+          {
+            "entity": "minecraft:enderman",
+            "weight": 1
+          },
+          {
+            "entity": "minecraft:cave_spider",
+            "weight": 1
+          },
+          {
+            "entity": "minecraft:spider",
+            "weight": 1
+          }
+        ],
+        "tier_mobs": [
+          {
+            "entity": "minecraft:breeze",
+            "weight": 1,
+            "min_tier": 3
+          }
+        ],
+        "loot_flavour": [
+          {
+            "item": "minecraft:end_stone",
+            "weight": 5
+          },
+          {
+            "item": "minecraft:chorus_fruit",
+            "weight": 3
+          },
+          {
+            "item": "minecraft:ender_pearl",
+            "weight": 2
+          }
+        ]
+      }
+    },
+    {
+      "name": "end_city",
+      "dimension": "minecraft:the_end",
+      "biomes": ["minecraft:end_highlands"],
+      "weathering": [
+        {
+          "input": "minecraft:mossy_cobblestone",
+          "probability": 0.5,
+          "output": "minecraft:purpur_block"
+        },
+        {
+          "input": "minecraft:mossy_cobblestone",
+          "probability": 1.0,
+          "output": "minecraft:end_stone_bricks"
+        },
+        {
+          "input": "minecraft:cracked_stone_bricks",
+          "probability": 1.0,
+          "output": "minecraft:end_stone_bricks"
+        },
+        {
+          "input": "minecraft:coarse_dirt",
+          "probability": 1.0,
+          "output": "minecraft:end_stone"
+        },
+        {
+          "input": "minecraft:rooted_dirt",
+          "probability": 1.0,
+          "output": "minecraft:end_stone"
+        },
+        {
+          "input": "minecraft:mud",
+          "probability": 1.0,
+          "output": "minecraft:end_stone"
+        },
+        {
+          "input": "minecraft:gravel",
+          "probability": 1.0,
+          "output": "minecraft:end_stone"
+        }
+      ],
+      "rules": [
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 0.01,
+          "output": "minecraft:purple_stained_glass"
+        },
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 0.1,
+          "output": "minecraft:purpur_pillar"
+        },
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 1.0,
+          "output": "minecraft:purpur_block"
+        }
+      ],
+      "shapes": {
+        "fallback": "minecraft:purpur_block",
+        "stairs": "minecraft:purpur_stairs",
+        "slab": "minecraft:purpur_slab",
+        "wall": "minecraft:purple_stained_glass_pane"
+      },
+      "profile": {
+        "traps": [
+          {
+            "name": "negative_potions",
+            "weight": 2
+          },
+          {
+            "name": "spawners",
+            "weight": 2
+          }
+        ],
+        "room_weights": {
+          "spawner_corridor": 2,
+          "enchanter": 3,
+          "phantom_roost": 2
+        },
+        "spawner_mobs": [
+          {
+            "entity": "minecraft:shulker",
+            "weight": 3
+          },
+          {
+            "entity": "minecraft:endermite",
+            "weight": 2
+          },
+          {
+            "entity": "minecraft:enderman",
+            "weight": 2
+          },
+          {
+            "entity": "minecraft:silverfish",
+            "weight": 1
+          }
+        ],
+        "tier_mobs": [
+          {
+            "entity": "minecraft:phantom",
+            "weight": 1,
+            "min_tier": 4
+          }
+        ],
+        "loot_flavour": [
+          {
+            "item": "minecraft:chorus_fruit",
+            "weight": 4
+          },
+          {
+            "item": "minecraft:popped_chorus_fruit",
+            "weight": 3
+          },
+          {
+            "item": "minecraft:purpur_block",
+            "weight": 2
+          },
+          {
+            "item": "minecraft:shulker_shell",
+            "weight": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "drowned_depths",
+      "dimension": "minecraft:overworld",
+      "flooded": true,
+      "biomes": [
+        "minecraft:deep_ocean",
+        "minecraft:deep_lukewarm_ocean"
+      ],
+      "start_heightmap": "OCEAN_FLOOR_WG",
+      "weathering": [
+        {
+          "input": "minecraft:mossy_cobblestone",
+          "probability": 0.4,
+          "output": "minecraft:dark_prismarine"
+        },
+        {
+          "input": "minecraft:cracked_stone_bricks",
+          "probability": 1.0,
+          "output": "minecraft:prismarine_bricks"
+        },
+        {
+          "input": "minecraft:coarse_dirt",
+          "probability": 1.0,
+          "output": "minecraft:sand"
+        },
+        {
+          "input": "minecraft:rooted_dirt",
+          "probability": 1.0,
+          "output": "minecraft:gravel"
+        },
+        {
+          "input": "minecraft:mud",
+          "probability": 1.0,
+          "output": "minecraft:clay"
+        }
+      ],
+      "rules": [
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 0.2,
+          "output": "minecraft:prismarine_bricks"
+        },
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 0.1,
+          "output": "minecraft:dark_prismarine"
+        },
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 0.03,
+          "output": "minecraft:sea_lantern"
+        },
+        {
+          "input": "minecraft:cobblestone",
+          "probability": 1.0,
+          "output": "minecraft:prismarine"
+        },
+        {
+          "input": "minecraft:lava",
+          "probability": 1.0,
+          "output": "minecraft:dark_prismarine"
+        }
+      ],
+      "shapes": {
+        "fallback": "minecraft:prismarine_bricks",
+        "stairs": "minecraft:prismarine_brick_stairs",
+        "slab": "minecraft:prismarine_brick_slab",
+        "wall": "minecraft:prismarine_wall"
+      },
+      "profile": {
+        "traps": [
+          {
+            "name": "spawners",
+            "weight": 3
+          },
+          {
+            "name": "negative_potions",
+            "weight": 1
+          }
+        ],
+        "room_weights": {
+          "spawner_corridor": 2
+        },
+        "spawner_mobs": [
+          {
+            "entity": "minecraft:drowned",
+            "weight": 6
+          },
+          {
+            "entity": "minecraft:guardian",
+            "weight": 3
+          },
+          {
+            "entity": "minecraft:pufferfish",
+            "weight": 1
+          },
+          {
+            "entity": "minecraft:zombie_nautilus",
+            "weight": 1
+          }
+        ],
+        "tier_mobs": [
+          {
+            "entity": "minecraft:zombie_nautilus",
+            "weight": 1,
+            "min_tier": 3,
+            "rider": "minecraft:drowned"
+          }
+        ],
+        "loot_flavour": [
+          {
+            "item": "minecraft:prismarine_shard",
+            "weight": 4
+          },
+          {
+            "item": "minecraft:prismarine_crystals",
+            "weight": 3
+          },
+          {
+            "item": "minecraft:sea_lantern",
+            "weight": 2
+          },
+          {
+            "item": "minecraft:nautilus_shell",
+            "weight": 2
+          },
+          {
+            "item": "minecraft:heart_of_the_sea",
+            "weight": 1
+          },
+          {
+            "item": "minecraft:conduit",
+            "weight": 1
+          }
+        ]
+      }
+    }
+  ]
+}

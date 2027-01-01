@@ -1,0 +1,44 @@
+{
+  "required": true,
+  "package": "com.github.brainage04.procedural_dungeon.platform.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [
+    "server.ReloadableServerRegistriesHolderMixin",
+    "server.level.ServerPlayerMixin",
+    "server.network.ServerGamePacketListenerImplMixin",
+    "world.entity.EntityMixin",
+    "world.entity.LivingEntityAccessMixin",
+    "world.entity.LivingEntityMixin",
+    "world.entity.MobMixin",
+    "world.entity.ai.behavior.MeleeAttackMixin",
+    "world.entity.ai.goal.MeleeAttackGoalMixin",
+    "world.entity.ai.goal.RangedAttackGoalMixin",
+    "world.entity.ai.goal.RangedBowAttackGoalMixin",
+    "world.entity.monster.BlazeAttackGoalMixin",
+    "world.entity.monster.VexAccessMixin",
+    "world.entity.monster.VexMixin",
+    "world.entity.player.BossKeyInventoryMixin",
+    "world.entity.player.InventoryMixin",
+    "world.inventory.AnvilMenuMixin",
+    "world.inventory.GrindstoneMenuMixin",
+    "world.inventory.ItemCombinerMenuAccessMixin",
+    "world.item.enchantment.effects.ExplodeEffectMixin",
+    "world.level.BaseSpawnerMixin",
+    "world.level.ServerExplosionMixin",
+    "world.level.block.DoorBlockMixin",
+    "world.level.block.FireBlockMixin",
+    "world.level.block.entity.HopperBlockEntityMixin",
+    "world.level.block.piston.PistonStructureResolverMixin",
+    "world.level.chunk.ChunkGeneratorMixin",
+    "world.level.levelgen.structure.StructureCheckMixin",
+    "world.level.levelgen.structure.templatesystem.StructureTemplatePaletteMixin",
+    "world.level.material.FlowingFluidMixin",
+    "world.level.storage.loot.LootTableAccessMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "overwrites": {
+    "requireAnnotations": true
+  }
+}

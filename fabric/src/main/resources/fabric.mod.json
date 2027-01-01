@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "${mod_id}",
+  "version": "${mod_version}",
+  "name": "${mod_name}",
+  "description": "Adds dungeons with 21 themes and five difficulty tiers across all three dimensions, with locked chests, traps and boss fights.",
+  "authors": ["brainage04"],
+  "contact": {"homepage": "https://github.com/brainage04/ProceduralDungeon", "sources": "https://github.com/brainage04/ProceduralDungeon", "issues": "https://github.com/brainage04/ProceduralDungeon/issues"},
+  "license": "MIT",
+  "icon": "assets/procedural_dungeon/icon.png",
+  "environment": "*",
+  "entrypoints": {"main": ["com.github.brainage04.procedural_dungeon.fabric.ProceduralDungeonFabric"], "fabric-datagen": ["com.github.brainage04.procedural_dungeon.datagen.ModDataGenerator"]},
+  "mixins": ["procedural_dungeon.mixins.json", "procedural_dungeon.fabric.mixins.json"],
+  "depends": {"fabricloader": ">=0.19.5", "minecraft": "~${minecraft_version}", "java": ">=${java_version}", "fabric-api": "*"},
+  "accessWidener": "procedural_dungeon.accesswidener"
+}

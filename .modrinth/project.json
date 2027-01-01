@@ -1,0 +1,14 @@
+{
+  "title": "ProceduralDungeon",
+  "description": "Adds dungeons with 21 themes and five difficulty tiers across all three dimensions, with locked chests, traps and boss fights.",
+  "categories": [
+    "worldgen",
+    "adventure"
+  ],
+  "additional_categories": [
+    "game-mechanics"
+  ],
+  "client_side": "unsupported",
+  "server_side": "required",
+  "dependency_overrides": {}
+}

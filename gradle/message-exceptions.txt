@@ -1,0 +1,10 @@
+# The lock GameTests use several locked blocks in one tick, so two or more lock
+# messages reach the player together and only the first of a burst names the mod.
+LABEL_REPEATED | ^\[ProceduralDungeon\] This lock needs a (?:Rusted|Miniboss|Boss) Key\.$ | The lock GameTests click several locks within one burst, and each click sends its own refusal.
+LABEL_REPEATED | ^\[ProceduralDungeon\] Unlocked with a (?:Rusted|Miniboss|Boss) Key\.$ | Unlocking a lock follows its refusal within the same burst.
+LABEL_REPEATED | ^\[ProceduralDungeon\] The room's mechanism holds this chest shut\.$ | Several locked blocks in one room are clicked in the same burst.
+LABEL_REPEATED | ^\[ProceduralDungeon\] The room's guardian still holds this chest shut\.$ | The sealed room's guardian answers a click in the same burst as another lock message.
+LABEL_REPEATED | ^\[ProceduralDungeon\] Press the submit button\.$ | The unsubmitted room is clicked while another lock message is in the same burst.
+LABEL_REPEATED | ^\[ProceduralDungeon\] A ward holds this room together while it is sealed\.$ | The ward refusal can follow another lock message in the same burst.
+LABEL_REPEATED | ^\[ProceduralDungeon\] The mechanism releases the chest\.$ | Solving a puzzle opens the chest while another lock message is in the same burst.
+LABEL_REPEATED | ^\[ProceduralDungeon\] The Boss Key was destroyed\. A new one waits in the boss key vault\.$ | A destroyed Boss Key is announced while another lock message is in the same burst.

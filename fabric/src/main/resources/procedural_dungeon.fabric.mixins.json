@@ -1,0 +1,11 @@
+{
+  "required": true,
+  "package": "com.github.brainage04.procedural_dungeon.fabric.platform.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [
+    "world.level.BaseSpawnerFinalizeMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

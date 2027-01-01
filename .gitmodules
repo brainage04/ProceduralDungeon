@@ -1,0 +1,4 @@
+[submodule "tools/mc-buildkit"]
+	path = tools/mc-buildkit
+	url = https://github.com/brainage04/MinecraftBuildKit
+	branch = main

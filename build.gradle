@@ -1,0 +1,60 @@
+plugins {
+	id 'io.github.brainage04.multiloader-mod-conventions' version "${minecraftmodconventions_version}"
+}
+
+multiLoaderModConventions {
+	fabricClientGameTests = false
+}
+
+// Inline fully-qualified type names. tools/fqn-imports.sh --write replaces every one that an import can
+// express; --check lists the ones left, and the strict lane fails on them.
+// See README "Inline type names" for the rebase recipe.
+def inlineFqnCheck = tasks.register('inlineFqnCheck', Exec) {
+	group = 'verification'
+	description = 'Fails on an inline fully-qualified type name that no local clash explains.'
+	commandLine 'bash', rootProject.file('tools/fqn-imports.sh').absolutePath, '--check'
+	// The tool compiles its parser with javac: use the JDK Gradle itself runs on, not whatever is on PATH.
+	environment 'FQN_JAVA', "${System.getProperty('java.home')}/bin/java"
+	environment 'FQN_JAVAC', "${System.getProperty('java.home')}/bin/javac"
+	// The check reads the whole tree, so any later change may change its answer.
+	outputs.upToDateWhen { false }
+}
+def dungeonPieces = tasks.register('checkDungeonPieces', Exec) {
+	group = 'verification'
+	description = 'Checks the dungeon structure files against their generators and the shared building rules.'
+	commandLine 'python3', '-m', 'unittest', 'tools.dungeon_gen.test_dungeon_gen'
+	outputs.upToDateWhen { false }
+}
+// Player-facing text must not name a file, a config path or another internal detail (tools/check_player_strings.py).
+def playerStrings = tasks.register('checkPlayerStrings', Exec) {
+	group = 'verification'
+	description = 'Reject player-facing text that names a file, a config path or another internal detail.'
+	commandLine 'python3', rootProject.file('tools/check_player_strings.py').absolutePath, '--self-test'
+	outputs.upToDateWhen { false }
+}
+allprojects { sub ->
+	sub.tasks.matching { it.name == 'check' }.configureEach { dependsOn playerStrings }
+}
+// Fails a GameTest run task that ends without its JUnit report. GameTestServer.onServerExit exits with the number of
+// failed required tests so far (GameTestServer.java:309-312), so a server that stops before its last test without
+// passing through onServerCrash's exit 1 still exits 0.
+ext.requireGameTestReport = { Task task, Provider<RegularFile> report ->
+	// Vanilla's JUnitLikeTestReporter does not create the report's directory and crashes the server without it.
+	task.doFirst {
+		File file = report.get().asFile
+		file.delete()
+		file.parentFile.mkdirs()
+	}
+	task.doLast {
+		File file = report.get().asFile
+		if (!file.isFile()) {
+			throw new GradleException("${task.path} wrote no GameTest report ${file}: the server stopped before its last test, see its log.")
+		}
+	}
+}
+
+if (providers.gradleProperty('strictQuality').map(Boolean::parseBoolean).getOrElse(false)) {
+	allprojects { sub ->
+		sub.tasks.matching { it.name == 'check' }.configureEach { dependsOn inlineFqnCheck, dungeonPieces }
+	}
+}

@@ -1,0 +1,207 @@
+package com.github.brainage04.procedural_dungeon.dungeon;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import java.util.Random;
+import java.util.function.ToIntFunction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.Item;
+import org.jetbrains.annotations.NotNull;
+
+public enum EnumDungeonTier {
+    TIER_1,
+    TIER_2,
+    TIER_3,
+    TIER_4,
+    TIER_5;
+
+    private static final int @NotNull [][] LOOT_TIER_WEIGHTS = {
+        {80, 16, 4, 0, 0},
+        {12, 70, 15, 3, 0},
+        {3, 12, 70, 12, 3},
+        {0, 3, 12, 70, 15},
+        {0, 0, 4, 16, 80}
+    };
+
+    public int tier;
+    public int size;
+    public int worldgenSize;
+    public int surfaceOffset;
+    public int maxDistanceFromCenter;
+    public int spacing;
+    public int separation;
+    public @NotNull Item[] resourceItems;
+    public @NotNull Item helmet;
+    public @NotNull Item chestplate;
+    public @NotNull Item leggings;
+    public @NotNull Item boots;
+    public @NotNull Item sword;
+    public @NotNull Item axe;
+    public @NotNull Item shovel;
+    public @NotNull Item pickaxe;
+    public @NotNull Item hoe;
+    public int goodRolls;
+    public int badRolls;
+    public int levels;
+    public int spawnerMaxNearbyEntities;
+    public int spawnerMinSpawnDelay;
+    public int spawnerMaxSpawnDelay;
+    public int spawnerRequiredPlayerRange;
+    public int spawnerSpawnCount;
+    public int spawnerSpawnRange;
+
+    public int spawnerRoomMobCap;
+
+    public int spawnerAreaMobCap;
+
+    public static final int MOB_BUDGET_TIER = 30;
+
+    private static final int crowdBudget;
+
+    private static final int crowdStep;
+
+    static {
+        final JsonArray tiers = DungeonSpecLoader.load("tiers.json").getAsJsonArray("tiers");
+        if (tiers.size() != values().length) {
+            throw new IllegalStateException("Tier spec count does not match DungeonTier count");
+        }
+
+        for (final JsonElement element : tiers) {
+            final JsonObject spec = element.getAsJsonObject();
+            final EnumDungeonTier tier = getById(spec.get("id").getAsInt());
+            tier.load(spec);
+        }
+        crowdStep =
+                values()[values().length - 1].spawnerAreaMobCap
+                        - values()[values().length - 2].spawnerAreaMobCap;
+        crowdBudget = spawnerValue(MOB_BUDGET_TIER, t -> t.spawnerAreaMobCap);
+    }
+
+    public static int spawnerValue(
+            final int tier, final @NotNull ToIntFunction<EnumDungeonTier> value) {
+        final EnumDungeonTier[] tiers = values();
+        if (tier <= tiers.length) {
+            return value.applyAsInt(tiers[Math.max(1, tier) - 1]);
+        }
+        final long last = value.applyAsInt(tiers[tiers.length - 1]);
+        final long step = last - value.applyAsInt(tiers[tiers.length - 2]);
+        return (int) Math.min(Short.MAX_VALUE, last + step * (tier - tiers.length));
+    }
+
+    public static int countValue(
+            final int tier, final @NotNull ToIntFunction<EnumDungeonTier> value) {
+        return spawnerValue(Math.min(Math.max(1, tier), MOB_BUDGET_TIER), value);
+    }
+
+    public static double crowdGrowth(final int tier) {
+        if (tier <= MOB_BUDGET_TIER) {
+            return 1.0;
+        }
+        final long budget = crowdBudget;
+        final long grown = budget + (long) crowdStep * (tier - MOB_BUDGET_TIER);
+        return Math.min(grown, Short.MAX_VALUE) / (double) budget;
+    }
+
+    private static @NotNull EnumDungeonTier getById(final int id) {
+        for (final EnumDungeonTier tier : values()) {
+            if (tier.ordinal() + 1 == id) {
+                return tier;
+            }
+        }
+
+        throw new IllegalArgumentException("Unsupported dungeon tier: " + id);
+    }
+
+    public @NotNull WeightedTier[] weightedLootTiers() {
+        final int[] weights = LOOT_TIER_WEIGHTS[this.ordinal()];
+        int count = 0;
+        for (final int weight : weights) {
+            if (weight > 0) {
+                count++;
+            }
+        }
+
+        final WeightedTier[] weightedTiers = new WeightedTier[count];
+        int index = 0;
+        for (int i = 0; i < weights.length; i++) {
+            if (weights[i] > 0) {
+                weightedTiers[index++] = new WeightedTier(values()[i], weights[i]);
+            }
+        }
+        return weightedTiers;
+    }
+
+    public @NotNull EnumDungeonTier randomLootTier(final @NotNull Random random) {
+        final int[] weights = LOOT_TIER_WEIGHTS[this.ordinal()];
+        int total = 0;
+        for (final int weight : weights) {
+            total += weight;
+        }
+
+        int roll = random.nextInt(total);
+        for (int i = 0; i < weights.length; i++) {
+            roll -= weights[i];
+            if (roll < 0) {
+                return values()[i];
+            }
+        }
+        return this;
+    }
+
+    private void load(final @NotNull JsonObject spec) {
+        this.tier = spec.get("id").getAsInt();
+        this.size = spec.get("size").getAsInt();
+        this.worldgenSize = spec.get("worldgenSize").getAsInt();
+        this.surfaceOffset = spec.get("surfaceOffset").getAsInt();
+        this.maxDistanceFromCenter = spec.get("maxDistanceFromCenter").getAsInt();
+        this.spacing = spec.get("spacing").getAsInt();
+        this.separation = spec.get("separation").getAsInt();
+
+        final JsonObject loot = spec.getAsJsonObject("loot");
+        this.resourceItems = items(loot.getAsJsonArray("resources"));
+        this.goodRolls = loot.get("goodRolls").getAsInt();
+        this.badRolls = loot.get("badRolls").getAsInt();
+        this.levels = loot.get("levels").getAsInt();
+
+        final JsonObject equipment = loot.getAsJsonObject("equipment");
+        this.helmet = item(equipment.get("helmet").getAsString());
+        this.chestplate = item(equipment.get("chestplate").getAsString());
+        this.leggings = item(equipment.get("leggings").getAsString());
+        this.boots = item(equipment.get("boots").getAsString());
+        this.sword = item(equipment.get("sword").getAsString());
+        this.axe = item(equipment.get("axe").getAsString());
+        this.shovel = item(equipment.get("shovel").getAsString());
+        this.pickaxe = item(equipment.get("pickaxe").getAsString());
+        this.hoe = item(equipment.get("hoe").getAsString());
+
+        final JsonObject spawner = spec.getAsJsonObject("spawner");
+        this.spawnerMaxNearbyEntities = spawner.get("maxNearbyEntities").getAsInt();
+        this.spawnerMinSpawnDelay = spawner.get("minSpawnDelay").getAsInt();
+        this.spawnerMaxSpawnDelay = spawner.get("maxSpawnDelay").getAsInt();
+        this.spawnerRequiredPlayerRange = spawner.get("requiredPlayerRange").getAsInt();
+        this.spawnerSpawnCount = spawner.get("spawnCount").getAsInt();
+        this.spawnerSpawnRange = spawner.get("spawnRange").getAsInt();
+        this.spawnerRoomMobCap = spawner.get("roomMobCap").getAsInt();
+        this.spawnerAreaMobCap = spawner.get("areaMobCap").getAsInt();
+    }
+
+    private static @NotNull Item[] items(final @NotNull JsonArray ids) {
+        final Item[] items = new Item[ids.size()];
+        for (int i = 0; i < ids.size(); i++) {
+            items[i] = item(ids.get(i).getAsString());
+        }
+        return items;
+    }
+
+    private static @NotNull Item item(final @NotNull String id) {
+        final Identifier identifier = Identifier.parse(id);
+        if (!BuiltInRegistries.ITEM.containsKey(identifier)) {
+            throw new IllegalArgumentException("Unknown tier item: " + id);
+        }
+        return BuiltInRegistries.ITEM.getValue(identifier);
+    }
+
+    public record WeightedTier(@NotNull EnumDungeonTier tier, int weight) {}
+}

@@ -1,0 +1,69 @@
+{
+  "processors": [
+    {
+      "age_chance": 0.4,
+      "post_rule_groups": [
+        [
+          {
+            "input": "minecraft:cobblestone",
+            "output": "minecraft:stone_bricks",
+            "probability": 0.06
+          },
+          {
+            "input": "minecraft:cobblestone",
+            "output": "minecraft:cracked_stone_bricks",
+            "probability": 0.06
+          },
+          {
+            "input": "minecraft:cobblestone",
+            "output": "minecraft:mossy_cobblestone",
+            "probability": 0.06
+          }
+        ],
+        [
+          {
+            "input": "minecraft:smooth_stone",
+            "output": "minecraft:cobblestone",
+            "probability": 1.0
+          }
+        ]
+      ],
+      "pre_rule_groups": [
+        [
+          {
+            "input": "minecraft:stone_bricks",
+            "output": "minecraft:cobblestone",
+            "probability": 1.0
+          },
+          {
+            "input": "minecraft:chiseled_stone_bricks",
+            "output": "minecraft:cobblestone",
+            "probability": 1.0
+          },
+          {
+            "input": "minecraft:deepslate_bricks",
+            "output": "minecraft:cobblestone",
+            "probability": 1.0
+          }
+        ],
+        [
+          {
+            "input": "minecraft:air",
+            "output": "minecraft:cobweb",
+            "probability": 0.005
+          }
+        ]
+      ],
+      "processor_type": "procedural_dungeon:fused_dungeon_processor",
+      "rot_chance": 0.98,
+      "spawner_markers": false,
+      "spawner_theme": "cobblestone",
+      "theme_shapes": {
+        "fallback": "minecraft:cobblestone",
+        "slab": "minecraft:cobblestone_slab",
+        "stairs": "minecraft:cobblestone_stairs",
+        "wall": "minecraft:cobblestone_wall"
+      }
+    }
+  ]
+}

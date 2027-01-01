@@ -1,0 +1,69 @@
+{
+  "processors": [
+    {
+      "age_chance": 0.4,
+      "post_rule_groups": [
+        [
+          {
+            "input": "minecraft:cobblestone",
+            "output": "minecraft:polished_basalt",
+            "probability": 0.06
+          },
+          {
+            "input": "minecraft:cobblestone",
+            "output": "minecraft:smooth_basalt",
+            "probability": 0.06
+          },
+          {
+            "input": "minecraft:cobblestone",
+            "output": "minecraft:basalt",
+            "probability": 1.0
+          }
+        ],
+        [
+          {
+            "input": "minecraft:smooth_stone",
+            "output": "minecraft:basalt",
+            "probability": 1.0
+          }
+        ]
+      ],
+      "pre_rule_groups": [
+        [
+          {
+            "input": "minecraft:stone_bricks",
+            "output": "minecraft:basalt",
+            "probability": 1.0
+          },
+          {
+            "input": "minecraft:chiseled_stone_bricks",
+            "output": "minecraft:basalt",
+            "probability": 1.0
+          },
+          {
+            "input": "minecraft:deepslate_bricks",
+            "output": "minecraft:basalt",
+            "probability": 1.0
+          }
+        ],
+        [
+          {
+            "input": "minecraft:air",
+            "output": "minecraft:cobweb",
+            "probability": 0.005
+          }
+        ]
+      ],
+      "processor_type": "procedural_dungeon:fused_dungeon_processor",
+      "rot_chance": 0.98,
+      "spawner_markers": false,
+      "spawner_theme": "basalt_deltas",
+      "theme_shapes": {
+        "fallback": "minecraft:basalt",
+        "slab": "minecraft:polished_blackstone_slab",
+        "stairs": "minecraft:polished_blackstone_stairs",
+        "wall": "minecraft:polished_blackstone_wall"
+      }
+    }
+  ]
+}

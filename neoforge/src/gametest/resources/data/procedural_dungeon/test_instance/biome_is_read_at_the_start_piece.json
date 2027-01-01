@@ -1,0 +1,7 @@
+{
+  "environment": "minecraft:default",
+  "structure":"minecraftmodconventions:empty",
+  "max_ticks": 1200,
+  "type": "minecraft:function",
+  "function": "procedural_dungeon:biome_is_read_at_the_start_piece"
+}

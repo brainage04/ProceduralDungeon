@@ -1,0 +1,7 @@
+{
+  "environment": "minecraft:default",
+  "structure":"minecraftmodconventions:empty",
+  "max_ticks": 2400,
+  "type": "minecraft:function",
+  "function": "procedural_dungeon:dead_ends_staged_builds_have_no_blind_doorway_or_stub"
+}

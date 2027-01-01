@@ -1,0 +1,7 @@
+{
+  "environment": "minecraft:default",
+  "structure":"minecraftmodconventions:empty",
+  "max_ticks": 1200,
+  "type": "minecraft:function",
+  "function": "procedural_dungeon:plan_failures_stay_at_the_base_rate_as_the_rooms_grow"
+}

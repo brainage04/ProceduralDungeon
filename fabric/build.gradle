@@ -1,0 +1,114 @@
+fabricApi {
+	configureDataGeneration {
+		client = false
+		outputDirectory.set(project(':common').layout.projectDirectory.file('src/main/generated'))
+	}
+}
+
+// Every Fabric server GameTest JVM (development and production) gets the heap set by gametest_heap, the batch cap set
+// by gametest_batch_size and the tier set by gametest_tier in gradle.properties (docs/DEVELOPMENT.md, "Test tiers");
+// -P<name>=<value> overrides one for a run. Without -Xmx a JVM sizes its heap from the memory it can see: a quarter of
+// a 7.8 GiB CI runner, 1.9 GiB, on which the GameTest server ran out of heap. Each run writes its per-test JUnit
+// report to build/gametest-reports/. A JVM that runs out of heap exits at once with a non-zero code: otherwise the
+// server swallowed the OutOfMemoryErrors of its worker threads and kept collecting a full heap until the job was killed.
+List<String> gameTestJvmArgs(final String run) {
+	[
+		"-Xmx${providers.gradleProperty('gametest_heap').get()}",
+		'-XX:+ExitOnOutOfMemoryError',
+		"-Dprocedural_dungeon.gametest.batch_size=${providers.gradleProperty('gametest_batch_size').get()}",
+		"-Dprocedural_dungeon.gametest.tier=${providers.gradleProperty('gametest_tier').get()}",
+		"-Dfabric-api.gametest.report-file=${layout.buildDirectory.file("gametest-reports/${run}.xml").get().asFile.absolutePath}",
+	].collect { it.toString() }
+}
+loom.runs.matching { it.name == 'gameTest' }.configureEach { run ->
+	gameTestJvmArgs(run.name).each { run.vmArg it }
+}
+tasks.withType(net.fabricmc.loom.task.prod.AbstractProductionRunTask).configureEach { task ->
+	task.jvmArgs.addAll(gameTestJvmArgs(task.name))
+}
+// The report is written only once every test has run (GameTestServer.java:258); a run without one stopped early.
+tasks.named('runGameTest') { task ->
+	rootProject.ext.requireGameTestReport(task, layout.buildDirectory.file('gametest-reports/gameTest.xml'))
+}
+tasks.withType(io.github.brainage04.minecraftmodconventions.gradle.production.ServerGameTestProductionRunTask).configureEach { task ->
+	rootProject.ext.requireGameTestReport(task, layout.buildDirectory.file("gametest-reports/${task.name}.xml"))
+}
+
+// Other mods compile against the public API (com.github.brainage04.procedural_dungeon.api) in the Fabric JAR.
+// `./gradlew :fabric:publishAllPublicationsToLocalRepository` writes it to build/local-repo, where the
+// workspace-dependencies plugin of a sibling checkout finds it. The POM lists no dependencies: consumers declare the
+// JAR compile-only and load Procedural Dungeon as an optional mod.
+apply plugin: 'maven-publish'
+publishing {
+	publications {
+		register('fabric', MavenPublication) {
+			groupId = project.maven_group
+			artifactId = "${project.archives_base_name}-fabric"
+			version = project.mod_version
+			artifact(tasks.named('jar'))
+			artifact(tasks.named('sourcesJar'))
+		}
+	}
+	repositories {
+		maven {
+			name = 'local'
+			url = rootProject.layout.projectDirectory.dir('build/local-repo')
+		}
+	}
+}
+
+// InlineFqnCheckTest runs tools/fqn-imports.sh, which reads every source set: a change to either reruns it.
+tasks.named('test') {
+	systemProperty 'procedural_dungeon.repo_root', rootProject.projectDir.absolutePath
+	inputs.file(rootProject.file('tools/fqn-imports.sh')).withPathSensitivity(PathSensitivity.RELATIVE)
+	inputs.file(rootProject.file('tools/fqn/InlineFqn.java')).withPathSensitivity(PathSensitivity.RELATIVE)
+}
+
+// Playtest mode: `./gradlew :fabric:runPlaytest` launches a client that creates a fresh world and drops you into a random
+// dungeon with gear for its tier. Pass -PplaytestTheme=<theme> and/or -PplaytestTier=<1-5> to pick one. The playtest code
+// lives in the GameTest mod and only activates under this run's procedural_dungeon.playtest system property.
+loom {
+	runs {
+		register('playtest') {
+			client()
+			configName = 'Playtest Client'
+			source sourceSets.gametest
+			runDir 'run/playtest'
+			ideConfigGenerated false
+			vmArg '-Dprocedural_dungeon.playtest=true'
+			vmArg "-Dprocedural_dungeon.playtest.theme=${findProperty('playtestTheme') ?: ''}"
+			vmArg "-Dprocedural_dungeon.playtest.tier=${findProperty('playtestTier') ?: ''}"
+		}
+	}
+}
+
+// BundledStructureDataVersionTest reads every structure template of the mod, so a change to one reruns it. It guards
+// that each template is stored at the game's DataVersion (no read runs the structure datafixer), and
+// -Pstructure_upgrade=true and -Pstructure_baseline=DIR are what tools/upgrade_structures.sh uses to rewrite them
+// through the same datafixer and to prove each upgraded file holds what the game made of the old one.
+tasks.named('test', Test) {
+	inputs.files(rootProject.fileTree(rootProject.file('common/src')) {
+		include 'main/generated/data/procedural_dungeon/structure/**/*.nbt',
+				'main/resources/data/procedural_dungeon/structure/**/*.nbt'
+	}).withPathSensitivity(PathSensitivity.RELATIVE)
+	['structure_upgrade', 'structure_baseline'].each { name ->
+		def forwarded = providers.gradleProperty(name)
+		if (forwarded.isPresent()) {
+			systemProperty "procedural_dungeon.${name}", forwarded.get()
+			outputs.upToDateWhen { false }
+		}
+	}
+}
+
+// Skips the first-launch accessibility screen, so the playtest client reaches the title screen and opens its world.
+tasks.named('runPlaytest') {
+	group = 'application'
+	description = 'Launches a Fabric client that creates a fresh world and drops you into a random dungeon (-PplaytestTheme, -PplaytestTier).'
+	doFirst {
+		File options = file('run/playtest/options.txt')
+		if (!options.exists()) {
+			options.parentFile.mkdirs()
+			options.text = 'onboardAccessibility:false\nskipMultiplayerWarning:true\ntutorialStep:none\n'
+		}
+	}
+}
