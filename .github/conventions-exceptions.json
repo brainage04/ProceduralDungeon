@@ -1,3 +1,0 @@
-{
-  ".github/workflows/build.yml": "runs only on demand, because the mod stays private and has no self-hosted runner yet"
-}
