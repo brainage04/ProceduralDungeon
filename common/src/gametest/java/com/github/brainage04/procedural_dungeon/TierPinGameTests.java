@@ -206,7 +206,7 @@ public enum TierPinGameTests {
                             + ", got "
                             + Arrays.toString(mix));
 
-            close(helper, where + " undead armour", armour[at], DungeonMobEffects.armourFor(tier));
+            close(helper, where + " undead armor", armour[at], DungeonMobEffects.armourFor(tier));
             close(helper, where + " undead speed", speed[at], DungeonMobEffects.speedFor(tier));
             close(
                     helper,

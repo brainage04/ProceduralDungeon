@@ -167,7 +167,7 @@ public enum MobBudgetGameTests {
         }
         helper.assertTrue(
                 DungeonMobEffects.armourFor(5) == 2.0 && DungeonMobEffects.speedFor(5) == 0.06,
-                "Tier 5's armour and speed stay 2 and 0.06, got %s and %s"
+                "Tier 5's armor and speed stay 2 and 0.06, got %s and %s"
                         .formatted(DungeonMobEffects.armourFor(5), DungeonMobEffects.speedFor(5)));
 
         final int[][] today = {

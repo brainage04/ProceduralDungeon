@@ -300,7 +300,7 @@ public enum DeepTierGameTests {
                             Attributes.ARMOR,
                             ARMOUR,
                             DungeonMobEffects.armourFor(30),
-                            "tier 30 armour mark, whatever the mob wears");
+                            "tier 30 armor mark, whatever the mob wears");
                     deep.discard();
                     DungeonGameTestSuite.leaveMockPlayers(helper, player);
 
@@ -789,7 +789,7 @@ public enum DeepTierGameTests {
             final @NotNull BlockPos spawner) {
         final EnumDungeonTheme theme = EnumDungeonTheme.find("cobblestone").orElseThrow();
         final Mob five = plainZombie(level, spawner, 5);
-        assertMark(helper, five, Attributes.ARMOR, ARMOUR, 2.0, "tier 5 armour");
+        assertMark(helper, five, Attributes.ARMOR, ARMOUR, 2.0, "tier 5 armor");
         assertMark(helper, five, Attributes.MOVEMENT_SPEED, SPEED, 0.06, "tier 5 speed");
         assertMark(
                 helper,
@@ -801,7 +801,7 @@ public enum DeepTierGameTests {
         final float fiveHits = hitOnACow(level, spawner, five);
 
         final Mob ten = plainZombie(level, spawner, 10);
-        assertMark(helper, ten, Attributes.ARMOR, ARMOUR, 7.0, "tier 10 armour");
+        assertMark(helper, ten, Attributes.ARMOR, ARMOUR, 7.0, "tier 10 armor");
         assertClose(helper, markOf(ten, Attributes.MOVEMENT_SPEED, SPEED), 0.20, "tier 10 speed");
         assertMark(
                 helper,
@@ -835,7 +835,7 @@ public enum DeepTierGameTests {
                 Attributes.ARMOR,
                 ARMOUR,
                 DungeonMobEffects.armourFor(40),
-                "tier 40 armour mark");
+                "tier 40 armor mark");
         armoured.discard();
         final Cow hitter = stillCow(level, spawner.offset(0, 8, 0));
         for (final DamageSource bypassing :
@@ -870,7 +870,7 @@ public enum DeepTierGameTests {
                 real > CombatRules.MAX_ARMOR
                         && Math.abs(melee - 10.0 * share) < 1.0E-3
                         && melee < 10.0F * (1.0F - CombatRules.MAX_ARMOR / 25.0F),
-                "A tier 40 zombie with %s armour (%s counted) must take %s of a 10 hit, less than"
+                "A tier 40 zombie with %s armor (%s counted) must take %s of a 10 hit, less than"
                                 .formatted(asked, real, 10.0 * share)
                         + " vanilla's 2; took "
                         + melee);
@@ -899,7 +899,7 @@ public enum DeepTierGameTests {
         helper.assertTrue(
                 fifth.getArmorValue() > CombatRules.MAX_ARMOR
                         && Math.abs(taken - vanilla) < 1.0E-4F,
-                "A tier 5 zombie with %s armour must take vanilla's %s of a 4 hit, took %s"
+                "A tier 5 zombie with %s armor must take vanilla's %s of a 4 hit, took %s"
                         .formatted(fifth.getArmorValue(), vanilla, taken));
         fifth.discard();
 
@@ -1040,7 +1040,7 @@ public enum DeepTierGameTests {
         helper.assertTrue(
                 DungeonMobEffects.armourFor(20) == 17.0
                         && Math.abs(DungeonMobEffects.speedFor(20) - 0.48) < 1.0E-4,
-                "A tier 20 undead wears 17 armour and moves 48%% faster, got %s and %s"
+                "A tier 20 undead wears 17 armor and moves 48%% faster, got %s and %s"
                         .formatted(
                                 DungeonMobEffects.armourFor(20), DungeonMobEffects.speedFor(20)));
 

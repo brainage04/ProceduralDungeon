@@ -140,7 +140,7 @@ public enum DungeonRelics {
                         relic(
                                 "crown_of_the_fallen",
                                 "Crown of the Fallen",
-                                "Fortune favours whoever wears it next.",
+                                "Fortune favors whoever wears it next.",
                                 tier.helmet,
                                 t,
                                 dungeonTier,

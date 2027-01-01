@@ -2,7 +2,7 @@
 
 ProceduralDungeon is a server-side only Fabric and NeoForge mod for Minecraft 26.3 that adds procedurally generated dungeons.
 
-Every dungeon is built from jigsaw pieces in one of 21 themes and 5 difficulty tiers, with themed loot, traps, spawners, locked chests, optional miniboss rooms, and a boss room at the end of a guaranteed route. Higher tiers are rarer, larger, and more dangerous: each theme's spawner pool widens from tier 3 with a veteran mob and from tier 4 with a heavyweight, several themes add new mob types at their own tier (vindicators and evokers in strongholds, breezes in copper, hoglins in the bastion), and spawner mobs wear the vanilla gear for their tier's difficulty. From tier 3 one spawner mob in twelve is an elite with more health and armour, an effect, and a capped extra loot roll (see [docs/GAMEPLAY.md](docs/GAMEPLAY.md)).
+Every dungeon is built from jigsaw pieces in one of 21 themes and 5 difficulty tiers, with themed loot, traps, spawners, locked chests, optional miniboss rooms, and a boss room at the end of a guaranteed route. Higher tiers are rarer, larger, and more dangerous: each theme's spawner pool widens from tier 3 with a veteran mob and from tier 4 with a heavyweight, several themes add new mob types at their own tier (vindicators and evokers in strongholds, breezes in copper, hoglins in the bastion), and spawner mobs wear the vanilla gear for their tier's difficulty. From tier 3 one spawner mob in twelve is an elite with more health and armor, an effect, and a capped extra loot roll (see [docs/GAMEPLAY.md](docs/GAMEPLAY.md)).
 
 ## Features
 
@@ -18,7 +18,7 @@ Dungeons generate naturally in the Overworld, the Nether, and the End, and are b
 - **Boss room (guaranteed):** every dungeon has one boss room at the far end of its deepest route. The Boss Key waits in a chest in the boss key vault on a different branch.
 - **Miniboss rooms (optional):** miniboss rooms appear randomly in place of ordinary rooms. The key for each miniboss room is hidden in one of the dungeon's ordinary loot chests.
 - **Rusted Keys:** a few end-room chests are locked and need a Rusted Key, which is hidden in another loot chest of the same dungeon.
-- **Puzzle rooms:** optional dead ends with vanilla redstone puzzles, parkour or stealth, and a reward chest of armour trims, pottery sherds and sometimes a music disc.
+- **Puzzle rooms:** optional dead ends with vanilla redstone puzzles, parkour or stealth, and a reward chest of armor trims, pottery sherds and sometimes a music disc.
 
 Keys are used up when they open a lock. Locked chests and doors cannot be broken or blown up until they are unlocked, hoppers cannot pull items out of them, and the chests holding keys are also protected from explosions.
 
@@ -76,7 +76,7 @@ Diagnostic and development commands are listed in [docs/DEVELOPMENT.md](docs/DEV
 Two game rules, both `true` by default:
 
 - `/gamerule procedural_dungeon:natural_generation false` stops dungeons from generating in new chunks; `/locate` stops finding them. Dungeons already generated stay.
-- `/gamerule procedural_dungeon:grindstone_salvage false` gives grindstones their vanilla behaviour back.
+- `/gamerule procedural_dungeon:grindstone_salvage false` gives grindstones their vanilla behavior back.
 
 ## Using it from another mod
 

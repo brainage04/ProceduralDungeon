@@ -28,7 +28,7 @@ public enum RelicEssence {
     private static final @NotNull String TAG = ProceduralDungeon.MOD_ID + "_essence";
 
     public enum EnumKind {
-        ARMOR("Apply to any armour piece on an anvil"),
+        ARMOR("Apply to any armor piece on an anvil"),
         HELD("Apply to any weapon or tool on an anvil");
 
         private final @NotNull String hint;

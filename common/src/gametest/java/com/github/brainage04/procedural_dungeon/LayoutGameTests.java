@@ -665,7 +665,7 @@ public final class LayoutGameTests {
                             && point.getZ() == (startBox.minZ() + startBox.maxZ()) / 2
                             && point.getY() >= startBox.minY()
                             && point.getY() <= startBox.maxY(),
-                    "%s: the biome must be read at the start piece's centre %s, read at %s"
+                    "%s: the biome must be read at the start piece's center %s, read at %s"
                             .formatted(dimension.identifier(), startBox, point.toShortString()));
         }
         helper.succeed();

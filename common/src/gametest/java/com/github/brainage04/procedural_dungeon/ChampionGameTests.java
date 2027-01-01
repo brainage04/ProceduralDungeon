@@ -435,7 +435,7 @@ public enum ChampionGameTests {
                             spec.entity()
                                     + " from "
                                     + theme
-                                    + " needs a glow colour of its own that shows, has "
+                                    + " needs a glow color of its own that shows, has "
                                     + colour);
                 }
             }
@@ -528,7 +528,7 @@ public enum ChampionGameTests {
         final double plainArmour = plain.getAttributeValue(Attributes.ARMOR);
         helper.assertTrue(
                 armour >= plainArmour + DungeonMobEffects.ARMOUR_AT_TOP_TIER,
-                "A tier-5 evoker's vex must wear the tier's armour: plain "
+                "A tier-5 evoker's vex must wear the tier's armor: plain "
                         + plainArmour
                         + ", summoned "
                         + armour);
@@ -550,7 +550,7 @@ public enum ChampionGameTests {
                 back.getAttributeValue(Attributes.ARMOR) == armour
                         && backLife == 900
                         && DungeonMobEffects.tierOf(back) == 5,
-                "A reload must keep the vex's mark once, not add it again: armour "
+                "A reload must keep the vex's mark once, not add it again: armor "
                         + back.getAttributeValue(Attributes.ARMOR)
                         + ", life "
                         + backLife
@@ -587,7 +587,7 @@ public enum ChampionGameTests {
                 || !name.getString().endsWith(" Champion")
                 || !TextColor.fromLegacyFormat(kind.nameColour)
                         .equals(name.getStyle().getColor())) {
-            return "its name must be its kind's title in its colour, is " + name;
+            return "its name must be its kind's title in its color, is " + name;
         }
         final int colour = kind.dye.getTextureDiffuseColor() & 0xFFFFFF;
         for (final EquipmentSlot slot : ARMOUR) {
@@ -595,13 +595,13 @@ public enum ChampionGameTests {
             final DyedItemColor dyed = piece.get(DataComponents.DYED_COLOR);
             final ItemAttributeModifiers modifiers = piece.get(DataComponents.ATTRIBUTE_MODIFIERS);
             if (piece.isEmpty() || !piece.hasFoil()) {
-                return slot + " must wear glinting armour, wears " + piece;
+                return slot + " must wear glinting armor, wears " + piece;
             }
             if (dyed == null || dyed.rgb() != colour) {
                 return slot + " must be dyed " + Integer.toHexString(colour) + ", is " + dyed;
             }
             if (modifiers == null || !modifiers.modifiers().isEmpty()) {
-                return slot + " must add no armour, adds " + modifiers;
+                return slot + " must add no armor, adds " + modifiers;
             }
             if (champion.getDropChances().byEquipment(slot) != 0.0F) {
                 return slot + " must never drop";

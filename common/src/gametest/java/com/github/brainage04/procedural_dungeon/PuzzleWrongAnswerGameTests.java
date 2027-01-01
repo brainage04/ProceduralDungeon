@@ -1320,7 +1320,7 @@ public enum PuzzleWrongAnswerGameTests {
                         armour.getModifier(ProceduralDungeon.of("dungeon_armour"));
                 final double value = worn == null ? 0.0 : worn.amount();
                 if (value != tierArmour) {
-                    faults.add(id + " wears " + value + " tier armour, not " + tierArmour);
+                    faults.add(id + " wears " + value + " tier armor, not " + tierArmour);
                 }
             }
         }

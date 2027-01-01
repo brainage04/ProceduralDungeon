@@ -845,7 +845,7 @@ public final class DungeonGameTestSuite {
         level.neighborChanged(lower, Blocks.REDSTONE_BLOCK, null);
         helper.assertTrue(
                 level.getBlockState(lower).getValue(DoorBlock.POWERED),
-                "Unlocked doors must resume normal redstone behaviour");
+                "Unlocked doors must resume normal redstone behavior");
         level.removeBlock(power, false);
         level.neighborChanged(lower, Blocks.REDSTONE_BLOCK, null);
         helper.assertTrue(
@@ -1669,7 +1669,7 @@ public final class DungeonGameTestSuite {
         }
         helper.assertTrue(
                 armourTop >= armourFirst + 2.0,
-                "A tier-5 undead must wear 2 more armour than a tier-1 one: tier 1 "
+                "A tier-5 undead must wear 2 more armor than a tier-1 one: tier 1 "
                         + armourFirst
                         + ", tier 5 "
                         + armourTop);
@@ -1683,7 +1683,7 @@ public final class DungeonGameTestSuite {
         helper.assertTrue(
                 back.getAttributeValue(Attributes.ARMOR)
                         >= back.getAttribute(Attributes.ARMOR).getBaseValue() + 2.0,
-                "A tier-5 undead must keep its 2 more armour after a reload: base "
+                "A tier-5 undead must keep its 2 more armor after a reload: base "
                         + back.getAttribute(Attributes.ARMOR).getBaseValue()
                         + ", now "
                         + back.getAttributeValue(Attributes.ARMOR));
@@ -2048,7 +2048,7 @@ public final class DungeonGameTestSuite {
                     + elite.getMaxHealth();
         }
         if (elite.getAttributeValue(Attributes.ARMOR) < plainArmour + 2.0) {
-            return "An elite must wear 2 more armour: plain "
+            return "An elite must wear 2 more armor: plain "
                     + plainArmour
                     + ", elite "
                     + elite.getAttributeValue(Attributes.ARMOR);
@@ -3248,11 +3248,11 @@ public final class DungeonGameTestSuite {
         helper.assertTrue(
                 !RelicEssence.hasBonuses(ground)
                         && armorOf(ground, EquipmentSlot.CHEST) == baseArmor,
-                "The relic must lose its bonuses but keep its base armour");
+                "The relic must lose its bonuses but keep its base armor");
 
         helper.assertTrue(
                 RelicEssence.applyTo(new ItemStack(Items.IRON_SWORD), essence).isEmpty(),
-                "Armour essence must not fit a sword");
+                "Armor essence must not fit a sword");
         final ItemStack helmet = anvil(player, new ItemStack(Items.IRON_HELMET), essence);
         final double health =
                 helmet.getOrDefault(
@@ -3260,7 +3260,7 @@ public final class DungeonGameTestSuite {
                         .compute(Attributes.MAX_HEALTH, 20.0, EquipmentSlot.HEAD);
         helper.assertTrue(
                 health == 24.0,
-                "Armour essence must move its bonus onto a helmet's head slot, got " + health);
+                "Armor essence must move its bonus onto a helmet's head slot, got " + health);
         final ItemStack twice =
                 RelicEssence.applyTo(helmet, essence)
                         .orElseThrow(() -> new AssertionError("Essences must stack on one item"));
@@ -4388,7 +4388,7 @@ public final class DungeonGameTestSuite {
         }
         helper.assertTrue(
                 armoured > 0,
-                "A tier 5 spawner must scale the dungeon's armour rolls, none of 100 zombies wore any");
+                "A tier 5 spawner must scale the dungeon's armor rolls, none of 100 zombies wore any");
         leaveMockPlayers(helper, player);
         helper.succeed();
     }
