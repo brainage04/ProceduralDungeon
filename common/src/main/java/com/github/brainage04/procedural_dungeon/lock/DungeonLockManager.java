@@ -2,6 +2,7 @@ package com.github.brainage04.procedural_dungeon.lock;
 
 import com.github.brainage04.procedural_dungeon.api.impl.DungeonEvents;
 import com.github.brainage04.procedural_dungeon.guardian.EnumDungeonGuardian;
+import com.github.brainage04.procedural_dungeon.util.ChatFeedback;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonChunkLedger;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonPuzzleRooms;
 import it.unimi.dsi.fastutil.longs.LongSet;
@@ -15,7 +16,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -618,7 +618,7 @@ public final class DungeonLockManager {
 
     static void displayMessage(final @NotNull Player player, final @NotNull String message) {
         if (player instanceof ServerPlayer serverPlayer) {
-            serverPlayer.sendSystemMessage(Component.literal(message));
+            serverPlayer.sendSystemMessage(ChatFeedback.info(message));
         }
     }
 

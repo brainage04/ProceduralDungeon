@@ -25,6 +25,7 @@ import com.github.brainage04.procedural_dungeon.lock.EnumDungeonKeyType;
 import com.github.brainage04.procedural_dungeon.lock.PuzzleSolveFanfare;
 import com.github.brainage04.procedural_dungeon.reward.RelicEssence;
 import com.github.brainage04.procedural_dungeon.test.DungeonVariantSmokeTester;
+import com.github.brainage04.procedural_dungeon.util.ChatFeedback;
 import com.github.brainage04.procedural_dungeon.util.RegistryKeyUtils;
 import com.github.brainage04.procedural_dungeon.worldgen.processor.FusedDungeonProcessor;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonProgressionRooms;
@@ -4117,10 +4118,13 @@ public final class DungeonGameTestSuite {
                                                     + " shut");
                                     final List<String> said = chatTexts(inside);
                                     helper.assertTrue(
-                                            said.contains("Press the submit button.")
+                                            said.contains(
+                                                            ChatFeedback.LABEL
+                                                                    + "Press the submit button.")
                                                     && !said.contains(
-                                                            "The room's mechanism holds this chest"
-                                                                    + " shut."),
+                                                            ChatFeedback.LABEL
+                                                                    + "The room's mechanism holds"
+                                                                    + " this chest shut."),
                                             "A solved room that nobody submitted must tell the"
                                                     + " player to press the submit button, said "
                                                     + said);
@@ -4711,7 +4715,7 @@ public final class DungeonGameTestSuite {
         }
         final List<String> said = chatTexts(channel);
         helper.assertTrue(
-                said.equals(List.of(message)),
+                said.equals(List.of(ChatFeedback.LABEL + message)),
                 "One click at "
                         + pos.toShortString()
                         + " as a client sends it ("

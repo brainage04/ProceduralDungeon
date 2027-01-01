@@ -1,6 +1,7 @@
 package com.github.brainage04.procedural_dungeon.lock;
 
 import com.github.brainage04.procedural_dungeon.api.impl.DungeonEvents;
+import com.github.brainage04.procedural_dungeon.util.ChatFeedback;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -211,7 +212,7 @@ public final class DungeonBossKeys {
         deliver(level, vault, EnumDungeonKeyType.BOSS.createStack(id, level.dimension()));
         final BlockPos door = BlockPos.of(record.door());
         final Component notice =
-                Component.literal(
+                ChatFeedback.info(
                         "The Boss Key was destroyed. A new one waits in the boss key vault.");
         for (final ServerPlayer player : level.players()) {
             if (player.blockPosition().closerThan(door, NOTICE_RANGE)
