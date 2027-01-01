@@ -78,13 +78,13 @@
  },
  "themes": {
   "_empty": {
-   "command": "/nix/store/b7hzgfqk2jfcbncp0vpabf73j0riqgq4-openjdk-25.0.4.1+1/bin/java -Xmx6G -Dchunky.home=/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-home -cp /home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/chunky-core-2.5.0-SNAPSHOT.478.g527cb4a.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/commons-math3-3.2.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/fastutil-8.4.4.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/gson-2.9.0.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/lz4-java-1.8.0.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/maven-artifact-3.9.9.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/plexus-utils-3.5.1.jar -Djava.awt.headless=true se.llbit.chunky.main.Chunky -texture /home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon/chunky/round3-mc26.2-block-textures.zip -render /home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/scenes/_empty.json -reload-chunks -f -target 64 -threads 8",
+   "command": "/nix/store/b7hzgfqk2jfcbncp0vpabf73j0riqgq4-openjdk-25.0.4.1+1/bin/java -Xmx6G -Dchunky.home=<local-icon-variants>/round3/captures-dungeon2/work/chunky-home -cp <local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/chunky-core-2.5.0-SNAPSHOT.478.g527cb4a.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/commons-math3-3.2.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/fastutil-8.4.4.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/gson-2.9.0.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/lz4-java-1.8.0.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/maven-artifact-3.9.9.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/plexus-utils-3.5.1.jar -Djava.awt.headless=true se.llbit.chunky.main.Chunky -texture <local-icon-variants>/round3/captures-dungeon/chunky/round3-mc26.2-block-textures.zip -render <local-icon-variants>/round3/captures-dungeon2/work/scenes/_empty.json -reload-chunks -f -target 64 -threads 8",
    "returncode": 0,
    "chunksLoaded": 394,
    "errors": [
     "Failed to load chunk data!",
-    "java.io.FileNotFoundException: /home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-home/chunky.json (No such file or directory)",
-    "java.io.FileNotFoundException: /home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/scenes/_empty.octree2 (No such file or directory)"
+    "java.io.FileNotFoundException: <local-icon-variants>/round3/captures-dungeon2/work/chunky-home/chunky.json (No such file or directory)",
+    "java.io.FileNotFoundException: <local-icon-variants>/round3/captures-dungeon2/work/scenes/_empty.octree2 (No such file or directory)"
    ],
    "fov_blocks": 236.08,
    "size_px": 1600,
@@ -134,7 +134,7 @@
      "top": 62.61,
      "bottom": 62.61
     },
-    "output": "/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/renders/crops/amethyst_geode-chunky-ortho-1024.png",
+    "output": "<local-icon-variants>/round3/captures-dungeon2/renders/crops/amethyst_geode-chunky-ortho-1024.png",
     "output_size": 1024
    }
   },
@@ -179,7 +179,7 @@
      "top": 62.61,
      "bottom": 62.61
     },
-    "output": "/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/renders/crops/basalt_deltas-chunky-ortho-1024.png",
+    "output": "<local-icon-variants>/round3/captures-dungeon2/renders/crops/basalt_deltas-chunky-ortho-1024.png",
     "output_size": 1024
    }
   },
@@ -224,7 +224,7 @@
      "top": 62.61,
      "bottom": 62.61
     },
-    "output": "/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/renders/crops/bastion-chunky-ortho-1024.png",
+    "output": "<local-icon-variants>/round3/captures-dungeon2/renders/crops/bastion-chunky-ortho-1024.png",
     "output_size": 1024
    }
   },
@@ -269,7 +269,7 @@
      "top": 62.61,
      "bottom": 62.61
     },
-    "output": "/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/renders/crops/cobblestone-chunky-ortho-1024.png",
+    "output": "<local-icon-variants>/round3/captures-dungeon2/renders/crops/cobblestone-chunky-ortho-1024.png",
     "output_size": 1024
    }
   },
@@ -314,7 +314,7 @@
      "top": 63.26,
      "bottom": 63.26
     },
-    "output": "/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/renders/crops/copper-chunky-ortho-1024.png",
+    "output": "<local-icon-variants>/round3/captures-dungeon2/renders/crops/copper-chunky-ortho-1024.png",
     "output_size": 1024
    }
   },
@@ -359,7 +359,7 @@
      "top": 62.61,
      "bottom": 62.61
     },
-    "output": "/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/renders/crops/crimson_forest-chunky-ortho-1024.png",
+    "output": "<local-icon-variants>/round3/captures-dungeon2/renders/crops/crimson_forest-chunky-ortho-1024.png",
     "output_size": 1024
    }
   },
@@ -404,18 +404,18 @@
      "top": 63.26,
      "bottom": 63.26
     },
-    "output": "/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/renders/crops/deepslate-chunky-ortho-1024.png",
+    "output": "<local-icon-variants>/round3/captures-dungeon2/renders/crops/deepslate-chunky-ortho-1024.png",
     "output_size": 1024
    }
   },
   "desert_tomb": {
-   "command": "/nix/store/b7hzgfqk2jfcbncp0vpabf73j0riqgq4-openjdk-25.0.4.1+1/bin/java -Xmx6G -Dchunky.home=/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-home -cp /home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/chunky-core-2.5.0-SNAPSHOT.478.g527cb4a.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/commons-math3-3.2.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/fastutil-8.4.4.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/gson-2.9.0.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/lz4-java-1.8.0.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/maven-artifact-3.9.9.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/plexus-utils-3.5.1.jar -Djava.awt.headless=true se.llbit.chunky.main.Chunky -texture /home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon/chunky/round3-mc26.2-block-textures.zip -render /home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/scenes/desert_tomb.json -reload-chunks -f -target 64 -threads 20",
+   "command": "/nix/store/b7hzgfqk2jfcbncp0vpabf73j0riqgq4-openjdk-25.0.4.1+1/bin/java -Xmx6G -Dchunky.home=<local-icon-variants>/round3/captures-dungeon2/work/chunky-home -cp <local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/chunky-core-2.5.0-SNAPSHOT.478.g527cb4a.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/commons-math3-3.2.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/fastutil-8.4.4.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/gson-2.9.0.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/lz4-java-1.8.0.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/maven-artifact-3.9.9.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/plexus-utils-3.5.1.jar -Djava.awt.headless=true se.llbit.chunky.main.Chunky -texture <local-icon-variants>/round3/captures-dungeon/chunky/round3-mc26.2-block-textures.zip -render <local-icon-variants>/round3/captures-dungeon2/work/scenes/desert_tomb.json -reload-chunks -f -target 64 -threads 20",
    "returncode": 0,
    "chunksLoaded": 394,
    "errors": [
     "Failed to load chunk data!",
-    "java.io.FileNotFoundException: /home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-home/chunky.json (No such file or directory)",
-    "java.io.FileNotFoundException: /home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/scenes/desert_tomb.octree2 (No such file or directory)"
+    "java.io.FileNotFoundException: <local-icon-variants>/round3/captures-dungeon2/work/chunky-home/chunky.json (No such file or directory)",
+    "java.io.FileNotFoundException: <local-icon-variants>/round3/captures-dungeon2/work/scenes/desert_tomb.octree2 (No such file or directory)"
    ],
    "fov_blocks": 236.08,
    "size_px": 1600,
@@ -456,18 +456,18 @@
      "top": 63.26,
      "bottom": 63.26
     },
-    "output": "/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/renders/crops/desert_tomb-chunky-ortho-1024.png",
+    "output": "<local-icon-variants>/round3/captures-dungeon2/renders/crops/desert_tomb-chunky-ortho-1024.png",
     "output_size": 1024
    }
   },
   "dripstone": {
-   "command": "/nix/store/b7hzgfqk2jfcbncp0vpabf73j0riqgq4-openjdk-25.0.4.1+1/bin/java -Xmx6G -Dchunky.home=/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-home -cp /home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/chunky-core-2.5.0-SNAPSHOT.478.g527cb4a.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/commons-math3-3.2.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/fastutil-8.4.4.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/gson-2.9.0.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/lz4-java-1.8.0.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/maven-artifact-3.9.9.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/plexus-utils-3.5.1.jar -Djava.awt.headless=true se.llbit.chunky.main.Chunky -texture /home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon/chunky/round3-mc26.2-block-textures.zip -render /home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/scenes/dripstone.json -reload-chunks -f -target 64 -threads 20",
+   "command": "/nix/store/b7hzgfqk2jfcbncp0vpabf73j0riqgq4-openjdk-25.0.4.1+1/bin/java -Xmx6G -Dchunky.home=<local-icon-variants>/round3/captures-dungeon2/work/chunky-home -cp <local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/chunky-core-2.5.0-SNAPSHOT.478.g527cb4a.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/commons-math3-3.2.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/fastutil-8.4.4.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/gson-2.9.0.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/lz4-java-1.8.0.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/maven-artifact-3.9.9.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/plexus-utils-3.5.1.jar -Djava.awt.headless=true se.llbit.chunky.main.Chunky -texture <local-icon-variants>/round3/captures-dungeon/chunky/round3-mc26.2-block-textures.zip -render <local-icon-variants>/round3/captures-dungeon2/work/scenes/dripstone.json -reload-chunks -f -target 64 -threads 20",
    "returncode": 0,
    "chunksLoaded": 394,
    "errors": [
     "Failed to load chunk data!",
-    "java.io.FileNotFoundException: /home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-home/chunky.json (No such file or directory)",
-    "java.io.FileNotFoundException: /home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/scenes/dripstone.octree2 (No such file or directory)"
+    "java.io.FileNotFoundException: <local-icon-variants>/round3/captures-dungeon2/work/chunky-home/chunky.json (No such file or directory)",
+    "java.io.FileNotFoundException: <local-icon-variants>/round3/captures-dungeon2/work/scenes/dripstone.octree2 (No such file or directory)"
    ],
    "fov_blocks": 236.08,
    "size_px": 1600,
@@ -508,18 +508,18 @@
      "top": 63.26,
      "bottom": 63.26
     },
-    "output": "/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/renders/crops/dripstone-chunky-ortho-1024.png",
+    "output": "<local-icon-variants>/round3/captures-dungeon2/renders/crops/dripstone-chunky-ortho-1024.png",
     "output_size": 1024
    }
   },
   "end_city": {
-   "command": "/nix/store/b7hzgfqk2jfcbncp0vpabf73j0riqgq4-openjdk-25.0.4.1+1/bin/java -Xmx6G -Dchunky.home=/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-home -cp /home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/chunky-core-2.5.0-SNAPSHOT.478.g527cb4a.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/commons-math3-3.2.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/fastutil-8.4.4.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/gson-2.9.0.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/lz4-java-1.8.0.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/maven-artifact-3.9.9.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/plexus-utils-3.5.1.jar -Djava.awt.headless=true se.llbit.chunky.main.Chunky -texture /home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon/chunky/round3-mc26.2-block-textures.zip -render /home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/scenes/end_city.json -reload-chunks -f -target 64 -threads 20",
+   "command": "/nix/store/b7hzgfqk2jfcbncp0vpabf73j0riqgq4-openjdk-25.0.4.1+1/bin/java -Xmx6G -Dchunky.home=<local-icon-variants>/round3/captures-dungeon2/work/chunky-home -cp <local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/chunky-core-2.5.0-SNAPSHOT.478.g527cb4a.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/commons-math3-3.2.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/fastutil-8.4.4.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/gson-2.9.0.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/lz4-java-1.8.0.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/maven-artifact-3.9.9.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/plexus-utils-3.5.1.jar -Djava.awt.headless=true se.llbit.chunky.main.Chunky -texture <local-icon-variants>/round3/captures-dungeon/chunky/round3-mc26.2-block-textures.zip -render <local-icon-variants>/round3/captures-dungeon2/work/scenes/end_city.json -reload-chunks -f -target 64 -threads 20",
    "returncode": 0,
    "chunksLoaded": 394,
    "errors": [
     "Failed to load chunk data!",
-    "java.io.FileNotFoundException: /home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-home/chunky.json (No such file or directory)",
-    "java.io.FileNotFoundException: /home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/scenes/end_city.octree2 (No such file or directory)"
+    "java.io.FileNotFoundException: <local-icon-variants>/round3/captures-dungeon2/work/chunky-home/chunky.json (No such file or directory)",
+    "java.io.FileNotFoundException: <local-icon-variants>/round3/captures-dungeon2/work/scenes/end_city.octree2 (No such file or directory)"
    ],
    "fov_blocks": 236.08,
    "size_px": 1600,
@@ -560,18 +560,18 @@
      "top": 62.65,
      "bottom": 62.65
     },
-    "output": "/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/renders/crops/end_city-chunky-ortho-1024.png",
+    "output": "<local-icon-variants>/round3/captures-dungeon2/renders/crops/end_city-chunky-ortho-1024.png",
     "output_size": 1024
    }
   },
   "end_stone": {
-   "command": "/nix/store/b7hzgfqk2jfcbncp0vpabf73j0riqgq4-openjdk-25.0.4.1+1/bin/java -Xmx6G -Dchunky.home=/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-home -cp /home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/chunky-core-2.5.0-SNAPSHOT.478.g527cb4a.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/commons-math3-3.2.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/fastutil-8.4.4.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/gson-2.9.0.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/lz4-java-1.8.0.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/maven-artifact-3.9.9.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/plexus-utils-3.5.1.jar -Djava.awt.headless=true se.llbit.chunky.main.Chunky -texture /home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon/chunky/round3-mc26.2-block-textures.zip -render /home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/scenes/end_stone.json -reload-chunks -f -target 64 -threads 20",
+   "command": "/nix/store/b7hzgfqk2jfcbncp0vpabf73j0riqgq4-openjdk-25.0.4.1+1/bin/java -Xmx6G -Dchunky.home=<local-icon-variants>/round3/captures-dungeon2/work/chunky-home -cp <local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/chunky-core-2.5.0-SNAPSHOT.478.g527cb4a.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/commons-math3-3.2.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/fastutil-8.4.4.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/gson-2.9.0.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/lz4-java-1.8.0.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/maven-artifact-3.9.9.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/plexus-utils-3.5.1.jar -Djava.awt.headless=true se.llbit.chunky.main.Chunky -texture <local-icon-variants>/round3/captures-dungeon/chunky/round3-mc26.2-block-textures.zip -render <local-icon-variants>/round3/captures-dungeon2/work/scenes/end_stone.json -reload-chunks -f -target 64 -threads 20",
    "returncode": 0,
    "chunksLoaded": 394,
    "errors": [
     "Failed to load chunk data!",
-    "java.io.FileNotFoundException: /home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-home/chunky.json (No such file or directory)",
-    "java.io.FileNotFoundException: /home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/scenes/end_stone.octree2 (No such file or directory)"
+    "java.io.FileNotFoundException: <local-icon-variants>/round3/captures-dungeon2/work/chunky-home/chunky.json (No such file or directory)",
+    "java.io.FileNotFoundException: <local-icon-variants>/round3/captures-dungeon2/work/scenes/end_stone.octree2 (No such file or directory)"
    ],
    "fov_blocks": 236.08,
    "size_px": 1600,
@@ -612,18 +612,18 @@
      "top": 62.65,
      "bottom": 62.65
     },
-    "output": "/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/renders/crops/end_stone-chunky-ortho-1024.png",
+    "output": "<local-icon-variants>/round3/captures-dungeon2/renders/crops/end_stone-chunky-ortho-1024.png",
     "output_size": 1024
    }
   },
   "frozen": {
-   "command": "/nix/store/b7hzgfqk2jfcbncp0vpabf73j0riqgq4-openjdk-25.0.4.1+1/bin/java -Xmx6G -Dchunky.home=/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-home -cp /home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/chunky-core-2.5.0-SNAPSHOT.478.g527cb4a.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/commons-math3-3.2.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/fastutil-8.4.4.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/gson-2.9.0.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/lz4-java-1.8.0.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/maven-artifact-3.9.9.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/plexus-utils-3.5.1.jar -Djava.awt.headless=true se.llbit.chunky.main.Chunky -texture /home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon/chunky/round3-mc26.2-block-textures.zip -render /home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/scenes/frozen.json -reload-chunks -f -target 64 -threads 20",
+   "command": "/nix/store/b7hzgfqk2jfcbncp0vpabf73j0riqgq4-openjdk-25.0.4.1+1/bin/java -Xmx6G -Dchunky.home=<local-icon-variants>/round3/captures-dungeon2/work/chunky-home -cp <local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/chunky-core-2.5.0-SNAPSHOT.478.g527cb4a.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/commons-math3-3.2.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/fastutil-8.4.4.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/gson-2.9.0.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/lz4-java-1.8.0.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/maven-artifact-3.9.9.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/plexus-utils-3.5.1.jar -Djava.awt.headless=true se.llbit.chunky.main.Chunky -texture <local-icon-variants>/round3/captures-dungeon/chunky/round3-mc26.2-block-textures.zip -render <local-icon-variants>/round3/captures-dungeon2/work/scenes/frozen.json -reload-chunks -f -target 64 -threads 20",
    "returncode": 0,
    "chunksLoaded": 394,
    "errors": [
     "Failed to load chunk data!",
-    "java.io.FileNotFoundException: /home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-home/chunky.json (No such file or directory)",
-    "java.io.FileNotFoundException: /home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/scenes/frozen.octree2 (No such file or directory)"
+    "java.io.FileNotFoundException: <local-icon-variants>/round3/captures-dungeon2/work/chunky-home/chunky.json (No such file or directory)",
+    "java.io.FileNotFoundException: <local-icon-variants>/round3/captures-dungeon2/work/scenes/frozen.octree2 (No such file or directory)"
    ],
    "fov_blocks": 236.08,
    "size_px": 1600,
@@ -664,18 +664,18 @@
      "top": 62.61,
      "bottom": 62.61
     },
-    "output": "/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/renders/crops/frozen-chunky-ortho-1024.png",
+    "output": "<local-icon-variants>/round3/captures-dungeon2/renders/crops/frozen-chunky-ortho-1024.png",
     "output_size": 1024
    }
   },
   "lush": {
-   "command": "/nix/store/b7hzgfqk2jfcbncp0vpabf73j0riqgq4-openjdk-25.0.4.1+1/bin/java -Xmx6G -Dchunky.home=/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-home -cp /home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/chunky-core-2.5.0-SNAPSHOT.478.g527cb4a.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/commons-math3-3.2.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/fastutil-8.4.4.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/gson-2.9.0.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/lz4-java-1.8.0.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/maven-artifact-3.9.9.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/plexus-utils-3.5.1.jar -Djava.awt.headless=true se.llbit.chunky.main.Chunky -texture /home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon/chunky/round3-mc26.2-block-textures.zip -render /home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/scenes/lush.json -reload-chunks -f -target 64 -threads 20",
+   "command": "/nix/store/b7hzgfqk2jfcbncp0vpabf73j0riqgq4-openjdk-25.0.4.1+1/bin/java -Xmx6G -Dchunky.home=<local-icon-variants>/round3/captures-dungeon2/work/chunky-home -cp <local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/chunky-core-2.5.0-SNAPSHOT.478.g527cb4a.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/commons-math3-3.2.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/fastutil-8.4.4.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/gson-2.9.0.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/lz4-java-1.8.0.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/maven-artifact-3.9.9.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/plexus-utils-3.5.1.jar -Djava.awt.headless=true se.llbit.chunky.main.Chunky -texture <local-icon-variants>/round3/captures-dungeon/chunky/round3-mc26.2-block-textures.zip -render <local-icon-variants>/round3/captures-dungeon2/work/scenes/lush.json -reload-chunks -f -target 64 -threads 20",
    "returncode": 0,
    "chunksLoaded": 394,
    "errors": [
     "Failed to load chunk data!",
-    "java.io.FileNotFoundException: /home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-home/chunky.json (No such file or directory)",
-    "java.io.FileNotFoundException: /home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/scenes/lush.octree2 (No such file or directory)"
+    "java.io.FileNotFoundException: <local-icon-variants>/round3/captures-dungeon2/work/chunky-home/chunky.json (No such file or directory)",
+    "java.io.FileNotFoundException: <local-icon-variants>/round3/captures-dungeon2/work/scenes/lush.octree2 (No such file or directory)"
    ],
    "fov_blocks": 236.08,
    "size_px": 1600,
@@ -716,18 +716,18 @@
      "top": 62.61,
      "bottom": 62.61
     },
-    "output": "/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/renders/crops/lush-chunky-ortho-1024.png",
+    "output": "<local-icon-variants>/round3/captures-dungeon2/renders/crops/lush-chunky-ortho-1024.png",
     "output_size": 1024
    }
   },
   "nether_fortress": {
-   "command": "/nix/store/b7hzgfqk2jfcbncp0vpabf73j0riqgq4-openjdk-25.0.4.1+1/bin/java -Xmx6G -Dchunky.home=/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-home -cp /home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/chunky-core-2.5.0-SNAPSHOT.478.g527cb4a.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/commons-math3-3.2.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/fastutil-8.4.4.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/gson-2.9.0.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/lz4-java-1.8.0.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/maven-artifact-3.9.9.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/plexus-utils-3.5.1.jar -Djava.awt.headless=true se.llbit.chunky.main.Chunky -texture /home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon/chunky/round3-mc26.2-block-textures.zip -render /home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/scenes/nether_fortress.json -reload-chunks -f -target 64 -threads 20",
+   "command": "/nix/store/b7hzgfqk2jfcbncp0vpabf73j0riqgq4-openjdk-25.0.4.1+1/bin/java -Xmx6G -Dchunky.home=<local-icon-variants>/round3/captures-dungeon2/work/chunky-home -cp <local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/chunky-core-2.5.0-SNAPSHOT.478.g527cb4a.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/commons-math3-3.2.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/fastutil-8.4.4.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/gson-2.9.0.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/lz4-java-1.8.0.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/maven-artifact-3.9.9.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/plexus-utils-3.5.1.jar -Djava.awt.headless=true se.llbit.chunky.main.Chunky -texture <local-icon-variants>/round3/captures-dungeon/chunky/round3-mc26.2-block-textures.zip -render <local-icon-variants>/round3/captures-dungeon2/work/scenes/nether_fortress.json -reload-chunks -f -target 64 -threads 20",
    "returncode": 0,
    "chunksLoaded": 394,
    "errors": [
     "Failed to load chunk data!",
-    "java.io.FileNotFoundException: /home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-home/chunky.json (No such file or directory)",
-    "java.io.FileNotFoundException: /home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/scenes/nether_fortress.octree2 (No such file or directory)"
+    "java.io.FileNotFoundException: <local-icon-variants>/round3/captures-dungeon2/work/chunky-home/chunky.json (No such file or directory)",
+    "java.io.FileNotFoundException: <local-icon-variants>/round3/captures-dungeon2/work/scenes/nether_fortress.octree2 (No such file or directory)"
    ],
    "fov_blocks": 236.08,
    "size_px": 1600,
@@ -768,18 +768,18 @@
      "top": 63.22,
      "bottom": 63.22
     },
-    "output": "/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/renders/crops/nether_fortress-chunky-ortho-1024.png",
+    "output": "<local-icon-variants>/round3/captures-dungeon2/renders/crops/nether_fortress-chunky-ortho-1024.png",
     "output_size": 1024
    }
   },
   "nether_wastes": {
-   "command": "/nix/store/b7hzgfqk2jfcbncp0vpabf73j0riqgq4-openjdk-25.0.4.1+1/bin/java -Xmx6G -Dchunky.home=/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-home -cp /home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/chunky-core-2.5.0-SNAPSHOT.478.g527cb4a.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/commons-math3-3.2.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/fastutil-8.4.4.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/gson-2.9.0.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/lz4-java-1.8.0.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/maven-artifact-3.9.9.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/plexus-utils-3.5.1.jar -Djava.awt.headless=true se.llbit.chunky.main.Chunky -texture /home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon/chunky/round3-mc26.2-block-textures.zip -render /home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/scenes/nether_wastes.json -reload-chunks -f -target 64 -threads 20",
+   "command": "/nix/store/b7hzgfqk2jfcbncp0vpabf73j0riqgq4-openjdk-25.0.4.1+1/bin/java -Xmx6G -Dchunky.home=<local-icon-variants>/round3/captures-dungeon2/work/chunky-home -cp <local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/chunky-core-2.5.0-SNAPSHOT.478.g527cb4a.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/commons-math3-3.2.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/fastutil-8.4.4.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/gson-2.9.0.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/lz4-java-1.8.0.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/maven-artifact-3.9.9.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/plexus-utils-3.5.1.jar -Djava.awt.headless=true se.llbit.chunky.main.Chunky -texture <local-icon-variants>/round3/captures-dungeon/chunky/round3-mc26.2-block-textures.zip -render <local-icon-variants>/round3/captures-dungeon2/work/scenes/nether_wastes.json -reload-chunks -f -target 64 -threads 20",
    "returncode": 0,
    "chunksLoaded": 394,
    "errors": [
     "Failed to load chunk data!",
-    "java.io.FileNotFoundException: /home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-home/chunky.json (No such file or directory)",
-    "java.io.FileNotFoundException: /home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/scenes/nether_wastes.octree2 (No such file or directory)"
+    "java.io.FileNotFoundException: <local-icon-variants>/round3/captures-dungeon2/work/chunky-home/chunky.json (No such file or directory)",
+    "java.io.FileNotFoundException: <local-icon-variants>/round3/captures-dungeon2/work/scenes/nether_wastes.octree2 (No such file or directory)"
    ],
    "fov_blocks": 236.08,
    "size_px": 1600,
@@ -820,18 +820,18 @@
      "top": 62.61,
      "bottom": 62.61
     },
-    "output": "/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/renders/crops/nether_wastes-chunky-ortho-1024.png",
+    "output": "<local-icon-variants>/round3/captures-dungeon2/renders/crops/nether_wastes-chunky-ortho-1024.png",
     "output_size": 1024
    }
   },
   "ocean_ruin": {
-   "command": "/nix/store/b7hzgfqk2jfcbncp0vpabf73j0riqgq4-openjdk-25.0.4.1+1/bin/java -Xmx6G -Dchunky.home=/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-home -cp /home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/chunky-core-2.5.0-SNAPSHOT.478.g527cb4a.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/commons-math3-3.2.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/fastutil-8.4.4.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/gson-2.9.0.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/lz4-java-1.8.0.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/maven-artifact-3.9.9.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/plexus-utils-3.5.1.jar -Djava.awt.headless=true se.llbit.chunky.main.Chunky -texture /home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon/chunky/round3-mc26.2-block-textures.zip -render /home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/scenes/ocean_ruin.json -reload-chunks -f -target 64 -threads 20",
+   "command": "/nix/store/b7hzgfqk2jfcbncp0vpabf73j0riqgq4-openjdk-25.0.4.1+1/bin/java -Xmx6G -Dchunky.home=<local-icon-variants>/round3/captures-dungeon2/work/chunky-home -cp <local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/chunky-core-2.5.0-SNAPSHOT.478.g527cb4a.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/commons-math3-3.2.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/fastutil-8.4.4.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/gson-2.9.0.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/lz4-java-1.8.0.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/maven-artifact-3.9.9.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/plexus-utils-3.5.1.jar -Djava.awt.headless=true se.llbit.chunky.main.Chunky -texture <local-icon-variants>/round3/captures-dungeon/chunky/round3-mc26.2-block-textures.zip -render <local-icon-variants>/round3/captures-dungeon2/work/scenes/ocean_ruin.json -reload-chunks -f -target 64 -threads 20",
    "returncode": 0,
    "chunksLoaded": 394,
    "errors": [
     "Failed to load chunk data!",
-    "java.io.FileNotFoundException: /home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-home/chunky.json (No such file or directory)",
-    "java.io.FileNotFoundException: /home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/scenes/ocean_ruin.octree2 (No such file or directory)"
+    "java.io.FileNotFoundException: <local-icon-variants>/round3/captures-dungeon2/work/chunky-home/chunky.json (No such file or directory)",
+    "java.io.FileNotFoundException: <local-icon-variants>/round3/captures-dungeon2/work/scenes/ocean_ruin.octree2 (No such file or directory)"
    ],
    "fov_blocks": 236.08,
    "size_px": 1600,
@@ -872,18 +872,18 @@
      "top": 63.26,
      "bottom": 63.26
     },
-    "output": "/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/renders/crops/ocean_ruin-chunky-ortho-1024.png",
+    "output": "<local-icon-variants>/round3/captures-dungeon2/renders/crops/ocean_ruin-chunky-ortho-1024.png",
     "output_size": 1024
    }
   },
   "sculk": {
-   "command": "/nix/store/b7hzgfqk2jfcbncp0vpabf73j0riqgq4-openjdk-25.0.4.1+1/bin/java -Xmx6G -Dchunky.home=/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-home -cp /home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/chunky-core-2.5.0-SNAPSHOT.478.g527cb4a.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/commons-math3-3.2.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/fastutil-8.4.4.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/gson-2.9.0.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/lz4-java-1.8.0.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/maven-artifact-3.9.9.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/plexus-utils-3.5.1.jar -Djava.awt.headless=true se.llbit.chunky.main.Chunky -texture /home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon/chunky/round3-mc26.2-block-textures.zip -render /home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/scenes/sculk.json -reload-chunks -f -target 64 -threads 20",
+   "command": "/nix/store/b7hzgfqk2jfcbncp0vpabf73j0riqgq4-openjdk-25.0.4.1+1/bin/java -Xmx6G -Dchunky.home=<local-icon-variants>/round3/captures-dungeon2/work/chunky-home -cp <local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/chunky-core-2.5.0-SNAPSHOT.478.g527cb4a.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/commons-math3-3.2.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/fastutil-8.4.4.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/gson-2.9.0.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/lz4-java-1.8.0.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/maven-artifact-3.9.9.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/plexus-utils-3.5.1.jar -Djava.awt.headless=true se.llbit.chunky.main.Chunky -texture <local-icon-variants>/round3/captures-dungeon/chunky/round3-mc26.2-block-textures.zip -render <local-icon-variants>/round3/captures-dungeon2/work/scenes/sculk.json -reload-chunks -f -target 64 -threads 20",
    "returncode": 0,
    "chunksLoaded": 394,
    "errors": [
     "Failed to load chunk data!",
-    "java.io.FileNotFoundException: /home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-home/chunky.json (No such file or directory)",
-    "java.io.FileNotFoundException: /home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/scenes/sculk.octree2 (No such file or directory)"
+    "java.io.FileNotFoundException: <local-icon-variants>/round3/captures-dungeon2/work/chunky-home/chunky.json (No such file or directory)",
+    "java.io.FileNotFoundException: <local-icon-variants>/round3/captures-dungeon2/work/scenes/sculk.octree2 (No such file or directory)"
    ],
    "fov_blocks": 236.08,
    "size_px": 1600,
@@ -924,18 +924,18 @@
      "top": 62.65,
      "bottom": 62.65
     },
-    "output": "/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/renders/crops/sculk-chunky-ortho-1024.png",
+    "output": "<local-icon-variants>/round3/captures-dungeon2/renders/crops/sculk-chunky-ortho-1024.png",
     "output_size": 1024
    }
   },
   "soul_sand_valley": {
-   "command": "/nix/store/b7hzgfqk2jfcbncp0vpabf73j0riqgq4-openjdk-25.0.4.1+1/bin/java -Xmx6G -Dchunky.home=/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-home -cp /home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/chunky-core-2.5.0-SNAPSHOT.478.g527cb4a.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/commons-math3-3.2.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/fastutil-8.4.4.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/gson-2.9.0.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/lz4-java-1.8.0.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/maven-artifact-3.9.9.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/plexus-utils-3.5.1.jar -Djava.awt.headless=true se.llbit.chunky.main.Chunky -texture /home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon/chunky/round3-mc26.2-block-textures.zip -render /home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/scenes/soul_sand_valley.json -reload-chunks -f -target 64 -threads 20",
+   "command": "/nix/store/b7hzgfqk2jfcbncp0vpabf73j0riqgq4-openjdk-25.0.4.1+1/bin/java -Xmx6G -Dchunky.home=<local-icon-variants>/round3/captures-dungeon2/work/chunky-home -cp <local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/chunky-core-2.5.0-SNAPSHOT.478.g527cb4a.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/commons-math3-3.2.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/fastutil-8.4.4.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/gson-2.9.0.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/lz4-java-1.8.0.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/maven-artifact-3.9.9.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/plexus-utils-3.5.1.jar -Djava.awt.headless=true se.llbit.chunky.main.Chunky -texture <local-icon-variants>/round3/captures-dungeon/chunky/round3-mc26.2-block-textures.zip -render <local-icon-variants>/round3/captures-dungeon2/work/scenes/soul_sand_valley.json -reload-chunks -f -target 64 -threads 20",
    "returncode": 0,
    "chunksLoaded": 394,
    "errors": [
     "Failed to load chunk data!",
-    "java.io.FileNotFoundException: /home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-home/chunky.json (No such file or directory)",
-    "java.io.FileNotFoundException: /home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/scenes/soul_sand_valley.octree2 (No such file or directory)"
+    "java.io.FileNotFoundException: <local-icon-variants>/round3/captures-dungeon2/work/chunky-home/chunky.json (No such file or directory)",
+    "java.io.FileNotFoundException: <local-icon-variants>/round3/captures-dungeon2/work/scenes/soul_sand_valley.octree2 (No such file or directory)"
    ],
    "fov_blocks": 236.08,
    "size_px": 1600,
@@ -976,18 +976,18 @@
      "top": 62.61,
      "bottom": 62.61
     },
-    "output": "/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/renders/crops/soul_sand_valley-chunky-ortho-1024.png",
+    "output": "<local-icon-variants>/round3/captures-dungeon2/renders/crops/soul_sand_valley-chunky-ortho-1024.png",
     "output_size": 1024
    }
   },
   "stronghold": {
-   "command": "/nix/store/b7hzgfqk2jfcbncp0vpabf73j0riqgq4-openjdk-25.0.4.1+1/bin/java -Xmx6G -Dchunky.home=/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-home -cp /home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/chunky-core-2.5.0-SNAPSHOT.478.g527cb4a.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/commons-math3-3.2.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/fastutil-8.4.4.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/gson-2.9.0.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/lz4-java-1.8.0.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/maven-artifact-3.9.9.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/plexus-utils-3.5.1.jar -Djava.awt.headless=true se.llbit.chunky.main.Chunky -texture /home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon/chunky/round3-mc26.2-block-textures.zip -render /home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/scenes/stronghold.json -reload-chunks -f -target 64 -threads 20",
+   "command": "/nix/store/b7hzgfqk2jfcbncp0vpabf73j0riqgq4-openjdk-25.0.4.1+1/bin/java -Xmx6G -Dchunky.home=<local-icon-variants>/round3/captures-dungeon2/work/chunky-home -cp <local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/chunky-core-2.5.0-SNAPSHOT.478.g527cb4a.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/commons-math3-3.2.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/fastutil-8.4.4.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/gson-2.9.0.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/lz4-java-1.8.0.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/maven-artifact-3.9.9.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/plexus-utils-3.5.1.jar -Djava.awt.headless=true se.llbit.chunky.main.Chunky -texture <local-icon-variants>/round3/captures-dungeon/chunky/round3-mc26.2-block-textures.zip -render <local-icon-variants>/round3/captures-dungeon2/work/scenes/stronghold.json -reload-chunks -f -target 64 -threads 20",
    "returncode": 0,
    "chunksLoaded": 394,
    "errors": [
     "Failed to load chunk data!",
-    "java.io.FileNotFoundException: /home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-home/chunky.json (No such file or directory)",
-    "java.io.FileNotFoundException: /home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/scenes/stronghold.octree2 (No such file or directory)"
+    "java.io.FileNotFoundException: <local-icon-variants>/round3/captures-dungeon2/work/chunky-home/chunky.json (No such file or directory)",
+    "java.io.FileNotFoundException: <local-icon-variants>/round3/captures-dungeon2/work/scenes/stronghold.octree2 (No such file or directory)"
    ],
    "fov_blocks": 236.08,
    "size_px": 1600,
@@ -1028,18 +1028,18 @@
      "top": 62.61,
      "bottom": 62.61
     },
-    "output": "/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/renders/crops/stronghold-chunky-ortho-1024.png",
+    "output": "<local-icon-variants>/round3/captures-dungeon2/renders/crops/stronghold-chunky-ortho-1024.png",
     "output_size": 1024
    }
   },
   "warped_forest": {
-   "command": "/nix/store/b7hzgfqk2jfcbncp0vpabf73j0riqgq4-openjdk-25.0.4.1+1/bin/java -Xmx6G -Dchunky.home=/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-home -cp /home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/chunky-core-2.5.0-SNAPSHOT.478.g527cb4a.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/commons-math3-3.2.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/fastutil-8.4.4.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/gson-2.9.0.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/lz4-java-1.8.0.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/maven-artifact-3.9.9.jar:/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-lib/plexus-utils-3.5.1.jar -Djava.awt.headless=true se.llbit.chunky.main.Chunky -texture /home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon/chunky/round3-mc26.2-block-textures.zip -render /home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/scenes/warped_forest.json -reload-chunks -f -target 64 -threads 20",
+   "command": "/nix/store/b7hzgfqk2jfcbncp0vpabf73j0riqgq4-openjdk-25.0.4.1+1/bin/java -Xmx6G -Dchunky.home=<local-icon-variants>/round3/captures-dungeon2/work/chunky-home -cp <local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/chunky-core-2.5.0-SNAPSHOT.478.g527cb4a.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/commons-math3-3.2.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/fastutil-8.4.4.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/gson-2.9.0.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/lz4-java-1.8.0.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/maven-artifact-3.9.9.jar:<local-icon-variants>/round3/captures-dungeon2/work/chunky-lib/plexus-utils-3.5.1.jar -Djava.awt.headless=true se.llbit.chunky.main.Chunky -texture <local-icon-variants>/round3/captures-dungeon/chunky/round3-mc26.2-block-textures.zip -render <local-icon-variants>/round3/captures-dungeon2/work/scenes/warped_forest.json -reload-chunks -f -target 64 -threads 20",
    "returncode": 0,
    "chunksLoaded": 394,
    "errors": [
     "Failed to load chunk data!",
-    "java.io.FileNotFoundException: /home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/chunky-home/chunky.json (No such file or directory)",
-    "java.io.FileNotFoundException: /home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/scenes/warped_forest.octree2 (No such file or directory)"
+    "java.io.FileNotFoundException: <local-icon-variants>/round3/captures-dungeon2/work/chunky-home/chunky.json (No such file or directory)",
+    "java.io.FileNotFoundException: <local-icon-variants>/round3/captures-dungeon2/work/scenes/warped_forest.octree2 (No such file or directory)"
    ],
    "fov_blocks": 236.08,
    "size_px": 1600,
@@ -1080,7 +1080,7 @@
      "top": 62.61,
      "bottom": 62.61
     },
-    "output": "/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/renders/crops/warped_forest-chunky-ortho-1024.png",
+    "output": "<local-icon-variants>/round3/captures-dungeon2/renders/crops/warped_forest-chunky-ortho-1024.png",
     "output_size": 1024
    }
   }

@@ -52,7 +52,7 @@
   "waterWorldClipEnabled": true,
   "hideUnknownBlocks": false,
   "world": {
-    "path": "/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/work/worlds/warped_forest",
+    "path": "<local-icon-variants>/round3/captures-dungeon2/work/worlds/warped_forest",
     "dimension": "minecraft:overworld"
   },
   "camera": {

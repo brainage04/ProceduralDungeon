@@ -1,8 +1,11 @@
-# A manual run builds and runs the JUnit unit tests and the GameTests.
-# The mod stays private and has no self-hosted runner yet, so no push or schedule starts a run that bills or waits.
+# Runs the JUnit unit tests and the GameTests on main pushes and pull requests.
 name: build
 
 on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 concurrency:

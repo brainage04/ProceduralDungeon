@@ -50,7 +50,7 @@ WORLDS = ART / "worlds"
 JAVA = "/nix/store/b7hzgfqk2jfcbncp0vpabf73j0riqgq4-openjdk-25.0.4.1+1/bin/java"
 CHUNKY_LIB = ART / "work" / "chunky-lib"
 CHUNKY_CORE = "chunky-core-2.5.0-SNAPSHOT.478.g527cb4a.jar"
-TEXTURES = Path("/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/"
+TEXTURES = Path("<local-icon-variants>/"
                 "round3/captures-dungeon/chunky/round3-mc26.2-block-textures.zip")
 
 MC_YAW, MC_PITCH = 45.0, 30.0

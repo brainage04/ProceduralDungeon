@@ -3,7 +3,7 @@
   "search_world_copy": "work/search-world"
  },
  "final": {
-  "world": "/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/captures-dungeon2/runtime/saves/Round3 Tall Dungeon",
+  "world": "<local-icon-variants>/round3/captures-dungeon2/runtime/saves/Round3 Tall Dungeon",
   "name": "Round3 Tall Dungeon",
   "seed": 20260910,
   "generator": "minecraft:flat",
