@@ -284,12 +284,12 @@ public final class DungeonChampions {
     }
 
     public static double knockbackResistanceFor(final @NotNull EnumKind kind, final int tier) {
-        final double resistance = KNOCKBACK_RESISTANCE_PER_TIER * tier;
+        final double resistance = KNOCKBACK_RESISTANCE_PER_TIER * Math.max(0, tier);
         return kind == EnumKind.CRUSHING ? resistance + CRUSHING_KNOCKBACK_RESISTANCE : resistance;
     }
 
     public static int cooldownFor(final int tier) {
-        return (int) Math.max(0L, askedCooldown(tier));
+        return (int) Math.clamp(askedCooldown(tier), 0L, Integer.MAX_VALUE);
     }
 
     public static double rateDamage(final int tier) {
@@ -298,7 +298,7 @@ public final class DungeonChampions {
     }
 
     private static long askedCooldown(final int tier) {
-        final int built = Math.min(tier, ProceduralDungeonApi.MAX_BUILT_TIER);
+        final long built = Math.min(tier, ProceduralDungeonApi.MAX_BUILT_TIER);
         final long deep = (long) tier - built;
         return COOLDOWN_AT_ELITE_TIER
                 - COOLDOWN_PER_TIER * (built - DungeonMobEffects.ELITE_TIER)

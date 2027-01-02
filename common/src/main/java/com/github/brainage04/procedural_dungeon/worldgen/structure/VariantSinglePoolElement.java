@@ -33,6 +33,7 @@ import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -57,6 +58,7 @@ public final class VariantSinglePoolElement extends StructurePoolElement {
     private static final int BARRIER_CLEAR_FLAGS =
             Block.UPDATE_INVISIBLE | Block.UPDATE_SKIP_ALL_SIDEEFFECTS;
     private static final int PLACE_BLOCK_FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
+    private static final int LOCAL_CLIP_MAX_SPAN = 16;
     private static final @NotNull Comparator<StructureTemplate.JigsawBlockInfo>
             HIGHEST_SELECTION_PRIORITY_FIRST =
                     Comparator.comparingInt(StructureTemplate.JigsawBlockInfo::selectionPriority)
@@ -340,6 +342,10 @@ public final class VariantSinglePoolElement extends StructurePoolElement {
             final boolean keepJigsaws) {
         final BoundingBox boundingBox =
                 this.getBoundingBox(structureTemplateManager, pos, rotation);
+        // A disjoint intersection is empty, not a box with inverted (and normalized) corners.
+        if (!boundingBox.intersects(box)) {
+            return true;
+        }
         final long placementStart = System.nanoTime();
         final boolean placed =
                 this.placeFast(
@@ -431,9 +437,12 @@ public final class VariantSinglePoolElement extends StructurePoolElement {
         }
     }
 
-    private static long lootSeed(final long levelSeed, final @NotNull BlockPos pos) {
-        return RandomSupport.mixStafford13(
-                levelSeed ^ (pos.asLong() * RandomSupport.GOLDEN_RATIO_64));
+    static long lootSeed(final long levelSeed, final @NotNull BlockPos pos) {
+        final long seed =
+                RandomSupport.mixStafford13(
+                        levelSeed ^ (pos.asLong() * RandomSupport.GOLDEN_RATIO_64));
+        // Zero asks the loot system to reroll on open (e.g. seed 0 at the origin).
+        return seed == 0L ? RandomSupport.GOLDEN_RATIO_64 : seed;
     }
 
     private void placeGuardians(
@@ -647,6 +656,26 @@ public final class VariantSinglePoolElement extends StructurePoolElement {
         return cached.value();
     }
 
+    // Invert the chunk clip once instead of transforming every discarded block on every pass.
+    static @NotNull BoundingBox localClip(
+            final @NotNull BoundingBox clip,
+            final @NotNull BlockPos origin,
+            final @NotNull Rotation rotation) {
+        final Rotation inverse =
+                switch (rotation) {
+                    case CLOCKWISE_90 -> Rotation.COUNTERCLOCKWISE_90;
+                    case COUNTERCLOCKWISE_90 -> Rotation.CLOCKWISE_90;
+                    default -> rotation;
+                };
+        return BoundingBox.fromCorners(
+                new BlockPos(clip.minX(), clip.minY(), clip.minZ())
+                        .subtract(origin)
+                        .rotate(inverse),
+                new BlockPos(clip.maxX(), clip.maxY(), clip.maxZ())
+                        .subtract(origin)
+                        .rotate(inverse));
+    }
+
     private static @NotNull List<StructureTemplate.StructureBlockInfo> processBlockInfos(
             final @NotNull WorldGenLevel world,
             final @NotNull BlockPos pos,
@@ -660,15 +689,34 @@ public final class VariantSinglePoolElement extends StructurePoolElement {
                 clip != null
                         && processors.stream()
                                 .noneMatch(StructureProcessor::evaluatesEntirePieceState);
+        BoundingBox local = null;
+        int capacity = blocks.size();
+        // Staged chunk clips are small finite boxes. Leave unbounded calls and processors
+        // that need the whole template on the original world-coordinate path.
+        if (perBlock
+                && clip.getXSpan() > 0
+                && clip.getXSpan() <= LOCAL_CLIP_MAX_SPAN
+                && clip.getZSpan() > 0
+                && clip.getZSpan() <= LOCAL_CLIP_MAX_SPAN
+                && clip.getYSpan() > 0
+                && settings.getMirror() == Mirror.NONE
+                && settings.getRotationPivot().equals(BlockPos.ZERO)) {
+            local = localClip(clip, pos, settings.getRotation());
+            final long cells = (long) clip.getXSpan() * clip.getYSpan() * clip.getZSpan();
+            capacity = (int) Math.min(capacity, cells);
+        }
         final int roomSpawners = spawnerMarkers(blocks);
         final ArrayList<StructureTemplate.StructureBlockInfo> originalBlocks =
-                new ArrayList<>(blocks.size());
-        List<StructureTemplate.StructureBlockInfo> processedBlocks = new ArrayList<>(blocks.size());
+                new ArrayList<>(capacity);
+        List<StructureTemplate.StructureBlockInfo> processedBlocks = new ArrayList<>(capacity);
         for (final StructureTemplate.StructureBlockInfo original : blocks) {
+            if (local != null && !local.isInside(original.pos())) {
+                continue;
+            }
             final BlockPos transformedPos =
                     StructureTemplate.calculateRelativePosition(settings, original.pos())
                             .offset(pos);
-            if (perBlock && !clip.isInside(transformedPos)) {
+            if (perBlock && local == null && !clip.isInside(transformedPos)) {
                 continue;
             }
             final CompoundTag nbt = original.nbt() == null ? null : original.nbt().copy();

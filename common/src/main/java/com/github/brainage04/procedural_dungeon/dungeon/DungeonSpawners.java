@@ -117,7 +117,8 @@ public enum DungeonSpawners {
     }
 
     public static double delayScale(final int tier) {
-        final int deep = Math.max(0, tier - EnumDungeonTier.values().length);
+        final int tiers = EnumDungeonTier.values().length;
+        final int deep = tier > tiers ? tier - tiers : 0;
         return Math.max(0.0, 1.0 - DELAY_CUT_PER_DEEP_TIER * deep);
     }
 

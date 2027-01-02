@@ -1,10 +1,21 @@
 package com.github.brainage04.procedural_dungeon;
 
+import com.github.brainage04.procedural_dungeon.worldgen.structure.PlacementBoundaryGameTests;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import org.jetbrains.annotations.NotNull;
 
 public final class ApiGameTest {
+    @GameTest(maxTicks = 100)
+    public void rotatedChunkClipsMatchVanilla(final @NotNull GameTestHelper helper) {
+        PlacementBoundaryGameTests.rotatedChunkClipsMatchVanilla(helper);
+    }
+
+    @GameTest(maxTicks = 100)
+    public void apiRejectsWorldEdgeOverruns(final @NotNull GameTestHelper helper) {
+        PlacementBoundaryGameTests.apiRejectsWorldEdgeOverruns(helper);
+    }
+
     @GameTest(
             maxTicks = 2_000_000,
             environment = "procedural_dungeon:api_plans_compile_off_thread_from_the_request_alone")

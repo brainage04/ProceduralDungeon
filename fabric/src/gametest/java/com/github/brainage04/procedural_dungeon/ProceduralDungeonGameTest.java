@@ -6,6 +6,22 @@ import org.jetbrains.annotations.NotNull;
 
 public final class ProceduralDungeonGameTest {
     @GameTest
+    public void commandArgumentsValidateUuidsBoundsAndUnknownThemes(
+            final @NotNull GameTestHelper helper) {
+        CommandValidationGameTests.commandArgumentsValidateUuidsBoundsAndUnknownThemes(helper);
+    }
+
+    @GameTest
+    public void eliteOnlyTagsStillScaleDeepDamageTaken(final @NotNull GameTestHelper helper) {
+        CommandValidationGameTests.eliteOnlyTagsStillScaleDeepDamageTaken(helper);
+    }
+
+    @GameTest
+    public void numericBoundariesKeepTierHelpersInRange(final @NotNull GameTestHelper helper) {
+        CommandValidationGameTests.numericBoundariesKeepTierHelpersInRange(helper);
+    }
+
+    @GameTest
     public void puzzleRoomsStartSettled(final @NotNull GameTestHelper helper) {
         DungeonGameTestSuite.puzzleRoomsStartSettled(helper);
     }
