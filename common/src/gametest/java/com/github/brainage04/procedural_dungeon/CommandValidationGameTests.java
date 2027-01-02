@@ -8,11 +8,12 @@ import com.github.brainage04.procedural_dungeon.dungeon.DungeonSpawners;
 import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTheme;
 import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTier;
 import com.github.brainage04.procedural_dungeon.test.DungeonVariantSmokeTester;
-import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.ParseBox;
+import net.minecraft.commands.ParseContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.MinecraftServer;
@@ -44,11 +45,18 @@ public enum CommandValidationGameTests {
                         CommandValidationGameTests::numericBoundariesKeepTierHelpersInRange));
     }
 
+    private static int executeCommand(
+            final @NotNull CommandSourceStack source, final @NotNull String command)
+            throws CommandSyntaxException {
+        final ParseBox.Result parsed =
+                source.getServer().getCommands().parseBox().parse(command, ParseContext.of(source));
+        return parsed.unpack().executeAll(source, (context, success, result) -> {});
+    }
+
     public static void commandArgumentsValidateUuidsBoundsAndUnknownThemes(
             final @NotNull GameTestHelper helper) {
         final MinecraftServer server = helper.getLevel().getServer();
-        final CommandDispatcher<CommandSourceStack> dispatcher =
-                server.getCommands().getDispatcher();
+        final ParseBox parseBox = server.getCommands().parseBox();
         final CommandSourceStack unprivileged =
                 server.createCommandSourceStack().withPermission(PermissionSet.NO_PERMISSIONS);
         for (final String command :
@@ -62,7 +70,7 @@ public enum CommandValidationGameTests {
                         "dungeon",
                         "dungeondebug")) {
             helper.assertTrue(
-                    !dispatcher.getRoot().getChild(command).canUse(unprivileged),
+                    parseBox.parse(command, ParseContext.of(unprivileged)).isEmpty(),
                     command + " must reject non-operators");
         }
 
@@ -98,7 +106,7 @@ public enum CommandValidationGameTests {
         for (final String command : rejected) {
             boolean syntaxError = false;
             try {
-                dispatcher.execute(command, source);
+                executeCommand(source, command);
             } catch (CommandSyntaxException expected) {
                 syntaxError = true;
             }
@@ -109,15 +117,15 @@ public enum CommandValidationGameTests {
 
         try {
             helper.assertTrue(
-                    dispatcher.execute("dungeondebug build procedural_dungeon:missing 1 1", source)
+                    executeCommand(source, "dungeondebug build procedural_dungeon:missing 1 1")
                             == 0,
                     "An unknown dungeon theme must be rejected without building");
             final UUID missingJob = UUID.fromString("00000000-0000-0000-0000-000000000000");
             helper.assertTrue(
-                    dispatcher.execute("dungeondebug retry " + missingJob, source) == 0,
+                    executeCommand(source, "dungeondebug retry " + missingJob) == 0,
                     "A well-formed unknown job must reach the retry handler");
             helper.assertTrue(
-                    dispatcher.execute("dungeondebug cancel " + missingJob, source) == 0,
+                    executeCommand(source, "dungeondebug cancel " + missingJob) == 0,
                     "A well-formed unknown job must reach the cancel handler");
         } catch (CommandSyntaxException exception) {
             throw new AssertionError(
