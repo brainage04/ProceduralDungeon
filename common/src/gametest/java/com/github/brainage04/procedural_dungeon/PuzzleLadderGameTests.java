@@ -31,7 +31,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.player.Player;
@@ -57,6 +56,7 @@ import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -144,7 +144,7 @@ public final class PuzzleLadderGameTests {
 
     private static @NotNull Reading read(
             final @NotNull ServerLevel level, final @NotNull Identifier id) {
-        final StructureTemplate template = level.getStructureTemplateManager().getOrCreate(id);
+        final StructureTemplate template = level.getStructureTemplateManager().getOrEmpty(id);
         int domain = 2;
         final List<Lane> lanes = new ArrayList<>();
         final List<Clause> clue = new ArrayList<>();
@@ -243,7 +243,7 @@ public final class PuzzleLadderGameTests {
                                                         box.maxZ())) {
                                             if (level.getBlockState(pos)
                                                     .getFluidState()
-                                                    .is(FluidTags.LAVA)) {
+                                                    .is(Fluids.LAVA)) {
                                                 lava++;
                                             }
                                         }
@@ -419,7 +419,7 @@ public final class PuzzleLadderGameTests {
                 BlockPos.betweenClosed(
                         box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
             final BlockState state = level.getBlockState(pos);
-            if (state.getFluidState().is(FluidTags.LAVA)) {
+            if (state.getFluidState().is(Fluids.LAVA)) {
                 lava++;
             }
             if (state.is(BlockTags.FIRE)) {
@@ -489,7 +489,7 @@ public final class PuzzleLadderGameTests {
         for (final EnumPuzzle puzzle : EnumPuzzle.values()) {
             for (int tier = 1; tier <= DungeonPuzzleRooms.TIERS; tier++) {
                 final StructureTemplate template =
-                        level.getStructureTemplateManager().getOrCreate(puzzle.template(tier));
+                        level.getStructureTemplateManager().getOrEmpty(puzzle.template(tier));
                 for (final StructureTemplate.Palette palette : template.palettes) {
                     for (final StructureTemplate.StructureBlockInfo info : palette.blocks()) {
                         final CompoundTag nbt = info.nbt();
@@ -546,7 +546,7 @@ public final class PuzzleLadderGameTests {
     private static int stones(final @NotNull GameTestHelper helper, final int tier) {
         final ServerLevel level = helper.getLevel();
         final StructureTemplate template =
-                level.getStructureTemplateManager().getOrCreate(EnumPuzzle.PARKOUR.template(tier));
+                level.getStructureTemplateManager().getOrEmpty(EnumPuzzle.PARKOUR.template(tier));
         final int width = template.getSize().getX();
         int stones = 0;
         for (final StructureTemplate.Palette palette : template.palettes) {
@@ -594,7 +594,7 @@ public final class PuzzleLadderGameTests {
                     puzzle + " tier " + tier + " does not answer its own clue");
         }
         final StructureTemplate template =
-                level.getStructureTemplateManager().getOrCreate(puzzle.template(tier));
+                level.getStructureTemplateManager().getOrEmpty(puzzle.template(tier));
         int steps = 0;
         for (final Lane lane : reading.lanes()) {
             steps += laneSteps(helper, template, lane, puzzle, tier);
@@ -724,7 +724,7 @@ public final class PuzzleLadderGameTests {
                 final String room = puzzle + " tier " + tier + ": ";
                 final Identifier id = puzzle.template(tier);
                 final StructureTemplate template =
-                        level.getStructureTemplateManager().getOrCreate(id);
+                        level.getStructureTemplateManager().getOrEmpty(id);
                 final TreeMap<Integer, String> numbers = new TreeMap<>(Comparator.reverseOrder());
                 final StringBuilder text = new StringBuilder();
                 for (final StructureTemplate.Palette palette : template.palettes) {

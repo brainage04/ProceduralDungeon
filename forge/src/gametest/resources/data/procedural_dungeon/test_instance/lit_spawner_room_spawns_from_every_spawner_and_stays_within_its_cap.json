@@ -1,0 +1,7 @@
+{
+  "environment": "minecraft:default",
+  "structure":"minecraftmodconventions:empty",
+  "max_ticks": 400,
+  "type": "minecraft:function",
+  "function": "procedural_dungeon:lit_spawner_room_spawns_from_every_spawner_and_stays_within_its_cap"
+}

@@ -171,7 +171,7 @@ public final class StagedJobGameTests {
         final StagedDungeonPieceSpec piece = smallPiece(level, region(level, 64));
         final Identifier id = ((VariantSinglePoolElement) piece.element()).templateLocation();
         final CompoundTag saved =
-                level.getStructureTemplateManager().getOrCreate(id).save(new CompoundTag());
+                level.getStructureTemplateManager().getOrEmpty(id).save(new CompoundTag());
         final List<Block> types = BuiltInRegistries.BLOCK.stream().limit(128).toList();
         final StructurePlaceSettings settings = new StructurePlaceSettings();
         final int threads = 8;
@@ -179,8 +179,9 @@ public final class StagedJobGameTests {
         String failure = null;
         try {
             for (int round = 0; round < 200 && failure == null; round++) {
-                final StructureTemplate template = new StructureTemplate();
-                template.load(level.registryAccess().lookupOrThrow(Registries.BLOCK), saved);
+                final StructureTemplate template =
+                        StructureTemplate.load(
+                                level.registryAccess().lookupOrThrow(Registries.BLOCK), saved);
                 final CountDownLatch start = new CountDownLatch(1);
                 final List<Future<?>> lookups = new ArrayList<>();
                 for (int thread = 0; thread < threads; thread++) {

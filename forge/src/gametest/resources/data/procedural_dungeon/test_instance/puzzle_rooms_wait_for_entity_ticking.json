@@ -1,0 +1,7 @@
+{
+  "environment": "minecraft:default",
+  "structure":"minecraftmodconventions:empty",
+  "max_ticks": 2600,
+  "type": "minecraft:function",
+  "function": "procedural_dungeon:puzzle_rooms_wait_for_entity_ticking"
+}

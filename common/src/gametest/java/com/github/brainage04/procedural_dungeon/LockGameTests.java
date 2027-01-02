@@ -21,7 +21,6 @@ import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeon
 import com.github.brainage04.procedural_dungeon.worldgen.structure.VariantSinglePoolElement;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;
@@ -33,6 +32,8 @@ import java.util.Random;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.LongConsumer;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.ParseBox;
+import net.minecraft.commands.ParseContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -932,15 +933,15 @@ public final class LockGameTests {
         survivor.addTag(target);
         final int removed;
         try {
+            final CommandSourceStack clearSource =
+                    level.getServer().createCommandSourceStack().withSuppressedOutput();
             removed =
                     level.getServer()
                             .getCommands()
-                            .getDispatcher()
-                            .execute(
-                                    "clear @a[tag=" + target + "]",
-                                    level.getServer()
-                                            .createCommandSourceStack()
-                                            .withSuppressedOutput());
+                            .parseBox()
+                            .parse("clear @a[tag=" + target + "]", ParseContext.of(clearSource))
+                            .unpack()
+                            .executeAll(clearSource, (context, success, value) -> {});
         } catch (CommandSyntaxException exception) {
             throw helper.assertionException(
                     Component.literal("/clear must accept the player: " + exception.getMessage()));
@@ -988,8 +989,7 @@ public final class LockGameTests {
         final ServerLevel level = boss.level();
         final ItemStack lost = boss.takeKey();
         final MinecraftServer server = level.getServer();
-        final CommandDispatcher<CommandSourceStack> dispatcher =
-                server.getCommands().getDispatcher();
+        final ParseBox parseBox = server.getCommands().parseBox();
         final String command =
                 "dungeon bosskey reissue %d %d %d"
                         .formatted(boss.door().getX(), boss.door().getY(), boss.door().getZ());
@@ -1000,12 +1000,15 @@ public final class LockGameTests {
         final ServerPlayer player = survivalPlayer(helper);
         try {
             helper.assertTrue(
-                    dispatcher.getRoot().getChild("dungeon") != null
-                            && !dispatcher.getRoot().getChild("dungeon").canUse(unprivileged),
+                    !parseBox.parse("dungeon", ParseContext.of(operator)).isEmpty()
+                            && parseBox.parse("dungeon", ParseContext.of(unprivileged)).isEmpty(),
                     "The dungeon command must exist and reject non-operators");
             final int result;
             try {
-                result = dispatcher.execute(command, operator);
+                result =
+                        parseBox.parse(command, ParseContext.of(operator))
+                                .unpack()
+                                .executeAll(operator, (context, success, value) -> {});
             } catch (CommandSyntaxException exception) {
                 throw helper.assertionException(
                         Component.literal(

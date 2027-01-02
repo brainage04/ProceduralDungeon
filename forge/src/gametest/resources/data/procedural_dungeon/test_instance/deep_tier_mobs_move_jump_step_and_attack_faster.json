@@ -1,0 +1,7 @@
+{
+  "environment": "minecraft:default",
+  "structure": "minecraftmodconventions:empty",
+  "max_ticks": 6000,
+  "type": "minecraft:function",
+  "function": "procedural_dungeon:deep_tier_mobs_move_jump_step_and_attack_faster"
+}

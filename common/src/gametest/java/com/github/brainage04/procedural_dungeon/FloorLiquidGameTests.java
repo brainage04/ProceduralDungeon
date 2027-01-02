@@ -84,7 +84,7 @@ public enum FloorLiquidGameTests {
                             if (piece.element() instanceof VariantSinglePoolElement variant) {
                                 final StructureTemplate template =
                                         level.getStructureTemplateManager()
-                                                .getOrCreate(variant.templateLocation());
+                                                .getOrEmpty(variant.templateLocation());
                                 final StructurePlaceSettings settings =
                                         new StructurePlaceSettings().setRotation(piece.rotation());
                                 for (final Block liquid : new Block[] {Blocks.WATER, Blocks.LAVA}) {
@@ -212,7 +212,7 @@ public enum FloorLiquidGameTests {
                 final boolean readPiece = read.test(EnumDungeonPieceKind.of(piece.element()));
                 for (final StructureTemplate.StructureBlockInfo info :
                         level.getStructureTemplateManager()
-                                .getOrCreate(variant.templateLocation())
+                                .getOrEmpty(variant.templateLocation())
                                 .palettes
                                 .getFirst()
                                 .blocks()) {

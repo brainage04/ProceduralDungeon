@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.github.brainage04.procedural_dungeon.forge.platform.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "world.level.BaseSpawnerFinalizeMixin",
+    "world.level.chunk.LevelChunkLedgerMixin",
+    "world.level.chunk.storage.SerializableChunkDataLedgerMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

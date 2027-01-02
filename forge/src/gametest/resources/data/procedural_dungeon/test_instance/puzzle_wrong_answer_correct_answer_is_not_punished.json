@@ -1,0 +1,7 @@
+{
+  "environment": "minecraft:default",
+  "structure":"minecraftmodconventions:empty",
+  "max_ticks": 800,
+  "type": "minecraft:function",
+  "function": "procedural_dungeon:puzzle_wrong_answer_correct_answer_is_not_punished"
+}

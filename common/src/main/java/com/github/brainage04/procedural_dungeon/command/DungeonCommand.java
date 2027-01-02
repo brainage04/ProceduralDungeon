@@ -5,6 +5,7 @@ import static net.minecraft.commands.Commands.literal;
 
 import com.github.brainage04.procedural_dungeon.lock.DungeonBossKeys;
 import com.mojang.brigadier.CommandDispatcher;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
@@ -18,7 +19,7 @@ public enum DungeonCommand {
     public static void initialize(final @NotNull CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
                 literal("dungeon")
-                        .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                         .then(
                                 literal("bosskey")
                                         .then(

@@ -1,0 +1,7 @@
+{
+  "environment": "minecraft:default",
+  "structure":"minecraftmodconventions:empty",
+  "max_ticks": 1200,
+  "type": "minecraft:function",
+  "function": "procedural_dungeon:puzzle_targets_room_does_not_burn"
+}

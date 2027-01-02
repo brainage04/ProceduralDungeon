@@ -103,7 +103,7 @@ public final class VariantSinglePoolElement extends StructurePoolElement {
             final @NotNull Identifier variant,
             final int spawnerTier,
             final int branchLimit) {
-        super(delegate.getProjection());
+        super(delegate.getProjection(), delegate.getCornerConstraint());
         this.delegate = delegate;
         this.variant = variant;
         this.spawnerTier = spawnerTier;
@@ -207,7 +207,7 @@ public final class VariantSinglePoolElement extends StructurePoolElement {
             final @NotNull StructureTemplateManager structureTemplateManager,
             final @NotNull Rotation rotation) {
         final StructureTemplate template =
-                structureTemplateManager.getOrCreate(this.delegate.getTemplateLocation());
+                structureTemplateManager.getOrEmpty(this.delegate.getTemplateLocation());
         final TemplateCache<List<StructureTemplate.JigsawBlockInfo>> cached =
                 this.jigsawCache.get(rotation);
         if (cached != null && cached.template() == template) {
@@ -310,7 +310,7 @@ public final class VariantSinglePoolElement extends StructurePoolElement {
             final @NotNull BlockPos pos,
             final @NotNull Rotation rotation) {
         final StructureTemplate template =
-                structureTemplateManager.getOrCreate(this.delegate.getTemplateLocation());
+                structureTemplateManager.getOrEmpty(this.delegate.getTemplateLocation());
         TemplateCache<BoundingBox> cached = this.boundingBoxCache.get(rotation);
         if (cached == null || cached.template() != template) {
             final long start = DungeonGenerationProfiler.start();
@@ -363,7 +363,7 @@ public final class VariantSinglePoolElement extends StructurePoolElement {
         if (placed) {
             assignLootSeeds(
                     world,
-                    structureTemplateManager.getOrCreate(this.delegate.getTemplateLocation()),
+                    structureTemplateManager.getOrEmpty(this.delegate.getTemplateLocation()),
                     rotation,
                     pos,
                     box,
@@ -380,7 +380,7 @@ public final class VariantSinglePoolElement extends StructurePoolElement {
             DungeonInteractionClearance.clear(
                     world,
                     this.clearanceCells(
-                            structureTemplateManager.getOrCreate(
+                            structureTemplateManager.getOrEmpty(
                                     this.delegate.getTemplateLocation())),
                     pos,
                     rotation,
@@ -452,7 +452,7 @@ public final class VariantSinglePoolElement extends StructurePoolElement {
             final @NotNull Rotation rotation,
             final @NotNull BoundingBox box) {
         final StructureTemplate template =
-                structureTemplateManager.getOrCreate(this.delegate.getTemplateLocation());
+                structureTemplateManager.getOrEmpty(this.delegate.getTemplateLocation());
         final StructurePlaceSettings settings = new StructurePlaceSettings().setRotation(rotation);
         final StagedPlacementContext context = StagedPlacementContext.current();
         final List<StructureTemplate.StructureBlockInfo> markers =
@@ -506,7 +506,7 @@ public final class VariantSinglePoolElement extends StructurePoolElement {
             final @NotNull Rotation rotation,
             final @NotNull BoundingBox box) {
         final StructureTemplate template =
-                structureTemplateManager.getOrCreate(this.delegate.getTemplateLocation());
+                structureTemplateManager.getOrEmpty(this.delegate.getTemplateLocation());
         if (!template.entityInfoList.isEmpty()) {
             return true;
         }
@@ -578,7 +578,7 @@ public final class VariantSinglePoolElement extends StructurePoolElement {
             final @NotNull LiquidSettings liquidSettings,
             final boolean keepJigsaws) {
         final StructureTemplate template =
-                structureTemplateManager.getOrCreate(this.delegate.getTemplateLocation());
+                structureTemplateManager.getOrEmpty(this.delegate.getTemplateLocation());
         final StructurePlaceSettings settings =
                 this.delegate.getSettings(rotation, box, liquidSettings, keepJigsaws);
         if (!canUseFastPlacement(template, settings)) {

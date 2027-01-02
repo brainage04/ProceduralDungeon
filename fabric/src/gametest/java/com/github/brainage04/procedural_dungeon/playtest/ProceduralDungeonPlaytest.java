@@ -5,8 +5,6 @@ import static net.minecraft.commands.Commands.literal;
 
 import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTheme;
 import com.github.brainage04.procedural_dungeon.dungeon.EnumDungeonTier;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.Arrays;
 import java.util.Optional;
@@ -14,9 +12,13 @@ import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import org.jetbrains.annotations.NotNull;
@@ -60,7 +62,8 @@ public final class ProceduralDungeonPlaytest implements ModInitializer {
                         dispatcher.register(
                                 literal("playtest")
                                         .requires(
-                                                Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                                                Commands.hasPermission(
+                                                        CommandPermissionLevels.LEVEL_GAMEMASTERS))
                                         .executes(
                                                 context ->
                                                         run(
@@ -68,25 +71,28 @@ public final class ProceduralDungeonPlaytest implements ModInitializer {
                                                                 Optional.empty(),
                                                                 Optional.empty()))
                                         .then(
-                                                argument("theme", StringArgumentType.word())
+                                                argument("theme", StringArgument.word())
                                                         .suggests(
-                                                                (context, builder) ->
-                                                                        SharedSuggestionProvider
-                                                                                .suggest(
-                                                                                        Arrays
-                                                                                                .stream(
-                                                                                                        EnumDungeonTheme
-                                                                                                                .values())
-                                                                                                .map(
-                                                                                                        EnumDungeonTheme
-                                                                                                                ::getSerializedName),
-                                                                                        builder))
+                                                                SuggestionProviders.serverOnly(
+                                                                        (server,
+                                                                                context,
+                                                                                builder) ->
+                                                                                SuggestionContext
+                                                                                        .suggest(
+                                                                                                Arrays
+                                                                                                        .stream(
+                                                                                                                EnumDungeonTheme
+                                                                                                                        .values())
+                                                                                                        .map(
+                                                                                                                EnumDungeonTheme
+                                                                                                                        ::getSerializedName),
+                                                                                                builder)))
                                                         .executes(
                                                                 context ->
                                                                         run(
                                                                                 context.getSource(),
                                                                                 Optional.of(
-                                                                                        StringArgumentType
+                                                                                        StringArgument
                                                                                                 .getString(
                                                                                                         context,
                                                                                                         "theme")),
@@ -94,7 +100,7 @@ public final class ProceduralDungeonPlaytest implements ModInitializer {
                                                         .then(
                                                                 argument(
                                                                                 "tier",
-                                                                                IntegerArgumentType
+                                                                                IntegerArgument
                                                                                         .integer(
                                                                                                 1,
                                                                                                 EnumDungeonTier
@@ -107,13 +113,13 @@ public final class ProceduralDungeonPlaytest implements ModInitializer {
                                                                                                         .getSource(),
                                                                                                 Optional
                                                                                                         .of(
-                                                                                                                StringArgumentType
+                                                                                                                StringArgument
                                                                                                                         .getString(
                                                                                                                                 context,
                                                                                                                                 "theme")),
                                                                                                 Optional
                                                                                                         .of(
-                                                                                                                IntegerArgumentType
+                                                                                                                IntegerArgument
                                                                                                                         .getInteger(
                                                                                                                                 context,
                                                                                                                                 "tier"))))))));

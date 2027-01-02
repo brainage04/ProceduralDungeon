@@ -1,0 +1,7 @@
+{
+  "environment": "minecraft:default",
+  "structure":"minecraftmodconventions:empty",
+  "max_ticks": 6000,
+  "type": "minecraft:function",
+  "function": "procedural_dungeon:dungeon_spawner_mobs_carry_vanilla_gear"
+}

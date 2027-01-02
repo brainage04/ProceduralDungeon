@@ -15,14 +15,14 @@ import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeon
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonLayout;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonLayoutCompiler;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.Optional;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.IdentifierArgument;
-import net.minecraft.commands.synchronization.SuggestionProviders;
+import net.minecraft.commands.arguments.IntegerArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
@@ -182,27 +182,26 @@ public enum GenerateDungeonCommand {
     public static void initialize(final @NotNull CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
                 literal("generatedungeon")
-                        .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                         .then(themeTierDepthArguments(GenerateDungeonCommand::execute)));
         dispatcher.register(
                 literal("generatedungeonstatus")
-                        .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                         .executes(context -> status(context.getSource())));
     }
 
     static @NotNull RequiredArgumentBuilder<CommandSourceStack, Identifier> themeTierDepthArguments(
             final @NotNull IThemeTierDepthCommand action) {
         return argument("theme", IdentifierArgument.id())
-                .suggests(SuggestionProviders.cast(ModSuggestionProviders.DUNGEON_THEMES))
+                .suggests(ModSuggestionProviders.DUNGEON_THEMES)
                 .then(
                         argument(
                                         "tier",
-                                        IntegerArgumentType.integer(
-                                                1, EnumDungeonTier.values().length))
+                                        IntegerArgument.integer(1, EnumDungeonTier.values().length))
                                 .then(
                                         argument(
                                                         "depth",
-                                                        IntegerArgumentType.integer(
+                                                        IntegerArgument.integer(
                                                                 1, JigsawStructure.MAX_DEPTH))
                                                 .executes(
                                                         context ->
@@ -210,14 +209,11 @@ public enum GenerateDungeonCommand {
                                                                         context.getSource(),
                                                                         IdentifierArgument.getId(
                                                                                 context, "theme"),
-                                                                        IntegerArgumentType
-                                                                                .getInteger(
-                                                                                        context,
-                                                                                        "tier"),
-                                                                        IntegerArgumentType
-                                                                                .getInteger(
-                                                                                        context,
-                                                                                        "depth")))));
+                                                                        IntegerArgument.getInteger(
+                                                                                context, "tier"),
+                                                                        IntegerArgument.getInteger(
+                                                                                context,
+                                                                                "depth")))));
     }
 
     @FunctionalInterface

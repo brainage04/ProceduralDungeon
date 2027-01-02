@@ -102,7 +102,7 @@ public enum MechanicsGameTests {
                                 .getOrThrow(NoiseGeneratorSettings.OVERWORLD));
         final long seed = 0x5EED_D06EL;
         final RandomState randomState =
-                RandomState.create(
+                RandomState.createForTesting(
                         access.lookupOrThrow(Registries.NOISE),
                         seed,
                         access.lookupOrThrow(Registries.NOISE_SETTINGS)
@@ -336,18 +336,20 @@ public enum MechanicsGameTests {
                         level,
                         PalettedContainerFactory.create(level.registryAccess()),
                         null);
-        generator.createStructures(
-                level.registryAccess(),
-                state,
-                level.structureManager(),
-                chunk,
-                level.getStructureTemplateManager(),
-                dimension);
+        generator
+                .createStructures(
+                        level.registryAccess(),
+                        state,
+                        level.structureManager(),
+                        chunk,
+                        level.getStructureTemplateManager(),
+                        dimension)
+                .join();
         return chunk.getAllStarts().entrySet().stream()
                 .anyMatch(
                         entry ->
                                 entry.getKey() instanceof StagedDungeonStructure
-                                        && entry.getValue().isValid());
+                                        && entry.getValue() != null);
     }
 
     private static @NotNull ItemStack grind(

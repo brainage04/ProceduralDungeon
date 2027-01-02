@@ -29,8 +29,8 @@
     "world.level.block.FireBlockMixin",
     "world.level.block.entity.HopperBlockEntityMixin",
     "world.level.block.piston.PistonStructureResolverMixin",
-    "world.level.chunk.ChunkGeneratorMixin",
     "world.level.levelgen.structure.StructureCheckMixin",
+    "world.level.levelgen.structure.StructureSetMixin",
     "world.level.levelgen.structure.templatesystem.StructureTemplatePaletteMixin",
     "world.level.material.FlowingFluidMixin",
     "world.level.storage.loot.LootTableAccessMixin"

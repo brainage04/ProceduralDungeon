@@ -1,9 +1,9 @@
 package com.github.brainage04.procedural_dungeon.rule;
 
 import com.github.brainage04.procedural_dungeon.ProceduralDungeon;
-import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.serialization.Codec;
 import java.util.function.BiConsumer;
+import net.minecraft.commands.arguments.BooleanArgument;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.level.gamerules.GameRule;
@@ -39,7 +39,7 @@ public enum DungeonGameRules {
         return new GameRule<>(
                 category,
                 GameRuleType.BOOL,
-                BoolArgumentType.bool(),
+                BooleanArgument.INSTANCE,
                 GameRuleTypeVisitor::visitBoolean,
                 Codec.BOOL,
                 value -> value ? 1 : 0,

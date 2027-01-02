@@ -104,7 +104,7 @@ public enum DrownedDepthsGameTests {
         final StagedDungeonPieceSpec piece = PlacedFloors.placePiece(level, element);
         final StructurePlaceSettings settings =
                 new StructurePlaceSettings().setRotation(piece.rotation());
-        final StructureTemplate template = level.getStructureTemplateManager().getOrCreate(sluice);
+        final StructureTemplate template = level.getStructureTemplateManager().getOrEmpty(sluice);
         final List<String> changed = new ArrayList<>();
         int water = 0;
         for (final StructureTemplate.StructureBlockInfo cell :
@@ -147,7 +147,7 @@ public enum DrownedDepthsGameTests {
                                 box.maxX(),
                                 box.maxY(),
                                 box.maxZ())) {
-                    if (!level.getFluidState(pos).is(FluidTags.WATER)) {
+                    if (!level.getFluidState(pos).is(FluidTags.ENTITY_FLOATABLE)) {
                         continue;
                     }
                     final BlockState below = level.getBlockState(pos.below());
@@ -247,7 +247,7 @@ public enum DrownedDepthsGameTests {
                             }
                             final BlockPos at = cell.immutable();
                             open.add(at);
-                            if (level.getFluidState(at).is(FluidTags.WATER)) {
+                            if (level.getFluidState(at).is(FluidTags.ENTITY_FLOATABLE)) {
                                 water++;
                             } else if (state.isAir()) {
                                 air.add(at);
@@ -316,7 +316,7 @@ public enum DrownedDepthsGameTests {
                                         != EnumDungeonPieceKind.PUZZLE_ROOM
                                 || !(piece.element() instanceof VariantSinglePoolElement variant)
                                 || !level.getStructureTemplateManager()
-                                        .getOrCreate(variant.templateLocation())
+                                        .getOrEmpty(variant.templateLocation())
                                         .filterBlocks(
                                                 piece.position(),
                                                 new StructurePlaceSettings()

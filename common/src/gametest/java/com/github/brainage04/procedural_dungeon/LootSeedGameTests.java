@@ -187,7 +187,7 @@ public enum LootSeedGameTests {
             if (!(piece.element() instanceof VariantSinglePoolElement variant)) {
                 continue;
             }
-            final StructureTemplate template = templates.getOrCreate(variant.templateLocation());
+            final StructureTemplate template = templates.getOrEmpty(variant.templateLocation());
             final StructurePlaceSettings settings =
                     new StructurePlaceSettings().setRotation(piece.rotation());
             for (final StructureTemplate.Palette palette : template.palettes) {

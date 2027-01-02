@@ -17,7 +17,7 @@ import java.util.function.UnaryOperator;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
-import net.minecraft.core.Registry;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
@@ -296,7 +296,7 @@ public enum StagedDungeonLayoutCompiler {
             final JigsawStructure.@NotNull MaxDistance maxDistanceFromCenter,
             final int rooms,
             final boolean heightmapProjected) {
-        final Registry<StructureTemplatePool> pools =
+        final HolderGetter<StructureTemplatePool> pools =
                 context.registryAccess().lookupOrThrow(Registries.TEMPLATE_POOL);
         final StructureTemplateManager templateManager = context.structureTemplateManager();
         final RandomSource random = context.random();
@@ -519,7 +519,7 @@ public enum StagedDungeonLayoutCompiler {
 
     private static boolean attachProgressionRooms(
             final Structure.@NotNull GenerationContext context,
-            final @NotNull Registry<StructureTemplatePool> pools,
+            final @NotNull HolderGetter<StructureTemplatePool> pools,
             final @NotNull StructureTemplateManager templateManager,
             final @NotNull RandomSource random,
             final @NotNull List<StagedDungeonPieceSpec> pieces,
@@ -632,7 +632,7 @@ public enum StagedDungeonLayoutCompiler {
 
     private record LayoutGrowth(
             Structure.@NotNull GenerationContext context,
-            @NotNull Registry<StructureTemplatePool> pools,
+            @NotNull HolderGetter<StructureTemplatePool> pools,
             @NotNull StructureTemplateManager templateManager,
             @NotNull RandomSource random,
             @NotNull List<StagedDungeonPieceSpec> pieces,
@@ -780,7 +780,7 @@ public enum StagedDungeonLayoutCompiler {
 
     private static void expandChildren(
             final Structure.@NotNull GenerationContext context,
-            final @NotNull Registry<StructureTemplatePool> pools,
+            final @NotNull HolderGetter<StructureTemplatePool> pools,
             final @NotNull StructureTemplateManager templateManager,
             final @NotNull RandomSource random,
             final @NotNull List<StagedDungeonPieceSpec> pieces,

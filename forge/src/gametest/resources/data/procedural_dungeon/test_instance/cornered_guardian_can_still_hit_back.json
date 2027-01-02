@@ -1,0 +1,7 @@
+{
+  "environment": "minecraft:default",
+  "structure":"minecraftmodconventions:empty",
+  "max_ticks": 460,
+  "type": "minecraft:function",
+  "function": "procedural_dungeon:cornered_guardian_can_still_hit_back"
+}

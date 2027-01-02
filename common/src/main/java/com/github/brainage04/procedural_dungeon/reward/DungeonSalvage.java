@@ -108,7 +108,12 @@ public enum DungeonSalvage {
         private final @NotNull Slot vanilla;
 
         InputSlot(final @NotNull Slot vanilla) {
-            super(vanilla.container, vanilla.getContainerSlot(), vanilla.x, vanilla.y);
+            super(
+                    vanilla.container,
+                    vanilla.getContainerSlot(),
+                    vanilla.x,
+                    vanilla.y,
+                    vanilla.getSection());
             this.vanilla = vanilla;
             this.index = vanilla.index;
         }
@@ -130,7 +135,12 @@ public enum DungeonSalvage {
                 final @NotNull Slot vanilla,
                 final @NotNull Container inputs,
                 final @NotNull ContainerLevelAccess access) {
-            super(vanilla.container, vanilla.getContainerSlot(), vanilla.x, vanilla.y);
+            super(
+                    vanilla.container,
+                    vanilla.getContainerSlot(),
+                    vanilla.x,
+                    vanilla.y,
+                    vanilla.getSection());
             this.vanilla = vanilla;
             this.inputs = inputs;
             this.access = access;

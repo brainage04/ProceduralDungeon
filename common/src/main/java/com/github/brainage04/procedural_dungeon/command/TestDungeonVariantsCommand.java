@@ -5,11 +5,12 @@ import static net.minecraft.commands.Commands.literal;
 
 import com.github.brainage04.procedural_dungeon.test.DungeonVariantSmokeTester;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.LongArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.LongArgument;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.NotNull;
 
@@ -42,7 +43,7 @@ public enum TestDungeonVariantsCommand {
     public static void initialize(final @NotNull CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
                 literal("testdungeonvariants")
-                        .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                         .executes(
                                 context ->
                                         execute(
@@ -53,7 +54,7 @@ public enum TestDungeonVariantsCommand {
                         .then(
                                 argument(
                                                 "count",
-                                                IntegerArgumentType.integer(
+                                                IntegerArgument.integer(
                                                         1,
                                                         DungeonVariantSmokeTester.getVariantKeys()
                                                                 .size()))
@@ -61,7 +62,7 @@ public enum TestDungeonVariantsCommand {
                                                 context ->
                                                         execute(
                                                                 context.getSource(),
-                                                                IntegerArgumentType.getInteger(
+                                                                IntegerArgument.getInteger(
                                                                         context, "count"),
                                                                 DungeonVariantSmokeTester
                                                                         .DEFAULT_SPACING,
@@ -70,17 +71,17 @@ public enum TestDungeonVariantsCommand {
                                         .then(
                                                 argument(
                                                                 "spacing",
-                                                                IntegerArgumentType.integer(
+                                                                IntegerArgument.integer(
                                                                         MIN_SPACING, MAX_SPACING))
                                                         .executes(
                                                                 context ->
                                                                         execute(
                                                                                 context.getSource(),
-                                                                                IntegerArgumentType
+                                                                                IntegerArgument
                                                                                         .getInteger(
                                                                                                 context,
                                                                                                 "count"),
-                                                                                IntegerArgumentType
+                                                                                IntegerArgument
                                                                                         .getInteger(
                                                                                                 context,
                                                                                                 "spacing"),
@@ -89,22 +90,22 @@ public enum TestDungeonVariantsCommand {
                                                         .then(
                                                                 argument(
                                                                                 "seed",
-                                                                                LongArgumentType
+                                                                                LongArgument
                                                                                         .longArg())
                                                                         .executes(
                                                                                 context ->
                                                                                         execute(
                                                                                                 context
                                                                                                         .getSource(),
-                                                                                                IntegerArgumentType
+                                                                                                IntegerArgument
                                                                                                         .getInteger(
                                                                                                                 context,
                                                                                                                 "count"),
-                                                                                                IntegerArgumentType
+                                                                                                IntegerArgument
                                                                                                         .getInteger(
                                                                                                                 context,
                                                                                                                 "spacing"),
-                                                                                                LongArgumentType
+                                                                                                LongArgument
                                                                                                         .getLong(
                                                                                                                 context,
                                                                                                                 "seed")))))));

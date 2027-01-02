@@ -13,6 +13,8 @@ import net.minecraft.server.ReloadableServerRegistries;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.Validatable;
+import net.minecraft.world.level.storage.loot.ValidationContext;
 import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -88,6 +90,11 @@ public enum DeepBossTables {
                             .map(function -> function.value().apply(stack, context))
                             .orElse(stack);
             return DungeonRelics.deepen(rolled, this.tier, context.getLevel().registryAccess());
+        }
+
+        @Override
+        public void validate(final @NotNull ValidationContext context) {
+            Validatable.validateHolder(context, "inner", this.inner);
         }
 
         @Override
