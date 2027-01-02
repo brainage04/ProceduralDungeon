@@ -1,0 +1,7 @@
+{
+  "environment": "minecraft:default",
+  "structure":"minecraftmodconventions:empty",
+  "max_ticks": 120,
+  "type": "minecraft:function",
+  "function": "procedural_dungeon:enraged_guardian_gains_speed_and_damage"
+}

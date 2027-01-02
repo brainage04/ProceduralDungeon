@@ -1,0 +1,7 @@
+{
+  "environment": "minecraft:default",
+  "structure":"minecraftmodconventions:empty",
+  "max_ticks": 2400,
+  "type": "minecraft:function",
+  "function": "procedural_dungeon:puzzle_ladder_solves_at_every_tier"
+}
