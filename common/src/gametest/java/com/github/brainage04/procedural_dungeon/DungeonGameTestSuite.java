@@ -3514,7 +3514,7 @@ public final class DungeonGameTestSuite {
                                                     (ChiseledBookShelfBlockEntity)
                                                             level.getBlockEntity(room.at(x, 3, 11)))
                                     .toList();
-                    shelves.forEach(shelf -> shelf.setItem(5, new ItemStack(Items.BOOK)));
+                    resolveBookshelves(level, room);
                     shelves.get(1).removeItem(0, 1);
                     helper.runAfterDelay(
                             SETTLE_TICKS,

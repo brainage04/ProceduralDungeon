@@ -41,18 +41,20 @@ public enum DungeonDebugCommand {
                                 literal("retry")
                                         .then(
                                                 argument("job", UuidArgument.uuid())
-                                                        .executes(context ->
-                                                                retry(
-                                                                        context.getSource(),
-                                                                        job(context)))))
+                                                        .executes(
+                                                                context ->
+                                                                        retry(
+                                                                                context.getSource(),
+                                                                                job(context)))))
                         .then(
                                 literal("cancel")
                                         .then(
                                                 argument("job", UuidArgument.uuid())
-                                                        .executes(context ->
-                                                                cancel(
-                                                                        context.getSource(),
-                                                                        job(context)))))
+                                                        .executes(
+                                                                context ->
+                                                                        cancel(
+                                                                                context.getSource(),
+                                                                                job(context)))))
                         .then(
                                 literal("build")
                                         .then(

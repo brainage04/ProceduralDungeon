@@ -58,6 +58,7 @@ public final class VariantSinglePoolElement extends StructurePoolElement {
     private static final int BARRIER_CLEAR_FLAGS =
             Block.UPDATE_INVISIBLE | Block.UPDATE_SKIP_ALL_SIDEEFFECTS;
     private static final int PLACE_BLOCK_FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
+    private static final int LOCAL_CLIP_MAX_SPAN = 16;
     private static final @NotNull Comparator<StructureTemplate.JigsawBlockInfo>
             HIGHEST_SELECTION_PRIORITY_FIRST =
                     Comparator.comparingInt(StructureTemplate.JigsawBlockInfo::selectionPriority)
@@ -667,8 +668,12 @@ public final class VariantSinglePoolElement extends StructurePoolElement {
                     default -> rotation;
                 };
         return BoundingBox.fromCorners(
-                new BlockPos(clip.minX(), clip.minY(), clip.minZ()).subtract(origin).rotate(inverse),
-                new BlockPos(clip.maxX(), clip.maxY(), clip.maxZ()).subtract(origin).rotate(inverse));
+                new BlockPos(clip.minX(), clip.minY(), clip.minZ())
+                        .subtract(origin)
+                        .rotate(inverse),
+                new BlockPos(clip.maxX(), clip.maxY(), clip.maxZ())
+                        .subtract(origin)
+                        .rotate(inverse));
     }
 
     private static @NotNull List<StructureTemplate.StructureBlockInfo> processBlockInfos(
@@ -690,9 +695,9 @@ public final class VariantSinglePoolElement extends StructurePoolElement {
         // that need the whole template on the original world-coordinate path.
         if (perBlock
                 && clip.getXSpan() > 0
-                && clip.getXSpan() <= 16
+                && clip.getXSpan() <= LOCAL_CLIP_MAX_SPAN
                 && clip.getZSpan() > 0
-                && clip.getZSpan() <= 16
+                && clip.getZSpan() <= LOCAL_CLIP_MAX_SPAN
                 && clip.getYSpan() > 0
                 && settings.getMirror() == Mirror.NONE
                 && settings.getRotationPivot().equals(BlockPos.ZERO)) {

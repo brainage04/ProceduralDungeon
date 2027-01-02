@@ -55,8 +55,7 @@ public enum DungeonSpecLoader {
         }
     }
 
-    static @NotNull JsonObject parse(
-            final @NotNull Reader reader, final @NotNull String source) {
+    static @NotNull JsonObject parse(final @NotNull Reader reader, final @NotNull String source) {
         final JsonObject spec;
         try {
             spec = GSON.fromJson(reader, JsonObject.class);
