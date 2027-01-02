@@ -19,13 +19,19 @@ public enum DungeonMobTiers {
     public static final int HEAVYWEIGHT_WEIGHT = 1;
 
     public static int veteranWeight(final int tier) {
-        final int deep = tier - ProceduralDungeonApi.MAX_BUILT_TIER;
-        return deep <= 0 ? VETERAN_WEIGHT : VETERAN_WEIGHT + 1 + Math.max(0, deep - 2) / 2;
+        final int deep =
+                tier > ProceduralDungeonApi.MAX_BUILT_TIER
+                        ? tier - ProceduralDungeonApi.MAX_BUILT_TIER
+                        : 0;
+        return deep == 0 ? VETERAN_WEIGHT : VETERAN_WEIGHT + 1 + Math.max(0, deep - 2) / 2;
     }
 
     public static int heavyweightWeight(final int tier) {
-        final int deep = tier - ProceduralDungeonApi.MAX_BUILT_TIER;
-        return deep <= 0 ? HEAVYWEIGHT_WEIGHT : HEAVYWEIGHT_WEIGHT + (deep + 1) / 2;
+        final int deep =
+                tier > ProceduralDungeonApi.MAX_BUILT_TIER
+                        ? tier - ProceduralDungeonApi.MAX_BUILT_TIER
+                        : 0;
+        return deep == 0 ? HEAVYWEIGHT_WEIGHT : HEAVYWEIGHT_WEIGHT + (deep + 1) / 2;
     }
 
     private static final @NotNull Map<EnumDungeonTheme, String> VETERANS =

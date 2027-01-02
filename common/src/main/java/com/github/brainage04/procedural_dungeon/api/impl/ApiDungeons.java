@@ -21,6 +21,7 @@ import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSettings;
 import net.minecraft.world.phys.AABB;
@@ -52,23 +53,32 @@ public final class ApiDungeons {
                     "Only ProceduralDungeonApi.plan makes plans: " + plan);
         }
         final BlockPos offset = origin.subtract(DungeonPlanner.CANONICAL_ORIGIN);
-        final StagedDungeonLayout layout =
-                compiled.layout().moved(offset.getX(), offset.getY(), offset.getZ());
-        final BoundingBox bounds = layout.boundingBox();
-        if (bounds.minY() < level.getMinY() || bounds.maxY() > level.getMaxY()) {
+        // Check before translating the pieces: int addition may wrap, and a translated box
+        // normalizes its corners. The positive horizontal world limit is exclusive.
+        final BoundingBox bounds = compiled.bounds();
+        if ((long) bounds.minX() + offset.getX() < -Level.MAX_LEVEL_SIZE
+                || (long) bounds.maxX() + offset.getX() >= Level.MAX_LEVEL_SIZE
+                || (long) bounds.minZ() + offset.getZ() < -Level.MAX_LEVEL_SIZE
+                || (long) bounds.maxZ() + offset.getZ() >= Level.MAX_LEVEL_SIZE) {
+            throw new IllegalArgumentException(
+                    "A dungeon built at " + origin.toShortString() + " exceeds the world limits");
+        }
+        final long minY = (long) bounds.minY() + offset.getY();
+        final long maxY = (long) bounds.maxY() + offset.getY();
+        if (minY < level.getMinY() || maxY > level.getMaxY()) {
             throw new IllegalArgumentException(
                     "A dungeon built at %s spans y %d to %d, outside %s (y %d to %d)"
                             .formatted(
                                     origin.toShortString(),
-                                    bounds.minY(),
-                                    bounds.maxY(),
+                                    minY,
+                                    maxY,
                                     level.dimension().identifier(),
                                     level.getMinY(),
                                     level.getMaxY()));
         }
         return enqueue(
                 level,
-                layout,
+                compiled.layout().moved(offset.getX(), offset.getY(), offset.getZ()),
                 new JobOptions(
                         options.callerDrivesBudget(),
                         options.persistent(),

@@ -30,6 +30,7 @@ import com.github.brainage04.procedural_dungeon.util.RegistryKeyUtils;
 import com.github.brainage04.procedural_dungeon.worldgen.processor.FusedDungeonProcessor;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonProgressionRooms;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.DungeonPuzzleRooms;
+import com.github.brainage04.procedural_dungeon.worldgen.structure.PlacementBoundaryGameTests;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonGenerationManager;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonLayout;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonLayoutCompiler;
@@ -381,12 +382,21 @@ public final class DungeonGameTestSuite {
                                         "a_refused_click_says_its_message_once",
                                         DungeonGameTestSuite::aRefusedClickSaysItsMessageOnce)));
         tests.addAll(MechanicsGameTests.tests());
+        tests.addAll(CommandValidationGameTests.tests());
         tests.addAll(ApiGameTests.tests());
         tests.addAll(LayoutGameTests.tests());
         tests.addAll(GeneratorSanityGameTests.tests());
         tests.addAll(PuzzleLadderGameTests.tests());
         tests.addAll(PuzzleWrongAnswerGameTests.tests());
         tests.addAll(LootSeedGameTests.tests());
+        tests.add(
+                new TestCase(
+                        "rotated_chunk_clips_match_vanilla",
+                        PlacementBoundaryGameTests::rotatedChunkClipsMatchVanilla));
+        tests.add(
+                new TestCase(
+                        "api_rejects_world_edge_overruns",
+                        PlacementBoundaryGameTests::apiRejectsWorldEdgeOverruns));
         tests.addAll(TierPinGameTests.tests());
         tests.addAll(DeepTierGameTests.tests());
         tests.addAll(MobBudgetGameTests.tests());

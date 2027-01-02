@@ -12,7 +12,6 @@ import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeon
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonSaveData;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonVerifier;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import java.nio.file.Path;
 import java.util.List;
@@ -20,6 +19,7 @@ import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.UuidArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -40,21 +40,19 @@ public enum DungeonDebugCommand {
                         .then(
                                 literal("retry")
                                         .then(
-                                                argument("job", StringArgumentType.word())
-                                                        .executes(
-                                                                context ->
-                                                                        retry(
-                                                                                context.getSource(),
-                                                                                job(context)))))
+                                                argument("job", UuidArgument.uuid())
+                                                        .executes(context ->
+                                                                retry(
+                                                                        context.getSource(),
+                                                                        job(context)))))
                         .then(
                                 literal("cancel")
                                         .then(
-                                                argument("job", StringArgumentType.word())
-                                                        .executes(
-                                                                context ->
-                                                                        cancel(
-                                                                                context.getSource(),
-                                                                                job(context)))))
+                                                argument("job", UuidArgument.uuid())
+                                                        .executes(context ->
+                                                                cancel(
+                                                                        context.getSource(),
+                                                                        job(context)))))
                         .then(
                                 literal("build")
                                         .then(
@@ -70,7 +68,7 @@ public enum DungeonDebugCommand {
     }
 
     private static @NotNull UUID job(final @NotNull CommandContext<CommandSourceStack> context) {
-        return UUID.fromString(StringArgumentType.getString(context, "job"));
+        return UuidArgument.getUuid(context, "job");
     }
 
     private static int jobs(final @NotNull CommandSourceStack source) {

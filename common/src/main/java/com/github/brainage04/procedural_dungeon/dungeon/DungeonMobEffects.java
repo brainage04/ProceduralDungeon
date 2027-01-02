@@ -194,7 +194,8 @@ public enum DungeonMobEffects {
     }
 
     public static int vexLifeFor(final int life, final int tier) {
-        return (int) Math.round(life * (1.0 + VEX_LIFE_PER_TIER * Math.max(0, tier - TRAIT_TIER)));
+        final int extra = tier > TRAIT_TIER ? tier - TRAIT_TIER : 0;
+        return (int) Math.round(life * (1.0 + VEX_LIFE_PER_TIER * extra));
     }
 
     public static int tierOf(final @NotNull Mob mob) {
@@ -294,7 +295,7 @@ public enum DungeonMobEffects {
     }
 
     public static double strengthShare(final int tier) {
-        final int built = Math.min(tier, ProceduralDungeonApi.MAX_BUILT_TIER);
+        final int built = Math.clamp(tier, 1, ProceduralDungeonApi.MAX_BUILT_TIER);
         final double low = 1.0 + LOW_TIER_PER_TIER * Math.max(0, built - 1);
         return low + HEALTH_PER_DEEP_TIER * deepTiers(tier) * EnumDungeonTier.crowdGrowth(tier);
     }
@@ -320,7 +321,7 @@ public enum DungeonMobEffects {
     }
 
     public static float damageTakenScale(final @NotNull Mob mob) {
-        if (!mob.entityTags().contains(EnumDungeonGuardian.TAG) && deepTiers(tierTag(mob)) == 0) {
+        if (!mob.entityTags().contains(EnumDungeonGuardian.TAG) && deepTiers(tierOf(mob)) == 0) {
             return 1.0F;
         }
         double scale = 1.0;
@@ -394,7 +395,9 @@ public enum DungeonMobEffects {
     }
 
     private static int deepTiers(final int tier) {
-        return Math.max(0, tier - ProceduralDungeonApi.MAX_BUILT_TIER);
+        return tier > ProceduralDungeonApi.MAX_BUILT_TIER
+                ? tier - ProceduralDungeonApi.MAX_BUILT_TIER
+                : 0;
     }
 
     private static void addArmour(final @NotNull Mob mob, final double armour) {

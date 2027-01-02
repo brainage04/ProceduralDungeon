@@ -40,7 +40,10 @@ public final class DungeonElites {
             return;
         }
         final String[] parts = tag.split("\\|");
-        final String theme = parts[0];
+        final EnumDungeonTheme theme = EnumDungeonTheme.find(parts[0]).orElse(null);
+        if (theme == null) {
+            return;
+        }
         final int tier = parts.length > 1 ? parseInt(parts[1], 1) : 1;
         final long spawner =
                 parts.length > 2 ? parseLong(parts[2], Long.MIN_VALUE) : Long.MIN_VALUE;
@@ -54,7 +57,7 @@ public final class DungeonElites {
                         ProceduralDungeon.MOD_ID,
                         "hallway_loot/%s/tier_%d"
                                 .formatted(
-                                        theme,
+                                        theme.getSerializedName(),
                                         Math.clamp(tier, 1, EnumDungeonTier.values().length)));
         final ResourceKey<LootTable> table =
                 DungeonSwitches.eliteLoot(level, ResourceKey.create(Registries.LOOT_TABLE, id));
@@ -70,7 +73,8 @@ public final class DungeonElites {
     }
 
     public static int lootRolls(final int tier) {
-        return 1 + (Math.max(0, tier - EnumDungeonTier.values().length) + 1) / 2;
+        final long deep = Math.max(0L, (long) tier - EnumDungeonTier.values().length);
+        return (int) Math.min(Integer.MAX_VALUE, 1L + (deep + 1L) / 2L);
     }
 
     public static void clear() {

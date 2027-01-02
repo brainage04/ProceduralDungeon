@@ -2,7 +2,9 @@ package com.github.brainage04.procedural_dungeon.dungeon;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
@@ -32,26 +34,39 @@ public enum DungeonSpecLoader {
                         ? resolveSourcePath(fileName, workingDirectory)
                         : null;
         if (specPath != null) {
-            try (Reader reader = Files.newBufferedReader(specPath)) {
-                return GSON.fromJson(reader, JsonObject.class);
+            try (Reader reader = Files.newBufferedReader(specPath, StandardCharsets.UTF_8)) {
+                return parse(reader, specPath.toString());
             } catch (IOException e) {
                 throw new IllegalStateException("Failed to read dungeon spec: " + specPath, e);
             }
         }
 
         final String resourcePath = RESOURCE_ROOT + fileName;
-        try (Reader reader =
-                new InputStreamReader(
-                        DungeonSpecLoader.class.getResourceAsStream(resourcePath),
-                        StandardCharsets.UTF_8)) {
-            return GSON.fromJson(reader, JsonObject.class);
-        } catch (NullPointerException e) {
+        final InputStream resource = DungeonSpecLoader.class.getResourceAsStream(resourcePath);
+        if (resource == null) {
             throw new IllegalStateException(
-                    "Failed to find dungeon spec resource: " + resourcePath, e);
+                    "Failed to find dungeon spec resource: " + resourcePath);
+        }
+        try (Reader reader = new InputStreamReader(resource, StandardCharsets.UTF_8)) {
+            return parse(reader, resourcePath);
         } catch (IOException e) {
             throw new IllegalStateException(
                     "Failed to read dungeon spec resource: " + resourcePath, e);
         }
+    }
+
+    static @NotNull JsonObject parse(
+            final @NotNull Reader reader, final @NotNull String source) {
+        final JsonObject spec;
+        try {
+            spec = GSON.fromJson(reader, JsonObject.class);
+        } catch (JsonParseException e) {
+            throw new IllegalStateException("Failed to parse dungeon spec: " + source, e);
+        }
+        if (spec == null) {
+            throw new IllegalStateException("Dungeon spec is empty: " + source);
+        }
+        return spec;
     }
 
     private static @Nullable Path resolveSourcePath(
