@@ -197,7 +197,7 @@ public enum DungeonLockPlanner {
             }
 
             final StructureTemplate template =
-                    templateManager.getOrCreate(variantElement.templateLocation());
+                    templateManager.getOrEmpty(variantElement.templateLocation());
             final StructurePlaceSettings settings = placeSettings(piece);
             for (final Block block : CONTAINER_BLOCKS) {
                 for (final StructureTemplate.StructureBlockInfo info :
@@ -237,7 +237,7 @@ public enum DungeonLockPlanner {
             }
 
             final StructureTemplate template =
-                    templateManager.getOrCreate(variantElement.templateLocation());
+                    templateManager.getOrEmpty(variantElement.templateLocation());
             final StructurePlaceSettings settings = placeSettings(piece);
             final List<Long> rewardChests = new ArrayList<>();
             for (final Block block : CONTAINER_BLOCKS) {

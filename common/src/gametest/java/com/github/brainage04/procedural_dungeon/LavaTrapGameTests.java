@@ -131,7 +131,7 @@ public final class LavaTrapGameTests {
         final List<BlockPos> stoneCells = new ArrayList<>();
         for (final StructureTemplate.StructureBlockInfo stone :
                 level.getStructureTemplateManager()
-                        .getOrCreate(LAVA_TRAP)
+                        .getOrEmpty(LAVA_TRAP)
                         .filterBlocks(
                                 origin,
                                 new StructurePlaceSettings().setRotation(Rotation.NONE),

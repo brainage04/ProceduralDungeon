@@ -22,6 +22,7 @@ import net.minecraft.network.protocol.game.ClientboundSetPlayerTeamPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.CommonColors;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -589,7 +590,7 @@ public enum ChampionGameTests {
                         .equals(name.getStyle().getColor())) {
             return "its name must be its kind's title in its color, is " + name;
         }
-        final int colour = kind.dye.getTextureDiffuseColor() & 0xFFFFFF;
+        final int colour = CommonColors.TEXTURE_TINT_COLORS.pick(kind.dye) & 0xFFFFFF;
         for (final EquipmentSlot slot : ARMOUR) {
             final ItemStack piece = champion.getItemBySlot(slot);
             final DyedItemColor dyed = piece.get(DataComponents.DYED_COLOR);

@@ -6,7 +6,6 @@ import static net.minecraft.commands.Commands.literal;
 import com.github.brainage04.procedural_dungeon.lock.DungeonLockSaveData;
 import com.github.brainage04.procedural_dungeon.lock.EnumDungeonKeyType;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.math.Transformation;
 import java.util.ArrayList;
@@ -16,8 +15,10 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
 import net.minecraft.SharedConstants;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.IntegerArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -57,7 +58,8 @@ public final class DungeonLocksCommand {
                 attachTargetSubcommands(
                                 literal("dungeonlocks")
                                         .requires(
-                                                Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)),
+                                                Commands.hasPermission(
+                                                        CommandPermissionLevels.LEVEL_GAMEMASTERS)),
                                 EnumTarget.LOCKED_CHEST)
                         .then(attachTargetSubcommands(literal("doors"), EnumTarget.LOCKED_DOOR))
                         .then(
@@ -79,17 +81,15 @@ public final class DungeonLocksCommand {
                                 .then(
                                         argument(
                                                         "limit",
-                                                        IntegerArgumentType.integer(
-                                                                1, MAX_LIST_LIMIT))
+                                                        IntegerArgument.integer(1, MAX_LIST_LIMIT))
                                                 .executes(
                                                         context ->
                                                                 list(
                                                                         context.getSource(),
                                                                         target,
-                                                                        IntegerArgumentType
-                                                                                .getInteger(
-                                                                                        context,
-                                                                                        "limit")))))
+                                                                        IntegerArgument.getInteger(
+                                                                                context,
+                                                                                "limit")))))
                 .then(literal("nearest").executes(context -> nearest(context.getSource(), target)))
                 .then(
                         literal("reveal")
@@ -102,17 +102,16 @@ public final class DungeonLocksCommand {
                                 .then(
                                         argument(
                                                         "radius",
-                                                        IntegerArgumentType.integer(
+                                                        IntegerArgument.integer(
                                                                 1, MAX_REVEAL_RADIUS))
                                                 .executes(
                                                         context ->
                                                                 reveal(
                                                                         context.getSource(),
                                                                         target,
-                                                                        IntegerArgumentType
-                                                                                .getInteger(
-                                                                                        context,
-                                                                                        "radius")))));
+                                                                        IntegerArgument.getInteger(
+                                                                                context,
+                                                                                "radius")))));
     }
 
     private static int list(

@@ -10,10 +10,9 @@ import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
-import net.minecraft.world.level.NoiseColumn;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraft.world.level.levelgen.WorldGenerationContext;
+import net.minecraft.world.level.levelgen.NoiseColumn;
+import net.minecraft.world.level.levelgen.VerticalAnchor;
 import net.minecraft.world.level.levelgen.heightproviders.HeightProvider;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
@@ -174,7 +173,7 @@ public final class StagedDungeonStructure extends Structure {
         final int sampledY =
                 this.startHeight.sample(
                         context.random(),
-                        new WorldGenerationContext(
+                        VerticalAnchor.Context.from(
                                 context.chunkGenerator(), context.heightAccessor()));
         if (this.minSurfaceY.isPresent()
                 && lowestSurfaceAroundStart(context, chunkPos) < this.minSurfaceY.get()) {
@@ -322,8 +321,7 @@ public final class StagedDungeonStructure extends Structure {
             for (int z = centerZ - radius; z <= centerZ + radius; z += columnStep) {
                 final NoiseColumn column = sampler.column(x, z);
                 for (int row = 0; row < rows; row++) {
-                    final BlockState state = column.getBlock(minY + row);
-                    if (!state.isAir() && state.getFluidState().isEmpty()) {
+                    if (column.isSolid(minY + row)) {
                         solidBelow[row + 1]++;
                     }
                 }

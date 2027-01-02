@@ -37,7 +37,6 @@ import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeon
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonPieceSpec;
 import com.github.brainage04.procedural_dungeon.worldgen.structure.VariantSinglePoolElement;
 import com.google.gson.JsonElement;
-import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;
@@ -56,6 +55,8 @@ import java.util.concurrent.locks.LockSupport;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.ParseBox;
+import net.minecraft.commands.ParseContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -691,11 +692,18 @@ public final class DungeonGameTestSuite {
         helper.succeed();
     }
 
+    private static int executeCommand(
+            final @NotNull CommandSourceStack source, final @NotNull String command)
+            throws CommandSyntaxException {
+        final ParseBox.Result parsed =
+                source.getServer().getCommands().parseBox().parse(command, ParseContext.of(source));
+        return parsed.unpack().executeAll(source, (context, success, result) -> {});
+    }
+
     public static void commandsRejectInvalidArgumentsAndNonOperators(
             final @NotNull GameTestHelper helper) {
         final MinecraftServer server = helper.getLevel().getServer();
-        final CommandDispatcher<CommandSourceStack> dispatcher =
-                server.getCommands().getDispatcher();
+        final ParseBox parseBox = server.getCommands().parseBox();
         final CommandSourceStack unprivileged =
                 server.createCommandSourceStack().withPermission(PermissionSet.NO_PERMISSIONS);
         for (final String command :
@@ -707,7 +715,7 @@ public final class DungeonGameTestSuite {
                         "benchmarkdungeons",
                         "structuregallery")) {
             helper.assertTrue(
-                    !dispatcher.getRoot().getChild(command).canUse(unprivileged),
+                    parseBox.parse(command, ParseContext.of(unprivileged)).isEmpty(),
                     command + " must reject non-operators");
         }
         final CommandSourceStack source =
@@ -718,8 +726,7 @@ public final class DungeonGameTestSuite {
                 StagedDungeonGenerationManager.status(helper.getLevel());
         try {
             helper.assertTrue(
-                    dispatcher.execute("generatedungeon procedural_dungeon:missing 1 1", source)
-                            == 0,
+                    executeCommand(source, "generatedungeon procedural_dungeon:missing 1 1") == 0,
                     "An unknown theme must be rejected without scheduling");
             for (final String command :
                     List.of(
@@ -731,7 +738,7 @@ public final class DungeonGameTestSuite {
                             "dungeonlocks reveal 513")) {
                 boolean rejected = false;
                 try {
-                    dispatcher.execute(command, source);
+                    executeCommand(source, command);
                 } catch (CommandSyntaxException expected) {
                     rejected = true;
                 }
@@ -775,12 +782,7 @@ public final class DungeonGameTestSuite {
         final int pendingBefore = StagedDungeonGenerationManager.status(level).pendingPieces();
         try {
             helper.assertTrue(
-                    level.getServer()
-                                    .getCommands()
-                                    .getDispatcher()
-                                    .execute(
-                                            "generatedungeon procedural_dungeon:cobblestone 1 1",
-                                            source)
+                    executeCommand(source, "generatedungeon procedural_dungeon:cobblestone 1 1")
                             == 1,
                     "The generation command must schedule its requested depth");
         } catch (CommandSyntaxException exception) {

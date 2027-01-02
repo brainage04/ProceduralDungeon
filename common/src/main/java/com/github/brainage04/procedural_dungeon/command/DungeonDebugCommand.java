@@ -17,6 +17,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.UuidArgument;
@@ -35,7 +36,7 @@ public enum DungeonDebugCommand {
     public static void initialize(final @NotNull CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
                 literal("dungeondebug")
-                        .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                         .then(literal("jobs").executes(context -> jobs(context.getSource())))
                         .then(
                                 literal("retry")

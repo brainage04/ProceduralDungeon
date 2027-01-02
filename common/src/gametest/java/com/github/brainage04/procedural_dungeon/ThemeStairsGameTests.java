@@ -72,7 +72,7 @@ public enum ThemeStairsGameTests {
                 staircases(level, EnumDungeonTheme.COBBLESTONE);
         for (final VariantSinglePoolElement staircase : staircases) {
             final StructureTemplate template =
-                    level.getStructureTemplateManager().getOrCreate(staircase.templateLocation());
+                    level.getStructureTemplateManager().getOrEmpty(staircase.templateLocation());
             int ends = 0;
             for (final StructureTemplate.JigsawBlockInfo jigsaw :
                     template.getJigsaws(BlockPos.ZERO, Rotation.NONE)) {
@@ -150,7 +150,7 @@ public enum ThemeStairsGameTests {
                 final StagedDungeonPieceSpec placed = PlacedFloors.placePiece(level, staircase);
                 final StructureTemplate template =
                         level.getStructureTemplateManager()
-                                .getOrCreate(staircase.templateLocation());
+                                .getOrEmpty(staircase.templateLocation());
                 final StructurePlaceSettings settings =
                         new StructurePlaceSettings().setRotation(Rotation.NONE);
                 final String label =
@@ -211,7 +211,7 @@ public enum ThemeStairsGameTests {
                     final Set<Integer> heights = new HashSet<>();
                     for (final StructureTemplate.JigsawBlockInfo jigsaw :
                             level.getStructureTemplateManager()
-                                    .getOrCreate(variant.templateLocation())
+                                    .getOrEmpty(variant.templateLocation())
                                     .getJigsaws(BlockPos.ZERO, Rotation.NONE)) {
                         if (JigsawBlock.getFrontFacing(jigsaw.state()).getAxis().isHorizontal()) {
                             heights.add(jigsaw.pos().getY());

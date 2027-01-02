@@ -76,7 +76,7 @@ public enum EntranceGameTests {
                         EnumDungeonTier.TIER_1,
                         "dungeon/entrance/tier_1/ruined_archway");
         final StructureTemplate template =
-                level.getStructureTemplateManager().getOrCreate(variant.templateLocation());
+                level.getStructureTemplateManager().getOrEmpty(variant.templateLocation());
         final StructureTemplate.JigsawBlockInfo start =
                 template.getJigsaws(BlockPos.ZERO, Rotation.NONE).stream()
                         .filter(
@@ -271,7 +271,7 @@ public enum EntranceGameTests {
                 final VariantSinglePoolElement variant =
                         (VariantSinglePoolElement) entrance.element();
                 final StructureTemplate template =
-                        level.getStructureTemplateManager().getOrCreate(variant.templateLocation());
+                        level.getStructureTemplateManager().getOrEmpty(variant.templateLocation());
                 final StructureTemplate.JigsawBlockInfo startJigsaw =
                         template.getJigsaws(BlockPos.ZERO, entrance.rotation()).stream()
                                 .filter(
@@ -493,7 +493,7 @@ public enum EntranceGameTests {
             final VariantSinglePoolElement variant = (VariantSinglePoolElement) entrance.element();
             final String templateName = variant.templateLocation().getPath();
             final StructureTemplate template =
-                    level.getStructureTemplateManager().getOrCreate(variant.templateLocation());
+                    level.getStructureTemplateManager().getOrEmpty(variant.templateLocation());
             final int localJigsawY =
                     template.getJigsaws(BlockPos.ZERO, entrance.rotation()).stream()
                             .filter(
@@ -537,7 +537,7 @@ public enum EntranceGameTests {
                         "dungeon/entrance/tier_1/ruined_archway");
         final BlockPos origin = new BlockPos(31000, 80, 31000);
         final StructureTemplate template =
-                level.getStructureTemplateManager().getOrCreate(variant.templateLocation());
+                level.getStructureTemplateManager().getOrEmpty(variant.templateLocation());
         placeOnStone(level, variant, origin);
         for (final StructureTemplate.StructureBlockInfo block :
                 template.filterBlocks(origin, new StructurePlaceSettings(), Blocks.STONE_BRICKS)) {
@@ -559,7 +559,7 @@ public enum EntranceGameTests {
                         "dungeon/entrance/tier_3/sunken_courtyard");
         final BlockPos origin = new BlockPos(31000, 80, 31500);
         final StructureTemplate template =
-                level.getStructureTemplateManager().getOrCreate(variant.templateLocation());
+                level.getStructureTemplateManager().getOrEmpty(variant.templateLocation());
         final BoundingBox box =
                 variant.getBoundingBox(level.getStructureTemplateManager(), origin, Rotation.NONE);
         final int centerX = (box.minX() + box.maxX()) / 2;

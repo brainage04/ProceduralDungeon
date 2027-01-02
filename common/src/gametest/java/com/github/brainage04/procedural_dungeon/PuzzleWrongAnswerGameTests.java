@@ -1166,7 +1166,7 @@ public enum PuzzleWrongAnswerGameTests {
             final boolean machine = puzzle != EnumPuzzle.PARKOUR && puzzle != EnumPuzzle.STEALTH;
             for (int tier = 1; tier <= DungeonPuzzleRooms.TIERS; tier++) {
                 final StructureTemplate template =
-                        level.getStructureTemplateManager().getOrCreate(puzzle.template(tier));
+                        level.getStructureTemplateManager().getOrEmpty(puzzle.template(tier));
                 int buttons = 0;
                 boolean placedRight = false;
                 boolean signed = false;

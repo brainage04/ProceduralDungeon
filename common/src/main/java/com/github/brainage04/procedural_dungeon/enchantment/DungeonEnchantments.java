@@ -624,10 +624,10 @@ public enum DungeonEnchantments {
                 radius,
                 false,
                 ExplosionInteraction.NONE,
-                ParticleTypes.EXPLOSION,
-                ParticleTypes.EXPLOSION_EMITTER,
+                Optional.of(ParticleTypes.EXPLOSION),
+                Optional.of(ParticleTypes.EXPLOSION_EMITTER),
                 WeightedList.of(),
-                SoundEvents.GENERIC_EXPLODE);
+                Optional.of(SoundEvents.GENERIC_EXPLODE));
     }
 
     private static @NotNull ApplyMobEffect buff(

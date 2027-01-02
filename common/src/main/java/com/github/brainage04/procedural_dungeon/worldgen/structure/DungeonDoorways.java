@@ -51,7 +51,7 @@ public enum DungeonDoorways {
                 closures.add(List.of());
                 continue;
             }
-            final StructureTemplate template = templates.getOrCreate(variant.templateLocation());
+            final StructureTemplate template = templates.getOrEmpty(variant.templateLocation());
             final Set<BlockPos> air =
                     airByTemplate.computeIfAbsent(template, DungeonDoorways::airCells);
             final Vec3i size = template.getSize();
@@ -199,7 +199,7 @@ public enum DungeonDoorways {
         if (!(piece.element() instanceof VariantSinglePoolElement variant)) {
             return List.of();
         }
-        final StructureTemplate template = templates.getOrCreate(variant.templateLocation());
+        final StructureTemplate template = templates.getOrEmpty(variant.templateLocation());
         final StructurePlaceSettings settings =
                 new StructurePlaceSettings().setRotation(piece.rotation());
         final Rotation rotation = piece.rotation();

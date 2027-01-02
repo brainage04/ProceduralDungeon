@@ -25,6 +25,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.ARGB;
+import net.minecraft.util.CommonColors;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffect;
@@ -720,6 +721,6 @@ public final class DungeonChampions {
     }
 
     private static int rgb(final @NotNull EnumKind kind) {
-        return ARGB.transparent(kind.dye.getTextureDiffuseColor());
+        return ARGB.transparent(CommonColors.TEXTURE_TINT_COLORS.pick(kind.dye));
     }
 }

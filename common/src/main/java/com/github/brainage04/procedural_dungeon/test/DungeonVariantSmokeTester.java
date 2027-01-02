@@ -63,7 +63,10 @@ public enum DungeonVariantSmokeTester {
             final ResourceKey<Structure> key =
                     RegistryKeyUtils.create(Registries.STRUCTURE, variant);
             final Holder.Reference<Structure> structure =
-                    source.registryAccess().lookupOrThrow(Registries.STRUCTURE).getOrThrow(key);
+                    source.getServer()
+                            .registryAccess()
+                            .lookupOrThrow(Registries.STRUCTURE)
+                            .getOrThrow(key);
             PlaceCommand.placeStructure(
                     source.withPosition(Vec3.atBottomCenterOf(pos)), structure, pos);
             placed.add(variant);

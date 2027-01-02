@@ -151,10 +151,10 @@ final class BundledStructureDataVersionTest {
                     differences,
                     template + ": the upgraded file differs from the old one as the game read it");
             assertEquals(oldFixed, shipped, template + ": tags differ");
-            final StructureTemplate fromOld = new StructureTemplate();
-            fromOld.load(BuiltInRegistries.BLOCK, oldFixed);
-            final StructureTemplate fromNew = new StructureTemplate();
-            fromNew.load(BuiltInRegistries.BLOCK, fixed(shipped));
+            final StructureTemplate fromOld =
+                    StructureTemplate.load(BuiltInRegistries.BLOCK, oldFixed);
+            final StructureTemplate fromNew =
+                    StructureTemplate.load(BuiltInRegistries.BLOCK, fixed(shipped));
             assertEquals(
                     fromOld.save(new CompoundTag()),
                     fromNew.save(new CompoundTag()),

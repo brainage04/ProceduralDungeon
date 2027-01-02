@@ -56,7 +56,6 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelHeightAccessor;
-import net.minecraft.world.level.NoiseColumn;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.biome.MultiNoiseBiomeSource;
@@ -66,10 +65,10 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Beardifier;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
+import net.minecraft.world.level.levelgen.NoiseColumn;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
@@ -213,8 +212,7 @@ public final class LayoutGameTests {
                 for (int z = 8 - 16; z <= 8 + 16; z += 8) {
                     final NoiseColumn column = syntheticColumn(height, x, z);
                     for (int y = candidate; y < candidate + 24; y++) {
-                        final BlockState state = column.getBlock(y);
-                        if (!state.isAir() && state.getFluidState().isEmpty()) {
+                        if (column.isSolid(y)) {
                             score++;
                         }
                     }
@@ -233,20 +231,20 @@ public final class LayoutGameTests {
 
     private static @NotNull NoiseColumn syntheticColumn(
             final @NotNull LevelHeightAccessor height, final int x, final int z) {
-        final BlockState[] states = new BlockState[height.getHeight()];
+        final NoiseColumn column = new NoiseColumn(height.getMinY(), height.getHeight());
         final int pillarTop = 70 + Math.floorMod(x * 31 + z * 17, 29);
-        for (int y = 0; y < states.length; y++) {
+        for (int y = 0; y < height.getHeight(); y++) {
             final boolean solid =
                     (y >= 40 && y <= 70)
                             || (y > 70 && y <= pillarTop && Math.floorMod(x + z, 16) == 0);
-            states[y] =
-                    solid
-                            ? Blocks.NETHERRACK.defaultBlockState()
-                            : y < 32
-                                    ? Blocks.LAVA.defaultBlockState()
-                                    : Blocks.AIR.defaultBlockState();
+            final int blockY = height.getMinY() + y;
+            if (solid) {
+                column.setSolid(blockY);
+            } else if (y < 32) {
+                column.setFluid(blockY, Blocks.LAVA.defaultBlockState());
+            }
         }
-        return new NoiseColumn(height.getMinY(), states);
+        return column;
     }
 
     public static void weightedTemplatesAreTriedOncePerSocket(
@@ -413,7 +411,7 @@ public final class LayoutGameTests {
 
             final Identifier template =
                     ((VariantSinglePoolElement) room.element()).templateLocation();
-            final StructureTemplate structure = templates.getOrCreate(template);
+            final StructureTemplate structure = templates.getOrEmpty(template);
             final StructurePlaceSettings settings =
                     new StructurePlaceSettings().setRotation(room.rotation());
             final List<BlockPos> hollow = new ArrayList<>();
@@ -778,7 +776,7 @@ public final class LayoutGameTests {
                         registries.lookupOrThrow(Registries.NOISE_SETTINGS).getOrThrow(settings));
         final long seed = 0x5EED_D06EL;
         final RandomState randomState =
-                RandomState.create(
+                RandomState.createForTesting(
                         registries.lookupOrThrow(Registries.NOISE),
                         seed,
                         registries
@@ -816,10 +814,9 @@ public final class LayoutGameTests {
                                     level.getStructureTemplateManager(),
                                     world.seed(),
                                     chunk,
-                                    0,
                                     level,
                                     biome -> true);
-            if (start.isValid()) {
+            if (start != null) {
                 final List<StagedDungeonPieceSpec> pieces = markerPieces(start, serialization);
                 if (accept.test(pieces)) {
                     return new NaturalStart(start, pieces);
@@ -865,11 +862,11 @@ public final class LayoutGameTests {
         final Identifier probe = ProceduralDungeon.of("gametest/geometry_cache_probe");
         final HolderLookup<Block> blocks = level.holderLookup(Registries.BLOCK);
         final StructureTemplate vault =
-                templates.getOrCreate(DungeonProgressionRooms.BOSS_KEY_VAULT);
-        final StructureTemplate bossRoom = templates.getOrCreate(DungeonProgressionRooms.BOSS_ROOM);
+                templates.getOrEmpty(DungeonProgressionRooms.BOSS_KEY_VAULT);
+        final StructureTemplate bossRoom = templates.getOrEmpty(DungeonProgressionRooms.BOSS_ROOM);
         try {
             templates.remove(probe);
-            templates.getOrCreate(probe).load(blocks, vault.save(new CompoundTag()));
+            templates.store(probe, StructureTemplate.load(blocks, vault.save(new CompoundTag())));
             final VariantSinglePoolElement element =
                     new VariantSinglePoolElement(
                             (SinglePoolElement)
@@ -886,7 +883,8 @@ public final class LayoutGameTests {
                     "The probe must start as the vault: " + before);
 
             templates.remove(probe);
-            templates.getOrCreate(probe).load(blocks, bossRoom.save(new CompoundTag()));
+            templates.store(
+                    probe, StructureTemplate.load(blocks, bossRoom.save(new CompoundTag())));
             final BoundingBox after =
                     element.getBoundingBox(templates, BlockPos.ZERO, Rotation.NONE);
             helper.assertTrue(

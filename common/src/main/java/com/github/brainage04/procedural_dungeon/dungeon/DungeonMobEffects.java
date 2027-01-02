@@ -9,7 +9,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.CombatRules;
 import net.minecraft.world.damagesource.DamageSource;
@@ -354,7 +353,7 @@ public enum DungeonMobEffects {
         final ItemStack weapon = source.getWeaponItem();
         if (weapon != null && mob.level() instanceof ServerLevel level) {
             fraction =
-                    Mth.clamp(
+                    Math.clamp(
                             EnchantmentHelper.modifyArmorEffectiveness(
                                     level, weapon, mob, source, fraction),
                             0.0F,

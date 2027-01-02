@@ -22,7 +22,7 @@ config="procedural_dungeon.neoforge.mixins.json"
 [[dependencies.procedural_dungeon]]
 modId="neoforge"
 type="required"
-versionRange="[26.3.0.99,)"
+versionRange="[26.4.0.0-beta,)"
 ordering="NONE"
 side="BOTH"
 

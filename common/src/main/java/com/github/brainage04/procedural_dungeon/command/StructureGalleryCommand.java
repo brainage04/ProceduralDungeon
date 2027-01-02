@@ -5,7 +5,6 @@ import static net.minecraft.commands.Commands.literal;
 
 import com.github.brainage04.procedural_dungeon.ProceduralDungeon;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -17,8 +16,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Stream;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.IntegerArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.Vec3i;
@@ -66,7 +67,7 @@ public enum StructureGalleryCommand {
     public static void initialize(final @NotNull CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
                 literal("structuregallery")
-                        .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                         .then(
                                 literal("build")
                                         .executes(
@@ -75,13 +76,13 @@ public enum StructureGalleryCommand {
                                         .then(
                                                 argument(
                                                                 "spacing",
-                                                                IntegerArgumentType.integer(
+                                                                IntegerArgument.integer(
                                                                         0, MAX_SPACING))
                                                         .executes(
                                                                 context ->
                                                                         build(
                                                                                 context.getSource(),
-                                                                                IntegerArgumentType
+                                                                                IntegerArgument
                                                                                         .getInteger(
                                                                                                 context,
                                                                                                 "spacing")))))

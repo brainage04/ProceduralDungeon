@@ -12,8 +12,6 @@ import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeon
 import com.github.brainage04.procedural_dungeon.worldgen.structure.StagedDungeonLayoutCompiler;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.ArgumentType;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.LongArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import java.util.ArrayList;
@@ -25,8 +23,11 @@ import java.util.Random;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.BiFunction;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.LongArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
@@ -60,7 +61,7 @@ public enum BenchmarkDungeonCommand {
     public static void initialize(final @NotNull CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
                 literal("benchmarkdungeons")
-                        .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                         .then(
                                 literal("reload")
                                         .executes(context -> benchmarkReload(context.getSource())))
@@ -68,25 +69,25 @@ public enum BenchmarkDungeonCommand {
                                 sampleLadder(
                                         "preload",
                                         "chunkRadius",
-                                        IntegerArgumentType.integer(0, MAX_CHUNK_RADIUS),
+                                        IntegerArgument.integer(0, MAX_CHUNK_RADIUS),
                                         DEFAULT_CHUNK_RADIUS,
-                                        IntegerArgumentType::getInteger,
+                                        IntegerArgument::getInteger,
                                         BenchmarkDungeonCommand::preloadChunks))
                         .then(
                                 sampleLadder(
                                         "clearpreload",
                                         "chunkRadius",
-                                        IntegerArgumentType.integer(0, MAX_CHUNK_RADIUS),
+                                        IntegerArgument.integer(0, MAX_CHUNK_RADIUS),
                                         DEFAULT_CHUNK_RADIUS,
-                                        IntegerArgumentType::getInteger,
+                                        IntegerArgument::getInteger,
                                         BenchmarkDungeonCommand::clearPreloadedChunks))
                         .then(
                                 sampleLadder(
                                         "generation",
                                         "seed",
-                                        LongArgumentType.longArg(),
+                                        LongArgument.longArg(),
                                         DEFAULT_SEED,
-                                        LongArgumentType::getLong,
+                                        LongArgument::getLong,
                                         BenchmarkDungeonCommand::benchmarkGeneration)));
     }
 
@@ -108,32 +109,26 @@ public enum BenchmarkDungeonCommand {
                 .then(
                         argument(
                                         "samples",
-                                        IntegerArgumentType.integer(
+                                        IntegerArgument.integer(
                                                 1, EnumDungeonTheme.values().length))
                                 .executes(
                                         context ->
                                                 action.run(
                                                         context.getSource(),
-                                                        IntegerArgumentType.getInteger(
+                                                        IntegerArgument.getInteger(
                                                                 context, "samples"),
                                                         DEFAULT_SPACING,
                                                         tailDefault))
                                 .then(
-                                        argument(
-                                                        "spacing",
-                                                        IntegerArgumentType.integer(1, MAX_SPACING))
+                                        argument("spacing", IntegerArgument.integer(1, MAX_SPACING))
                                                 .executes(
                                                         context ->
                                                                 action.run(
                                                                         context.getSource(),
-                                                                        IntegerArgumentType
-                                                                                .getInteger(
-                                                                                        context,
-                                                                                        "samples"),
-                                                                        IntegerArgumentType
-                                                                                .getInteger(
-                                                                                        context,
-                                                                                        "spacing"),
+                                                                        IntegerArgument.getInteger(
+                                                                                context, "samples"),
+                                                                        IntegerArgument.getInteger(
+                                                                                context, "spacing"),
                                                                         tailDefault))
                                                 .then(
                                                         argument(tailName, tailType)
@@ -142,11 +137,11 @@ public enum BenchmarkDungeonCommand {
                                                                                 action.run(
                                                                                         context
                                                                                                 .getSource(),
-                                                                                        IntegerArgumentType
+                                                                                        IntegerArgument
                                                                                                 .getInteger(
                                                                                                         context,
                                                                                                         "samples"),
-                                                                                        IntegerArgumentType
+                                                                                        IntegerArgument
                                                                                                 .getInteger(
                                                                                                         context,
                                                                                                         "spacing"),
@@ -406,13 +401,16 @@ public enum BenchmarkDungeonCommand {
         final ResourceKey<StructureTemplatePool> poolKey =
                 RegistryKeyUtils.create(Registries.TEMPLATE_POOL, "%s/start".formatted(key));
         final Holder.Reference<StructureTemplatePool> pool =
-                source.registryAccess().lookupOrThrow(Registries.TEMPLATE_POOL).getOrThrow(poolKey);
+                source.getServer()
+                        .registryAccess()
+                        .lookupOrThrow(Registries.TEMPLATE_POOL)
+                        .getOrThrow(poolKey);
         final ServerLevel level = source.getLevel();
         final ChunkPos chunkPos = ChunkPos.containing(pos);
         final ChunkGenerator chunkGenerator = level.getChunkSource().getGenerator();
         final Structure.GenerationContext generationContext =
                 new Structure.GenerationContext(
-                        source.registryAccess(),
+                        source.getServer().registryAccess(),
                         chunkGenerator,
                         chunkGenerator.getBiomeSource(),
                         level.getChunkSource()
